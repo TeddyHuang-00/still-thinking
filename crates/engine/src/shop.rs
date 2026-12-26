@@ -45,8 +45,8 @@ impl GameId {
         match self {
             Self::Mines | Self::Merge | Self::Tower | Self::Snake => None,
             Self::Sudoku => Some(500),
-            Self::Pipes => Some(100_000),
-            Self::Nonogram => Some(10_000_000),
+            Self::Pipes => Some(75_000),
+            Self::Nonogram => Some(450_000),
         }
     }
 

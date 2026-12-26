@@ -1,6 +1,5 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
-  import { games } from '../engine/games'
   import type { GameId, Perk, VolumeView } from '../engine/protocol'
   import { text } from '../text'
   import { later } from '../text/later'
@@ -66,7 +65,7 @@
   <fieldset>
     <legend>{words.twist(volume.twistPay)}</legend>
     <div class="cards">
-      {#each games as game (game)}
+      {#each volume.twists as game (game)}
         <label data-twist={game} style:--accent="var(--{game}-accent)">
           <input
             class="visually-hidden"

@@ -23,7 +23,7 @@ use crate::{
     stock::Stock,
     sudoku,
     tower::{self, plan::Carry},
-    volume::{self, Perk, VolumeView, Volumes},
+    volume::{Perk, VolumeView, Volumes},
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -131,7 +131,7 @@ const ACCLAIM_PAY: f64 = 0.05;
 /// Lifetime earnings, in ore, for the first point of acclaim.
 const FIRST_ACCLAIM: f64 = 2.5e7;
 /// The most that JavaScript can count exactly.
-const MOST_ACCLAIM: f64 = 9e15;
+pub const MOST_ACCLAIM: f64 = 9e15;
 
 /// Longer gaps than this count as time away, in seconds.
 const AWAY: f64 = 15.0;
@@ -979,7 +979,8 @@ impl Game {
     }
 
     fn turn_volume(&mut self, perk: Option<Perk>, twist: GameId) -> Result<(), MoveError> {
-        if self.received() < volume::NEEDS || !self.volumes.can_take(perk) {
+        let ready = self.received() >= self.volumes.needs();
+        if !ready || !self.volumes.can_take(perk) || !self.volumes.can_twist(twist) {
             return Err(MoveError::NotNow);
         }
         self.volumes.turn(perk, twist);
@@ -1437,6 +1438,7 @@ impl Game {
     /// Fits an older game to how things are now. Call it before checking the game.
     pub fn mend(&mut self) {
         self.build.mend();
+        self.volumes.mend();
     }
 
     /// Restores what isn't saved, and opens games that didn't exist yet. Call it
@@ -2031,10 +2033,16 @@ mod tests {
         assert_eq!(price(Upgrade::MinesYield), full(Upgrade::MinesYield));
     }
 
-    /// Finishes the volume, or as many as there are perks.
+    /// Finishes as many volumes as there are perks, up to one with some twist.
     fn turn(game: &mut Game, perks: &[Perk], twist: GameId) {
-        for &perk in perks {
-            game.editions.acclaim = volume::NEEDS;
+        for (at, &perk) in perks.iter().enumerate() {
+            game.editions.acclaim = game.volumes.needs();
+            let mut others = GameId::ALL.into_iter().filter(|&other| other != twist);
+            let twist = if at + 1 == perks.len() {
+                twist
+            } else {
+                others.find(|&other| game.volumes.can_twist(other)).unwrap()
+            };
             let perk = Some(perk);
             game.act(Action::Volume { perk, twist }).unwrap();
             assert!(game.is_valid(), "{perk:?}");
@@ -2044,7 +2052,7 @@ mod tests {
     #[test]
     fn a_new_volume_keeps_only_the_pictures() {
         let mut game = with_everything();
-        game.editions.acclaim = volume::NEEDS - 1;
+        game.editions.acclaim = game.volumes.needs() - 1;
         game.open_games();
         let (perk, twist) = (Some(Perk::Renown), GameId::Mines);
         let next = Action::Volume { perk, twist };
@@ -2070,6 +2078,15 @@ mod tests {
         assert_eq!(volume.perks, [Perk::Renown]);
         assert!(view.hand_pay[GameId::Mines] > 2.0 * view.hand_pay[GameId::Tower]);
         assert_eq!(game.act(next), Err(MoveError::NotNow));
+
+        game.editions.acclaim = game.volumes.needs();
+        let perk = Some(Perk::Guild);
+        assert_eq!(
+            game.act(Action::Volume { perk, twist }),
+            Err(MoveError::NotNow)
+        );
+        let twist = GameId::Snake;
+        game.act(Action::Volume { perk, twist }).unwrap();
     }
 
     #[test]
@@ -2078,7 +2095,7 @@ mod tests {
             let mut game = Game::new(5);
             turn(&mut game, &[Perk::OpenDoors], twist);
             while let Some(offer) = game.offers().iter().find(|offer| offer.level == 0) {
-                game.cheat(1e18);
+                game.cheat(1e24);
                 game.act(Action::Buy(offer.upgrade)).unwrap();
             }
             for second in 0..60 {
@@ -2138,7 +2155,7 @@ mod tests {
         assert_eq!(game.room(), room + 4);
         game.earn(Stock::ore(FIRST_ACCLAIM * 1.01));
         assert_eq!(game.view().build.pending, 2);
-        turn(&mut game, &[Perk::InForm], GameId::Merge);
+        turn(&mut game, &[Perk::InForm], GameId::Tower);
         let form = game.view().build.form;
         assert!(form.focus > 0.0 && form.momentum > 0.0);
         game.advance(0.0);
