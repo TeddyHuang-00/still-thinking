@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{game::MoveError, grid::Grid, rng::Rng};
 use board::{Board, MinesStatus};
+use bot::Outcome;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
@@ -47,10 +48,12 @@ pub enum MinesMove {
     Dig { cell: usize },
     /// Adds or removes a flag.
     Flag { cell: usize },
+    /// Moves the haul to safety and starts a new chain.
+    Bank,
 }
 
 /// What the player may see.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct MinesView {
@@ -65,16 +68,40 @@ pub struct MinesView {
     /// Counts every board started, beginning at 1.
     pub number: u32,
     pub solved: u32,
+    /// Ore from solved boards that a mine would still cost.
+    pub haul: f64,
+    /// Boards solved since the haul was last banked or lost.
+    pub chain: u32,
+    /// What the chain multiplies the next board by.
+    pub bonus: f64,
 }
 
 /// The board being played, and the record so far.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Desk {
     size: MinesSize,
     board: Board,
     number: u32,
     solved: u32,
+    #[serde(default)]
+    haul: f64,
+    #[serde(default)]
+    chain: u32,
 }
+
+/// What a move led to.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Played {
+    Nothing,
+    /// The board is over. Pass its ore to [`Desk::settle`].
+    Ended(Outcome),
+    /// Ore that is now safe.
+    Banked(f64),
+}
+
+/// Each solved board in a chain adds this much to what the next one pays.
+const CHAIN_STEP: f64 = 0.25;
+const LONGEST_CHAIN: u32 = 8;
 
 impl Default for Desk {
     fn default() -> Self {
@@ -83,14 +110,21 @@ impl Default for Desk {
             board: MinesSize::Small.board(),
             number: 1,
             solved: 0,
+            haul: 0.0,
+            chain: 0,
         }
     }
 }
 
 impl Desk {
-    pub fn play(&mut self, action: MinesMove, rng: &mut Rng) -> Result<(), MoveError> {
+    pub fn play(&mut self, action: MinesMove, rng: &mut Rng) -> Result<Played, MoveError> {
         match action {
             MinesMove::New { size } => {
+                // Giving up on a board keeps the haul but ends the chain, so that a
+                // hard board can't simply be swapped for an easy one.
+                if self.board.status() == MinesStatus::Playing {
+                    self.chain = 0;
+                }
                 self.size = size;
                 self.board = size.board();
                 self.number += 1;
@@ -99,16 +133,54 @@ impl Desk {
                 let cell = self.check(cell)?;
                 let was_over = self.board.is_over();
                 self.board.dig(cell, rng);
-                if !was_over && self.board.status() == MinesStatus::Won {
-                    self.solved += 1;
+                if !was_over && self.board.is_over() {
+                    let won = self.board.status() == MinesStatus::Won;
+                    self.solved += u32::from(won);
+                    return Ok(Played::Ended(Outcome {
+                        size: self.size,
+                        won,
+                        dug: self.board.dug(),
+                    }));
                 }
             }
             MinesMove::Flag { cell } => {
                 let cell = self.check(cell)?;
                 self.board.toggle_flag(cell);
             }
+            MinesMove::Bank => {
+                if self.board.status() == MinesStatus::Playing {
+                    return Err(MoveError::NotNow);
+                }
+                self.chain = 0;
+                return Ok(Played::Banked(std::mem::take(&mut self.haul)));
+            }
         }
-        Ok(())
+        Ok(Played::Nothing)
+    }
+
+    /// Adds the ore from a finished board. A solved board goes on the haul. A mine
+    /// costs the haul, except the part kept, and the ore dug up is safe at once.
+    pub fn settle(&mut self, won: bool, ore: f64, kept: f64) -> f64 {
+        if won {
+            self.haul += ore * self.bonus();
+            self.chain += 1;
+            return 0.0;
+        }
+        self.chain = 0;
+        std::mem::take(&mut self.haul) * kept + ore
+    }
+
+    fn bonus(&self) -> f64 {
+        1.0 + CHAIN_STEP * f64::from(self.chain.min(LONGEST_CHAIN))
+    }
+
+    /// Clears the desk for a new edition, keeping the record.
+    pub fn clear(&mut self) {
+        *self = Self {
+            number: self.number + 1,
+            solved: self.solved,
+            ..Self::default()
+        };
     }
 
     fn check(&self, cell: usize) -> Result<usize, MoveError> {
@@ -129,12 +201,17 @@ impl Desk {
             cells: self.board.picture(),
             number: self.number,
             solved: self.solved,
+            haul: self.haul,
+            chain: self.chain,
+            bonus: self.bonus(),
         }
     }
 
     pub fn is_valid(&self) -> bool {
         let expected = self.size.board();
-        self.board.is_valid()
+        self.haul.is_finite()
+            && self.haul >= 0.0
+            && self.board.is_valid()
             && self.board.grid() == expected.grid()
             && self.board.mines() == expected.mines()
     }
@@ -192,6 +269,36 @@ mod tests {
         solve(&mut desk, &mut rng);
         desk.play(MinesMove::Dig { cell: 0 }, &mut rng).unwrap();
         assert_eq!(desk.view().solved, 1);
+    }
+
+    #[test]
+    fn a_chain_pays_more_until_a_mine_or_the_bank_ends_it() {
+        let mut rng = Rng::new(5);
+        let mut desk = Desk::default();
+        assert_eq!(desk.settle(true, 100.0, 0.0), 0.0);
+        assert_eq!(desk.settle(true, 100.0, 0.0), 0.0);
+        assert_eq!(desk.view().haul, 225.0);
+        let banked = desk.play(MinesMove::Bank, &mut rng);
+        assert_eq!(banked, Ok(Played::Banked(225.0)));
+        assert_eq!((desk.view().haul, desk.view().bonus), (0.0, 1.0));
+
+        desk.settle(true, 100.0, 0.0);
+        assert_eq!(desk.settle(false, 7.0, 0.0), 7.0, "only the haul is lost");
+        desk.settle(true, 100.0, 0.0);
+        assert_eq!(desk.settle(false, 7.0, 0.5), 57.0);
+        assert_eq!(desk.view().chain, 0);
+    }
+
+    #[test]
+    fn giving_up_on_a_board_keeps_the_haul_but_not_the_chain() {
+        let mut rng = Rng::new(5);
+        let mut desk = Desk::default();
+        desk.settle(true, 100.0, 0.0);
+        desk.play(MinesMove::Dig { cell: 27 }, &mut rng).unwrap();
+        assert_eq!(desk.play(MinesMove::Bank, &mut rng), Err(MoveError::NotNow));
+        let size = MinesSize::Small;
+        desk.play(MinesMove::New { size }, &mut rng).unwrap();
+        assert_eq!((desk.view().haul, desk.view().chain), (100.0, 0));
     }
 
     #[test]

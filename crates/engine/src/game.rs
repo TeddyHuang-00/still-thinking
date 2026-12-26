@@ -16,12 +16,18 @@ pub enum Action {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MoveError {
     NoSuchCell(usize),
+    /// Allowed at another time, but not now.
+    NotNow,
+    /// Not enough in stock.
+    TooExpensive,
 }
 
 impl fmt::Display for MoveError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::NoSuchCell(cell) => write!(f, "there is no cell {cell} on this board"),
+            Self::NotNow => write!(f, "that isn't possible right now"),
+            Self::TooExpensive => write!(f, "there isn't enough in stock"),
         }
     }
 }
@@ -29,14 +35,14 @@ impl fmt::Display for MoveError {
 impl std::error::Error for MoveError {}
 
 /// Everything the interface needs to draw the game.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct View {
     pub mines: mines::MinesView,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Game {
     rng: Rng,
     mines: mines::Desk,
@@ -52,7 +58,7 @@ impl Game {
 
     pub fn act(&mut self, action: Action) -> Result<(), MoveError> {
         match action {
-            Action::Mines(action) => self.mines.play(action, &mut self.rng),
+            Action::Mines(action) => self.mines.play(action, &mut self.rng).map(|_| ()),
         }
     }
 
