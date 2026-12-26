@@ -61,6 +61,18 @@ pub fn hours(shape: Shape, moves: u32) -> f64 {
     2.2_f64.powi(i32::from(shape.disks) - 3) * (perfect / f64::from(moves.max(1))).min(2.0)
 }
 
+/// Charge for the bite with this number in a run of Snake. Every further bite pays
+/// more, and food on a larger court is further away.
+pub fn bite(number: u32, side: u8) -> f64 {
+    f64::from(number) / 10.0 * f64::from(side) / 10.0
+}
+
+/// Charge for filling a court with a run of some bites: as much as all of them
+/// have paid.
+pub fn full_court(bites: u32, side: u8) -> f64 {
+    (1..=bites).map(|number| bite(number, side)).sum()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

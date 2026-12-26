@@ -14,6 +14,12 @@ pub enum Direction {
 
 impl Direction {
     pub const ALL: [Self; 4] = [Self::Down, Self::Left, Self::Right, Self::Up];
+
+    /// Whether it is at right angles to another one.
+    pub fn is_across(self, other: Self) -> bool {
+        let upright = |direction| matches!(direction, Self::Up | Self::Down);
+        upright(self) != upright(other)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

@@ -15,5 +15,6 @@ pub mod pay;
 pub mod rng;
 pub mod save;
 pub mod shop;
+pub mod snake;
 pub mod stock;
 pub mod tower;
