@@ -6,6 +6,7 @@ use super::layout;
 use crate::{cells::Cells, grid::Grid, rng::Rng};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
 pub enum MinesStatus {
     /// Nothing dug yet, so no mines have been placed.
