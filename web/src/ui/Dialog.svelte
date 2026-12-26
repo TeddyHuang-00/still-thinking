@@ -14,16 +14,19 @@
   let { heading, wide = false, onclose, children }: Props = $props()
 
   const id = $props.id()
-  let dialog: HTMLDialogElement
+  let dialog: HTMLDialogElement | undefined
 
   $effect(() => {
-    dialog.showModal()
+    dialog?.showModal()
     engine.pause()
   })
 
+  /** Does nothing if the dialog was closed in the meantime. */
+  const close = () => dialog?.close()
+
   function onclick(event: MouseEvent) {
     // The dialog fills its own box with content, so only its backdrop hits this.
-    if (event.target === dialog) dialog.close()
+    if (event.target === dialog) close()
   }
 </script>
 
@@ -31,7 +34,7 @@
 <dialog bind:this={dialog} class={{ wide }} {onclose} {onclick} aria-labelledby={id}>
   <div class="content">
     <h2 {id}>{heading}</h2>
-    {@render children(() => dialog.close())}
+    {@render children(close)}
   </div>
 </dialog>
 
