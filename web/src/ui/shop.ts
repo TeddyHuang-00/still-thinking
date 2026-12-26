@@ -67,11 +67,36 @@ export const played: Record<Upgrade, GameId> = {
   calendar: 'tower',
   queue: 'tower',
   habits: 'mines',
+  sudokuDesk: 'sudoku',
+  sudokuYield: 'sudoku',
+  sudokuCrew: 'sudoku',
+  sudokuPace: 'sudoku',
+  sudokuMarks: 'sudoku',
+  sudokuLast: 'sudoku',
+  sudokuGrids: 'sudoku',
+  sudokuEraser: 'sudoku',
+  sudokuHouse: 'sudoku',
+  sudokuGrades: 'sudoku',
+  sudokuHelper: 'sudoku',
+  sudokuDominoes: 'sudoku',
+  sudokuStamp: 'sudoku',
+  sudokuNext: 'sudoku',
+  studyLines: 'sudoku',
+  studyPairs: 'sudoku',
+  studyWings: 'sudoku',
+  studyPractice: 'sudoku',
+  studyTempo: 'sudoku',
+  studyOffices: 'sudoku',
+  studyShifts: 'sudoku',
+  studyReviews: 'sudoku',
 }
 
 /** The resources that a price asks for. */
 export const costs = (price: Stock) =>
   (Object.keys(price) as (keyof Stock)[]).filter((name) => price[name] > 0)
+
+/** Research changes every game, so it has a place of its own on its page. */
+export const isResearch = (upgrade: Upgrade) => upgrade.startsWith('study')
 
 /** The page that sells an upgrade. A game is opened from the one before it. */
 export function soldOn(upgrade: Upgrade): GameId {

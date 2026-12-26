@@ -315,7 +315,80 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => 'Tools you had before come back by themselves',
     tip: 'Each edition now returns your tools as soon as there is enough. This one stays for good.',
   },
+  sudokuDesk: { name: 'Sudoku', effect: () => 'Pays insight' },
+  sudokuYield: { name: 'Deeper insight', effect: multiplies('insight') },
+  sudokuCrew: { name: 'Hire a bot', effect: crew },
+  sudokuPace: { name: 'Quicker bots', effect: pace },
+  sudokuMarks: {
+    name: 'Pencil marks',
+    effect: () => 'Every cell shows what it may still hold',
+    tip: 'Small digits show what is possible. Switch to Cross out to remove one yourself.',
+    key: 'X',
+  },
+  sudokuLast: {
+    name: 'Last one',
+    effect: () => 'The last gap of a row, column or box fills itself',
+    tip: 'Once a single gap is left in a row, column or box, it closes by itself.',
+  },
+  sudokuGrids: {
+    name: 'Larger grids',
+    effect: levels('6 × 6, for you and your bots', '9 × 9, for you and your bots'),
+    tip: 'Pick the size below the grid. Large grids pay far more.',
+  },
+  sudokuEraser: {
+    name: 'Eraser',
+    effect: (_, next) => `Forgives ${next === 1 ? 'a wrong digit' : `${next} wrong digits`} a grid`,
+    tip: 'Your first mistakes on every grid don’t count.',
+  },
+  sudokuHouse: {
+    name: 'Full house',
+    effect: () => 'Every full row, column and box pays at once',
+    tip: 'Fill one digit that completes several at once. That pays far more than one by one.',
+  },
+  sudokuGrades: {
+    name: 'Harder grids',
+    effect: levels('Tricky grids pay more', 'Hard grids pay more', 'Fiendish grids pay the most'),
+    tip: 'Pick the grade of 9 × 9 grids below. You still never have to guess.',
+  },
+  sudokuHelper: {
+    name: 'Helping hand',
+    effect: (_, next) => `Writes digits for you, ${every(next)}`,
+    tip: 'It works on your grid while this page is open, with the techniques you have studied.',
+  },
+  sudokuDominoes: {
+    name: 'Dominoes',
+    effect: () => 'Cells with one choice left fill themselves',
+    tip: 'One good digit can now set off a whole row of others.',
+  },
+  sudokuStamp: {
+    name: 'Rubber stamp',
+    effect: (_, next) => `Writes one digit everywhere, ${repeats(next)} a grid`,
+    tip: 'Pick Stamp, then a digit. All of its cells are filled at once.',
+    key: 'S',
+  },
+  sudokuNext: {
+    name: 'Endless grids',
+    effect: () => 'Your helper starts the next grid',
+    tip: 'Your helper now goes from grid to grid.',
+  },
+  studyLines: {
+    name: 'Lines',
+    effect: () => 'Logic bots pay ×2, Sudoku bots get better',
+  },
+  studyPairs: { name: 'Pairs', effect: () => 'Logic bots pay ×2, Sudoku bots get better' },
+  studyWings: { name: 'Wings', effect: () => 'Logic bots pay ×2, Sudoku bots get better' },
+  studyPractice: { name: 'Practice', effect: multiplies('for boards by hand') },
+  studyTempo: { name: 'Tempo', effect: multiplies('speed for helping hands') },
+  studyOffices: {
+    name: 'Offices',
+    effect: (now, next) => `${next - now} more bots in every crew`,
+  },
+  studyShifts: { name: 'Shifts', effect: multiplies('speed for all bots') },
+  studyReviews: { name: 'Reviews', effect: multiplies('from every acclaim') },
 }
+
+/** Sizes of Sudoku grids. */
+const grids = { small: '4 × 4', medium: '6 × 6', large: '9 × 9' }
 
 const talents: Record<Talent, { name: string; about: string }> = {
   streak: { name: 'Streak', about: 'Each win in a row adds 5% for you, up to ×2.' },
@@ -349,6 +422,7 @@ const games: Record<GameId, string> = {
   merge: '2048',
   tower: 'Hanoi',
   snake: 'Snake',
+  sudoku: 'Sudoku',
 }
 
 /** What to press, and what it does. */
@@ -410,7 +484,7 @@ export const en = {
     confirm: 'Discard it',
     cancel: 'Keep playing',
   },
-  stock: { ore: 'Ore', alloy: 'Alloy', hours: 'Hours', charge: 'Charge' },
+  stock: { ore: 'Ore', alloy: 'Alloy', hours: 'Hours', charge: 'Charge', insight: 'Insight' },
   rate: (each: number) => (each === 0 ? '' : `${each > 0 ? '+' : '−'}${amount(Math.abs(each))}/s`),
   amount,
   price,
@@ -509,6 +583,20 @@ export const en = {
         ['Tap', 'pause'],
       ],
     },
+    sudoku: {
+      cards: [
+        'Every row and every column holds each digit once.',
+        'So does every box.',
+        'Three wrong digits end the grid. You never have to guess.',
+      ],
+      mouse: [['Click', 'pick a cell']],
+      keys: [
+        ['←↑↓→', 'move'],
+        ['1 – 9', 'write'],
+        ['N', 'new grid'],
+      ],
+      touch: [['Tap', 'pick a cell, then a digit']],
+    },
   } satisfies { open: string; close: string } & Record<GameId, HowTo>,
   tip: { close: 'Got it' },
   helper: 'Helping hand',
@@ -540,6 +628,10 @@ export const en = {
     focus: (seconds: number) => ({
       label: `Focus ${duration(seconds)}`,
       about: 'You are well rested. Your boards pay ×4 for this long.',
+    }),
+    eraser: (erasers: number) => ({
+      label: erasers === 1 ? '1 eraser' : `${erasers} erasers`,
+      about: 'A wrong digit on this grid doesn’t count, as often as this.',
     }),
     fuse: (fuses: number) => ({
       label: fuses === 1 ? '1 fuse' : `${fuses} fuses`,
@@ -595,6 +687,7 @@ export const en = {
         : `Acclaim: ${count(points)}. Everything pays ×${times(pay)}.`,
     about: 'Start afresh to turn all you have earned into acclaim, and spend it on talents.',
     next: 'Progress to the next point',
+    opening: (game: string, at: number) => `${game} opens at ${count(at)} acclaim.`,
     gain: (points: number) => (points === 1 ? '1 point ready' : `${count(points)} points ready`),
     question: (points: number) =>
       `Start afresh for ${count(points)} acclaim? Your stock, upgrades and bots go. Tools you had come back for a fraction of the price.`,
@@ -719,6 +812,51 @@ export const en = {
     place: (row: number, column: number) => `row ${row}, column ${column}`,
     situation: (head: string, heading: string, food: string[]) =>
       `Head at ${head}, going ${heading}. Food at ${food.join(' and at ')}.`,
+  },
+  sudoku: {
+    heading: (number: number) => `Sudoku No. ${number}`,
+    playing: (empty: number) => (empty === 1 ? '1 cell left' : `${empty} cells left`),
+    slips: (slips: number, most: number) => `${slips} of ${most} mistakes`,
+    won: 'Solved!',
+    lost: 'Three mistakes. What you wrote still pays a little.',
+    stamp: 'Solved',
+    newGrid: 'New grid',
+    size: 'Grid size',
+    sizes: grids,
+    grade: 'Grade',
+    grades: ['Easy', 'Tricky', 'Hard', 'Fiendish'],
+    choice: (grade: string, pay: number) => (pay === 1 ? grade : `${grade} ×${times(pay)}`),
+    pad: 'Digits',
+    mode: 'Pencil',
+    modes: {
+      write: 'Write',
+      cross: 'Cross out',
+      stamp: (left: number) => `Stamp (${left})`,
+    },
+    digit: (digit: number, left: number) =>
+      left === 0 ? `${digit}, all done` : `${digit}, ${left} left`,
+    board: (side: number) => `Sudoku grid, ${side} by ${side}`,
+    cell: (row: number, column: number, contents: string) =>
+      `Row ${row}, column ${column}, ${contents}`,
+    contents: {
+      given: (digit: number) => `${digit}, printed`,
+      written: (digit: number) => `${digit}`,
+      empty: 'empty',
+      marks: (digits: number[]) => `empty, may be ${digits.join(', ')}`,
+      wrong: (digits: number[]) => `not ${digits.join(', ')}`,
+    },
+  },
+  research: {
+    heading: 'Research',
+    about: 'Insight spent here helps every game.',
+    branches: [
+      { name: 'Techniques', upgrades: ['studyLines', 'studyPairs', 'studyWings'] },
+      { name: 'Hands', upgrades: ['studyPractice', 'studyTempo'] },
+      { name: 'Works', upgrades: ['studyOffices', 'studyShifts'] },
+      { name: 'Theory', upgrades: ['studyReviews'] },
+    ] as { name: string; upgrades: Upgrade[] }[],
+    done: 'Done',
+    after: (name: string) => `After ${name}`,
   },
   copied: 'Copied',
   copyFailed: 'The browser blocked copying',

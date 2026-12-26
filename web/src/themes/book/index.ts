@@ -8,6 +8,7 @@ import SnakeBody from './SnakeBody.svelte'
 import SnakeFood from './SnakeFood.svelte'
 import SnakeHead from './SnakeHead.svelte'
 import Stamp from './Stamp.svelte'
+import SudokuDigit from './SudokuDigit.svelte'
 import TowerDisk from './TowerDisk.svelte'
 
 /** A printed puzzle book: newsprint, black ink and one spot colour per game. */
@@ -32,6 +33,7 @@ const book: Theme = {
         merge: { accent: '#8c4708', onAccent: '#ffffff' },
         tower: { accent: '#3f4aa3', onAccent: '#ffffff' },
         snake: { accent: '#8f2468', onAccent: '#ffffff' },
+        sudoku: { accent: '#00607f', onAccent: '#ffffff' },
       },
     },
     dark: {
@@ -46,6 +48,7 @@ const book: Theme = {
         merge: { accent: '#e5a662', onAccent: '#1a1208' },
         tower: { accent: '#a3b0f5', onAccent: '#10132a' },
         snake: { accent: '#ee96c9', onAccent: '#2a0c1e' },
+        sudoku: { accent: '#74c6e8', onAccent: '#07161d' },
       },
     },
   },
@@ -54,6 +57,7 @@ const book: Theme = {
     mergeTile: MergeTile,
     towerDisk: TowerDisk,
     snake: { body: SnakeBody, head: SnakeHead, food: SnakeFood },
+    sudokuDigit: SudokuDigit,
     stamp: Stamp,
   },
   terms: {

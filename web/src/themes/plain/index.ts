@@ -5,6 +5,7 @@ import SnakeBody from './SnakeBody.svelte'
 import SnakeFood from './SnakeFood.svelte'
 import SnakeHead from './SnakeHead.svelte'
 import Stamp from './Stamp.svelte'
+import SudokuDigit from './SudokuDigit.svelte'
 import TowerDisk from './TowerDisk.svelte'
 
 /**
@@ -28,6 +29,7 @@ const plain: Theme = {
         merge: { accent: '#880088', onAccent: '#ffffff' },
         tower: { accent: '#006600', onAccent: '#ffffff' },
         snake: { accent: '#775500', onAccent: '#ffffff' },
+        sudoku: { accent: '#005577', onAccent: '#ffffff' },
       },
     },
     dark: {
@@ -42,6 +44,7 @@ const plain: Theme = {
         merge: { accent: '#ff99ff', onAccent: '#000000' },
         tower: { accent: '#99ff99', onAccent: '#000000' },
         snake: { accent: '#ffdd66', onAccent: '#000000' },
+        sudoku: { accent: '#66ddff', onAccent: '#000000' },
       },
     },
   },
@@ -50,6 +53,7 @@ const plain: Theme = {
     mergeTile: MergeTile,
     towerDisk: TowerDisk,
     snake: { body: SnakeBody, head: SnakeHead, food: SnakeFood },
+    sudokuDigit: SudokuDigit,
     stamp: Stamp,
   },
   terms: {

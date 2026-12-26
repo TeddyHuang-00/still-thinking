@@ -17,6 +17,7 @@ use crate::{
     shop::{GameId, Owned, SHORTEST, Upgrade},
     snake,
     stock::Stock,
+    sudoku,
     tower::{self, plan::Carry},
 };
 
@@ -28,6 +29,7 @@ pub enum Action {
     Merge(merge::MergeMove),
     Tower(tower::TowerMove),
     Snake(snake::SnakeMove),
+    Sudoku(sudoku::SudokuMove),
     /// Plugs something in, or pulls the plug.
     Plug {
         plug: Plug,
@@ -95,7 +97,7 @@ fn from_each_bot(game: GameId) -> f64 {
     match game {
         GameId::Mines => 0.5,
         GameId::Merge => 0.2,
-        GameId::Tower | GameId::Snake => 0.25,
+        GameId::Tower | GameId::Snake | GameId::Sudoku => 0.25,
     }
 }
 
@@ -184,6 +186,8 @@ pub struct Game {
     tower: tower::Desk,
     #[serde(default)]
     snake: snake::Desk,
+    #[serde(default)]
+    sudoku: sudoku::Desk,
     helpers: Helpers,
     #[serde(default)]
     power: Power,
@@ -221,6 +225,7 @@ impl Game {
             merge: merge::Desk::default(),
             tower: tower::Desk::new(FIRST_TOWER),
             snake: snake::Desk::default(),
+            sudoku: sudoku::Desk::default(),
             helpers: Helpers {
                 on: Each::all(true),
                 due: Each::all(0.0),
@@ -237,6 +242,7 @@ impl Game {
             Action::Merge(action) => self.play_merge(action)?,
             Action::Tower(action) => self.play_tower(action)?,
             Action::Snake(action) => self.play_snake(action)?,
+            Action::Sudoku(action) => self.play_sudoku(action)?,
             Action::Plug { plug, on: true } => {
                 if self.owned.sockets() == 0 {
                     return Err(MoveError::NotNow);
@@ -317,6 +323,15 @@ impl Game {
         snake::Tools {
             brakes: self.with_practice(tools.brakes),
             skins: self.with_practice(tools.skins),
+            ..tools
+        }
+    }
+
+    fn sudoku_tools(&self) -> sudoku::Tools {
+        let tools = self.owned.sudoku_tools();
+        sudoku::Tools {
+            erasers: self.with_practice(tools.erasers),
+            stamps: self.with_practice(tools.stamps),
             ..tools
         }
     }
@@ -453,6 +468,26 @@ impl Game {
         }
     }
 
+    fn play_sudoku(&mut self, action: sudoku::SudokuMove) -> Result<(), MoveError> {
+        if !self.owned.is_open(GameId::Sudoku) {
+            return Err(MoveError::NotNow);
+        }
+        let tools = self.sudoku_tools();
+        let played = self.sudoku.play(action, &tools, &mut self.rng)?;
+        self.build.moved();
+        self.settle_sudoku(played);
+        Ok(())
+    }
+
+    fn settle_sudoku(&mut self, played: sudoku::Played) {
+        self.pay(Stock::insight(played.insight * self.worth(GameId::Sudoku)));
+        match played.won {
+            Some(true) => self.win(GameId::Sudoku),
+            Some(false) => self.build.slipped(),
+            None => {}
+        }
+    }
+
     /// Lets some seconds pass on the player's own desks: helpers make their moves,
     /// and a snake keeps going. Time that passes in [`Game::advance`] includes this.
     pub fn play_on(&mut self, seconds: f64) {
@@ -486,6 +521,7 @@ impl Game {
                     GameId::Merge => self.help_merge(),
                     GameId::Tower => self.help_tower(),
                     GameId::Snake => self.help_snake(),
+                    GameId::Sudoku => self.help_sudoku(),
                 }
             }
         }
@@ -528,6 +564,14 @@ impl Game {
         let tools = self.snake_tools();
         if let Some(played) = self.snake.help(skill, &tools, &mut self.rng) {
             self.settle_snake(played);
+        }
+    }
+
+    fn help_sudoku(&mut self) {
+        let tools = self.sudoku_tools();
+        let technique = self.owned.sudoku_skill();
+        if let Some(played) = self.sudoku.help(technique, &tools, &mut self.rng) {
+            self.settle_sudoku(played);
         }
     }
 
@@ -592,12 +636,18 @@ impl Game {
     fn refit(&mut self, change: impl FnOnce(&mut Self)) {
         let (mines, merge) = (self.mines_tools(), self.merge_tools());
         let (snake, loose) = (self.snake_tools(), self.loose());
+        let sudoku = self.sudoku_tools();
         change(self);
         self.merge.equip(&merge, &self.merge_tools());
         self.tower.loosen(self.loose() - loose);
         let tools = self.snake_tools();
         if tools != snake {
             self.snake.equip(&snake, &tools, &mut self.rng);
+        }
+        let tools = self.sudoku_tools();
+        if tools != sudoku && self.owned.is_open(GameId::Sudoku) {
+            let played = self.sudoku.equip(&sudoku, &tools, &mut self.rng);
+            self.settle_sudoku(played);
         }
         let tools = self.mines_tools();
         if tools != mines {
@@ -607,7 +657,27 @@ impl Game {
     }
 
     fn price(&self, upgrade: Upgrade) -> Option<Stock> {
-        upgrade.price(self.owned.level(upgrade), self.known(upgrade))
+        upgrade.price(
+            self.owned.level(upgrade),
+            self.known(upgrade),
+            self.owned.room(),
+        )
+    }
+
+    /// Opens every game that the Acclaim so far brings by itself.
+    fn open_games(&mut self) {
+        for game in GameId::ALL {
+            let opens = game
+                .opens_at()
+                .is_some_and(|at| self.editions.acclaim >= at);
+            if let Some(desk) = game.desk().filter(|_| opens && !self.owned.is_open(game)) {
+                self.owned.add(desk);
+            }
+        }
+        if self.owned.is_open(GameId::Sudoku) {
+            let tools = self.sudoku_tools();
+            self.sudoku.equip(&tools, &tools, &mut self.rng);
+        }
     }
 
     fn known(&self, upgrade: Upgrade) -> u32 {
@@ -620,6 +690,11 @@ impl Game {
             return;
         }
         let was_open = [GameId::Merge, GameId::Snake].map(|game| self.owned.is_open(game));
+        if self.owned.is_open(GameId::Sudoku) {
+            while self.owned.level(Upgrade::SudokuCrew) < 2 {
+                self.owned.add(Upgrade::SudokuCrew);
+            }
+        }
         for (upgrade, level) in [
             (Upgrade::MinesCrew, 2),
             (Upgrade::MinesLogic, 1),
@@ -673,7 +748,9 @@ impl Game {
         self.merge.clear();
         self.tower.clear(FIRST_TOWER);
         self.snake.clear();
+        self.sudoku.clear();
         self.power = Power::default();
+        self.open_games();
         self.call_veterans();
         Ok(())
     }
@@ -683,7 +760,7 @@ impl Game {
     }
 
     fn acclaim_pay(&self) -> f64 {
-        1.0 + ACCLAIM_PAY * self.editions.acclaim as f64
+        1.0 + ACCLAIM_PAY * self.owned.reviews() * self.editions.acclaim as f64
     }
 
     /// Multiplies what a board on the player's desk pays right now, whether the
@@ -706,7 +783,7 @@ impl Game {
     fn hand_pay(&self, game: GameId) -> f64 {
         let faster = self.owned.pace(game) / Owned::default().pace(game);
         let help = 1.0 + from_each_bot(game) * f64::from(self.owned.crew(game)) * faster;
-        let build = self.build.hand(game) * self.surge(game);
+        let build = self.build.hand(game) * self.surge(game) * self.owned.practice();
         self.owned.pay(game) * self.acclaim_pay() * help * build
     }
 
@@ -727,7 +804,8 @@ impl Game {
     fn plain_drive(&self) -> Drive {
         Drive {
             pay: Each::new(|game| {
-                self.acclaim_pay() * self.owned.example(game) * self.build.bots(game)
+                let learnt = self.owned.example(game) * self.owned.reasoning(game);
+                self.acclaim_pay() * learnt * self.build.bots(game)
             }),
             ..Drive::default()
         }
@@ -884,6 +962,14 @@ impl Game {
                     .flatten(),
             }),
             snake: self.snake_desk(),
+            sudoku: self
+                .owned
+                .is_open(GameId::Sudoku)
+                .then(|| self.sudoku.view(&self.sudoku_tools())),
+            opening: GameId::ALL.into_iter().find_map(|game| {
+                let at = game.opens_at().filter(|_| !self.owned.is_open(game))?;
+                Some(Opening { game, at })
+            }),
             helping: self.helpers.on,
             paid: self.paid,
         }
@@ -953,7 +1039,7 @@ impl Game {
                 Offer {
                     upgrade,
                     level,
-                    highest: terms.highest,
+                    highest: upgrade.highest(self.owned.room()),
                     tool: terms.tool,
                     known: level < self.known(upgrade),
                     price,
@@ -976,7 +1062,7 @@ impl Game {
     pub fn is_valid(&self) -> bool {
         self.clock.is_none_or(f64::is_finite)
             && self.stock.is_valid()
-            && self.owned.is_valid(self.editions.number)
+            && self.owned.is_valid(self.editions.number, self.owned.room())
             && self.crews.is_valid(&self.owned)
             && self.build.is_valid()
             && self.build.spent() <= self.editions.acclaim
@@ -986,6 +1072,7 @@ impl Game {
             && self.merge.is_valid()
             && self.tower.is_valid()
             && self.snake.is_valid()
+            && self.sudoku.is_valid()
             && self.power.is_valid(self.owned.sockets())
             && self.is_queue_valid()
             && self.helpers.due.iter().all(|due| (0.0..1.0).contains(due))
@@ -998,6 +1085,7 @@ impl Game {
             alloy: amount,
             hours: amount,
             charge: amount,
+            insight: amount,
         };
     }
 
@@ -1006,8 +1094,10 @@ impl Game {
         self.build.mend();
     }
 
-    /// Restores what isn't saved. Call it once after loading.
+    /// Restores what isn't saved, and opens games that didn't exist yet. Call it
+    /// once after loading.
     pub fn wake(&mut self) {
+        self.open_games();
         self.crews.hire(&self.owned);
     }
 }
@@ -1038,6 +1128,10 @@ pub struct View {
     pub tower: Option<TowerDesk>,
     /// Missing until Snake is open.
     pub snake: Option<SnakeDesk>,
+    /// Missing until Sudoku is open.
+    pub sudoku: Option<sudoku::SudokuView>,
+    /// The next game that opens by itself.
+    pub opening: Option<Opening>,
     /// Whether each helper is switched on, in the order of [`GameId`].
     pub helping: Each<bool>,
     /// Missing until something can be plugged in.
@@ -1045,6 +1139,14 @@ pub struct View {
     /// Missing until there is a queue.
     pub queue: Option<QueueView>,
     pub paid: Paid,
+}
+
+/// A game that opens at some Acclaim.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+pub struct Opening {
+    pub game: GameId,
+    pub at: u64,
 }
 
 /// What is bought as soon as there is enough for it.
@@ -1066,7 +1168,7 @@ pub struct PowerView {
     /// Multiplies the speed of what is plugged in.
     pub voltage: f64,
     /// Whether each [`Plug`] is in, in their order.
-    pub plugged: [bool; 4],
+    pub plugged: [bool; Plug::ALL.len()],
     /// The part of what the snakes make that each plug takes.
     pub takes: f64,
     /// Missing until surges are possible.
@@ -1402,7 +1504,7 @@ mod tests {
         let earned = Stock::ore(54.0 * 4.0);
         assert_eq!((game.stock, game.paid.earned), (earned, earned));
         game.act(Action::Buy(Upgrade::MinesYield)).unwrap();
-        let price = Upgrade::MinesYield.price(0, 0).unwrap();
+        let price = Upgrade::MinesYield.price(0, 0, 0).unwrap();
         assert_eq!(game.stock.ore, earned.ore - price.ore);
         assert_eq!(
             game.act(Action::Buy(Upgrade::MinesCrew)),
@@ -1568,10 +1670,92 @@ mod tests {
             let offer = offers.clone().find(|offer| offer.upgrade == upgrade);
             offer.unwrap().price.unwrap()
         };
-        let full = |upgrade: Upgrade| upgrade.price(0, 0).unwrap();
+        let full = |upgrade: Upgrade| upgrade.price(0, 0, 0).unwrap();
         let chord = price(Upgrade::MinesChord);
         assert!(chord.ore <= full(Upgrade::MinesChord).ore / 9.0);
         assert_eq!(price(Upgrade::MinesYield), full(Upgrade::MinesYield));
+    }
+
+    #[test]
+    fn sudoku_opens_by_itself_once_there_is_enough_acclaim() {
+        use sudoku::SudokuMove;
+        let write = Action::Sudoku(SudokuMove::Write { cell: 0, digit: 1 });
+        let mut game = Game::new(3);
+        assert_eq!(game.act(write), Err(MoveError::NotNow));
+        for (edition, acclaim) in [(2, 499_u64), (3, 500)] {
+            game.editions.lifetime = (acclaim as f64 + 0.5).powi(3) * FIRST_ACCLAIM;
+            assert_eq!(game.view().opening.map(|next| next.at), Some(500));
+            game.act(Action::Publish).unwrap();
+            let view = game.view();
+            assert_eq!((view.build.edition, view.build.acclaim), (edition, acclaim));
+            assert_eq!(view.sudoku.is_some(), acclaim >= 500);
+        }
+        let view = game.view();
+        assert_eq!(view.sudoku.map(|desk| desk.digits.len()), Some(16));
+        assert!(
+            view.offers
+                .iter()
+                .all(|offer| offer.upgrade != Upgrade::SudokuDesk)
+        );
+        assert!(game.is_valid());
+        // An older save with enough Acclaim gets it as well.
+        let mut old = game.clone();
+        old.owned = Owned::default();
+        old.sudoku = sudoku::Desk::default();
+        old.wake();
+        assert!(old.view().sudoku.is_some() && old.is_valid());
+    }
+
+    #[test]
+    fn research_reaches_every_game() {
+        let mut game = Game::new(5);
+        game.cheat(1e12);
+        game.editions.acclaim = 1000;
+        game.open_games();
+        for upgrade in [
+            Upgrade::MinesChord,
+            Upgrade::MinesCrew,
+            Upgrade::SudokuMarks,
+            Upgrade::SudokuLast,
+            Upgrade::SudokuGrids,
+        ] {
+            game.act(Action::Buy(upgrade)).unwrap();
+        }
+        let before = game.view();
+        let ways = [
+            (Upgrade::StudyLines, 1),
+            (Upgrade::StudyShifts, 1),
+            (Upgrade::StudyPairs, 1),
+            (Upgrade::StudyReviews, 2),
+            (Upgrade::StudyPractice, 1),
+        ];
+        for (upgrade, level) in ways {
+            for _ in 0..level {
+                game.owned.add(upgrade);
+            }
+        }
+        let after = game.view();
+        let acclaim = (1.0 + 0.1 * 1000.0) / (1.0 + 0.05 * 1000.0);
+        let bots = after.rates.ore / before.rates.ore;
+        assert!((bots / (4.0 * 1.25 * acclaim) - 1.0).abs() < 1e-9, "{bots}");
+        let hand = after.hand_pay[GameId::Merge] / before.hand_pay[GameId::Merge];
+        assert!((hand / (2.0 * acclaim) - 1.0).abs() < 1e-9, "{hand}");
+
+        let crew = |game: &Game| {
+            let mut offers = game.offers().into_iter();
+            offers
+                .find(|offer| offer.upgrade == Upgrade::MinesCrew)
+                .unwrap()
+                .highest
+        };
+        assert_eq!(crew(&game), Some(8));
+        game.owned.add(Upgrade::StudyOffices);
+        assert_eq!(crew(&game), Some(10));
+        for _ in 1..10 {
+            game.owned.add(Upgrade::MinesCrew);
+        }
+        game.crews.hire(&game.owned);
+        assert!(game.is_valid());
     }
 
     #[test]

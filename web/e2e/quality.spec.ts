@@ -3,7 +3,10 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 import { busyGame, cell, go, loadSave, open, plainTower, test } from './helpers'
 
-const pages = ['Minesweeper', '2048', 'Hanoi', 'Snake', 'Editions']
+const pages = ['Minesweeper', '2048', 'Hanoi', 'Snake', 'Sudoku', 'Editions']
+
+/** Shows the research and the pencil marks as well. */
+const study = { sudokuMarks: 1, sudokuLast: 1, sudokuGrids: 1 }
 
 /** Faults on the page as it looks once everything has arrived. */
 async function faults(page: Page) {
@@ -21,7 +24,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.getByRole('button', { name: 'How to play' }).click()
     expect(await faults(page), 'cards').toEqual([])
     await page.getByRole('button', { name: 'Let’s play' }).click()
-    await loadSave(page, busyGame({ owned: { plug: 1, surge: 1 } }))
+    await loadSave(page, busyGame({ owned: { plug: 1, surge: 1, ...study } }))
     for (const name of pages) {
       await go(page, name)
       await expect(page.locator('main h2')).toBeVisible()
@@ -45,6 +48,8 @@ test('works in a theme that has nothing to do with paper', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Tower of Hanoi No. 1' })).toBeVisible()
   await go(page, 'Snake')
   await expect(page.getByRole('heading', { name: 'Snake No. 1' })).toBeVisible()
+  await go(page, 'Sudoku')
+  await expect(page.getByRole('heading', { name: 'Sudoku No. 1' })).toBeVisible()
 })
 
 test('the chosen edition is remembered', async ({ page }) => {
@@ -62,11 +67,11 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   await page.getByRole('button', { name: 'How to play' }).click()
   expect(await overflow(), 'cards').toBeLessThanOrEqual(0)
   await page.getByRole('button', { name: 'Let’s play' }).click()
-  const stock = { ore: 123_456, alloy: 98_765.4, hours: 0.0123, charge: 99_999 }
+  const stock = { ore: 123_456, alloy: 98_765.4, hours: 0.0123, charge: 99_999, insight: 1.23e14 }
   // Without a head start, new boards are untouched and may be swapped freely.
   await loadSave(
     page,
-    busyGame({ stock, owned: { minesOpening: 0, minesPlots: 4, plug: 1, surge: 1 } }),
+    busyGame({ stock, owned: { minesOpening: 0, minesPlots: 4, plug: 1, surge: 1, ...study } }),
   )
   const sizes = page.getByRole('group', { name: 'Board size' })
   for (const size of ['Small', 'Medium', 'Large', 'Huge', 'Expert']) {
@@ -133,6 +138,10 @@ test('nothing moves for players who prefer less motion', async ({ page }) => {
   await page.keyboard.press('n')
   await page.keyboard.press('ArrowUp')
   await page.waitForTimeout(600)
+  await go(page, 'Sudoku')
+  await page.keyboard.press('n')
+  for (const key of ['1', '2', '3', '4']) await page.keyboard.press(key)
+  await page.waitForTimeout(300)
   const moves = await page.evaluate(() => [...(window as unknown as { moves: Set<string> }).moves])
   expect(moves).toEqual([])
 })

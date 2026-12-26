@@ -31,7 +31,10 @@ export const board = (page: Page) =>
 /** Opens the game as somebody who has read the picture cards before. */
 export async function open(page: Page, path = '/') {
   await page.addInitScript(() => {
-    localStorage.setItem('back-page:met', JSON.stringify(['mines', 'merge', 'tower', 'snake']))
+    localStorage.setItem(
+      'back-page:met',
+      JSON.stringify(['mines', 'merge', 'tower', 'snake', 'sudoku']),
+    )
   })
   await page.goto(path)
   await expect(cell(page, 0)).toBeVisible()
@@ -71,10 +74,12 @@ export async function loadSave(page: Page, save: string) {
   await page.getByRole('button', { name: 'Replace my game with this' }).click()
 }
 
+type Resource = 'ore' | 'alloy' | 'hours' | 'charge' | 'insight'
+
 /** Parts of a save that tests change. */
 interface Changes {
   clock?: number
-  stock?: { ore: number; alloy: number; hours: number; charge: number }
+  stock?: Partial<Record<Resource, number>>
   editions?: { number: number; acclaim: number; lifetime: number; can_forget: boolean }
   /** Levels that differ from two of everything. */
   owned?: Record<string, number>
@@ -93,7 +98,8 @@ export function busyGame({ owned, editions, helping = false, ...changes }: Chang
   )
   Object.assign(save.game, { clock: Date.now() }, changes)
   save.game.helpers.on.fill(helping)
-  const levels = Object.entries<number>({ ...save.game.owned, ...owned })
+  const sudoku = { sudokuDesk: 1, sudokuCrew: 2 }
+  const levels = Object.entries<number>({ ...save.game.owned, ...sudoku, ...owned })
   save.game.owned = Object.fromEntries(levels.filter(([, level]) => level > 0))
   return btoa(JSON.stringify(save))
 }
@@ -116,5 +122,4 @@ export const go = (page: Page, name: string) =>
   page.getByRole('navigation').getByRole('button', { name }).click()
 
 /** What the page says is in stock, such as "1.33M". */
-export const stock = (page: Page, name: 'ore' | 'alloy' | 'hours' | 'charge') =>
-  page.locator(`[data-stock="${name}"]`)
+export const stock = (page: Page, name: Resource) => page.locator(`[data-stock="${name}"]`)

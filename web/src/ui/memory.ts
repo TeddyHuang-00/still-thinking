@@ -23,3 +23,6 @@ export function remembered(key: string) {
     },
   }
 }
+
+/** The games that the player has read the picture cards of. */
+export const met = remembered('met')

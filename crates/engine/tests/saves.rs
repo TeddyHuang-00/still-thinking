@@ -3,6 +3,7 @@ use engine::{
     grid::Direction,
     merge::MergeMove,
     mines::{Density, MinesMove, MinesSize},
+    power::Plug,
     save::{self, LoadError},
     shop::Upgrade,
     snake::SnakeMove,
@@ -148,7 +149,8 @@ fn a_surge_from_before_each_game_had_its_own_is_over() {
     let mut save: Value = serde_json::from_str(&save::write(&played())).unwrap();
     save["game"]["power"] = json!({ "plugged": ["merge"], "surge": 30.0 });
     let power = save::read(&save.to_string()).unwrap().view().power.unwrap();
-    assert_eq!(power.plugged, [false, true, false, false]);
+    let merge = Plug::ALL.map(|plug| plug == Plug::Merge);
+    assert_eq!(power.plugged, merge);
     let running = power.surge.unwrap().running;
     assert!(running.iter().all(|surge| surge.left == 0.0));
 }

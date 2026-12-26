@@ -1,10 +1,10 @@
 import type { GameId, Plug, Stock } from './protocol'
 
 /** Every game, in the order that the engine lists them. */
-export const games: GameId[] = ['mines', 'merge', 'tower', 'snake']
+export const games: GameId[] = ['mines', 'merge', 'tower', 'snake', 'sudoku']
 
 /** Everything that can be plugged in, in the order that the engine lists it. */
-export const plugs: Plug[] = ['mines', 'merge', 'tower', 'hand']
+export const plugs: Plug[] = ['mines', 'merge', 'tower', 'hand', 'sudoku']
 
 /** What each game makes. */
 export const makes: Record<GameId, keyof Stock> = {
@@ -12,6 +12,7 @@ export const makes: Record<GameId, keyof Stock> = {
   merge: 'alloy',
   tower: 'hours',
   snake: 'charge',
+  sudoku: 'insight',
 }
 
 /** The game that makes each resource, which lends it its colour. */

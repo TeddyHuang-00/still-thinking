@@ -6,6 +6,8 @@
 
 <script lang="ts">
   import Drain from './Drain.svelte'
+  import Icon from './Icon.svelte'
+  import { pageIcons } from './icons'
   import { arrive } from './motion'
 
   interface Props {
@@ -18,7 +20,7 @@
   let { pages, current, label, onchoose }: Props = $props()
 </script>
 
-<nav aria-label={label} in:arrive={{ from: 1 }}>
+<nav aria-label={label} class={{ many: pages.length > 5 }} in:arrive={{ from: 1 }}>
   {#each pages as { id, name, hint, surge } (id)}
     <button
       type="button"
@@ -27,7 +29,8 @@
       in:arrive
       onclick={() => onchoose(id)}
     >
-      <span class={{ hint: hint && id !== current }}>{name}</span>
+      <span class="icon"><Icon path={pageIcons[id]} /></span>
+      <span class={['name', { hint: hint && id !== current }]}>{name}</span>
       {#if surge && surge.left > 0}<span class="surge"><Drain {...surge} /></span>{/if}
     </button>
   {/each}
@@ -52,6 +55,10 @@
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
+  }
+
+  .icon {
+    display: none;
   }
 
   [aria-current] {
@@ -116,6 +123,58 @@
 
     .surge {
       inset: -4px 0 auto;
+    }
+
+    /* Pictures need less room than names. Only the current page has both, since its
+       name may use the room of its neighbours. */
+    .many .icon {
+      display: grid;
+      place-items: center;
+    }
+
+    .many .name {
+      position: absolute;
+      inset: auto auto 0.3rem 50%;
+      translate: -50% 0;
+      font-size: 0.72rem;
+      line-height: 1;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    .many button {
+      padding-block: 0.45rem;
+    }
+
+    .many [aria-current] {
+      padding-bottom: 1.2rem;
+      color: var(--accent);
+    }
+
+    .many [aria-current] .name {
+      color: var(--text);
+      opacity: 1;
+    }
+
+    .many button:first-child .name {
+      inset-inline: 0.3rem auto;
+      translate: 0;
+    }
+
+    .many button:last-child .name {
+      inset-inline: auto 0.3rem;
+      translate: 0;
+    }
+
+    .many :has(.hint) .icon::after {
+      position: absolute;
+      top: 0.2rem;
+      right: calc(50% - 1rem);
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background: var(--accent);
+      content: '';
     }
 
     /* There is no room beside the names. */

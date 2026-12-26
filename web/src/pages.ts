@@ -6,6 +6,7 @@ const later = {
   merge: () => import('./games/merge/Merge.svelte'),
   tower: () => import('./games/tower/Tower.svelte'),
   snake: () => import('./games/snake/Snake.svelte'),
+  sudoku: () => import('./games/sudoku/Sudoku.svelte'),
   progress: () => import('./ui/Progress.svelte'),
 } satisfies Record<Exclude<PageId, 'mines'>, () => Promise<{ default: Component }>>
 

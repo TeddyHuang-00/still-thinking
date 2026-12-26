@@ -36,6 +36,12 @@
       <span>{words.next}</span>
       <progress value={build.progress}></progress>
     </label>
+    {#if engine.view!.opening}
+      {const { game, at } = $derived(engine.view!.opening)}
+      <p class="opening" style:--accent="var(--{game}-accent)">
+        {words.opening(text.games[game], at)}
+      </p>
+    {/if}
     <Confirm
       question={words.question(build.pending)}
       confirm={terms.newEdition}
@@ -159,6 +165,13 @@
     gap: 0.35rem;
     color: var(--text-soft);
     font-size: 0.9rem;
+  }
+
+  /* The next game to look forward to. */
+  .opening {
+    padding-left: 0.7rem;
+    border-left: 4px solid var(--accent);
+    font-weight: 600;
   }
 
   progress {

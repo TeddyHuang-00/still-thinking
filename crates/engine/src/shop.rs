@@ -10,6 +10,7 @@ use crate::{
     power::{SURGES, VOLTAGES},
     snake::{self, COURTS, Speed},
     stock::Stock,
+    sudoku::{self, rules::SudokuSize, solver::Technique},
     tower::{self, plan::TALLEST},
 };
 
@@ -21,10 +22,40 @@ pub enum GameId {
     Merge,
     Tower,
     Snake,
+    Sudoku,
 }
 
 impl GameId {
-    pub const ALL: [Self; 4] = [Self::Mines, Self::Merge, Self::Tower, Self::Snake];
+    pub const ALL: [Self; 5] = [
+        Self::Mines,
+        Self::Merge,
+        Self::Tower,
+        Self::Snake,
+        Self::Sudoku,
+    ];
+
+    /// The Acclaim that opens a game by itself. The others have to be bought.
+    pub fn opens_at(self) -> Option<u64> {
+        match self {
+            Self::Mines | Self::Merge | Self::Tower | Self::Snake => None,
+            Self::Sudoku => Some(500),
+        }
+    }
+
+    pub fn desk(self) -> Option<Upgrade> {
+        match self {
+            Self::Mines => None,
+            Self::Merge => Some(Upgrade::MergeDesk),
+            Self::Tower => Some(Upgrade::TowerDesk),
+            Self::Snake => Some(Upgrade::SnakeDesk),
+            Self::Sudoku => Some(Upgrade::SudokuDesk),
+        }
+    }
+
+    /// Whether its boards are solved by reasoning alone.
+    pub fn is_logic(self) -> bool {
+        matches!(self, Self::Mines | Self::Sudoku)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -142,10 +173,47 @@ pub enum Upgrade {
     Queue,
     /// Tools from earlier editions come back by themselves.
     Habits,
+    /// Sudoku. Nobody buys it: it opens at some Acclaim.
+    SudokuDesk,
+    SudokuYield,
+    SudokuCrew,
+    SudokuPace,
+    /// Shows what each cell may still hold.
+    SudokuMarks,
+    /// The last cell of a row, column or box fills itself.
+    SudokuLast,
+    /// Grids of 6 × 6 and 9 × 9, for the player and the bots.
+    SudokuGrids,
+    /// Forgives wrong digits.
+    SudokuEraser,
+    /// Finished rows, columns and boxes pay at once.
+    SudokuHouse,
+    /// Grids that take harder techniques.
+    SudokuGrades,
+    SudokuHelper,
+    /// Cells with one digit left fill themselves.
+    SudokuDominoes,
+    /// Writes a digit everywhere.
+    SudokuStamp,
+    SudokuNext,
+    /// Research: a technique for Sudoku bots, and better pay for all logic bots.
+    StudyLines,
+    StudyPairs,
+    StudyWings,
+    /// Research: boards solved by hand pay more.
+    StudyPractice,
+    /// Research: helpers work faster.
+    StudyTempo,
+    /// Research: every crew has room for more bots.
+    StudyOffices,
+    /// Research: all bots work faster.
+    StudyShifts,
+    /// Research: each point of Acclaim adds more.
+    StudyReviews,
 }
 
-/// Most bots a game can have.
-const CREW: u32 = 8;
+/// Most bots a game can have before there is room for more.
+pub const CREW: u32 = 8;
 const PACES: u32 = 15;
 /// What an upgrade costs and when it appears.
 #[derive(Clone, Copy, Debug)]
@@ -167,6 +235,8 @@ enum Price {
     Growing(Stock, f64),
     /// What each level costs in one currency.
     Listed(fn(f64) -> Stock, &'static [f64]),
+    /// Not for sale.
+    Given,
 }
 
 /// Something that raises a number.
@@ -191,7 +261,22 @@ fn tool(needs: Upgrade, currency: fn(f64) -> Stock, prices: &'static [f64]) -> T
     }
 }
 
+/// Something that comes by itself.
+fn given() -> Terms {
+    Terms {
+        needs: None,
+        edition: 1,
+        highest: Some(1),
+        price: Price::Given,
+        tool: false,
+    }
+}
+
 impl Terms {
+    pub fn is_given(self) -> bool {
+        matches!(self.price, Price::Given)
+    }
+
     fn since_edition(self, edition: u32) -> Self {
         Self { edition, ..self }
     }
@@ -206,7 +291,7 @@ impl Terms {
 }
 
 impl Upgrade {
-    pub const ALL: [Self; 65] = [
+    pub const ALL: [Self; 87] = [
         Self::MinesChord,
         Self::MinesFlags,
         Self::MinesChain,
@@ -272,6 +357,28 @@ impl Upgrade {
         Self::SnakeCrew,
         Self::SnakePace,
         Self::SnakeLogic,
+        Self::SudokuDesk,
+        Self::SudokuMarks,
+        Self::SudokuLast,
+        Self::SudokuGrids,
+        Self::SudokuEraser,
+        Self::SudokuHouse,
+        Self::SudokuGrades,
+        Self::SudokuHelper,
+        Self::SudokuDominoes,
+        Self::SudokuStamp,
+        Self::SudokuNext,
+        Self::SudokuYield,
+        Self::SudokuCrew,
+        Self::SudokuPace,
+        Self::StudyLines,
+        Self::StudyPairs,
+        Self::StudyWings,
+        Self::StudyPractice,
+        Self::StudyTempo,
+        Self::StudyOffices,
+        Self::StudyShifts,
+        Self::StudyReviews,
     ];
 
     /// What it takes to buy it, and from when on it is for sale.
@@ -363,6 +470,39 @@ impl Upgrade {
             Self::Plug => tool(Self::SnakeCrew, charge, &[1800.0, 8e6, 3e9]),
             Self::Surge => tool(Self::Plug, charge, &[20e3, 40e6, 40e9]),
             Self::Voltage => tool(Self::Plug, charge, &[25e6, 1e9, 100e9]).since_edition(2),
+
+            _ => self.terms_in_act_two(),
+        }
+    }
+
+    fn terms_in_act_two(self) -> Terms {
+        let (hours, insight) = (Stock::hours, Stock::insight);
+        match self {
+            Self::SudokuDesk => given(),
+            Self::SudokuYield => number(Self::SudokuDesk, None, insight(3000.0), 1.6),
+            Self::SudokuCrew => number(Self::SudokuDesk, Some(CREW), hours(1e10), 8.0),
+            Self::SudokuPace => number(Self::SudokuCrew, Some(PACES), insight(20e3), 4.0),
+
+            Self::SudokuMarks => tool(Self::SudokuDesk, insight, &[2000.0]),
+            Self::SudokuLast => tool(Self::SudokuMarks, insight, &[8000.0]),
+            Self::SudokuGrids => tool(Self::SudokuLast, insight, &[20e3, 400e3]),
+            Self::SudokuEraser => tool(Self::SudokuGrids, insight, &[60e3, 10e6]),
+            Self::SudokuHouse => tool(Self::SudokuGrids, insight, &[150e3]),
+            Self::SudokuGrades => tool(Self::StudyLines, insight, &[3e6, 60e6, 2e9]),
+            Self::SudokuHelper => tool(Self::SudokuHouse, insight, &[1e6, 50e6, 3e9, 200e9]),
+            Self::SudokuDominoes => tool(Self::SudokuHelper, insight, &[20e6]),
+            Self::SudokuStamp => tool(Self::SudokuDominoes, insight, &[300e6, 30e9]),
+            Self::SudokuNext => tool(Self::SudokuDominoes, insight, &[1e9]),
+
+            Self::StudyLines => tool(Self::SudokuGrids, insight, &[100e3]),
+            Self::StudyPairs => tool(Self::StudyLines, insight, &[10e6]),
+            Self::StudyWings => tool(Self::StudyPairs, insight, &[1e9]),
+            Self::StudyPractice => tool(Self::StudyLines, insight, &[1e6, 100e6, 10e9]),
+            Self::StudyTempo => tool(Self::StudyPractice, insight, &[5e6, 5e9]),
+            Self::StudyOffices => tool(Self::StudyLines, insight, &[5e6, 5e9]),
+            Self::StudyShifts => tool(Self::StudyLines, insight, &[2e6, 200e6, 20e9]),
+            Self::StudyReviews => tool(Self::StudyPairs, insight, &[50e6, 20e9]),
+            _ => unreachable!("{self:?} belongs to the first act"),
         }
     }
 
@@ -411,12 +551,25 @@ impl Upgrade {
             | Self::SnakeOpen
             | Self::SnakeNext
             | Self::SnakeReach => Some(GameId::Snake),
+            Self::SudokuMarks
+            | Self::SudokuLast
+            | Self::SudokuGrids
+            | Self::SudokuEraser
+            | Self::SudokuHouse
+            | Self::SudokuGrades
+            | Self::SudokuHelper
+            | Self::SudokuDominoes
+            | Self::SudokuStamp
+            | Self::SudokuNext => Some(GameId::Sudoku),
             _ => None,
         }
     }
 
-    pub fn highest(self) -> Option<u32> {
-        self.terms().highest
+    /// The highest level when every crew has room for some more bots.
+    pub fn highest(self, room: u32) -> Option<u32> {
+        let is_crew = GameId::ALL.into_iter().any(|game| crew(game) == self);
+        let highest = self.terms().highest?;
+        Some(highest + if is_crew { room } else { 0 })
     }
 
     pub fn needs(self) -> Option<Self> {
@@ -425,18 +578,29 @@ impl Upgrade {
 
     /// The price of the next level for someone who has `level` already. Levels of a
     /// tool that an earlier edition reached, up to `known`, cost far less.
-    pub fn price(self, level: u32, known: u32) -> Option<Stock> {
-        let terms = self.terms();
-        if terms.highest.is_some_and(|highest| level >= highest) {
+    pub fn price(self, level: u32, known: u32, room: u32) -> Option<Stock> {
+        if self.highest(room).is_some_and(|highest| level >= highest) {
             return None;
         }
-        let full = match terms.price {
+        let full = match self.terms().price {
+            Price::Given => return None,
             Price::Growing(base, growth) => base * growth.powi(level as i32),
             Price::Listed(currency, prices) => currency(prices[level as usize]),
         };
         let share = if level < known { KNOWN } else { 1.0 };
         // Whole numbers are easier to read and compare.
         Some((full * share).map(f64::ceil))
+    }
+}
+
+/// The upgrade that hires bots for a game.
+fn crew(game: GameId) -> Upgrade {
+    match game {
+        GameId::Mines => Upgrade::MinesCrew,
+        GameId::Merge => Upgrade::MergeCrew,
+        GameId::Tower => Upgrade::TowerCrew,
+        GameId::Snake => Upgrade::SnakeCrew,
+        GameId::Sudoku => Upgrade::SudokuCrew,
     }
 }
 
@@ -471,7 +635,9 @@ impl Owned {
 
     pub fn is_on_offer(&self, upgrade: Upgrade, edition: u32) -> bool {
         let terms = upgrade.terms();
-        edition >= terms.edition && terms.needs.is_none_or(|needed| self.has(needed))
+        !terms.is_given()
+            && edition >= terms.edition
+            && terms.needs.is_none_or(|needed| self.has(needed))
     }
 
     pub fn add(&mut self, upgrade: Upgrade) {
@@ -495,19 +661,15 @@ impl Owned {
         }
     }
 
-    pub fn is_valid(&self, edition: u32) -> bool {
+    pub fn is_valid(&self, edition: u32, room: u32) -> bool {
         self.iter().all(|(upgrade, level)| {
-            level <= upgrade.highest().unwrap_or(10_000) && self.is_on_offer(upgrade, edition)
+            level <= upgrade.highest(room).unwrap_or(10_000)
+                && (upgrade.terms().is_given() || self.is_on_offer(upgrade, edition))
         })
     }
 
     pub fn is_open(&self, game: GameId) -> bool {
-        match game {
-            GameId::Mines => true,
-            GameId::Merge => self.has(Upgrade::MergeDesk),
-            GameId::Tower => self.has(Upgrade::TowerDesk),
-            GameId::Snake => self.has(Upgrade::SnakeDesk),
-        }
+        game.desk().is_none_or(|desk| self.has(desk))
     }
 
     /// What an upgrade is worth at a level, in the unit that suits it.
@@ -516,24 +678,39 @@ impl Owned {
         // Adds up steadily, and doubles at round numbers.
         let doubling = |every: u32| (1.0 + 0.5 * steps) * 2_f64.powi((level / every) as i32);
         match upgrade {
-            Upgrade::MinesYield | Upgrade::MergeYield | Upgrade::SnakeYield => doubling(10),
-            Upgrade::MinesPace | Upgrade::MergePace | Upgrade::TowerPace | Upgrade::SnakePace => {
-                0.5 * 1.2_f64.powi(level as i32)
-            }
+            Upgrade::MinesYield
+            | Upgrade::MergeYield
+            | Upgrade::SnakeYield
+            | Upgrade::SudokuYield => doubling(10),
+            Upgrade::MinesPace
+            | Upgrade::MergePace
+            | Upgrade::TowerPace
+            | Upgrade::SnakePace
+            | Upgrade::SudokuPace => 0.5 * 1.2_f64.powi(level as i32),
             Upgrade::TowerDisks => f64::from(SHORTEST) + steps,
             Upgrade::Nights => NIGHTS[(level as usize).min(NIGHTS.len() - 1)],
             Upgrade::Overtime | Upgrade::Calendar => 1.0 + 0.1 * steps,
             // Moves in a second.
-            Upgrade::MinesHelper | Upgrade::MergeHelper | Upgrade::TowerHelper => {
-                0.125 * 2_f64.powi(level as i32)
-            }
+            Upgrade::MinesHelper
+            | Upgrade::MergeHelper
+            | Upgrade::TowerHelper
+            | Upgrade::SudokuHelper => 0.125 * 2_f64.powi(level as i32),
             // A snake needs far more of them.
             Upgrade::SnakeHelper => 0.5 * 2_f64.powi(level as i32),
             Upgrade::SnakeCourt => f64::from(COURTS[(level as usize).min(COURTS.len() - 1)]),
             Upgrade::SnakeSpeed => fastest(level).pace(),
-            Upgrade::TowerGrip => 1.0 + steps,
             Upgrade::Voltage => 1.0 + VOLTAGES[(level as usize).min(VOLTAGES.len() - 1)],
             Upgrade::Surge => SURGES[(level as usize).min(SURGES.len() - 1)],
+            Upgrade::SudokuGrids => f64::from(grid(level).side()),
+            Upgrade::TowerGrip
+            | Upgrade::StudyLines
+            | Upgrade::StudyPairs
+            | Upgrade::StudyWings => 1.0 + steps,
+            Upgrade::StudyPractice => [1.0, 2.0, 3.5, 6.0][(level as usize).min(3)],
+            Upgrade::StudyTempo => 1.5_f64.powi(level as i32),
+            Upgrade::StudyOffices => 2.0 * steps,
+            Upgrade::StudyShifts => 1.25_f64.powi(level as i32),
+            Upgrade::StudyReviews => 1.0 + 0.5 * steps,
             Upgrade::Queue => f64::from(SLOTS[(level as usize).min(SLOTS.len() - 1)]),
             _ => steps,
         }
@@ -549,13 +726,39 @@ impl Owned {
         1.0 + EXAMPLE * f64::from(tools.map(|(_, level)| level).sum::<u32>())
     }
 
+    /// What learnt techniques multiply the pay of a game's bots by.
+    pub fn reasoning(&self, game: GameId) -> f64 {
+        if !game.is_logic() {
+            return 1.0;
+        }
+        let techniques = [
+            Upgrade::StudyLines,
+            Upgrade::StudyPairs,
+            Upgrade::StudyWings,
+        ];
+        techniques
+            .map(|technique| self.total(technique))
+            .iter()
+            .product()
+    }
+
+    /// What research multiplies the pay of boards solved by hand by.
+    pub fn practice(&self) -> f64 {
+        self.total(Upgrade::StudyPractice)
+    }
+
+    /// How much more each point of Acclaim adds.
+    pub fn reviews(&self) -> f64 {
+        self.total(Upgrade::StudyReviews)
+    }
+
+    /// How many more bots each crew has room for.
+    pub fn room(&self) -> u32 {
+        self.total(Upgrade::StudyOffices) as u32
+    }
+
     pub fn crew(&self, game: GameId) -> u32 {
-        self.level(match game {
-            GameId::Mines => Upgrade::MinesCrew,
-            GameId::Merge => Upgrade::MergeCrew,
-            GameId::Tower => Upgrade::TowerCrew,
-            GameId::Snake => Upgrade::SnakeCrew,
-        })
+        self.level(crew(game))
     }
 
     /// Moves each bot makes in a second.
@@ -565,8 +768,9 @@ impl Owned {
             GameId::Merge => Upgrade::MergePace,
             GameId::Tower => Upgrade::TowerPace,
             GameId::Snake => Upgrade::SnakePace,
+            GameId::Sudoku => Upgrade::SudokuPace,
         });
-        own * self.total(Upgrade::Overtime)
+        own * self.total(Upgrade::Overtime) * self.total(Upgrade::StudyShifts)
     }
 
     /// Multiplies what boards pay, whoever solves them.
@@ -579,6 +783,7 @@ impl Owned {
             }
             GameId::Tower => 1.0,
             GameId::Snake => self.total(Upgrade::SnakeYield),
+            GameId::Sudoku => self.total(Upgrade::SudokuYield),
         };
         own * self.total(Upgrade::Calendar)
     }
@@ -608,9 +813,10 @@ impl Owned {
             GameId::Merge => Upgrade::MergeHelper,
             GameId::Tower => Upgrade::TowerHelper,
             GameId::Snake => Upgrade::SnakeHelper,
+            GameId::Sudoku => Upgrade::SudokuHelper,
         };
         if self.has(upgrade) {
-            self.total(upgrade)
+            self.total(upgrade) * self.total(Upgrade::StudyTempo)
         } else {
             0.0
         }
@@ -659,6 +865,26 @@ impl Owned {
             reach: count(Upgrade::SnakeReach),
             next: self.has(Upgrade::SnakeNext),
         }
+    }
+
+    pub fn sudoku_tools(&self) -> sudoku::Tools {
+        let count = |upgrade| self.level(upgrade) as u8;
+        sudoku::Tools {
+            largest: self.grid(),
+            hardest: Technique::at(self.level(Upgrade::SudokuGrades)),
+            marks: self.has(Upgrade::SudokuMarks),
+            last: self.has(Upgrade::SudokuLast),
+            house: self.has(Upgrade::SudokuHouse),
+            dominoes: self.has(Upgrade::SudokuDominoes),
+            erasers: count(Upgrade::SudokuEraser),
+            stamps: count(Upgrade::SudokuStamp),
+            next: self.has(Upgrade::SudokuNext),
+        }
+    }
+
+    /// The largest Sudoku grids.
+    pub fn grid(&self) -> SudokuSize {
+        grid(self.level(Upgrade::SudokuGrids))
     }
 
     /// The side of the next Snake court.
@@ -723,6 +949,26 @@ impl Owned {
     pub fn snake_skill(&self) -> snake::bot::Skill {
         snake::bot::Skill::at(self.level(Upgrade::SnakeLogic))
     }
+
+    /// Sudoku bots learn from research, one technique after the other.
+    pub fn sudoku_skill(&self) -> Technique {
+        let techniques = [
+            Upgrade::StudyLines,
+            Upgrade::StudyPairs,
+            Upgrade::StudyWings,
+        ];
+        Technique::at(
+            techniques
+                .map(|technique| self.level(technique))
+                .iter()
+                .sum(),
+        )
+    }
+}
+
+fn grid(level: u32) -> SudokuSize {
+    let sizes = SudokuSize::ALL;
+    sizes[(level as usize).min(sizes.len() - 1)]
 }
 
 /// The fastest speed that a snake can be set to.
@@ -743,9 +989,14 @@ mod tests {
                 needed = needed.and_then(Upgrade::needs);
             }
             assert_eq!(needed, None, "{upgrade:?} needs itself");
-            assert_ne!(upgrade.price(0, 1), Some(Stock::default()));
-            let end = upgrade.highest().unwrap_or(500);
-            assert_eq!(upgrade.price(end, 0).is_none(), upgrade.highest().is_some());
+            if upgrade.terms().is_given() {
+                assert_eq!(upgrade.price(0, 0, 0), None);
+                continue;
+            }
+            assert_ne!(upgrade.price(0, 1, 0), Some(Stock::default()));
+            let highest = upgrade.highest(0);
+            let end = highest.unwrap_or(500);
+            assert_eq!(upgrade.price(end, 0, 0).is_none(), highest.is_some());
             for level in 0..end {
                 let effect = |level| Owned::effect(upgrade, level);
                 assert!(effect(level + 1) > effect(level), "{upgrade:?} {level}");

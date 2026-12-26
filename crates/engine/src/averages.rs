@@ -9,6 +9,7 @@ use crate::{
     pay,
     rng::Rng,
     snake::{self, COURTS},
+    sudoku::{self, rules::SudokuSize, solver::Technique},
     tower::{self, Shape},
 };
 
@@ -48,6 +49,14 @@ const SNAKE: [[f64; 5]; 4] = [
     [0.639, 0.816, 0.991, 1.165, 1.499],
 ];
 
+/// Insight for each move, by technique and then by size.
+const SUDOKU: [[f64; 3]; 4] = [
+    [0.745, 1.386, 2.739],
+    [0.745, 1.493, 4.202],
+    [0.745, 1.530, 6.158],
+    [0.745, 3.220, 9.725],
+];
+
 pub fn ore(skill: mines::solver::Skill, size: MinesSize) -> f64 {
     MINES[skill as usize][size as usize]
 }
@@ -59,6 +68,10 @@ pub fn merging(skill: merge::bot::Skill, side: u8) -> Merging {
 pub fn charge(skill: snake::bot::Skill, side: u8) -> f64 {
     let court = COURTS.iter().position(|&court| court == side);
     SNAKE[skill as usize][court.unwrap_or(0)]
+}
+
+pub fn insight(technique: Technique, size: SudokuSize) -> f64 {
+    SUDOKU[technique as usize][size as usize]
 }
 
 /// Hours for each move of a tower bot. Bots waste no moves, so this is exact.

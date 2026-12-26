@@ -12,7 +12,7 @@ use crate::{
     shop::{GameId, Owned, Upgrade},
     snake,
     stock::Stock,
-    tower,
+    sudoku, tower,
 };
 
 /// Bots of one game. They take turns, so their boards don't all move at once.
@@ -82,6 +82,9 @@ pub struct Crews {
     tower: Crew<tower::Bot>,
     #[serde(default)]
     snake: Crew<snake::bot::Bot>,
+    /// Not saved either.
+    #[serde(skip)]
+    sudoku: Crew<sudoku::bot::Bot>,
 }
 
 /// What makes the bots of each game better than their upgrades alone would.
@@ -119,6 +122,9 @@ impl Crews {
         self.snake
             .bots
             .resize_with(count(GameId::Snake), || snake::bot::Bot::new(owned.court()));
+        self.sudoku.bots.resize_with(count(GameId::Sudoku), || {
+            sudoku::bot::Bot::new(owned.grid())
+        });
     }
 
     /// Plays real boards for some seconds. 2048 boards are paid for from `stock`,
@@ -176,6 +182,12 @@ impl Crews {
             earned.charge += bot.step(skill, side, rng) * worth(GameId::Snake);
         });
         stock.charge += earned.charge;
+
+        let (technique, size) = (owned.sudoku_skill(), owned.grid());
+        self.sudoku.work(moves(GameId::Sudoku), |bot| {
+            earned.insight += bot.step(technique, size, rng) * worth(GameId::Sudoku);
+        });
+        stock.insight += earned.insight;
         earned
     }
 
@@ -194,6 +206,8 @@ impl Crews {
                 alloy: merging.alloy * worth(GameId::Merge) * working,
                 hours: averages::hours(owned.tower_shape()) * worth(GameId::Tower),
                 charge: averages::charge(owned.snake_skill(), owned.court()) * worth(GameId::Snake),
+                insight: averages::insight(owned.sudoku_skill(), owned.grid())
+                    * worth(GameId::Sudoku),
             },
             ore_used: merging.boards * moves(GameId::Merge) * owned.board_price() * working,
         }
@@ -236,6 +250,12 @@ impl Crews {
                 .bots
                 .iter()
                 .map(|bot| bot.court.picture())
+                .collect(),
+            sudoku: self
+                .sudoku
+                .bots
+                .iter()
+                .map(sudoku::bot::Bot::picture)
                 .collect(),
         }
     }
@@ -301,6 +321,8 @@ pub struct CrewBoards {
     pub tower: Vec<Vec<Vec<u8>>>,
     /// See [`snake::court::Court::picture`] for the meaning of each character.
     pub snake: Vec<String>,
+    /// See [`sudoku::bot::Bot::picture`] for the meaning of each number.
+    pub sudoku: Vec<Vec<u8>>,
 }
 
 #[cfg(test)]
@@ -332,6 +354,11 @@ mod tests {
             (Upgrade::SnakeCrew, 4),
             (Upgrade::SnakePace, 6),
             (Upgrade::SnakeLogic, 1),
+            (Upgrade::SudokuDesk, 1),
+            (Upgrade::SudokuCrew, 4),
+            (Upgrade::SudokuPace, 6),
+            (Upgrade::SudokuGrids, 2),
+            (Upgrade::StudyLines, 1),
         ])
     }
 
@@ -355,6 +382,7 @@ mod tests {
             (lived.alloy, expected.alloy),
             (lived.hours, expected.hours),
             (lived.charge, expected.charge),
+            (lived.insight, expected.insight),
             (used, expected_used),
         ] {
             assert!((lived / expected - 1.0).abs() < 0.05, "{lived} {expected}");

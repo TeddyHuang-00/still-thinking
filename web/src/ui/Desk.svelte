@@ -1,10 +1,3 @@
-<script module lang="ts">
-  import { remembered } from './memory'
-
-  /** The games that the player has read the picture cards of. */
-  const met = remembered('met')
-</script>
-
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { untrack } from 'svelte'
@@ -15,6 +8,7 @@
   import Chips, { type Chip } from './Chips.svelte'
   import Gain from './Gain.svelte'
   import HowTo from './HowTo.svelte'
+  import { met } from './memory'
   import Plug from './Plug.svelte'
   import Shop from './Shop.svelte'
   import Surge from './Surge.svelte'
@@ -34,6 +28,8 @@
     /** Notes about this board, besides those that every game has. */
     chips?: Omit<Chip, 'id'>[]
     bots: Snippet
+    /** What the game does for all the others. */
+    system?: Snippet
   }
 
   let {
@@ -46,6 +42,7 @@
     lesson,
     chips = [],
     bots,
+    system,
   }: Props = $props()
 
   const id = $props.id()
@@ -124,6 +121,7 @@
     {#if engine.power && game !== 'snake' && engine.level(`${game}Crew`) > 0}
       <Plug plug={game} />
     {/if}
+    {@render system?.()}
   </div>
   <div class="shop">
     {#if started}<Shop {game} />{/if}

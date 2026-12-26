@@ -69,6 +69,8 @@ export interface Skins {
     /** Golden food also gets the share of its time that is left. */
     food: Component<{ golden?: number }>
   }
+  /** Draws one digit in the middle of its cell. The puzzle came with the given ones. */
+  sudokuDigit: Component<{ digit: number; given: boolean }>
   /** Marks a finished board. It may wait for `--stamp-delay` to let a last move end. */
   stamp: Component<{ text: string }>
 }

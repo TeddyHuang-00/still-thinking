@@ -27,6 +27,17 @@
     return longest > 0 && longest < 1e7 ? longest : undefined
   })
 
+  /** A few words under the price. */
+  const note = $derived(
+    seconds !== undefined
+      ? words.soon(seconds)
+      : offer.known
+        ? words.again
+        : offer.level > 0
+          ? words.level(offer.level, offer.highest)
+          : '',
+  )
+
   const queue = $derived(engine.queue)
   const hasRoom = $derived(queue && queue.upgrades.length < queue.slots)
   const queued = $derived(queue?.upgrades.includes(offer.upgrade) ?? false)
@@ -63,17 +74,13 @@
       </b>
     {/each}
   </span>
-  <span class="effect">{sold.effect(offer.now, offer.next)}</span>
-  <span class="extra">
-    {#if queued}<strong>{words.queue.listed(offer.tool)}</strong>{/if}
-    {#if seconds !== undefined}
-      {words.soon(seconds)}
-    {:else if offer.known}
-      {words.again}
-    {:else if offer.level > 0}
-      {words.level(offer.level, offer.highest)}
-    {/if}
-  </span>
+  <span class={['effect', { wide: !queued && !note }]}>{sold.effect(offer.now, offer.next)}</span>
+  {#if queued || note}
+    <span class="extra">
+      {#if queued}<strong>{words.queue.listed(offer.tool)}</strong>{/if}
+      {note}
+    </span>
+  {/if}
 </button>
 
 <style>
@@ -140,6 +147,10 @@
   .extra {
     color: var(--text-soft);
     font-size: 0.9rem;
+  }
+
+  .effect.wide {
+    grid-column-end: span 2;
   }
 
   .extra {

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { engine } from './engine/client.svelte'
-  import { games } from './engine/games'
-  import type { GameId, Stock } from './engine/protocol'
+  import { games, makes } from './engine/games'
+  import type { GameId } from './engine/protocol'
   import Mines from './games/mines/Mines.svelte'
   import { load } from './pages'
   import { text } from './text'
@@ -13,6 +13,7 @@
   import Notice from './ui/Notice.svelte'
   import SaveDialog from './ui/SaveDialog.svelte'
   import StockBar from './ui/StockBar.svelte'
+  import { met } from './ui/memory'
   import { soldOn } from './ui/shop'
 
   /** Shorter absences aren't worth a report. */
@@ -24,11 +25,8 @@
   const otherMode = $derived(appearance.mode === 'light' ? 'dark' : 'light')
 
   const pages = $derived.by(() => {
-    const { merge, tower, snake, build, offers } = engine
-    const open: PageId[] = ['mines']
-    if (merge) open.push('merge')
-    if (tower) open.push('tower')
-    if (snake) open.push('snake')
+    const { build, offers } = engine
+    const open: PageId[] = games.filter((game) => engine.isOpen(game))
     if (build && (build.edition > 1 || build.pending > 0 || build.progress > IN_SIGHT)) {
       open.push('progress')
     }
@@ -39,17 +37,12 @@
     return open.map((id) => ({
       id,
       name: id === 'progress' ? appearance.theme!.terms.progress : text.games[id as GameId],
-      hint: affordable(id),
+      // Points at new games as well.
+      hint: affordable(id) || (id !== 'progress' && !met.has(id)),
       surge: engine.power?.surge?.running[games.indexOf(id as GameId)],
     }))
   })
-  const known = $derived.by(() => {
-    const met: (keyof Stock)[] = ['ore']
-    if (engine.merge) met.push('alloy')
-    if (engine.tower) met.push('hours')
-    if (engine.snake) met.push('charge')
-    return met
-  })
+  const known = $derived(games.filter((game) => engine.isOpen(game)).map((game) => makes[game]))
 
   let chosen = $state<PageId>('mines')
   /** A new edition closes pages, perhaps even the one being read. */

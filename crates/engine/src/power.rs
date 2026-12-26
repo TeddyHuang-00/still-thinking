@@ -18,10 +18,17 @@ pub enum Plug {
     Tower,
     /// The boards that the player solves.
     Hand,
+    Sudoku,
 }
 
 impl Plug {
-    pub const ALL: [Self; 4] = [Self::Mines, Self::Merge, Self::Tower, Self::Hand];
+    pub const ALL: [Self; 5] = [
+        Self::Mines,
+        Self::Merge,
+        Self::Tower,
+        Self::Hand,
+        Self::Sudoku,
+    ];
 
     /// The plug on the bots of a game, if they have one.
     pub fn crew(game: GameId) -> Option<Self> {
@@ -30,6 +37,7 @@ impl Plug {
             GameId::Merge => Some(Self::Merge),
             GameId::Tower => Some(Self::Tower),
             GameId::Snake => None,
+            GameId::Sudoku => Some(Self::Sudoku),
         }
     }
 }
@@ -181,7 +189,7 @@ mod tests {
 
     #[test]
     fn every_socket_can_be_used_at_once() {
-        let most = crate::shop::Upgrade::Plug.highest().unwrap();
+        let most = crate::shop::Upgrade::Plug.highest(0).unwrap();
         assert!(TAKE * f64::from(most) < 1.0);
     }
 

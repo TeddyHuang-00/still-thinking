@@ -2,6 +2,7 @@ import type {
   Absence,
   Action,
   ExportReply,
+  GameId,
   ImportReply,
   Request,
   Update,
@@ -40,6 +41,7 @@ class EngineClient {
   merge = $derived(this.view?.merge)
   tower = $derived(this.view?.tower)
   snake = $derived(this.view?.snake)
+  sudoku = $derived(this.view?.sudoku)
   crews = $derived(this.view?.crews)
   offers = $derived(this.view?.offers)
   build = $derived(this.view?.build)
@@ -75,6 +77,10 @@ class EngineClient {
   /** Stops what moves by itself, for when the player looks elsewhere. */
   pause() {
     if (this.snake?.board.status === 'live') this.act({ snake: 'pause' })
+  }
+
+  isOpen(game: GameId): boolean {
+    return Boolean(this[game])
   }
 
   level(upgrade: Upgrade): number {

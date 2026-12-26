@@ -7,7 +7,7 @@
   import { arrive, closeUp } from './motion'
   import Queue from './Queue.svelte'
   import Sale from './Sale.svelte'
-  import { soldOn } from './shop'
+  import { isResearch, soldOn } from './shop'
 
   let { game }: { game: GameId } = $props()
 
@@ -17,10 +17,13 @@
   const words = text.shop
   const id = $props.id()
   const queue = $derived(engine.queue)
-  const here = $derived(engine.offers?.filter((offer) => soldOn(offer.upgrade) === game) ?? [])
+  const here = $derived(
+    engine.offers?.filter(({ upgrade }) => soldOn(upgrade) === game && !isResearch(upgrade)) ?? [],
+  )
   const open = $derived(here.filter((offer) => offer.price))
   /** What a price is worth in ore, which only changes when something is bought. */
-  const worth = ({ ore, alloy, hours, charge }: Stock) => ore + 2 * alloy + 5 * hours + 10 * charge
+  const worth = ({ ore, alloy, hours, charge, insight }: Stock) =>
+    ore + 2 * alloy + 5 * hours + 10 * charge + 20 * insight
   const byWorth = (a: Offer, b: Offer) => worth(a.price!) - worth(b.price!)
   const tools = $derived(open.filter((offer) => offer.tool).sort(byWorth))
   let all = $state(false)
