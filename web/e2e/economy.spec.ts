@@ -1,0 +1,74 @@
+import { expect, test } from '@playwright/test'
+import { almostSolved, busyGame, cell, go, loadSave, open, stock, upgrade } from './helpers'
+
+test('a solved board leads to a first upgrade and a first bot', async ({ page }) => {
+  await open(page)
+  await expect(page.getByRole('heading', { name: 'Upgrades' })).toBeHidden()
+  await loadSave(page, almostSolved())
+  await cell(page, 63).click()
+  await expect(page.getByRole('button', { name: 'Next board pays ×1.25' })).toBeVisible()
+  await page.getByRole('button', { name: 'Bank 216 ore' }).click()
+  await expect(stock(page, 'ore')).toHaveText('216')
+
+  // Too dear, so nothing happens. Playwright has to be forced to try.
+  await expect(upgrade(page, 'minesCrew')).toHaveAttribute('aria-disabled', 'true')
+  await upgrade(page, 'minesCrew').click({ force: true })
+  await expect(stock(page, 'ore')).toHaveText('216')
+
+  await upgrade(page, 'minesYield').click()
+  await expect(stock(page, 'ore')).toHaveText('156')
+  await expect(page.getByText('Boards you solve pay ×2.')).toBeVisible()
+  await expect(upgrade(page, 'minesYield')).toContainText('×2 → ×3')
+})
+
+test('bots play real boards and earn while you watch', async ({ page }) => {
+  await open(page)
+  await loadSave(page, busyGame({ stock: { ore: 0, alloy: 0, hours: 0 } }))
+  await expect(page.getByRole('heading', { name: 'Your 2 bots' })).toBeVisible()
+  await expect(upgrade(page, 'minesYield')).toContainText(/in \d+/)
+  const bot = page.locator('canvas').first()
+  const picture = () => bot.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())
+  const before = await picture()
+  await expect.poll(picture).not.toBe(before)
+  // Merges pay at once, but Minesweeper only when a board ends.
+  await expect(stock(page, 'alloy')).not.toHaveText('0', { timeout: 15_000 })
+})
+
+test('time away is worked and reported', async ({ page }) => {
+  await open(page)
+  const hours = 3600 * 1000
+  await loadSave(page, busyGame({ clock: Date.now() - 30 * hours }))
+  const report = page.getByRole('dialog', { name: 'While you were away' })
+  await expect(report).toContainText('You were gone for 1d 6h. Your bots worked for 12h of it.')
+  await expect(report).toContainText('Alloy')
+  await report.getByRole('button', { name: 'Carry on' }).click()
+  await expect(report).toBeHidden()
+})
+
+test('a short absence is not reported', async ({ page }) => {
+  await open(page)
+  await loadSave(page, busyGame({ clock: Date.now() - 60 * 1000 }))
+  await expect(page.getByRole('navigation')).toBeVisible()
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
+
+test('a new edition asks first, starts afresh and pays for a talent', async ({ page }) => {
+  await open(page)
+  const editions = { number: 1, acclaim: 0, lifetime: 60e6, can_forget: false }
+  await loadSave(page, busyGame({ editions }))
+  await go(page, 'Editions')
+  await page.getByRole('button', { name: 'Publish a new edition' }).click()
+  await expect(page.getByText('Start afresh for 3 acclaim?')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Not yet' })).toBeFocused()
+  await page.getByRole('button', { name: 'Publish a new edition' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Edition No. 2' })).toBeVisible()
+  await expect(page.getByText('Everything pays ×1.15')).toBeVisible()
+  await expect(page.getByRole('navigation').getByRole('button')).toHaveText([
+    'Minesweeper',
+    'Editions',
+  ])
+  await page.getByRole('button', { name: /^Momentum/ }).click()
+  await expect(page.getByRole('button', { name: /^Momentum/ })).toContainText('Learnt')
+  await expect(page.getByText('0 points to spend')).toBeVisible()
+})

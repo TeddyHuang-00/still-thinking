@@ -1,7 +1,9 @@
 import { gzipSync } from 'node:zlib'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { cell, open } from './helpers'
+import { busyGame, cell, go, loadSave, open } from './helpers'
+
+const pages = ['Minesweeper', '2048', 'Hanoi', 'Editions']
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`has no accessibility faults, ${colorScheme}`, async ({ page }) => {
@@ -10,6 +12,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await cell(page, 27).click()
     await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    await loadSave(page, busyGame())
+    for (const name of pages) {
+      await go(page, name)
+      await expect(page.locator('main h2')).toBeVisible()
+      expect((await new AxeBuilder({ page }).analyze()).violations, name).toEqual([])
+    }
     await page.getByRole('button', { name: 'Backup' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.waitForTimeout(300)
@@ -22,6 +30,11 @@ test('works in a theme that has nothing to do with paper', async ({ page }) => {
   await cell(page, 27).click()
   await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
   await expect(page.getByRole('button', { name: 'Dark' })).toBeVisible()
+  await loadSave(page, busyGame())
+  await go(page, '2048')
+  await expect(page.getByRole('heading', { name: '2048 No. 1' })).toBeVisible()
+  await go(page, 'Hanoi')
+  await expect(page.getByRole('heading', { name: 'Tower of Hanoi No. 1' })).toBeVisible()
 })
 
 test('the chosen edition is remembered', async ({ page }) => {
@@ -34,13 +47,18 @@ test('the chosen edition is remembered', async ({ page }) => {
 test('never scrolls sideways, even on the narrowest phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
   await open(page)
+  // Measured from the screen, because phones widen the page to fit what sticks out.
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - 320)
   for (const size of ['Small', 'Medium', 'Large']) {
     await page.getByText(size).click()
     await expect(page.getByRole('radio', { name: size })).toBeChecked()
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    )
-    expect(overflow, size).toBeLessThanOrEqual(0)
+    expect(await overflow(), size).toBeLessThanOrEqual(0)
+  }
+  await loadSave(page, busyGame({ stock: { ore: 123_456, alloy: 98_765.4, hours: 0.0123 } }))
+  for (const name of pages) {
+    await go(page, name)
+    await expect(page.locator('main h2')).toBeVisible()
+    expect(await overflow(), name).toBeLessThanOrEqual(0)
   }
 })
 
