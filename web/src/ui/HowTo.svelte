@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import { engine } from '../engine/client.svelte'
   import type { GameId } from '../engine/protocol'
   import { text } from '../text'
   import Button from './Button.svelte'
@@ -36,6 +37,13 @@
         </li>
       {/each}
     </ol>
+    {#if engine.isTwisted(game)}
+      {const { name, about } = $derived(text.twists[game])}
+      <p class="twist" style:--accent="var(--{game}-accent)">
+        <strong>{text.chips.twist(name, about).label}.</strong>
+        {about}
+      </p>
+    {/if}
     <dl>
       {@render controls(words.mouse, 'mouse')}
       {@render controls(words.keys, 'mouse')}
@@ -72,6 +80,12 @@
   li p {
     font-weight: 600;
     line-height: 1.35;
+  }
+
+  .twist {
+    padding: 0.5rem 0.75rem;
+    border-left: 4px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
   }
 
   dl {

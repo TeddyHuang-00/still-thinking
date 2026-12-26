@@ -40,7 +40,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await loadSave(page, busyGame({ owned: { plug: 1, surge: 1, ...study } }))
     for (const name of pages) {
       await go(page, name)
-      await expect(page.locator('main h2')).toBeVisible()
+      await expect(page.locator('main h2').first()).toBeVisible()
       expect(await faults(page), name).toEqual([])
     }
     await page.getByRole('button', { name: 'Backup' }).click()
@@ -105,7 +105,7 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   }
   for (const name of pages) {
     await go(page, name)
-    await expect(page.locator('main h2')).toBeVisible()
+    await expect(page.locator('main h2').first()).toBeVisible()
     expect(await overflow(), name).toBeLessThanOrEqual(0)
   }
 })

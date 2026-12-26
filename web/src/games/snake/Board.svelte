@@ -26,6 +26,8 @@
   let shown = $state.raw(untrack(() => board))
   /** How much of the last step can be seen, from 0 to 1. */
   let share = $state(1)
+  /** Counts the times that the tail has become the head. */
+  let turns = $state(0)
   /** The cell that the tail left with that step. */
   let left = $state<number>()
 
@@ -55,9 +57,12 @@
       if (next.moves === before.moves && next.number === before.number) continue
       const single = next.number === before.number && next.moves === before.moves + 1
       const tail = before.body.at(-1)
-      left = single && tail !== next.body.at(-1) ? tail : undefined
+      // Usually the neck is where the head was before.
+      const turned = single && next.body[1] !== before.body[0]
+      if (turned) turns++
+      left = single && !turned && tail !== next.body.at(-1) ? tail : undefined
       share = 1
-      if (!single || waiting.length > 1 || prefersReducedMotion.current) continue
+      if (!single || turned || waiting.length > 1 || prefersReducedMotion.current) continue
       begins = now
       lasts = next.status === 'live' ? 1000 / next.pace : STEP
       // Makes up for a delay little by little.
@@ -189,6 +194,12 @@
           {/each}
         </g>
       {/key}
+      {#if turns > 0}
+        {const { x, y } = $derived(middle(head, side))}
+        {#key turns}
+          <g transform="translate({x} {y})"><circle class="turned" r="9" /></g>
+        {/key}
+      {/if}
       {#if gain}
         {#key gain.number}
           <text class="gain" x={gain.x} y={gain.y - 8}>{gain.label}</text>
@@ -279,6 +290,23 @@
     }
   }
 
+  /* Points out where the head has gone. */
+  .turned {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.4;
+    opacity: 0;
+    pointer-events: none;
+    animation: turned 420ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  @keyframes turned {
+    from {
+      opacity: 1;
+      scale: 0.5;
+    }
+  }
+
   .gain {
     fill: var(--text);
     stroke: var(--surface);
@@ -315,6 +343,16 @@
     .crashed svg,
     .shed svg {
       animation: none;
+    }
+
+    .turned {
+      animation-name: fade;
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 1;
+      }
     }
 
     .gain {

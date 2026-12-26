@@ -809,6 +809,7 @@ export const en = {
       label: `Flawless ×${times(by)}`,
       about: 'Perfect towers in a row pay more, up to ×3. A wasted move resets it.',
     }),
+    twist: (name: string, about: string) => ({ label: `Twist: ${name}`, about }),
     easel: {
       label: 'For the gallery',
       about: 'Finish this picture, and it hangs in the gallery for good.',
@@ -1045,6 +1046,16 @@ export const en = {
       blank: 'open',
     },
   },
+  /** Another rule for each game. */
+  twists: {
+    mines: { name: 'No edges', about: 'Opposite edges touch, and numbers count across them.' },
+    merge: { name: 'Double deal', about: 'Every slide brings two new tiles.' },
+    tower: { name: 'Next door', about: 'Disks only move to a peg next to theirs.' },
+    snake: { name: 'About turn', about: 'With every bite, the tail becomes the head.' },
+    sudoku: { name: 'Diagonals', about: 'Both diagonals hold every digit once, too.' },
+    pipes: { name: 'Round trip', about: 'Pipes leave on the left and come back on the right.' },
+    nonogram: { name: 'Lost clues', about: 'Some rows and columns don’t tell their clue.' },
+  } satisfies Record<GameId, { name: string; about: string }>,
   main: {
     heading: 'The main',
     about: (strength: number) =>

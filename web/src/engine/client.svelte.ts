@@ -45,6 +45,7 @@ class EngineClient {
   pipes = $derived(this.view?.pipes)
   nonogram = $derived(this.view?.nonogram)
   gallery = $derived(this.view?.gallery)
+  volume = $derived(this.view?.volume)
   crews = $derived(this.view?.crews)
   offers = $derived(this.view?.offers)
   build = $derived(this.view?.build)
@@ -84,6 +85,11 @@ class EngineClient {
 
   isOpen(game: GameId): boolean {
     return Boolean(this[game])
+  }
+
+  /** Whether another rule goes for a game in this volume. */
+  isTwisted(game: GameId): boolean {
+    return this.volume?.twist === game
   }
 
   level(upgrade: Upgrade): number {

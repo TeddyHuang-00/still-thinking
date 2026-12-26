@@ -53,8 +53,11 @@
   const helping = $derived(engine.view!.helping[games.indexOf(game)]!)
   const plugged = $derived(game !== 'snake' && engine.power?.plugged[plugs.indexOf(game)])
 
+  const twist = $derived(engine.isTwisted(game) && text.twists[game])
+
   const notes = $derived(
     [
+      twist && text.chips.twist(twist.name, twist.about),
       pay > 1.005 && text.chips.pay(pay),
       form.streak > 0 && text.chips.streak(form.streak),
       form.focus > 0 && text.chips.focus(form.focus),

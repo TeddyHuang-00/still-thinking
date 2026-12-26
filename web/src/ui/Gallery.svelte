@@ -10,6 +10,8 @@
   const id = $props.id()
   const SET = 6
   const gallery = $derived(engine.gallery)
+  /** Pictures from earlier can hang before there is a place to paint. */
+  const open = $derived(engine.isOpen('nonogram'))
 
   const about = ({ set, now, next, pictures }: SetView) =>
     words.sets[set].effect(now, pictures.length < SET ? next : now)
@@ -22,7 +24,7 @@
     style:--on-accent="var(--nonogram-on-accent)"
   >
     <h3 {id}>{words.heading}</h3>
-    <p>{words.about}</p>
+    {#if open}<p>{words.about}</p>{/if}
     <div class="sets">
       {#each gallery.sets as set (set.set)}
         {const { name, all, pictures } = $derived(words.sets[set.set])}
@@ -51,7 +53,7 @@
             {/each}
           </ul>
           <p class={{ rule: true, full }}>{words.all(all)}</p>
-          {#if set.onOffer && gallery.price !== null}
+          {#if open && set.onOffer && gallery.price !== null}
             <button
               type="button"
               aria-disabled={!gallery.affordable}
@@ -60,7 +62,7 @@
               <span>{words.next}<span class="visually-hidden"> {words.of(name)}</span></span>
               <b>{words.price(gallery.price)}</b>
             </button>
-          {:else if !full && !set.onEasel && gallery.price !== null}
+          {:else if open && !full && !set.onEasel && gallery.price !== null}
             <small>{words.needs(text.nonogram.sizes[set.size])}</small>
           {/if}
         </div>

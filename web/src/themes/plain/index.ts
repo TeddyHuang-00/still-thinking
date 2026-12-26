@@ -70,6 +70,8 @@ const plain: Theme = {
     progress: 'Progress',
     edition: (number) => `Run ${number}`,
     newEdition: 'Start a new run',
+    volume: (number) => `Round ${number}`,
+    newVolume: (number) => `Start round ${number}`,
   },
 }
 

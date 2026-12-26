@@ -42,3 +42,11 @@ test('pipes are drawn in as few strokes as possible', () => {
   expect(pipe(14)).toBe('M10 5L0 5M5 10L5 5')
   expect(pipe(15)).toBe('M5 0L5 10M10 5L0 5')
 })
+
+test('the left and right edges can touch', () => {
+  expect(beside(3, 1, 4, 12)).toBeUndefined()
+  expect(beside(3, 1, 4, 12, true)).toBe(0)
+  expect(beside(4, 3, 4, 12, true)).toBe(7)
+  expect(beside(1, 0, 4, 12, true)).toBeUndefined()
+  expect(beside(9, 2, 4, 12, true)).toBeUndefined()
+})

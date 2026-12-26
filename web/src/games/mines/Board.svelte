@@ -13,10 +13,12 @@
     view: MinesView
     /** What a tap or click does. */
     tool: Tool
+    /** Whether opposite edges touch. Then each edge shows what lies beyond it. */
+    wraps: boolean
     onmove: (tool: Tool, cell: number) => void
   }
 
-  let { view, tool, onmove }: Props = $props()
+  let { view, tool, wraps, onmove }: Props = $props()
 
   const HOLD_MS = 350
   const MOST_WAVES = 6
@@ -65,6 +67,22 @@
       Array.from({ length: columns }, (_, column) => at(row, column)),
     ),
   )
+  /** The squares beyond the edges, by where they are shown. */
+  const beyond = $derived.by(() => {
+    if (!wraps) return []
+    const round = (at: number, length: number) => (at + length) % length
+    const place = (row: number, column: number) => ({
+      row,
+      column,
+      index: at(round(row, height), round(column, columns)),
+    })
+    const along = Array.from({ length: columns + 2 }, (_, column) => column - 1)
+    const down = Array.from({ length: height }, (_, row) => row)
+    return [
+      ...along.flatMap((column) => [place(-1, column), place(height, column)]),
+      ...down.flatMap((row) => [place(row, -1), place(row, columns)]),
+    ]
+  })
   const Skin = $derived(appearance.theme!.skins.minesCell)
 
   let grid: HTMLElement
@@ -91,8 +109,8 @@
   }
 
   function cellAt(event: Event): number | undefined {
-    const button = (event.target as Element).closest<HTMLElement>('[data-cell]')
-    return button ? Number(button.dataset.cell) : undefined
+    const button = (event.target as Element).closest<HTMLElement>('[data-cell], [data-beyond]')
+    return button ? Number(button.dataset.cell ?? button.dataset.beyond) : undefined
   }
 
   function onclick(event: MouseEvent) {
@@ -136,10 +154,10 @@
     if (event.ctrlKey || event.metaKey || event.altKey) return
     const [row, column] = place(current)
     const targets: Record<string, number | false> = {
-      ArrowLeft: column > 0 && at(row, column - 1),
-      ArrowRight: column < columns - 1 && at(row, column + 1),
-      ArrowUp: row > 0 && at(row - 1, column),
-      ArrowDown: row < height - 1 && at(row + 1, column),
+      ArrowLeft: (wraps || column > 0) && at(row, (column + columns - 1) % columns),
+      ArrowRight: (wraps || column < columns - 1) && at(row, (column + 1) % columns),
+      ArrowUp: (wraps || row > 0) && at((row + height - 1) % height, column),
+      ArrowDown: (wraps || row < height - 1) && at((row + 1) % height, column),
       Home: at(row, 0),
       End: at(row, columns - 1),
     }
@@ -157,10 +175,16 @@
 
 <svelte:window bind:innerHeight={screen} />
 
-<div class="fit" bind:clientWidth={width} style:--columns={columns} style:--rows={height}>
+<div
+  class="fit"
+  bind:clientWidth={width}
+  style:--columns={columns}
+  style:--rows={height}
+  style:--rim={wraps ? 1 : 0}
+>
   <div
     bind:this={grid}
-    class={['grid', { blasting: tool === 'blast' }]}
+    class={['grid', { wraps, blasting: tool === 'blast' }]}
     role="grid"
     tabindex="-1"
     aria-label={text.mines.board(columns, height)}
@@ -186,6 +210,15 @@
         {/each}
       </div>
     {/each}
+    {#if wraps}
+      <div class="beyond" aria-hidden="true">
+        {#each beyond as { row, column, index } (`${row} ${column}`)}
+          <span data-beyond={index} style:grid-area="{row + 2} / {column + 2}">
+            <span><Skin cell={cells[index]!} /></span>
+          </span>
+        {/each}
+      </div>
+    {/if}
     <!-- Each wave is a sheet with the old squares, in which a hole grows. One such
          sheet costs far less than changing hundreds of squares one by one. -->
     {#each waves as { id, covers, start, reach, duration } (id)}
@@ -217,9 +250,11 @@
 
   .grid {
     --step: calc(var(--cell) + var(--line-width));
-    --room: calc(100cqi - 2 * var(--frame-width) - (var(--columns) - 1) * var(--line-width));
-    --across: calc(var(--room) / var(--columns));
-    --down: calc((100dvh - var(--around-board, 12rem)) / var(--rows));
+    --wide: calc(var(--columns) + 2 * var(--rim));
+    --tall: calc(var(--rows) + 2 * var(--rim));
+    --room: calc(100cqi - 2 * var(--frame-width) - (var(--wide) - 1) * var(--line-width));
+    --across: calc(var(--room) / var(--wide));
+    --down: calc((100dvh - var(--around-board, 12rem)) / var(--tall));
     /* Fits the screen if that leaves squares big enough to hit, and otherwise
        scrolls. Whole pixels keep the lines sharp. */
     --cell: max(
@@ -233,6 +268,7 @@
     gap: var(--line-width);
     width: max-content;
     margin-inline: auto;
+    padding: calc(var(--rim) * var(--step));
     border: var(--frame-width) solid var(--text);
     background: var(--line);
     touch-action: manipulation;
@@ -280,9 +316,47 @@
     initial-value: 0px;
   }
 
-  .wave {
+  /* The board has no edge, so its frame only shows where it starts again. */
+  .wraps {
+    border-color: transparent;
+    background: none;
+  }
+
+  .wraps .row {
+    background: var(--line);
+    box-shadow: 0 0 0 var(--line-width) var(--line);
+  }
+
+  .beyond {
     position: absolute;
     inset: 0;
+    display: grid;
+    grid-template: repeat(var(--tall), var(--cell)) / repeat(var(--wide), var(--cell));
+    gap: var(--line-width);
+    pointer-events: none;
+  }
+
+  .beyond::after {
+    position: absolute;
+    inset: calc(var(--step) - var(--line-width));
+    outline: var(--frame-width) dashed var(--text);
+    content: '';
+  }
+
+  [data-beyond] {
+    display: grid;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  [data-beyond] > span {
+    position: relative;
+    opacity: 0.4;
+  }
+
+  .wave {
+    position: absolute;
+    inset: calc(var(--rim) * var(--step));
     display: grid;
     grid-template: repeat(var(--rows), var(--cell)) / repeat(var(--columns), var(--cell));
     gap: var(--line-width);

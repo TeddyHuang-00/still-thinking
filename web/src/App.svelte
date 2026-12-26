@@ -25,14 +25,15 @@
   const otherMode = $derived(appearance.mode === 'light' ? 'dark' : 'light')
 
   const pages = $derived.by(() => {
-    const { build, offers } = engine
+    const { build, offers, volume } = engine
     const open: PageId[] = games.filter((game) => engine.isOpen(game))
-    if (build && (build.edition > 1 || build.pending > 0 || build.progress > IN_SIGHT)) {
+    const inSight = build && (build.pending > 0 || build.progress > IN_SIGHT)
+    if (inSight || build!.edition > 1 || (volume && volume.number > 1)) {
       open.push('progress')
     }
     const affordable = (page: PageId) =>
       page === 'progress'
-        ? build!.talents.some((talent) => talent.canLearn)
+        ? volume?.ready || build!.talents.some((talent) => talent.canLearn)
         : offers!.some((offer) => offer.affordable && soldOn(offer.upgrade) === page)
     return open.map((id) => ({
       id,

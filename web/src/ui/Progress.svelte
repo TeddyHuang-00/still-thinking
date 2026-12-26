@@ -5,8 +5,10 @@
   import { appearance } from '../themes/appearance.svelte'
   import Button from './Button.svelte'
   import Confirm from './Confirm.svelte'
+  import Gallery from './Gallery.svelte'
   import Icon from './Icon.svelte'
   import { icons } from './icons'
+  import Volume from './Volume.svelte'
 
   const build = $derived(engine.build!)
 
@@ -27,6 +29,8 @@
     engine.act('publish')
   }
 </script>
+
+{#if engine.volume?.ready}<Volume volume={engine.volume} />{/if}
 
 <section aria-labelledby="progress-heading">
   <div class="edition">
@@ -103,6 +107,10 @@
     </div>
   </div>
 </section>
+
+{#if engine.volume && !engine.volume.ready}<Volume volume={engine.volume} />{/if}
+<!-- The pictures outlast the page they are painted on. -->
+{#if engine.gallery && !engine.nonogram}<Gallery />{/if}
 
 <style>
   section {

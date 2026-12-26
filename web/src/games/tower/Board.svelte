@@ -31,6 +31,9 @@
       .sort((a, b) => a.disk - b.disk),
   )
 
+  /** Whether the held disk can't get to a peg in one move. */
+  const far = (peg: number) => board.near && lifted !== undefined && Math.abs(peg - lifted) > 1
+
   const hinted = (peg: number) =>
     peg === hint?.from ? words.hint.from : peg === hint?.to ? words.hint.to : ''
 
@@ -51,7 +54,7 @@
 <svelte:window {onpointerup} onpointercancel={() => (pressed = undefined)} />
 
 <div
-  class="tower"
+  class={['tower', { near: board.near }]}
   role="group"
   aria-label={words.board}
   style:--pegs={board.pegs.length}
@@ -63,6 +66,7 @@
       data-peg={x}
       aria-label={words.peg(x + 1, peg, lifted === x) + hinted(x)}
       aria-pressed={lifted === x}
+      class={{ far: far(x) }}
       onpointerdown={() => (pressed = x)}
       onclick={() => onpeg(x)}
     >
@@ -121,6 +125,27 @@
   button:focus-visible {
     z-index: 1;
     outline-offset: -4px;
+  }
+
+  /* Arrows between the pegs show the only ways there are. */
+  .near button:not(:nth-last-of-type(1))::after {
+    position: absolute;
+    right: -0.75rem;
+    bottom: -0.05rem;
+    z-index: 1;
+    width: 1.5rem;
+    color: var(--accent);
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+    pointer-events: none;
+    content: '⇄' / '';
+  }
+
+  button.far {
+    background-color: color-mix(in srgb, var(--text) 12%, transparent);
+    cursor: not-allowed;
   }
 
   .hint {

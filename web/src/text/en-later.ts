@@ -1,4 +1,4 @@
-import type { SetView, Talent } from '../engine/protocol'
+import type { Perk, SetView, Talent } from '../engine/protocol'
 import { multiplies, type Effect } from './en'
 import { count, duration, price, times } from './format'
 
@@ -64,6 +64,29 @@ export const en = {
       { name: 'Binding', about: 'For a bit of both' },
     ],
     talent: talents,
+  },
+  volume: {
+    about: 'Finish it to keep a perk for good, and play on with a twist.',
+    acclaim: (have: number, needs: number) => `${count(have)} of ${count(needs)} acclaim`,
+    pay: (pay: number) => `Everything pays ×${times(pay)}, thanks to earlier volumes.`,
+    preview: 'What will I get?',
+    done: 'You have finished this volume!',
+    perk: 'Choose a perk. It stays for good.',
+    noPerk: 'You have every perk there is.',
+    twist: (pay: number) => `Choose a twist. That game pays ×${times(pay)}.`,
+    current: 'Twist',
+    yours: 'Perk',
+    next: (pay: number) => `Everything pays ×${times(pay)} from then on.`,
+    question: 'Start over? Only your pictures and perks stay.',
+    cancel: 'Not yet',
+    perks: {
+      keepsakes: { name: 'Keepsakes', about: 'Tools stay at a new edition.' },
+      openDoors: { name: 'Open doors', about: 'Every game is open from the start.' },
+      masters: { name: 'Masters', about: 'Bots know every trick from day one.' },
+      guild: { name: 'Guild', about: 'Room for four more bots in every crew.' },
+      inForm: { name: 'In form', about: 'Focus never fades. Momentum is always full.' },
+      renown: { name: 'Renown', about: 'Twice as much acclaim.' },
+    } satisfies Record<Perk, { name: string; about: string }>,
   },
   gallery: {
     heading: 'Gallery',

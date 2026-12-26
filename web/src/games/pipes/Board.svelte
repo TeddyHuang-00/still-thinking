@@ -7,12 +7,14 @@
 
   interface Props {
     view: PipesView
+    /** Whether the left and right edges touch. Then each shows what lies beyond it. */
+    wraps: boolean
     /** Does whatever the chosen tool does, or the opposite. */
     onmove: (cell: number, opposite: boolean) => void
     onleft: (cell: number) => void
   }
 
-  let { view, onmove, onleft }: Props = $props()
+  let { view, wraps, onmove, onleft }: Props = $props()
 
   /** Milliseconds for the water to get one tile further, and for a wave of turns. */
   const WATER = 26
@@ -99,8 +101,8 @@
   }
 
   function cellAt(event: Event): number | undefined {
-    const button = (event.target as Element).closest<HTMLElement>('[data-cell]')
-    return button ? Number(button.dataset.cell) : undefined
+    const button = (event.target as Element).closest<HTMLElement>('[data-cell], [data-beyond]')
+    return button ? Number(button.dataset.cell ?? button.dataset.beyond) : undefined
   }
 
   // Holding a finger down turns a tile the other way.
@@ -137,8 +139,8 @@
     if (event.ctrlKey || event.metaKey || event.altKey) return
     const [y, x] = [row(current), column(current)]
     const targets: Record<string, number> = {
-      ArrowLeft: current - (x > 0 ? 1 : 0),
-      ArrowRight: current + (x < width - 1 ? 1 : 0),
+      ArrowLeft: x > 0 ? current - 1 : wraps ? current + width - 1 : current,
+      ArrowRight: x < width - 1 ? current + 1 : wraps ? current - width + 1 : current,
       ArrowUp: current - (y > 0 ? width : 0),
       ArrowDown: current + (y < view.height - 1 ? width : 0),
       Home: y * width,
@@ -155,10 +157,40 @@
   }
 </script>
 
-<div class="fit" style:--columns={width} style:--rows={view.height}>
+{#snippet pipe(cell: number)}
+  {const pose = $derived(poses[cell]!)}
+  {const rubber = $derived(loose.has(cell))}
+  {#key view.number}
+    <svg
+      viewBox="0 0 10 10"
+      style:rotate="{rubber ? 0 : pose.quarters * 90}deg"
+      style:transition-delay="{pose.turnDelay}ms"
+    >
+      <Tile
+        ends={rubber ? met(view.tiles, cell, width, wraps) : pose.ends}
+        wet={view.reach[cell] !== null}
+        source={cell === view.source}
+        loose={rubber}
+      />
+    </svg>
+  {/key}
+{/snippet}
+
+{#snippet beyond(cell: number)}
+  <span
+    class="beyond"
+    aria-hidden="true"
+    data-beyond={cell}
+    style:--water-delay="{poses[cell]!.waterDelay}ms"
+  >
+    {@render pipe(cell)}
+  </span>
+{/snippet}
+
+<div class="fit" style:--columns={width + (wraps ? 2 : 0)} style:--rows={view.height}>
   <div
     bind:this={grid}
-    class={['grid', { done: view.done }]}
+    class={['grid', { wraps, done: view.done }]}
     role="grid"
     tabindex="-1"
     aria-label={words.board(width, view.height)}
@@ -171,35 +203,21 @@
   >
     {#each rows as cells, at (at)}
       <div class="row" role="row">
+        {#if wraps}{@render beyond(cells.at(-1)!)}{/if}
         {#each cells as cell (cell)}
-          {const pose = $derived(poses[cell]!)}
-          {const wet = $derived(view.reach[cell] !== null)}
-          {const rubber = $derived(loose.has(cell))}
           <button
             type="button"
             role="gridcell"
             data-cell={cell}
             tabindex={cell === current ? 0 : -1}
             aria-label={describe(cell)}
-            class={{ wet }}
-            style:--water-delay="{pose.waterDelay}ms"
+            class={{ wet: view.reach[cell] !== null }}
+            style:--water-delay="{poses[cell]!.waterDelay}ms"
           >
-            {#key view.number}
-              <svg
-                viewBox="0 0 10 10"
-                style:rotate="{rubber ? 0 : pose.quarters * 90}deg"
-                style:transition-delay="{pose.turnDelay}ms"
-              >
-                <Tile
-                  ends={rubber ? met(view.tiles, cell, width) : pose.ends}
-                  {wet}
-                  source={cell === view.source}
-                  loose={rubber}
-                />
-              </svg>
-            {/key}
+            {@render pipe(cell)}
           </button>
         {/each}
+        {#if wraps}{@render beyond(cells[0]!)}{/if}
       </div>
     {/each}
   </div>
@@ -255,8 +273,29 @@
     transition: background-color 120ms ease;
   }
 
-  .done button {
+  .done :is(button, .beyond) {
     cursor: default;
+  }
+
+  /* Without edges on the left and right, the frame only shows where the board starts
+     again. */
+  .wraps {
+    border-inline: 0;
+  }
+
+  .wraps::after {
+    position: absolute;
+    inset: 0 var(--cell);
+    border-inline: var(--frame-width) dashed var(--text);
+    pointer-events: none;
+    content: '';
+  }
+
+  .beyond {
+    width: var(--cell);
+    height: var(--cell);
+    cursor: pointer;
+    opacity: 0.35;
   }
 
   .wet {

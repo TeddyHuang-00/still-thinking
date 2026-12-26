@@ -10,6 +10,8 @@
 
   interface Props {
     view: SudokuView
+    /** Whether the diagonals hold every digit, too. */
+    diagonals: boolean
     /** The cell that the next digit goes to. */
     chosen: number
     /** The digit that lights up everywhere. */
@@ -17,7 +19,7 @@
     onchoose: (cell: number) => void
   }
 
-  let { view, chosen, lit, onchoose }: Props = $props()
+  let { view, diagonals, chosen, lit, onchoose }: Props = $props()
 
   /** Milliseconds for a wave to get one cell further. */
   const WAVE = 28
@@ -26,7 +28,7 @@
   const Digit = $derived(appearance.theme!.skins.sudokuDigit)
   const side = $derived(view.side)
   const [width, height] = $derived(view.part)
-  const all = $derived(units(side, [width, height]))
+  const all = $derived(units(side, [width, height], diagonals))
   const near = $derived(new Set(all.filter((unit) => unit.includes(chosen)).flat()))
   const row = (cell: number) => Math.floor(cell / side)
   const column = (cell: number) => cell % side
@@ -166,6 +168,11 @@
         {/each}
       </div>
     {/each}
+    {#if diagonals}
+      <svg class="slants" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0L1 1M1 0L0 1" />
+      </svg>
+    {/if}
     <!-- The lines around the boxes. -->
     <div class="rules" aria-hidden="true">
       {#each { length: side / width - 1 }, at (at)}
@@ -294,6 +301,20 @@
     text-decoration: line-through;
   }
 
+  .slants {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2px;
+    opacity: 0.4;
+  }
+
+  .slants path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .slants,
   .rules,
   .lights {
     position: absolute;

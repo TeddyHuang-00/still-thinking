@@ -1,5 +1,9 @@
-/** The rows, columns and boxes of a grid, as lists of cells. */
-export function units(side: number, [width, height]: readonly [number, number]): number[][] {
+/** The rows, columns and boxes of a grid, and its diagonals if they count, as lists of cells. */
+export function units(
+  side: number,
+  [width, height]: readonly [number, number],
+  diagonals = false,
+): number[][] {
   const all = Array.from({ length: side }, (_, at) => at)
   const rows = all.map((row) => all.map((column) => row * side + column))
   const columns = all.map((column) => all.map((row) => row * side + column))
@@ -7,7 +11,8 @@ export function units(side: number, [width, height]: readonly [number, number]):
     const [left, top] = [(box % height) * width, Math.floor(box / height) * height]
     return all.map((at) => (top + Math.floor(at / width)) * side + left + (at % width))
   })
-  return [...rows, ...columns, ...boxes]
+  const slants = [all.map((at) => at * side + at), all.map((at) => (at + 1) * (side - 1))]
+  return [...rows, ...columns, ...boxes, ...(diagonals ? slants : [])]
 }
 
 /** The cells of all units that were not full before, but are now. */

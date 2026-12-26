@@ -94,4 +94,7 @@ export interface Terms {
   /** One playthrough between two resets */
   edition: (number: number) => string
   newEdition: string
+  /** Many of them, up to the big reset. */
+  volume: (number: number) => string
+  newVolume: (number: number) => string
 }

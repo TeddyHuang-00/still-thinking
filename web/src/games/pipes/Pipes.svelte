@@ -81,7 +81,12 @@
 
 <Desk game="pipes" heading={words.heading(view.number)} {status} {chips}>
   {#snippet surface()}
-    <Board {view} onmove={move} onleft={(cell) => play({ turn: { cell, left: true } })} />
+    <Board
+      {view}
+      wraps={engine.isTwisted('pipes')}
+      onmove={move}
+      onleft={(cell) => play({ turn: { cell, left: true } })}
+    />
     {#if view.done}
       <div class="stamp"><Stamp text={words.stamp} /></div>
     {/if}

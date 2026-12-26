@@ -41,8 +41,12 @@
     lifted = undefined
     if (board.done || from === at) return
     const top = (peg: number) => board.pegs[peg]?.at(-1)
+    const reaches = from !== undefined && (!board.near || Math.abs(at - from) === 1)
     if (from === undefined) {
       if (top(at) !== undefined) lifted = at
+    } else if (!reaches) {
+      // Too far away, so take that peg's disk instead if it has one.
+      lifted = top(at) === undefined ? from : at
     } else if (top(from)! < (top(at) ?? Infinity)) {
       play({ carry: { from, to: at } })
     } else if (board.loose > 0) {

@@ -141,7 +141,7 @@
   {chips}
 >
   {#snippet surface()}
-    <Board {view} {chosen} {lit} onchoose={choose} />
+    <Board {view} diagonals={engine.isTwisted('sudoku')} {chosen} {lit} onchoose={choose} />
     {#if view.status === 'won'}
       <div class="stamp"><Stamp text={words.stamp} /></div>
     {/if}

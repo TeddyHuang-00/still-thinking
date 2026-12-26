@@ -74,6 +74,8 @@ const book: Theme = {
     progress: 'Editions',
     edition: (number) => `Edition No. ${number}`,
     newEdition: 'Publish a new edition',
+    volume: (number) => `Volume ${number}`,
+    newVolume: (number) => `Start Volume ${number}`,
   },
 }
 

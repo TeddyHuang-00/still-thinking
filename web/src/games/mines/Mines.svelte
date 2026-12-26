@@ -104,7 +104,7 @@
   {chips}
 >
   {#snippet surface()}
-    <Board {view} {tool} onmove={use} />
+    <Board {view} {tool} wraps={engine.isTwisted('mines')} onmove={use} />
     {#if view.status === 'won'}
       <div class="stamp"><Stamp text={words.stamp} /></div>
     {/if}

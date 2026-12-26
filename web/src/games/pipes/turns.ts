@@ -23,18 +23,20 @@ export function between(from: Ends, to: Ends, left = false): number {
   return turned(to) === from ? -1 : left ? -2 : 2
 }
 
-/** The cell next to another one, unless the edge is there. */
-export function beside(cell: number, side: number, width: number, cells: number) {
+/** The cell next to another one, unless the edge is there. The left and right edges may touch. */
+export function beside(cell: number, side: number, width: number, cells: number, wraps = false) {
   const [across, down] = steps[side]!
   const column = (cell % width) + across
-  const other = cell + across + down * width
-  return column < 0 || column >= width || other < 0 || other >= cells ? undefined : other
+  const row = Math.floor(cell / width) + down
+  if (!wraps && (column < 0 || column >= width)) return undefined
+  const other = row * width + ((column + width) % width)
+  return other < 0 || other >= cells ? undefined : other
 }
 
 /** Where the pipes around a cell lead into it. */
-export function met(tiles: Ends[], cell: number, width: number): Ends {
+export function met(tiles: Ends[], cell: number, width: number, wraps = false): Ends {
   return sides.reduce((ends, bit, side) => {
-    const other = beside(cell, side, width, tiles.length)
+    const other = beside(cell, side, width, tiles.length, wraps)
     const back = sides[(side + 2) % 4]!
     return other !== undefined && tiles[other]! & back ? ends | bit : ends
   }, 0)

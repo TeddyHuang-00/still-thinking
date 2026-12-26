@@ -18,6 +18,7 @@ export type {
   NonogramSize,
   NonogramView,
   Offer,
+  Perk,
   PipesMove,
   PipesPicture,
   PipesSize,
@@ -39,6 +40,7 @@ export type {
   TowerDesk,
   TowerMove,
   Upgrade,
+  VolumeView,
 } from './pkg/engine'
 
 /** Sent to the worker. Requests with an answer carry a port to reply on. */

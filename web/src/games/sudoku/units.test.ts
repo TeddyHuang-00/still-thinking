@@ -31,3 +31,11 @@ test('finds what a move has finished', () => {
 test('reads sets of digits', () => {
   expect(digitsIn(0b1_0000_0101)).toEqual([1, 3, 9])
 })
+
+test('diagonals can count, too', () => {
+  const all = units(4, [2, 2], true)
+  expect(all.slice(12)).toEqual([
+    [0, 5, 10, 15],
+    [3, 6, 9, 12],
+  ])
+})
