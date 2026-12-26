@@ -6,6 +6,7 @@
   import Tower from './games/tower/Tower.svelte'
   import { text } from './text'
   import { appearance } from './themes/appearance.svelte'
+  import AwayDialog from './ui/AwayDialog.svelte'
   import Button from './ui/Button.svelte'
   import CopyButton from './ui/CopyButton.svelte'
   import Nav, { type PageId } from './ui/Nav.svelte'
@@ -15,6 +16,8 @@
   import StockBar from './ui/StockBar.svelte'
   import { sold } from './ui/shop'
 
+  /** Shorter absences aren't worth a report. */
+  const REPORT_AFTER = 120
   /** The page about acclaim appears once it is within sight. */
   const IN_SIGHT = 0.1
 
@@ -50,6 +53,8 @@
   /** A new edition closes pages, perhaps even the one being read. */
   const page = $derived(pages.some(({ id }) => id === chosen) ? chosen : 'mines')
   let saving = $state(false)
+
+  const earned = $derived(Object.values(engine.absence?.earned ?? {}).some((amount) => amount > 0))
 
   $effect(() => appearance.apply())
 </script>
@@ -115,6 +120,8 @@
 
     {#if saving}
       <SaveDialog onclose={() => (saving = false)} />
+    {:else if engine.absence && engine.absence.seconds > REPORT_AFTER && earned}
+      <AwayDialog absence={engine.absence} onclose={() => (engine.absence = undefined)} />
     {/if}
   </div>
 {/if}
