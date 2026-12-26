@@ -101,7 +101,7 @@ test('pencil marks can be crossed out and brought back', async ({ page }) => {
 })
 
 test('research is bought from its own tree', async ({ page }) => {
-  await openSudoku(page, { sudokuMarks: 1, sudokuLast: 1 }, 20_000)
+  await openSudoku(page, { sudokuMarks: 1, sudokuLast: 1 }, 2e7)
   await expect(page.getByRole('heading', { name: 'Research' })).toBeHidden()
   await upgrade(page, 'sudokuGrids').click()
   const research = page.getByRole('region', { name: 'Research' })
@@ -109,7 +109,7 @@ test('research is bought from its own tree', async ({ page }) => {
   await loadSave(
     page,
     busyGame({
-      stock: { ore: 0, insight: 1e6 },
+      stock: { ore: 0, insight: 1e10 },
       owned: { sudokuMarks: 1, sudokuLast: 1, sudokuGrids: 1 },
     }),
   )

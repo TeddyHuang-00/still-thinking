@@ -107,7 +107,7 @@ test('tiles turn left, and rubber fits anywhere', async ({ page }) => {
 })
 
 test('the main can be laid through any games', async ({ page }) => {
-  await openPipes(page, { pipesTurn: 1, pipesSnug: 1, pipesWorks: 1, pipesCrew: 2 }, 1e6)
+  await openPipes(page, { pipesTurn: 1, pipesSnug: 1, pipesWorks: 1, pipesCrew: 2 }, 1e11)
   await upgrade(page, 'main').click()
   const main = page.getByRole('region', { name: 'The main' })
   const stops = main.getByRole('listitem')

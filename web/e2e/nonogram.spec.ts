@@ -85,7 +85,7 @@ test('three wrong squares end a picture', async ({ page }) => {
 })
 
 test('a picture for the gallery hangs for good', async ({ page }) => {
-  await openNonogram(page, {}, 1e5)
+  await openNonogram(page, {}, 1e14)
   const odds = page.locator('[data-set="odds"]')
   await odds.getByRole('button', { name: /Next picture of Odds and ends/ }).click()
   await expect(odds.getByText('On the easel')).toBeVisible()

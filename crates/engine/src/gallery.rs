@@ -68,8 +68,8 @@ static PICTURES: LazyLock<Vec<Picture>> = LazyLock::new(|| {
 });
 
 /// Plates for the first picture, and what each one after it multiplies the price by.
-const FIRST: f64 = 400.0;
-const GROWTH: f64 = 3.0;
+const FIRST: f64 = 10e12;
+const GROWTH: f64 = 3.5;
 
 /// The pictures of each set are bought in order. Whoever buys one still has to
 /// solve it, or have it solved.
