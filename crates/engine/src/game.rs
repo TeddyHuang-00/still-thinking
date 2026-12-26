@@ -178,7 +178,7 @@ pub struct Game {
     helpers: Helpers,
     #[serde(default)]
     power: Power,
-    /// What to buy next, in this order.
+    /// What to buy as soon as there is enough for it.
     #[serde(default)]
     queue: Vec<Upgrade>,
     #[serde(skip)]
@@ -577,7 +577,6 @@ impl Game {
         }
         let price = self.price(upgrade).ok_or(MoveError::NotNow)?;
         self.spend(price)?;
-        self.dequeue(upgrade);
         self.refit(|game| {
             game.owned.add(upgrade);
             game.crews.hire(&game.owned);
@@ -585,6 +584,7 @@ impl Game {
                 game.merge.deal(&game.merge_tools(), &mut game.rng);
             }
         });
+        self.cross_off(upgrade);
         if upgrade == Upgrade::SnakeDesk {
             let tools = self.snake_tools();
             self.snake.equip(&tools, &tools, &mut self.rng);
@@ -1082,7 +1082,7 @@ pub struct View {
 pub struct QueueView {
     /// How many things can wait at once.
     pub slots: usize,
-    /// The next one comes first.
+    /// In the order in which they were chosen.
     pub upgrades: Vec<Upgrade>,
 }
 

@@ -400,7 +400,7 @@ pub const SHORTEST: u8 = 3;
 /// Hours that bots keep working while the game is closed.
 const NIGHTS: [f64; 5] = [4.0, 8.0, 12.0, 16.0, 24.0];
 /// How many things can wait in the queue.
-const SLOTS: [u8; 5] = [0, 1, 2, 3, 5];
+const SLOTS: [u8; 5] = [0, 2, 3, 4, 6];
 
 /// How many of each upgrade are owned, and what they add up to.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

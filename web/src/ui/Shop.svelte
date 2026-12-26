@@ -66,16 +66,15 @@
 
   const queue = $derived(engine.queue)
   const hasRoom = $derived(queue && queue.upgrades.length < queue.slots)
-  /** Where in the queue something is, starting at 1. */
-  const place = (upgrade: Upgrade) => (queue?.upgrades.indexOf(upgrade) ?? -1) + 1
+  const isListed = (upgrade: Upgrade) => queue?.upgrades.includes(upgrade) ?? false
 
   /** Buys it, or else puts it on the queue or takes it off. */
   function choose({ affordable, upgrade }: Offer) {
     if (affordable) {
       engine.act({ type: 'buy', detail: upgrade })
       tips.bought(upgrade)
-    } else if (place(upgrade) > 0 || hasRoom) {
-      engine.act({ type: 'queue', detail: { upgrade, on: place(upgrade) === 0 } })
+    } else if (isListed(upgrade) || hasRoom) {
+      engine.act({ type: 'queue', detail: { upgrade, on: !isListed(upgrade) } })
     }
   }
 </script>
@@ -87,7 +86,7 @@
       <h3 id="{id}-{at}">{shelf}</h3>
       <ul>
         {#each items as { offer, sold, price, seconds } (offer.upgrade)}
-          {const queued = $derived(place(offer.upgrade))}
+          {const queued = $derived(isListed(offer.upgrade))}
           <li animate:closeUp in:arrive={{ from: 1 }}>
             <button
               type="button"
@@ -111,7 +110,7 @@
               </span>
               <span class="effect">{sold.effect(offer.now, offer.next)}</span>
               <span class="extra">
-                {#if queued}<strong>{words.queue.place(queued)}</strong>{/if}
+                {#if queued}<strong>{words.queue.listed(offer.tool)}</strong>{/if}
                 {#if seconds !== undefined}
                   {words.soon(seconds)}
                 {:else if offer.known}

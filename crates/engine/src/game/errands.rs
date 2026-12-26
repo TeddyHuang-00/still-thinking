@@ -1,14 +1,14 @@
 //! Purchases that happen by themselves: old tools, the queue and the foreman.
 
 use super::{Game, MoveError};
-use crate::{build::Talent, shop::Upgrade};
+use crate::{build::Talent, shop::Upgrade, stock::Stock};
 
 /// The foreman may spend this share of what is in stock on one thing.
 const PETTY: f64 = 0.1;
 
 impl Game {
-    /// Puts something on the queue. Each upgrade can be there once, for its next
-    /// level.
+    /// Puts something on the queue. Tools leave it when they are bought. What only
+    /// raises a number stays, to be bought again and again.
     pub(super) fn enqueue(&mut self, upgrade: Upgrade) -> Result<(), MoveError> {
         let room = self.queue.len() < self.owned.slots();
         if !room || !self.is_for_sale(upgrade) || self.queue.contains(&upgrade) {
@@ -16,6 +16,13 @@ impl Game {
         }
         self.queue.push(upgrade);
         Ok(())
+    }
+
+    /// Clears what a purchase has settled.
+    pub(super) fn cross_off(&mut self, upgrade: Upgrade) {
+        if upgrade.terms().tool || !self.is_for_sale(upgrade) {
+            self.dequeue(upgrade);
+        }
     }
 
     pub(super) fn dequeue(&mut self, upgrade: Upgrade) {
@@ -62,22 +69,12 @@ impl Game {
             .find(|&upgrade| self.is_for_sale(upgrade) && self.can_afford(upgrade, 1.0))
     }
 
-    /// The first in the queue that there is enough for. Nothing jumps ahead of what
-    /// waits for the same resource.
+    /// The cheapest thing in the queue, as long as there is enough for it.
     fn next_queued(&self) -> Option<Upgrade> {
-        let is_first = |at: usize| {
-            let price = self.price(self.queue[at]);
-            !self.queue[..at].iter().any(|&ahead| {
-                let ahead = self.price(ahead);
-                price
-                    .zip(ahead)
-                    .is_some_and(|(price, ahead)| price.shares_with(ahead))
-            })
-        };
-        (0..self.queue.len())
-            .filter(|&at| is_first(at))
-            .map(|at| self.queue[at])
-            .find(|&upgrade| self.can_afford(upgrade, 1.0))
+        let affordable = self.queue.iter().copied();
+        let affordable = affordable.filter(|&upgrade| self.can_afford(upgrade, 1.0));
+        let price = |upgrade| self.price(upgrade).map_or(0.0, Stock::value);
+        affordable.min_by(|&a, &b| price(a).total_cmp(&price(b)))
     }
 
     /// Whatever only raises a number and costs little.
@@ -108,8 +105,8 @@ mod tests {
         game.act(Action::Queue { upgrade, on: true })
     }
 
-    /// A game with two bots, a queue of some length, and nothing in stock.
-    fn queueing(slots: u32) -> Game {
+    /// A game with two bots, a queue of some level, and nothing in stock.
+    fn queueing(level: u32) -> Game {
         let mut game = Game::new(1);
         game.cheat(1e12);
         for upgrade in [
@@ -123,7 +120,7 @@ mod tests {
         ] {
             game.act(Action::Buy(upgrade)).unwrap();
         }
-        for _ in 0..slots {
+        for _ in 0..level {
             game.act(Action::Buy(Upgrade::Queue)).unwrap();
         }
         game.stock = Stock::default();
@@ -131,44 +128,33 @@ mod tests {
     }
 
     #[test]
-    fn the_queue_buys_in_order_and_also_while_away() {
-        let mut game = queueing(2);
-        let (first, second) = (Upgrade::MinesPace, Upgrade::MinesFlags);
-        queue(&mut game, first).unwrap();
-        queue(&mut game, second).unwrap();
-        assert_eq!(
-            queue(&mut game, Upgrade::MinesYield),
-            Err(MoveError::NotNow)
-        );
-        assert!(game.is_valid());
-        // Enough for either. The later one waits its turn.
-        game.stock = Stock::ore(game.price(first).unwrap().ore);
-        assert_eq!(game.run_errands(), [first]);
-        assert_eq!(game.queue, [second]);
-        let absence = game.rest(8.0 * HOUR);
-        assert_eq!(absence.bought, [second]);
-        assert!(game.owned.has(second));
-    }
-
-    #[test]
-    fn what_needs_something_else_does_not_wait() {
-        let mut game = queueing(2);
-        let (ore, alloy) = (Upgrade::MinesPlots, Upgrade::MergeYield);
+    fn the_queue_buys_the_cheapest_first_and_also_while_away() {
+        let mut game = queueing(1);
         game.owned.add(Upgrade::MinesFlags);
         game.owned.add(Upgrade::MinesChain);
-        queue(&mut game, ore).unwrap();
-        queue(&mut game, alloy).unwrap();
-        game.stock = Stock::alloy(1e6);
-        assert_eq!(game.run_errands(), [alloy]);
-        assert_eq!(game.queue, [ore]);
+        let (dear, cheap) = (Upgrade::MinesPlots, Upgrade::MinesPace);
+        queue(&mut game, dear).unwrap();
+        queue(&mut game, cheap).unwrap();
+        let full = queue(&mut game, Upgrade::MinesYield);
+        assert_eq!(full, Err(MoveError::NotNow));
+        assert!(game.is_valid());
+        game.stock = Stock::ore(game.price(cheap).unwrap().ore);
+        assert_eq!(game.run_errands(), [cheap]);
+        // A number can always be higher, but a tool is bought once.
+        assert_eq!(game.queue, [dear, cheap]);
+        let nights = (0..10).flat_map(|_| game.rest(8.0 * HOUR).bought);
+        let bought: Vec<Upgrade> = nights.collect();
+        assert!(bought.iter().filter(|&&upgrade| upgrade == cheap).count() > 1);
+        assert!(!game.queue.contains(&dear));
+        assert!(game.is_valid());
     }
 
     #[test]
-    fn buying_by_hand_takes_it_off_the_queue() {
+    fn what_is_complete_leaves_the_queue() {
         let mut game = queueing(1);
-        queue(&mut game, Upgrade::MinesYield).unwrap();
-        game.stock = Stock::ore(1e6);
-        game.act(Action::Buy(Upgrade::MinesYield)).unwrap();
+        queue(&mut game, Upgrade::Nights).unwrap();
+        game.stock = Stock::hours(1e12);
+        assert_eq!(game.run_errands(), [Upgrade::Nights; 3]);
         assert_eq!(game.queue, vec![]);
     }
 

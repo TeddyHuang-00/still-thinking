@@ -306,9 +306,9 @@ const upgrades: Record<Upgrade, Sold> = {
   calendar: { name: 'Calendar', effect: multiplies('for everything') },
   queue: {
     name: 'Shopping list',
-    effect: (_, next) =>
-      next === 1 ? 'Buys something once there is enough' : `Room for ${next} things`,
-    tip: 'Tap what you can’t afford yet. It is bought as soon as you can, even while you’re away.',
+    effect: (now, next) =>
+      now === 0 ? 'Buys things once there is enough' : `${now} → ${next} things`,
+    tip: 'Tap what you can’t afford yet. It is bought as soon as you can, even while you’re away. Upgrades stay on the list for their next level.',
   },
   habits: {
     name: 'Old habits',
@@ -425,7 +425,8 @@ export const en = {
     queue: {
       heading: 'Shopping list',
       remove: (name: string, game: string) => `Take off the list: ${name}, ${game}`,
-      place: (place: number) => `No. ${place}`,
+      /** Tools are bought once, numbers again and again. */
+      listed: (tool: boolean) => (tool ? 'Listed' : 'Keeps buying'),
     },
   },
   bots: {
