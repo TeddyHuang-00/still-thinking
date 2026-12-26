@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { busyGame, cell, go, loadSave, open } from './helpers'
+import { busyGame, cell, go, loadSave, open, upgrade } from './helpers'
 
 test('picture cards explain each game once, and again when asked', async ({ page }) => {
   await page.goto('/')
@@ -21,6 +21,31 @@ test('picture cards explain each game once, and again when asked', async ({ page
   await loadSave(page, busyGame())
   await go(page, 'Hanoi')
   await expect(page.getByRole('dialog', { name: 'Hanoi' })).toBeVisible()
+})
+
+test('a new tool comes with one tip', async ({ page }) => {
+  await open(page)
+  await loadSave(
+    page,
+    busyGame({ owned: { mergeHammer: 1 }, stock: { ore: 0, alloy: 1e9, hours: 0 } }),
+  )
+  await go(page, '2048')
+  await upgrade(page, 'mergeHammer').click()
+  const tip = page.locator('[data-tip="mergeHammer"]')
+  await expect(tip).toContainText('Pick the hammer')
+  // It belongs to its game, and goes as soon as the tool is used.
+  await go(page, 'Minesweeper')
+  await expect(tip).toBeHidden()
+  await go(page, '2048')
+  await expect(tip).toBeVisible()
+  await page.keyboard.press('h')
+  await page.locator('[data-smash]').first().click()
+  await expect(tip).toBeHidden()
+
+  await upgrade(page, 'mergeSeeds').click()
+  await expect(page.locator('[data-tip="mergeSeeds"]')).toBeVisible()
+  await page.getByRole('button', { name: 'Got it' }).click()
+  await expect(page.locator('[data-tip]')).toHaveCount(0)
 })
 
 test('chips explain themselves', async ({ page }) => {

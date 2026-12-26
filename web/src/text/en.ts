@@ -8,8 +8,10 @@ interface Sold {
   name: string
   /** A few words for the shop. */
   effect: Effect
-  /** How to use it. Only for tools. */
+  /** How to use it, shown beside the board after buying. Only for tools. */
   tip?: string
+  /** A key that does the same. Not shown on touch screens. */
+  key?: string
 }
 
 const multiplies =
@@ -90,6 +92,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Dynamite',
     effect: (_, next) => `Blast 3 × 3 squares, ${repeats(next)} a board`,
     tip: 'Pick Blast, then a square. Mines in the blast become flags.',
+    key: 'B',
   },
   minesNext: {
     name: 'Endless boards',
@@ -122,6 +125,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Undo',
     effect: levels('Take back a slide', 'Take back 3 slides a board', 'Take back 9 slides a board'),
     tip: 'Regret a slide? Take it back with the button below the board.',
+    key: 'U',
   },
   mergeCombo: {
     name: 'Combo',
@@ -132,6 +136,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Hammer',
     effect: (_, next) => `Smash ${next === 1 ? 'a tile' : `${next} tiles`} on every board`,
     tip: 'Pick the hammer, then the tile that is in your way.',
+    key: 'H',
   },
   mergeSeeds: {
     name: 'Bigger tiles',
@@ -171,6 +176,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Undo',
     effect: () => 'Take back moves, as many as you like',
     tip: 'Moves you take back don’t count.',
+    key: 'U',
   },
   towerGuide: {
     name: 'Guide',
@@ -361,6 +367,7 @@ export const en = {
       touch: [['Tap', 'lift, then drop']],
     },
   } satisfies { open: string; close: string } & Record<GameId, HowTo>,
+  tip: { close: 'Got it' },
   helper: 'Helping hand',
   /** Small notes on what is at work. Each opens a line that explains it. */
   chips: {

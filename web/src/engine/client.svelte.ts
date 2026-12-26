@@ -52,6 +52,8 @@ class EngineClient {
   /** The level of every upgrade that is on offer. */
   #levels = $derived(new Map(this.offers?.map((offer) => [offer.upgrade, offer.level])))
   saving = $state(true)
+  /** Hears of every action, before the engine has carried it out. */
+  onact?: (action: Action) => void
   #worker?: Worker
 
   start() {
@@ -62,6 +64,7 @@ class EngineClient {
 
   act(action: Action) {
     this.#send({ type: 'act', action })
+    this.onact?.(action)
   }
 
   level(upgrade: Upgrade): number {

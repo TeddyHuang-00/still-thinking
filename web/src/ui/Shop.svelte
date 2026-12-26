@@ -6,6 +6,7 @@
   import Icon from './Icon.svelte'
   import { icons } from './icons'
   import { soldOn } from './shop'
+  import { tips } from './tips.svelte'
 
   let { game }: { game: GameId } = $props()
 
@@ -67,6 +68,7 @@
     // Stays focusable while it is too dear, so that keyboards don't lose their place.
     if (!offer.affordable) return
     engine.act({ type: 'buy', detail: offer.upgrade })
+    if (words.upgrades[offer.upgrade].tip) tips.bought(offer.upgrade)
   }
 
   const accents: Record<keyof Stock, GameId> = { ore: 'mines', alloy: 'merge', hours: 'tower' }

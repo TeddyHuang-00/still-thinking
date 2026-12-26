@@ -16,6 +16,7 @@
   import HowTo from './HowTo.svelte'
   import Shop from './Shop.svelte'
   import Switch from './Switch.svelte'
+  import Tip from './Tip.svelte'
 
   interface Props {
     game: GameId
@@ -96,6 +97,7 @@
   </div>
   <div class="controls">{@render controls()}</div>
   <div class="notes">
+    <Tip {game} />
     {#if engine.level(`${game}Helper`) > 0}
       <Switch
         label={text.helper}
