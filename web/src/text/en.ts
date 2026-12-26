@@ -436,6 +436,7 @@ export const en = {
     merging: 'Ore for new boards',
     mergingOptions: { yes: 'Bots may use it', no: 'Save it' },
     momentum: (multiplier: number) => `Momentum ×${times(multiplier)}`,
+    example: (multiplier: number) => `Learnt from your tools ×${times(multiplier)}`,
     trained: (seconds: number) => `Trained by you for ${duration(seconds)}`,
   },
   howTo: {

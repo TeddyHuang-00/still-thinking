@@ -366,6 +366,55 @@ impl Upgrade {
         }
     }
 
+    /// The game that a tool changes. Some change none in particular.
+    fn game(self) -> Option<GameId> {
+        match self {
+            Self::MinesLogic
+            | Self::MinesChord
+            | Self::MinesFlags
+            | Self::MinesChain
+            | Self::MinesPlots
+            | Self::MinesFuse
+            | Self::MinesOpening
+            | Self::MinesSweep
+            | Self::MinesHelper
+            | Self::MinesVeins
+            | Self::MinesNext
+            | Self::MinesBlast
+            | Self::MinesDensity => Some(GameId::Mines),
+            Self::MergeLogic
+            | Self::MergeUndo
+            | Self::MergeCombo
+            | Self::MergeHammer
+            | Self::MergeSeeds
+            | Self::MergeRescue
+            | Self::MergeGrid
+            | Self::MergeHelper
+            | Self::MergeWild
+            | Self::MergeNext => Some(GameId::Merge),
+            Self::TowerUndo
+            | Self::TowerGuide
+            | Self::TowerFlawless
+            | Self::TowerGrip
+            | Self::TowerPeg
+            | Self::TowerHelper
+            | Self::TowerLoose
+            | Self::TowerNext => Some(GameId::Tower),
+            Self::SnakeLogic
+            | Self::SnakeBrake
+            | Self::SnakeSpeed
+            | Self::SnakeFood
+            | Self::SnakeCourt
+            | Self::SnakeGold
+            | Self::SnakeSkin
+            | Self::SnakeHelper
+            | Self::SnakeOpen
+            | Self::SnakeNext
+            | Self::SnakeReach => Some(GameId::Snake),
+            _ => None,
+        }
+    }
+
     pub fn highest(self) -> Option<u32> {
         self.terms().highest
     }
@@ -393,6 +442,10 @@ impl Upgrade {
 
 /// The share of its price that a tool costs once it has been owned before.
 const KNOWN: f64 = 0.04;
+
+/// Bots learn from how the player's tools work. Each level adds this much to what
+/// they earn.
+const EXAMPLE: f64 = 0.3;
 
 /// The shortest tower on offer.
 pub const SHORTEST: u8 = 3;
@@ -488,6 +541,12 @@ impl Owned {
 
     fn total(&self, upgrade: Upgrade) -> f64 {
         Self::effect(upgrade, self.level(upgrade))
+    }
+
+    /// What the player's tools for a game add to the pay of its bots.
+    pub fn example(&self, game: GameId) -> f64 {
+        let tools = self.iter().filter(|(tool, _)| tool.game() == Some(game));
+        1.0 + EXAMPLE * f64::from(tools.map(|(_, level)| level).sum::<u32>())
     }
 
     pub fn crew(&self, game: GameId) -> u32 {

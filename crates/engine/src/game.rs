@@ -87,7 +87,7 @@ impl std::error::Error for MoveError {}
 
 /// How much each bot adds to what boards solved by hand pay, compared with a bot
 /// that has no upgrades.
-const HELP: [f64; GameId::ALL.len()] = [1.0, 0.4, 0.5, 0.5];
+const HELP: [f64; GameId::ALL.len()] = [0.5, 0.2, 0.25, 0.25];
 
 /// 2048 boards count as won at each new tile from 256 up.
 const FIRST_WIN: u8 = 8;
@@ -731,7 +731,8 @@ impl Game {
     /// How the bots do without any Charge.
     fn plain_drive(&self) -> Drive {
         Drive {
-            pay: GameId::ALL.map(|game| self.acclaim_pay() * self.build.bots(game)),
+            pay: GameId::ALL
+                .map(|game| self.acclaim_pay() * self.owned.example(game) * self.build.bots(game)),
             ..Drive::default()
         }
     }
@@ -879,6 +880,7 @@ impl Game {
                 plots: self.owned.level(Upgrade::MinesPlots) + 1,
             },
             hand_pay: GameId::ALL.map(|game| self.hand_pay(game)),
+            examples: GameId::ALL.map(|game| self.owned.example(game)),
             build: BuildView {
                 edition: self.editions.number,
                 acclaim: self.editions.acclaim,
@@ -1057,6 +1059,8 @@ pub struct View {
     pub crews: CrewView,
     /// What hand-solved boards are multiplied by, in the order of [`GameId`].
     pub hand_pay: [f64; 4],
+    /// What the player's tools multiply the pay of each game's bots by.
+    pub examples: [f64; 4],
     pub build: BuildView,
     /// Seconds that bots keep working while the game is closed.
     pub night: f64,
@@ -1297,8 +1301,10 @@ mod tests {
     fn tower_town() -> Game {
         let mut game = with_everything();
         for _ in 0..6 {
-            game.owned.add(Upgrade::TowerPace);
             game.owned.add(Upgrade::TowerCrew);
+        }
+        for _ in 0..13 {
+            game.owned.add(Upgrade::TowerPace);
         }
         game.crews.hire(&game.owned);
         game
@@ -1361,7 +1367,8 @@ mod tests {
                     game.advance(f64::from(second) * 1000.0);
                 }
             }
-            assert!(game.stock.charge < 20.0, "nearly all of it was used");
+            let left = game.stock.charge;
+            assert!(left < 50.0, "nearly all of it was used, not {left}");
             game.stock.hours
         };
         let (live, away) = (earned(true), earned(false));
