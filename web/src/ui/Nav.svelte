@@ -1,0 +1,99 @@
+<script lang="ts" module>
+  import type { GameId } from '../engine/protocol'
+
+  export type PageId = GameId | 'progress'
+</script>
+
+<script lang="ts">
+  interface Props {
+    pages: { id: PageId; name: string; hint: boolean }[]
+    current: PageId
+    label: string
+    onchoose: (page: PageId) => void
+  }
+
+  let { pages, current, label, onchoose }: Props = $props()
+</script>
+
+<nav aria-label={label}>
+  {#each pages as { id, name, hint } (id)}
+    <button
+      type="button"
+      aria-current={id === current ? 'page' : undefined}
+      style:--accent={id === 'progress' ? 'var(--text)' : `var(--${id}-accent)`}
+      onclick={() => onchoose(id)}
+    >
+      <span class={{ hint: hint && id !== current }}>{name}</span>
+    </button>
+  {/each}
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  button {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.9rem;
+    border: 0;
+    border-bottom: 4px solid transparent;
+    background: none;
+    color: var(--text-soft);
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  [aria-current] {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  /* Something can be bought there. */
+  .hint {
+    position: relative;
+  }
+
+  .hint::after {
+    position: absolute;
+    top: -0.1rem;
+    left: calc(100% + 0.15rem);
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    content: '';
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    button:hover {
+      color: var(--text);
+    }
+  }
+
+  /* Within reach of a thumb. */
+  @media (max-width: 47.99rem) {
+    nav {
+      position: fixed;
+      z-index: 2;
+      inset: auto 0 0;
+      gap: 0;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      border-top: var(--frame-width) solid var(--text);
+      background: var(--background);
+    }
+
+    button {
+      flex: 1;
+      min-height: 3.25rem;
+      padding-inline: 0.2rem;
+      border-top: 4px solid transparent;
+      border-bottom: 0;
+      font-size: 0.9rem;
+    }
+  }
+</style>

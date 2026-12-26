@@ -46,6 +46,11 @@
     scale: none;
   }
 
+  .solid:disabled {
+    background: var(--line);
+    color: var(--text);
+  }
+
   @media (hover: hover) and (pointer: fine) {
     button:hover:enabled {
       background: color-mix(in srgb, var(--text) 9%, transparent);

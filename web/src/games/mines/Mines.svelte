@@ -3,9 +3,14 @@
   import type { MinesMove, MinesSize, MinesView } from '../../engine/protocol'
   import { text } from '../../text'
   import { appearance } from '../../themes/appearance.svelte'
+  import Bots from '../../ui/Bots.svelte'
   import Button from '../../ui/Button.svelte'
   import Choice from '../../ui/Choice.svelte'
+  import Confirm from '../../ui/Confirm.svelte'
+  import Desk from '../../ui/Desk.svelte'
+  import { botNotes } from '../../ui/notes'
   import Board, { type Tool } from './Board.svelte'
+  import { paint } from './paint'
 
   let { view }: { view: MinesView } = $props()
 
@@ -15,16 +20,21 @@
   const status = $derived(
     view.status === 'playing' ? words.playing(view.mines - view.flags) : words[view.status],
   )
+  const crews = $derived(engine.crews!)
+  /** The sizes that bots may work on so far. */
+  const plots = $derived(
+    Object.fromEntries(Object.entries(words.sizes).slice(0, crews.plots)) as Record<
+      MinesSize,
+      string
+    >,
+  )
 
   let tool = $state<Tool>('dig')
   /** A board waiting for the player to agree to discard the current one. */
   let wanted = $state<MinesSize>()
-  let keepPlaying = $state<HTMLButtonElement>()
 
-  $effect(() => keepPlaying?.focus())
-
-  function play(move: MinesMove) {
-    engine.act({ type: 'mines', detail: move })
+  function play(detail: MinesMove) {
+    engine.act({ type: 'mines', detail })
   }
 
   function start(size: MinesSize) {
@@ -40,94 +50,74 @@
   function onkeydown(event: KeyboardEvent) {
     const plain = !event.ctrlKey && !event.metaKey && !event.altKey
     if (plain && event.key.toLowerCase() === 'n') ask(view.size)
-    if (event.key === 'Escape') wanted = undefined
   }
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<section {onkeydown} aria-labelledby="mines-heading">
-  <div class="top">
-    <h2 id="mines-heading">{words.heading(view.number)}</h2>
-    <p role="status" class={{ lost: view.status === 'lost' }}>{status}</p>
-  </div>
-
-  <div class="board">
+<Desk
+  game="mines"
+  heading={words.heading(view.number)}
+  {status}
+  bad={view.status === 'lost'}
+  help={{
+    both: view.solved > 0 ? [words.rules, words.solved(view.solved)] : [words.rules],
+    mouse: [words.help.mouse, words.help.keyboard],
+    touch: [words.help.touch],
+  }}
+  {onkeydown}
+>
+  {#snippet surface()}
     <Board {view} {tool} onmove={(type, cell) => play({ type, cell })} />
     {#if view.status === 'won'}
       <div class="stamp"><Stamp text={words.stamp} /></div>
     {/if}
-  </div>
+  {/snippet}
 
-  <div class="controls">
-    <div class={{ usual: true, hidden: wanted }} inert={wanted !== undefined}>
-      <Choice
-        legend={words.tool}
-        options={words.tools}
-        value={tool}
-        onchoose={(chosen) => (tool = chosen)}
-      />
-      <Button solid={over} onclick={() => ask(view.size)}>{words.newBoard}</Button>
-      <Choice legend={words.size} options={words.sizes} value={view.size} onchoose={ask} />
-    </div>
-    {#if wanted}
-      <div class="discard" role="group" aria-labelledby="mines-discard">
-        <p id="mines-discard">{words.discard.question}</p>
-        <Button bind:element={keepPlaying} onclick={() => (wanted = undefined)}>
-          {words.discard.cancel}
-        </Button>
-        <Button solid onclick={() => wanted && start(wanted)}>{words.discard.confirm}</Button>
+  {#snippet controls()}
+    <Confirm
+      {...text.discard}
+      asking={wanted !== undefined}
+      onconfirm={() => wanted && start(wanted)}
+      oncancel={() => (wanted = undefined)}
+    >
+      <div class="controls">
+        {#if view.haul > 0 && view.status !== 'playing'}
+          <div class="haul">
+            <Button solid onclick={() => ask(view.size)}>{words.next(view.bonus)}</Button>
+            <Button onclick={() => play({ type: 'bank' })}>{words.bank(view.haul)}</Button>
+            <p>{words.risk}</p>
+          </div>
+        {:else}
+          {#if view.haul > 0}<p class="held">{words.haul(view.haul)}</p>{/if}
+          <Choice
+            legend={words.tool}
+            options={words.tools}
+            value={tool}
+            onchoose={(chosen) => (tool = chosen)}
+          />
+          <Button solid={over} onclick={() => ask(view.size)}>{words.newBoard}</Button>
+        {/if}
+        <div class="sizes">
+          <Choice legend={words.size} options={words.sizes} value={view.size} onchoose={ask} />
+        </div>
       </div>
-    {/if}
-  </div>
+    </Confirm>
+  {/snippet}
 
-  <div class="notes">
-    <p>{words.rules}</p>
-    <p class="mouse">{words.help.mouse}</p>
-    <p class="touch">{words.help.touch}</p>
-    <p class="mouse">{words.help.keyboard}</p>
-    {#if view.solved > 0}
-      <p>{words.solved(view.solved)}</p>
-    {/if}
-  </div>
-</section>
+  {#snippet bots()}
+    <Bots boards={crews.boards.mines} {paint} notes={botNotes('mines')}>
+      {#if crews.plots > 1}
+        <Choice
+          legend={text.bots.plots}
+          options={plots}
+          value={crews.orders.plot}
+          onchoose={(plot) => engine.act({ type: 'order', detail: { ...crews.orders, plot } })}
+        />
+      {/if}
+    </Bots>
+  {/snippet}
+</Desk>
 
 <style>
-  section {
-    --around-board: 15.5rem;
-
-    display: grid;
-    gap: 0.9rem;
-    padding-top: 1rem;
-  }
-
-  .top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.1rem 1rem;
-  }
-
-  h2 {
-    font-size: 1.35rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .top p {
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .lost {
-    color: var(--danger);
-  }
-
-  .board {
-    position: relative;
-    align-self: start;
-  }
-
   .stamp {
     position: absolute;
     inset: 0;
@@ -136,105 +126,41 @@
     pointer-events: none;
   }
 
-  /* The question replaces the controls without moving the page. */
   .controls {
-    display: grid;
-  }
-
-  .usual,
-  .discard {
-    grid-area: 1 / 1;
-  }
-
-  .usual {
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: end;
     gap: 0.75rem;
   }
 
-  .usual > :global(:last-child) {
+  .haul,
+  .held,
+  .sizes {
     grid-column: 1 / -1;
   }
 
-  .hidden {
-    visibility: hidden;
-  }
-
-  .discard {
-    display: flex;
-    flex-wrap: wrap;
-    place-content: center;
-    gap: 0.6rem;
-  }
-
-  .discard p {
-    width: 100%;
-    font-weight: 600;
-    text-align: center;
-  }
-
-  .notes {
+  .haul {
     display: grid;
-    align-content: start;
-    gap: 0.6rem;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .haul p {
+    grid-column: 1 / -1;
     color: var(--text-soft);
+    font-size: 0.9rem;
   }
 
-  .touch {
-    display: none;
+  .held {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
-  @media (hover: none), (pointer: coarse) {
-    .touch {
-      display: block;
-    }
-
-    .mouse {
-      display: none;
-    }
-  }
-
-  @media (min-width: 56rem) {
-    section {
-      --around-board: 9rem;
-
-      grid-template: auto auto 1fr / 19rem 1fr;
-      column-gap: 3rem;
-      row-gap: 1.75rem;
-      padding-top: 1.75rem;
-    }
-
-    .top,
+  @media (min-width: 72rem) {
     .controls,
-    .notes {
-      grid-column: 1;
-    }
-
-    .top {
-      display: grid;
-      gap: 0.5rem;
-    }
-
-    h2 {
-      font-size: 2.1rem;
-    }
-
-    .board {
-      grid-area: 1 / 2 / -1 / 2;
-    }
-
-    .usual {
+    .haul {
       grid-template-columns: 1fr;
       gap: 1rem;
-    }
-
-    .discard {
-      place-content: start;
-    }
-
-    .discard p {
-      text-align: start;
     }
   }
 </style>

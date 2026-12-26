@@ -1,16 +1,39 @@
 <script lang="ts">
   import { engine } from './engine/client.svelte'
+  import type { GameId, Stock } from './engine/protocol'
   import Mines from './games/mines/Mines.svelte'
   import { text } from './text'
   import { appearance } from './themes/appearance.svelte'
   import Button from './ui/Button.svelte'
   import CopyButton from './ui/CopyButton.svelte'
+  import Nav, { type PageId } from './ui/Nav.svelte'
   import Notice from './ui/Notice.svelte'
   import SaveDialog from './ui/SaveDialog.svelte'
+  import StockBar from './ui/StockBar.svelte'
+  import { sold } from './ui/shop'
 
   const phase = $derived(engine.phase)
   const otherMode = $derived(appearance.mode === 'light' ? 'dark' : 'light')
 
+  const pages = $derived.by(() => {
+    const { offers } = engine
+    const open: PageId[] = ['mines']
+    const affordable = (page: PageId) =>
+      offers!.some((offer) => offer.affordable && sold[offer.upgrade] === page)
+    return open.map((id) => ({
+      id,
+      name: text.games[id as GameId],
+      hint: affordable(id),
+    }))
+  })
+  const known = $derived.by(() => {
+    const met: (keyof Stock)[] = ['ore']
+    return met
+  })
+
+  let chosen = $state<PageId>('mines')
+  /** A new edition closes pages, perhaps even the one being read. */
+  const page = $derived(pages.some(({ id }) => id === chosen) ? chosen : 'mines')
   let saving = $state(false)
 
   $effect(() => appearance.apply())
@@ -56,8 +79,14 @@
             <Button solid onclick={() => location.reload()}>{text.crashed.action}</Button>
           {/snippet}
         </Notice>
-      {:else if engine.view}
-        <Mines view={engine.view.mines} />
+      {:else if engine.mines && engine.build}
+        <div class="bar">
+          {#if pages.length > 1}
+            <Nav {pages} current={page} label={text.pages} onchoose={(id) => (chosen = id)} />
+          {/if}
+          <StockBar stock={engine.view!.stock} rates={engine.view!.rates} {known} />
+        </div>
+        <Mines view={engine.mines} />
       {/if}
     </main>
 
@@ -69,7 +98,7 @@
 
 <style>
   .page {
-    max-width: 66rem;
+    max-width: 82rem;
     margin-inline: auto;
     padding: 0.75rem 1rem 2rem;
   }
@@ -93,6 +122,32 @@
   .actions {
     display: flex;
     gap: 0.5rem;
+  }
+
+  .bar {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    padding-block: 0.5rem;
+    border-bottom: var(--line-width) solid var(--line);
+    background: var(--background);
+  }
+
+  @media (max-width: 47.99rem) {
+    .page {
+      /* Leaves room for the navigation at the bottom. */
+      padding-bottom: 6rem;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 2rem;
+    }
   }
 
   @media (max-width: 30rem) {
