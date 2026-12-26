@@ -1,10 +1,11 @@
 <script module lang="ts">
-  import type { GameId } from '../engine/protocol'
+  import type { GameId, Stock } from '../engine/protocol'
   import { remembered } from './memory'
 
   /** The games that the player has read the picture cards of. */
   const met = remembered('met')
   const order: GameId[] = ['mines', 'merge', 'tower']
+  const pays: Record<GameId, keyof Stock> = { mines: 'ore', merge: 'alloy', tower: 'hours' }
 </script>
 
 <script lang="ts">
@@ -13,6 +14,7 @@
   import { engine } from '../engine/client.svelte'
   import { text } from '../text'
   import Chips, { type Chip } from './Chips.svelte'
+  import Gain from './Gain.svelte'
   import HowTo from './HowTo.svelte'
   import Shop from './Shop.svelte'
   import Switch from './Switch.svelte'
@@ -94,6 +96,8 @@
   </div>
   <div class="board">
     {@render surface()}
+    <!-- Slides pay with every key press, which would be far too much to show. -->
+    {#if game !== 'merge'}<Gain resource={pays[game]} />{/if}
   </div>
   <div class="controls">{@render controls()}</div>
   <div class="notes">

@@ -369,6 +369,7 @@ export const en = {
   } satisfies { open: string; close: string } & Record<GameId, HowTo>,
   tip: { close: 'Got it' },
   helper: 'Helping hand',
+  gained: (name: string, value: number) => `+${amount(value)} ${name}`,
   /** Small notes on what is at work. Each opens a line that explains it. */
   chips: {
     pay: (by: number) => ({

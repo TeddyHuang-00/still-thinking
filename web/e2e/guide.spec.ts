@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { busyGame, cell, go, loadSave, open, upgrade } from './helpers'
+import { almostSolved, busyGame, cell, go, loadSave, open, stock, upgrade } from './helpers'
 
 test('picture cards explain each game once, and again when asked', async ({ page }) => {
   await page.goto('/')
@@ -74,8 +74,12 @@ test('a helper plays the board on its own, until it is switched off', async ({ p
   await expect(helper).not.toBeChecked()
 })
 
-test('the shop shows the nearest tools first', async ({ page }) => {
+test('the shop shows the nearest tools, and says what a win has paid', async ({ page }) => {
   await open(page)
+  await loadSave(page, almostSolved())
+  await cell(page, 63).click()
+  await expect(page.locator('[data-gain="ore"]')).toHaveText(/^\+\d+ ore$/)
+  await expect(stock(page, 'ore')).not.toHaveText('0')
   await loadSave(page, busyGame())
   const tools = page.locator('[data-upgrade].tool')
   await expect(tools).toHaveCount(4)
