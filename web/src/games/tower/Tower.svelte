@@ -22,6 +22,7 @@
   let wanted = $state<number>()
   const disks = $derived(wanted ?? board.disks)
 
+  const canUndo = $derived(engine.level('towerUndo') > 0)
   const chips = $derived([
     ...(engine.level('towerFlawless') > 0 && board.bonus > 1
       ? [text.chips.flawless(board.bonus)]
@@ -42,10 +43,17 @@
       if (top(at) !== undefined) lifted = at
     } else if (top(from)! < (top(at) ?? Infinity)) {
       play({ type: 'carry', from, to: at })
+    } else if (board.loose > 0) {
+      play({ type: 'force', from, to: at })
     } else {
       // Not allowed there, so take that peg's disk instead.
       lifted = at
     }
+  }
+
+  function undo() {
+    lifted = undefined
+    play({ type: 'undo' })
   }
 
   function start() {
@@ -59,6 +67,7 @@
     const at = Number(key) - 1
     if (at >= 0 && at < board.pegs.length) peg(at)
     else if (key === 'n') start()
+    else if (key === 'u' && canUndo && board.canUndo) undo()
     else if (key === 'escape') lifted = undefined
   }
 </script>
@@ -72,7 +81,7 @@
   {chips}
 >
   {#snippet surface()}
-    <Board board={desk.board} {lifted} onpeg={peg} />
+    <Board board={desk.board} hint={desk.hint} {lifted} onpeg={peg} />
     {#if desk.board.done}
       <div class="stamp"><Stamp text={words.stamp} /></div>
     {/if}
@@ -80,6 +89,7 @@
 
   {#snippet controls()}
     <div class="controls">
+      {#if board.loose > 0}<p>{words.loose(board.loose)}</p>{/if}
       {#if desk.tallest > desk.shortest}
         <div class="height">
           <Button
@@ -99,7 +109,12 @@
           </Button>
         </div>
       {/if}
-      <Button solid={board.done} onclick={start}>{words.newTower}</Button>
+      <div class="buttons">
+        {#if canUndo}
+          <Button disabled={!board.canUndo} onclick={undo}>{words.undo}</Button>
+        {/if}
+        <Button solid={board.done} onclick={start}>{words.newTower}</Button>
+      </div>
     </div>
   {/snippet}
 
@@ -120,6 +135,17 @@
   .controls {
     display: grid;
     gap: 0.75rem;
+  }
+
+  .controls p {
+    font-weight: 600;
+  }
+
+  .buttons {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 0.5rem;
   }
 
   .height {

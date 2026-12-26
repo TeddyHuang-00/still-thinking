@@ -400,9 +400,12 @@ export const en = {
     disks: (height: number) => `${height} disks`,
     fewer: 'Fewer disks',
     more: 'More disks',
+    undo: 'Undo',
+    loose: (left: number) => (left === 1 ? '1 rule to bend' : `${left} rules to bend`),
     board: 'Tower of Hanoi',
     peg: (number: number, disks: number[], lifted: boolean) =>
       `Peg ${number}, ${disks.length === 0 ? 'empty' : `disks ${disks.join(', ')} from the bottom`}${lifted ? ', top disk lifted' : ''}`,
+    hint: { from: ', lift here next', to: ', drop here next' },
   },
   mines: {
     heading: (number: number) => `Minesweeper No. ${number}`,

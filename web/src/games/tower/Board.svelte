@@ -1,16 +1,18 @@
 <script lang="ts">
-  import type { TowerDesk } from '../../engine/protocol'
+  import type { Carry, TowerDesk } from '../../engine/protocol'
   import { text } from '../../text'
   import { appearance } from '../../themes/appearance.svelte'
 
   interface Props {
     board: TowerDesk['board']
+    /** The best next move, for players with a guide. */
+    hint: Carry | null
     /** The peg whose top disk is held. */
     lifted: number | undefined
     onpeg: (peg: number) => void
   }
 
-  let { board, lifted, onpeg }: Props = $props()
+  let { board, hint, lifted, onpeg }: Props = $props()
 
   const words = text.tower
   const Skin = $derived(appearance.theme!.skins.towerDisk)
@@ -29,6 +31,9 @@
       )
       .sort((a, b) => a.disk - b.disk),
   )
+
+  const hinted = (peg: number) =>
+    peg === hint?.from ? words.hint.from : peg === hint?.to ? words.hint.to : ''
 
   /** A disk can also be dragged: press one peg and let go over another. */
   function onpointerup(event: PointerEvent) {
@@ -57,11 +62,14 @@
     <button
       type="button"
       data-peg={x}
-      aria-label={words.peg(x + 1, peg, lifted === x)}
+      aria-label={words.peg(x + 1, peg, lifted === x) + hinted(x)}
       aria-pressed={lifted === x}
       onpointerdown={() => (pressed = x)}
       onclick={() => onpeg(x)}
-    ></button>
+    >
+      {#if x === hint?.from}<span class="hint">↑</span>{/if}
+      {#if x === hint?.to}<span class="hint">↓</span>{/if}
+    </button>
   {/each}
   {#each disks as { disk, x, level, up, above } (disk)}
     <span
@@ -115,6 +123,16 @@
   button:focus-visible {
     z-index: 1;
     outline-offset: -4px;
+  }
+
+  .hint {
+    position: absolute;
+    top: 0.15rem;
+    right: 0.35rem;
+    color: var(--accent);
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1;
   }
 
   @media (hover: hover) and (pointer: fine) {

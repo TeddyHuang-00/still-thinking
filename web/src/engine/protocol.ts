@@ -3,6 +3,7 @@ import type { Absence, Action, View } from './pkg/engine'
 export type { Absence, Action, View }
 export type {
   BuildView,
+  Carry,
   Direction,
   GameId,
   MergeDesk,

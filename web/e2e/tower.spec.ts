@@ -60,3 +60,28 @@ test('a disk is never put on a smaller one', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(peg(page, 2)).toHaveAttribute('aria-pressed', 'false')
 })
+
+test('a guide points at the best move, and moves can be taken back', async ({ page }) => {
+  await openTower(page)
+  await expect(peg(page, 1)).toHaveAccessibleName(/lift here next/)
+  await expect(peg(page, 3)).toHaveAccessibleName(/drop here next/)
+  await page.keyboard.press('1')
+  await page.keyboard.press('3')
+  await expect(page.getByText('1 of 7 moves')).toBeVisible()
+  await expect(peg(page, 2)).toHaveAccessibleName(/drop here next/)
+  await page.getByRole('button', { name: 'Undo', exact: true }).first().click()
+  await expect(page.getByText('0 of 7 moves')).toBeVisible()
+})
+
+test('a rule can be bent once', async ({ page }) => {
+  await openTower(page, { towerGrip: 1, towerLoose: 1, towerDisks: 2 })
+  await expect(page.getByText('1 rule to bend')).toBeVisible()
+  // Disks 1 and 2 are a block now.
+  await page.keyboard.press('1')
+  await page.keyboard.press('2')
+  await expect(peg(page, 2)).toHaveAccessibleName(/^Peg 2, disks 2, 1 from the bottom/)
+  await page.keyboard.press('1')
+  await page.keyboard.press('2')
+  await expect(peg(page, 2)).toHaveAccessibleName(/^Peg 2, disks 2, 1, 3 from the bottom/)
+  await expect(page.getByText('rule to bend')).toBeHidden()
+})
