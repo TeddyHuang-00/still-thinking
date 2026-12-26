@@ -4,6 +4,7 @@ pub mod plan;
 
 use serde::{Deserialize, Serialize};
 
+use crate::game::MoveError;
 use plan::{Carry, fewest_moves, quickest};
 
 /// Moves spent looking at a finished tower and setting up the next one.
@@ -64,6 +65,81 @@ impl Tower {
             && (3..=4).contains(&self.pegs.len())
             && disks.iter().copied().eq(1..=self.disks)
             && self.pegs.iter().all(stacked)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+#[serde(tag = "type", rename_all = "camelCase")]
+pub enum TowerMove {
+    /// Puts away the current tower and sets up another.
+    New { disks: u8 },
+    /// Carries the top disk of one peg to another.
+    Carry { from: u8, to: u8 },
+}
+
+/// What the player may see.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+#[serde(rename_all = "camelCase")]
+pub struct TowerView {
+    pub disks: u8,
+    /// The disks on each peg, from the bottom up. Larger numbers are wider.
+    pub pegs: Vec<Vec<u8>>,
+    pub moves: u32,
+    pub fewest: u32,
+    pub done: bool,
+    /// Counts every tower started, beginning at 1.
+    pub number: u32,
+    pub solved: u32,
+}
+
+/// The tower being moved by hand, and the record so far.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Desk {
+    pub tower: Tower,
+    number: u32,
+    solved: u32,
+}
+
+impl Desk {
+    pub fn new(disks: u8, pegs: u8) -> Self {
+        Self {
+            tower: Tower::new(disks, pegs),
+            number: 1,
+            solved: 0,
+        }
+    }
+
+    pub fn set_up(&mut self, disks: u8, pegs: u8) {
+        self.tower = Tower::new(disks, pegs);
+        self.number += 1;
+    }
+
+    /// Returns whether this move finished the tower.
+    pub fn carry(&mut self, step: Carry) -> Result<bool, MoveError> {
+        if self.tower.is_done() || !self.tower.carry(step) {
+            return Err(MoveError::NotNow);
+        }
+        let done = self.tower.is_done();
+        self.solved += u32::from(done);
+        Ok(done)
+    }
+
+    pub fn view(&self) -> TowerView {
+        TowerView {
+            disks: self.tower.disks,
+            pegs: self.tower.pegs.clone(),
+            moves: self.tower.moves,
+            fewest: self.tower.fewest_moves(),
+            done: self.tower.is_done(),
+            number: self.number,
+            solved: self.solved,
+        }
+    }
+
+    pub fn is_valid(&self) -> bool {
+        self.tower.is_valid()
     }
 }
 
