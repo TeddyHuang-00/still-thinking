@@ -8,3 +8,4 @@ pub mod game;
 pub mod grid;
 pub mod mines;
 pub mod rng;
+pub mod save;
