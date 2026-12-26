@@ -1,6 +1,5 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
-  import type { BuildView } from '../engine/protocol'
   import { text } from '../text'
   import { appearance } from '../themes/appearance.svelte'
   import Button from './Button.svelte'
@@ -8,7 +7,7 @@
   import Icon from './Icon.svelte'
   import { icons } from './icons'
 
-  let { build }: { build: BuildView } = $props()
+  const build = $derived(engine.build!)
 
   const words = text.progress
   const terms = $derived(appearance.theme!.terms)

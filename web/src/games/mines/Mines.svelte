@@ -1,6 +1,6 @@
 <script lang="ts">
   import { engine } from '../../engine/client.svelte'
-  import type { MinesMove, MinesSize, MinesView } from '../../engine/protocol'
+  import type { MinesMove, MinesSize } from '../../engine/protocol'
   import { text } from '../../text'
   import { appearance } from '../../themes/appearance.svelte'
   import Bots from '../../ui/Bots.svelte'
@@ -14,7 +14,7 @@
   import Lesson from './Lesson.svelte'
   import { paint } from './paint'
 
-  let { view }: { view: MinesView } = $props()
+  const view = $derived(engine.mines!)
 
   const words = text.mines
   const Stamp = $derived(appearance.theme!.skins.stamp)

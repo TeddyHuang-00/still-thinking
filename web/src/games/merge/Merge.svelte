@@ -1,6 +1,6 @@
 <script lang="ts">
   import { engine } from '../../engine/client.svelte'
-  import type { Direction, MergeDesk, MergeMove } from '../../engine/protocol'
+  import type { Direction, MergeMove } from '../../engine/protocol'
   import { text } from '../../text'
   import Bots from '../../ui/Bots.svelte'
   import Button from '../../ui/Button.svelte'
@@ -15,7 +15,7 @@
   import { WILD } from './tile'
   import { paint } from './paint'
 
-  let { desk }: { desk: MergeDesk } = $props()
+  const desk = $derived(engine.merge!)
 
   const words = text.merge
   const board = $derived(desk.board)

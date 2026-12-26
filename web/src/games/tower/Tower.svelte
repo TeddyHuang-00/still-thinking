@@ -1,6 +1,6 @@
 <script lang="ts">
   import { engine } from '../../engine/client.svelte'
-  import type { TowerDesk, TowerMove } from '../../engine/protocol'
+  import type { TowerMove } from '../../engine/protocol'
   import { text } from '../../text'
   import { appearance } from '../../themes/appearance.svelte'
   import Bots from '../../ui/Bots.svelte'
@@ -13,7 +13,7 @@
   import Lesson from './Lesson.svelte'
   import { paint } from './paint'
 
-  let { desk }: { desk: TowerDesk } = $props()
+  const desk = $derived(engine.tower!)
 
   const words = text.tower
   const Stamp = $derived(appearance.theme!.skins.stamp)

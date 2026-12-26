@@ -277,6 +277,11 @@ export const en = {
     body: 'Your progress is saved up to the last move. Reload to carry on.',
     action: 'Reload',
   },
+  missing: {
+    heading: 'This page didn’t arrive',
+    body: 'Your progress is saved. Check your connection, then reload.',
+    action: 'Reload',
+  },
   save: {
     open: 'Backup',
     heading: 'Your save',

@@ -1,0 +1,21 @@
+import type { Component } from 'svelte'
+import type { PageId } from './ui/Nav.svelte'
+
+/** The pages that nobody needs in the first minutes, so that the game starts quickly. */
+const later = {
+  merge: () => import('./games/merge/Merge.svelte'),
+  tower: () => import('./games/tower/Tower.svelte'),
+  progress: () => import('./ui/Progress.svelte'),
+} satisfies Record<Exclude<PageId, 'mines'>, () => Promise<{ default: Component }>>
+
+const loaded = new Map<PageId, Promise<Component>>()
+
+/** Fetches a page once. It is tried again after a failure. */
+export function load(page: keyof typeof later): Promise<Component> {
+  const before = loaded.get(page)
+  if (before) return before
+  const loading = later[page]().then((module) => module.default)
+  loaded.set(page, loading)
+  loading.catch(() => loaded.delete(page))
+  return loading
+}

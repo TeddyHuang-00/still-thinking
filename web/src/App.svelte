@@ -1,9 +1,8 @@
 <script lang="ts">
   import { engine } from './engine/client.svelte'
   import type { GameId, Stock } from './engine/protocol'
-  import Merge from './games/merge/Merge.svelte'
   import Mines from './games/mines/Mines.svelte'
-  import Tower from './games/tower/Tower.svelte'
+  import { load } from './pages'
   import { text } from './text'
   import { appearance } from './themes/appearance.svelte'
   import AwayDialog from './ui/AwayDialog.svelte'
@@ -11,7 +10,6 @@
   import CopyButton from './ui/CopyButton.svelte'
   import Nav, { type PageId } from './ui/Nav.svelte'
   import Notice from './ui/Notice.svelte'
-  import Progress from './ui/Progress.svelte'
   import SaveDialog from './ui/SaveDialog.svelte'
   import StockBar from './ui/StockBar.svelte'
   import { soldOn } from './ui/shop'
@@ -57,6 +55,12 @@
   const earned = $derived(Object.values(engine.absence?.earned ?? {}).some((amount) => amount > 0))
 
   $effect(() => appearance.apply())
+
+  // By the time that the player opens a page, it should be there.
+  $effect(() => {
+    if (!engine.offers) return
+    for (const { id } of pages) if (id !== 'mines') load(id).catch(() => {})
+  })
 </script>
 
 {#if appearance.theme}
@@ -106,14 +110,20 @@
           {/if}
           <StockBar stock={engine.view!.stock} rates={engine.view!.rates} {known} />
         </div>
-        {#if page === 'merge' && engine.merge}
-          <Merge desk={engine.merge} />
-        {:else if page === 'tower' && engine.tower}
-          <Tower desk={engine.tower} />
-        {:else if page === 'progress'}
-          <Progress build={engine.build} />
+        {#if page === 'mines'}
+          <Mines />
         {:else}
-          <Mines view={engine.mines} />
+          {#await load(page)}
+            <p class="loading">{text.loading}</p>
+          {:then Page}
+            <Page />
+          {:catch}
+            <Notice heading={text.missing.heading} body={text.missing.body}>
+              {#snippet actions()}
+                <Button solid onclick={() => location.reload()}>{text.missing.action}</Button>
+              {/snippet}
+            </Notice>
+          {/await}
         {/if}
       {/if}
     </main>
