@@ -309,6 +309,12 @@ impl Build {
         }
     }
 
+    /// Brings focus and momentum to their most.
+    pub fn fill_up(&mut self) {
+        self.form.focus = MOST_FOCUS;
+        self.form.momentum = self.longest_run();
+    }
+
     /// Starts a new edition. Streak and focus belong to the player and stay.
     pub fn turn_page(&mut self) {
         self.form.momentum = 0.0;

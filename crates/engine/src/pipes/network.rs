@@ -45,17 +45,26 @@ impl Network {
         self.grid
     }
 
-    /// The cell next to another one, unless the edge is there.
+    /// The cell next to another one, unless an edge is there. If the grid wraps, only
+    /// the left and right edges touch: without any edge there would be no place to start.
     pub fn beside(&self, cell: usize, side: usize) -> Option<usize> {
         let (width, height) = (usize::from(self.grid.width), usize::from(self.grid.height));
         let (x, y) = (cell % width, cell / width);
+        // One step back is as good as one less than a whole round.
         let (x, y) = match side {
-            0 => (x, y.checked_sub(1)?),
+            0 => (x, y + height - 1),
             1 => (x + 1, y),
             2 => (x, y + 1),
-            _ => (x.checked_sub(1)?, y),
+            _ => (x + width - 1, y),
         };
-        (x < width && y < height).then_some(y * width + x)
+        let inside = match side {
+            0 => y >= height,
+            1 => x < width,
+            2 => y < height,
+            _ => x >= width,
+        };
+        let around = self.grid.wraps && side % 2 == 1;
+        (inside || around).then_some(y % height * width + x % width)
     }
 
     /// Before any tiles are laid out.

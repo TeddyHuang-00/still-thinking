@@ -157,6 +157,8 @@ pub struct SnakeView {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Desk {
+    #[serde(default)]
+    twisted: bool,
     court: Court,
     status: SnakeStatus,
     speed: Speed,
@@ -186,6 +188,8 @@ pub const COURTS: [u8; 5] = [10, 12, 14, 16, 20];
 const SMALLEST: u8 = COURTS[0];
 /// Turns remembered at once, so that quick turns in a row aren't lost.
 const FORESIGHT: usize = 3;
+/// Free cells that a snake needs ahead to go on by itself after it was turned around.
+const HEAD_START: u8 = 3;
 /// A run counts as won at every so many bites.
 const WIN: u32 = 25;
 /// Golden food turns up after every so many bites, and pays this many times over.
@@ -195,6 +199,7 @@ const GOLDEN_PAY: f64 = 5.0;
 impl Default for Desk {
     fn default() -> Self {
         Self {
+            twisted: false,
             court: Court::new(SMALLEST, false),
             status: SnakeStatus::Fresh,
             speed: Speed::Slow,
@@ -248,7 +253,7 @@ impl Desk {
 
     /// Lays out a court for a run that waits for its first move.
     pub fn get_ready(&mut self, tools: &Tools, rng: &mut Rng) {
-        self.court = Court::new(tools.side, tools.open);
+        self.court = Court::new(tools.side, tools.open).with_twist(self.twisted);
         self.court.feed(tools.helpings, rng);
         self.status = SnakeStatus::Fresh;
         self.turns.clear();
@@ -353,6 +358,14 @@ impl Desk {
             }
         }
         self.best = self.best.max(self.bites);
+        // Nobody can tell where the snake will turn up, so it stops if it would crash
+        // before the player finds it.
+        if self.twisted && bites != court::Bites::default() {
+            self.turns.clear();
+            if !self.court.is_clear(HEAD_START) {
+                self.pause();
+            }
+        }
         if self.court.is_full() {
             self.status = SnakeStatus::Full;
             played.charge += pay * pay::full_court(self.bites, self.court.side);
@@ -398,8 +411,9 @@ impl Desk {
     }
 
     /// Clears the desk for a new edition, keeping the record.
-    pub fn clear(&mut self) {
+    pub fn clear(&mut self, twisted: bool) {
         *self = Self {
+            twisted,
             number: self.number + 1,
             best: self.best,
             speed: self.speed.min(Speed::PLAIN),

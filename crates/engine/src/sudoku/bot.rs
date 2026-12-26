@@ -18,6 +18,7 @@ const REUSES: u32 = 12;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Bot {
     pub size: SudokuSize,
+    twisted: bool,
     puzzle: Puzzle,
     /// The hardest technique that the bot knew when it chose the puzzle.
     known: Technique,
@@ -30,9 +31,10 @@ pub struct Bot {
 
 impl Bot {
     /// Without a grid. The first step lays one out.
-    pub fn new(size: SudokuSize) -> Self {
+    pub fn new(size: SudokuSize, twisted: bool) -> Self {
         Self {
             size,
+            twisted,
             puzzle: Puzzle {
                 given: vec![0; size.area()],
                 solution: vec![],
@@ -50,11 +52,11 @@ impl Bot {
     /// Takes the hardest grid that the bot understands.
     fn lay_out(&mut self, technique: Technique, size: SudokuSize, rng: &mut Rng) {
         if self.reuses == 0 || (self.known, self.size) != (technique, size) {
-            self.puzzle = maker::make(size, technique, rng);
+            self.puzzle = maker::make(size, self.twisted, technique, rng);
             (self.known, self.size) = (technique, size);
             self.reuses = REUSES;
         } else {
-            self.puzzle = self.puzzle.shuffled(size, rng);
+            self.puzzle = self.puzzle.shuffled(size, self.twisted, rng);
         }
         self.reuses -= 1;
         self.digits.clone_from(&self.puzzle.given);
@@ -91,7 +93,7 @@ impl Bot {
 
     /// A digit that must be right, or a guess where there is the least choice.
     fn choose(&self, technique: Technique, rng: &mut Rng) -> Find {
-        let mut notes = Notes::new(self.size.rules(), &self.digits);
+        let mut notes = Notes::new(self.size.rules(self.twisted), &self.digits);
         for (open, wrong) in notes.open.iter_mut().zip(&self.wrong) {
             *open &= !wrong;
         }
@@ -123,7 +125,7 @@ mod tests {
     fn each_technique_beats_the_ones_below() {
         let mut rng = Rng::new(4);
         let earned = Technique::ALL.map(|technique| {
-            let mut bot = Bot::new(SudokuSize::Large);
+            let mut bot = Bot::new(SudokuSize::Large, false);
             let moves = (0..60_000).map(|_| bot.step(technique, SudokuSize::Large, &mut rng));
             moves.sum::<f64>() / 60_000.0
         });

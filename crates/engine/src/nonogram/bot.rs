@@ -4,12 +4,16 @@ use serde::{Deserialize, Serialize};
 
 use super::{
     Easel, MOST_SLIPS, NonogramSize,
-    maker::{Notes, Picture, draw, lines_through},
+    maker::{Clue, Notes, Picture, draw, lines_through},
 };
 use crate::{cells::Cells, pay, rng::Rng};
 
 /// Moves spent looking at a finished picture and laying out the next one.
 pub const PAUSE: u32 = 4;
+
+/// How often a bot asks for a clue less on a twisted board. There are many bots, and
+/// each answer takes a while.
+const TRIES: usize = 6;
 
 /// How a bot picks the next line to think about, from worst to best. Thinking in
 /// vain takes a move.
@@ -38,9 +42,10 @@ impl Skill {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Bot {
     pub side: u8,
+    twisted: bool,
     easel: Option<u8>,
     picture: Option<Picture>,
-    clues: Vec<Vec<u8>>,
+    clues: Vec<Clue>,
     pub painted: Cells,
     /// What the bot knows, painted or not.
     filled: Cells,
@@ -63,10 +68,11 @@ pub struct Done {
 
 impl Bot {
     /// Without a board. The first step lays one out.
-    pub fn new(size: NonogramSize) -> Self {
+    pub fn new(size: NonogramSize, twisted: bool) -> Self {
         let blank = Cells::new(usize::from(size.side()).pow(2));
         Self {
             side: size.side(),
+            twisted,
             easel: None,
             picture: None,
             clues: vec![],
@@ -85,15 +91,22 @@ impl Bot {
             Some((number, picture)) => (Some(*number), picture.clone()),
             None => (None, draw(size.side(), rng)),
         };
+        let hidden = if self.twisted {
+            picture.spare_clues(TRIES, rng)
+        } else {
+            vec![]
+        };
+        let clues = picture.clues(&hidden);
         let blank = Cells::new(picture.cells.len());
         *self = Self {
             side: picture.side,
+            twisted: self.twisted,
             easel,
-            clues: picture.clues(),
             painted: blank.clone(),
             filled: blank.clone(),
             empty: blank,
-            fresh: vec![true; 2 * usize::from(picture.side)],
+            fresh: clues.iter().map(Option::is_some).collect(),
+            clues,
             due: vec![],
             slips: 0,
             pause: 0,
@@ -170,7 +183,7 @@ impl Bot {
                 fresh.into_iter().max_by_key(tells).expect("there is one")
             }
         };
-        let new = notes.study(line);
+        let new = notes.study(line) != 0;
         self.fresh[line] = false;
         for cell in 0..self.filled.len() {
             if notes.filled[cell] && !self.filled[cell] {
@@ -178,7 +191,7 @@ impl Bot {
             }
             if notes.filled[cell] != self.filled[cell] || notes.empty[cell] != self.empty[cell] {
                 for other in lines_through(self.side, cell) {
-                    self.fresh[other] |= other != line;
+                    self.fresh[other] |= other != line && notes.clues[other].is_some();
                 }
             }
         }
@@ -218,7 +231,7 @@ mod tests {
         for size in NonogramSize::ALL {
             let mut rng = Rng::new(4);
             let earned = Skill::ALL.map(|skill| {
-                let mut bot = Bot::new(size);
+                let mut bot = Bot::new(size, false);
                 let moves = (0..60_000).filter_map(|_| bot.step(skill, size, &None, &mut rng));
                 moves.map(|done| done.plates).sum::<f64>() / 60_000.0
             });
@@ -232,7 +245,7 @@ mod tests {
 
     #[test]
     fn a_bot_finishes_the_picture_on_the_easel() {
-        let (mut bot, mut rng) = (Bot::new(NonogramSize::Small), Rng::new(3));
+        let (mut bot, mut rng) = (Bot::new(NonogramSize::Small, false), Rng::new(3));
         let easel = Some((4, draw(8, &mut rng)));
         let mut done = (0..10_000)
             .filter_map(|_| bot.step(Skill::Crossing, NonogramSize::Small, &easel, &mut rng));

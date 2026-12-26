@@ -20,11 +20,17 @@ impl Puzzle {
     /// The same puzzle in disguise: digits, rows and columns trade places. This is far
     /// quicker than making a new one, and just as hard to solve.
     #[must_use]
-    pub fn shuffled(&self, size: SudokuSize, rng: &mut Rng) -> Self {
+    pub fn shuffled(&self, size: SudokuSize, twisted: bool, rng: &mut Rng) -> Self {
         let side = usize::from(size.side());
         let (width, height) = size.part();
-        let rows = shuffled_lines(side, usize::from(height), rng);
-        let columns = shuffled_lines(side, usize::from(width), rng);
+        let mut lines = |part: u8| {
+            if twisted {
+                flipped_lines(side, rng)
+            } else {
+                shuffled_lines(side, usize::from(part), rng)
+            }
+        };
+        let (rows, columns) = (lines(height), lines(width));
         let mut digits: Vec<u8> = (1..=size.side()).collect();
         rng.shuffle(&mut digits);
         digits.insert(0, 0);
@@ -53,6 +59,15 @@ fn shuffled_lines(side: usize, part: usize, rng: &mut Rng) -> Vec<usize> {
     parts.concat()
 }
 
+/// The same order or the opposite one, which are the only ones that keep diagonals.
+fn flipped_lines(side: usize, rng: &mut Rng) -> Vec<usize> {
+    if rng.below(2) == 0 {
+        (0..side).collect()
+    } else {
+        (0..side).rev().collect()
+    }
+}
+
 /// How many grids to try for one that is hard enough.
 const TRIES: u32 = 40;
 
@@ -61,13 +76,14 @@ const TRIES: u32 = 40;
 const EASY: usize = 42;
 
 /// Makes a grid that takes a technique, or else the hardest one found.
-pub fn make(size: SudokuSize, hardest: Technique, rng: &mut Rng) -> Puzzle {
-    let mut best = dig(size, hardest, rng);
+pub fn make(size: SudokuSize, twisted: bool, hardest: Technique, rng: &mut Rng) -> Puzzle {
+    let rules = size.rules(twisted);
+    let mut best = dig(rules, hardest, rng);
     for _ in 1..TRIES {
         if best.grade >= hardest {
             break;
         }
-        let next = dig(size, hardest, rng);
+        let next = dig(rules, hardest, rng);
         if next.grade > best.grade {
             best = next;
         }
@@ -77,8 +93,7 @@ pub fn make(size: SudokuSize, hardest: Technique, rng: &mut Rng) -> Puzzle {
 
 /// Empties a full grid for as long as a technique can still solve it. Logic only
 /// ever finds what must be so, which means that there is no second solution.
-fn dig(size: SudokuSize, hardest: Technique, rng: &mut Rng) -> Puzzle {
-    let rules = size.rules();
+fn dig(rules: &'static Rules, hardest: Technique, rng: &mut Rng) -> Puzzle {
     let solution = fill(rules, rng);
     let mut given = solution.clone();
     let mut cells: Vec<usize> = (0..given.len()).collect();
@@ -180,16 +195,19 @@ mod tests {
 
     #[test]
     fn every_grid_has_exactly_one_solution() {
-        for size in SudokuSize::ALL {
-            for hardest in Technique::ALL {
-                let mut rng = Rng::new(size as u64);
-                for _ in 0..25 {
-                    let mut puzzle = make(size, hardest, &mut rng);
-                    assert!(is_solved(size.rules(), &puzzle.solution));
-                    assert!(puzzle.grade <= hardest);
-                    let solved = solve(size.rules(), &puzzle.given, puzzle.grade);
-                    assert_eq!(solved.as_ref(), Some(&puzzle.solution));
-                    assert_eq!(solutions(size.rules(), &mut puzzle.given), 1);
+        for twisted in [false, true] {
+            for size in SudokuSize::ALL {
+                let rules = size.rules(twisted);
+                for hardest in Technique::ALL {
+                    let mut rng = Rng::new(size as u64);
+                    for _ in 0..25 {
+                        let mut puzzle = make(size, twisted, hardest, &mut rng);
+                        assert!(is_solved(rules, &puzzle.solution));
+                        assert!(puzzle.grade <= hardest);
+                        let solved = solve(rules, &puzzle.given, puzzle.grade);
+                        assert_eq!(solved.as_ref(), Some(&puzzle.solution));
+                        assert_eq!(solutions(rules, &mut puzzle.given), 1);
+                    }
                 }
             }
         }
@@ -198,24 +216,32 @@ mod tests {
     #[test]
     fn a_shuffled_grid_is_just_as_hard() {
         let mut rng = Rng::new(9);
-        for size in SudokuSize::ALL {
-            let puzzle = make(size, Technique::Wings, &mut rng);
-            let other = puzzle.shuffled(size, &mut rng);
-            assert_ne!(other, puzzle);
-            assert!(is_solved(size.rules(), &other.solution));
-            let solved = solve(size.rules(), &other.given, puzzle.grade);
-            assert_eq!(solved, Some(other.solution));
-            assert_eq!(grade(size.rules(), &other.given), Some(puzzle.grade));
+        for twisted in [false, true] {
+            for size in SudokuSize::ALL {
+                let rules = size.rules(twisted);
+                let puzzle = make(size, twisted, Technique::Wings, &mut rng);
+                let other = puzzle.shuffled(size, twisted, &mut rng);
+                assert_ne!(other, puzzle);
+                assert!(is_solved(rules, &other.solution));
+                let solved = solve(rules, &other.given, puzzle.grade);
+                assert_eq!(solved, Some(other.solution));
+                assert_eq!(grade(rules, &other.given), Some(puzzle.grade));
+            }
         }
     }
 
     #[test]
     fn large_grids_nearly_always_take_the_technique_asked_for() {
-        for hardest in Technique::ALL {
-            let mut rng = Rng::new(5);
-            let hits =
-                (0..40).filter(|_| make(SudokuSize::Large, hardest, &mut rng).grade == hardest);
-            assert!(hits.count() >= 34, "{hardest:?}");
+        for twisted in [false, true] {
+            for hardest in Technique::ALL {
+                let mut rng = Rng::new(5);
+                let hits = (0..40).filter(|_| {
+                    make(SudokuSize::Large, twisted, hardest, &mut rng).grade == hardest
+                });
+                let hits = hits.count();
+                println!("{twisted} {hardest:?} {hits}");
+                assert!(hits >= 34, "{twisted} {hardest:?} {hits}");
+            }
         }
     }
 }

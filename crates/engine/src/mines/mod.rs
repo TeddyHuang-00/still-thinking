@@ -51,7 +51,7 @@ impl MinesSize {
 
     /// Boards are taller than wide so that they fit a phone. Wide pages may show
     /// them on their side.
-    pub fn board(self, density: Density) -> Board {
+    pub fn board(self, density: Density, twisted: bool) -> Board {
         let (width, height, mines) = match self {
             Self::Small => (8, 8, [7, 10, 14]),
             Self::Medium => (10, 13, [14, 20, 28]),
@@ -59,11 +59,13 @@ impl MinesSize {
             Self::Huge => (14, 24, [42, 60, 72]),
             Self::Expert => (16, 30, [72, 99, 108]),
         };
-        Board::new(Grid::new(width, height), mines[density as usize])
+        // A twisted board has no edges.
+        let grid = Grid::new(width, height).wrapping(twisted);
+        Board::new(grid, mines[density as usize])
     }
 
     pub fn safe_squares(self, density: Density) -> usize {
-        let board = self.board(density);
+        let board = self.board(density, false);
         board.grid().area() - usize::from(board.mines())
     }
 }
@@ -153,6 +155,8 @@ pub struct Desk {
     size: MinesSize,
     #[serde(default)]
     density: Density,
+    #[serde(default)]
+    twisted: bool,
     board: Board,
     number: u32,
     solved: u32,
@@ -184,7 +188,8 @@ impl Default for Desk {
         Self {
             size: MinesSize::Small,
             density: Density::Usual,
-            board: MinesSize::Small.board(Density::Usual),
+            twisted: false,
+            board: MinesSize::Small.board(Density::Usual, false),
             number: 1,
             solved: 0,
             haul: 0.0,
@@ -315,7 +320,7 @@ impl Desk {
     fn lay_out(&mut self, size: MinesSize, density: Density, tools: &Tools, rng: &mut Rng) {
         self.size = size;
         self.density = density;
-        self.board = size.board(density);
+        self.board = size.board(density, self.twisted);
         self.number += 1;
         self.fuses = tools.fuses;
         self.blasts = tools.blasts;
@@ -374,8 +379,10 @@ impl Desk {
     }
 
     /// Clears the desk for a new edition, keeping the record.
-    pub fn clear(&mut self) {
+    pub fn clear(&mut self, twisted: bool) {
         *self = Self {
+            twisted,
+            board: MinesSize::Small.board(Density::Usual, twisted),
             number: self.number + 1,
             solved: self.solved,
             ..Self::default()
@@ -394,7 +401,7 @@ impl Desk {
     }
 
     pub fn view(&self, tools: &Tools) -> MinesView {
-        let Grid { width, height } = self.board.grid();
+        let Grid { width, height, .. } = self.board.grid();
         MinesView {
             size: self.size,
             density: self.density,
@@ -417,7 +424,7 @@ impl Desk {
     }
 
     pub fn is_valid(&self) -> bool {
-        let expected = self.size.board(self.density);
+        let expected = self.size.board(self.density, self.twisted);
         self.haul.is_finite()
             && self.haul >= 0.0
             && self.board.is_valid()

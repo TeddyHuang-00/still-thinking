@@ -39,6 +39,7 @@ impl Skill {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Bot {
     pub size: PipesSize,
+    twisted: bool,
     pub network: Network,
     solution: Vec<Ends>,
     /// The tiles that the bot has worked out.
@@ -50,9 +51,10 @@ pub struct Bot {
 
 impl Bot {
     /// Without a board. The first step lays one out.
-    pub fn new(size: PipesSize) -> Self {
+    pub fn new(size: PipesSize, twisted: bool) -> Self {
         Self {
             size,
+            twisted,
             network: Network::blank(size.grid()),
             solution: vec![],
             done: vec![],
@@ -63,7 +65,8 @@ impl Bot {
     }
 
     fn lay_out(&mut self, skill: Skill, size: PipesSize, rng: &mut Rng) {
-        let Works { network, solution } = make(size.grid(), rng);
+        let grid = size.grid().wrapping(self.twisted);
+        let Works { network, solution } = make(grid, rng);
         let pairs = network.tiles.iter().zip(&solution);
         let mut plan = Plan::new(&network);
         match skill {
@@ -74,6 +77,7 @@ impl Bot {
         let sure = |cell| plan.sure(cell).is_some();
         *self = Self {
             size,
+            twisted: self.twisted,
             done: (0..solution.len()).map(sure).collect(),
             turns: 0,
             fewest: pairs.map(|(&from, &to)| turns(from, to, false)).sum(),
@@ -170,7 +174,7 @@ mod tests {
         for size in PipesSize::ALL {
             let mut rng = Rng::new(4);
             let earned = Skill::ALL.map(|skill| {
-                let mut bot = Bot::new(size);
+                let mut bot = Bot::new(size, false);
                 let moves = (0..60_000).map(|_| bot.step(skill, size, &mut rng));
                 moves.sum::<f64>() / 60_000.0
             });

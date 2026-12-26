@@ -72,7 +72,9 @@ pub fn board_price(side: u8) -> f64 {
 /// ways to save moves earn some.
 pub fn hours(shape: Shape, moves: u32) -> f64 {
     let perfect = f64::from(shape.fewest_moves());
-    2.2_f64.powi(i32::from(shape.disks) - 3) * (perfect / f64::from(moves.max(1))).min(2.0)
+    // Longer ways pay for the time they take.
+    let height = 2.2_f64.powi(i32::from(shape.disks) - 3) * shape.detour();
+    height * (perfect / f64::from(moves.max(1))).min(2.0)
 }
 
 /// Charge for the bite with this number in a run of Snake. Every further bite pays
@@ -155,6 +157,7 @@ mod tests {
             disks,
             pegs: 3,
             grip: 1,
+            near: false,
         }
     }
 

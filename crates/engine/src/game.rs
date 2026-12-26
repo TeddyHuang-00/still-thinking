@@ -23,6 +23,7 @@ use crate::{
     stock::Stock,
     sudoku,
     tower::{self, plan::Carry},
+    volume::{self, Perk, VolumeView, Volumes},
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -71,6 +72,12 @@ pub enum Action {
     Forget,
     /// Starts a new edition: trades this one's stock and upgrades for acclaim.
     Publish,
+    /// Starts a new volume: trades everything but the gallery for a perk. One game has
+    /// another rule from then on.
+    Volume {
+        perk: Option<Perk>,
+        twist: GameId,
+    },
 }
 
 impl Action {
@@ -155,6 +162,18 @@ struct Editions {
     known: BTreeMap<Upgrade, u32>,
 }
 
+impl Default for Editions {
+    fn default() -> Self {
+        Self {
+            number: 1,
+            acclaim: 0,
+            lifetime: 0.0,
+            can_forget: false,
+            known: BTreeMap::new(),
+        }
+    }
+}
+
 impl Editions {
     fn total_for(lifetime: f64) -> u64 {
         (lifetime / FIRST_ACCLAIM).cbrt().min(MOST_ACCLAIM) as u64
@@ -193,6 +212,8 @@ pub struct Game {
     crews: Crews,
     build: Build,
     editions: Editions,
+    #[serde(default)]
+    volumes: Volumes,
     mines: mines::Desk,
     merge: merge::Desk,
     tower: tower::Desk,
@@ -224,6 +245,7 @@ const FIRST_TOWER: tower::Shape = tower::Shape {
     disks: SHORTEST,
     pegs: 3,
     grip: 1,
+    near: false,
 };
 
 impl Game {
@@ -235,13 +257,8 @@ impl Game {
             owned: Owned::default(),
             crews: Crews::default(),
             build: Build::default(),
-            editions: Editions {
-                number: 1,
-                acclaim: 0,
-                lifetime: 0.0,
-                can_forget: false,
-                known: BTreeMap::new(),
-            },
+            editions: Editions::default(),
+            volumes: Volumes::default(),
             mines: mines::Desk::default(),
             merge: merge::Desk::default(),
             tower: tower::Desk::new(FIRST_TOWER),
@@ -309,7 +326,9 @@ impl Game {
                 self.refit(|game| {
                     game.build.talents.insert(talent);
                 });
-                self.call_veterans();
+                if talent == Talent::Veterans {
+                    self.set_up_desks(Self::call_veterans);
+                }
             }
             Action::Forget => {
                 if !self.editions.can_forget {
@@ -319,6 +338,7 @@ impl Game {
                 self.build.forget();
             }
             Action::Publish => self.publish()?,
+            Action::Volume { perk, twist } => self.turn_volume(perk, twist)?,
         }
         Ok(())
     }
@@ -477,7 +497,9 @@ impl Game {
     fn set_up(&mut self, disks: u8) {
         let shape = tower::Shape {
             disks,
-            ..self.owned.tower_shape()
+            ..self
+                .owned
+                .tower_shape(self.volumes.is_twisted(GameId::Tower))
         };
         self.tower.set_up(shape, self.loose());
     }
@@ -747,7 +769,13 @@ impl Game {
     /// Counts what was earned towards Acclaim.
     fn count(&mut self, earned: Stock) {
         let twice = f64::from(u8::from(self.gallery.has_all(Set::Sky)));
-        self.editions.lifetime += earned.value() * (1.0 + twice);
+        // Acclaim follows the cube root of this.
+        let renown = if self.volumes.has(Perk::Renown) {
+            8.0
+        } else {
+            1.0
+        };
+        self.editions.lifetime += earned.value() * (1.0 + twice) * renown;
     }
 
     fn spend(&mut self, price: Stock) -> Result<(), MoveError> {
@@ -766,7 +794,7 @@ impl Game {
         self.spend(price)?;
         self.refit(|game| {
             game.owned.add(upgrade);
-            game.crews.hire(&game.owned);
+            game.hire();
             if upgrade == Upgrade::MergeDesk {
                 game.merge.deal(&game.merge_tools(), &mut game.rng);
             }
@@ -829,9 +857,10 @@ impl Game {
     /// Opens every game that the Acclaim so far brings by itself.
     fn open_games(&mut self) {
         for game in GameId::ALL {
-            let opens = game
-                .opens_at()
-                .is_some_and(|at| self.editions.acclaim >= at);
+            let opens = self.volumes.has(Perk::OpenDoors)
+                || game
+                    .opens_at()
+                    .is_some_and(|at| self.editions.acclaim >= at);
             if let Some(desk) = game.desk().filter(|_| opens && !self.owned.is_open(game)) {
                 self.owned.add(desk);
             }
@@ -852,7 +881,9 @@ impl Game {
 
     /// How many more bots each crew has room for.
     fn room(&self) -> u32 {
-        self.owned.room() + 2 * u32::from(self.gallery.has_all(Set::Garden))
+        let garden = 2 * u32::from(self.gallery.has_all(Set::Garden));
+        let guild = 4 * u32::from(self.volumes.has(Perk::Guild));
+        self.owned.room() + garden + guild
     }
 
     fn known(&self, upgrade: Upgrade) -> u32 {
@@ -864,7 +895,6 @@ impl Game {
         if !self.build.has(Talent::Veterans) {
             return;
         }
-        let was_open = [GameId::Merge, GameId::Snake].map(|game| self.owned.is_open(game));
         for (game, crew) in [
             (GameId::Sudoku, Upgrade::SudokuCrew),
             (GameId::Pipes, Upgrade::PipesCrew),
@@ -886,16 +916,29 @@ impl Game {
             (Upgrade::SnakeCrew, 2),
             (Upgrade::SnakeLogic, 1),
         ] {
-            while self.owned.level(upgrade) < level {
-                self.owned.add(upgrade);
-            }
+            self.owned.raise(upgrade, level);
         }
+    }
+
+    /// Gives every owned bot a board, and what it should know.
+    fn hire(&mut self) {
+        if self.volumes.has(Perk::Masters) {
+            self.owned.teach();
+        }
+        self.crews.hire(&self.owned, self.volumes.twist);
+    }
+
+    /// Makes a change that may open games, and gets their desks ready.
+    fn set_up_desks(&mut self, change: impl FnOnce(&mut Self)) {
+        let was_open = [GameId::Merge, GameId::Snake].map(|game| self.owned.is_open(game));
+        change(self);
         self.owned.fill_gaps();
-        self.crews.hire(&self.owned);
-        if !was_open[0] {
+        self.hire();
+        let now = [GameId::Merge, GameId::Snake].map(|game| self.owned.is_open(game));
+        if now[0] && !was_open[0] {
             self.merge.deal(&self.merge_tools(), &mut self.rng);
         }
-        if !was_open[1] {
+        if now[1] && !was_open[1] {
             self.snake.get_ready(&self.snake_tools(), &mut self.rng);
         }
     }
@@ -914,26 +957,74 @@ impl Game {
                 *known = level.max(*known);
             }
         }
-        self.stock = Stock::default();
         let habits = self.owned.has(Upgrade::Habits);
-        self.owned = Owned::default();
+        self.build.turn_page();
+        self.clear();
         if habits {
             self.owned.add(Upgrade::Habits);
         }
+        if self.volumes.has(Perk::Keepsakes) {
+            self.set_up_desks(|game| {
+                for (&tool, &level) in &game.editions.known {
+                    game.owned.raise(tool, level);
+                }
+            });
+        }
+        self.begin();
+        Ok(())
+    }
+
+    fn turn_volume(&mut self, perk: Option<Perk>, twist: GameId) -> Result<(), MoveError> {
+        if self.received() < volume::NEEDS || !self.volumes.can_take(perk) {
+            return Err(MoveError::NotNow);
+        }
+        self.volumes.turn(perk, twist);
+        self.editions = Editions::default();
+        self.build = Build::default();
+        self.main = Main::default();
+        self.clear();
+        self.begin();
+        Ok(())
+    }
+
+    /// All the acclaim of this volume, with what a new edition would bring now.
+    fn received(&self) -> u64 {
+        self.editions.acclaim + self.editions.pending()
+    }
+
+    /// Puts away everything that doesn't outlast an edition.
+    fn clear(&mut self) {
+        let twisted = |game| self.volumes.is_twisted(game);
+        self.mines.clear(twisted(GameId::Mines));
+        self.merge.clear(twisted(GameId::Merge));
+        self.tower.clear(tower::Shape {
+            near: twisted(GameId::Tower),
+            ..FIRST_TOWER
+        });
+        self.snake.clear(twisted(GameId::Snake));
+        self.sudoku.clear(twisted(GameId::Sudoku));
+        self.pipes.clear(twisted(GameId::Pipes));
+        self.nonogram.clear(twisted(GameId::Nonogram));
+        self.stock = Stock::default();
+        self.owned = Owned::default();
         self.queue.clear();
         self.crews = Crews::default();
-        self.build.turn_page();
-        self.mines.clear();
-        self.merge.clear();
-        self.tower.clear(FIRST_TOWER);
-        self.snake.clear();
-        self.sudoku.clear();
-        self.pipes.clear();
-        self.nonogram.clear();
         self.power = Power::default();
-        self.open_games();
-        self.call_veterans();
-        Ok(())
+    }
+
+    /// Opens a new edition with whatever the player has earned the right to.
+    fn begin(&mut self) {
+        self.set_up_desks(|game| {
+            game.open_games();
+            game.call_veterans();
+        });
+        self.keep_in_form();
+    }
+
+    fn keep_in_form(&mut self) {
+        if self.volumes.has(Perk::InForm) {
+            self.build.fill_up();
+        }
     }
 
     fn unspent(&self) -> u64 {
@@ -942,7 +1033,7 @@ impl Game {
 
     fn acclaim_pay(&self) -> f64 {
         let each = ACCLAIM_PAY * self.owned.reviews() * self.gallery.effect(Set::Sky);
-        1.0 + each * self.editions.acclaim as f64
+        (1.0 + each * self.editions.acclaim as f64) * self.volumes.pay()
     }
 
     /// Multiplies what a board on the player's desk pays right now, whether the
@@ -968,7 +1059,8 @@ impl Game {
         let build = self.build.hand(game) * self.surge(game) * self.owned.practice();
         let main = self.main.pay(&self.owned)[game];
         let pictures = self.gallery.effect(Set::Odds) * self.gallery.effect(Set::Town);
-        self.owned.pay(game) * self.acclaim_pay() * help * build * main * pictures
+        let twist = self.volumes.twist_pay(game);
+        self.owned.pay(game) * self.acclaim_pay() * help * build * main * pictures * twist
     }
 
     /// What a surge multiplies the pay of a game by, if there is one now.
@@ -991,8 +1083,10 @@ impl Game {
         Drive {
             pay: Each::new(|game| {
                 let learnt = self.owned.example(game) * self.owned.reasoning(game);
-                self.acclaim_pay() * learnt * self.build.bots(game) * main[game] * pictures
+                let twist = self.volumes.twist_pay(game);
+                self.acclaim_pay() * learnt * self.build.bots(game) * main[game] * pictures * twist
             }),
+            twist: self.volumes.twist,
             ..Drive::default()
         }
     }
@@ -1057,6 +1151,7 @@ impl Game {
         self.run_errands();
         self.play_on(seconds);
         self.build.pass(seconds);
+        self.keep_in_form();
         None
     }
 
@@ -1084,6 +1179,7 @@ impl Game {
             bought.extend(self.run_errands());
         }
         self.build.pass_idle(seconds - worked);
+        self.keep_in_form();
         self.paint_alone(worked);
         Absence {
             seconds,
@@ -1192,6 +1288,7 @@ impl Game {
                 .is_open(GameId::Nonogram)
                 .then(|| self.nonogram.view()),
             gallery: self.gallery_view(),
+            volume: self.volume_view(),
             opening: GameId::ALL.into_iter().find_map(|game| {
                 let at = game.opens_at().filter(|_| !self.owned.is_open(game))?;
                 Some(Opening { game, at })
@@ -1204,6 +1301,12 @@ impl Game {
     fn gallery_view(&self) -> Option<GalleryView> {
         let begun = self.owned.is_open(GameId::Nonogram) || self.gallery.total() > 0;
         begun.then(|| self.gallery.view(self.owned.pictures(), self.stock.plates))
+    }
+
+    /// Nobody needs to know before the last game of the act is open.
+    fn volume_view(&self) -> Option<VolumeView> {
+        let known = self.volumes.number > 1 || self.owned.is_open(GameId::Nonogram);
+        known.then(|| self.volumes.view(self.received()))
     }
 
     fn power_view(&self) -> Option<PowerView> {
@@ -1296,6 +1399,7 @@ impl Game {
             && self.owned.is_valid(self.editions.number, self.room())
             && self.crews.is_valid(&self.owned)
             && self.build.is_valid()
+            && self.volumes.is_valid()
             && self.build.spent() <= self.editions.acclaim
             && self.editions.lifetime.is_finite()
             && self.editions.lifetime >= 0.0
@@ -1335,7 +1439,7 @@ impl Game {
     /// once after loading.
     pub fn wake(&mut self) {
         self.open_games();
-        self.crews.hire(&self.owned);
+        self.hire();
     }
 }
 
@@ -1375,6 +1479,8 @@ pub struct View {
     pub nonogram: Option<nonogram::NonogramView>,
     /// Missing until a picture hangs or could.
     pub gallery: Option<GalleryView>,
+    /// Missing until a new volume is in sight.
+    pub volume: Option<VolumeView>,
     /// The next game that opens by itself.
     pub opening: Option<Opening>,
     /// Whether each helper is switched on, in the order of [`GameId`].
@@ -1719,7 +1825,7 @@ mod tests {
         for upgrade in [Upgrade::MinesCrew, Upgrade::MergeYield, Upgrade::TowerPace] {
             game.owned.add(upgrade);
         }
-        game.crews.hire(&game.owned);
+        game.hire();
         plug(&mut game, Plug::Merge);
         assert_eq!(price(&game), before);
         for _ in 0..10 {
@@ -1921,6 +2027,121 @@ mod tests {
         assert_eq!(price(Upgrade::MinesYield), full(Upgrade::MinesYield));
     }
 
+    /// Finishes the volume, or as many as there are perks.
+    fn turn(game: &mut Game, perks: &[Perk], twist: GameId) {
+        for &perk in perks {
+            game.editions.acclaim = volume::NEEDS;
+            let perk = Some(perk);
+            game.act(Action::Volume { perk, twist }).unwrap();
+            assert!(game.is_valid(), "{perk:?}");
+        }
+    }
+
+    #[test]
+    fn a_new_volume_keeps_only_the_pictures() {
+        let mut game = with_everything();
+        game.editions.acclaim = volume::NEEDS - 1;
+        game.open_games();
+        let (perk, twist) = (Some(Perk::Renown), GameId::Mines);
+        let next = Action::Volume { perk, twist };
+        assert_eq!(game.act(next), Err(MoveError::NotNow));
+        game.editions.acclaim += 1;
+        game.act(Action::Learn(Talent::Streak)).unwrap();
+        game.gallery.set_up(Set::Garden);
+        assert!(game.gallery.hang(game.gallery.waiting().unwrap()));
+        let nothing = Action::Volume { perk: None, twist };
+        assert_eq!(game.act(nothing), Err(MoveError::NotNow));
+        assert!(game.view().volume.unwrap().ready);
+        game.act(next).unwrap();
+
+        let view = game.view();
+        assert_eq!((view.build.edition, view.build.acclaim), (1, 0));
+        assert!(view.build.talents.iter().all(|talent| !talent.known));
+        assert!(view.offers.iter().all(|offer| !offer.known));
+        assert_eq!(view.stock, Stock::default());
+        assert!(view.merge.is_none() && view.nonogram.is_none());
+        assert_eq!(game.gallery.count(Set::Garden), 1);
+        let volume = view.volume.unwrap();
+        assert_eq!((volume.number, volume.twist), (2, Some(twist)));
+        assert_eq!(volume.perks, [Perk::Renown]);
+        assert!(view.hand_pay[GameId::Mines] > 2.0 * view.hand_pay[GameId::Tower]);
+        assert_eq!(game.act(next), Err(MoveError::NotNow));
+    }
+
+    #[test]
+    fn each_twist_reaches_the_board_and_the_bots() {
+        for twist in GameId::ALL {
+            let mut game = Game::new(5);
+            turn(&mut game, &[Perk::OpenDoors], twist);
+            while let Some(offer) = game.offers().iter().find(|offer| offer.level == 0) {
+                game.cheat(1e18);
+                game.act(Action::Buy(offer.upgrade)).unwrap();
+            }
+            for second in 0..60 {
+                game.advance(f64::from(second) * 1000.0);
+            }
+            assert!(game.is_valid(), "{twist:?}");
+            let view = game.view();
+            assert_eq!(view.tower.unwrap().board.near, twist == GameId::Tower);
+            let missing = view.nonogram.unwrap().clues.contains(&None);
+            assert_eq!(missing, twist == GameId::Nonogram);
+            let text = serde_json::to_string(&game).unwrap();
+            let again: Game = serde_json::from_str(&text).unwrap();
+            assert!(again.is_valid(), "{twist:?}");
+        }
+    }
+
+    #[test]
+    fn tools_stay_for_whoever_keeps_them() {
+        let mut game = Game::new(2);
+        turn(&mut game, &[Perk::Keepsakes], GameId::Snake);
+        game.cheat(1e5);
+        for upgrade in [
+            Upgrade::MinesYield,
+            Upgrade::MinesChord,
+            Upgrade::MinesFlags,
+        ] {
+            game.act(Action::Buy(upgrade)).unwrap();
+        }
+        game.editions.lifetime = 1e12;
+        game.act(Action::Publish).unwrap();
+        assert!(game.is_valid());
+        assert!(game.owned.has(Upgrade::MinesFlags));
+        assert!(!game.owned.has(Upgrade::MinesYield));
+    }
+
+    #[test]
+    fn open_doors_and_masters_make_for_a_quick_start() {
+        let mut game = Game::new(2);
+        turn(&mut game, &[Perk::OpenDoors, Perk::Masters], GameId::Pipes);
+        assert!(GameId::ALL.iter().all(|&open| game.owned.is_open(open)));
+        assert_eq!(game.view().opening, None);
+        assert!(game.view().merge.unwrap().board.tiles.len() > 1);
+        game.cheat(1e14);
+        let crew = Upgrade::SudokuCrew;
+        while !game.owned.has(crew) {
+            game.act(Action::Buy(crew)).unwrap();
+        }
+        assert_eq!(game.owned.sudoku_skill(), sudoku::solver::Technique::Wings);
+        assert!(game.is_valid());
+    }
+
+    #[test]
+    fn the_other_perks_change_what_they_say() {
+        let mut game = with_everything();
+        let room = game.room();
+        turn(&mut game, &[Perk::Guild, Perk::Renown], GameId::Merge);
+        assert_eq!(game.room(), room + 4);
+        game.earn(Stock::ore(FIRST_ACCLAIM * 1.01));
+        assert_eq!(game.view().build.pending, 2);
+        turn(&mut game, &[Perk::InForm], GameId::Merge);
+        let form = game.view().build.form;
+        assert!(form.focus > 0.0 && form.momentum > 0.0);
+        game.advance(0.0);
+        game.advance(HOUR);
+        assert_eq!(game.view().build.form, form);
+    }
+
     #[test]
     fn sudoku_opens_by_itself_once_there_is_enough_acclaim() {
         use sudoku::SudokuMove;
@@ -1999,7 +2220,7 @@ mod tests {
         for _ in 1..10 {
             game.owned.add(Upgrade::MinesCrew);
         }
-        game.crews.hire(&game.owned);
+        game.hire();
         assert!(game.is_valid());
     }
 
@@ -2025,7 +2246,7 @@ mod tests {
         ] {
             game.owned.add(upgrade);
         }
-        game.crews.hire(&game.owned);
+        game.hire();
         let before = game.view();
         assert_eq!(before.main, None);
         game.act(Action::Buy(Upgrade::Main)).unwrap();
@@ -2070,7 +2291,7 @@ mod tests {
             game.owned.add(upgrade);
         }
         game.owned.fill_gaps();
-        game.crews.hire(&game.owned);
+        game.hire();
         game
     }
 
@@ -2114,7 +2335,7 @@ mod tests {
     fn bots_paint_the_picture_on_the_easel() {
         let mut game = wealthy();
         game.owned.add(Upgrade::NonogramCrew);
-        game.crews.hire(&game.owned);
+        game.hire();
         game.act(Action::Frame(Set::Odds)).unwrap();
         game.advance(0.0);
         for second in 1..300 {

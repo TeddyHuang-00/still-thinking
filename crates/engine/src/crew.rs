@@ -99,6 +99,8 @@ pub struct Drive {
     pub pay: Each<f64>,
     /// Multiplies how fast they work.
     pub speed: Each<f64>,
+    /// The game whose boards have another rule.
+    pub twist: Option<GameId>,
 }
 
 impl Default for Drive {
@@ -106,35 +108,37 @@ impl Default for Drive {
         Self {
             pay: Each::all(1.0),
             speed: Each::all(1.0),
+            twist: None,
         }
     }
 }
 
 impl Crews {
-    /// Hires until every owned bot has a board.
-    pub fn hire(&mut self, owned: &Owned) {
+    /// Hires until every owned bot has a board. One game may have a twist.
+    pub fn hire(&mut self, owned: &Owned, twist: Option<GameId>) {
         let count = |game| owned.crew(game) as usize;
+        let twisted = |game| twist == Some(game);
         let plot = self.orders.plot;
-        self.mines
-            .bots
-            .resize_with(count(GameId::Mines), || mines::bot::Bot::new(plot));
-        self.merge
-            .bots
-            .resize_with(count(GameId::Merge), Default::default);
+        self.mines.bots.resize_with(count(GameId::Mines), || {
+            mines::bot::Bot::new(plot, twisted(GameId::Mines))
+        });
+        self.merge.bots.resize_with(count(GameId::Merge), || {
+            merge::bot::Bot::new(twisted(GameId::Merge))
+        });
         self.tower.bots.resize_with(count(GameId::Tower), || {
-            tower::Bot::new(owned.tower_shape())
+            tower::Bot::new(owned.tower_shape(twisted(GameId::Tower)))
         });
-        self.snake
-            .bots
-            .resize_with(count(GameId::Snake), || snake::bot::Bot::new(owned.court()));
+        self.snake.bots.resize_with(count(GameId::Snake), || {
+            snake::bot::Bot::new(owned.court(), twisted(GameId::Snake))
+        });
         self.sudoku.bots.resize_with(count(GameId::Sudoku), || {
-            sudoku::bot::Bot::new(owned.grid())
+            sudoku::bot::Bot::new(owned.grid(), twisted(GameId::Sudoku))
         });
-        self.pipes
-            .bots
-            .resize_with(count(GameId::Pipes), || pipes::bot::Bot::new(owned.works()));
+        self.pipes.bots.resize_with(count(GameId::Pipes), || {
+            pipes::bot::Bot::new(owned.works(), twisted(GameId::Pipes))
+        });
         self.nonogram.bots.resize_with(count(GameId::Nonogram), || {
-            nonogram::bot::Bot::new(owned.pictures())
+            nonogram::bot::Bot::new(owned.pictures(), twisted(GameId::Nonogram))
         });
     }
 
@@ -182,7 +186,7 @@ impl Crews {
             });
         stock.alloy += earned.alloy;
 
-        let next = owned.tower_shape();
+        let next = owned.tower_shape(drive.twist == Some(GameId::Tower));
         self.tower.work(moves(GameId::Tower), |bot| {
             if let Some(done) = bot.step(next) {
                 earned.hours += pay::hours(done, done.fewest_moves()) * worth(GameId::Tower);
@@ -227,19 +231,37 @@ impl Crews {
             owned.pace(game) * bots
         };
         let worth = |game: GameId| moves(game) * owned.pay(game) * drive.pay[game];
-        let merging = averages::merging(owned.merge_skill(), owned.side());
+        let twisted = |game| drive.twist == Some(game);
+        let side = owned.side();
+        let merging = averages::merging(owned.merge_skill(), side, twisted(GameId::Merge));
+        let shape = owned.tower_shape(twisted(GameId::Tower));
         let working = f64::from(u8::from(self.orders.merging));
         Rates {
             earned: Stock {
-                ore: averages::ore(owned.mines_skill(), self.orders.plot) * worth(GameId::Mines),
+                ore: averages::ore(
+                    owned.mines_skill(),
+                    self.orders.plot,
+                    twisted(GameId::Mines),
+                ) * worth(GameId::Mines),
                 alloy: merging.alloy * worth(GameId::Merge) * working,
-                hours: averages::hours(owned.tower_shape()) * worth(GameId::Tower),
-                charge: averages::charge(owned.snake_skill(), owned.court()) * worth(GameId::Snake),
-                insight: averages::insight(owned.sudoku_skill(), owned.grid())
-                    * worth(GameId::Sudoku),
-                flow: averages::flow(owned.pipes_skill(), owned.works()) * worth(GameId::Pipes),
-                plates: averages::plates(owned.nonogram_skill(), owned.pictures())
-                    * worth(GameId::Nonogram),
+                hours: averages::hours(shape) * worth(GameId::Tower),
+                charge: averages::charge(
+                    owned.snake_skill(),
+                    owned.court(),
+                    twisted(GameId::Snake),
+                ) * worth(GameId::Snake),
+                insight: averages::insight(
+                    owned.sudoku_skill(),
+                    owned.grid(),
+                    twisted(GameId::Sudoku),
+                ) * worth(GameId::Sudoku),
+                flow: averages::flow(owned.pipes_skill(), owned.works(), twisted(GameId::Pipes))
+                    * worth(GameId::Pipes),
+                plates: averages::plates(
+                    owned.nonogram_skill(),
+                    owned.pictures(),
+                    twisted(GameId::Nonogram),
+                ) * worth(GameId::Nonogram),
             },
             ore_used: merging.boards * moves(GameId::Merge) * owned.board_price() * working,
         }
@@ -431,7 +453,7 @@ mod tests {
     fn eight_hours_on_average_match_eight_hours_played_out() {
         let owned = busy();
         let mut crews = Crews::default();
-        crews.hire(&owned);
+        crews.hire(&owned, None);
         let (mut stock, mut rng) = (Stock::ore(1e6), Rng::new(3));
         let mut lived = Stock::default();
         for _ in 0..8 * 3600 {
@@ -467,7 +489,7 @@ mod tests {
             (Upgrade::MergePace, 15),
         ]);
         let mut crews = Crews::default();
-        crews.hire(&owned);
+        crews.hire(&owned, None);
         let (mut stock, mut rng) = (Stock::ore(250.0), Rng::new(3));
         for _ in 0..2_000 {
             crews.work(1.0, &owned, Drive::default(), &None, &mut stock, &mut rng);
@@ -482,7 +504,7 @@ mod tests {
         let owned = busy();
         let mut crews = Crews::default();
         crews.orders.merging = false;
-        crews.hire(&owned);
+        crews.hire(&owned, None);
         let (mut stock, mut rng) = (Stock::ore(1e6), Rng::new(3));
         let drive = Drive::default();
         let earned = crews

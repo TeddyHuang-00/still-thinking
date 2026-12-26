@@ -6,7 +6,7 @@
   import type { NonogramView } from '../../engine/protocol'
   import { text } from '../../text'
   import { appearance } from '../../themes/appearance.svelte'
-  import { above, beside, readFace, type Face } from './squares'
+  import { above, beside, readFace, type Clue, type Face } from './squares'
 
   export type Tool = 'fill' | 'cross' | 'roller'
 
@@ -174,14 +174,16 @@
 
 <svelte:window onpointerup={() => (stroke = undefined)} />
 
-{#snippet clue(line: number, blocks: number[], name: string, lit: boolean)}
+{#snippet clue(line: number, blocks: Clue, name: string, lit: boolean)}
   {const label = $derived(words.clue(name, (line % side) + 1, blocks))}
   <div
     role={line < side ? 'rowheader' : 'columnheader'}
     aria-label={label}
     class={['clue', line < side ? 'left' : 'top', { lit, finished: view.finished[line] }]}
   >
-    {#each blocks as block, at (at)}<b>{block}</b>{:else}<b>0</b>{/each}
+    {#if blocks === null}<b class="untold">?</b>{:else}
+      {#each blocks as block, at (at)}<b>{block}</b>{:else}<b>0</b>{/each}
+    {/if}
     {#if tool === 'roller' && !over && !view.finished[line]}
       <button type="button" class="roll" aria-label={words.roll(label)} onclick={() => onroll(line)}
       ></button>
@@ -330,6 +332,10 @@
   .finished b {
     font-weight: 400;
     text-decoration: line-through;
+  }
+
+  .clue .untold {
+    color: var(--accent);
   }
 
   .lit {

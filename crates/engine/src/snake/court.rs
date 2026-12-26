@@ -40,6 +40,9 @@ pub struct Court {
     pub side: u8,
     /// Whether the walls let a snake through to the opposite side.
     pub open: bool,
+    /// Whether every bite turns the snake around.
+    #[serde(default)]
+    pub twisted: bool,
     /// Cells from the head to the tail.
     pub body: VecDeque<u16>,
     pub food: Vec<Food>,
@@ -58,11 +61,17 @@ impl Court {
         Self {
             side,
             open,
+            twisted: false,
             body: (tail..tail + SHORTEST as u16).rev().collect(),
             food: vec![],
             growing: 0,
             hunger: 0,
         }
+    }
+
+    #[must_use]
+    pub fn with_twist(self, twisted: bool) -> Self {
+        Self { twisted, ..self }
     }
 
     pub fn grid(&self) -> Grid {
@@ -168,12 +177,31 @@ impl Court {
             self.eat(ahead, &mut bites);
         }
         self.food.retain(|food| food.left != Some(0));
-        self.hunger = if bites == Bites::default() {
-            self.hunger.saturating_add(1)
+        if bites == Bites::default() {
+            self.hunger = self.hunger.saturating_add(1);
         } else {
-            0
-        };
+            self.hunger = 0;
+            if self.twisted {
+                self.turn_around();
+            }
+        }
         Some(bites)
+    }
+
+    /// Makes the tail the head, unless it has nowhere to go.
+    fn turn_around(&mut self) {
+        self.body.make_contiguous().reverse();
+        if self.is_stuck() {
+            self.body.make_contiguous().reverse();
+        }
+    }
+
+    /// Whether nothing is in the way for some cells straight ahead.
+    pub fn is_clear(&self, cells: u8) -> bool {
+        let heading = self.heading();
+        let ahead = std::iter::successors(self.target(heading), |&cell| self.next(cell, heading));
+        let free = ahead.take_while(|&cell| !self.is_taken(cell));
+        free.take(cells.into()).count() == usize::from(cells)
     }
 
     fn eat(&mut self, cell: u16, bites: &mut Bites) {

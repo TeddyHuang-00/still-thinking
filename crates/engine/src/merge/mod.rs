@@ -43,6 +43,11 @@ pub struct Tools {
     pub wild: bool,
 }
 
+/// How many tiles come after every slide.
+fn new_tiles(twisted: bool) -> u8 {
+    if twisted { 2 } else { 1 }
+}
+
 /// One new tile in this many is wild.
 const WILD_CHANCE: u32 = 8;
 /// Each slide that merges adds this much to what the next one pays.
@@ -94,6 +99,9 @@ struct Past {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Desk {
     side: u8,
+    /// Whether two new tiles come after every slide.
+    #[serde(default)]
+    twisted: bool,
     tiles: Vec<Tile>,
     #[serde(skip)]
     gone: Vec<Tile>,
@@ -128,6 +136,7 @@ impl Default for Desk {
     fn default() -> Self {
         Self {
             side: 4,
+            twisted: false,
             tiles: vec![],
             gone: vec![],
             next_id: 0,
@@ -146,7 +155,7 @@ impl Default for Desk {
 
 impl Desk {
     pub fn deal(&mut self, tools: &Tools, rng: &mut Rng) {
-        self.clear();
+        self.clear(self.twisted);
         self.side = tools.side;
         self.undos = tools.undos;
         self.hammers = tools.hammers;
@@ -211,7 +220,10 @@ impl Desk {
         self.tiles = moved;
 
         let mut after = slide.after;
-        if let Some(cell) = after.spawn(rng) {
+        for _ in 0..new_tiles(self.twisted) {
+            let Some(cell) = after.spawn(rng) else {
+                break;
+            };
             let wild = tools.wild && rng.below(WILD_CHANCE) == 0;
             let power = if wild { WILD } else { after.cells[cell] };
             self.add(cell, power);
@@ -304,7 +316,8 @@ impl Desk {
     }
 
     /// Clears the desk for a new edition, keeping the record.
-    pub fn clear(&mut self) {
+    pub fn clear(&mut self, twisted: bool) {
+        self.twisted = twisted;
         self.tiles.clear();
         self.gone.clear();
         self.past.clear();

@@ -99,6 +99,8 @@ pub struct SudokuView {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Desk {
     size: SudokuSize,
+    #[serde(default)]
+    twisted: bool,
     grade: Technique,
     given: Vec<u8>,
     digits: Vec<u8>,
@@ -127,6 +129,7 @@ impl Default for Desk {
     fn default() -> Self {
         Self {
             size: SudokuSize::Small,
+            twisted: false,
             grade: Technique::Singles,
             given: vec![],
             digits: vec![],
@@ -251,9 +254,10 @@ impl Desk {
     fn lay_out(&mut self, size: SudokuSize, grade: Technique, tools: &Tools, rng: &mut Rng) {
         let Puzzle {
             given, solution, ..
-        } = maker::make(size, grade, rng);
+        } = maker::make(size, self.twisted, grade, rng);
         *self = Self {
             size,
+            twisted: self.twisted,
             grade,
             digits: given.clone(),
             wrong: vec![0; given.len()],
@@ -315,7 +319,7 @@ impl Desk {
 
     /// What follows from the digits and from the wrong ones that were tried.
     fn notes(&self) -> Notes {
-        let mut notes = Notes::new(self.size.rules(), &self.digits);
+        let mut notes = Notes::new(self.size.rules(self.twisted), &self.digits);
         for (open, wrong) in notes.open.iter_mut().zip(&self.wrong) {
             *open &= !wrong;
         }
@@ -324,7 +328,7 @@ impl Desk {
 
     /// How many rows, columns and boxes are full.
     fn full_units(&self) -> usize {
-        let units = self.size.rules().units.iter();
+        let units = self.size.rules(self.twisted).units.iter();
         units
             .filter(|unit| unit.iter().all(|&cell| self.digits[cell] > 0))
             .count()
@@ -339,8 +343,9 @@ impl Desk {
     }
 
     /// Clears the desk for a new edition, keeping the record.
-    pub fn clear(&mut self) {
+    pub fn clear(&mut self, twisted: bool) {
         *self = Self {
+            twisted,
             number: self.number,
             solved: self.solved,
             ..Self::default()
@@ -379,6 +384,7 @@ impl Desk {
         if self.given.is_empty() {
             return *self
                 == Self {
+                    twisted: self.twisted,
                     number: self.number,
                     solved: self.solved,
                     ..Self::default()
@@ -393,7 +399,7 @@ impl Desk {
                     .all(|(&digit, &right)| digit == 0 || digit == right)
         };
         self.solution.len() == area
-            && maker::is_solved(self.size.rules(), &self.solution)
+            && maker::is_solved(self.size.rules(self.twisted), &self.solution)
             && agrees(&self.given)
             && self.given.contains(&0)
             && agrees(&self.digits)

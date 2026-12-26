@@ -108,6 +108,8 @@ pub struct PipesPicture {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Desk {
     size: PipesSize,
+    #[serde(default)]
+    twisted: bool,
     network: Network,
     solution: Vec<Ends>,
     /// The tiles that water has reached at some point.
@@ -138,6 +140,7 @@ impl Default for Desk {
     fn default() -> Self {
         Self {
             size: PipesSize::Small,
+            twisted: false,
             network: Network::blank(PipesSize::Small.grid()),
             solution: vec![],
             reached: vec![],
@@ -241,9 +244,12 @@ impl Desk {
     }
 
     fn lay_out(&mut self, size: PipesSize, tools: Tools, rng: &mut Rng) {
-        let Works { network, solution } = make(size.grid(), rng);
+        // A twisted board has no edges.
+        let grid = size.grid().wrapping(self.twisted);
+        let Works { network, solution } = make(grid, rng);
         *self = Self {
             size,
+            twisted: self.twisted,
             network,
             solution,
             loose: vec![],
@@ -298,8 +304,9 @@ impl Desk {
     }
 
     /// Clears the desk for a new edition, keeping the record.
-    pub fn clear(&mut self) {
+    pub fn clear(&mut self, twisted: bool) {
         *self = Self {
+            twisted,
             number: self.number,
             solved: self.solved,
             ..Self::default()
@@ -307,7 +314,7 @@ impl Desk {
     }
 
     pub fn view(&self, tools: Tools) -> PipesView {
-        let Grid { width, height } = self.network.grid();
+        let Grid { width, height, .. } = self.network.grid();
         PipesView {
             size: self.size,
             width,
@@ -330,7 +337,11 @@ impl Desk {
     pub fn is_valid(&self) -> bool {
         let area = self.size.grid().area();
         let whole = |cells: usize| cells == area;
-        let laid_out = self.network.grid() == self.size.grid()
+        let edges = Grid {
+            wraps: false,
+            ..self.network.grid()
+        };
+        let laid_out = edges == self.size.grid()
             && whole(self.network.tiles.len())
             && self.network.source < area
             && self.network.tiles.iter().all(|&ends| ends < 0b1_0000);
@@ -338,6 +349,7 @@ impl Desk {
             return laid_out && self.reached.is_empty() && self.loose.is_empty();
         }
         laid_out
+            && self.network.grid().wraps == self.twisted
             && whole(self.solution.len())
             && whole(self.reached.len())
             && self.loose.iter().all(|&cell| cell < area)

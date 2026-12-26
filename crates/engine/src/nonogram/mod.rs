@@ -87,8 +87,9 @@ pub struct NonogramView {
     /// The number of a picture that will hang in the gallery.
     pub easel: Option<u8>,
     pub side: u8,
-    /// The lengths of the blocks in each row and then in each column.
-    pub clues: Vec<Vec<u8>>,
+    /// The lengths of the blocks in each row and then in each column. Twisted boards
+    /// keep some of them back.
+    pub clues: Vec<Option<Vec<u8>>>,
     /// Whether all ink of each row and column is there.
     pub finished: Vec<bool>,
     pub status: NonogramStatus,
@@ -107,8 +108,13 @@ pub struct NonogramView {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Desk {
     size: NonogramSize,
+    #[serde(default)]
+    twisted: bool,
     easel: Option<u8>,
     picture: Picture,
+    /// The rows and columns whose clues are missing.
+    #[serde(default)]
+    hidden: Vec<usize>,
     painted: Cells,
     /// Squares that are surely empty.
     empty: Cells,
@@ -140,11 +146,13 @@ impl Default for Desk {
         let nothing = Cells::new(0);
         Self {
             size: NonogramSize::Small,
+            twisted: false,
             easel: None,
             picture: Picture {
                 side: 0,
                 cells: nothing.clone(),
             },
+            hidden: vec![],
             painted: nothing.clone(),
             empty: nothing.clone(),
             wrong: nothing.clone(),
@@ -257,7 +265,7 @@ impl Desk {
             for _ in 0..rounds {
                 let mut new = false;
                 for line in lines.clone() {
-                    new |= notes.study(line);
+                    new |= notes.study(line) != 0;
                     if let Some(cell) = found(&notes) {
                         return self
                             .play(NonogramMove::Fill { cell }, easel, tools, rng)
@@ -299,11 +307,18 @@ impl Desk {
             Some((number, picture)) => (Some(*number), picture.clone()),
             None => (None, draw(size.side(), rng)),
         };
+        let hidden = if self.twisted {
+            picture.spare_clues(usize::MAX, rng)
+        } else {
+            vec![]
+        };
         let blank = Cells::new(picture.cells.len());
         *self = Self {
             size,
+            twisted: self.twisted,
             easel,
             picture,
+            hidden,
             painted: blank.clone(),
             empty: blank.clone(),
             wrong: blank.clone(),
@@ -393,7 +408,7 @@ impl Desk {
     }
 
     fn notes(&self) -> Notes {
-        Notes::new(self.picture.side, self.picture.clues())
+        Notes::new(self.picture.side, self.picture.clues(&self.hidden))
             .knowing(self.painted.clone(), self.empty.clone())
     }
 
@@ -417,8 +432,9 @@ impl Desk {
     }
 
     /// Clears the desk for a new edition, keeping the record.
-    pub fn clear(&mut self) {
+    pub fn clear(&mut self, twisted: bool) {
         *self = Self {
+            twisted,
             number: self.number,
             solved: self.solved,
             ..Self::default()
@@ -443,7 +459,7 @@ impl Desk {
             size: self.easel.is_none().then_some(self.size),
             easel: self.easel,
             side: self.picture.side,
-            clues: self.picture.clues(),
+            clues: self.picture.clues(&self.hidden),
             finished: self.finished(),
             status: self.status(),
             cells: (0..self.painted.len()).map(face).collect(),
@@ -466,6 +482,10 @@ impl Desk {
             &self.crossed,
         ];
         *side <= 15
+            && self
+                .hidden
+                .iter()
+                .all(|&line| line < 2 * usize::from(*side))
             && whole.iter().all(|cells| cells.len() == area)
             && (0..area).all(|cell| {
                 let ink = cells[cell];

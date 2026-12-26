@@ -768,6 +768,23 @@ const SLOTS: [u8; 5] = [0, 2, 3, 4, 6];
 #[serde(transparent)]
 pub struct Owned(BTreeMap<Upgrade, u32>);
 
+/// What the bots of a game can learn.
+fn logic(game: GameId) -> &'static [Upgrade] {
+    match game {
+        GameId::Mines => &[Upgrade::MinesLogic],
+        GameId::Merge => &[Upgrade::MergeLogic],
+        GameId::Tower => &[],
+        GameId::Snake => &[Upgrade::SnakeLogic],
+        GameId::Sudoku => &[
+            Upgrade::StudyLines,
+            Upgrade::StudyPairs,
+            Upgrade::StudyWings,
+        ],
+        GameId::Pipes => &[Upgrade::PipesLogic],
+        GameId::Nonogram => &[Upgrade::NonogramLogic],
+    }
+}
+
 impl Owned {
     pub fn level(&self, upgrade: Upgrade) -> u32 {
         self.0.get(&upgrade).copied().unwrap_or(0)
@@ -807,9 +824,33 @@ impl Owned {
 
     pub fn is_valid(&self, edition: u32, room: u32) -> bool {
         self.iter().all(|(upgrade, level)| {
+            // Masters bring their logic along, whatever is open.
+            let taught = GameId::ALL.into_iter().any(|game| {
+                let logic = logic(game).contains(&upgrade);
+                logic && self.crew(game) > 0
+            });
             level <= upgrade.highest(room).unwrap_or(10_000)
-                && (upgrade.terms().is_given() || self.is_on_offer(upgrade, edition))
+                && (upgrade.terms().is_given() || taught || self.is_on_offer(upgrade, edition))
         })
+    }
+
+    /// Gives every crew all the logic there is for its game.
+    pub fn teach(&mut self) {
+        for game in GameId::ALL {
+            for &logic in logic(game) {
+                let highest = logic.terms().highest.unwrap_or(0);
+                if self.crew(game) > 0 {
+                    self.0.insert(logic, highest);
+                }
+            }
+        }
+    }
+
+    /// Adds levels until there are so many, as far as there are any.
+    pub fn raise(&mut self, upgrade: Upgrade, level: u32) {
+        let level = level.min(upgrade.terms().highest.unwrap_or(level));
+        let owned = self.0.entry(upgrade).or_default();
+        *owned = level.max(*owned);
     }
 
     pub fn is_open(&self, game: GameId) -> bool {
@@ -1101,11 +1142,12 @@ impl Owned {
     }
 
     /// The rules for the next tower.
-    pub fn tower_shape(&self) -> tower::Shape {
+    pub fn tower_shape(&self, near: bool) -> tower::Shape {
         tower::Shape {
             disks: self.tallest(),
             pegs: self.pegs(),
             grip: self.grip(),
+            near,
         }
     }
 

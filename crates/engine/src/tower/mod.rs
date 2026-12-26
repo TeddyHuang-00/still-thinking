@@ -17,6 +17,8 @@ pub struct Shape {
     pub pegs: u8,
     /// The most disks carried at once.
     pub grip: u8,
+    /// Whether disks only move to a peg next to theirs.
+    pub near: bool,
 }
 
 impl Shape {
@@ -27,7 +29,13 @@ impl Shape {
     }
 
     pub fn fewest_moves(self) -> u32 {
-        fewest_moves(self.blocks(), self.pegs)
+        fewest_moves(self.blocks(), self.pegs, self.near)
+    }
+
+    /// How many times more moves it takes than if disks could move to any peg.
+    pub fn detour(self) -> f64 {
+        let direct = fewest_moves(self.blocks(), self.pegs, false);
+        f64::from(self.fewest_moves()) / f64::from(direct)
     }
 }
 
@@ -36,15 +44,25 @@ impl Shape {
 pub struct Tower {
     pub disks: u8,
     pub grip: u8,
+    /// Whether disks only move to a peg next to theirs.
+    #[serde(default)]
+    pub near: bool,
     pub pegs: Vec<Vec<u8>>,
     pub moves: u32,
 }
 
 impl Tower {
-    pub fn new(Shape { disks, pegs, grip }: Shape) -> Self {
+    pub fn new(shape: Shape) -> Self {
+        let Shape {
+            disks,
+            pegs,
+            grip,
+            near,
+        } = shape;
         let mut tower = Self {
             disks,
             grip,
+            near,
             pegs: vec![vec![]; usize::from(pegs)],
             moves: 0,
         };
@@ -57,6 +75,7 @@ impl Tower {
             disks: self.disks,
             pegs: self.pegs.len() as u8,
             grip: self.grip,
+            near: self.near,
         }
     }
 
@@ -71,6 +90,9 @@ impl Tower {
         let (Some(source), Some(target)) = (peg(from), peg(to)) else {
             return false;
         };
+        if self.near && from.abs_diff(to) != 1 {
+            return false;
+        }
         match (source.last(), target.last()) {
             (Some(disk), Some(under)) => from != to && (loose || disk < under),
             (Some(_), None) => true,
@@ -127,7 +149,7 @@ impl Tower {
                 at[usize::from(self.block(disk))] = peg as u8;
             }
         }
-        plan::next(&at, self.pegs.len() as u8)
+        plan::next(&at, self.pegs.len() as u8, self.near)
     }
 
     /// Whether a loaded tower could have come from real play.
@@ -167,6 +189,8 @@ pub struct TowerView {
     pub disks: u8,
     /// Disks that move together.
     pub grip: u8,
+    /// Whether disks only move to a peg next to theirs.
+    pub near: bool,
     /// The disks on each peg, from the bottom up. Larger numbers are wider.
     pub pegs: Vec<Vec<u8>>,
     pub moves: u32,
@@ -292,6 +316,7 @@ impl Desk {
         TowerView {
             disks: self.tower.disks,
             grip: self.tower.grip,
+            near: self.tower.near,
             pegs: self.tower.pegs.clone(),
             moves: self.tower.moves,
             fewest: self.tower.fewest_moves(),
@@ -356,10 +381,16 @@ impl Bot {
             return None;
         }
         let shape = self.tower.shape();
-        if self.plan.is_empty() {
-            self.plan = quickest(shape.blocks(), shape.pegs);
-        }
-        if let Some(&step) = self.plan.get(self.tower.moves as usize) {
+        // Those plans would be long, and with neighbouring pegs there is little choice.
+        let step = if shape.near {
+            self.tower.next()
+        } else {
+            if self.plan.is_empty() {
+                self.plan = quickest(shape.blocks(), shape.pegs);
+            }
+            self.plan.get(self.tower.moves as usize).copied()
+        };
+        if let Some(step) = step {
             self.tower.carry(step);
         }
         self.tower.is_done().then(|| {
@@ -374,6 +405,9 @@ impl Bot {
             return false;
         }
         let shape = self.tower.shape();
+        if shape.near {
+            return self.tower.pegs.iter().all(|peg| is_stacked(peg));
+        }
         let mut replay = Tower::new(shape);
         for step in quickest(shape.blocks(), shape.pegs)
             .into_iter()
@@ -390,7 +424,12 @@ mod tests {
     use super::*;
 
     const fn shape(disks: u8, pegs: u8, grip: u8) -> Shape {
-        Shape { disks, pegs, grip }
+        Shape {
+            disks,
+            pegs,
+            grip,
+            near: false,
+        }
     }
 
     const fn step(from: u8, to: u8) -> Carry {

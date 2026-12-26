@@ -26,3 +26,4 @@ pub mod snake;
 pub mod stock;
 pub mod sudoku;
 pub mod tower;
+pub mod volume;

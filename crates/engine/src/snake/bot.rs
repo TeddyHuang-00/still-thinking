@@ -37,6 +37,8 @@ impl Skill {
             Self::Chase => None,
             Self::Careful => careful(court),
             Self::Patient => patient(court),
+            // A short snake that keeps turning around gets on better without a circuit.
+            Self::Circuit if court.twisted && court.body.len() < court.area() / 5 => patient(court),
             Self::Circuit => circuit(court).or_else(|| patient(court)),
         };
         found
@@ -186,12 +188,20 @@ fn place(side: u16, cell: u16) -> u16 {
 /// turns up right then.
 const MARGIN: u16 = 3;
 
-/// The next move along the circuit. `None` if the body doesn't follow it, which
-/// can happen when somebody else has steered.
+/// The next move along the circuit, in the direction that the body lies in. `None` if
+/// it doesn't follow the circuit at all, which can happen when somebody else has
+/// steered.
 fn circuit(court: &Court) -> Option<Direction> {
+    round(court, false).or_else(|| round(court, true))
+}
+
+fn round(court: &Court, backwards: bool) -> Option<Direction> {
     let side = u16::from(court.side);
     let area = side * side;
-    let ahead = |from: u16, to: u16| (place(side, to) + area - place(side, from)) % area;
+    let ahead = |from: u16, to: u16| {
+        let (from, to) = if backwards { (to, from) } else { (from, to) };
+        (place(side, to) + area - place(side, from)) % area
+    };
     let (head, tail) = (court.head(), court.tail());
     let from_tail = court.body.iter().map(|&cell| ahead(tail, cell));
     if !from_tail.is_sorted_by(|nearer, farther| nearer > farther) {
@@ -222,9 +232,9 @@ pub struct Bot {
 }
 
 impl Bot {
-    pub fn new(side: u8) -> Self {
+    pub fn new(side: u8, twisted: bool) -> Self {
         Self {
-            court: Court::new(side, false),
+            court: Court::new(side, false).with_twist(twisted),
             eaten: 0,
             pause: 0,
         }
@@ -236,7 +246,7 @@ impl Bot {
         if self.pause > 0 {
             self.pause -= 1;
             if self.pause == 0 {
-                *self = Self::new(side);
+                *self = Self::new(side, self.court.twisted);
             }
             return 0.0;
         }
@@ -274,7 +284,7 @@ mod tests {
     /// Plays whole runs and returns the bites in each.
     fn play(skill: Skill, side: u8, runs: usize) -> Vec<u32> {
         let mut rng = Rng::new(8);
-        let mut bot = Bot::new(side);
+        let mut bot = Bot::new(side, false);
         let mut bites = vec![];
         while bites.len() < runs {
             bot.step(skill, side, &mut rng);
@@ -315,7 +325,7 @@ mod tests {
     fn each_skill_beats_the_one_below() {
         for side in [10, 16] {
             let pay = Skill::ALL.map(|skill| {
-                let (mut rng, mut bot) = (Rng::new(8), Bot::new(side));
+                let (mut rng, mut bot) = (Rng::new(8), Bot::new(side, false));
                 let moves = 60_000;
                 let paid = (0..moves).map(|_| bot.step(skill, side, &mut rng));
                 paid.sum::<f64>() / f64::from(moves)

@@ -2,7 +2,10 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::slide::{Merged, Slide, Tiles, WILD};
+use super::{
+    new_tiles,
+    slide::{Merged, Slide, Tiles, WILD},
+};
 use crate::{grid::Direction, rng::Rng};
 
 /// Moves spent looking at a finished board and laying out the next one.
@@ -174,6 +177,8 @@ const WEIGHT: [i64; 32] = {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Bot {
+    #[serde(default)]
+    twisted: bool,
     pub tiles: Tiles,
     pause: u32,
 }
@@ -187,16 +192,15 @@ pub enum Step {
     NeedsBoard,
 }
 
-impl Default for Bot {
-    fn default() -> Self {
+impl Bot {
+    pub fn new(twisted: bool) -> Self {
         Self {
+            twisted,
             tiles: Tiles::empty(4),
             pause: 0,
         }
     }
-}
 
-impl Bot {
     pub fn deal(&mut self, side: u8, rng: &mut Rng) {
         self.tiles = Tiles::start(side, rng);
     }
@@ -225,7 +229,9 @@ impl Bot {
             .and_then(|direction| self.tiles.slide(direction))
             .expect("a stuck board is put away at once");
         self.tiles = slide.after;
-        self.tiles.spawn(rng);
+        for _ in 0..new_tiles(self.twisted) {
+            self.tiles.spawn(rng);
+        }
         if self.tiles.is_stuck() {
             self.pause = PAUSE;
         }
@@ -240,7 +246,7 @@ mod tests {
     /// Mean score per board: the sum of every tile made by merging.
     fn mean_score(skill: Skill, side: u8, boards: u32) -> f64 {
         let mut rng = Rng::new(21);
-        let mut bot = Bot::default();
+        let mut bot = Bot::new(false);
         let (mut score, mut dealt) = (0, 0);
         loop {
             match bot.step(skill, &mut rng) {

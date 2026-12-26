@@ -1076,6 +1076,7 @@ export const en = {
   nonogram: {
     heading: (number: number) => `Nonogram No. ${number}`,
     playing: (left: number) => `${left} to paint`,
+    unsure: 'Some clues are missing',
     slips: (slips: number, most: number) => `${slips} of ${most} mistakes`,
     won: 'Painted!',
     lost: 'Three mistakes. What you painted still pays a little.',
@@ -1091,8 +1092,8 @@ export const en = {
     board: (side: number) => `Nonogram, ${side} by ${side}`,
     row: 'Row',
     column: 'Column',
-    clue: (name: string, line: number, blocks: number[]) =>
-      `${name} ${line}: ${blocks.length > 0 ? blocks.join(', ') : 'nothing'}`,
+    clue: (name: string, line: number, blocks: number[] | null) =>
+      `${name} ${line}: ${blocks === null ? 'not told' : blocks.join(', ') || 'nothing'}`,
     roll: (line: string) => `Roll over ${line}`,
     cell: (row: number, column: number, contents: string) =>
       `Row ${row}, column ${column}, ${contents}`,

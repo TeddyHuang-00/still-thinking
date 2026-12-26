@@ -50,9 +50,12 @@ impl SudokuSize {
         usize::from(self.side()).pow(2)
     }
 
-    pub fn rules(self) -> &'static Rules {
-        static RULES: LazyLock<[Rules; 3]> = LazyLock::new(|| SudokuSize::ALL.map(Rules::new));
-        &RULES[self as usize]
+    /// Twisted grids also hold every digit in both diagonals.
+    pub fn rules(self, twisted: bool) -> &'static Rules {
+        static RULES: LazyLock<[[Rules; 3]; 2]> = LazyLock::new(|| {
+            [false, true].map(|twisted| SudokuSize::ALL.map(|size| Rules::new(size, twisted)))
+        });
+        &RULES[usize::from(twisted)][self as usize]
     }
 }
 
@@ -60,7 +63,7 @@ impl SudokuSize {
 #[derive(Debug)]
 pub struct Rules {
     pub side: u8,
-    /// Rows, columns and boxes, in this order.
+    /// Rows, columns and boxes, in this order, and then any diagonals.
     pub units: Vec<Vec<usize>>,
     /// The units that each cell is part of.
     pub around: Vec<Vec<usize>>,
@@ -69,7 +72,7 @@ pub struct Rules {
 }
 
 impl Rules {
-    fn new(size: SudokuSize) -> Self {
+    fn new(size: SudokuSize, twisted: bool) -> Self {
         let side = usize::from(size.side());
         let (width, height) = size.part();
         let (width, height) = (usize::from(width), usize::from(height));
@@ -81,6 +84,10 @@ impl Rules {
             let cells = (0..side).map(|at| (top + at / width) * side + left + at % width);
             cells.collect()
         }));
+        if twisted {
+            units.push((0..side).map(|at| at * side + at).collect());
+            units.push((0..side).map(|at| at * side + side - 1 - at).collect());
+        }
         let around: Vec<Vec<usize>> = (0..side * side)
             .map(|cell| {
                 (0..units.len())
@@ -119,7 +126,7 @@ mod tests {
     #[test]
     fn every_cell_is_in_a_row_a_column_and_a_box() {
         for (size, peers) in SudokuSize::ALL.into_iter().zip([7, 12, 20]) {
-            let rules = size.rules();
+            let rules = size.rules(false);
             assert_eq!(rules.units.len(), 3 * usize::from(size.side()));
             assert!(
                 rules
@@ -130,5 +137,11 @@ mod tests {
             assert!(rules.around.iter().all(|units| units.len() == 3));
             assert!(rules.peers.iter().all(|cells| cells.len() == peers));
         }
+    }
+
+    #[test]
+    fn twisted_grids_have_two_more_groups() {
+        let units = &SudokuSize::Small.rules(true).units;
+        assert_eq!(units[12..], [[0, 5, 10, 15], [3, 6, 9, 12]]);
     }
 }

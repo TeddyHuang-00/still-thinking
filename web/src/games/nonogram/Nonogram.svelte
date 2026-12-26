@@ -23,13 +23,14 @@
   const words = text.nonogram
   const Stamp = $derived(appearance.theme!.skins.stamp)
   const over = $derived(view.status !== 'playing')
-  const left = $derived(missing(view.clues.slice(0, view.side), view.cells))
+  const left = $derived(missing(view.clues, view.cells))
+  const playing = $derived(left === undefined ? words.unsure : words.playing(left))
   const status = $derived(
     view.status !== 'playing'
       ? words[view.status]
       : view.slips > 0
-        ? `${words.playing(left)} · ${words.slips(view.slips, MOST_SLIPS)}`
-        : words.playing(left),
+        ? `${playing} · ${words.slips(view.slips, MOST_SLIPS)}`
+        : playing,
   )
   const chips = $derived([
     ...(view.easel === null ? [] : [text.chips.easel]),

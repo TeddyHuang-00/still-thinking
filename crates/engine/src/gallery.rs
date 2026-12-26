@@ -208,7 +208,7 @@ mod tests {
                 (picture.side, picture.cells.len()),
                 (side, usize::from(side).pow(2))
             );
-            assert!(picture.is_fair(), "picture {at}");
+            assert!(picture.is_fair(&[]), "picture {at}");
             assert!(!PICTURES[..at].contains(picture));
         }
     }
