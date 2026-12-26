@@ -1,6 +1,5 @@
 //! Placing mines.
 
-use super::solver::{Knowledge, Skill};
 use crate::{grid::Grid, rng::Rng};
 
 /// Enough that a fair layout is found for every size we offer. The tests check
@@ -47,9 +46,10 @@ pub fn random(grid: Grid, mines: usize, first: usize, rng: &mut Rng) -> Vec<bool
 
 /// A random layout that logic alone can finish from `first`, with no guessing.
 pub fn fair(grid: Grid, mines: usize, first: usize, rng: &mut Rng) -> Vec<bool> {
+    let around = Around::new(grid);
     let mut mined = random(grid, mines, first, rng);
     for _ in 1..ATTEMPTS {
-        if is_fair(grid, &mined, first) {
+        if Trial::new(&around, &mined).succeeds(first) {
             break;
         }
         mined = random(grid, mines, first, rng);
@@ -57,40 +57,156 @@ pub fn fair(grid: Grid, mines: usize, first: usize, rng: &mut Rng) -> Vec<bool> 
     mined
 }
 
-pub fn is_fair(grid: Grid, mined: &[bool], first: usize) -> bool {
-    let clues = count_clues(grid, mined);
-    let mines = mined.iter().filter(|&&m| m).count();
-    let mut open = vec![false; grid.area()];
-    let mut known = Knowledge {
-        grid,
-        mines,
-        clues: vec![None; grid.area()],
-        proved: vec![false; grid.area()],
-    };
-    let mut remaining = grid.area() - mines;
-    let mut to_open = vec![first];
-    loop {
-        for cell in to_open.drain(..) {
-            for opened in flood(grid, &clues, &mut open, cell) {
-                known.clues[opened] = Some(clues[opened]);
-                remaining -= 1;
+/// The neighbours of every cell. Looking them up is much quicker than working
+/// them out for each of many layouts.
+struct Around(Vec<([u16; 8], usize)>);
+
+impl Around {
+    fn new(grid: Grid) -> Self {
+        let list = |cell| {
+            let mut near = ([0; 8], 0);
+            for other in grid.neighbours(cell) {
+                near.0[near.1] = other as u16;
+                near.1 += 1;
+            }
+            near
+        };
+        Self((0..grid.area()).map(list).collect())
+    }
+
+    fn of(&self, cell: usize) -> impl Iterator<Item = usize> {
+        let (near, count) = &self.0[cell];
+        near[..*count].iter().map(|&cell| usize::from(cell))
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Known {
+    Nothing,
+    Open,
+    Mine,
+}
+
+/// Plays a layout with the same logic as [`Skill::Pairs`](super::solver::Skill),
+/// but looks again only at the numbers near something new.
+struct Trial<'a> {
+    around: &'a Around,
+    mined: &'a [bool],
+    known: Vec<Known>,
+    /// Unknown cells next to each cell, and the mines among them.
+    unknown: Vec<u8>,
+    mines: Vec<u8>,
+    /// Safe cells that are not open yet.
+    left: usize,
+    /// Mines that are not known yet.
+    hidden: usize,
+    /// Open cells to look at.
+    queue: Vec<usize>,
+}
+
+impl<'a> Trial<'a> {
+    fn new(around: &'a Around, mined: &'a [bool]) -> Self {
+        let mines = |cell| around.of(cell).filter(|&other| mined[other]).count() as u8;
+        let hidden = mined.iter().filter(|&&mined| mined).count();
+        Self {
+            around,
+            mined,
+            known: vec![Known::Nothing; mined.len()],
+            unknown: around.0.iter().map(|near| near.1 as u8).collect(),
+            mines: (0..mined.len()).map(mines).collect(),
+            left: mined.len() - hidden,
+            hidden,
+            queue: vec![],
+        }
+    }
+
+    fn succeeds(mut self, first: usize) -> bool {
+        self.learn(first);
+        loop {
+            while let Some(cell) = self.queue.pop() {
+                self.settle(cell);
+            }
+            // Without a mine left, everything else is safe.
+            if self.left == 0 || self.hidden == 0 {
+                return true;
+            }
+            if !(0..self.known.len()).any(|cell| self.compare(cell)) {
+                return false;
             }
         }
-        if remaining == 0 {
-            return true;
+    }
+
+    /// Opens a cell that is safe, or marks one that is not.
+    fn learn(&mut self, cell: usize) {
+        if self.known[cell] != Known::Nothing {
+            return;
         }
-        let Some(found) = known.deduce_widely(Skill::Pairs) else {
+        let mined = self.mined[cell];
+        if mined {
+            self.known[cell] = Known::Mine;
+            self.hidden -= 1;
+        } else {
+            self.known[cell] = Known::Open;
+            self.left -= 1;
+            self.queue.push(cell);
+        }
+        for near in self.around.of(cell) {
+            self.unknown[near] -= 1;
+            self.mines[near] -= u8::from(mined);
+            if self.known[near] == Known::Open {
+                self.queue.push(near);
+            }
+        }
+    }
+
+    /// Learns what a single number tells.
+    fn settle(&mut self, cell: usize) {
+        if self.mines[cell] == 0 || self.mines[cell] == self.unknown[cell] {
+            for near in self.around.of(cell) {
+                self.learn(near);
+            }
+        }
+    }
+
+    /// Learns what a number tells together with one that sees only some of the same
+    /// unknown cells. Returns whether that was anything.
+    fn compare(&mut self, whole: usize) -> bool {
+        if self.known[whole] != Known::Open || self.unknown[whole] == 0 {
+            return false;
+        }
+        let around = self.around;
+        let rest = |part: usize| {
+            let unknown = self.unknown[whole].checked_sub(self.unknown[part])?;
+            let mines = self.mines[whole].checked_sub(self.mines[part])?;
+            let tells = unknown > 0 && (mines == 0 || mines == unknown);
+            let inside = |cell| around.of(whole).any(|near| near == cell);
+            (tells && self.unknown_near(part).all(inside)).then_some(part)
+        };
+        let part = self
+            .unknown_near(whole)
+            .flat_map(|cell| around.of(cell))
+            .filter(|&part| self.known[part] == Known::Open)
+            .find_map(rest);
+        let Some(part) = part else {
             return false;
         };
-        for cell in found.mines {
-            known.proved[cell] = true;
+        let outside = |&cell: &usize| around.of(part).all(|near| near != cell);
+        let new: Vec<usize> = self.unknown_near(whole).filter(outside).collect();
+        for cell in new {
+            self.learn(cell);
         }
-        to_open = found.safe;
+        true
+    }
+
+    fn unknown_near(&self, cell: usize) -> impl Iterator<Item = usize> {
+        let near = self.around.of(cell);
+        near.filter(|&near| self.known[near] == Known::Nothing)
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use super::super::solver::{Knowledge, Skill};
     use super::*;
 
     #[test]
@@ -103,6 +219,58 @@ mod tests {
             assert_eq!(mined.iter().filter(|&&m| m).count(), 10);
             assert!(!mined[first] && grid.neighbours(first).all(|c| !mined[c]));
         }
+    }
+
+    fn is_fair(grid: Grid, mined: &[bool], first: usize) -> bool {
+        Trial::new(&Around::new(grid), mined).succeeds(first)
+    }
+
+    /// The same question, put to the solver that the bots use.
+    fn can_be_solved(grid: Grid, mined: &[bool], first: usize) -> bool {
+        let clues = count_clues(grid, mined);
+        let mut open = vec![false; grid.area()];
+        let mut known = Knowledge {
+            grid,
+            mines: mined.iter().filter(|&&mined| mined).count(),
+            clues: vec![None; grid.area()],
+            proved: vec![false; grid.area()],
+        };
+        let mut safe = vec![first];
+        loop {
+            for cell in safe.drain(..) {
+                for opened in flood(grid, &clues, &mut open, cell) {
+                    known.clues[opened] = Some(clues[opened]);
+                }
+            }
+            let Some(found) = known.deduce(Skill::Pairs) else {
+                return open.iter().zip(mined).all(|(open, mined)| open != mined);
+            };
+            for cell in found.mines {
+                known.proved[cell] = true;
+            }
+            safe = found.safe;
+        }
+    }
+
+    #[test]
+    fn a_layout_is_fair_exactly_if_bots_can_solve_it() {
+        let mut rng = Rng::new(3);
+        let mut fair = 0;
+        for (grid, mines) in [
+            (Grid::new(8, 8), 10),
+            (Grid::new(12, 12), 20),
+            (Grid::new(12, 12).wrapping(true), 20),
+            (Grid::new(30, 16), 80),
+        ] {
+            for _ in 0..200 {
+                let first = rng.below(grid.area() as u32) as usize;
+                let mined = random(grid, mines, first, &mut rng);
+                let solved = can_be_solved(grid, &mined, first);
+                assert_eq!(is_fair(grid, &mined, first), solved);
+                fair += u32::from(solved);
+            }
+        }
+        assert!((200..600).contains(&fair), "{fair}");
     }
 
     #[test]
