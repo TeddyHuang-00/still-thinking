@@ -4,7 +4,7 @@
   import { appearance } from '../../themes/appearance.svelte'
   import { readCell, type Cell } from './cell'
 
-  export type Tool = 'dig' | 'flag'
+  export type Tool = 'dig' | 'flag' | 'blast'
 
   interface Props {
     view: MinesView
@@ -19,7 +19,13 @@
   const RIPPLE_MS_PER_CELL = 16
   const RIPPLE_LIMIT_MS = 240
 
-  const cells = $derived(Array.from(view.cells, readCell))
+  const cells = $derived(
+    Array.from(view.cells, (character, index): Cell =>
+      view.veins.includes(index) && character === '.'
+        ? { kind: 'covered', glitter: true }
+        : readCell(character),
+    ),
+  )
   const rows = $derived(
     Array.from({ length: view.height }, (_, y) =>
       Array.from({ length: view.width }, (_, x) => y * view.width + x),
@@ -36,7 +42,12 @@
 
   function describe(index: number, cell: Cell): string {
     const { contents, square } = text.mines
-    const words = cell.kind === 'open' ? contents.open(cell.near) : contents[cell.kind]
+    const words =
+      cell.kind === 'open'
+        ? contents.open(cell.near)
+        : cell.kind === 'covered' && cell.glitter
+          ? contents.glitter
+          : contents[cell.kind]
     return square(Math.floor(index / view.width) + 1, (index % view.width) + 1, words)
   }
 
@@ -121,7 +132,7 @@
 <div class="fit" style:--columns={view.width} style:--rows={view.height}>
   <div
     bind:this={grid}
-    class="grid"
+    class={['grid', { blasting: tool === 'blast' }]}
     role="grid"
     tabindex="-1"
     aria-label={text.mines.board(view.width, view.height)}
@@ -191,6 +202,22 @@
     border: 0;
     background: none;
     cursor: pointer;
+  }
+
+  /* Shows the 3 by 3 squares that dynamite would clear. */
+  @media (hover: hover) and (pointer: fine) {
+    .blasting button:hover::after {
+      position: absolute;
+      z-index: 2;
+      inset: calc(-1 * var(--cell) - var(--line-width));
+      border: 3px dashed var(--text);
+      pointer-events: none;
+      content: '';
+    }
+
+    .blasting button:hover {
+      z-index: 2;
+    }
   }
 
   button:focus-visible {

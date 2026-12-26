@@ -418,12 +418,14 @@ export const en = {
     sizes: { small: 'Small', medium: 'Medium', large: 'Large' },
     tool: 'Tool',
     tools: { dig: 'Dig', flag: 'Flag' },
+    blast: (left: number) => `Blast (${left})`,
     newBoard: 'New board',
     board: (width: number, height: number) => `Minesweeper board, ${width} by ${height}`,
     square: (row: number, column: number, contents: string) =>
       `Row ${row}, column ${column}, ${contents}`,
     contents: {
       covered: 'covered',
+      glitter: 'covered and glittering',
       flag: 'flagged',
       mine: 'mine',
       exploded: 'the mine you dug',

@@ -15,6 +15,11 @@
   ]}
 >
   <span class="tint"></span>
+  {#if cell.kind === 'covered' && cell.glitter}
+    <svg class="mark glitter" viewBox="0 0 24 24">
+      <path d="M12 2.5 14.2 9.8 21.5 12 14.2 14.2 12 21.5 9.8 14.2 2.5 12 9.8 9.8Z" />
+    </svg>
+  {/if}
   {#if cell.kind === 'open' && cell.near > 0}
     <span class="mark number" style:font-weight={weight}>{cell.near}</span>
   {:else if flagged}
@@ -88,6 +93,13 @@
 
   .flagged .tint {
     transition: none;
+  }
+
+  .glitter {
+    fill: var(--surface);
+    stroke: var(--text);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
   }
 
   .pennant {

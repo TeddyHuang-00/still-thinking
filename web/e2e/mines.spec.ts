@@ -79,3 +79,21 @@ test('keeping an unfinished board also keeps its size', async ({ page }) => {
   await expect(size.getByRole('radio', { name: 'Medium' })).toBeChecked()
   await expect(page.locator('[data-cell]')).toHaveCount(130)
 })
+
+test('dynamite clears nine squares, mines and all', async ({ page }) => {
+  await open(page)
+  // Without the tools that would finish the board right after the blast.
+  const without = { minesOpening: 0, minesSweep: 0, minesHelper: 0 }
+  await loadSave(page, busyGame({ owned: { minesVeins: 5, minesBlast: 1, ...without } }))
+  await page.getByRole('button', { name: /^Next board/ }).click()
+  await expect(page.getByRole('heading', { name: 'Minesweeper No. 3' })).toBeVisible()
+  await page.keyboard.press('b')
+  await expect(page.getByRole('radio', { name: 'Blast (1)' })).toBeChecked()
+  await cell(page, 55).click()
+  for (const index of [44, 45, 46, 54, 55, 56, 64, 65, 66]) {
+    await expect(cell(page, index)).not.toHaveAccessibleName(/covered/)
+  }
+  await expect(page.getByRole('radio', { name: 'Dig' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: /Blast/ })).toHaveCount(0)
+  await expect(page.locator('[aria-label$="covered and glittering"]').first()).toBeVisible()
+})

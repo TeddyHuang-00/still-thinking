@@ -33,13 +33,25 @@
     ...(view.fuses > 0 ? [text.chips.fuse(view.fuses)] : []),
     ...(view.solved > 0 ? [text.chips.solved(view.solved)] : []),
   ])
+  const tools = $derived({
+    ...words.tools,
+    ...(view.blasts > 0 ? { blast: words.blast(view.blasts) } : {}),
+  } as Record<Tool, string>)
 
-  let tool = $state<Tool>('dig')
+  let chosen = $state<Tool>('dig')
+  /** Dynamite runs out. */
+  const tool = $derived(chosen in tools ? chosen : 'dig')
   /** A board waiting for the player to agree to discard the current one. */
   let wanted = $state<MinesSize>()
 
   function play(detail: MinesMove) {
     engine.act({ type: 'mines', detail })
+  }
+
+  function move(type: Tool, cell: number) {
+    play({ type, cell })
+    // One stick at a time, or the next click would be an expensive surprise.
+    if (type === 'blast') chosen = 'dig'
   }
 
   function start(size: MinesSize) {
@@ -56,6 +68,7 @@
   function onkeydown(event: KeyboardEvent) {
     const key = shortcut(event)
     if (key === 'n') ask(view.size)
+    else if (key === 'b' && view.blasts > 0) chosen = tool === 'blast' ? 'dig' : 'blast'
   }
 </script>
 
@@ -69,7 +82,7 @@
   {chips}
 >
   {#snippet surface()}
-    <Board {view} {tool} onmove={(type, cell) => play({ type, cell })} />
+    <Board {view} {tool} onmove={move} />
     {#if view.status === 'won'}
       <div class="stamp"><Stamp text={words.stamp} /></div>
     {/if}
@@ -90,12 +103,12 @@
           </div>
         {:else}
           {#if view.haul > 0}<p class="held">{words.haul(view.haul)}</p>{/if}
-          <div>
+          <div class={['tools', { short: view.blasts === 0 }]}>
             <Choice
               legend={words.tool}
-              options={words.tools}
+              options={tools}
               value={tool}
-              onchoose={(option) => (tool = option)}
+              onchoose={(option) => (chosen = option)}
             />
           </div>
           <Button solid={over} onclick={() => ask(view.size)}>{words.newBoard}</Button>
@@ -139,10 +152,15 @@
     gap: 0.75rem;
   }
 
+  .tools,
   .haul,
   .held,
   .sizes {
     grid-column: 1 / -1;
+  }
+
+  .tools.short {
+    grid-column: auto;
   }
 
   .haul {

@@ -1,6 +1,7 @@
 /** One square of a Minesweeper board, as far as the player may know. */
 export type Cell =
-  | { kind: 'covered' }
+  /** Glittering squares are safe, and pay when they are dug. */
+  | { kind: 'covered'; glitter?: boolean }
   | { kind: 'flag' }
   | { kind: 'open'; near: number }
   | { kind: 'mine' }

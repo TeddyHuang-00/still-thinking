@@ -4,7 +4,13 @@
   let { cell }: { cell: Cell } = $props()
 
   const marks = { covered: '', flag: '⚑', mine: '●', exploded: '✹', wrongFlag: '✗' }
-  const mark = $derived(cell.kind === 'open' ? cell.near || '' : marks[cell.kind])
+  const mark = $derived(
+    cell.kind === 'open'
+      ? cell.near || ''
+      : cell.kind === 'covered' && cell.glitter
+        ? '◆'
+        : marks[cell.kind],
+  )
 </script>
 
 <span data-kind={cell.kind}>{mark}</span>
