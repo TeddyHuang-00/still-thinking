@@ -1,0 +1,19 @@
+/* Loaded after the full fonts, so that these small copies are used for every
+   character they have. Browsers fetch the full files only for the others, as long
+   as both state the same weights. See `scripts/fonts.mjs`. */
+
+@font-face {
+  font-family: 'Besley Variable';
+  font-display: swap;
+  font-weight: 400 900;
+  src: url('./fonts/besley.woff2') format('woff2-variations');
+  unicode-range: U+20-7E, U+B7, U+D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+2212;
+}
+
+@font-face {
+  font-family: 'Libre Franklin Variable';
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./fonts/libre-franklin.woff2') format('woff2-variations');
+  unicode-range: U+20-7E, U+B7, U+D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+2212;
+}
