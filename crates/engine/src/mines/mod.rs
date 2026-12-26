@@ -162,7 +162,7 @@ impl Desk {
         tools: &Tools,
         rng: &mut Rng,
     ) -> Result<Played, MoveError> {
-        let over = self.board.is_over();
+        let mut over = self.board.is_over();
         match action {
             MinesMove::New { size } => {
                 if size > tools.largest {
@@ -174,11 +174,15 @@ impl Desk {
                     self.chain = 0;
                 }
                 self.lay_out(size, tools, rng);
+                // The tools may finish it at once, which counts like any other.
+                over = false;
             }
             MinesMove::Dig { cell } => {
                 let cell = self.check(cell)?;
                 if self.board.status() == MinesStatus::Fresh {
-                    self.begin(cell, tools, rng);
+                    if self.board.is_covered(cell) {
+                        self.begin(cell, tools, rng);
+                    }
                 } else if !self.board.is_open(cell) {
                     self.board.dig(cell, &mut self.fuses, rng);
                 } else if tools.chord {
@@ -197,10 +201,13 @@ impl Desk {
                     return Err(MoveError::NotNow);
                 }
                 if self.board.status() == MinesStatus::Fresh {
+                    // The first dig is safe anyway, so it takes no dynamite.
                     self.begin(cell, tools, rng);
+                } else if self.board.blast(cell) {
+                    self.blasts -= 1;
+                } else {
+                    return Err(MoveError::NotNow);
                 }
-                self.blasts -= 1;
-                self.board.blast(cell);
             }
             MinesMove::Bank => {
                 if self.board.status() == MinesStatus::Playing {
@@ -221,9 +228,8 @@ impl Desk {
     pub fn help(&mut self, skill: Skill, tools: &Tools, rng: &mut Rng) -> Option<Played> {
         match self.board.status() {
             MinesStatus::Fresh => {
-                let Grid { width, height } = self.board.grid();
-                let middle = usize::from(width) * usize::from(height) / 2 + usize::from(width) / 2;
-                self.play(MinesMove::Dig { cell: middle }, tools, rng).ok()
+                self.begin(self.board.middle(), tools, rng);
+                Some(self.follow_up(false, tools))
             }
             MinesStatus::Playing => self.board.help(skill).then(|| self.follow_up(false, tools)),
             _ if !tools.next => None,
@@ -242,16 +248,22 @@ impl Desk {
 
     /// Lets newly bought tools work on the board that is on the desk.
     pub fn equip(&mut self, old: &Tools, new: &Tools, rng: &mut Rng) -> Played {
+        let over = self.board.is_over();
         self.fuses += new.fuses - old.fuses;
         self.blasts += new.blasts - old.blasts;
+        if new.openings > old.openings {
+            self.open_start(new.openings - old.openings, new, rng);
+        }
         if new.veins > old.veins && self.board.status() == MinesStatus::Playing {
             self.veins = self.board.pick_safe(new.veins, rng);
         }
-        self.follow_up(self.board.is_over(), new)
+        self.follow_up(over, new)
     }
 
-    /// The first dig, which decides where the mines are.
+    /// The first dig, which decides where the mines are. A flag from before that
+    /// can't mean anything, so it gives way.
     fn begin(&mut self, cell: usize, tools: &Tools, rng: &mut Rng) {
+        self.board.clear_flag(cell);
         self.board.dig(cell, &mut self.fuses, rng);
         self.veins = self.board.pick_safe(tools.veins, rng);
     }
@@ -263,8 +275,14 @@ impl Desk {
         self.fuses = tools.fuses;
         self.blasts = tools.blasts;
         self.veins.clear();
-        if tools.openings > 0 {
-            self.board.open_areas(tools.openings, rng);
+        self.open_start(tools.openings, tools, rng);
+    }
+
+    /// Opens some areas of the board for free.
+    fn open_start(&mut self, areas: u8, tools: &Tools, rng: &mut Rng) {
+        let fresh = self.board.status() == MinesStatus::Fresh;
+        self.board.open_areas(areas, rng);
+        if fresh && areas > 0 {
             self.veins = self.board.pick_safe(tools.veins, rng);
         }
     }
@@ -531,11 +549,103 @@ mod tests {
         let blast = MinesMove::Blast { cell: 27 };
         desk.play(blast, &tools, &mut rng).unwrap();
         let view = desk.view();
-        assert_eq!((view.blasts, view.status), (0, MinesStatus::Playing));
+        assert_eq!((view.blasts, view.status), (1, MinesStatus::Playing));
         for cell in [18, 19, 20, 26, 27, 28, 34, 35, 36] {
             assert_ne!(view.cells.as_bytes()[cell], b'.', "{}", view.cells);
         }
+        let wasted = desk.play(blast, &tools, &mut rng);
+        assert_eq!(
+            wasted,
+            Err(MoveError::NotNow),
+            "nothing left to clear there"
+        );
+        let cell = view.cells.find('.').unwrap();
+        let blast = MinesMove::Blast { cell };
+        desk.play(blast, &tools, &mut rng).unwrap();
+        assert_eq!(desk.view().blasts, 0);
         assert!(desk.play(blast, &tools, &mut rng).is_err());
+    }
+
+    #[test]
+    fn a_board_that_the_tools_solve_at_once_counts_and_pays() {
+        let tools = Tools {
+            openings: 3,
+            veins: 5,
+            sweep: true,
+            ..BARE
+        };
+        let size = MinesSize::Small;
+        let (mut desk, mut rng) = (Desk::default(), Rng::new(7));
+        let mut at_once = 0;
+        for _ in 0..200 {
+            let played = desk.play(MinesMove::New { size }, &tools, &mut rng);
+            let won = desk.view().status == MinesStatus::Won;
+            let outcome = won.then_some(Outcome { size, won, dug: 54 });
+            assert_eq!(played.unwrap().ended, outcome);
+            if won {
+                at_once += 1;
+                desk.settle(true, 1.0, true, 0.0);
+            }
+            assert_eq!(desk.view().solved, at_once);
+        }
+        assert!(at_once > 20, "{at_once}");
+        assert!(desk.haul >= f64::from(at_once));
+    }
+
+    #[test]
+    fn a_flag_on_an_untouched_board_stops_neither_helper_nor_dynamite() {
+        let tools = Tools { blasts: 1, ..BARE };
+        let flagged = || {
+            let mut desk = Desk {
+                blasts: 1,
+                ..Desk::default()
+            };
+            let flag = MinesMove::Flag { cell: 36 };
+            desk.play(flag, &tools, &mut Rng::new(3)).unwrap();
+            desk
+        };
+        let mut desk = flagged();
+        desk.play(MinesMove::Dig { cell: 36 }, &tools, &mut Rng::new(3))
+            .unwrap();
+        assert_eq!(
+            desk.view().status,
+            MinesStatus::Fresh,
+            "it stops the player"
+        );
+        desk.help(Skill::Single, &tools, &mut Rng::new(3)).unwrap();
+        assert_eq!(desk.view().status, MinesStatus::Playing);
+
+        let mut desk = flagged();
+        desk.play(MinesMove::Blast { cell: 36 }, &tools, &mut Rng::new(3))
+            .unwrap();
+        assert_eq!(desk.view().status, MinesStatus::Playing);
+    }
+
+    #[test]
+    fn a_new_head_start_works_on_the_board_at_hand() {
+        let tools = Tools {
+            openings: 1,
+            veins: 2,
+            ..BARE
+        };
+        let old = Tools {
+            openings: 0,
+            ..tools
+        };
+        let (mut desk, mut rng) = (Desk::default(), Rng::new(3));
+        let size = MinesSize::Medium;
+        desk.play(MinesMove::New { size }, &old, &mut rng).unwrap();
+        desk.equip(&old, &tools, &mut rng);
+        let view = desk.view();
+        assert_eq!((view.status, view.veins.len()), (MinesStatus::Playing, 2));
+
+        let more = Tools {
+            openings: 2,
+            ..tools
+        };
+        desk.equip(&tools, &more, &mut rng);
+        assert_ne!(desk.view().cells, view.cells);
+        assert!(desk.is_valid());
     }
 
     #[test]

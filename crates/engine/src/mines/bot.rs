@@ -67,8 +67,7 @@ impl Bot {
 
     fn choose(&mut self, skill: Skill, rng: &mut Rng) -> usize {
         if self.board.status() == MinesStatus::Fresh {
-            let grid = self.board.grid();
-            return grid.area() / 2 + usize::from(grid.width) / 2;
+            return self.board.middle();
         }
         loop {
             while let Some(cell) = self.safe.pop() {

@@ -94,12 +94,14 @@ impl Board {
         self.finish_if_cleared();
     }
 
-    /// Clears a cell and its neighbours. Mines there go off without harm.
-    pub fn blast(&mut self, cell: usize) {
-        if self.status != MinesStatus::Playing {
-            return;
+    /// Clears a cell and its neighbours. Mines there go off without harm. Returns
+    /// whether there was anything to clear.
+    pub fn blast(&mut self, cell: usize) -> bool {
+        let around = self.grid.neighbours(cell).chain([cell]);
+        let block: Vec<usize> = around.filter(|&near| !self.open[near]).collect();
+        if self.status != MinesStatus::Playing || block.is_empty() {
+            return false;
         }
-        let block: Vec<usize> = self.grid.neighbours(cell).chain([cell]).collect();
         for near in block {
             if self.mined[near] {
                 self.flagged[near] = true;
@@ -108,6 +110,7 @@ impl Board {
             }
         }
         self.finish_if_cleared();
+        true
     }
 
     /// Flags the covered neighbours of every number that needs them all.
@@ -169,21 +172,33 @@ impl Board {
         false
     }
 
-    /// Starts the board with this many areas open.
+    /// A good place for the first dig.
+    pub fn middle(&self) -> usize {
+        self.grid.area() / 2 + usize::from(self.grid.width) / 2
+    }
+
+    /// Opens this many areas, the first one of a fresh board in the middle.
     pub fn open_areas(&mut self, areas: u8, rng: &mut Rng) {
-        let middle = self.grid.area() / 2 + usize::from(self.grid.width) / 2;
-        for area in 0..areas {
-            let clues = layout::count_clues(self.grid, &self.mined);
-            let clear: Vec<usize> = (0..self.grid.area())
-                .filter(|&c| !self.open[c] && !self.mined[c] && clues[c] == 0)
-                .collect();
-            let cell = match clear.len() {
-                _ if area == 0 => middle,
-                0 => return,
-                count => clear[rng.below(count as u32) as usize],
+        for _ in 0..areas {
+            let cell = if self.status == MinesStatus::Fresh {
+                self.clear_flag(self.middle());
+                self.middle()
+            } else {
+                let clues = layout::count_clues(self.grid, &self.mined);
+                let clear: Vec<usize> = (0..self.grid.area())
+                    .filter(|&c| self.is_covered(c) && !self.mined[c] && clues[c] == 0)
+                    .collect();
+                if clear.is_empty() {
+                    return;
+                }
+                clear[rng.below(clear.len() as u32) as usize]
             };
             self.dig(cell, &mut 0, rng);
         }
+    }
+
+    pub fn clear_flag(&mut self, cell: usize) {
+        self.flagged[cell] = false;
     }
 
     /// Picks covered safe cells, for something good to find.
@@ -436,7 +451,7 @@ mod tests {
     fn a_blast_clears_a_block_and_the_mines_in_it() {
         let mut board = board(&["*....", "...*.", "....."]);
         board.toggle_flag(1);
-        board.blast(6);
+        assert!(board.blast(6));
         assert_eq!(board.picture(), "F11..111..001..");
         assert_eq!(board.status(), MinesStatus::Playing);
     }

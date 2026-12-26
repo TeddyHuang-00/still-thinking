@@ -69,7 +69,8 @@ test('digging a mine shows where the others were', async ({ page }) => {
 test('keeping an unfinished board also keeps its size', async ({ page }) => {
   await open(page)
   await expect(page.getByRole('group', { name: 'Board size' }), 'not for beginners').toBeHidden()
-  await loadSave(page, busyGame())
+  // Without the tools that might finish the board at once.
+  await loadSave(page, busyGame({ owned: { minesSweep: 0, minesHelper: 0 } }))
   const size = page.getByRole('group', { name: 'Board size' })
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /^Next board/ }).click()
@@ -87,12 +88,24 @@ test('dynamite clears nine squares, mines and all', async ({ page }) => {
   await loadSave(page, busyGame({ owned: { minesVeins: 5, minesBlast: 1, ...without } }))
   await page.getByRole('button', { name: /^Next board/ }).click()
   await expect(page.getByRole('heading', { name: 'Minesweeper No. 3' })).toBeVisible()
-  await page.keyboard.press('b')
-  await expect(page.getByRole('radio', { name: 'Blast (1)' })).toBeChecked()
-  await cell(page, 55).click()
-  for (const index of [44, 45, 46, 54, 55, 56, 64, 65, 66]) {
-    await expect(cell(page, index)).not.toHaveAccessibleName(/covered/)
+  const blast = page.getByRole('radio', { name: 'Blast (1)' })
+  const clears = async (center: number) => {
+    for (const index of [-11, -10, -9, -1, 0, 1, 9, 10, 11].map((step) => center + step)) {
+      await expect(cell(page, index)).not.toHaveAccessibleName(/covered/)
+    }
   }
+  await page.keyboard.press('b')
+  await expect(blast).toBeChecked()
+  await cell(page, 55).click()
+  await clears(55)
+  await expect(blast, 'a first dig needs no dynamite').not.toBeChecked()
+
+  await page.keyboard.press('b')
+  const names = await board(page)
+  const inner = (index: number) => index > 10 && index < 119 && index % 10 > 0 && index % 10 < 9
+  const target = names.findIndex((name, index) => inner(index) && name!.endsWith('covered'))
+  await cell(page, target).click()
+  await clears(target)
   await expect(page.getByRole('radio', { name: 'Dig' })).toBeChecked()
   await expect(page.getByRole('radio', { name: /Blast/ })).toHaveCount(0)
   await expect(page.locator('[aria-label$="covered and glittering"]').first()).toBeVisible()
