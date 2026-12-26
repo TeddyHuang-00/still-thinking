@@ -1,8 +1,8 @@
 <script lang="ts">
-  let { power }: { power: number } = $props()
+  let { power }: { power?: number } = $props()
 </script>
 
-<span>{2 ** power}</span>
+<span>{power ? 2 ** power : '★'}</span>
 
 <style>
   span {

@@ -1,12 +1,12 @@
 <script lang="ts">
-  let { power }: { power: number } = $props()
+  let { power }: { power?: number } = $props()
 
-  const label = $derived(String(2 ** power))
+  const label = $derived(power ? String(2 ** power) : '★')
   // Each step prints with more ink, until the tile is solid.
-  const ink = $derived(Math.min((power - 1) / 9, 1))
+  const ink = $derived(Math.min(((power ?? 1) - 1) / 9, 1))
 </script>
 
-<span class={{ solid: ink >= 0.5 }} style:--ink={ink} style:--digits={label.length}>
+<span class={{ solid: ink >= 0.5, wild: !power }} style:--ink={ink} style:--digits={label.length}>
   <span class="tint"></span>
   <span class="label">{label}</span>
 </span>
@@ -49,6 +49,21 @@
     inset: 0;
     background: var(--merge-accent);
     opacity: 1;
+  }
+
+  /* Reversed out of black ink, unlike any numbered tile. */
+  span.wild:first-child:not(.tint) {
+    border-color: var(--text);
+    background: var(--text);
+  }
+
+  .wild > .tint {
+    display: none;
+  }
+
+  .wild > .label {
+    background: none;
+    color: var(--background);
   }
 
   .solid > .label {

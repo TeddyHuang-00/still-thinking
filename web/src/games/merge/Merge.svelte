@@ -10,6 +10,7 @@
   import { botNotes } from '../../ui/notes'
   import { shortcut } from '../../ui/keys'
   import Board from './Board.svelte'
+  import { WILD } from './tile'
   import { paint } from './paint'
 
   let { desk }: { desk: MergeDesk } = $props()
@@ -17,7 +18,7 @@
   const words = text.merge
   const board = $derived(desk.board)
   const empty = $derived(board.tiles.length === 0)
-  const top = $derived(Math.max(0, ...board.tiles.map((tile) => tile.power)))
+  const top = $derived(Math.max(0, ...board.tiles.map(({ power }) => (power === WILD ? 0 : power))))
   const affordable = $derived(engine.view!.stock.ore >= desk.price)
   const crews = $derived(engine.crews!)
   const waiting = $derived(crews.boards.merge.some((cells) => cells.every((power) => power === 0)))
@@ -29,6 +30,9 @@
   ])
 
   let asking = $state(false)
+  let swinging = $state(false)
+  /** Whether the next tile that is picked gets smashed. */
+  const smashing = $derived(swinging && board.hammers > 0)
 
   const arrows: [Direction, string][] = [
     ['left', '←'],
@@ -55,6 +59,11 @@
     if (!board.stuck && !empty) play({ type: 'slide', direction })
   }
 
+  function smash(cell: number) {
+    swinging = false
+    play({ type: 'smash', cell })
+  }
+
   function start() {
     asking = false
     play({ type: 'new' })
@@ -73,6 +82,9 @@
       event.preventDefault()
       slide(keys[key])
     } else if (key === 'n') ask()
+    else if (key === 'u' && board.undos > 0) play({ type: 'undo' })
+    else if (key === 'h' && board.hammers > 0) swinging = !swinging
+    else if (key === 'escape') swinging = false
   }
 </script>
 
@@ -81,11 +93,11 @@
 <Desk
   game="merge"
   heading={words.heading(board.number)}
-  status={board.stuck ? words.stuck : words.highest(2 ** top)}
+  status={smashing ? words.smash : board.stuck ? words.stuck : words.highest(2 ** top)}
   {chips}
 >
   {#snippet surface()}
-    <Board board={desk.board} onslide={slide} />
+    <Board board={desk.board} {smashing} onslide={slide} onsmash={smash} />
   {/snippet}
 
   {#snippet controls()}
@@ -98,6 +110,22 @@
             </Button>
           {/each}
         </div>
+        {#if engine.level('mergeUndo') > 0}
+          <div class="tools">
+            <Button disabled={board.undos === 0} onclick={() => play({ type: 'undo' })}>
+              {words.undo(board.undos)}
+            </Button>
+            {#if engine.level('mergeHammer') > 0}
+              <Button
+                disabled={board.hammers === 0}
+                aria-pressed={smashing}
+                onclick={() => (swinging = !swinging)}
+              >
+                {words.hammer(board.hammers)}
+              </Button>
+            {/if}
+          </div>
+        {/if}
         <Button solid={board.stuck || empty} disabled={!affordable} onclick={ask}>
           {words.newBoard(desk.price)}
         </Button>
@@ -126,6 +154,13 @@
   .controls {
     display: grid;
     gap: 0.75rem;
+  }
+
+  .tools {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 0.5rem;
   }
 
   .arrows {

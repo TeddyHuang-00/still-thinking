@@ -50,8 +50,11 @@ export interface Skins {
    * as part of a larger area.
    */
   minesCell: Component<{ cell: Cell }>
-  /** Fills one 2048 tile. `power` is the exponent: 1 is a 2, 2 is a 4. */
-  mergeTile: Component<{ power: number }>
+  /**
+   * Fills one 2048 tile. `power` is the exponent: 1 is a 2, 2 is a 4. It is
+   * missing for a wild tile, which merges with others.
+   */
+  mergeTile: Component<{ power?: number }>
   /** Fills one disk of a tower. Number 1 is the smallest. */
   towerDisk: Component<{ disk: number; tallest: number }>
   /** Marks a finished board. */

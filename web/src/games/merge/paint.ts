@@ -1,5 +1,6 @@
 import type { Palette } from '../../themes/types'
 import { fill, lattice } from '../../ui/draw'
+import { face } from './tile'
 
 /** Draws a bot's 2048 board, given the power of two in each cell. */
 export function paint(
@@ -19,7 +20,7 @@ export function paint(
     if (power === 0) return
     const ink = Math.min(power / 11, 1)
     fill(context, grid, column, row, accent, ink)
-    const label = String(2 ** power)
+    const label = face(power)
     context.font = `700 ${(grid.square * Math.min(0.5, 1.5 / label.length)).toFixed(1)}px sans-serif`
     context.fillStyle = ink > 0.6 ? onAccent : look.text
     context.fillText(

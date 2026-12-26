@@ -2,13 +2,17 @@
   import type { Direction, MergeDesk } from '../../engine/protocol'
   import { text } from '../../text'
   import { appearance } from '../../themes/appearance.svelte'
+  import { WILD } from './tile'
 
   interface Props {
     board: MergeDesk['board']
+    /** Whether to pick a tile to smash, instead of sliding. */
+    smashing: boolean
     onslide: (direction: Direction) => void
+    onsmash: (cell: number) => void
   }
 
-  let { board, onslide }: Props = $props()
+  let { board, smashing, onslide, onsmash }: Props = $props()
 
   /** How far a finger must move, in pixels. */
   const SWIPE = 22
@@ -26,15 +30,18 @@
     Array.from({ length: board.side }, (_, y) =>
       Array.from({ length: board.side }, (_, x) => {
         const found = board.tiles.find((tile) => tile.cell === y * board.side + x)
-        return found ? String(2 ** found.power) : words.empty
+        return found ? name(found.power) : words.empty
       }),
     ),
   )
 
+  const name = (power: number) => (power === WILD ? words.wild : String(2 ** power))
+
   let from: { x: number; y: number; id: number } | undefined
 
   function onpointerdown(event: PointerEvent) {
-    if (event.isPrimary) from = { x: event.clientX, y: event.clientY, id: event.pointerId }
+    if (event.isPrimary && !smashing)
+      from = { x: event.clientX, y: event.clientY, id: event.pointerId }
   }
 
   function onpointermove(event: PointerEvent) {
@@ -63,9 +70,22 @@
         style:--y={Math.floor(tile.cell / board.side)}
         aria-hidden="true"
       >
-        <Skin power={tile.power} />
+        <Skin power={tile.power === WILD ? undefined : tile.power} />
       </span>
     {/each}
+    {#if smashing}
+      {#each board.tiles as tile (tile.id)}
+        <button
+          type="button"
+          class="target"
+          data-smash={tile.cell}
+          style:--x={tile.cell % board.side}
+          style:--y={Math.floor(tile.cell / board.side)}
+          aria-label={words.tile(name(tile.power))}
+          onclick={() => onsmash(tile.cell)}
+        ></button>
+      {/each}
+    {/if}
   </div>
   <div class="visually-hidden" role="group" aria-label={words.board}>
     {#each rows as row, y (y)}<p data-row={y}>{words.row(y + 1, row)}</p>{/each}
@@ -108,7 +128,8 @@
     background: color-mix(in srgb, var(--line) 45%, transparent);
   }
 
-  .tile {
+  .tile,
+  .target {
     position: absolute;
     top: var(--gap);
     left: var(--gap);
@@ -116,6 +137,25 @@
     height: var(--cell);
     translate: calc(var(--x) * (var(--cell) + var(--gap)))
       calc(var(--y) * (var(--cell) + var(--gap)));
+  }
+
+  /* Between the tiles, because a wild tile is as dark as the line. */
+  .target {
+    border: 0;
+    border-radius: var(--radius);
+    outline: 3px dashed var(--text);
+    outline-offset: 1px;
+    background: none;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .target:hover {
+      background: color-mix(in srgb, var(--danger) 45%, transparent);
+    }
+  }
+
+  .tile {
     transition:
       translate 100ms cubic-bezier(0.23, 1, 0.32, 1),
       scale 120ms cubic-bezier(0.23, 1, 0.32, 1) 60ms,
