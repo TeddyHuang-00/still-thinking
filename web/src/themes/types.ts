@@ -1,4 +1,5 @@
 import type { Component } from 'svelte'
+import type { GameId } from '../engine/protocol'
 import type { Cell } from '../games/mines/cell'
 
 /**
@@ -29,7 +30,6 @@ export interface Theme {
 }
 
 export type Mode = 'light' | 'dark'
-export type GameId = 'mines'
 
 export interface Palette {
   background: string
@@ -50,6 +50,10 @@ export interface Skins {
    * as part of a larger area.
    */
   minesCell: Component<{ cell: Cell }>
+  /** Fills one 2048 tile. `power` is the exponent: 1 is a 2, 2 is a 4. */
+  mergeTile: Component<{ power: number }>
+  /** Fills one disk of a tower. Number 1 is the smallest. */
+  towerDisk: Component<{ disk: number; tallest: number }>
   /** Marks a finished board. */
   stamp: Component<{ text: string }>
 }
@@ -58,4 +62,9 @@ export interface Skins {
 export interface Terms {
   light: string
   dark: string
+  /** The page about acclaim and talents */
+  progress: string
+  /** One playthrough between two resets */
+  edition: (number: number) => string
+  newEdition: string
 }

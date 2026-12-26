@@ -1,13 +1,16 @@
 import '@fontsource-variable/besley/wght.css'
 import '@fontsource-variable/libre-franklin/wght.css'
 import type { Theme } from '../types'
+import MergeTile from './MergeTile.svelte'
 import MinesCell from './MinesCell.svelte'
 import Stamp from './Stamp.svelte'
+import TowerDisk from './TowerDisk.svelte'
 
 /** A printed puzzle book: newsprint, black ink and one spot colour per game. */
 const book: Theme = {
   id: 'book',
   fonts: {
+    // Don't use tabular digits with Besley: its tabular zero is always thin.
     display: "'Besley Variable', 'Rockwell', 'Georgia', serif",
     body: "'Libre Franklin Variable', 'Franklin Gothic Book', 'Arial', sans-serif",
   },
@@ -20,7 +23,11 @@ const book: Theme = {
       textSoft: '#525b68',
       line: '#aeb5b1',
       danger: '#b0261f',
-      games: { mines: { accent: '#0a6b5a', onAccent: '#ffffff' } },
+      games: {
+        mines: { accent: '#0a6b5a', onAccent: '#ffffff' },
+        merge: { accent: '#8c4708', onAccent: '#ffffff' },
+        tower: { accent: '#3f4aa3', onAccent: '#ffffff' },
+      },
     },
     dark: {
       background: '#141922',
@@ -29,11 +36,21 @@ const book: Theme = {
       textSoft: '#a7afba',
       line: '#46505f',
       danger: '#ff8b7b',
-      games: { mines: { accent: '#5cc7ae', onAccent: '#0d1714' } },
+      games: {
+        mines: { accent: '#5cc7ae', onAccent: '#0d1714' },
+        merge: { accent: '#e5a662', onAccent: '#1a1208' },
+        tower: { accent: '#a3b0f5', onAccent: '#10132a' },
+      },
     },
   },
-  skins: { minesCell: MinesCell, stamp: Stamp },
-  terms: { light: 'Day edition', dark: 'Night edition' },
+  skins: { minesCell: MinesCell, mergeTile: MergeTile, towerDisk: TowerDisk, stamp: Stamp },
+  terms: {
+    light: 'Day edition',
+    dark: 'Night edition',
+    progress: 'Editions',
+    edition: (number) => `Edition No. ${number}`,
+    newEdition: 'Publish a new edition',
+  },
 }
 
 export default book

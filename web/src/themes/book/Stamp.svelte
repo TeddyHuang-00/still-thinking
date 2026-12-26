@@ -11,7 +11,7 @@
     border: 0.09em solid currentColor;
     border-radius: 0.14em;
     background: var(--background);
-    color: var(--mines-accent);
+    color: var(--accent);
     font: 900 2.4rem/1.1 var(--font-display);
     rotate: -7deg;
     transition:
