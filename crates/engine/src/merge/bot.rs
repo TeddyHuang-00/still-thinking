@@ -2,8 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::slide::{Direction, Merged, Slide, Tiles, WILD};
-use crate::rng::Rng;
+use super::slide::{Merged, Slide, Tiles, WILD};
+use crate::{grid::Direction, rng::Rng};
 
 /// Moves spent looking at a finished board and laying out the next one.
 pub const PAUSE: u32 = 4;

@@ -4,7 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::rng::Rng;
+use crate::{grid::Direction, rng::Rng};
 
 pub const LARGEST_SIDE: usize = 5;
 /// Stands for a tile that merges with any other up to [`WILD_LIMIT`], except
@@ -18,20 +18,6 @@ const AREA: usize = LARGEST_SIDE * LARGEST_SIDE;
 
 /// A new tile is a 4 one time in this many, and otherwise a 2.
 const FOUR_CHANCE: u32 = 10;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
-#[serde(rename_all = "camelCase")]
-pub enum Direction {
-    Left,
-    Right,
-    Up,
-    Down,
-}
-
-impl Direction {
-    pub const ALL: [Self; 4] = [Self::Down, Self::Left, Self::Right, Self::Up];
-}
 
 /// A grid of tiles. Only the first `side × side` cells are used.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

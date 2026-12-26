@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     build::{Build, Form, NOTES, Talent},
     crew::{Boost, CrewBoards, Crews, Orders, Rates},
+    grid::Direction,
     merge, mines, pay,
     rng::Rng,
     shop::{GameId, Owned, SHORTEST, Upgrade},
@@ -262,7 +263,7 @@ impl Game {
         Ok(())
     }
 
-    fn slide(&mut self, direction: merge::slide::Direction) -> Result<(), MoveError> {
+    fn slide(&mut self, direction: Direction) -> Result<(), MoveError> {
         let tools = self.owned.merge_tools();
         let played = self.merge.slide(direction, &tools, &mut self.rng)?;
         let alloy: f64 = played.merged.iter().map(pay::alloy).sum();

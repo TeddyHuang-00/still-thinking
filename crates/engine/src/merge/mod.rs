@@ -5,8 +5,8 @@ pub mod slide;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{game::MoveError, rng::Rng};
-use slide::{Direction, Merged, Tiles, WILD};
+use crate::{game::MoveError, grid::Direction, rng::Rng};
+use slide::{Merged, Tiles, WILD};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]

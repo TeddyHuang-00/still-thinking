@@ -1,6 +1,7 @@
 use engine::{
     game::{Action, Game},
-    merge::{MergeMove, slide::Direction},
+    grid::Direction,
+    merge::MergeMove,
     mines::{MinesMove, MinesSize},
     save::{self, LoadError},
     shop::Upgrade,
