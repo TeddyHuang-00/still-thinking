@@ -1,14 +1,19 @@
 use engine::{
+    gallery::{Set, SetView},
     game::{Action, Game},
     grid::Direction,
     merge::MergeMove,
     mines::{Density, MinesMove, MinesSize},
+    nonogram::{NonogramMove, NonogramSize},
+    pipes::PipesMove,
     power::Plug,
     save::{self, LoadError},
-    shop::Upgrade,
+    shop::{GameId, Upgrade},
     snake::SnakeMove,
     stock::Stock,
+    sudoku::{SudokuMove, rules::SudokuSize, solver::Technique},
     tower::TowerMove,
+    volume::Perk,
 };
 use serde_json::{Value, json};
 
@@ -58,50 +63,101 @@ fn played() -> Game {
     game
 }
 
-fn sample(version: u32) -> String {
-    std::fs::read_to_string(format!("tests/saves/v{version}.json")).unwrap()
+/// The same in the second volume, with every game open and something going on in
+/// each of them.
+fn played_long() -> Game {
+    let mut save: Value = serde_json::from_str(&save::write(&played())).unwrap();
+    save["game"]["editions"]["acclaim"] = json!(u64::from(u32::MAX));
+    let mut game = save::read(&save.to_string()).unwrap();
+    let volume = |perk, twist| Action::Volume {
+        perk: Some(perk),
+        twist,
+    };
+    game.act(volume(Perk::OpenDoors, GameId::Sudoku)).unwrap();
+    game.cheat(1e30);
+    for upgrade in Upgrade::ALL.repeat(3) {
+        // Some have to wait for others.
+        let _ = game.act(Action::Buy(upgrade));
+    }
+    game.act(Action::Sudoku(SudokuMove::New {
+        size: SudokuSize::Large,
+        grade: Technique::Pairs,
+    }))
+    .unwrap();
+    let view = game.view();
+    let (sudoku, pipes) = (view.sudoku.unwrap(), view.pipes.unwrap());
+    let gap = sudoku.digits.iter().position(|&digit| digit == 0).unwrap();
+    let dry = pipes.reach.iter().position(Option::is_none).unwrap();
+    for action in [
+        Action::Sudoku(SudokuMove::Cross {
+            cell: gap,
+            digit: 1,
+        }),
+        Action::Pipes(PipesMove::Loosen { cell: dry }),
+        Action::Frame(Set::Odds),
+        Action::Nonogram(NonogramMove::New {
+            size: NonogramSize::Small,
+        }),
+        Action::Nonogram(NonogramMove::Fill { cell: 12 }),
+        Action::Lay {
+            game: GameId::Nonogram,
+            at: Some(0),
+        },
+    ] {
+        game.act(action)
+            .unwrap_or_else(|error| panic!("{action:?}: {error:?}"));
+    }
+    for second in 400..430 {
+        game.advance(1e12 + f64::from(second) * 1000.0);
+    }
+    game
+}
+
+fn sample(name: &str) -> String {
+    std::fs::read_to_string(format!("tests/saves/{name}.json")).unwrap()
 }
 
 #[test]
-fn a_loaded_game_is_identical_and_continues_identically() {
-    let mut original = save::read(&save::write(&played())).unwrap();
-    let mut loaded = save::read(&save::write(&original)).unwrap();
-    assert_eq!(loaded, original);
-    for game in [&mut original, &mut loaded] {
-        let size = MinesSize::Large;
-        game.act(Action::Mines(MinesMove::New {
-            size,
-            density: Density::Usual,
-        }))
-        .unwrap();
-        game.act(Action::Mines(MinesMove::Dig { cell: 100 }))
+fn a_loaded_game_is_the_same_and_goes_on_the_same_way() {
+    for played in [played(), played_long()] {
+        let mut original = save::read(&save::write(&played)).unwrap();
+        let mut loaded = save::read(&save::write(&original)).unwrap();
+        assert!(are_alike(&loaded, &original));
+        for game in [&mut original, &mut loaded] {
+            let size = MinesSize::Medium;
+            game.act(Action::Mines(MinesMove::New {
+                size,
+                density: Density::Usual,
+            }))
             .unwrap();
-        game.advance(1e12 + 310_000.0);
-        game.advance(1e12 + 90_000_000.0);
+            game.act(Action::Mines(MinesMove::Dig { cell: 100 }))
+                .unwrap();
+            game.advance(1e12 + 440_000.0);
+            game.advance(1e12 + 90_000_000.0);
+        }
+        assert!(are_alike(&loaded, &original));
     }
-    assert_eq!(loaded, original);
 }
 
 /// Never edit a file in `tests/saves`: each one stands for real players' saves.
 #[test]
 fn saves_from_every_version_still_load() {
-    let mut versions = 0;
+    let mut files = 0;
     for entry in std::fs::read_dir("tests/saves").unwrap() {
         let path = entry.unwrap().path();
         let text = std::fs::read_to_string(&path).unwrap();
         save::read(&text).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
-        versions += 1;
+        files += 1;
     }
-    assert_eq!(
-        versions,
-        save::VERSION,
-        "add a sample save for each version"
-    );
+    for version in 1..=save::VERSION {
+        sample(&format!("v{version}"));
+    }
+    assert!(files > save::VERSION, "one of them is from the second act");
 }
 
 #[test]
 fn version_1_saves_keep_their_board_and_start_the_economy() {
-    let view = save::read(&sample(1)).unwrap().view();
+    let view = save::read(&sample("v1")).unwrap().view();
     assert_eq!((view.mines.size, view.mines.number), (MinesSize::Medium, 2));
     assert_eq!(view.mines.flags, 1);
     assert!(view.mines.cells.contains('0'), "part of it is open");
@@ -110,7 +166,7 @@ fn version_1_saves_keep_their_board_and_start_the_economy() {
 
 #[test]
 fn version_2_saves_keep_what_they_had_and_get_the_tools_it_needs() {
-    let view = save::read(&sample(2)).unwrap().view();
+    let view = save::read(&sample("v2")).unwrap().view();
     assert!(view.stock.ore > 1e8 && view.stock.alloy > 1e8);
     assert_eq!(view.crews.boards.merge.len(), 2);
     assert_eq!(view.mines.size, MinesSize::Medium);
@@ -123,6 +179,10 @@ fn version_2_saves_keep_what_they_had_and_get_the_tools_it_needs() {
     assert_eq!(level(Upgrade::MinesFuse), Some(0));
 }
 
+fn content(save: &str) -> Value {
+    serde_json::from_str::<Value>(save).unwrap()["game"].take()
+}
+
 /// Whether `new` holds everything in `old`, perhaps with more besides.
 fn keeps(new: &Value, old: &Value) -> bool {
     match (new, old) {
@@ -132,16 +192,43 @@ fn keeps(new: &Value, old: &Value) -> bool {
         (Value::Array(new), Value::Array(old)) => {
             new.len() >= old.len() && old.iter().zip(new).all(|(old, new)| keeps(new, old))
         }
+        // The last digit of a large number may change on the way.
+        (Value::Number(new), Value::Number(old)) if new.is_f64() && old.is_f64() => {
+            let (new, old) = (new.as_f64().unwrap(), old.as_f64().unwrap());
+            (new - old).abs() <= 1e-9 * old.abs()
+        }
         _ => new == old,
     }
 }
 
+fn are_alike(a: &Game, b: &Game) -> bool {
+    let (a, b) = (content(&save::write(a)), content(&save::write(b)));
+    keeps(&a, &b) && keeps(&b, &a)
+}
+
 #[test]
 fn version_3_saves_keep_everything() {
-    let game = save::read(&sample(3)).unwrap();
-    let content = |text: &str| serde_json::from_str::<Value>(text).unwrap()["game"].take();
-    assert!(keeps(&content(&save::write(&game)), &content(&sample(3))));
+    let game = save::read(&sample("v3")).unwrap();
+    assert!(keeps(
+        &content(&save::write(&game)),
+        &content(&sample("v3"))
+    ));
     assert_eq!(game.view().snake, None, "it has to be earned first");
+}
+
+#[test]
+fn saves_from_the_second_act_keep_everything() {
+    let old = sample("v4-second-volume");
+    let game = save::read(&old).unwrap();
+    assert!(keeps(&content(&save::write(&game)), &content(&old)));
+    let view = game.view();
+    assert_eq!(view.volume.unwrap().twist, Some(GameId::Sudoku));
+    assert!(view.main.unwrap().stops.len() > 2);
+    let hung = |set: &SetView| set.pictures.len() + usize::from(set.on_easel);
+    assert_eq!(
+        view.gallery.unwrap().sets.iter().map(hung).sum::<usize>(),
+        1
+    );
 }
 
 #[test]
@@ -204,6 +291,10 @@ fn saves_from_a_newer_game_are_recognised() {
 #[test]
 #[ignore = "writes the sample save for the current version, once, when the format changes"]
 fn write_sample() {
-    let path = format!("tests/saves/v{}.json", save::VERSION);
-    std::fs::write(path, save::write(&played()) + "\n").unwrap();
+    let write = |name: &str, game: &Game| {
+        let path = format!("tests/saves/v{}{name}.json", save::VERSION);
+        std::fs::write(path, save::write(game) + "\n").unwrap();
+    };
+    write("", &played());
+    write("-second-volume", &played_long());
 }

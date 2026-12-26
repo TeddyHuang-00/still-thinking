@@ -854,7 +854,8 @@ impl Game {
         Some(if free { Stock::default() } else { price })
     }
 
-    /// Opens every game that the Acclaim so far brings by itself.
+    /// Opens every game that the Acclaim so far brings by itself, and lays out a
+    /// first board where there is none.
     fn open_games(&mut self) {
         for game in GameId::ALL {
             let opens = self.volumes.has(Perk::OpenDoors)
@@ -865,17 +866,20 @@ impl Game {
                 self.owned.add(desk);
             }
         }
-        if self.owned.is_open(GameId::Sudoku) {
+        if self.owned.is_open(GameId::Sudoku) && self.sudoku.is_blank() {
             let tools = self.sudoku_tools();
-            self.sudoku.equip(&tools, &tools, &mut self.rng);
+            let played = self.sudoku.equip(&tools, &tools, &mut self.rng);
+            self.settle_sudoku(played);
         }
-        if self.owned.is_open(GameId::Pipes) {
+        if self.owned.is_open(GameId::Pipes) && self.pipes.is_blank() {
             let tools = self.pipes_tools();
-            self.pipes.equip(tools, tools, &mut self.rng);
+            let played = self.pipes.equip(tools, tools, &mut self.rng);
+            self.settle_pipes(played);
         }
-        if self.owned.is_open(GameId::Nonogram) {
+        if self.owned.is_open(GameId::Nonogram) && self.nonogram.is_blank() {
             let tools = self.nonogram_tools();
-            self.nonogram.equip(tools, tools, &mut self.rng);
+            let played = self.nonogram.equip(tools, tools, &mut self.rng);
+            self.settle_nonogram(played);
         }
     }
 

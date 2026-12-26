@@ -236,9 +236,14 @@ impl Desk {
             .flatten()
     }
 
+    /// Whether there has been no board yet.
+    pub fn is_blank(&self) -> bool {
+        self.digits.is_empty()
+    }
+
     /// Lets newly bought tools work on the grid that is on the desk.
     pub fn equip(&mut self, old: &Tools, new: &Tools, rng: &mut Rng) -> Played {
-        if self.digits.is_empty() {
+        if self.is_blank() {
             self.lay_out(SudokuSize::Small, Technique::Singles, new, rng);
             return Played::default();
         }

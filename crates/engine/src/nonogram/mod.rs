@@ -286,9 +286,14 @@ impl Desk {
             .flatten()
     }
 
+    /// Whether there has been no board yet.
+    pub fn is_blank(&self) -> bool {
+        self.picture.side == 0
+    }
+
     /// Lets newly bought tools work on the board that is on the desk.
     pub fn equip(&mut self, old: Tools, new: Tools, rng: &mut Rng) -> Played {
-        if self.picture.side == 0 {
+        if self.is_blank() {
             self.lay_out(NonogramSize::Small, &None, new, rng);
             return Played::default();
         }

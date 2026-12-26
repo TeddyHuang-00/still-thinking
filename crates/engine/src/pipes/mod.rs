@@ -228,9 +228,14 @@ impl Desk {
         turned(turned(turned(self.network.tiles[cell])))
     }
 
+    /// Whether there has been no board yet.
+    pub fn is_blank(&self) -> bool {
+        self.solution.is_empty()
+    }
+
     /// Lets newly bought tools work on the board that is on the desk.
     pub fn equip(&mut self, old: Tools, new: Tools, rng: &mut Rng) -> Played {
-        if self.solution.is_empty() {
+        if self.is_blank() {
             return self.lay_out(PipesSize::Small, new, rng);
         }
         self.rubber += new.rubber - old.rubber;
