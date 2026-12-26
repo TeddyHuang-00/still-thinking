@@ -10,6 +10,7 @@
 
 <script lang="ts">
   import Icon from './Icon.svelte'
+  import { arrive } from './motion'
 
   let { chips, label }: { chips: Chip[]; label: string } = $props()
 
@@ -19,10 +20,10 @@
 </script>
 
 {#if chips.length > 0}
-  <div class="chips">
+  <div class="chips" in:arrive={{ from: 1 }}>
     <ul aria-label={label}>
       {#each chips as chip (chip.id)}
-        <li>
+        <li in:arrive>
           <button
             type="button"
             class={{ square: chip.icon }}

@@ -8,6 +8,7 @@
   import Desk from '../../ui/Desk.svelte'
   import { botNotes } from '../../ui/notes'
   import { shortcut } from '../../ui/keys'
+  import { arrive } from '../../ui/motion'
   import Board from './Board.svelte'
   import Lesson from './Lesson.svelte'
   import { paint } from './paint'
@@ -94,7 +95,7 @@
     <div class="controls">
       {#if board.loose > 0}<p>{words.loose(board.loose)}</p>{/if}
       {#if desk.tallest > desk.shortest}
-        <div class="height">
+        <div class="height" in:arrive>
           <Button
             aria-label={words.fewer}
             disabled={disks <= desk.shortest}
@@ -114,7 +115,9 @@
       {/if}
       <div class="buttons">
         {#if canUndo}
-          <Button disabled={!board.canUndo} onclick={undo}>{words.undo}</Button>
+          <div class="undo" in:arrive>
+            <Button disabled={!board.canUndo} onclick={undo}>{words.undo}</Button>
+          </div>
         {/if}
         <Button solid={board.done} onclick={start}>{words.newTower}</Button>
       </div>
@@ -152,6 +155,10 @@
     grid-auto-columns: 1fr;
     grid-auto-flow: column;
     gap: 0.5rem;
+  }
+
+  .undo {
+    display: grid;
   }
 
   .height {

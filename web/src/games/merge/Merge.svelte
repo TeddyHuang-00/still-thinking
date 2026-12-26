@@ -9,6 +9,7 @@
   import Desk from '../../ui/Desk.svelte'
   import { botNotes } from '../../ui/notes'
   import { shortcut } from '../../ui/keys'
+  import { arrive } from '../../ui/motion'
   import Board from './Board.svelte'
   import Lesson from './Lesson.svelte'
   import { WILD } from './tile'
@@ -120,18 +121,20 @@
           {/each}
         </div>
         {#if engine.level('mergeUndo') > 0}
-          <div class="tools">
+          <div class="tools" in:arrive>
             <Button disabled={board.undos === 0} onclick={() => play({ type: 'undo' })}>
               {words.undo(board.undos)}
             </Button>
             {#if engine.level('mergeHammer') > 0}
-              <Button
-                disabled={board.hammers === 0}
-                aria-pressed={smashing}
-                onclick={() => (swinging = !swinging)}
-              >
-                {words.hammer(board.hammers)}
-              </Button>
+              <div class="hammer" in:arrive>
+                <Button
+                  disabled={board.hammers === 0}
+                  aria-pressed={smashing}
+                  onclick={() => (swinging = !swinging)}
+                >
+                  {words.hammer(board.hammers)}
+                </Button>
+              </div>
             {/if}
           </div>
         {/if}
@@ -170,6 +173,10 @@
     grid-auto-columns: 1fr;
     grid-auto-flow: column;
     gap: 0.5rem;
+  }
+
+  .hammer {
+    display: grid;
   }
 
   .arrows {

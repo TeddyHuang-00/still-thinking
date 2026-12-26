@@ -5,6 +5,8 @@
 </script>
 
 <script lang="ts">
+  import { arrive } from './motion'
+
   interface Props {
     pages: { id: PageId; name: string; hint: boolean }[]
     current: PageId
@@ -15,12 +17,13 @@
   let { pages, current, label, onchoose }: Props = $props()
 </script>
 
-<nav aria-label={label}>
+<nav aria-label={label} in:arrive={{ from: 1 }}>
   {#each pages as { id, name, hint } (id)}
     <button
       type="button"
       aria-current={id === current ? 'page' : undefined}
       style:--accent={id === 'progress' ? 'var(--text)' : `var(--${id}-accent)`}
+      in:arrive
       onclick={() => onchoose(id)}
     >
       <span class={{ hint: hint && id !== current }}>{name}</span>

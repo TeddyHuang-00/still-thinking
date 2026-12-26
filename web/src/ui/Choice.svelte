@@ -1,4 +1,6 @@
 <script lang="ts" generics="Value extends string">
+  import { arrive } from './motion'
+
   interface Props {
     legend: string
     options: Record<Value, string>
@@ -21,7 +23,7 @@
   <legend>{legend}</legend>
   <div bind:this={group}>
     {#each Object.entries(options) as [option, label] (option)}
-      <label>
+      <label in:arrive>
         <input
           class="visually-hidden"
           type="radio"

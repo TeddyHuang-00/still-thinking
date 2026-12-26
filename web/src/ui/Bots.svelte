@@ -3,6 +3,7 @@
   import { text } from '../text'
   import { appearance } from '../themes/appearance.svelte'
   import type { Palette } from '../themes/types'
+  import { arrive } from './motion'
 
   interface Props {
     boards: Picture[]
@@ -40,12 +41,12 @@
 </script>
 
 {#if boards.length > 0}
-  <section aria-labelledby={id}>
+  <section aria-labelledby={id} in:arrive={{ from: 1 }}>
     <h3 {id}>{text.bots.heading(boards.length)}</h3>
     {#if notes.length > 0}<p>{notes.join(' · ')}</p>{/if}
     <div class="boards" aria-hidden="true">
       {#each boards, at (at)}
-        <canvas {@attach drawn(at)}></canvas>
+        <canvas {@attach drawn(at)} in:arrive></canvas>
       {/each}
     </div>
     {@render children?.()}

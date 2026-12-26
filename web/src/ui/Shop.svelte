@@ -5,6 +5,7 @@
   import Chips, { type Chip } from './Chips.svelte'
   import Icon from './Icon.svelte'
   import { icons } from './icons'
+  import { arrive, closeUp, flash } from './motion'
   import { soldOn } from './shop'
   import { tips } from './tips.svelte'
 
@@ -80,7 +81,7 @@
       <h3 id="{id}-{at}">{shelf}</h3>
       <ul>
         {#each items as { offer, sold, price, seconds } (offer.upgrade)}
-          <li>
+          <li animate:closeUp in:arrive={{ from: 1 }}>
             <button
               type="button"
               class={{ tool: offer.tool }}
@@ -88,6 +89,7 @@
               aria-disabled={!offer.affordable}
               onclick={() => buy(offer)}
             >
+              {#key offer.level}<span class="flash" in:flash></span>{/key}
               {#if offer.tool}
                 <span class="icon"><Icon path={icons[offer.upgrade] ?? ''} /></span>
               {/if}
@@ -158,6 +160,8 @@
   }
 
   button {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0.1rem 0.75rem;
@@ -183,6 +187,14 @@
     min-height: 2.75rem;
     color: var(--text-soft);
     font-weight: 600;
+  }
+
+  .flash {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+    opacity: 0;
   }
 
   .icon {
@@ -247,8 +259,10 @@
     font-weight: 500;
   }
 
-  button[aria-disabled='false']:active {
-    scale: 0.985;
+  @media (prefers-reduced-motion: no-preference) {
+    button[aria-disabled='false']:active {
+      scale: 0.985;
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {
