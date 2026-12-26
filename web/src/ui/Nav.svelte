@@ -1,14 +1,15 @@
 <script lang="ts" module>
-  import type { GameId } from '../engine/protocol'
+  import type { GameId, Surge } from '../engine/protocol'
 
   export type PageId = GameId | 'progress'
 </script>
 
 <script lang="ts">
+  import Drain from './Drain.svelte'
   import { arrive } from './motion'
 
   interface Props {
-    pages: { id: PageId; name: string; hint: boolean }[]
+    pages: { id: PageId; name: string; hint: boolean; surge?: Surge }[]
     current: PageId
     label: string
     onchoose: (page: PageId) => void
@@ -18,7 +19,7 @@
 </script>
 
 <nav aria-label={label} in:arrive={{ from: 1 }}>
-  {#each pages as { id, name, hint } (id)}
+  {#each pages as { id, name, hint, surge } (id)}
     <button
       type="button"
       aria-current={id === current ? 'page' : undefined}
@@ -27,6 +28,7 @@
       onclick={() => onchoose(id)}
     >
       <span class={{ hint: hint && id !== current }}>{name}</span>
+      {#if surge && surge.left > 0}<span class="surge"><Drain {...surge} /></span>{/if}
     </button>
   {/each}
 </nav>
@@ -38,6 +40,7 @@
   }
 
   button {
+    position: relative;
     min-height: 2.75rem;
     padding: 0.4rem 0.9rem;
     border: 0;
@@ -54,6 +57,18 @@
   [aria-current] {
     border-color: var(--accent);
     color: var(--text);
+  }
+
+  /* Runs along the edge, over the mark of the current page. */
+  .surge {
+    position: absolute;
+    inset: auto 0 -4px;
+    display: grid;
+    height: 4px;
+  }
+
+  .surge > :global(span) {
+    background: var(--snake-accent);
   }
 
   /* Something can be bought there. */
@@ -97,6 +112,10 @@
       border-top: 4px solid transparent;
       border-bottom: 0;
       font-size: clamp(0.72rem, 3.5vw, 0.9rem);
+    }
+
+    .surge {
+      inset: -4px 0 auto;
     }
 
     /* There is no room beside the names. */

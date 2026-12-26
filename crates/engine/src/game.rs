@@ -8,10 +8,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     build::{Build, Form, NOTES, Talent},
-    crew::{CrewBoards, Crews, Drive, Flow, Orders, Rates},
+    crew::{CrewBoards, Crews, Drive, Orders, Rates},
     grid::Direction,
     merge, mines, pay,
-    power::{self, Plug, Power},
+    power::{self, Length, Plug, Power, Surge},
     rng::Rng,
     shop::{GameId, Owned, SHORTEST, Upgrade},
     snake,
@@ -32,8 +32,11 @@ pub enum Action {
         plug: Plug,
         on: bool,
     },
-    /// Makes everything pay more for a minute.
-    Surge,
+    /// Makes a game pay more for a while.
+    Surge {
+        game: GameId,
+        length: Length,
+    },
     Buy(Upgrade),
     /// Buys something as soon as there is enough for it, or no longer does.
     Queue {
@@ -231,12 +234,12 @@ impl Game {
                 self.power.plug(plug, self.owned.sockets());
             }
             Action::Plug { plug, on: false } => self.power.unplug(plug),
-            Action::Surge => {
-                if !self.owned.has(Upgrade::Surge) || self.power.is_surging() {
+            Action::Surge { game, length } => {
+                if !self.owned.has(Upgrade::Surge) || !self.power.can_surge(game, length) {
                     return Err(MoveError::NotNow);
                 }
-                self.spend(Stock::charge(self.surge_price()))?;
-                self.power.start_surge();
+                self.spend(Stock::charge(self.surge_price(length)))?;
+                self.power.start_surge(game, length);
             }
             Action::Buy(upgrade) => self.buy(upgrade)?,
             Action::Queue { upgrade, on: true } => self.enqueue(upgrade)?,
@@ -703,17 +706,17 @@ impl Game {
         self.owned.pay(game) * self.acclaim_pay() * help * build
     }
 
-    /// What a surge multiplies pay by, if there is one now.
+    /// What a surge multiplies the pay of a game by, if there is one now.
     fn surge(&self, game: GameId) -> f64 {
-        if self.power.is_surging() && game != GameId::Snake {
+        if self.power.is_surging(game) {
             self.owned.surge()
         } else {
             1.0
         }
     }
 
-    fn surge_price(&self) -> f64 {
-        power::surge_price(self.plain_flow().earned)
+    fn surge_price(&self, length: Length) -> f64 {
+        power::surge_price(length, self.made())
     }
 
     /// How the bots do without any Charge.
@@ -723,13 +726,6 @@ impl Game {
                 .map(|game| self.acclaim_pay() * self.owned.example(game) * self.build.bots(game)),
             ..Drive::default()
         }
-    }
-
-    /// What the bots earn in a second without any Charge, given the ore there is.
-    fn plain_flow(&self) -> Flow {
-        self.crews
-            .rates(&self.owned, self.plain_drive())
-            .over(1.0, self.stock.ore)
     }
 
     /// The Charge that the snakes make in a second, before any plug takes some.
@@ -897,15 +893,23 @@ impl Game {
             voltage: self.owned.voltage(),
             plugged: Plug::ALL.map(|plug| self.power.has(plug)),
             takes: power::TAKE,
-            surge: self.owned.has(Upgrade::Surge).then(|| {
-                let price = self.surge_price();
-                SurgeView {
-                    price,
-                    affordable: self.stock.charge >= price,
-                    pay: self.owned.surge(),
-                    lasts: power::SURGE,
-                    left: self.power.left().ceil(),
-                }
+            surge: self.owned.has(Upgrade::Surge).then(|| SurgeView {
+                pay: self.owned.surge(),
+                choices: Length::ALL.map(|length| {
+                    let price = self.surge_price(length);
+                    SurgeChoice {
+                        length,
+                        seconds: length.seconds(),
+                        price,
+                        affordable: self.stock.charge >= price,
+                    }
+                }),
+                holds: power::HOLDS,
+                running: GameId::ALL.map(|game| {
+                    let Surge { left, lasts } = self.power.surge(game);
+                    let left = left.ceil();
+                    Surge { left, lasts }
+                }),
             }),
         })
     }
@@ -1067,15 +1071,25 @@ pub struct PowerView {
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 pub struct SurgeView {
+    /// Multiplies what a game pays.
+    pub pay: f64,
+    /// From the shortest to the longest.
+    pub choices: [SurgeChoice; 3],
+    /// The most seconds that a game can have left.
+    pub holds: f64,
+    /// The surge of each game, in the order of [`GameId`]. What is left of it is
+    /// rounded up to whole seconds.
+    pub running: [Surge; 4],
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+pub struct SurgeChoice {
+    pub length: Length,
+    pub seconds: f64,
     /// In Charge.
     pub price: f64,
     pub affordable: bool,
-    /// Multiplies everything.
-    pub pay: f64,
-    /// How long one lasts, in seconds.
-    pub lasts: f64,
-    /// Whole seconds until this one ends, or 0.
-    pub left: f64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
@@ -1316,26 +1330,48 @@ mod tests {
     }
 
     #[test]
-    fn a_surge_makes_everything_but_charge_pay_more_for_a_minute() {
+    fn a_surge_makes_one_game_pay_more_for_a_while() {
         let mut game = with_everything();
         game.stock = Stock::ore(1e9);
-        assert_eq!(game.act(Action::Surge), Err(MoveError::TooExpensive));
+        let surge = |game: GameId| Action::Surge {
+            game,
+            length: Length::Medium,
+        };
+        assert_eq!(game.act(surge(GameId::Tower)), Err(MoveError::TooExpensive));
         game.stock += Stock::charge(1e6);
+        assert_eq!(game.act(surge(GameId::Snake)), Err(MoveError::NotNow));
         let before = game.view();
-        game.act(Action::Surge).unwrap();
-        assert_eq!(game.act(Action::Surge), Err(MoveError::NotNow));
+        game.act(surge(GameId::Tower)).unwrap();
         let during = game.view();
         assert!((during.rates.hours / before.rates.hours - 3.0).abs() < 1e-9);
+        assert_eq!(during.rates.alloy, before.rates.alloy);
         assert_eq!(during.rates.charge, before.rates.charge);
         assert!((during.hand_pay[2] / before.hand_pay[2] - 3.0).abs() < 1e-9);
-        assert_eq!(during.hand_pay[3], before.hand_pay[3]);
-        let price = before.power.unwrap().surge.unwrap().price;
+        assert_eq!(during.hand_pay[0], before.hand_pay[0]);
+        let price = before.power.unwrap().surge.unwrap().choices[1].price;
         assert_eq!(during.stock.charge, 1e6 - price);
         for second in 1..=61 {
             game.advance(f64::from(second) * 1000.0);
         }
-        assert_eq!(game.view().power.unwrap().surge.unwrap().left, 0.0);
-        game.act(Action::Surge).unwrap();
+        let running = game.view().power.unwrap().surge.unwrap().running;
+        assert_eq!(running.map(|surge| surge.left), [0.0; 4]);
+    }
+
+    #[test]
+    fn surges_cost_the_same_however_many_bots_the_other_games_have() {
+        let price = |game: &Game| game.view().power.unwrap().surge.unwrap().choices[0].price;
+        let mut game = with_everything();
+        let before = price(&game);
+        for upgrade in [Upgrade::MinesCrew, Upgrade::MergeYield, Upgrade::TowerPace] {
+            game.owned.add(upgrade);
+        }
+        game.crews.hire(&game.owned);
+        plug(&mut game, Plug::Merge);
+        assert_eq!(price(&game), before);
+        for _ in 0..10 {
+            game.owned.add(Upgrade::SnakeYield);
+        }
+        assert!(price(&game) > before);
     }
 
     #[test]

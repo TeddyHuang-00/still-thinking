@@ -21,6 +21,7 @@ export type {
   SnakeMove,
   Speed,
   Stock,
+  Surge,
   Talent,
   Tile,
   TowerDesk,

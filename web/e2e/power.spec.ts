@@ -38,25 +38,43 @@ test('a plug works at full power however little charge there is', async ({ page 
   await expect.poll(async () => (await rate(page, 'hours')) / hours).toBeCloseTo(1.5, 1)
 })
 
-test('a surge pays three times as much for a while', async ({ page }) => {
+const surge = (page: Page) => page.getByRole('group', { name: /^Surge ×3/ })
+const choice = (page: Page, length: string) =>
+  surge(page).getByRole('button', { name: new RegExp(`^${length} [\\d.,]+[KM]? charge$`) })
+
+test('a surge makes one game pay three times as much for a while', async ({ page }) => {
   await openPowered(page, { plug: 1, surge: 1 })
   const hours = await rate(page, 'hours')
-  const surge = page.getByRole('button', { name: /^Surge ×3/ })
-  await expect(surge).toHaveAccessibleName(/charge$/)
-  await page.keyboard.press('c')
-  await expect(surge).toHaveAccessibleName(/\d+ s$/)
+  await expect(surge(page)).toContainText('for charge')
+  await choice(page, '1 min').click()
+  await expect(surge(page)).toContainText(/5\ds left/)
   await expect.poll(async () => (await rate(page, 'hours')) / hours).toBeCloseTo(3, 1)
-  await expect(surge).toHaveAccessibleName(/5\d s$/)
-  // It goes on wherever the player goes.
+  // The key adds a little more.
+  await page.keyboard.press('c')
+  await expect(surge(page)).toContainText(/1m \ds left/)
+  // It belongs to this game alone, and the tab shows it from anywhere.
   await go(page, '2048')
-  await expect(surge).toHaveAccessibleName(/5\d s$/)
+  await expect(surge(page)).toContainText('for charge')
+  await page.keyboard.press('c')
+  await expect(surge(page)).toContainText(/\ds left/)
+  await go(page, 'Hanoi')
+  await expect(surge(page)).toContainText(/(1m \d|\d\d)s left/)
 })
 
-test('a surge has to be paid for', async ({ page }) => {
-  await openPowered(page, { plug: 1, surge: 1 }, 10)
-  const surge = page.getByRole('button', { name: /^Surge ×3/ })
-  await expect(surge).toHaveAttribute('aria-disabled', 'true')
-  await page.keyboard.press('c')
-  await page.waitForTimeout(300)
-  await expect(surge).toHaveAccessibleName(/charge$/)
+test('whoever has little charge can still afford a short surge', async ({ page }) => {
+  await openPowered(page, { plug: 1, surge: 1 })
+  const price = async (length: string) =>
+    Number(
+      (await choice(page, length).textContent())!.match(/([\d,]+) charge/)![1]!.replace(',', ''),
+    )
+  const short = await price('10 s')
+  expect(await price('1 min')).toBeGreaterThan(5 * short)
+  await openPowered(page, { plug: 1, surge: 1 }, 1.5 * short)
+  await expect(choice(page, '10 s')).toHaveAttribute('aria-disabled', 'false')
+  await expect(choice(page, '1 min')).toHaveAttribute('aria-disabled', 'true')
+  await choice(page, '1 min').click({ force: true })
+  await expect(surge(page)).toContainText('for charge')
+  await choice(page, '10 s').click()
+  await expect(surge(page)).toContainText(/\ds left/)
+  await expect(choice(page, '10 s')).toHaveAttribute('aria-disabled', 'true')
 })

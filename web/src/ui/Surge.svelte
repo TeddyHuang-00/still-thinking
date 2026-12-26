@@ -1,6 +1,7 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
-  import type { PowerView } from '../engine/protocol'
+  import { games } from '../engine/games'
+  import type { GameId, PowerView } from '../engine/protocol'
   import { text } from '../text'
   import Drain from './Drain.svelte'
   import Icon from './Icon.svelte'
@@ -8,73 +9,78 @@
   import { shortcut } from './keys'
   import { arrive } from './motion'
 
-  let { surge }: { surge: NonNullable<PowerView['surge']> } = $props()
+  interface Props {
+    game: GameId
+    surge: NonNullable<PowerView['surge']>
+  }
 
+  let { game, surge }: Props = $props()
+
+  type Choice = Props['surge']['choices'][number]
+
+  const id = $props.id()
   const words = text.power
-  const running = $derived(surge.left > 0)
+  const { left, lasts } = $derived(surge.running[games.indexOf(game)]!)
+  const allowed = (choice: Choice) => choice.affordable && left + choice.seconds <= surge.holds
 
-  function start() {
-    if (surge.affordable && !running) engine.act({ type: 'surge' })
+  function start(choice: Choice) {
+    if (allowed(choice)) {
+      engine.act({ type: 'surge', detail: { game, length: choice.length } })
+    }
   }
 </script>
 
-<svelte:window onkeydown={(event) => !event.repeat && shortcut(event) === 'c' && start()} />
+<svelte:window
+  onkeydown={(event) => !event.repeat && shortcut(event) === 'c' && start(surge.choices[0])}
+/>
 
-<button
-  type="button"
-  class={{ running }}
-  aria-disabled={running || !surge.affordable}
-  onclick={start}
-  in:arrive={{ from: 1 }}
->
-  {#if running}<div class="left"><Drain left={surge.left} lasts={surge.lasts} /></div>{/if}
-  <Icon path={icons.surge!} />
-  <strong>{words.surge(surge.pay)}</strong>
-  <span class="price">{running ? words.left(surge.left) : words.price(surge.price)}</span>
-</button>
+<div class="surge" role="group" aria-labelledby={id} in:arrive={{ from: 1 }}>
+  <p>
+    {#if left > 0}<span class="left"><Drain {left} {lasts} /></span>{/if}
+    <Icon path={icons.surge!} />
+    <strong {id}>{words.surge(surge.pay)}</strong>
+    <span class="note">{left > 0 ? words.left(left) : words.forCharge}</span>
+  </p>
+  <div class="choices">
+    {#each surge.choices as choice (choice.length)}
+      <button type="button" aria-disabled={!allowed(choice)} onclick={() => start(choice)}>
+        <strong>{words.length(choice.seconds)}</strong>
+        <span>{words.price(choice.price)}<i class="visually-hidden">{words.charge}</i></span>
+      </button>
+    {/each}
+  </div>
+</div>
 
 <style>
-  button {
+  .surge {
     --accent: var(--snake-accent);
 
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    width: 100%;
-    min-height: 2.75rem;
-    padding: 0.4rem 0.75rem;
     overflow: hidden;
     border: calc(var(--line-width) * 1.5) solid var(--accent);
     border-radius: var(--radius);
     background: var(--surface);
-    cursor: pointer;
-    touch-action: manipulation;
-    user-select: none;
-    -webkit-user-select: none;
-    transition:
-      scale 120ms ease-out,
-      opacity 150ms ease;
   }
 
-  button > :global(*) {
+  p {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.75rem;
+  }
+
+  p > :global(*) {
     position: relative;
   }
 
-  button > :global(svg) {
+  p > :global(svg) {
     color: var(--accent);
   }
 
-  .price {
+  .note {
     margin-left: auto;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-  }
-
-  /* Out of reach, but still legible. */
-  [aria-disabled='true']:not(.running) {
-    border-color: var(--line);
-    cursor: default;
   }
 
   .left {
@@ -87,14 +93,54 @@
     background: color-mix(in srgb, var(--accent) 24%, transparent);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    button:not([aria-disabled='true']):active {
-      scale: 0.98;
-    }
+  /* The gaps show the colour behind, which draws the lines. */
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--line-width);
+    padding-top: var(--line-width);
+    background: var(--line);
+  }
+
+  button {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0.3rem;
+    border: 0;
+    background: var(--surface);
+    line-height: 1.25;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background-color 120ms ease-out;
+  }
+
+  button span {
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:focus-visible {
+    outline-offset: -3px;
+  }
+
+  /* Out of reach, but still legible. */
+  [aria-disabled='true'] {
+    color: var(--text-soft);
+    cursor: default;
+  }
+
+  button:not([aria-disabled='true']):active {
+    background: color-mix(in srgb, var(--accent) 24%, var(--surface));
   }
 
   @media (hover: hover) and (pointer: fine) {
-    button:not([aria-disabled='true']):hover {
+    button:not([aria-disabled='true']):hover:not(:active) {
       background: color-mix(in srgb, var(--accent) 10%, var(--surface));
     }
   }

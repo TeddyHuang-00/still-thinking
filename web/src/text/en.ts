@@ -294,8 +294,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   surge: {
     name: 'Surge',
-    effect: (_, next) => `Everything pays ×${times(next)} for a minute`,
-    tip: 'Start one beside the board of any other game, when you have a minute to play.',
+    effect: (_, next) => `One game pays ×${times(next)} for a while`,
+    tip: 'Beside every other board, pick how long. That game’s boards and bots pay more.',
     key: 'C',
   },
   nights: {
@@ -517,8 +517,11 @@ export const en = {
     crew: (voltage: number, takes: number) =>
       `Speed ×${times(voltage)}, for ${takes * 100}% of your snakes’ charge`,
     surge: (pay: number) => `Surge ×${times(pay)}`,
-    price: (charge: number) => `${amount(charge)} charge`,
-    left: (seconds: number) => `${seconds} s`,
+    forCharge: 'for charge',
+    left: (seconds: number) => `${duration(seconds)} left`,
+    length: (seconds: number) => (seconds < 60 ? `${seconds} s` : `${seconds / 60} min`),
+    price,
+    charge: ' charge',
   },
   gained: (name: string, value: number) => `+${amount(value)} ${name}`,
   /** Small notes on what is at work. Each opens a line that explains it. */

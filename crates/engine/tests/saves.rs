@@ -9,7 +9,7 @@ use engine::{
     stock::Stock,
     tower::TowerMove,
 };
-use serde_json::Value;
+use serde_json::{Value, json};
 
 /// A game in full swing: every desk open, and bots and tools at work.
 fn played() -> Game {
@@ -141,6 +141,16 @@ fn version_3_saves_keep_everything() {
     let content = |text: &str| serde_json::from_str::<Value>(text).unwrap()["game"].take();
     assert!(keeps(&content(&save::write(&game)), &content(&sample(3))));
     assert_eq!(game.view().snake, None, "it has to be earned first");
+}
+
+#[test]
+fn a_surge_from_before_each_game_had_its_own_is_over() {
+    let mut save: Value = serde_json::from_str(&save::write(&played())).unwrap();
+    save["game"]["power"] = json!({ "plugged": ["merge"], "surge": 30.0 });
+    let power = save::read(&save.to_string()).unwrap().view().power.unwrap();
+    assert_eq!(power.plugged, [false, true, false, false]);
+    let running = power.surge.unwrap().running;
+    assert!(running.iter().all(|surge| surge.left == 0.0));
 }
 
 #[test]

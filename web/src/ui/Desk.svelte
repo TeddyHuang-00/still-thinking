@@ -115,7 +115,7 @@
     <!-- Charge does nothing for the game that makes it. -->
     {#if engine.power && game !== 'snake'}
       <Plug plug="hand" />
-      {#if engine.power.surge}<Surge surge={engine.power.surge} />{/if}
+      {#if engine.power.surge}<Surge {game} surge={engine.power.surge} />{/if}
     {/if}
     <Chips chips={notes} label={heading} />
   </div>
