@@ -4,6 +4,7 @@
 //! no clock, and the same seed and actions always give the same result.
 
 pub mod averages;
+pub mod build;
 pub mod cells;
 pub mod crew;
 pub mod game;
