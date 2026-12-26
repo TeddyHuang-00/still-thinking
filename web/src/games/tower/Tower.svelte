@@ -1,0 +1,135 @@
+<script lang="ts">
+  import { engine } from '../../engine/client.svelte'
+  import type { TowerDesk, TowerMove } from '../../engine/protocol'
+  import { text } from '../../text'
+  import { appearance } from '../../themes/appearance.svelte'
+  import Bots from '../../ui/Bots.svelte'
+  import Button from '../../ui/Button.svelte'
+  import Desk from '../../ui/Desk.svelte'
+  import { botNotes } from '../../ui/notes'
+  import Board from './Board.svelte'
+  import { paint } from './paint'
+
+  let { desk }: { desk: TowerDesk } = $props()
+
+  const words = text.tower
+  const Stamp = $derived(appearance.theme!.skins.stamp)
+  const board = $derived(desk.board)
+
+  let lifted = $state<number>()
+  /** The height of the next tower. Follows the current one until it is changed. */
+  let wanted = $state<number>()
+  const disks = $derived(wanted ?? board.disks)
+
+  function play(detail: TowerMove) {
+    engine.act({ type: 'tower', detail })
+  }
+
+  function peg(at: number) {
+    const from = lifted
+    lifted = undefined
+    if (board.done || from === at) return
+    const top = (peg: number) => board.pegs[peg]?.at(-1)
+    if (from === undefined) {
+      if (top(at) !== undefined) lifted = at
+    } else if (top(from)! < (top(at) ?? Infinity)) {
+      play({ type: 'carry', from, to: at })
+    } else {
+      // Not allowed there, so take that peg's disk instead.
+      lifted = at
+    }
+  }
+
+  function start() {
+    lifted = undefined
+    play({ type: 'new', disks })
+    wanted = undefined
+  }
+
+  function onkeydown(event: KeyboardEvent) {
+    const target = event.target as Element
+    const busy = target.closest('dialog, input, textarea') || document.querySelector('dialog[open]')
+    if (busy || event.ctrlKey || event.metaKey || event.altKey) return
+    const at = Number(event.key) - 1
+    if (at >= 0 && at < board.pegs.length) peg(at)
+    else if (event.key.toLowerCase() === 'n') start()
+    else if (event.key === 'Escape') lifted = undefined
+  }
+</script>
+
+<svelte:window {onkeydown} />
+
+<Desk
+  game="tower"
+  heading={words.heading(board.number)}
+  status={(board.done ? words.done : words.playing)(board.moves, board.fewest)}
+  help={{
+    both: board.solved > 0 ? [words.rules, words.solved(board.solved)] : [words.rules],
+    mouse: [words.help.mouse],
+    touch: [words.help.touch],
+  }}
+>
+  {#snippet surface()}
+    <Board board={desk.board} {lifted} onpeg={peg} />
+    {#if desk.board.done}
+      <div class="stamp"><Stamp text={words.stamp} /></div>
+    {/if}
+  {/snippet}
+
+  {#snippet controls()}
+    <div class="controls">
+      {#if desk.tallest > desk.shortest}
+        <div class="height">
+          <Button
+            aria-label={words.fewer}
+            disabled={disks <= desk.shortest}
+            onclick={() => (wanted = disks - 1)}
+          >
+            −
+          </Button>
+          <output>{words.disks(disks)}</output>
+          <Button
+            aria-label={words.more}
+            disabled={disks >= desk.tallest}
+            onclick={() => (wanted = disks + 1)}
+          >
+            +
+          </Button>
+        </div>
+      {/if}
+      <Button solid={board.done} onclick={start}>{words.newTower}</Button>
+    </div>
+  {/snippet}
+
+  {#snippet bots()}
+    <Bots boards={engine.crews!.boards.tower} {paint} notes={botNotes('tower')} />
+  {/snippet}
+</Desk>
+
+<style>
+  .stamp {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+
+  .controls {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .height {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  output {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+</style>

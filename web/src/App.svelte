@@ -3,6 +3,7 @@
   import type { GameId, Stock } from './engine/protocol'
   import Merge from './games/merge/Merge.svelte'
   import Mines from './games/mines/Mines.svelte'
+  import Tower from './games/tower/Tower.svelte'
   import { text } from './text'
   import { appearance } from './themes/appearance.svelte'
   import Button from './ui/Button.svelte'
@@ -17,9 +18,10 @@
   const otherMode = $derived(appearance.mode === 'light' ? 'dark' : 'light')
 
   const pages = $derived.by(() => {
-    const { merge, offers } = engine
+    const { merge, tower, offers } = engine
     const open: PageId[] = ['mines']
     if (merge) open.push('merge')
+    if (tower) open.push('tower')
     const affordable = (page: PageId) =>
       offers!.some((offer) => offer.affordable && sold[offer.upgrade] === page)
     return open.map((id) => ({
@@ -31,6 +33,7 @@
   const known = $derived.by(() => {
     const met: (keyof Stock)[] = ['ore']
     if (engine.merge) met.push('alloy')
+    if (engine.tower) met.push('hours')
     return met
   })
 
@@ -91,6 +94,8 @@
         </div>
         {#if page === 'merge' && engine.merge}
           <Merge desk={engine.merge} />
+        {:else if page === 'tower' && engine.tower}
+          <Tower desk={engine.tower} />
         {:else}
           <Mines view={engine.mines} />
         {/if}
