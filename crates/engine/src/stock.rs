@@ -22,6 +22,8 @@ pub struct Stock {
     pub charge: f64,
     /// Gained in Sudoku.
     pub insight: f64,
+    /// Let through in Pipes.
+    pub flow: f64,
 }
 
 const NOTHING: Stock = Stock {
@@ -30,6 +32,7 @@ const NOTHING: Stock = Stock {
     hours: 0.0,
     charge: 0.0,
     insight: 0.0,
+    flow: 0.0,
 };
 
 impl<'de> Deserialize<'de> for Stock {
@@ -43,6 +46,7 @@ impl<'de> Deserialize<'de> for Stock {
             hours: amount("hours"),
             charge: amount("charge"),
             insight: amount("insight"),
+            flow: amount("flow"),
         })
     }
 }
@@ -68,6 +72,10 @@ impl Stock {
         Self { insight, ..NOTHING }
     }
 
+    pub const fn flow(flow: f64) -> Self {
+        Self { flow, ..NOTHING }
+    }
+
     /// An amount of what a game makes.
     pub fn from(game: GameId, amount: f64) -> Self {
         let mut stock = NOTHING;
@@ -77,6 +85,7 @@ impl Stock {
             GameId::Tower => &mut stock.hours,
             GameId::Snake => &mut stock.charge,
             GameId::Sudoku => &mut stock.insight,
+            GameId::Pipes => &mut stock.flow,
         } = amount;
         stock
     }
@@ -89,6 +98,7 @@ impl Stock {
             GameId::Tower => self.hours,
             GameId::Snake => self.charge,
             GameId::Sudoku => self.insight,
+            GameId::Pipes => self.flow,
         }
     }
 
@@ -106,12 +116,18 @@ impl Stock {
             hours: change(self.hours),
             charge: change(self.charge),
             insight: change(self.insight),
+            flow: change(self.flow),
         }
     }
 
     /// What it is worth in ore, for measuring a lifetime of work.
     pub fn value(self) -> f64 {
-        self.ore + 2.0 * self.alloy + 5.0 * self.hours + 10.0 * self.charge + 20.0 * self.insight
+        self.ore
+            + 2.0 * self.alloy
+            + 5.0 * self.hours
+            + 10.0 * self.charge
+            + 20.0 * self.insight
+            + 50.0 * self.flow
     }
 
     /// Whether a loaded stock could have come from real play.
@@ -131,6 +147,7 @@ impl Add for Stock {
             hours: self.hours + other.hours,
             charge: self.charge + other.charge,
             insight: self.insight + other.insight,
+            flow: self.flow + other.flow,
         }
     }
 }

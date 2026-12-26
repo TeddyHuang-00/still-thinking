@@ -7,6 +7,7 @@ use crate::{
     merge::{self, bot::Step},
     mines::{self, MinesSize},
     pay,
+    pipes::{self, PipesSize},
     rng::Rng,
     snake::{self, COURTS},
     sudoku::{self, rules::SudokuSize, solver::Technique},
@@ -57,6 +58,14 @@ const SUDOKU: [[f64; 3]; 4] = [
     [0.745, 3.220, 9.725],
 ];
 
+/// Flow for each move, by skill and then by size.
+const PIPES: [[f64; 4]; 4] = [
+    [0.301, 0.347, 0.458, 0.610],
+    [0.439, 0.605, 0.844, 1.184],
+    [0.712, 1.075, 1.546, 2.179],
+    [0.987, 1.587, 2.368, 3.478],
+];
+
 pub fn ore(skill: mines::solver::Skill, size: MinesSize) -> f64 {
     MINES[skill as usize][size as usize]
 }
@@ -72,6 +81,10 @@ pub fn charge(skill: snake::bot::Skill, side: u8) -> f64 {
 
 pub fn insight(technique: Technique, size: SudokuSize) -> f64 {
     SUDOKU[technique as usize][size as usize]
+}
+
+pub fn flow(skill: pipes::bot::Skill, size: PipesSize) -> f64 {
+    PIPES[skill as usize][size as usize]
 }
 
 /// Hours for each move of a tower bot. Bots waste no moves, so this is exact.

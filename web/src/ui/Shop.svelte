@@ -22,8 +22,8 @@
   )
   const open = $derived(here.filter((offer) => offer.price))
   /** What a price is worth in ore, which only changes when something is bought. */
-  const worth = ({ ore, alloy, hours, charge, insight }: Stock) =>
-    ore + 2 * alloy + 5 * hours + 10 * charge + 20 * insight
+  const worth = ({ ore, alloy, hours, charge, insight, flow }: Stock) =>
+    ore + 2 * alloy + 5 * hours + 10 * charge + 20 * insight + 50 * flow
   const byWorth = (a: Offer, b: Offer) => worth(a.price!) - worth(b.price!)
   const tools = $derived(open.filter((offer) => offer.tool).sort(byWorth))
   let all = $state(false)

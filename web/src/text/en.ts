@@ -385,6 +385,80 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   studyShifts: { name: 'Shifts', effect: multiplies('speed for all bots') },
   studyReviews: { name: 'Reviews', effect: multiplies('from every acclaim') },
+  pipesDesk: { name: 'Pipes', effect: () => 'Pays flow' },
+  pipesYield: { name: 'Wider pipes', effect: multiplies('flow') },
+  pipesCrew: { name: 'Hire a bot', effect: crew },
+  pipesPace: { name: 'Quicker bots', effect: pace },
+  pipesLogic: {
+    name: 'Teach plumbing',
+    effect: levels(
+      'Bots work their way in from the edges',
+      'Bots turn only what fits one way',
+      'Bots see the whole board at once',
+    ),
+    tip: 'Your bots waste fewer turns now.',
+  },
+  pipesTurn: {
+    name: 'Both ways',
+    effect: () => 'Tiles turn left as well',
+    tip: 'Right-click or hold a tile to turn it left.',
+    key: 'Q',
+  },
+  pipesSnug: {
+    name: 'Snug fit',
+    effect: () => 'Tiles beside water turn themselves if they fit one way',
+    tip: 'Bring water to a tile. If it fits only one way, it turns by itself, and so may the next.',
+  },
+  pipesWorks: {
+    name: 'Larger works',
+    effect: levels(
+      '7 × 9, for you and your bots',
+      '9 × 11, for you and your bots',
+      '11 × 15, for you and your bots',
+    ),
+    tip: 'Pick the size below the board. Large works pay far more.',
+  },
+  pipesThrift: {
+    name: 'Thrift',
+    effect: () => 'Fewer turns than needed pay up to ×2',
+    tip: 'Turns that a tool makes for you don’t count. Save as many as you can.',
+  },
+  pipesPressure: {
+    name: 'Pressure',
+    effect: () => 'Water that rushes into many tiles pays at once',
+    tip: 'Get everything ready behind one tile, then turn it last.',
+  },
+  pipesPatch: {
+    name: 'Patches',
+    effect: (_, next) => (next === 1 ? 'One tile may stay dry' : `${next} tiles may stay dry`),
+    tip: 'A board is done although a tile or two are still dry.',
+  },
+  pipesRubber: {
+    name: 'Rubber piece',
+    effect: (_, next) => `Fits anywhere, ${repeats(next)} a board`,
+    tip: 'Pick Rubber, then a tile. It takes in water from every side.',
+    key: 'R',
+  },
+  pipesHelper: {
+    name: 'Helping hand',
+    effect: (_, next) => `Turns tiles for you, ${every(next)}`,
+    tip: 'It works on your board while this page is open, wherever a tile fits one way.',
+  },
+  pipesNext: {
+    name: 'Endless works',
+    effect: () => 'Your helper starts the next board',
+    tip: 'Your helper now goes from board to board.',
+  },
+  main: {
+    name: 'The main',
+    effect: (now, next) =>
+      now === 0 ? 'A pipe through three games, so bots help each other' : `${now} → ${next} games`,
+    tip: 'Every bot upstream raises the pay of the games after it. Put what you need most last.',
+  },
+  mainStrength: {
+    name: 'Water power',
+    effect: (now, next) => `+${times(now * 100)}% → +${times(next * 100)}% for each bot upstream`,
+  },
 }
 
 /** Sizes of Sudoku grids. */
@@ -423,6 +497,7 @@ const games: Record<GameId, string> = {
   tower: 'Hanoi',
   snake: 'Snake',
   sudoku: 'Sudoku',
+  pipes: 'Pipes',
 }
 
 /** What to press, and what it does. */
@@ -484,7 +559,14 @@ export const en = {
     confirm: 'Discard it',
     cancel: 'Keep playing',
   },
-  stock: { ore: 'Ore', alloy: 'Alloy', hours: 'Hours', charge: 'Charge', insight: 'Insight' },
+  stock: {
+    ore: 'Ore',
+    alloy: 'Alloy',
+    hours: 'Hours',
+    charge: 'Charge',
+    insight: 'Insight',
+    flow: 'Flow',
+  },
   rate: (each: number) => (each === 0 ? '' : `${each > 0 ? '+' : '−'}${amount(Math.abs(each))}/s`),
   amount,
   price,
@@ -514,6 +596,7 @@ export const en = {
     mergingOptions: { yes: 'Bots may use it', no: 'Save it' },
     momentum: (multiplier: number) => `Momentum ×${times(multiplier)}`,
     example: (multiplier: number) => `Learnt from your tools ×${times(multiplier)}`,
+    main: (multiplier: number) => `The main ×${times(multiplier)}`,
     trained: (seconds: number) => `Trained by you for ${duration(seconds)}`,
   },
   howTo: {
@@ -597,6 +680,20 @@ export const en = {
       ],
       touch: [['Tap', 'pick a cell, then a digit']],
     },
+    pipes: {
+      cards: [
+        'Turn the tiles until water reaches them all.',
+        'No pipe leads off the board, so the edges are a good start.',
+        'The fewer the turns, the better the pay.',
+      ],
+      mouse: [['Click', 'turn a tile']],
+      keys: [
+        ['←↑↓→', 'move'],
+        ['Enter', 'turn'],
+        ['N', 'new board'],
+      ],
+      touch: [['Tap', 'turn a tile']],
+    },
   } satisfies { open: string; close: string } & Record<GameId, HowTo>,
   tip: { close: 'Got it' },
   helper: 'Helping hand',
@@ -648,6 +745,10 @@ export const en = {
     flawless: (by: number) => ({
       label: `Flawless ×${times(by)}`,
       about: 'Perfect towers in a row pay more, up to ×3. A wasted move resets it.',
+    }),
+    patches: (tiles: number) => ({
+      label: tiles === 1 ? '1 patch' : `${tiles} patches`,
+      about: 'As many tiles may stay dry on every board.',
     }),
     solved: (boards: number) => ({
       label: `${count(boards)} solved`,
@@ -845,6 +946,42 @@ export const en = {
       marks: (digits: number[]) => `empty, may be ${digits.join(', ')}`,
       wrong: (digits: number[]) => `not ${digits.join(', ')}`,
     },
+  },
+  pipes: {
+    heading: (number: number) => `Pipes No. ${number}`,
+    playing: (dry: number, turns: number, fewest: number) =>
+      `${dry} to go · ${count(turns)} of ${count(fewest)} turns`,
+    done: (turns: number, fewest: number) =>
+      turns < fewest
+        ? `Done in ${turns} turns instead of ${fewest}!`
+        : turns === fewest
+          ? `Perfect: done in ${turns} turns`
+          : `Done in ${turns} turns. Perfect is ${fewest}.`,
+    stamp: 'Flowing',
+    newBoard: 'New board',
+    size: 'Board size',
+    sizes: { small: '5 × 5', medium: '7 × 9', large: '9 × 11', huge: '11 × 15' },
+    tool: 'Tool',
+    tools: { right: 'Right', left: 'Left', rubber: (left: number) => `Rubber (${left})` },
+    board: (width: number, height: number) => `Pipes, ${width} by ${height}`,
+    sides: ['up', 'right', 'down', 'left'],
+    leads: (sides: string[]) => `leads ${sides.join(', ')}`,
+    rubber: 'rubber piece',
+    dry: 'dry',
+    wet: 'has water',
+    cell: (row: number, column: number, pipe: string, state: string) =>
+      `Row ${row}, column ${column}, ${pipe}, ${state}`,
+  },
+  main: {
+    heading: 'The main',
+    about: (strength: number) =>
+      `Each bot upstream adds ${times(strength * 100)}% to the games after it.`,
+    pay: (pay: number) => `Pay ×${times(pay)}`,
+    upstream: (bots: number) => (bots === 1 ? '1 bot upstream' : `${bots} bots upstream`),
+    up: (game: string) => `Move ${game} upstream`,
+    down: (game: string) => `Move ${game} downstream`,
+    off: (game: string) => `Take ${game} off the main`,
+    connect: 'Connect',
   },
   research: {
     heading: 'Research',

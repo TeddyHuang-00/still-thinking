@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::{
-    PipesSize,
+    PipesPicture, PipesSize,
     network::{Ends, Network, Plan, Works, make, turned, turns},
 };
 use crate::{pay, rng::Rng};
@@ -108,6 +108,15 @@ impl Bot {
         }
         self.pause = PAUSE;
         pay::flow(self.size, self.fewest, self.turns, 1.0)
+    }
+
+    pub fn picture(&self) -> PipesPicture {
+        let wet = self.network.wet(&[]).into_iter();
+        let tiles = self.network.tiles.iter().zip(wet);
+        PipesPicture {
+            width: self.network.grid().width,
+            tiles: tiles.map(|(ends, wet)| ends + 16 * u8::from(wet)).collect(),
+        }
     }
 
     fn choose(&mut self, skill: Skill, rng: &mut Rng) -> usize {

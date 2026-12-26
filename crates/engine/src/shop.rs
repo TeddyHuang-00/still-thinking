@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     merge,
     mines::{self, MinesSize},
+    pipes::{self, PipesSize},
     power::{SURGES, VOLTAGES},
     snake::{self, COURTS, Speed},
     stock::Stock,
@@ -23,15 +24,17 @@ pub enum GameId {
     Tower,
     Snake,
     Sudoku,
+    Pipes,
 }
 
 impl GameId {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Mines,
         Self::Merge,
         Self::Tower,
         Self::Snake,
         Self::Sudoku,
+        Self::Pipes,
     ];
 
     /// The Acclaim that opens a game by itself. The others have to be bought.
@@ -39,6 +42,7 @@ impl GameId {
         match self {
             Self::Mines | Self::Merge | Self::Tower | Self::Snake => None,
             Self::Sudoku => Some(500),
+            Self::Pipes => Some(100_000),
         }
     }
 
@@ -49,12 +53,13 @@ impl GameId {
             Self::Tower => Some(Upgrade::TowerDesk),
             Self::Snake => Some(Upgrade::SnakeDesk),
             Self::Sudoku => Some(Upgrade::SudokuDesk),
+            Self::Pipes => Some(Upgrade::PipesDesk),
         }
     }
 
     /// Whether its boards are solved by reasoning alone.
     pub fn is_logic(self) -> bool {
-        matches!(self, Self::Mines | Self::Sudoku)
+        matches!(self, Self::Mines | Self::Sudoku | Self::Pipes)
     }
 }
 
@@ -210,6 +215,32 @@ pub enum Upgrade {
     StudyShifts,
     /// Research: each point of Acclaim adds more.
     StudyReviews,
+    /// Pipes. Opens by itself as well.
+    PipesDesk,
+    PipesYield,
+    PipesCrew,
+    PipesPace,
+    /// Tiles turn left as well.
+    PipesTurn,
+    /// Tiles beside water that fit only one way turn themselves.
+    PipesSnug,
+    /// Larger works, for the player and the bots.
+    PipesWorks,
+    /// Saving turns pays extra.
+    PipesThrift,
+    /// Letting water into many tiles at once pays at once.
+    PipesPressure,
+    /// Tiles that may stay dry.
+    PipesPatch,
+    /// Pieces that fit anywhere.
+    PipesRubber,
+    PipesHelper,
+    PipesNext,
+    PipesLogic,
+    /// A pipe through the games, and how many it reaches.
+    Main,
+    /// What each bot upstream adds.
+    MainStrength,
 }
 
 /// Most bots a game can have before there is room for more.
@@ -291,7 +322,7 @@ impl Terms {
 }
 
 impl Upgrade {
-    pub const ALL: [Self; 87] = [
+    pub const ALL: [Self; 103] = [
         Self::MinesChord,
         Self::MinesFlags,
         Self::MinesChain,
@@ -379,6 +410,22 @@ impl Upgrade {
         Self::StudyOffices,
         Self::StudyShifts,
         Self::StudyReviews,
+        Self::PipesDesk,
+        Self::PipesTurn,
+        Self::PipesSnug,
+        Self::PipesWorks,
+        Self::PipesThrift,
+        Self::PipesPressure,
+        Self::PipesPatch,
+        Self::PipesRubber,
+        Self::PipesHelper,
+        Self::PipesNext,
+        Self::PipesYield,
+        Self::PipesCrew,
+        Self::PipesPace,
+        Self::PipesLogic,
+        Self::Main,
+        Self::MainStrength,
     ];
 
     /// What it takes to buy it, and from when on it is for sale.
@@ -476,9 +523,9 @@ impl Upgrade {
     }
 
     fn terms_in_act_two(self) -> Terms {
-        let (hours, insight) = (Stock::hours, Stock::insight);
+        let (hours, insight, flow) = (Stock::hours, Stock::insight, Stock::flow);
         match self {
-            Self::SudokuDesk => given(),
+            Self::SudokuDesk | Self::PipesDesk => given(),
             Self::SudokuYield => number(Self::SudokuDesk, None, insight(3000.0), 1.6),
             Self::SudokuCrew => number(Self::SudokuDesk, Some(CREW), hours(1e10), 8.0),
             Self::SudokuPace => number(Self::SudokuCrew, Some(PACES), insight(20e3), 4.0),
@@ -502,6 +549,24 @@ impl Upgrade {
             Self::StudyOffices => tool(Self::StudyLines, insight, &[5e6, 5e9]),
             Self::StudyShifts => tool(Self::StudyLines, insight, &[2e6, 200e6, 20e9]),
             Self::StudyReviews => tool(Self::StudyPairs, insight, &[50e6, 20e9]),
+
+            Self::PipesYield => number(Self::PipesDesk, None, flow(20e3), 1.6),
+            Self::PipesCrew => number(Self::PipesDesk, Some(CREW), insight(1e12), 8.0),
+            Self::PipesPace => number(Self::PipesCrew, Some(PACES), flow(100e3), 4.0),
+            Self::PipesLogic => tool(Self::PipesCrew, insight, &[10e12, 300e12, 10e15]),
+
+            Self::PipesTurn => tool(Self::PipesDesk, flow, &[10e3]),
+            Self::PipesSnug => tool(Self::PipesTurn, flow, &[40e3]),
+            Self::PipesWorks => tool(Self::PipesSnug, flow, &[150e3, 5e6, 500e6]),
+            Self::PipesThrift => tool(Self::PipesWorks, flow, &[1e6]),
+            Self::PipesPressure => tool(Self::PipesThrift, flow, &[5e6]),
+            Self::PipesPatch => tool(Self::PipesWorks, flow, &[2e6, 200e6, 20e9]),
+            Self::PipesRubber => tool(Self::PipesPatch, flow, &[20e6, 5e9]),
+            Self::PipesHelper => tool(Self::PipesPressure, flow, &[20e6, 1e9, 50e9, 3e12]),
+            Self::PipesNext => tool(Self::PipesHelper, flow, &[10e9]),
+
+            Self::Main => tool(Self::PipesWorks, flow, &[500e3, 20e6, 1e9, 50e9]),
+            Self::MainStrength => tool(Self::Main, flow, &[5e6, 200e6, 10e9, 500e9]),
             _ => unreachable!("{self:?} belongs to the first act"),
         }
     }
@@ -561,6 +626,15 @@ impl Upgrade {
             | Self::SudokuDominoes
             | Self::SudokuStamp
             | Self::SudokuNext => Some(GameId::Sudoku),
+            Self::PipesTurn
+            | Self::PipesSnug
+            | Self::PipesWorks
+            | Self::PipesThrift
+            | Self::PipesPressure
+            | Self::PipesPatch
+            | Self::PipesRubber
+            | Self::PipesHelper
+            | Self::PipesNext => Some(GameId::Pipes),
             _ => None,
         }
     }
@@ -601,6 +675,7 @@ fn crew(game: GameId) -> Upgrade {
         GameId::Tower => Upgrade::TowerCrew,
         GameId::Snake => Upgrade::SnakeCrew,
         GameId::Sudoku => Upgrade::SudokuCrew,
+        GameId::Pipes => Upgrade::PipesCrew,
     }
 }
 
@@ -681,12 +756,14 @@ impl Owned {
             Upgrade::MinesYield
             | Upgrade::MergeYield
             | Upgrade::SnakeYield
-            | Upgrade::SudokuYield => doubling(10),
+            | Upgrade::SudokuYield
+            | Upgrade::PipesYield => doubling(10),
             Upgrade::MinesPace
             | Upgrade::MergePace
             | Upgrade::TowerPace
             | Upgrade::SnakePace
-            | Upgrade::SudokuPace => 0.5 * 1.2_f64.powi(level as i32),
+            | Upgrade::SudokuPace
+            | Upgrade::PipesPace => 0.5 * 1.2_f64.powi(level as i32),
             Upgrade::TowerDisks => f64::from(SHORTEST) + steps,
             Upgrade::Nights => NIGHTS[(level as usize).min(NIGHTS.len() - 1)],
             Upgrade::Overtime | Upgrade::Calendar => 1.0 + 0.1 * steps,
@@ -694,7 +771,8 @@ impl Owned {
             Upgrade::MinesHelper
             | Upgrade::MergeHelper
             | Upgrade::TowerHelper
-            | Upgrade::SudokuHelper => 0.125 * 2_f64.powi(level as i32),
+            | Upgrade::SudokuHelper
+            | Upgrade::PipesHelper => 0.125 * 2_f64.powi(level as i32),
             // A snake needs far more of them.
             Upgrade::SnakeHelper => 0.5 * 2_f64.powi(level as i32),
             Upgrade::SnakeCourt => f64::from(COURTS[(level as usize).min(COURTS.len() - 1)]),
@@ -706,6 +784,10 @@ impl Owned {
             | Upgrade::StudyLines
             | Upgrade::StudyPairs
             | Upgrade::StudyWings => 1.0 + steps,
+            Upgrade::PipesPatch => [0.0, 1.0, 2.0, 4.0][(level as usize).min(3)],
+            // A pipe with a single stop would do nothing.
+            Upgrade::Main => [0.0, 3.0, 4.0, 5.0, 7.0][(level as usize).min(4)],
+            Upgrade::MainStrength => [0.05, 0.08, 0.12, 0.18, 0.25][(level as usize).min(4)],
             Upgrade::StudyPractice => [1.0, 2.0, 3.5, 6.0][(level as usize).min(3)],
             Upgrade::StudyTempo => 1.5_f64.powi(level as i32),
             Upgrade::StudyOffices => 2.0 * steps,
@@ -769,6 +851,7 @@ impl Owned {
             GameId::Tower => Upgrade::TowerPace,
             GameId::Snake => Upgrade::SnakePace,
             GameId::Sudoku => Upgrade::SudokuPace,
+            GameId::Pipes => Upgrade::PipesPace,
         });
         own * self.total(Upgrade::Overtime) * self.total(Upgrade::StudyShifts)
     }
@@ -784,6 +867,7 @@ impl Owned {
             GameId::Tower => 1.0,
             GameId::Snake => self.total(Upgrade::SnakeYield),
             GameId::Sudoku => self.total(Upgrade::SudokuYield),
+            GameId::Pipes => self.total(Upgrade::PipesYield),
         };
         own * self.total(Upgrade::Calendar)
     }
@@ -814,6 +898,7 @@ impl Owned {
             GameId::Tower => Upgrade::TowerHelper,
             GameId::Snake => Upgrade::SnakeHelper,
             GameId::Sudoku => Upgrade::SudokuHelper,
+            GameId::Pipes => Upgrade::PipesHelper,
         };
         if self.has(upgrade) {
             self.total(upgrade) * self.total(Upgrade::StudyTempo)
@@ -882,6 +967,35 @@ impl Owned {
         }
     }
 
+    pub fn pipes_tools(&self) -> pipes::Tools {
+        pipes::Tools {
+            largest: self.works(),
+            both_ways: self.has(Upgrade::PipesTurn),
+            snug: self.has(Upgrade::PipesSnug),
+            thrift: self.has(Upgrade::PipesThrift),
+            pressure: self.has(Upgrade::PipesPressure),
+            patches: self.total(Upgrade::PipesPatch) as u8,
+            rubber: self.level(Upgrade::PipesRubber) as u8,
+            next: self.has(Upgrade::PipesNext),
+        }
+    }
+
+    /// The largest Pipes boards.
+    pub fn works(&self) -> PipesSize {
+        let sizes = PipesSize::ALL;
+        sizes[(self.level(Upgrade::PipesWorks) as usize).min(sizes.len() - 1)]
+    }
+
+    /// How many games the main can reach.
+    pub fn main_length(&self) -> u32 {
+        self.total(Upgrade::Main) as u32
+    }
+
+    /// What each bot upstream adds to the pay of a stop.
+    pub fn main_strength(&self) -> f64 {
+        self.total(Upgrade::MainStrength)
+    }
+
     /// The largest Sudoku grids.
     pub fn grid(&self) -> SudokuSize {
         grid(self.level(Upgrade::SudokuGrids))
@@ -948,6 +1062,10 @@ impl Owned {
 
     pub fn snake_skill(&self) -> snake::bot::Skill {
         snake::bot::Skill::at(self.level(Upgrade::SnakeLogic))
+    }
+
+    pub fn pipes_skill(&self) -> pipes::bot::Skill {
+        pipes::bot::Skill::at(self.level(Upgrade::PipesLogic))
     }
 
     /// Sudoku bots learn from research, one technique after the other.

@@ -7,7 +7,7 @@ use crate::{
     each::Each,
     merge::{self, bot::Step, slide},
     mines::{self, MinesSize},
-    pay,
+    pay, pipes,
     rng::Rng,
     shop::{GameId, Owned, Upgrade},
     snake,
@@ -85,6 +85,8 @@ pub struct Crews {
     /// Not saved either.
     #[serde(skip)]
     sudoku: Crew<sudoku::bot::Bot>,
+    #[serde(skip)]
+    pipes: Crew<pipes::bot::Bot>,
 }
 
 /// What makes the bots of each game better than their upgrades alone would.
@@ -125,6 +127,9 @@ impl Crews {
         self.sudoku.bots.resize_with(count(GameId::Sudoku), || {
             sudoku::bot::Bot::new(owned.grid())
         });
+        self.pipes
+            .bots
+            .resize_with(count(GameId::Pipes), || pipes::bot::Bot::new(owned.works()));
     }
 
     /// Plays real boards for some seconds. 2048 boards are paid for from `stock`,
@@ -188,6 +193,12 @@ impl Crews {
             earned.insight += bot.step(technique, size, rng) * worth(GameId::Sudoku);
         });
         stock.insight += earned.insight;
+
+        let (skill, size) = (owned.pipes_skill(), owned.works());
+        self.pipes.work(moves(GameId::Pipes), |bot| {
+            earned.flow += bot.step(skill, size, rng) * worth(GameId::Pipes);
+        });
+        stock.flow += earned.flow;
         earned
     }
 
@@ -208,6 +219,7 @@ impl Crews {
                 charge: averages::charge(owned.snake_skill(), owned.court()) * worth(GameId::Snake),
                 insight: averages::insight(owned.sudoku_skill(), owned.grid())
                     * worth(GameId::Sudoku),
+                flow: averages::flow(owned.pipes_skill(), owned.works()) * worth(GameId::Pipes),
             },
             ore_used: merging.boards * moves(GameId::Merge) * owned.board_price() * working,
         }
@@ -256,6 +268,12 @@ impl Crews {
                 .bots
                 .iter()
                 .map(sudoku::bot::Bot::picture)
+                .collect(),
+            pipes: self
+                .pipes
+                .bots
+                .iter()
+                .map(pipes::bot::Bot::picture)
                 .collect(),
         }
     }
@@ -323,6 +341,7 @@ pub struct CrewBoards {
     pub snake: Vec<String>,
     /// See [`sudoku::bot::Bot::picture`] for the meaning of each number.
     pub sudoku: Vec<Vec<u8>>,
+    pub pipes: Vec<pipes::PipesPicture>,
 }
 
 #[cfg(test)]
@@ -359,6 +378,11 @@ mod tests {
             (Upgrade::SudokuPace, 6),
             (Upgrade::SudokuGrids, 2),
             (Upgrade::StudyLines, 1),
+            (Upgrade::PipesDesk, 1),
+            (Upgrade::PipesCrew, 4),
+            (Upgrade::PipesPace, 6),
+            (Upgrade::PipesWorks, 2),
+            (Upgrade::PipesLogic, 2),
         ])
     }
 
@@ -383,6 +407,7 @@ mod tests {
             (lived.hours, expected.hours),
             (lived.charge, expected.charge),
             (lived.insight, expected.insight),
+            (lived.flow, expected.flow),
             (used, expected_used),
         ] {
             assert!((lived / expected - 1.0).abs() < 0.05, "{lived} {expected}");

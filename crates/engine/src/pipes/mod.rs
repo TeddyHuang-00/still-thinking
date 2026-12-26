@@ -95,6 +95,15 @@ pub struct PipesView {
     pub solved: u32,
 }
 
+/// A bot's board.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+pub struct PipesPicture {
+    pub width: u8,
+    /// The ends of each tile, and 16 more if it carries water.
+    pub tiles: Vec<u8>,
+}
+
 /// The board being played, and the record so far.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Desk {

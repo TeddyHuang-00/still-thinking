@@ -4,6 +4,7 @@ import './fonts.css'
 import type { Theme } from '../types'
 import MergeTile from './MergeTile.svelte'
 import MinesCell from './MinesCell.svelte'
+import PipesTile from './PipesTile.svelte'
 import SnakeBody from './SnakeBody.svelte'
 import SnakeFood from './SnakeFood.svelte'
 import SnakeHead from './SnakeHead.svelte'
@@ -34,6 +35,7 @@ const book: Theme = {
         tower: { accent: '#3f4aa3', onAccent: '#ffffff' },
         snake: { accent: '#8f2468', onAccent: '#ffffff' },
         sudoku: { accent: '#00607f', onAccent: '#ffffff' },
+        pipes: { accent: '#56610d', onAccent: '#ffffff' },
       },
     },
     dark: {
@@ -49,6 +51,7 @@ const book: Theme = {
         tower: { accent: '#a3b0f5', onAccent: '#10132a' },
         snake: { accent: '#ee96c9', onAccent: '#2a0c1e' },
         sudoku: { accent: '#74c6e8', onAccent: '#07161d' },
+        pipes: { accent: '#bfcb5c', onAccent: '#15170a' },
       },
     },
   },
@@ -58,6 +61,7 @@ const book: Theme = {
     towerDisk: TowerDisk,
     snake: { body: SnakeBody, head: SnakeHead, food: SnakeFood },
     sudokuDigit: SudokuDigit,
+    pipesTile: PipesTile,
     stamp: Stamp,
   },
   terms: {

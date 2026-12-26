@@ -3,10 +3,18 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 import { busyGame, cell, go, loadSave, open, plainTower, test } from './helpers'
 
-const pages = ['Minesweeper', '2048', 'Hanoi', 'Snake', 'Sudoku', 'Editions']
+const pages = ['Minesweeper', '2048', 'Hanoi', 'Snake', 'Sudoku', 'Pipes', 'Editions']
 
 /** Shows the research and the pencil marks as well. */
-const study = { sudokuMarks: 1, sudokuLast: 1, sudokuGrids: 1 }
+const study = {
+  sudokuMarks: 1,
+  sudokuLast: 1,
+  sudokuGrids: 1,
+  pipesTurn: 1,
+  pipesSnug: 1,
+  pipesWorks: 1,
+  main: 1,
+}
 
 /** Faults on the page as it looks once everything has arrived. */
 async function faults(page: Page) {
@@ -50,6 +58,8 @@ test('works in a theme that has nothing to do with paper', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Snake No. 1' })).toBeVisible()
   await go(page, 'Sudoku')
   await expect(page.getByRole('heading', { name: 'Sudoku No. 1' })).toBeVisible()
+  await go(page, 'Pipes')
+  await expect(page.getByRole('heading', { name: 'Pipes No. 1' })).toBeVisible()
 })
 
 test('the chosen edition is remembered', async ({ page }) => {
@@ -67,7 +77,14 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   await page.getByRole('button', { name: 'How to play' }).click()
   expect(await overflow(), 'cards').toBeLessThanOrEqual(0)
   await page.getByRole('button', { name: 'Let’s play' }).click()
-  const stock = { ore: 123_456, alloy: 98_765.4, hours: 0.0123, charge: 99_999, insight: 1.23e14 }
+  const stock = {
+    ore: 123_456,
+    alloy: 98_765.4,
+    hours: 0.0123,
+    charge: 99_999,
+    insight: 1.23e14,
+    flow: 9.87e20,
+  }
   // Without a head start, new boards are untouched and may be swapped freely.
   await loadSave(
     page,
@@ -141,6 +158,9 @@ test('nothing moves for players who prefer less motion', async ({ page }) => {
   await go(page, 'Sudoku')
   await page.keyboard.press('n')
   for (const key of ['1', '2', '3', '4']) await page.keyboard.press(key)
+  await page.waitForTimeout(300)
+  await go(page, 'Pipes')
+  for (const square of [0, 6, 12, 18]) await cell(page, square).click()
   await page.waitForTimeout(300)
   const moves = await page.evaluate(() => [...(window as unknown as { moves: Set<string> }).moves])
   expect(moves).toEqual([])

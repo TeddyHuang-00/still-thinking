@@ -89,6 +89,22 @@ export const played: Record<Upgrade, GameId> = {
   studyOffices: 'sudoku',
   studyShifts: 'sudoku',
   studyReviews: 'sudoku',
+  pipesDesk: 'pipes',
+  pipesYield: 'pipes',
+  pipesCrew: 'pipes',
+  pipesPace: 'pipes',
+  pipesTurn: 'pipes',
+  pipesSnug: 'pipes',
+  pipesWorks: 'pipes',
+  pipesThrift: 'pipes',
+  pipesPressure: 'pipes',
+  pipesPatch: 'pipes',
+  pipesRubber: 'pipes',
+  pipesHelper: 'pipes',
+  pipesNext: 'pipes',
+  pipesLogic: 'pipes',
+  main: 'pipes',
+  mainStrength: 'pipes',
 }
 
 /** The resources that a price asks for. */

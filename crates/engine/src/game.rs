@@ -12,7 +12,9 @@ use crate::{
     crew::{CrewBoards, Crews, Drive, Orders, Rates},
     each::{Each, on_by_default},
     grid::Direction,
-    lean, merge, mines, pay,
+    lean,
+    mains::{Main, MainView},
+    merge, mines, pay, pipes,
     power::{self, Length, Plug, Power, Surge},
     rng::Rng,
     shop::{GameId, Owned, SHORTEST, Upgrade},
@@ -31,6 +33,12 @@ pub enum Action {
     Tower(tower::TowerMove),
     Snake(snake::SnakeMove),
     Sudoku(sudoku::SudokuMove),
+    Pipes(pipes::PipesMove),
+    /// Puts a game at some place along the main, or takes it off.
+    Lay {
+        game: GameId,
+        at: Option<usize>,
+    },
     /// Plugs something in, or pulls the plug.
     Plug {
         plug: Plug,
@@ -97,7 +105,7 @@ fn from_each_bot(game: GameId) -> f64 {
     match game {
         GameId::Mines => 0.5,
         GameId::Merge => 0.2,
-        GameId::Tower | GameId::Snake | GameId::Sudoku => 0.25,
+        GameId::Tower | GameId::Snake | GameId::Sudoku | GameId::Pipes => 0.25,
     }
 }
 
@@ -188,6 +196,10 @@ pub struct Game {
     snake: snake::Desk,
     #[serde(default)]
     sudoku: sudoku::Desk,
+    #[serde(default)]
+    pipes: pipes::Desk,
+    #[serde(default)]
+    main: Main,
     helpers: Helpers,
     #[serde(default)]
     power: Power,
@@ -226,6 +238,8 @@ impl Game {
             tower: tower::Desk::new(FIRST_TOWER),
             snake: snake::Desk::default(),
             sudoku: sudoku::Desk::default(),
+            pipes: pipes::Desk::default(),
+            main: Main::default(),
             helpers: Helpers {
                 on: Each::all(true),
                 due: Each::all(0.0),
@@ -243,6 +257,8 @@ impl Game {
             Action::Tower(action) => self.play_tower(action)?,
             Action::Snake(action) => self.play_snake(action)?,
             Action::Sudoku(action) => self.play_sudoku(action)?,
+            Action::Pipes(action) => self.play_pipes(action)?,
+            Action::Lay { game, at } => self.lay(game, at)?,
             Action::Plug { plug, on: true } => {
                 if self.owned.sockets() == 0 {
                     return Err(MoveError::NotNow);
@@ -332,6 +348,14 @@ impl Game {
         sudoku::Tools {
             erasers: self.with_practice(tools.erasers),
             stamps: self.with_practice(tools.stamps),
+            ..tools
+        }
+    }
+
+    fn pipes_tools(&self) -> pipes::Tools {
+        let tools = self.owned.pipes_tools();
+        pipes::Tools {
+            rubber: self.with_practice(tools.rubber),
             ..tools
         }
     }
@@ -488,6 +512,32 @@ impl Game {
         }
     }
 
+    fn play_pipes(&mut self, action: pipes::PipesMove) -> Result<(), MoveError> {
+        if !self.owned.is_open(GameId::Pipes) {
+            return Err(MoveError::NotNow);
+        }
+        let tools = self.pipes_tools();
+        let played = self.pipes.play(action, tools, &mut self.rng)?;
+        self.build.moved();
+        self.settle_pipes(played);
+        Ok(())
+    }
+
+    fn settle_pipes(&mut self, played: pipes::Played) {
+        self.pay(Stock::flow(played.flow * self.worth(GameId::Pipes)));
+        if played.won {
+            self.win(GameId::Pipes);
+        }
+    }
+
+    fn lay(&mut self, game: GameId, at: Option<usize>) -> Result<(), MoveError> {
+        if self.main.place(game, at, &self.owned) {
+            Ok(())
+        } else {
+            Err(MoveError::NotNow)
+        }
+    }
+
     /// Lets some seconds pass on the player's own desks: helpers make their moves,
     /// and a snake keeps going. Time that passes in [`Game::advance`] includes this.
     pub fn play_on(&mut self, seconds: f64) {
@@ -522,6 +572,7 @@ impl Game {
                     GameId::Tower => self.help_tower(),
                     GameId::Snake => self.help_snake(),
                     GameId::Sudoku => self.help_sudoku(),
+                    GameId::Pipes => self.help_pipes(),
                 }
             }
         }
@@ -575,6 +626,13 @@ impl Game {
         }
     }
 
+    fn help_pipes(&mut self) {
+        let (skill, tools) = (self.owned.pipes_skill(), self.pipes_tools());
+        if let Some(played) = self.pipes.help(skill, tools, &mut self.rng) {
+            self.settle_pipes(played);
+        }
+    }
+
     fn win(&mut self, game: GameId) {
         if self.build.has(Talent::SharedNotes) {
             let earned = self.rates().earned.made_in(game);
@@ -624,6 +682,10 @@ impl Game {
             }
         });
         self.cross_off(upgrade);
+        if upgrade == Upgrade::Main && self.main == Main::default() {
+            // The richest come last. Alloy is worth the most by far.
+            self.main = Main::through([GameId::Sudoku, GameId::Mines, GameId::Merge]);
+        }
         if upgrade == Upgrade::SnakeDesk {
             let tools = self.snake_tools();
             self.snake.equip(&tools, &tools, &mut self.rng);
@@ -636,7 +698,7 @@ impl Game {
     fn refit(&mut self, change: impl FnOnce(&mut Self)) {
         let (mines, merge) = (self.mines_tools(), self.merge_tools());
         let (snake, loose) = (self.snake_tools(), self.loose());
-        let sudoku = self.sudoku_tools();
+        let (sudoku, pipes) = (self.sudoku_tools(), self.pipes_tools());
         change(self);
         self.merge.equip(&merge, &self.merge_tools());
         self.tower.loosen(self.loose() - loose);
@@ -648,6 +710,11 @@ impl Game {
         if tools != sudoku && self.owned.is_open(GameId::Sudoku) {
             let played = self.sudoku.equip(&sudoku, &tools, &mut self.rng);
             self.settle_sudoku(played);
+        }
+        let tools = self.pipes_tools();
+        if tools != pipes && self.owned.is_open(GameId::Pipes) {
+            let played = self.pipes.equip(pipes, tools, &mut self.rng);
+            self.settle_pipes(played);
         }
         let tools = self.mines_tools();
         if tools != mines {
@@ -678,6 +745,10 @@ impl Game {
             let tools = self.sudoku_tools();
             self.sudoku.equip(&tools, &tools, &mut self.rng);
         }
+        if self.owned.is_open(GameId::Pipes) {
+            let tools = self.pipes_tools();
+            self.pipes.equip(tools, tools, &mut self.rng);
+        }
     }
 
     fn known(&self, upgrade: Upgrade) -> u32 {
@@ -690,9 +761,12 @@ impl Game {
             return;
         }
         let was_open = [GameId::Merge, GameId::Snake].map(|game| self.owned.is_open(game));
-        if self.owned.is_open(GameId::Sudoku) {
-            while self.owned.level(Upgrade::SudokuCrew) < 2 {
-                self.owned.add(Upgrade::SudokuCrew);
+        for (game, crew) in [
+            (GameId::Sudoku, Upgrade::SudokuCrew),
+            (GameId::Pipes, Upgrade::PipesCrew),
+        ] {
+            while self.owned.is_open(game) && self.owned.level(crew) < 2 {
+                self.owned.add(crew);
             }
         }
         for (upgrade, level) in [
@@ -749,6 +823,7 @@ impl Game {
         self.tower.clear(FIRST_TOWER);
         self.snake.clear();
         self.sudoku.clear();
+        self.pipes.clear();
         self.power = Power::default();
         self.open_games();
         self.call_veterans();
@@ -784,7 +859,8 @@ impl Game {
         let faster = self.owned.pace(game) / Owned::default().pace(game);
         let help = 1.0 + from_each_bot(game) * f64::from(self.owned.crew(game)) * faster;
         let build = self.build.hand(game) * self.surge(game) * self.owned.practice();
-        self.owned.pay(game) * self.acclaim_pay() * help * build
+        let main = self.main.pay(&self.owned)[game];
+        self.owned.pay(game) * self.acclaim_pay() * help * build * main
     }
 
     /// What a surge multiplies the pay of a game by, if there is one now.
@@ -802,10 +878,11 @@ impl Game {
 
     /// How the bots do without any Charge.
     fn plain_drive(&self) -> Drive {
+        let main = self.main.pay(&self.owned);
         Drive {
             pay: Each::new(|game| {
                 let learnt = self.owned.example(game) * self.owned.reasoning(game);
-                self.acclaim_pay() * learnt * self.build.bots(game)
+                self.acclaim_pay() * learnt * self.build.bots(game) * main[game]
             }),
             ..Drive::default()
         }
@@ -966,6 +1043,11 @@ impl Game {
                 .owned
                 .is_open(GameId::Sudoku)
                 .then(|| self.sudoku.view(&self.sudoku_tools())),
+            pipes: self
+                .owned
+                .is_open(GameId::Pipes)
+                .then(|| self.pipes.view(self.pipes_tools())),
+            main: self.main.view(&self.owned),
             opening: GameId::ALL.into_iter().find_map(|game| {
                 let at = game.opens_at().filter(|_| !self.owned.is_open(game))?;
                 Some(Opening { game, at })
@@ -1073,6 +1155,8 @@ impl Game {
             && self.tower.is_valid()
             && self.snake.is_valid()
             && self.sudoku.is_valid()
+            && self.pipes.is_valid()
+            && self.main.is_valid()
             && self.power.is_valid(self.owned.sockets())
             && self.is_queue_valid()
             && self.helpers.due.iter().all(|due| (0.0..1.0).contains(due))
@@ -1086,6 +1170,7 @@ impl Game {
             hours: amount,
             charge: amount,
             insight: amount,
+            flow: amount,
         };
     }
 
@@ -1130,6 +1215,10 @@ pub struct View {
     pub snake: Option<SnakeDesk>,
     /// Missing until Sudoku is open.
     pub sudoku: Option<sudoku::SudokuView>,
+    /// Missing until Pipes is open.
+    pub pipes: Option<pipes::PipesView>,
+    /// Missing until there is a pipe to lay.
+    pub main: Option<MainView>,
     /// The next game that opens by itself.
     pub opening: Option<Opening>,
     /// Whether each helper is switched on, in the order of [`GameId`].
@@ -1756,6 +1845,63 @@ mod tests {
         }
         game.crews.hire(&game.owned);
         assert!(game.is_valid());
+    }
+
+    #[test]
+    fn the_main_carries_what_bots_do_to_the_games_after_them() {
+        let mut game = Game::new(5);
+        game.cheat(1e12);
+        game.editions.acclaim = 200_000;
+        game.open_games();
+        let lay = |game: GameId, at: Option<usize>| Action::Lay { game, at };
+        assert_eq!(
+            game.act(lay(GameId::Mines, Some(0))),
+            Err(MoveError::NotNow)
+        );
+        for upgrade in [
+            Upgrade::MergeDesk,
+            Upgrade::MinesCrew,
+            Upgrade::MinesCrew,
+            Upgrade::MergeCrew,
+            Upgrade::PipesTurn,
+            Upgrade::PipesSnug,
+            Upgrade::PipesWorks,
+        ] {
+            game.owned.add(upgrade);
+        }
+        game.crews.hire(&game.owned);
+        let before = game.view();
+        assert_eq!(before.main, None);
+        game.act(Action::Buy(Upgrade::Main)).unwrap();
+        let after = game.view();
+        let stops = after.main.unwrap().stops;
+        let games: Vec<GameId> = stops.iter().map(|stop| stop.game).collect();
+        assert_eq!(games, [GameId::Sudoku, GameId::Mines, GameId::Merge]);
+        assert_eq!(stops[2].upstream, 2);
+        for (gain, name) in [
+            (after.rates.alloy / before.rates.alloy, "bots"),
+            (
+                after.hand_pay[GameId::Merge] / before.hand_pay[GameId::Merge],
+                "hand",
+            ),
+        ] {
+            assert!((gain - stops[2].pay).abs() < 1e-9, "{name} {gain}");
+        }
+        assert!((after.rates.ore / before.rates.ore - 1.0).abs() < 0.2);
+
+        game.act(lay(GameId::Merge, Some(0))).unwrap();
+        let view = game.view().main.unwrap();
+        assert_eq!(
+            (view.stops[0].game, view.stops[2].upstream),
+            (GameId::Merge, 1)
+        );
+        assert_eq!(
+            game.act(lay(GameId::Pipes, Some(0))),
+            Err(MoveError::NotNow)
+        );
+        game.act(lay(GameId::Merge, None)).unwrap();
+        game.act(lay(GameId::Pipes, Some(0))).unwrap();
+        assert!(game.main.is_valid());
     }
 
     #[test]

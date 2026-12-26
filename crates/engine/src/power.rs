@@ -19,15 +19,17 @@ pub enum Plug {
     /// The boards that the player solves.
     Hand,
     Sudoku,
+    Pipes,
 }
 
 impl Plug {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Mines,
         Self::Merge,
         Self::Tower,
         Self::Hand,
         Self::Sudoku,
+        Self::Pipes,
     ];
 
     /// The plug on the bots of a game, if they have one.
@@ -38,6 +40,7 @@ impl Plug {
             GameId::Tower => Some(Self::Tower),
             GameId::Snake => None,
             GameId::Sudoku => Some(Self::Sudoku),
+            GameId::Pipes => Some(Self::Pipes),
         }
     }
 }

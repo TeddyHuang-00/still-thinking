@@ -71,6 +71,13 @@ export interface Skins {
   }
   /** Draws one digit in the middle of its cell. The puzzle came with the given ones. */
   sudokuDigit: Component<{ digit: number; given: boolean }>
+  /**
+   * Draws the pipe of one tile, in an SVG of 10 by 10. `ends` has a bit for each side
+   * that it leads to: 1 is up, 2 right, 4 down and 8 left. Water should arrive only
+   * after `--water-delay`, so that it runs along the pipes. A `loose` piece is made
+   * of rubber.
+   */
+  pipesTile: Component<{ ends: number; wet: boolean; source: boolean; loose: boolean }>
   /** Marks a finished board. It may wait for `--stamp-delay` to let a last move end. */
   stamp: Component<{ text: string }>
 }

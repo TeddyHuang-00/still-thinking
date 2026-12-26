@@ -35,7 +35,7 @@ fn middle(grid: Grid) -> usize {
 /// every tile and there is never one pipe too many.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Network {
-    grid: Grid,
+    pub grid: Grid,
     pub tiles: Vec<Ends>,
     pub source: usize,
 }
