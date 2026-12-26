@@ -114,7 +114,7 @@ pub fn full_house(units: usize) -> f64 {
 pub fn flow(size: PipesSize, fewest: u32, turns: u32, most: f64) -> f64 {
     let tile = [1.0, 1.5, 2.2, 3.2][size as usize];
     let thrift = f64::from(fewest.max(1)) / f64::from(turns.max(1));
-    tile * size.grid().area() as f64 * thrift.clamp(0.5, most)
+    tile * size.grid().area() as f64 * thrift.max(0.5).min(most)
 }
 
 /// The share of a board's flow that a single turn pays at once for letting water

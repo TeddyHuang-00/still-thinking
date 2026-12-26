@@ -12,6 +12,8 @@ use serde::de::{
 };
 use serde_json::Value;
 
+const NO_GROUP: Error = Error("a group is missing");
+
 /// Says what is wrong. Only fixed words, because the code that puts together and
 /// frees anything longer would be needed in hundreds of places.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -156,37 +158,47 @@ impl<'de> Deserializer<'de> for Lean {
 
     fn deserialize_map<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Error> {
         match self.0 {
-            Value::Object(fields) => visitor.visit_map(Fields {
-                fields: fields.into_iter(),
+            Value::Object(entries) => visitor.visit_map(Entries {
+                entries: entries.into_iter(),
                 value: Value::Null,
             }),
-            _ => Err(Error("a group is missing")),
+            _ => Err(NO_GROUP),
         }
     }
 
     fn deserialize_struct<V: Visitor<'de>>(
         self,
         _: &'static str,
-        _: &'static [&'static str],
+        names: &'static [&'static str],
         visitor: V,
     ) -> Result<V::Value, Error> {
-        self.deserialize_map(visitor)
+        match self.0 {
+            Value::Object(entries) => visitor.visit_map(Fields {
+                names,
+                entries: entries.into_iter(),
+                value: Value::Null,
+            }),
+            _ => Err(NO_GROUP),
+        }
     }
 
     fn deserialize_enum<V: Visitor<'de>>(
         self,
         _: &'static str,
-        _: &'static [&'static str],
+        names: &'static [&'static str],
         visitor: V,
     ) -> Result<V::Value, Error> {
         match self.0 {
             Value::String(name) => visitor.visit_enum(Choice {
-                name,
+                kind: Position::of(&name, names),
                 content: Value::Null,
             }),
-            Value::Object(fields) if fields.len() == 1 => {
-                let (name, content) = fields.into_iter().next().unwrap_or_default();
-                visitor.visit_enum(Choice { name, content })
+            Value::Object(entries) if entries.len() == 1 => {
+                let (name, content) = entries.into_iter().next().unwrap_or_default();
+                visitor.visit_enum(Choice {
+                    kind: Position::of(&name, names),
+                    content,
+                })
             }
             _ => Err(Error("a name is missing")),
         }
@@ -222,8 +234,10 @@ impl<'de> SeqAccess<'de> for Items {
     }
 }
 
+/// A struct.
 struct Fields {
-    fields: serde_json::map::IntoIter,
+    names: &'static [&'static str],
+    entries: serde_json::map::IntoIter,
     /// Belongs to the last key.
     value: Value,
 }
@@ -235,7 +249,59 @@ impl<'de> MapAccess<'de> for Fields {
         &mut self,
         seed: K,
     ) -> Result<Option<K::Value>, Error> {
-        let Some((key, value)) = self.fields.next() else {
+        let Some((key, value)) = self.entries.next() else {
+            return Ok(None);
+        };
+        self.value = value;
+        seed.deserialize(Position::of(&key, self.names)).map(Some)
+    }
+
+    fn next_value_seed<T: DeserializeSeed<'de>>(&mut self, seed: T) -> Result<T::Value, Error> {
+        seed.deserialize(Lean(self.value.take()))
+    }
+}
+
+/// Which name of a list something has. Comparing names in one place keeps the
+/// comparisons out of the code for every struct and enum.
+struct Position(u64);
+
+impl Position {
+    /// Beyond the end for unknown names.
+    fn of(name: &str, names: &[&str]) -> Self {
+        let found = names.iter().position(|&known| known == name);
+        Self(found.unwrap_or(names.len()) as u64)
+    }
+}
+
+impl<'de> Deserializer<'de> for Position {
+    type Error = Error;
+
+    fn deserialize_any<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Error> {
+        visitor.visit_u64(self.0)
+    }
+
+    serde::forward_to_deserialize_any! {
+        bool i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64 char str string bytes
+        byte_buf option unit unit_struct newtype_struct seq tuple tuple_struct map
+        struct enum identifier ignored_any
+    }
+}
+
+/// A map, or a struct whose fields come from more than one place.
+struct Entries {
+    entries: serde_json::map::IntoIter,
+    /// Belongs to the last key.
+    value: Value,
+}
+
+impl<'de> MapAccess<'de> for Entries {
+    type Error = Error;
+
+    fn next_key_seed<K: DeserializeSeed<'de>>(
+        &mut self,
+        seed: K,
+    ) -> Result<Option<K::Value>, Error> {
+        let Some((key, value)) = self.entries.next() else {
             return Ok(None);
         };
         self.value = value;
@@ -247,7 +313,7 @@ impl<'de> MapAccess<'de> for Fields {
     }
 }
 
-/// The name of a field, or of one kind of an enum.
+/// A key of a map.
 struct Name<'a>(&'a str);
 
 impl<'de> Deserializer<'de> for Name<'_> {
@@ -260,11 +326,11 @@ impl<'de> Deserializer<'de> for Name<'_> {
     fn deserialize_enum<V: Visitor<'de>>(
         self,
         _: &'static str,
-        _: &'static [&'static str],
+        names: &'static [&'static str],
         visitor: V,
     ) -> Result<V::Value, Error> {
         visitor.visit_enum(Choice {
-            name: self.0.to_owned(),
+            kind: Position::of(self.0, names),
             content: Value::Null,
         })
     }
@@ -277,7 +343,7 @@ impl<'de> Deserializer<'de> for Name<'_> {
 }
 
 struct Choice {
-    name: String,
+    kind: Position,
     content: Value,
 }
 
@@ -286,7 +352,7 @@ impl<'de> EnumAccess<'de> for Choice {
     type Variant = Content;
 
     fn variant_seed<V: DeserializeSeed<'de>>(self, seed: V) -> Result<(V::Value, Content), Error> {
-        let kind = seed.deserialize(Name(&self.name))?;
+        let kind = seed.deserialize(self.kind)?;
         Ok((kind, Content(self.content)))
     }
 }
@@ -311,9 +377,52 @@ impl<'de> VariantAccess<'de> for Content {
 
     fn struct_variant<V: Visitor<'de>>(
         self,
-        _: &'static [&'static str],
+        names: &'static [&'static str],
         visitor: V,
     ) -> Result<V::Value, Error> {
-        Lean(self.0).deserialize_map(visitor)
+        Lean(self.0).deserialize_struct("", names, visitor)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+
+    use serde::Deserialize;
+    use serde_json::json;
+
+    use super::*;
+    use crate::shop::Upgrade;
+
+    #[derive(Debug, Default, PartialEq, Deserialize)]
+    struct Shelf {
+        #[serde(skip)]
+        dusty: bool,
+        books: u32,
+        #[serde(default)]
+        lamp: Option<Upgrade>,
+    }
+
+    #[test]
+    fn names_are_found_by_their_position() {
+        let shelf = |value| from_value::<Shelf>(value);
+        let lit = Shelf {
+            dusty: false,
+            books: 3,
+            lamp: Some(Upgrade::MinesFuse),
+        };
+        assert_eq!(shelf(json!({ "lamp": "minesFuse", "books": 3 })), Ok(lit));
+        assert_eq!(shelf(json!({ "books": 3, "dusty": 1 })).unwrap().books, 3);
+        assert_eq!(shelf(json!({ "books": 1 })).unwrap().lamp, None);
+        assert!(shelf(json!({ "lamp": "minesFuse" })).is_err());
+        assert!(shelf(json!({ "books": 1, "lamp": "candle" })).is_err());
+    }
+
+    #[test]
+    fn every_upgrade_keeps_its_name() {
+        for upgrade in Upgrade::ALL {
+            let written = serde_json::to_value(BTreeMap::from([(upgrade, 1)])).unwrap();
+            assert_eq!(from_value(written), Ok(BTreeMap::from([(upgrade, 1)])));
+        }
     }
 }
