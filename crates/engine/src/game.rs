@@ -62,7 +62,7 @@ const FIRST_WIN: u8 = 8;
 /// What each point of acclaim adds to all pay.
 const ACCLAIM_PAY: f64 = 0.05;
 /// Lifetime earnings, in ore, for the first point of acclaim.
-const FIRST_ACCLAIM: f64 = 1e6;
+const FIRST_ACCLAIM: f64 = 2e6;
 
 /// Longer gaps than this count as time away, in seconds.
 const AWAY: f64 = 15.0;
@@ -90,7 +90,7 @@ struct Editions {
 
 impl Editions {
     fn total_for(lifetime: f64) -> u32 {
-        (lifetime / FIRST_ACCLAIM).sqrt() as u32
+        (lifetime / FIRST_ACCLAIM).cbrt() as u32
     }
 
     fn pending(&self) -> u32 {
@@ -365,12 +365,13 @@ impl Game {
 
     /// Sums up a long time in which the bots worked alone.
     pub fn rest(&mut self, seconds: f64) -> Absence {
-        /// Long enough to be quick, short enough to follow changes in form.
-        const SLICES: u32 = 400;
+        /// Short enough to follow changes in form, in seconds.
+        const SLICE: f64 = 120.0;
         let worked = seconds.min(self.owned.night() * self.build.night());
-        let slice = worked / f64::from(SLICES);
+        let slices = (worked / SLICE).ceil();
+        let slice = worked / slices.max(1.0);
         let mut total = Stock::default();
-        for _ in 0..SLICES {
+        for _ in 0..slices as u32 {
             let (earned, ore_used) = self.rates().over(slice, self.stock.ore);
             self.earn(earned);
             self.stock.ore = (self.stock.ore - ore_used).max(0.0);
@@ -456,7 +457,7 @@ impl Game {
     /// How far along the next point of acclaim is, from 0 to 1.
     fn progress(&self) -> f64 {
         let reached = f64::from(self.editions.acclaim + self.editions.pending());
-        let value = |points: f64| points * points * FIRST_ACCLAIM;
+        let value = |points: f64| points.powi(3) * FIRST_ACCLAIM;
         let (from, to) = (value(reached), value(reached + 1.0));
         ((self.editions.lifetime - from) / (to - from)).clamp(0.0, 1.0)
     }
@@ -652,10 +653,10 @@ mod tests {
         assert_eq!(game.view().mines.haul, 54.0 * 4.0);
         assert_eq!(game.stock, Stock::default(), "a haul isn't safe yet");
         game.act(Action::Mines(MinesMove::Bank)).unwrap();
-        game.act(Action::Buy(Upgrade::MinesCrew)).unwrap();
-        assert_eq!(game.stock, Stock::ore(16.0));
+        game.act(Action::Buy(Upgrade::MinesYield)).unwrap();
+        assert_eq!(game.stock, Stock::ore(216.0 - 60.0));
         assert_eq!(
-            game.act(Action::Buy(Upgrade::MinesYield)),
+            game.act(Action::Buy(Upgrade::MinesCrew)),
             Err(MoveError::TooExpensive)
         );
         assert_eq!(
@@ -681,7 +682,7 @@ mod tests {
         let mut game = with_everything();
         assert_eq!(game.advance(1000.0), None);
         let absence = game.advance(100.0 * HOUR).unwrap();
-        assert_eq!(absence.worked, 4.0 * 3600.0, "one level of nights");
+        assert_eq!(absence.worked, 8.0 * 3600.0, "one level of nights");
         assert!(absence.earned.alloy > 0.0 && absence.earned.hours > 0.0);
         let stock = game.stock;
         game.advance(100.0 * HOUR);
@@ -703,7 +704,7 @@ mod tests {
     fn a_new_edition_trades_everything_for_acclaim() {
         let mut game = with_everything();
         assert_eq!(game.act(Action::Publish), Err(MoveError::NotNow));
-        game.earn(Stock::ore(16.0 * FIRST_ACCLAIM));
+        game.earn(Stock::ore(65.0 * FIRST_ACCLAIM));
         assert_eq!(game.view().build.pending, 4);
         game.act(Action::Publish).unwrap();
         let view = game.view();
@@ -719,14 +720,14 @@ mod tests {
         let mut game = Game::new(1);
         let streak = Action::Learn(Talent::Streak);
         assert_eq!(game.act(streak), Err(MoveError::TooExpensive));
-        game.earn(Stock::ore(9.0 * FIRST_ACCLAIM));
+        game.earn(Stock::ore(28.0 * FIRST_ACCLAIM));
         game.act(Action::Publish).unwrap();
         assert_eq!(
             game.act(Action::Learn(Talent::Nerve)),
             Err(MoveError::NotNow)
         );
         game.act(streak).unwrap();
-        assert_eq!(game.view().build.unspent, 2);
+        assert_eq!(game.view().build.unspent, 0);
         game.act(Action::Forget).unwrap();
         assert_eq!(game.view().build.unspent, 3);
         assert_eq!(game.act(Action::Forget), Err(MoveError::NotNow));
@@ -735,7 +736,7 @@ mod tests {
     #[test]
     fn veterans_open_every_game_at_once() {
         let mut game = Game::new(1);
-        game.earn(Stock::ore(100.0 * FIRST_ACCLAIM));
+        game.earn(Stock::ore(1e6 * FIRST_ACCLAIM));
         game.act(Action::Publish).unwrap();
         for talent in [Talent::Momentum, Talent::NightShift, Talent::Veterans] {
             game.act(Action::Learn(talent)).unwrap();

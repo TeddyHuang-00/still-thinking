@@ -50,7 +50,7 @@ impl Talent {
 
     /// Acclaim to learn it.
     pub fn price(self) -> u32 {
-        [1, 2, 4][self.tier()]
+        [3, 15, 75][self.tier()]
     }
 
     pub fn needs(self) -> Option<Self> {
@@ -66,7 +66,7 @@ const MOST_FOCUS: f64 = 3600.0;
 /// Seconds of rest for each second of focus.
 const REST: f64 = 8.0;
 
-const MOMENTUM_PAY: f64 = 2.0;
+const MOMENTUM_PAY: f64 = 4.0;
 const FULL_MOMENTUM: f64 = 8.0 * 3600.0;
 
 const TRAINING_PAY: f64 = 1.0;
@@ -253,12 +253,12 @@ mod tests {
     fn playing_pauses_momentum_and_never_resets_it() {
         let mut build = knowing(&[Talent::Momentum]);
         build.pass(4.0 * 3600.0);
-        assert_eq!(build.bots(GameId::Mines), 2.0);
+        assert_eq!(build.bots(GameId::Mines), 3.0);
         build.moved();
         build.pass(30.0);
-        assert_eq!(build.bots(GameId::Mines), 2.0);
-        build.pass(8.0 * 3600.0);
         assert_eq!(build.bots(GameId::Mines), 3.0);
+        build.pass(8.0 * 3600.0);
+        assert_eq!(build.bots(GameId::Mines), 5.0);
     }
 
     #[test]

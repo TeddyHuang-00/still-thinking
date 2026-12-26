@@ -124,25 +124,25 @@ impl Upgrade {
         }
         let grow = |base: f64, rate: f64| base * rate.powi(level as i32);
         Some(match self {
-            Self::MinesYield => Stock::ore(grow(50.0, 1.15)),
-            Self::MinesCrew => Stock::ore(grow(200.0, 3.0)),
-            Self::MinesPace => Stock::ore(grow(150.0, 1.7)),
-            Self::MinesLogic => Stock::alloy(grow(5.0, 12.0)),
-            Self::MinesPlots => Stock::ore(grow(5e3, 20.0)),
-            Self::MergeDesk => Stock::ore(800.0),
-            Self::MergeYield => Stock::alloy(grow(5.0, 1.15)),
-            Self::MergeCrew => Stock::ore(grow(1500.0, 3.0)),
-            Self::MergePace => Stock::alloy(grow(10.0, 1.7)),
-            Self::MergeLogic => Stock::alloy(grow(15.0, 15.0)),
-            Self::MergeGrid => Stock::alloy(2e4),
-            Self::TowerDesk => Stock::alloy(30.0),
-            Self::TowerCrew => Stock::alloy(grow(20.0, 3.0)),
-            Self::TowerPace => Stock::hours(grow(0.5, 1.7)),
-            Self::TowerDisks => Stock::alloy(grow(15.0, 2.5)),
-            Self::TowerPeg => Stock::alloy(3e4),
-            Self::Nights => Stock::hours(grow(1.0, 5.0)),
-            Self::Overtime => Stock::hours(grow(3.0, 2.0)),
-            Self::Calendar => Stock::hours(grow(2.0, 1.3)),
+            Self::MinesYield => Stock::ore(grow(60.0, 1.6)),
+            Self::MinesCrew => Stock::ore(grow(250.0, 8.0)),
+            Self::MinesPace => Stock::ore(grow(300.0, 2.8)),
+            Self::MinesLogic => Stock::alloy(grow(10.0, 10.0)),
+            Self::MinesPlots => Stock::ore(grow(2e4, 40.0)),
+            Self::MergeDesk => Stock::ore(2500.0),
+            Self::MergeYield => Stock::alloy(grow(8.0, 1.6)),
+            Self::MergeCrew => Stock::ore(grow(6000.0, 8.0)),
+            Self::MergePace => Stock::alloy(grow(20.0, 2.8)),
+            Self::MergeLogic => Stock::alloy(grow(40.0, 20.0)),
+            Self::MergeGrid => Stock::alloy(1e6),
+            Self::TowerDesk => Stock::alloy(60.0),
+            Self::TowerCrew => Stock::alloy(grow(60.0, 8.0)),
+            Self::TowerPace => Stock::hours(grow(1.0, 2.8)),
+            Self::TowerDisks => Stock::alloy(grow(50.0, 4.0)),
+            Self::TowerPeg => Stock::alloy(2e6),
+            Self::Nights => Stock::hours(grow(2.0, 4.0)),
+            Self::Overtime => Stock::hours(grow(10.0, 2.2)),
+            Self::Calendar => Stock::hours(grow(5.0, 1.35)),
         })
     }
 }
@@ -151,7 +151,7 @@ impl Upgrade {
 pub const SHORTEST: u8 = 3;
 
 /// Hours that bots keep working while the game is closed.
-const NIGHTS: [f64; 6] = [2.0, 4.0, 8.0, 12.0, 16.0, 24.0];
+const NIGHTS: [f64; 5] = [4.0, 8.0, 12.0, 16.0, 24.0];
 
 /// How many of each upgrade are owned, and what they add up to.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -195,8 +195,7 @@ impl Owned {
         // Adds up steadily, and doubles at round numbers.
         let doubling = |every: u32| (1.0 + steps) * 2_f64.powi((level / every) as i32);
         match upgrade {
-            Upgrade::MinesYield => doubling(25),
-            Upgrade::MergeYield => doubling(10),
+            Upgrade::MinesYield | Upgrade::MergeYield => doubling(10),
             Upgrade::MinesPace | Upgrade::MergePace | Upgrade::TowerPace => {
                 0.5 * 1.2_f64.powi(level as i32)
             }
