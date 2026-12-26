@@ -35,8 +35,9 @@ similar_names = "allow"
 [profile.dev]
 opt-level = 3
 
+# Only the browser build uses this, where a quick download matters more than speed.
 [profile.release]
-opt-level = 3
+opt-level = "s"
 lto = true
 codegen-units = 1
 panic = "abort"

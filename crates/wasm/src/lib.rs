@@ -1,7 +1,7 @@
 //! Browser bindings. Rules belong in the `engine` crate, not here.
 
 use engine::{
-    game::{Action, Game, View},
+    game::{Absence, Action, Game, View},
     save,
 };
 use tsify::{Ts, Tsify};
@@ -36,6 +36,16 @@ impl Engine {
     pub fn act(&mut self, action: Ts<Action>) -> Result<(), JsError> {
         self.0.act(action.to_rust()?)?;
         Ok(())
+    }
+
+    /// Lets time pass until `now`, in milliseconds since 1970. After a long gap this
+    /// returns what the bots did in the meantime.
+    pub fn advance(&mut self, now: f64) -> Result<Option<Ts<Absence>>, JsError> {
+        Ok(self
+            .0
+            .advance(now)
+            .map(|absence| absence.into_ts())
+            .transpose()?)
     }
 
     pub fn view(&self) -> Result<Ts<View>, JsError> {
