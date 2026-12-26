@@ -7,6 +7,7 @@ pub mod averages;
 pub mod build;
 pub mod cells;
 pub mod crew;
+pub mod each;
 pub mod game;
 pub mod grid;
 pub mod merge;

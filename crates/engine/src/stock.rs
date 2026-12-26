@@ -4,6 +4,8 @@ use std::ops::{Add, AddAssign, Mul, SubAssign};
 
 use serde::{Deserialize, Serialize};
 
+use crate::shop::GameId;
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 pub struct Stock {
@@ -39,6 +41,28 @@ impl Stock {
 
     pub const fn charge(charge: f64) -> Self {
         Self { charge, ..NOTHING }
+    }
+
+    /// An amount of what a game makes.
+    pub fn from(game: GameId, amount: f64) -> Self {
+        let mut stock = NOTHING;
+        *match game {
+            GameId::Mines => &mut stock.ore,
+            GameId::Merge => &mut stock.alloy,
+            GameId::Tower => &mut stock.hours,
+            GameId::Snake => &mut stock.charge,
+        } = amount;
+        stock
+    }
+
+    /// How much there is of what a game makes.
+    pub fn made_in(self, game: GameId) -> f64 {
+        match game {
+            GameId::Mines => self.ore,
+            GameId::Merge => self.alloy,
+            GameId::Tower => self.hours,
+            GameId::Snake => self.charge,
+        }
     }
 
     pub fn covers(self, price: Self) -> bool {

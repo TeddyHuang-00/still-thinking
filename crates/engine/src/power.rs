@@ -5,7 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::shop::GameId;
+use crate::{each::Each, shop::GameId};
 
 /// Something to plug in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -107,7 +107,7 @@ pub struct Power {
     plugged: Vec<Plug>,
     /// One for each game.
     #[serde(default)]
-    surges: [Surge; GameId::ALL.len()],
+    surges: Each<Surge>,
 }
 
 impl Power {
@@ -129,7 +129,7 @@ impl Power {
     }
 
     pub fn surge(&self, game: GameId) -> Surge {
-        self.surges[game as usize]
+        self.surges[game]
     }
 
     pub fn is_surging(&self, game: GameId) -> bool {
@@ -143,11 +143,11 @@ impl Power {
 
     pub fn start_surge(&mut self, game: GameId, length: Length) {
         let left = self.surge(game).left + length.seconds();
-        self.surges[game as usize] = Surge { left, lasts: left };
+        self.surges[game] = Surge { left, lasts: left };
     }
 
     pub fn pass(&mut self, seconds: f64) {
-        for surge in &mut self.surges {
+        for surge in self.surges.iter_mut() {
             surge.left = (surge.left - seconds).max(0.0);
         }
     }

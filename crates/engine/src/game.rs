@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     build::{Build, Form, NOTES, Talent},
     crew::{CrewBoards, Crews, Drive, Orders, Rates},
+    each::{Each, on_by_default},
     grid::Direction,
     merge, mines, pay,
     power::{self, Length, Plug, Power, Surge},
@@ -90,7 +91,13 @@ impl std::error::Error for MoveError {}
 
 /// How much each bot adds to what boards solved by hand pay, compared with a bot
 /// that has no upgrades.
-const HELP: [f64; GameId::ALL.len()] = [0.5, 0.2, 0.25, 0.25];
+fn from_each_bot(game: GameId) -> f64 {
+    match game {
+        GameId::Mines => 0.5,
+        GameId::Merge => 0.2,
+        GameId::Tower | GameId::Snake => 0.25,
+    }
+}
 
 /// 2048 boards count as won at each new tile from 256 up.
 const FIRST_WIN: u8 = 8;
@@ -145,9 +152,10 @@ impl Editions {
 /// The helpers on the player's own boards. They work only while the game is open.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 struct Helpers {
-    on: [bool; GameId::ALL.len()],
+    #[serde(deserialize_with = "on_by_default")]
+    on: Each<bool>,
     /// Moves earned but not yet made.
-    due: [f64; GameId::ALL.len()],
+    due: Each<f64>,
 }
 
 /// What hand play earned last, for showing.
@@ -212,8 +220,8 @@ impl Game {
             tower: tower::Desk::new(FIRST_TOWER),
             snake: snake::Desk::default(),
             helpers: Helpers {
-                on: [true; GameId::ALL.len()],
-                due: [0.0; GameId::ALL.len()],
+                on: Each::all(true),
+                due: Each::all(0.0),
             },
             power: Power::default(),
             queue: vec![],
@@ -251,8 +259,8 @@ impl Game {
                 self.crews.orders = orders;
             }
             Action::Help { game, on } => {
-                self.helpers.on[game as usize] = on;
-                self.helpers.due[game as usize] = 0.0;
+                self.helpers.on[game] = on;
+                self.helpers.due[game] = 0.0;
             }
             Action::Learn(talent) => {
                 if !self.build.can_learn(talent) {
@@ -465,12 +473,12 @@ impl Game {
             // Moving tiles or disks at the same time as the player would only get
             // in the way.
             let waits = game != GameId::Mines && self.build.is_busy();
-            if rate == 0.0 || !self.helpers.on[game as usize] || waits {
+            if rate == 0.0 || !self.helpers.on[game] || waits {
                 continue;
             }
-            self.helpers.due[game as usize] += seconds * rate;
-            while self.helpers.due[game as usize] >= 1.0 {
-                self.helpers.due[game as usize] -= 1.0;
+            self.helpers.due[game] += seconds * rate;
+            while self.helpers.due[game] >= 1.0 {
+                self.helpers.due[game] -= 1.0;
                 match game {
                     GameId::Mines => self.help_mines(),
                     GameId::Merge => self.help_merge(),
@@ -523,14 +531,8 @@ impl Game {
 
     fn win(&mut self, game: GameId) {
         if self.build.has(Talent::SharedNotes) {
-            let earned = self.rates().earned;
-            let notes = match game {
-                GameId::Mines => Stock::ore(earned.ore),
-                GameId::Merge => Stock::alloy(earned.alloy),
-                GameId::Tower => Stock::hours(earned.hours),
-                GameId::Snake => Stock::charge(earned.charge),
-            };
-            self.earn(notes * NOTES);
+            let earned = self.rates().earned.made_in(game);
+            self.earn(Stock::from(game, earned * NOTES));
         }
         self.build.won(game);
     }
@@ -701,7 +703,7 @@ impl Game {
     /// Multiplies what a board solved by hand pays.
     fn hand_pay(&self, game: GameId) -> f64 {
         let faster = self.owned.pace(game) / Owned::default().pace(game);
-        let help = 1.0 + HELP[game as usize] * f64::from(self.owned.crew(game)) * faster;
+        let help = 1.0 + from_each_bot(game) * f64::from(self.owned.crew(game)) * faster;
         let build = self.build.hand(game) * self.surge(game);
         self.owned.pay(game) * self.acclaim_pay() * help * build
     }
@@ -722,8 +724,9 @@ impl Game {
     /// How the bots do without any Charge.
     fn plain_drive(&self) -> Drive {
         Drive {
-            pay: GameId::ALL
-                .map(|game| self.acclaim_pay() * self.owned.example(game) * self.build.bots(game)),
+            pay: Each::new(|game| {
+                self.acclaim_pay() * self.owned.example(game) * self.build.bots(game)
+            }),
             ..Drive::default()
         }
     }
@@ -750,12 +753,12 @@ impl Game {
         let mut left = 1.0;
         for game in GameId::ALL {
             if Plug::crew(game).is_some_and(|plug| self.power.has(plug)) {
-                drive.speed[game as usize] = self.owned.voltage();
+                drive.speed[game] = self.owned.voltage();
                 left -= power::TAKE;
             }
-            drive.pay[game as usize] *= self.surge(game);
+            drive.pay[game] *= self.surge(game);
         }
-        drive.pay[GameId::Snake as usize] *= left;
+        drive.pay[GameId::Snake] *= left;
         drive
     }
 
@@ -839,8 +842,8 @@ impl Game {
                 orders: self.crews.orders,
                 plots: self.owned.level(Upgrade::MinesPlots) + 1,
             },
-            hand_pay: GameId::ALL.map(|game| self.hand_pay(game)),
-            examples: GameId::ALL.map(|game| self.owned.example(game)),
+            hand_pay: Each::new(|game| self.hand_pay(game)),
+            examples: Each::new(|game| self.owned.example(game)),
             build: BuildView {
                 edition: self.editions.number,
                 acclaim: self.editions.acclaim,
@@ -905,7 +908,7 @@ impl Game {
                     }
                 }),
                 holds: power::HOLDS,
-                running: GameId::ALL.map(|game| {
+                running: Each::new(|game| {
                     let Surge { left, lasts } = self.power.surge(game);
                     let left = left.ceil();
                     Surge { left, lasts }
@@ -1020,9 +1023,9 @@ pub struct View {
     pub offers: Vec<Offer>,
     pub crews: CrewView,
     /// What hand-solved boards are multiplied by, in the order of [`GameId`].
-    pub hand_pay: [f64; 4],
+    pub hand_pay: Each<f64>,
     /// What the player's tools multiply the pay of each game's bots by.
-    pub examples: [f64; 4],
+    pub examples: Each<f64>,
     pub build: BuildView,
     /// Seconds that bots keep working while the game is closed.
     pub night: f64,
@@ -1034,7 +1037,7 @@ pub struct View {
     /// Missing until Snake is open.
     pub snake: Option<SnakeDesk>,
     /// Whether each helper is switched on, in the order of [`GameId`].
-    pub helping: [bool; 4],
+    pub helping: Each<bool>,
     /// Missing until something can be plugged in.
     pub power: Option<PowerView>,
     /// Missing until there is a queue.
@@ -1079,7 +1082,7 @@ pub struct SurgeView {
     pub holds: f64,
     /// The surge of each game, in the order of [`GameId`]. What is left of it is
     /// rounded up to whole seconds.
-    pub running: [Surge; 4],
+    pub running: Each<Surge>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
@@ -1294,7 +1297,7 @@ mod tests {
             }
             plug(&mut game, Plug::Tower);
             // Only the bots count here, and helpers don't work while away.
-            game.helpers.on = [false; 4];
+            game.helpers.on = Each::all(false);
             game.stock = Stock::default();
             game.advance(0.0);
             for second in 1..=4 * 3600 {
@@ -1322,7 +1325,7 @@ mod tests {
             game.stock,
             Stock::hours(100.0 * voltage) + Stock::charge(50.0)
         );
-        game.helpers.on = [false; 4];
+        game.helpers.on = Each::all(false);
         game.play_on(4.0);
         assert!((game.stock.charge - (50.0 - before)).abs() < 1e-9);
         game.stock = Stock::default();
@@ -1346,15 +1349,20 @@ mod tests {
         assert!((during.rates.hours / before.rates.hours - 3.0).abs() < 1e-9);
         assert_eq!(during.rates.alloy, before.rates.alloy);
         assert_eq!(during.rates.charge, before.rates.charge);
-        assert!((during.hand_pay[2] / before.hand_pay[2] - 3.0).abs() < 1e-9);
-        assert_eq!(during.hand_pay[0], before.hand_pay[0]);
+        assert!(
+            (during.hand_pay[GameId::Tower] / before.hand_pay[GameId::Tower] - 3.0).abs() < 1e-9
+        );
+        assert_eq!(
+            during.hand_pay[GameId::Mines],
+            before.hand_pay[GameId::Mines]
+        );
         let price = before.power.unwrap().surge.unwrap().choices[1].price;
         assert_eq!(during.stock.charge, 1e6 - price);
         for second in 1..=61 {
             game.advance(f64::from(second) * 1000.0);
         }
         let running = game.view().power.unwrap().surge.unwrap().running;
-        assert_eq!(running.map(|surge| surge.left), [0.0; 4]);
+        assert_eq!(running.map(|surge| surge.left), Each::all(0.0));
     }
 
     #[test]
@@ -1480,13 +1488,13 @@ mod tests {
     #[test]
     fn a_helper_can_be_switched_off() {
         let mut game = with_everything();
-        for (at, game_id) in GameId::ALL.into_iter().enumerate() {
+        for id in GameId::ALL {
             let help = Action::Help {
-                game: game_id,
+                game: id,
                 on: false,
             };
             game.act(help).unwrap();
-            assert!(!game.view().helping[at]);
+            assert!(!game.view().helping[id]);
         }
         let before = game.view();
         for second in 0..60 {
@@ -1554,7 +1562,7 @@ mod tests {
         assert_eq!(view.stock, Stock::default());
         assert_eq!((view.merge, view.tower), (None, None));
         assert_eq!(view.snake, None);
-        assert_eq!(view.hand_pay, [1.2; 4]);
+        assert_eq!(view.hand_pay, Each::all(1.2));
         assert_eq!(game.act(Action::Publish), Err(MoveError::NotNow));
         let price = |upgrade: Upgrade| {
             let offers = view.offers.iter();

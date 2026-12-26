@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
 
-use crate::shop::GameId;
+use crate::{each::Each, shop::GameId};
 
 /// Three branches of five. Each talent needs the one before it in its branch.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -126,7 +126,7 @@ pub struct Form {
     /// Time the bots have run without interruption.
     pub momentum: f64,
     /// How much longer each game's bots stay trained.
-    pub training: [f64; GameId::ALL.len()],
+    pub training: Each<f64>,
     /// Time left until hand play counts as over.
     pub playing: f64,
     last_won: Option<GameId>,
@@ -208,7 +208,7 @@ impl Build {
         if self.talents.contains(&Talent::Momentum) {
             form.momentum = (form.momentum + rested).min(longest);
         }
-        for left in &mut form.training {
+        for left in form.training.iter_mut() {
             *left = (*left - seconds).max(0.0);
         }
     }
@@ -239,8 +239,9 @@ impl Build {
         }
         if self.talents.contains(&Talent::Apprentices) {
             let everyone = self.talents.contains(&Talent::OpenLessons);
-            for (at, left) in form.training.iter_mut().enumerate() {
-                if everyone || at == game as usize {
+            for other in GameId::ALL {
+                if everyone || other == game {
+                    let left = &mut form.training[other];
                     *left = (*left + TRAINING).min(MOST_TRAINING);
                 }
             }
@@ -284,7 +285,7 @@ impl Build {
 
     /// Multiplies what the bots of a game earn.
     pub fn bots(&self, game: GameId) -> f64 {
-        let trained = self.form.training[game as usize] > 0.0;
+        let trained = self.form.training[game] > 0.0;
         self.momentum() * if trained { 1.0 + TRAINING_PAY } else { 1.0 }
     }
 
@@ -311,7 +312,7 @@ impl Build {
     /// Starts a new edition. Streak and focus belong to the player and stay.
     pub fn turn_page(&mut self) {
         self.form.momentum = 0.0;
-        self.form.training = Default::default();
+        self.form.training = Each::default();
     }
 
     /// Unlearns everything, and with it whatever had built up.

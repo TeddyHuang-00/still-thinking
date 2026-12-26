@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     averages,
+    each::Each,
     merge::{self, bot::Step, slide},
     mines::{self, MinesSize},
     pay,
@@ -87,16 +88,16 @@ pub struct Crews {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Drive {
     /// Multiplies what they earn.
-    pub pay: [f64; GameId::ALL.len()],
+    pub pay: Each<f64>,
     /// Multiplies how fast they work.
-    pub speed: [f64; GameId::ALL.len()],
+    pub speed: Each<f64>,
 }
 
 impl Default for Drive {
     fn default() -> Self {
         Self {
-            pay: [1.0; GameId::ALL.len()],
-            speed: [1.0; GameId::ALL.len()],
+            pay: Each::all(1.0),
+            speed: Each::all(1.0),
         }
     }
 }
@@ -131,10 +132,10 @@ impl Crews {
         rng: &mut Rng,
     ) -> Stock {
         let moves = |game: GameId| {
-            let bots = f64::from(owned.crew(game)) * drive.speed[game as usize];
+            let bots = f64::from(owned.crew(game)) * drive.speed[game];
             seconds * owned.pace(game) * bots
         };
-        let worth = |game: GameId| owned.pay(game) * drive.pay[game as usize];
+        let worth = |game: GameId| owned.pay(game) * drive.pay[game];
         let mut earned = Stock::default();
 
         let (skill, plot) = (owned.mines_skill(), self.orders.plot);
@@ -181,10 +182,10 @@ impl Crews {
     /// What the bots earn and spend in a second, on average, if ore never runs out.
     pub fn rates(&self, owned: &Owned, drive: Drive) -> Rates {
         let moves = |game: GameId| {
-            let bots = f64::from(owned.crew(game)) * drive.speed[game as usize];
+            let bots = f64::from(owned.crew(game)) * drive.speed[game];
             owned.pace(game) * bots
         };
-        let worth = |game: GameId| moves(game) * owned.pay(game) * drive.pay[game as usize];
+        let worth = |game: GameId| moves(game) * owned.pay(game) * drive.pay[game];
         let merging = averages::merging(owned.merge_skill(), owned.side());
         let working = f64::from(u8::from(self.orders.merging));
         Rates {
