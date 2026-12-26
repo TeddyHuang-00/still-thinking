@@ -290,7 +290,7 @@ const upgrades: Record<Upgrade, Sold> = {
   voltage: {
     name: 'Voltage',
     effect: (now, next) => `Plugged in: ×${times(now)} → ×${times(next)}`,
-    tip: 'Whatever is plugged in works harder, and takes more charge.',
+    tip: 'Whatever is plugged in works harder, for the same charge.',
   },
   surge: {
     name: 'Surge',
@@ -512,10 +512,10 @@ export const en = {
   power: {
     plugHand: 'Plug in my boards',
     plugCrew: 'Plug in these bots',
-    hand: (voltage: number) => `Pay ×${times(voltage)}, for charge`,
-    crew: (voltage: number, appetite: number) =>
-      `Speed ×${times(voltage)}, for ${amount(appetite)} charge/s`,
-    low: (share: number) => `Low on charge: ${Math.round(share * 100)}% power`,
+    hand: (voltage: number, takes: number) =>
+      `Pay ×${times(voltage)}, for ${takes * 100}% of your snakes’ charge`,
+    crew: (voltage: number, takes: number) =>
+      `Speed ×${times(voltage)}, for ${takes * 100}% of your snakes’ charge`,
     surge: (pay: number) => `Surge ×${times(pay)}`,
     price: (charge: number) => `${amount(charge)} charge`,
     left: (seconds: number) => `${seconds} s`,

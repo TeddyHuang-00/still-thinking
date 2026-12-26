@@ -1,6 +1,6 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
-  import { games, plugs } from '../engine/games'
+  import { plugs } from '../engine/games'
   import type { Plug } from '../engine/protocol'
   import { text } from '../text'
   import Switch from './Switch.svelte'
@@ -11,10 +11,8 @@
   const power = $derived(engine.power!)
   const on = $derived(power.plugged[plugs.indexOf(plug)]!)
   const note = $derived.by(() => {
-    if (plug === 'hand') return words.hand(power.voltage)
-    if (on && power.share < 0.995) return words.low(power.share)
-    const appetite = power.appetite[games.indexOf(plug)]!
-    return words.crew(power.voltage, appetite)
+    const effect = plug === 'hand' ? words.hand : words.crew
+    return effect(power.voltage, power.takes)
   })
 </script>
 

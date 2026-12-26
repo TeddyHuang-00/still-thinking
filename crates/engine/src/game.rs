@@ -103,10 +103,6 @@ const FIRST_ACCLAIM: f64 = 2.5e7;
 /// Longer gaps than this count as time away, in seconds.
 const AWAY: f64 = 15.0;
 
-/// Full power needs Charge for this many seconds. Must be more than [`AWAY`], so
-/// that no single step can take more than there is.
-const FADE: f64 = 20.0;
-
 /// What happened while the game was closed.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
@@ -183,11 +179,6 @@ pub struct Game {
     queue: Vec<Upgrade>,
     #[serde(skip)]
     paid: Paid,
-}
-
-/// The part of what is wanted that there is.
-fn share(wanted: f64, there: f64) -> f64 {
-    if wanted > there { there / wanted } else { 1.0 }
 }
 
 /// The tower that every edition starts with.
@@ -452,6 +443,8 @@ impl Game {
     /// Lets some seconds pass on the player's own desks: helpers make their moves,
     /// and a snake keeps going. Time that passes in [`Game::advance`] includes this.
     pub fn play_on(&mut self, seconds: f64) {
+        let taken = self.taken() * seconds;
+        self.stock.charge = (self.stock.charge - taken).max(0.0);
         self.help(seconds);
         let tools = self.snake_tools();
         let played = self.snake.crawl(seconds, &tools, &mut self.rng);
@@ -542,14 +535,9 @@ impl Game {
     /// Earns something by hand.
     fn pay(&mut self, mut earned: Stock) {
         if self.power.has(Plug::Hand) {
-            let extra = Stock {
-                charge: 0.0,
-                ..earned
-            } * (self.owned.voltage() - 1.0);
-            let cost = power::cost(extra);
-            let share = share(cost, self.stock.charge);
-            earned += extra * share;
-            self.stock.charge -= cost * share;
+            let charge = earned.charge;
+            earned = earned * self.owned.voltage();
+            earned.charge = charge;
         }
         if earned.value() > 0.0 {
             self.paid.number += 1;
@@ -744,48 +732,39 @@ impl Game {
             .over(1.0, self.stock.ore)
     }
 
-    /// The Charge that a plugged in crew needs each second.
-    fn appetite(&self, game: GameId, earned: Stock) -> f64 {
-        let own = match game {
-            GameId::Mines => Stock::ore(earned.ore),
-            GameId::Merge => Stock::alloy(earned.alloy),
-            GameId::Tower => Stock::hours(earned.hours),
-            GameId::Snake => Stock::default(),
-        };
-        power::cost(own * (self.owned.voltage() - 1.0))
+    /// The Charge that the snakes make in a second, before any plug takes some.
+    fn made(&self) -> f64 {
+        let rates = self.crews.rates(&self.owned, self.plain_drive());
+        rates.earned.charge
     }
 
-    /// The Charge that may be used each second. When there is little left, power
-    /// fades instead of stopping at once.
-    fn supply(&self) -> f64 {
-        self.stock.charge / FADE
-    }
-
-    /// How the bots do with some Charge to use each second, and how much of it they
-    /// take. If it isn't enough, whatever is plugged in shares it.
-    fn drive(&self, supply: f64) -> (Drive, f64) {
-        let mut drive = self.plain_drive();
-        let is_plugged = |game| Plug::crew(game).is_some_and(|plug| self.power.has(plug));
-        let mut drain = 0.0;
-        if GameId::ALL.into_iter().any(is_plugged) {
-            let earned = self.plain_flow().earned;
-            for game in GameId::ALL.into_iter().filter(|&game| is_plugged(game)) {
-                drain += self.appetite(game, earned);
-            }
-            let share = share(drain, supply);
-            drain *= share;
-            for game in GameId::ALL.into_iter().filter(|&game| is_plugged(game)) {
-                drive.speed[game as usize] += share * (self.owned.voltage() - 1.0);
-            }
+    /// The Charge that the player's own boards take in a second. They take none
+    /// while the player is away.
+    fn taken(&self) -> f64 {
+        if self.power.has(Plug::Hand) {
+            power::TAKE * self.made()
+        } else {
+            0.0
         }
+    }
+
+    /// How the bots do with the help of all Charge at work now.
+    fn drive(&self) -> Drive {
+        let mut drive = self.plain_drive();
+        let mut left = 1.0;
         for game in GameId::ALL {
+            if Plug::crew(game).is_some_and(|plug| self.power.has(plug)) {
+                drive.speed[game as usize] = self.owned.voltage();
+                left -= power::TAKE;
+            }
             drive.pay[game as usize] *= self.surge(game);
         }
-        (drive, drain)
+        drive.pay[GameId::Snake as usize] *= left;
+        drive
     }
 
     fn rates(&self) -> Rates {
-        self.crews.rates(&self.owned, self.drive(self.supply()).0)
+        self.crews.rates(&self.owned, self.drive())
     }
 
     /// Lets time pass until `now`, in milliseconds since 1970. After a long gap
@@ -799,11 +778,10 @@ impl Game {
             self.snake.pause();
             return Some(self.rest(seconds));
         }
-        let (drive, drain) = self.drive(self.supply());
+        let drive = self.drive();
         let earned = self
             .crews
             .work(seconds, &self.owned, drive, &mut self.stock, &mut self.rng);
-        self.stock.charge = (self.stock.charge - drain * seconds).max(0.0);
         self.editions.lifetime += earned.value();
         self.power.pass(seconds);
         self.run_errands();
@@ -824,19 +802,9 @@ impl Game {
         // Nobody is there to make use of it.
         self.power.pass(seconds);
         for _ in 0..slices as u32 {
-            // Over this long, what the snakes make can be used at once.
-            let made = self.plain_flow().earned.charge;
-            let (drive, drain) = self.drive(self.stock.charge / slice + made);
-            let flow = self
-                .crews
-                .rates(&self.owned, drive)
-                .over(slice, self.stock.ore);
+            let flow = self.rates().over(slice, self.stock.ore);
             self.earn(flow.earned);
-            let used = Stock {
-                ore: flow.ore_used,
-                charge: drain * slice,
-                ..Stock::default()
-            };
+            let used = Stock::ore(flow.ore_used);
             self.stock -= used;
             // Rounding must not leave a debt.
             self.stock = self.stock.map(|amount| amount.max(0.0));
@@ -855,16 +823,12 @@ impl Game {
     }
 
     pub fn view(&self) -> View {
-        let (drive, drain) = self.drive(self.supply());
-        let flow = self
-            .crews
-            .rates(&self.owned, drive)
-            .over(1.0, self.stock.ore);
+        let flow = self.rates().over(1.0, self.stock.ore);
         View {
             stock: self.stock,
             rates: Stock {
                 ore: flow.earned.ore - flow.ore_used,
-                charge: flow.earned.charge - drain,
+                charge: flow.earned.charge - self.taken(),
                 ..flow.earned
             },
             ore_used: flow.ore_used,
@@ -928,17 +892,11 @@ impl Game {
         if !self.owned.has(Upgrade::Plug) {
             return None;
         }
-        let earned = self.plain_flow().earned;
-        let hungry = GameId::ALL
-            .into_iter()
-            .filter(|&game| Plug::crew(game).is_some_and(|plug| self.power.has(plug)));
-        let wanted = hungry.map(|game| self.appetite(game, earned)).sum();
         Some(PowerView {
             sockets: self.owned.sockets(),
             voltage: self.owned.voltage(),
             plugged: Plug::ALL.map(|plug| self.power.has(plug)),
-            appetite: GameId::ALL.map(|game| self.appetite(game, earned)),
-            share: share(wanted, self.supply()),
+            takes: power::TAKE,
             surge: self.owned.has(Upgrade::Surge).then(|| {
                 let price = self.surge_price();
                 SurgeView {
@@ -1100,10 +1058,8 @@ pub struct PowerView {
     pub voltage: f64,
     /// Whether each [`Plug`] is in, in their order.
     pub plugged: [bool; 4],
-    /// The Charge that each crew needs in a second, in the order of [`GameId`].
-    pub appetite: [f64; 4],
-    /// The part of the power that there is enough Charge for, from 0 to 1.
-    pub share: f64,
+    /// The part of what the snakes make that each plug takes.
+    pub takes: f64,
     /// Missing until surges are possible.
     pub surge: Option<SurgeView>,
 }
@@ -1297,106 +1253,66 @@ mod tests {
         }
     }
 
-    /// A game whose tower bots want more Charge than its snakes make.
-    fn tower_town() -> Game {
-        let mut game = with_everything();
-        for _ in 0..6 {
-            game.owned.add(Upgrade::TowerCrew);
-        }
-        for _ in 0..13 {
-            game.owned.add(Upgrade::TowerPace);
-        }
-        game.crews.hire(&game.owned);
-        game
-    }
-
     fn plug(game: &mut Game, plug: Plug) {
         game.act(Action::Plug { plug, on: true }).unwrap();
     }
 
     #[test]
-    fn a_plugged_in_crew_works_faster_for_half_the_value_it_adds() {
+    fn a_plugged_in_crew_works_faster_for_a_quarter_of_the_charge() {
         let mut game = with_everything();
-        game.stock = Stock::ore(1e9) + Stock::charge(1e9);
+        // However little there is in stock, and however much the crew earns.
+        game.stock = Stock::ore(1e9);
         let before = game.view();
         plug(&mut game, Plug::Merge);
         let after = game.view();
-        assert_eq!(after.power.as_ref().unwrap().share, 1.0);
-        let more = after.rates.alloy - before.rates.alloy;
-        assert!(
-            (after.rates.alloy / before.rates.alloy - after.power.unwrap().voltage).abs() < 1e-9
-        );
+        let voltage = after.power.unwrap().voltage;
+        assert!((after.rates.alloy / before.rates.alloy - voltage).abs() < 1e-9);
         assert_eq!(after.rates.hours, before.rates.hours);
-        let cost = Stock::charge(before.rates.charge - after.rates.charge).value();
-        assert!((cost / Stock::alloy(more).value() - 0.5).abs() < 1e-9);
+        assert!((after.rates.charge / before.rates.charge - 0.75).abs() < 1e-9);
     }
 
     #[test]
-    fn little_charge_gives_little_power() {
-        let mut game = tower_town();
-        game.helpers.on = [false; 4];
-        plug(&mut game, Plug::Tower);
-        game.stock = Stock::default();
-        assert_eq!(game.view().power.unwrap().share, 0.0);
-        for second in 1..2000 {
-            game.advance(f64::from(second) * 1000.0);
-            assert!(game.stock.is_valid());
-        }
-        let view = game.view();
-        let share = view.power.unwrap().share;
-        assert!(share > 0.1 && share < 0.6, "{share}");
-        game.act(Action::Plug {
-            plug: Plug::Tower,
-            on: false,
-        })
-        .unwrap();
-        assert!(game.view().rates.charge > 0.0);
-    }
-
-    #[test]
-    fn power_lasts_as_long_while_the_player_is_away() {
+    fn plugs_take_as_much_while_the_player_is_away() {
         let earned = |live: bool| {
-            let mut game = tower_town();
+            let mut game = with_everything();
+            for _ in 0..13 {
+                game.owned.add(Upgrade::SnakePace);
+            }
             plug(&mut game, Plug::Tower);
-            game.stock = Stock::charge(1000.0);
             // Only the bots count here, and helpers don't work while away.
             game.helpers.on = [false; 4];
+            game.stock = Stock::default();
             game.advance(0.0);
             for second in 1..=4 * 3600 {
                 if live || second == 4 * 3600 {
                     game.advance(f64::from(second) * 1000.0);
                 }
             }
-            let left = game.stock.charge;
-            assert!(left < 50.0, "nearly all of it was used, not {left}");
-            game.stock.hours
+            game.stock.charge
         };
         let (live, away) = (earned(true), earned(false));
         assert!((away / live - 1.0).abs() < 0.05, "{away} {live}");
     }
 
     #[test]
-    fn boards_that_are_plugged_in_pay_more_for_charge() {
-        let pay = |plugged: bool, charge: f64| {
-            let mut game = with_everything();
-            game.build.moved();
-            if plugged {
-                plug(&mut game, Plug::Hand);
-            }
-            game.stock = Stock::charge(charge);
-            game.pay(Stock::hours(100.0));
-            game.stock
-        };
-        assert_eq!(pay(false, 50.0), Stock::hours(100.0) + Stock::charge(50.0));
-        // Half as much again, for half of what that is worth.
-        let extra = 100.0 * (with_everything().owned.voltage() - 1.0);
-        let cost = 0.5 * extra * 5.0 / 10.0;
+    fn boards_that_are_plugged_in_pay_more_and_take_charge_only_while_there() {
+        let mut game = with_everything();
+        game.build.moved();
+        let before = game.view().rates.charge;
+        plug(&mut game, Plug::Hand);
+        assert!((game.view().rates.charge / before - 0.75).abs() < 1e-9);
+        game.stock = Stock::default();
+        game.pay(Stock::hours(100.0) + Stock::charge(50.0));
+        let voltage = game.owned.voltage();
         assert_eq!(
-            pay(true, 50.0),
-            Stock::hours(100.0 + extra) + Stock::charge(50.0 - cost)
+            game.stock,
+            Stock::hours(100.0 * voltage) + Stock::charge(50.0)
         );
-        let short = pay(true, cost / 2.0);
-        assert!((short.hours - (100.0 + extra / 2.0)).abs() < 1e-9 && short.charge < 1e-9);
+        game.helpers.on = [false; 4];
+        game.play_on(4.0);
+        assert!((game.stock.charge - (50.0 - before)).abs() < 1e-9);
+        game.stock = Stock::default();
+        assert!((game.rest(1000.0).earned.charge / (1000.0 * before) - 1.0).abs() < 1e-9);
     }
 
     #[test]

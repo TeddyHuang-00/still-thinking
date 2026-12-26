@@ -1,6 +1,7 @@
 //! What Charge is for: driving whatever is plugged in, and surges.
 //!
-//! Charge never adds to Charge. Otherwise it could pay for itself without end.
+//! Plugs are priced by what the snakes make, whatever the other games earn. Charge
+//! never adds to Charge. Otherwise it could pay for itself without end.
 
 use serde::{Deserialize, Serialize};
 
@@ -42,15 +43,19 @@ pub const SURGES: [f64; 4] = [1.0, 3.0, 4.0, 5.0];
 /// How much faster whatever is plugged in works, at each level of the voltage.
 pub const VOLTAGES: [f64; 4] = [0.5, 0.75, 1.0, 1.5];
 
-/// What Charge costs, compared with the value of what it adds. Below 1 it is a
-/// bargain, which is the reason to make any.
+/// The part of what the snakes make that each plug takes. All sockets together
+/// must leave some.
+pub const TAKE: f64 = 0.25;
+
+/// What a surge costs, compared with the value of what it adds. Below 1 it is a
+/// bargain, which is the reason to make any Charge.
 const COST: f64 = 0.5;
 
 /// The least that a surge costs.
 const CHEAPEST: f64 = 50.0;
 
 /// The Charge that pays for something worth this much more.
-pub fn cost(extra: Stock) -> f64 {
+fn cost(extra: Stock) -> f64 {
     COST * extra.value() / Stock::charge(1.0).value()
 }
 
@@ -136,6 +141,12 @@ mod tests {
         assert!(power.has(Plug::Mines) && power.has(Plug::Hand));
         assert!(!power.has(Plug::Tower));
         assert!(power.is_valid(2) && !power.is_valid(1));
+    }
+
+    #[test]
+    fn every_socket_can_be_used_at_once() {
+        let most = crate::shop::Upgrade::Plug.highest().unwrap();
+        assert!(TAKE * f64::from(most) < 1.0);
     }
 
     #[test]

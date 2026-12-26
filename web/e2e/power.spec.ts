@@ -31,10 +31,11 @@ test('bots that are plugged in work faster for charge', async ({ page }) => {
   await expect(page.getByRole('switch', { name: /^Plug in/ })).toHaveCount(0)
 })
 
-test('power fades when there is no charge', async ({ page }) => {
+test('a plug works at full power however little charge there is', async ({ page }) => {
   await openPowered(page, { plug: 1 }, 0)
+  const hours = await rate(page, 'hours')
   await page.getByRole('switch', { name: /^Plug in these bots/ }).click()
-  await expect(page.getByText(/^Low on charge: \d+% power$/)).toBeVisible()
+  await expect.poll(async () => (await rate(page, 'hours')) / hours).toBeCloseTo(1.5, 1)
 })
 
 test('a surge pays three times as much for a while', async ({ page }) => {
