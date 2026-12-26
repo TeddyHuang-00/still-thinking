@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     merge,
     mines::{self, MinesSize},
+    power::{SURGES, VOLTAGES},
     snake::{self, COURTS, Speed},
     stock::Stock,
     tower::{self, plan::TALLEST},
@@ -123,6 +124,12 @@ pub enum Upgrade {
     /// Eats food from a distance.
     SnakeReach,
     SnakeNext,
+    /// Lets Charge drive bots or the player's own boards.
+    Plug,
+    /// Gives whatever is plugged in more power.
+    Voltage,
+    /// Makes everything pay far more for a minute.
+    Surge,
     /// Bots keep working for longer while the game is closed.
     Nights,
     /// Every bot works faster.
@@ -193,7 +200,7 @@ impl Terms {
 }
 
 impl Upgrade {
-    pub const ALL: [Self; 59] = [
+    pub const ALL: [Self; 62] = [
         Self::MinesChord,
         Self::MinesFlags,
         Self::MinesChain,
@@ -249,6 +256,9 @@ impl Upgrade {
         Self::SnakeOpen,
         Self::SnakeReach,
         Self::SnakeNext,
+        Self::Plug,
+        Self::Surge,
+        Self::Voltage,
         Self::SnakeYield,
         Self::SnakeCrew,
         Self::SnakePace,
@@ -337,6 +347,10 @@ impl Upgrade {
             Self::SnakeOpen => tool(Self::SnakeSkin, charge, &[1e6]).since_edition(2),
             Self::SnakeNext => tool(Self::SnakeHelper, hours, &[60e3]).since_edition(4),
             Self::SnakeReach => tool(Self::SnakeOpen, charge, &[10e6, 1e9]).since_edition(5),
+
+            Self::Plug => tool(Self::SnakeCrew, charge, &[800.0, 150e3, 50e6]),
+            Self::Surge => tool(Self::Plug, charge, &[6000.0, 5e6, 5e9]),
+            Self::Voltage => tool(Self::Plug, charge, &[300e3, 30e6, 10e9]).since_edition(2),
         }
     }
 
@@ -451,6 +465,8 @@ impl Owned {
             Upgrade::SnakeCourt => f64::from(COURTS[(level as usize).min(COURTS.len() - 1)]),
             Upgrade::SnakeSpeed => fastest(level).pace(),
             Upgrade::TowerGrip => 1.0 + steps,
+            Upgrade::Voltage => 1.0 + VOLTAGES[(level as usize).min(VOLTAGES.len() - 1)],
+            Upgrade::Surge => SURGES[(level as usize).min(SURGES.len() - 1)],
             _ => steps,
         }
     }
@@ -599,6 +615,21 @@ impl Owned {
     /// Seconds that bots keep working while the game is closed.
     pub fn night(&self) -> f64 {
         self.total(Upgrade::Nights) * 3600.0
+    }
+
+    /// How many things can be plugged in at once.
+    pub fn sockets(&self) -> u32 {
+        self.level(Upgrade::Plug)
+    }
+
+    /// Multiplies the speed of whatever is plugged in.
+    pub fn voltage(&self) -> f64 {
+        self.total(Upgrade::Voltage)
+    }
+
+    /// What a surge multiplies pay by.
+    pub fn surge(&self) -> f64 {
+        self.total(Upgrade::Surge)
     }
 
     pub fn mines_skill(&self) -> mines::solver::Skill {

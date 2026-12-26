@@ -21,7 +21,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.getByRole('button', { name: 'How to play' }).click()
     expect(await faults(page), 'cards').toEqual([])
     await page.getByRole('button', { name: 'Let’s play' }).click()
-    await loadSave(page, busyGame())
+    await loadSave(page, busyGame({ owned: { plug: 1, surge: 1 } }))
     for (const name of pages) {
       await go(page, name)
       await expect(page.locator('main h2')).toBeVisible()
@@ -64,7 +64,10 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   await page.getByRole('button', { name: 'Let’s play' }).click()
   const stock = { ore: 123_456, alloy: 98_765.4, hours: 0.0123, charge: 99_999 }
   // Without a head start, new boards are untouched and may be swapped freely.
-  await loadSave(page, busyGame({ stock, owned: { minesOpening: 0, minesPlots: 4 } }))
+  await loadSave(
+    page,
+    busyGame({ stock, owned: { minesOpening: 0, minesPlots: 4, plug: 1, surge: 1 } }),
+  )
   const sizes = page.getByRole('group', { name: 'Board size' })
   for (const size of ['Small', 'Medium', 'Large', 'Huge', 'Expert']) {
     await sizes.getByText(size).click()
@@ -93,7 +96,8 @@ test('the first load is under 300 kB', async ({ page }) => {
 test('nothing moves for players who prefer less motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await open(page)
-  await loadSave(page, busyGame({ owned: { ...plainTower, minesSweep: 0, minesHelper: 0 } }))
+  const owned = { ...plainTower, minesSweep: 0, minesHelper: 0, plug: 1, surge: 1 }
+  await loadSave(page, busyGame({ owned }))
   // Collects everything that changes place or size from now on.
   await page.evaluate(() => {
     const moves = new Set<string>()
@@ -120,6 +124,7 @@ test('nothing moves for players who prefer less motion', async ({ page }) => {
   for (const key of ['ArrowLeft', 'ArrowDown', 'ArrowRight']) await page.keyboard.press(key)
   await page.waitForTimeout(300)
   await go(page, 'Hanoi')
+  await page.keyboard.press('c')
   for (const key of ['n', '1', '3']) await page.keyboard.press(key)
   await page.waitForTimeout(300)
   await page.keyboard.press('u')

@@ -1,7 +1,10 @@
-import type { GameId, Stock } from './protocol'
+import type { GameId, Plug, Stock } from './protocol'
 
 /** Every game, in the order that the engine lists them. */
 export const games: GameId[] = ['mines', 'merge', 'tower', 'snake']
+
+/** Everything that can be plugged in, in the order that the engine lists it. */
+export const plugs: Plug[] = ['mines', 'merge', 'tower', 'hand']
 
 /** What each game makes. */
 export const makes: Record<GameId, keyof Stock> = {

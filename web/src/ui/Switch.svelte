@@ -1,15 +1,20 @@
 <script lang="ts">
   interface Props {
     label: string
+    /** A few more words, in small type. */
+    note?: string
     on: boolean
     onchange: (on: boolean) => void
   }
 
-  let { label, on, onchange }: Props = $props()
+  let { label, note, on, onchange }: Props = $props()
 </script>
 
 <button type="button" role="switch" aria-checked={on} onclick={() => onchange(!on)}>
-  {label}
+  <span>
+    {label}
+    {#if note}<small>{note}</small>{/if}
+  </span>
   <span class="track"><span class="knob"></span></span>
 </button>
 
@@ -30,6 +35,14 @@
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
+  }
+
+  small {
+    display: block;
+    color: var(--text-soft);
+    font-size: 0.85rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
   }
 
   .track {

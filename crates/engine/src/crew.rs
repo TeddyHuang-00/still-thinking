@@ -83,8 +83,23 @@ pub struct Crews {
     snake: Crew<snake::bot::Bot>,
 }
 
-/// Multiplies what the bots of each game earn.
-pub type Boost = [f64; GameId::ALL.len()];
+/// What makes the bots of each game better than their upgrades alone would.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Drive {
+    /// Multiplies what they earn.
+    pub pay: [f64; GameId::ALL.len()],
+    /// Multiplies how fast they work.
+    pub speed: [f64; GameId::ALL.len()],
+}
+
+impl Default for Drive {
+    fn default() -> Self {
+        Self {
+            pay: [1.0; GameId::ALL.len()],
+            speed: [1.0; GameId::ALL.len()],
+        }
+    }
+}
 
 impl Crews {
     /// Hires until every owned bot has a board.
@@ -111,12 +126,15 @@ impl Crews {
         &mut self,
         seconds: f64,
         owned: &Owned,
-        boost: Boost,
+        drive: Drive,
         stock: &mut Stock,
         rng: &mut Rng,
     ) -> Stock {
-        let moves = |game: GameId| seconds * owned.pace(game) * f64::from(owned.crew(game));
-        let worth = |game: GameId| owned.pay(game) * boost[game as usize];
+        let moves = |game: GameId| {
+            let bots = f64::from(owned.crew(game)) * drive.speed[game as usize];
+            seconds * owned.pace(game) * bots
+        };
+        let worth = |game: GameId| owned.pay(game) * drive.pay[game as usize];
         let mut earned = Stock::default();
 
         let (skill, plot) = (owned.mines_skill(), self.orders.plot);
@@ -161,9 +179,12 @@ impl Crews {
     }
 
     /// What the bots earn and spend in a second, on average, if ore never runs out.
-    pub fn rates(&self, owned: &Owned, boost: Boost) -> Rates {
-        let moves = |game: GameId| owned.pace(game) * f64::from(owned.crew(game));
-        let worth = |game: GameId| moves(game) * owned.pay(game) * boost[game as usize];
+    pub fn rates(&self, owned: &Owned, drive: Drive) -> Rates {
+        let moves = |game: GameId| {
+            let bots = f64::from(owned.crew(game)) * drive.speed[game as usize];
+            owned.pace(game) * bots
+        };
+        let worth = |game: GameId| moves(game) * owned.pay(game) * drive.pay[game as usize];
         let merging = averages::merging(owned.merge_skill(), owned.side());
         let working = f64::from(u8::from(self.orders.merging));
         Rates {
@@ -230,14 +251,24 @@ pub struct Rates {
 impl Rates {
     /// The change over some seconds, given the ore at the start. Merging slows to
     /// whatever the ore allows.
-    pub fn over(self, seconds: f64, ore: f64) -> (Stock, f64) {
+    pub fn over(self, seconds: f64, ore: f64) -> Flow {
         let earned = self.earned * seconds;
         let wanted = self.ore_used * seconds;
         let used = wanted.min(ore + earned.ore);
         let share = if wanted > 0.0 { used / wanted } else { 1.0 };
         let alloy = earned.alloy * share;
-        (Stock { alloy, ..earned }, used)
+        Flow {
+            earned: Stock { alloy, ..earned },
+            ore_used: used,
+        }
     }
+}
+
+/// What bots earn and use up over some time.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Flow {
+    pub earned: Stock,
+    pub ore_used: f64,
 }
 
 /// A bot's Minesweeper board.
@@ -311,10 +342,13 @@ mod tests {
         let (mut stock, mut rng) = (Stock::ore(1e6), Rng::new(3));
         let mut lived = Stock::default();
         for _ in 0..8 * 3600 {
-            lived += crews.work(1.0, &owned, [1.0; 4], &mut stock, &mut rng);
+            lived += crews.work(1.0, &owned, Drive::default(), &mut stock, &mut rng);
         }
         let used = 1e6 + lived.ore - stock.ore;
-        let (expected, expected_used) = crews.rates(&owned, [1.0; 4]).over(8.0 * 3600.0, 1e6);
+        let expected = crews
+            .rates(&owned, Drive::default())
+            .over(8.0 * 3600.0, 1e6);
+        let (expected, expected_used) = (expected.earned, expected.ore_used);
         for (lived, expected) in [
             (lived.ore, expected.ore),
             (lived.alloy, expected.alloy),
@@ -338,11 +372,11 @@ mod tests {
         crews.hire(&owned);
         let (mut stock, mut rng) = (Stock::ore(250.0), Rng::new(3));
         for _ in 0..2_000 {
-            crews.work(1.0, &owned, [1.0; 4], &mut stock, &mut rng);
+            crews.work(1.0, &owned, Drive::default(), &mut stock, &mut rng);
             assert!(stock.is_valid());
         }
-        let (gained, used) = crews.rates(&owned, [1.0; 4]).over(1000.0, 0.0);
-        assert!((used - gained.ore).abs() < 1e-6 && gained.alloy > 0.0);
+        let flow = crews.rates(&owned, Drive::default()).over(1000.0, 0.0);
+        assert!((flow.ore_used - flow.earned.ore).abs() < 1e-6 && flow.earned.alloy > 0.0);
     }
 
     #[test]
@@ -352,9 +386,9 @@ mod tests {
         crews.orders.merging = false;
         crews.hire(&owned);
         let (mut stock, mut rng) = (Stock::ore(1e6), Rng::new(3));
-        let earned = crews.work(100.0, &owned, [1.0; 4], &mut stock, &mut rng);
+        let earned = crews.work(100.0, &owned, Drive::default(), &mut stock, &mut rng);
         assert_eq!(earned.alloy, 0.0);
         assert!(stock.ore >= 1e6);
-        assert_eq!(crews.rates(&owned, [1.0; 4]).ore_used, 0.0);
+        assert_eq!(crews.rates(&owned, Drive::default()).ore_used, 0.0);
     }
 }

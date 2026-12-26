@@ -43,6 +43,7 @@ class EngineClient {
   crews = $derived(this.view?.crews)
   offers = $derived(this.view?.offers)
   build = $derived(this.view?.build)
+  power = $derived(this.view?.power)
   /** Whether there is anything to spend or to risk yet. */
   hasStarted = $derived.by(() => {
     if (!this.view) return false

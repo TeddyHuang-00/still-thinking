@@ -7,6 +7,7 @@
   import { appearance } from './themes/appearance.svelte'
   import AwayDialog from './ui/AwayDialog.svelte'
   import Button from './ui/Button.svelte'
+  import Drain from './ui/Drain.svelte'
   import CopyButton from './ui/CopyButton.svelte'
   import Nav, { type PageId } from './ui/Nav.svelte'
   import Notice from './ui/Notice.svelte'
@@ -48,6 +49,8 @@
     if (engine.snake) met.push('charge')
     return met
   })
+
+  const surge = $derived(engine.power?.surge)
 
   let chosen = $state<PageId>('mines')
   /** A new edition closes pages, perhaps even the one being read. */
@@ -111,6 +114,9 @@
             <Nav {pages} current={page} label={text.pages} onchoose={(id) => (chosen = id)} />
           {/if}
           <StockBar stock={engine.view!.stock} rates={engine.view!.rates} {known} />
+          {#if surge && surge.left > 0}
+            <div class="surge"><Drain left={surge.left} lasts={surge.lasts} /></div>
+          {/if}
         </div>
         {#if page === 'mines'}
           <Mines />
@@ -173,6 +179,18 @@
     padding-block: 0.5rem;
     border-bottom: var(--line-width) solid var(--line);
     background: var(--background);
+  }
+
+  /* Runs along the line under the bar, on every page. */
+  .surge {
+    position: absolute;
+    inset: auto 0 -2px;
+    display: grid;
+    height: 4px;
+  }
+
+  .surge > :global(span) {
+    background: var(--snake-accent);
   }
 
   @media (max-width: 47.99rem) {

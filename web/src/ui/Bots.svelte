@@ -59,7 +59,6 @@
     /* Without this, the boards would claim their full width on a narrow page. */
     grid-template-columns: minmax(0, 1fr);
     gap: 0.6rem;
-    max-width: 40rem;
   }
 
   h3 {
@@ -82,5 +81,8 @@
     width: 100%;
     max-width: 8rem;
     aspect-ratio: 1;
+    /* Shows which bots run on Charge. */
+    outline: 3px solid var(--current, transparent);
+    transition: outline-color 200ms ease;
   }
 </style>

@@ -12,6 +12,8 @@ const uses: Partial<Record<Upgrade, string>> = {
   mergeHammer: 'smash',
   towerUndo: 'undo',
   towerLoose: 'force',
+  plug: 'plug',
+  surge: 'surge',
 }
 
 /** One tip at a time, about the newest tool. */
@@ -25,8 +27,8 @@ class Tips {
 
   noticed(action: Action) {
     const move = 'detail' in action && action.detail
-    const type = typeof move === 'object' && 'type' in move && move.type
-    if (this.current && type && uses[this.current] === type) this.dismiss()
+    const type = typeof move === 'object' && 'type' in move ? move.type : action.type
+    if (this.current && uses[this.current] === type) this.dismiss()
   }
 
   dismiss() {

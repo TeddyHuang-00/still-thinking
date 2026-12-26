@@ -52,5 +52,8 @@ export const icons: Partial<Record<Upgrade, string>> = {
     'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM3.5 10l6.5 1M14 11l6.5-1M12 14v7',
   snakeOpen: 'M8 4H4v16h4M16 4h4v16h-4M1 12h6M17 12h6M20 9l3 3-3 3',
   snakeReach: 'M3 12h11M14 12l5-4M14 12l5 4M5 8a5 5 0 0 0 0 8',
+  plug: 'M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5',
+  voltage: 'M4 20V10M10 20V6M16 20V2M2 20h18',
+  surge: 'M13 2L5 14h6l-1 8 8-12h-6z',
   snakeNext: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',
 }

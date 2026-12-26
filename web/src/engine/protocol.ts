@@ -14,6 +14,8 @@ export type {
   MinesStatus,
   MinesView,
   Offer,
+  Plug,
+  PowerView,
   SnakeMove,
   Speed,
   Stock,

@@ -9,13 +9,15 @@
   import type { Snippet } from 'svelte'
   import { untrack } from 'svelte'
   import { engine } from '../engine/client.svelte'
-  import { games, makes } from '../engine/games'
+  import { games, makes, plugs } from '../engine/games'
   import type { GameId } from '../engine/protocol'
   import { text } from '../text'
   import Chips, { type Chip } from './Chips.svelte'
   import Gain from './Gain.svelte'
   import HowTo from './HowTo.svelte'
+  import Plug from './Plug.svelte'
   import Shop from './Shop.svelte'
+  import Surge from './Surge.svelte'
   import Switch from './Switch.svelte'
   import Tip from './Tip.svelte'
 
@@ -52,6 +54,7 @@
   /** Nothing is on sale until the first ore has been earned. */
   const started = $derived(engine.hasStarted)
   const helping = $derived(engine.view!.helping[games.indexOf(game)]!)
+  const plugged = $derived(game !== 'snake' && engine.power?.plugged[plugs.indexOf(game)])
 
   const notes = $derived(
     [
@@ -109,9 +112,19 @@
         onchange={(on) => engine.act({ type: 'help', detail: { game, on } })}
       />
     {/if}
+    <!-- Charge does nothing for the game that makes it. -->
+    {#if engine.power && game !== 'snake'}
+      <Plug plug="hand" />
+      {#if engine.power.surge}<Surge surge={engine.power.surge} />{/if}
+    {/if}
     <Chips chips={notes} label={heading} />
   </div>
-  <div class="bots">{@render bots()}</div>
+  <div class={['bots', { plugged }]}>
+    {@render bots()}
+    {#if engine.power && game !== 'snake' && engine.level(`${game}Crew`) > 0}
+      <Plug plug={game} />
+    {/if}
+  </div>
   <div class="shop">
     {#if started}<Shop {game} />{/if}
   </div>
@@ -210,7 +223,15 @@
 
   .bots {
     order: 2;
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    max-width: 40rem;
     margin-top: 0.75rem;
+  }
+
+  .plugged {
+    --current: var(--snake-accent);
   }
 
   .notes {

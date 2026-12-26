@@ -276,6 +276,23 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => 'Your helper starts the next run',
     tip: 'Your helper now goes from run to run.',
   },
+  plug: {
+    name: 'Plug',
+    effect: (_, next) =>
+      next === 1 ? 'Run bots or boards on charge' : `${next} things on charge at once`,
+    tip: 'Now other games have a switch beside their bots and their board. Try one.',
+  },
+  voltage: {
+    name: 'Voltage',
+    effect: (now, next) => `Plugged in: ×${times(now)} → ×${times(next)}`,
+    tip: 'Whatever is plugged in works harder, and takes more charge.',
+  },
+  surge: {
+    name: 'Surge',
+    effect: (_, next) => `Everything pays ×${times(next)} for a minute`,
+    tip: 'Start one beside the board of any other game, when you have a minute to play.',
+    key: 'C',
+  },
   nights: {
     name: 'Longer nights',
     effect: (now, next) => `${now} → ${next} h of bots while you’re away`,
@@ -460,6 +477,17 @@ export const en = {
   } satisfies { open: string; close: string } & Record<GameId, HowTo>,
   tip: { close: 'Got it' },
   helper: 'Helping hand',
+  power: {
+    plugHand: 'Plug in my boards',
+    plugCrew: 'Plug in these bots',
+    hand: (voltage: number) => `Pay ×${times(voltage)}, for charge`,
+    crew: (voltage: number, appetite: number) =>
+      `Speed ×${times(voltage)}, for ${amount(appetite)} charge/s`,
+    low: (share: number) => `Low on charge: ${Math.round(share * 100)}% power`,
+    surge: (pay: number) => `Surge ×${times(pay)}`,
+    price: (charge: number) => `${amount(charge)} charge`,
+    left: (seconds: number) => `${seconds} s`,
+  },
   gained: (name: string, value: number) => `+${amount(value)} ${name}`,
   /** Small notes on what is at work. Each opens a line that explains it. */
   chips: {
