@@ -1,0 +1,130 @@
+/**
+ * Runs the engine away from the interface, and owns the save.
+ *
+ * Only one tab may play at a time, or two copies of the game would overwrite each
+ * other's progress. A Web Lock decides which.
+ */
+import init, { Engine } from './pkg/engine'
+import type { Action, ExportReply, ImportReply, Request, Update } from './protocol'
+import { Storage } from './storage'
+
+/** Long enough for a reloading tab to let go of the lock. */
+const LOCK_PATIENCE_MS = 1500
+
+let engine: Engine | undefined
+let storage: Storage | undefined
+
+const post = (update: Update) => self.postMessage(update)
+
+function randomSeed(): bigint {
+  return crypto.getRandomValues(new BigUint64Array(1))[0]!
+}
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+function use(next: Engine) {
+  engine?.free()
+  engine = next
+  publish()
+}
+
+/** Shows and saves the current state. */
+function publish() {
+  if (!engine) return
+  post({ type: 'view', view: engine.view() })
+  storage?.write(engine.save()).catch(() => {
+    storage = undefined
+    post({ type: 'notSaving' })
+  })
+}
+
+async function open() {
+  let text: string | undefined
+  try {
+    storage = await Storage.open()
+    text = await storage.read()
+  } catch {
+    storage = undefined
+    post({ type: 'notSaving' })
+  }
+  if (text === undefined) {
+    use(new Engine(randomSeed()))
+    return
+  }
+  try {
+    use(Engine.load(text))
+  } catch (error) {
+    post({ type: 'unreadable', reason: messageOf(error), text: btoa(text) })
+  }
+}
+
+function claim(options: LockOptions) {
+  const held = navigator.locks.request('back-page', options, async () => {
+    await open()
+    // Hold the lock for as long as this tab lives.
+    await new Promise(() => {})
+  })
+  // Rejected if another tab has the game open, or takes it over later.
+  held.catch(() => {
+    engine?.free()
+    engine = undefined
+    storage = undefined
+    post({ type: 'elsewhere' })
+  })
+}
+
+function importSave(text: string): ImportReply {
+  let save: string
+  try {
+    save = atob(text.trim())
+  } catch {
+    return { error: 'that text isn’t a save' }
+  }
+  try {
+    use(Engine.load(save))
+    return {}
+  } catch (error) {
+    return { error: messageOf(error) }
+  }
+}
+
+function act(action: Action) {
+  try {
+    engine?.act(action)
+  } catch (error) {
+    // A trap means the engine is broken. Anything else is a refused move, such
+    // as a click on a square that the newest board no longer has.
+    if (error instanceof WebAssembly.RuntimeError) throw error
+    console.warn(messageOf(error))
+  }
+  publish()
+}
+
+function handle({ data, ports }: MessageEvent<Request>) {
+  switch (data.type) {
+    case 'act':
+      act(data.action)
+      break
+    case 'takeOver':
+      claim({ steal: true })
+      break
+    case 'startOver':
+      use(new Engine(randomSeed()))
+      break
+    case 'export':
+      ports[0]?.postMessage({ text: btoa(engine?.save() ?? '') } satisfies ExportReply)
+      break
+    case 'import':
+      ports[0]?.postMessage(importSave(data.text))
+      break
+  }
+}
+
+// Errors in promises don't reach the page by themselves.
+self.onunhandledrejection = () => post({ type: 'crashed' })
+
+const ready = init()
+self.onmessage = (message: MessageEvent<Request>) => ready.then(() => handle(message))
+ready.then(() => claim({ signal: AbortSignal.timeout(LOCK_PATIENCE_MS) }))
