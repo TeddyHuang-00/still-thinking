@@ -109,6 +109,8 @@ const ALONE: f64 = 0.25;
 const ACCLAIM_PAY: f64 = 0.05;
 /// Lifetime earnings, in ore, for the first point of acclaim.
 const FIRST_ACCLAIM: f64 = 2.5e7;
+/// The most that JavaScript can count exactly.
+const MOST_ACCLAIM: f64 = 9e15;
 
 /// Longer gaps than this count as time away, in seconds.
 const AWAY: f64 = 15.0;
@@ -130,7 +132,7 @@ pub struct Absence {
 struct Editions {
     number: u32,
     /// All acclaim ever received, spent or not.
-    acclaim: u32,
+    acclaim: u64,
     /// The value in ore of everything ever earned.
     lifetime: f64,
     can_forget: bool,
@@ -140,11 +142,11 @@ struct Editions {
 }
 
 impl Editions {
-    fn total_for(lifetime: f64) -> u32 {
-        (lifetime / FIRST_ACCLAIM).cbrt() as u32
+    fn total_for(lifetime: f64) -> u64 {
+        (lifetime / FIRST_ACCLAIM).cbrt().min(MOST_ACCLAIM) as u64
     }
 
-    fn pending(&self) -> u32 {
+    fn pending(&self) -> u64 {
         Self::total_for(self.lifetime).saturating_sub(self.acclaim)
     }
 }
@@ -676,12 +678,12 @@ impl Game {
         Ok(())
     }
 
-    fn unspent(&self) -> u32 {
+    fn unspent(&self) -> u64 {
         self.editions.acclaim - self.build.spent()
     }
 
     fn acclaim_pay(&self) -> f64 {
-        1.0 + ACCLAIM_PAY * f64::from(self.editions.acclaim)
+        1.0 + ACCLAIM_PAY * self.editions.acclaim as f64
     }
 
     /// Multiplies what a board on the player's desk pays right now, whether the
@@ -965,7 +967,7 @@ impl Game {
 
     /// How far along the next point of acclaim is, from 0 to 1.
     fn progress(&self) -> f64 {
-        let reached = f64::from(self.editions.acclaim + self.editions.pending());
+        let reached = (self.editions.acclaim + self.editions.pending()) as f64;
         let value = |points: f64| points.powi(3) * FIRST_ACCLAIM;
         let (from, to) = (value(reached), value(reached + 1.0));
         ((self.editions.lifetime - from) / (to - from)).clamp(0.0, 1.0)
@@ -1131,10 +1133,10 @@ pub struct CrewView {
 pub struct BuildView {
     pub edition: u32,
     /// All acclaim ever received, spent or not.
-    pub acclaim: u32,
-    pub unspent: u32,
+    pub acclaim: u64,
+    pub unspent: u64,
     /// Acclaim that a new edition would bring now.
-    pub pending: u32,
+    pub pending: u64,
     /// How far along the next point is, from 0 to 1.
     pub progress: f64,
     pub can_forget: bool,
@@ -1153,7 +1155,7 @@ pub struct BuildView {
 #[serde(rename_all = "camelCase")]
 pub struct TalentView {
     pub talent: Talent,
-    pub price: u32,
+    pub price: u64,
     pub known: bool,
     pub can_learn: bool,
 }

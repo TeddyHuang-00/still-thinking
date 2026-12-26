@@ -70,7 +70,7 @@ impl Talent {
     }
 
     /// Acclaim to learn it.
-    pub fn price(self) -> u32 {
+    pub fn price(self) -> u64 {
         [3, 15, 75, 300, 1000][self.tier()]
     }
 
@@ -137,7 +137,7 @@ impl Build {
         self.talents.contains(&talent)
     }
 
-    pub fn spent(&self) -> u32 {
+    pub fn spent(&self) -> u64 {
         self.talents.iter().map(|talent| talent.price()).sum()
     }
 
