@@ -318,7 +318,7 @@ const upgrades: Record<Upgrade, Sold> = {
 }
 
 const talents: Record<Talent, { name: string; about: string }> = {
-  streak: { name: 'Streak', about: 'Each win in a row adds 10% for you, up to ×3.' },
+  streak: { name: 'Streak', about: 'Each win in a row adds 5% for you, up to ×2.' },
   rested: { name: 'Rested focus', about: 'A night off charges an hour of ×4 for your boards.' },
   nerve: {
     name: 'Nerve',
@@ -328,13 +328,16 @@ const talents: Record<Talent, { name: string; about: string }> = {
     name: 'Second nature',
     about: 'Fuses, hammers, brakes and the like work once more on each board.',
   },
-  virtuoso: { name: 'Virtuoso', about: 'Your streak goes on up to ×5.' },
-  momentum: { name: 'Momentum', about: 'Left alone, bots work up to ×5 within 8 hours.' },
+  virtuoso: { name: 'Virtuoso', about: 'Your streak goes on up to ×3.' },
+  momentum: { name: 'Momentum', about: 'Left alone, bots work up to ×9 within 4 hours.' },
   nightShift: { name: 'Night shift', about: 'Bots work twice as long while you’re away.' },
   veterans: { name: 'Veterans', about: 'Start with every game open and two bots in each.' },
   foreman: { name: 'Foreman', about: 'Buys upgrades by itself while they cost little.' },
-  longHaul: { name: 'Long haul', about: 'Momentum goes on up to ×9 within a day.' },
-  apprentices: { name: 'Apprentices', about: 'Your win doubles that game’s bots for an hour.' },
+  longHaul: { name: 'Long haul', about: 'Momentum goes on up to ×13 within a day.' },
+  apprentices: {
+    name: 'Apprentices',
+    about: 'Your win makes that game’s bots earn ×2.5 for an hour.',
+  },
   sharedNotes: { name: 'Shared notes', about: 'Your win also pays a minute of that game’s bots.' },
   rounds: { name: 'Rounds', about: 'Switch games, and your boards pay ×2 until you win.' },
   openLessons: { name: 'Open lessons', about: 'Your win trains the bots of every game.' },
@@ -532,7 +535,7 @@ export const en = {
     }),
     streak: (wins: number) => ({
       label: `Streak ${wins}`,
-      about: 'Wins in a row. Each adds 10% to your boards. A mine halves it.',
+      about: 'Wins in a row. Each adds 5% to your boards. A mine halves it.',
     }),
     focus: (seconds: number) => ({
       label: `Focus ${duration(seconds)}`,

@@ -79,7 +79,7 @@ impl Talent {
     }
 }
 
-const STREAK_STEP: f64 = 0.1;
+const STREAK_STEP: f64 = 0.05;
 const LONGEST_STREAK: u32 = 20;
 const VIRTUOSO_STREAK: u32 = 40;
 
@@ -88,13 +88,13 @@ const MOST_FOCUS: f64 = 3600.0;
 /// Seconds of rest for each second of focus.
 const REST: f64 = 8.0;
 
-const MOMENTUM_PAY: f64 = 4.0;
-const FULL_MOMENTUM: f64 = 8.0 * 3600.0;
+const MOMENTUM_PAY: f64 = 8.0;
+const FULL_MOMENTUM: f64 = 4.0 * 3600.0;
 /// What a long haul adds after that, and when it ends.
 const HAUL_PAY: f64 = 4.0;
 const LONGEST_HAUL: f64 = 24.0 * 3600.0;
 
-const TRAINING_PAY: f64 = 1.0;
+const TRAINING_PAY: f64 = 1.5;
 const TRAINING: f64 = 3600.0;
 const MOST_TRAINING: f64 = 8.0 * 3600.0;
 
@@ -146,13 +146,15 @@ impl Build {
     }
 
     /// Talents have traded places since some games were saved. Whoever has learnt a
-    /// few of a branch has the first few, which cost the same.
+    /// few of a branch has the first few, which cost the same. Momentum also used to
+    /// take longer to build.
     pub fn mend(&mut self) {
         let old = std::mem::take(&mut self.talents);
         for branch in Talent::ALL.chunks(BRANCH) {
             let known = branch.iter().filter(|talent| old.contains(talent)).count();
             self.talents.extend(&branch[..known]);
         }
+        self.form.momentum = self.form.momentum.min(self.longest_run());
     }
 
     pub fn is_valid(&self) -> bool {
@@ -332,13 +334,13 @@ mod tests {
     #[test]
     fn playing_pauses_momentum_and_never_resets_it() {
         let mut build = knowing(&[Talent::Momentum]);
-        build.pass(4.0 * 3600.0);
-        assert_eq!(build.bots(GameId::Mines), 3.0);
+        build.pass(2.0 * 3600.0);
+        assert_eq!(build.bots(GameId::Mines), 5.0);
         build.moved();
         build.pass(30.0);
-        assert_eq!(build.bots(GameId::Mines), 3.0);
-        build.pass(8.0 * 3600.0);
         assert_eq!(build.bots(GameId::Mines), 5.0);
+        build.pass(4.0 * 3600.0);
+        assert_eq!(build.bots(GameId::Mines), 9.0);
     }
 
     #[test]
@@ -361,16 +363,16 @@ mod tests {
         for _ in 0..30 {
             build.won(GameId::Mines);
         }
-        assert_eq!(build.hand(GameId::Mines), 3.0);
-        build.slipped();
         assert_eq!(build.hand(GameId::Mines), 2.0);
+        build.slipped();
+        assert_eq!(build.hand(GameId::Mines), 1.5);
     }
 
     #[test]
     fn training_helps_only_the_game_that_was_played() {
         let mut build = knowing(&[Talent::Apprentices]);
         build.won(GameId::Merge);
-        assert_eq!(build.bots(GameId::Merge), 2.0);
+        assert_eq!(build.bots(GameId::Merge), 2.5);
         assert_eq!(build.bots(GameId::Mines), 1.0);
         build.pass(3600.0);
         assert_eq!(build.bots(GameId::Merge), 1.0);
@@ -380,19 +382,19 @@ mod tests {
     fn the_last_talents_go_further() {
         use Talent::{Apprentices, LongHaul, Momentum, OpenLessons, Streak, Virtuoso};
         let mut build = knowing(&[Momentum, LongHaul]);
-        build.pass(8.0 * 3600.0);
-        assert_eq!(build.momentum(), 5.0);
-        build.pass(8.0 * 3600.0);
-        assert_eq!(build.momentum(), 7.0);
-        build.pass(80.0 * 3600.0);
+        build.pass(4.0 * 3600.0);
         assert_eq!(build.momentum(), 9.0);
+        build.pass(10.0 * 3600.0);
+        assert_eq!(build.momentum(), 11.0);
+        build.pass(80.0 * 3600.0);
+        assert_eq!(build.momentum(), 13.0);
 
         let mut build = knowing(&[Streak, Virtuoso, Apprentices, OpenLessons]);
         for _ in 0..50 {
             build.won(GameId::Merge);
         }
-        assert_eq!(build.hand(GameId::Mines), 5.0);
-        assert_eq!(build.bots(GameId::Tower), 2.0);
+        assert_eq!(build.hand(GameId::Mines), 3.0);
+        assert_eq!(build.bots(GameId::Tower), 2.5);
     }
 
     #[test]
@@ -406,6 +408,16 @@ mod tests {
         build.mend();
         assert_eq!(build, knowing(&[Momentum, Veterans, Foreman]));
         assert!(build.is_valid() && spent > 0);
+    }
+
+    #[test]
+    fn momentum_that_took_longer_to_build_is_full_now() {
+        let mut build = knowing(&[Talent::Momentum]);
+        build.form.momentum = 8.0 * 3600.0;
+        assert!(!build.is_valid());
+        build.mend();
+        assert!(build.is_valid());
+        assert_eq!(build.momentum(), 1.0 + MOMENTUM_PAY);
     }
 
     #[test]
