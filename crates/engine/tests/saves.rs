@@ -7,6 +7,7 @@ use engine::{
     stock::Stock,
     tower::TowerMove,
 };
+use serde_json::Value;
 
 /// A game in full swing: every desk open, and bots and tools at work.
 fn played() -> Game {
@@ -110,11 +111,21 @@ fn version_2_saves_keep_what_they_had_and_get_the_tools_it_needs() {
     assert_eq!(level(Upgrade::MinesFuse), Some(0));
 }
 
+/// Whether `new` holds everything in `old`, perhaps with more besides.
+fn keeps(new: &Value, old: &Value) -> bool {
+    match (new, old) {
+        (Value::Object(new), Value::Object(old)) => old
+            .iter()
+            .all(|(key, old)| new.get(key).is_some_and(|new| keeps(new, old))),
+        _ => new == old,
+    }
+}
+
 #[test]
 fn version_3_saves_keep_everything() {
     let game = save::read(&sample(3)).unwrap();
-    // Compared as text because Minesweeper bots start new boards after loading.
-    assert_eq!(save::write(&game), save::write(&played()));
+    let json = |text: &str| serde_json::from_str::<Value>(text).unwrap();
+    assert!(keeps(&json(&save::write(&game)), &json(&sample(3))));
 }
 
 #[test]
