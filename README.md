@@ -25,7 +25,7 @@ cargo clippy --all-targets --all-features
 
 cd web
 pnpm check                 # types and formatting
-pnpm test                  # themes
+pnpm test                  # themes and number formats
 pnpm exec playwright install chromium firefox   # once
 pnpm e2e                   # the whole game in real browsers
 ```
