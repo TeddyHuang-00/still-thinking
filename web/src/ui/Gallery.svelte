@@ -3,9 +3,10 @@
   import type { SetView } from '../engine/protocol'
   import { outline } from '../games/nonogram/squares'
   import { text } from '../text'
+  import { later } from '../text/later'
   import { arrive } from './motion'
 
-  const words = text.gallery
+  const words = later.gallery
   const id = $props.id()
   const SET = 6
   const gallery = $derived(engine.gallery)

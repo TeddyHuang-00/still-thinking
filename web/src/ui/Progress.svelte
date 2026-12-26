@@ -1,6 +1,7 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
   import { text } from '../text'
+  import { later } from '../text/later'
   import { appearance } from '../themes/appearance.svelte'
   import Button from './Button.svelte'
   import Confirm from './Confirm.svelte'
@@ -9,7 +10,7 @@
 
   const build = $derived(engine.build!)
 
-  const words = text.progress
+  const words = later.progress
   const terms = $derived(appearance.theme!.terms)
   const branches = $derived.by(() => {
     const length = build.talents.length / words.branches.length
