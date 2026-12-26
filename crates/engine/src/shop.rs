@@ -287,7 +287,7 @@ impl Upgrade {
             Self::MinesChord => tool(self, ore, &[1500.0]).at_once(),
             Self::MinesFlags => tool(Self::MinesChord, ore, &[5000.0]),
             Self::MinesChain => tool(Self::MinesFlags, ore, &[45e3]),
-            Self::MinesPlots => tool(Self::MinesChain, ore, &[130e3, 5e6, 150e6, 60e9]),
+            Self::MinesPlots => tool(Self::MinesChain, ore, &[100e3, 5e6, 150e6, 60e9]),
             Self::MinesFuse => tool(Self::MinesChain, ore, &[350e3, 130e6, 45e9]),
             Self::MinesOpening => tool(Self::MinesPlots, ore, &[600e3, 270e6, 500e9]),
             Self::MinesSweep => tool(Self::MinesLogic, alloy, &[1700.0]),
@@ -299,9 +299,9 @@ impl Upgrade {
             Self::MinesNext => tool(Self::MinesHelper, hours, &[20e3]).since_edition(3),
             Self::MinesBlast => tool(Self::MinesVeins, ore, &[1e6, 250e9, 3.5e12]).since_edition(3),
 
-            Self::MergeDesk => tool(Self::MinesCrew, ore, &[230e3]),
+            Self::MergeDesk => tool(Self::MinesCrew, ore, &[200e3]),
             Self::MergeYield => number(Self::MergeDesk, None, alloy(80.0), 1.6),
-            Self::MergeCrew => number(Self::MergeDesk, Some(CREW), ore(300e3), 8.0),
+            Self::MergeCrew => number(Self::MergeDesk, Some(CREW), ore(240e3), 8.0),
             Self::MergePace => number(Self::MergeCrew, Some(PACES), alloy(600.0), 4.0),
             Self::MergeLogic => tool(Self::MergeCrew, alloy, &[1000.0, 80e3, 30e6, 8e9]),
 
@@ -318,7 +318,7 @@ impl Upgrade {
             Self::MergeWild => tool(Self::MergeRescue, alloy, &[5e6]).since_edition(2),
             Self::MergeNext => tool(Self::MergeHelper, hours, &[60e3]).since_edition(4),
 
-            Self::TowerDesk => tool(Self::MergeCrew, alloy, &[2200.0]),
+            Self::TowerDesk => tool(Self::MergeCrew, alloy, &[1400.0]),
             Self::TowerCrew => number(Self::TowerDesk, Some(CREW), alloy(2200.0), 8.0),
             Self::TowerPace => number(Self::TowerCrew, Some(PACES), hours(150.0), 4.0),
             Self::TowerDisks => {
@@ -332,7 +332,7 @@ impl Upgrade {
             Self::Overtime => number(Self::TowerCrew, Some(10), hours(5500.0), 5.0),
             Self::Calendar => number(Self::Nights, None, hours(350.0), 2.0),
             Self::Queue => tool(Self::Nights, hours, &[600.0, 12e3, 1e6, 60e6]),
-            Self::Habits => tool(self, ore, &[2e6]).at_once().since_edition(3),
+            Self::Habits => tool(self, ore, &[300e3]).at_once().since_edition(2),
 
             Self::TowerUndo => tool(Self::TowerDesk, hours, &[30.0]),
             Self::TowerGuide => tool(Self::TowerUndo, hours, &[60.0]),
@@ -343,26 +343,26 @@ impl Upgrade {
             Self::TowerLoose => tool(Self::TowerPeg, hours, &[60e3, 700e6]).since_edition(3),
             Self::TowerNext => tool(Self::TowerHelper, hours, &[60e3]).since_edition(5),
 
-            Self::SnakeDesk => tool(Self::TowerFlawless, hours, &[4000.0]),
+            Self::SnakeDesk => tool(Self::TowerFlawless, hours, &[650.0]),
             Self::SnakeYield => number(Self::SnakeDesk, None, charge(100.0), 1.6),
-            Self::SnakeCrew => number(Self::SnakeDesk, Some(CREW), hours(3000.0), 8.0),
+            Self::SnakeCrew => number(Self::SnakeDesk, Some(CREW), hours(1500.0), 8.0),
             Self::SnakePace => number(Self::SnakeCrew, Some(PACES), charge(400.0), 4.0),
-            Self::SnakeLogic => tool(Self::SnakeCrew, charge, &[1500.0, 100e3, 20e6]),
+            Self::SnakeLogic => tool(Self::SnakeCrew, charge, &[5000.0, 3e6, 600e6]),
 
-            Self::SnakeBrake => tool(Self::SnakeDesk, charge, &[60.0, 9000.0, 5e6]),
-            Self::SnakeSpeed => tool(Self::SnakeDesk, charge, &[200.0, 20e3]),
-            Self::SnakeFood => tool(Self::SnakeBrake, charge, &[500.0, 60e3]),
-            Self::SnakeCourt => tool(Self::SnakeFood, charge, &[1200.0, 30e3, 3e6, 1e9]),
-            Self::SnakeGold => tool(Self::SnakeSpeed, charge, &[4000.0]),
-            Self::SnakeSkin => tool(Self::SnakeCourt, charge, &[10e3, 50e6]),
+            Self::SnakeBrake => tool(Self::SnakeDesk, charge, &[60.0, 25e3, 20e6]),
+            Self::SnakeSpeed => tool(Self::SnakeDesk, charge, &[250.0, 120e3]),
+            Self::SnakeFood => tool(Self::SnakeBrake, charge, &[900.0, 1.5e6]),
+            Self::SnakeCourt => tool(Self::SnakeFood, charge, &[3000.0, 300e3, 60e6, 10e9]),
+            Self::SnakeGold => tool(Self::SnakeSpeed, charge, &[12e3]),
+            Self::SnakeSkin => tool(Self::SnakeCourt, charge, &[60e3, 400e6]),
             Self::SnakeHelper => tool(Self::SnakeSkin, hours, &[50e3, 1e6, 100e6, 5e9]),
-            Self::SnakeOpen => tool(Self::SnakeSkin, charge, &[1e6]).since_edition(2),
+            Self::SnakeOpen => tool(Self::SnakeSkin, charge, &[15e6]).since_edition(2),
             Self::SnakeNext => tool(Self::SnakeHelper, hours, &[60e3]).since_edition(4),
-            Self::SnakeReach => tool(Self::SnakeOpen, charge, &[10e6, 1e9]).since_edition(5),
+            Self::SnakeReach => tool(Self::SnakeOpen, charge, &[200e6, 20e9]).since_edition(5),
 
-            Self::Plug => tool(Self::SnakeCrew, charge, &[800.0, 150e3, 50e6]),
-            Self::Surge => tool(Self::Plug, charge, &[6000.0, 5e6, 5e9]),
-            Self::Voltage => tool(Self::Plug, charge, &[300e3, 30e6, 10e9]).since_edition(2),
+            Self::Plug => tool(Self::SnakeCrew, charge, &[1800.0, 8e6, 3e9]),
+            Self::Surge => tool(Self::Plug, charge, &[20e3, 40e6, 40e9]),
+            Self::Voltage => tool(Self::Plug, charge, &[25e6, 1e9, 100e9]).since_edition(2),
         }
     }
 

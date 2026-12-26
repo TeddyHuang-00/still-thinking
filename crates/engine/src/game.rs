@@ -98,7 +98,7 @@ const ALONE: f64 = 0.25;
 /// What each point of acclaim adds to all pay.
 const ACCLAIM_PAY: f64 = 0.05;
 /// Lifetime earnings, in ore, for the first point of acclaim.
-const FIRST_ACCLAIM: f64 = 5e7;
+const FIRST_ACCLAIM: f64 = 2.5e7;
 
 /// Longer gaps than this count as time away, in seconds.
 const AWAY: f64 = 15.0;
