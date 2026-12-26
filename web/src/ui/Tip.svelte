@@ -16,7 +16,7 @@
   {#if upgrade && sold?.tip}
     {#key upgrade}
       <div class="tip" data-tip={upgrade}>
-        <Icon path={icons[upgrade] ?? ''} />
+        <Icon path={icons[upgrade]} />
         <p>
           <strong>{sold.name}.</strong>
           {sold.tip}

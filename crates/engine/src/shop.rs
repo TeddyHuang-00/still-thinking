@@ -136,6 +136,10 @@ pub enum Upgrade {
     Overtime,
     /// Everything pays more.
     Calendar,
+    /// Things to buy as soon as there is enough for them.
+    Queue,
+    /// Tools from earlier editions come back by themselves.
+    Habits,
 }
 
 /// Most bots a game can have.
@@ -200,7 +204,7 @@ impl Terms {
 }
 
 impl Upgrade {
-    pub const ALL: [Self; 62] = [
+    pub const ALL: [Self; 64] = [
         Self::MinesChord,
         Self::MinesFlags,
         Self::MinesChain,
@@ -245,6 +249,8 @@ impl Upgrade {
         Self::Nights,
         Self::Overtime,
         Self::Calendar,
+        Self::Queue,
+        Self::Habits,
         Self::SnakeDesk,
         Self::SnakeSpeed,
         Self::SnakeBrake,
@@ -321,6 +327,8 @@ impl Upgrade {
             }
             Self::Overtime => number(Self::TowerCrew, Some(10), hours(5500.0), 5.0),
             Self::Calendar => number(Self::Nights, None, hours(350.0), 2.0),
+            Self::Queue => tool(Self::Nights, hours, &[600.0, 12e3, 1e6, 60e6]),
+            Self::Habits => tool(self, ore, &[2e6]).at_once().since_edition(3),
 
             Self::TowerUndo => tool(Self::TowerDesk, hours, &[30.0]),
             Self::TowerGuide => tool(Self::TowerUndo, hours, &[60.0]),
@@ -387,6 +395,8 @@ pub const SHORTEST: u8 = 3;
 
 /// Hours that bots keep working while the game is closed.
 const NIGHTS: [f64; 5] = [4.0, 8.0, 12.0, 16.0, 24.0];
+/// How many things can wait in the queue.
+const SLOTS: [u8; 5] = [0, 1, 2, 3, 5];
 
 /// How many of each upgrade are owned, and what they add up to.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -467,6 +477,7 @@ impl Owned {
             Upgrade::TowerGrip => 1.0 + steps,
             Upgrade::Voltage => 1.0 + VOLTAGES[(level as usize).min(VOLTAGES.len() - 1)],
             Upgrade::Surge => SURGES[(level as usize).min(SURGES.len() - 1)],
+            Upgrade::Queue => f64::from(SLOTS[(level as usize).min(SLOTS.len() - 1)]),
             _ => steps,
         }
     }
@@ -615,6 +626,11 @@ impl Owned {
     /// Seconds that bots keep working while the game is closed.
     pub fn night(&self) -> f64 {
         self.total(Upgrade::Nights) * 3600.0
+    }
+
+    /// How many things can wait in the queue.
+    pub fn slots(&self) -> usize {
+        self.total(Upgrade::Queue) as usize
     }
 
     /// How many things can be plugged in at once.

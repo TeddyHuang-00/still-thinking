@@ -48,6 +48,15 @@ impl Stock {
             && self.charge >= price.charge
     }
 
+    /// Whether both have some of the same resource.
+    pub fn shares_with(self, other: Self) -> bool {
+        let in_both = |one: f64, two: f64| one > 0.0 && two > 0.0;
+        in_both(self.ore, other.ore)
+            || in_both(self.alloy, other.alloy)
+            || in_both(self.hours, other.hours)
+            || in_both(self.charge, other.charge)
+    }
+
     #[must_use]
     pub fn map(self, change: impl Fn(f64) -> f64) -> Self {
         Self {

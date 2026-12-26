@@ -56,7 +56,7 @@
       <ul>
         {#each build.coming as upgrade (upgrade)}
           <li>
-            <Icon path={icons[upgrade] ?? ''} />
+            <Icon path={icons[upgrade]} />
             <strong>{text.shop.upgrades[upgrade].name}</strong>
             <span class="soft">{text.shop.upgrades[upgrade].effect(0, 1)}</span>
           </li>

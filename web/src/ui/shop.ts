@@ -1,4 +1,4 @@
-import type { GameId, Upgrade } from '../engine/protocol'
+import type { GameId, Stock, Upgrade } from '../engine/protocol'
 
 /** The game that each upgrade belongs to. */
 export const played: Record<Upgrade, GameId> = {
@@ -64,7 +64,13 @@ export const played: Record<Upgrade, GameId> = {
   nights: 'tower',
   overtime: 'tower',
   calendar: 'tower',
+  queue: 'tower',
+  habits: 'mines',
 }
+
+/** The resources that a price asks for. */
+export const costs = (price: Stock) =>
+  (Object.keys(price) as (keyof Stock)[]).filter((name) => price[name] > 0)
 
 /** The page that sells an upgrade. A game is opened from the one before it. */
 export function soldOn(upgrade: Upgrade): GameId {

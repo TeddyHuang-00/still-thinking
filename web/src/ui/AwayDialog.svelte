@@ -1,8 +1,11 @@
 <script lang="ts">
-  import type { Absence, Stock } from '../engine/protocol'
+  import type { Absence, Stock, Upgrade } from '../engine/protocol'
   import { text } from '../text'
   import Button from './Button.svelte'
   import Dialog from './Dialog.svelte'
+  import Icon from './Icon.svelte'
+  import { icons } from './icons'
+  import { played } from './shop'
 
   let { absence, onclose }: { absence: Absence; onclose: () => void } = $props()
 
@@ -10,6 +13,11 @@
   const changed = $derived(
     (Object.keys(absence.earned) as (keyof Stock)[]).filter((name) => absence.earned[name] > 0),
   )
+  const bought = $derived.by(() => {
+    const times = new Map<Upgrade, number>()
+    for (const upgrade of absence.bought) times.set(upgrade, (times.get(upgrade) ?? 0) + 1)
+    return [...times]
+  })
 </script>
 
 <Dialog heading={words.heading} {onclose}>
@@ -23,6 +31,20 @@
         </div>
       {/each}
     </dl>
+    {#if bought.length > 0}
+      <h3>{words.bought}</h3>
+      <ul>
+        {#each bought as [upgrade, times] (upgrade)}
+          <li style:--accent="var(--{played[upgrade]}-accent)">
+            <Icon path={icons[upgrade]} />
+            <span>
+              {words.item(text.shop.upgrades[upgrade].name, times)}
+              <small>{text.games[played[upgrade]]}</small>
+            </span>
+          </li>
+        {/each}
+      </ul>
+    {/if}
     <Button solid onclick={close}>{words.close}</Button>
   {/snippet}
 </Dialog>
@@ -31,6 +53,39 @@
   dl {
     margin-block: 0.5rem;
     border-block: calc(var(--line-width) * 1.5) solid var(--text);
+  }
+
+  h3 {
+    font: 700 1.05rem/1.2 var(--font-display);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+    gap: 0.35rem 1rem;
+    max-height: 12rem;
+    margin-block: 0.5rem 0.75rem;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    line-height: 1.25;
+  }
+
+  small {
+    display: block;
+    color: var(--text-soft);
+  }
+
+  li > :global(svg) {
+    flex: none;
+    color: var(--accent);
   }
 
   div {

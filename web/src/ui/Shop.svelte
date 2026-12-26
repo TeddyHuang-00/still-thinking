@@ -1,13 +1,14 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
   import { madeBy } from '../engine/games'
-  import type { GameId, Offer, Stock } from '../engine/protocol'
+  import type { GameId, Offer, Stock, Upgrade } from '../engine/protocol'
   import { text } from '../text'
   import Chips, { type Chip } from './Chips.svelte'
   import Icon from './Icon.svelte'
   import { icons } from './icons'
   import { arrive, closeUp, flash } from './motion'
-  import { soldOn } from './shop'
+  import Queue from './Queue.svelte'
+  import { costs, soldOn } from './shop'
   import { tips } from './tips.svelte'
 
   let { game }: { game: GameId } = $props()
@@ -52,13 +53,10 @@
     }),
   )
 
-  const cost = (price: Stock) =>
-    (Object.keys(price) as (keyof Stock)[]).filter((name) => price[name] > 0)
-
   /** Seconds until the bots have earned enough, or nothing if they never will. */
   function wait(price: Stock): number | undefined {
     const { stock, rates } = engine.view!
-    const waits = cost(price).map((name) => {
+    const waits = costs(price).map((name) => {
       const missing = price[name] - stock[name]
       return missing <= 0 ? 0 : rates[name] > 0 ? missing / rates[name] : Infinity
     })
@@ -66,35 +64,45 @@
     return longest > 0 && longest < 1e7 ? longest : undefined
   }
 
-  function buy(offer: Offer) {
-    // Stays focusable while it is too dear, so that keyboards don't lose their place.
-    if (!offer.affordable) return
-    engine.act({ type: 'buy', detail: offer.upgrade })
-    if (words.upgrades[offer.upgrade].tip) tips.bought(offer.upgrade)
+  const queue = $derived(engine.queue)
+  const hasRoom = $derived(queue && queue.upgrades.length < queue.slots)
+  /** Where in the queue something is, starting at 1. */
+  const place = (upgrade: Upgrade) => (queue?.upgrades.indexOf(upgrade) ?? -1) + 1
+
+  /** Buys it, or else puts it on the queue or takes it off. */
+  function choose({ affordable, upgrade }: Offer) {
+    if (affordable) {
+      engine.act({ type: 'buy', detail: upgrade })
+      tips.bought(upgrade)
+    } else if (place(upgrade) > 0 || hasRoom) {
+      engine.act({ type: 'queue', detail: { upgrade, on: place(upgrade) === 0 } })
+    }
   }
 </script>
 
+{#if queue}<Queue {queue} />{/if}
 {#each shelves as { name: shelf, items }, at (shelf)}
   {#if items.length > 0}
     <section aria-labelledby="{id}-{at}">
       <h3 id="{id}-{at}">{shelf}</h3>
       <ul>
         {#each items as { offer, sold, price, seconds } (offer.upgrade)}
+          {const queued = $derived(place(offer.upgrade))}
           <li animate:closeUp in:arrive={{ from: 1 }}>
             <button
               type="button"
-              class={{ tool: offer.tool }}
+              class={{ tool: offer.tool, dear: !offer.affordable, queued }}
               data-upgrade={offer.upgrade}
-              aria-disabled={!offer.affordable}
-              onclick={() => buy(offer)}
+              aria-disabled={!offer.affordable && !queued && !hasRoom}
+              onclick={() => choose(offer)}
             >
               {#key offer.level}<span class="flash" in:flash></span>{/key}
               {#if offer.tool}
-                <span class="icon"><Icon path={icons[offer.upgrade] ?? ''} /></span>
+                <span class="icon"><Icon path={icons[offer.upgrade]} /></span>
               {/if}
               <span class="name">{sold.name}</span>
               <span class="price">
-                {#each cost(price) as resource (resource)}
+                {#each costs(price) as resource (resource)}
                   <b style:--accent="var(--{madeBy[resource]}-accent)">
                     {text.price(price[resource])}
                     {text.stock[resource].toLowerCase()}
@@ -103,6 +111,7 @@
               </span>
               <span class="effect">{sold.effect(offer.now, offer.next)}</span>
               <span class="extra">
+                {#if queued}<strong>{words.queue.place(queued)}</strong>{/if}
                 {#if seconds !== undefined}
                   {words.soon(seconds)}
                 {:else if offer.known}
@@ -236,26 +245,37 @@
     white-space: nowrap;
   }
 
+  /* Stays focusable, so that keyboards don't lose their place. */
   button[aria-disabled='true'] {
     cursor: default;
   }
 
-  [aria-disabled='true'] .icon {
+  .dear .icon {
     background: none;
     box-shadow: inset 0 0 0 var(--line-width) var(--line);
     color: var(--text-soft);
   }
 
-  [aria-disabled='true'] .name {
+  .dear .name {
     color: var(--text-soft);
     font-weight: 600;
   }
 
-  [aria-disabled='true'] b {
+  .dear b {
     background: none;
     box-shadow: none;
     color: var(--text-soft);
     font-weight: 500;
+  }
+
+  .queued .icon {
+    box-shadow: inset 0 0 0 calc(var(--line-width) * 2) var(--accent);
+    color: var(--accent);
+  }
+
+  .extra strong {
+    margin-inline-end: 0.25rem;
+    color: var(--text);
   }
 
   @media (prefers-reduced-motion: no-preference) {

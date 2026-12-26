@@ -1,5 +1,6 @@
 import { engine } from '../engine/client.svelte'
 import type { Action, Upgrade } from '../engine/protocol'
+import { text } from '../text'
 import { remembered } from './memory'
 
 const seen = remembered('tips')
@@ -14,6 +15,7 @@ const uses: Partial<Record<Upgrade, string>> = {
   towerLoose: 'force',
   plug: 'plug',
   surge: 'surge',
+  queue: 'queue',
 }
 
 /** One tip at a time, about the newest tool. */
@@ -22,7 +24,7 @@ class Tips {
 
   /** Shows the tip for a tool, unless the player has had it before. */
   bought(upgrade: Upgrade) {
-    if (!seen.has(upgrade)) this.current = upgrade
+    if (text.shop.upgrades[upgrade].tip && !seen.has(upgrade)) this.current = upgrade
   }
 
   noticed(action: Action) {
@@ -40,3 +42,4 @@ class Tips {
 export const tips = new Tips()
 
 engine.onact = (action) => tips.noticed(action)
+engine.onbought = (upgrade) => tips.bought(upgrade)

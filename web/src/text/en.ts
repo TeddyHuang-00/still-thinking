@@ -299,6 +299,17 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   overtime: { name: 'Overtime', effect: multiplies('speed for all bots') },
   calendar: { name: 'Calendar', effect: multiplies('for everything') },
+  queue: {
+    name: 'Shopping list',
+    effect: (_, next) =>
+      next === 1 ? 'Buys something once there is enough' : `Room for ${next} things`,
+    tip: 'Tap what you can’t afford yet. It is bought as soon as you can, even while you’re away.',
+  },
+  habits: {
+    name: 'Old habits',
+    effect: () => 'Tools you had before come back by themselves',
+    tip: 'Each edition now returns your tools as soon as there is enough. This one stays for good.',
+  },
 }
 
 const talents: Record<Talent, { name: string; about: string }> = {
@@ -406,6 +417,11 @@ export const en = {
     level: (level: number, highest: number | null) =>
       highest === null || highest > 6 ? `Level ${level}` : `${level} of ${highest}`,
     soon: (seconds: number) => `in ${duration(seconds)}`,
+    queue: {
+      heading: 'Shopping list',
+      remove: (name: string, game: string) => `Take off the list: ${name}, ${game}`,
+      place: (place: number) => `No. ${place}`,
+    },
   },
   bots: {
     heading: (bots: number) => (bots === 1 ? 'Your bot' : `Your ${bots} bots`),
@@ -506,7 +522,7 @@ export const en = {
     }),
     streak: (wins: number) => ({
       label: `Streak ${wins}`,
-      about: 'Wins in a row. Each adds 10% to your boards, up to ×3. A mine halves it.',
+      about: 'Wins in a row. Each adds 10% to your boards. A mine halves it.',
     }),
     focus: (seconds: number) => ({
       label: `Focus ${duration(seconds)}`,
@@ -555,6 +571,8 @@ export const en = {
       worked < seconds
         ? `You were gone for ${duration(seconds)}. Your bots worked for ${duration(worked)} of it.`
         : `You were gone for ${duration(seconds)}, and your bots worked all the while.`,
+    bought: 'Bought for you',
+    item: (name: string, times: number) => (times > 1 ? `${name} ×${times}` : name),
     close: 'Carry on',
   },
   progress: {

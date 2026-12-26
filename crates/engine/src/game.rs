@@ -1,5 +1,7 @@
 //! The whole game: every desk, the bots, the shop and the editions.
 
+mod errands;
+
 use std::{collections::BTreeMap, fmt};
 
 use serde::{Deserialize, Serialize};
@@ -33,6 +35,11 @@ pub enum Action {
     /// Makes everything pay more for a minute.
     Surge,
     Buy(Upgrade),
+    /// Buys something as soon as there is enough for it, or no longer does.
+    Queue {
+        upgrade: Upgrade,
+        on: bool,
+    },
     /// Changes what the bots do.
     Order(Orders),
     /// Switches the helper of one game on or off.
@@ -88,9 +95,6 @@ const FIRST_WIN: u8 = 8;
 /// The share of the pay for a board that helpers play while nobody is there.
 const ALONE: f64 = 0.25;
 
-/// The foreman may spend this share of what is in stock on one thing.
-const PETTY: f64 = 0.1;
-
 /// What each point of acclaim adds to all pay.
 const ACCLAIM_PAY: f64 = 0.05;
 /// Lifetime earnings, in ore, for the first point of acclaim.
@@ -104,13 +108,15 @@ const AWAY: f64 = 15.0;
 const FADE: f64 = 20.0;
 
 /// What happened while the game was closed.
-#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 pub struct Absence {
     pub seconds: f64,
     /// The part of the time that the bots worked.
     pub worked: f64,
     pub earned: Stock,
+    /// Every level that was bought in that time.
+    pub bought: Vec<Upgrade>,
 }
 
 /// The first edition and those after it.
@@ -172,6 +178,9 @@ pub struct Game {
     helpers: Helpers,
     #[serde(default)]
     power: Power,
+    /// What to buy next, in this order.
+    #[serde(default)]
+    queue: Vec<Upgrade>,
     #[serde(skip)]
     paid: Paid,
 }
@@ -213,6 +222,7 @@ impl Game {
                 due: [0.0; GameId::ALL.len()],
             },
             power: Power::default(),
+            queue: vec![],
             paid: Paid::default(),
         }
     }
@@ -238,6 +248,8 @@ impl Game {
                 self.power.start_surge();
             }
             Action::Buy(upgrade) => self.buy(upgrade)?,
+            Action::Queue { upgrade, on: true } => self.enqueue(upgrade)?,
+            Action::Queue { upgrade, on: false } => self.dequeue(upgrade),
             Action::Order(orders) => {
                 if orders.plot as u32 > self.owned.level(Upgrade::MinesPlots) {
                     return Err(MoveError::NotNow);
@@ -565,6 +577,7 @@ impl Game {
         }
         let price = self.price(upgrade).ok_or(MoveError::NotNow)?;
         self.spend(price)?;
+        self.dequeue(upgrade);
         self.refit(|game| {
             game.owned.add(upgrade);
             game.crews.hire(&game.owned);
@@ -595,24 +608,6 @@ impl Game {
         if tools != mines {
             let played = self.mines.equip(&mines, &tools, &mut self.rng);
             self.settle_mines(played);
-        }
-    }
-
-    /// Buys whatever only raises a number, as long as it costs little.
-    fn call_foreman(&mut self) {
-        if !self.build.has(Talent::Foreman) {
-            return;
-        }
-        let cheap = |game: &Self, upgrade: Upgrade| {
-            let price = game.price(upgrade);
-            !upgrade.terms().tool && price.is_some_and(|price| (game.stock * PETTY).covers(price))
-        };
-        while let Some(upgrade) = Upgrade::ALL.into_iter().find(|&upgrade| {
-            cheap(self, upgrade) && self.owned.is_on_offer(upgrade, self.editions.number)
-        }) {
-            if self.buy(upgrade).is_err() {
-                break;
-            }
         }
     }
 
@@ -671,7 +666,12 @@ impl Game {
             }
         }
         self.stock = Stock::default();
+        let habits = self.owned.has(Upgrade::Habits);
         self.owned = Owned::default();
+        if habits {
+            self.owned.add(Upgrade::Habits);
+        }
+        self.queue.clear();
         self.crews = Crews::default();
         self.build.turn_page();
         self.mines.clear();
@@ -805,7 +805,7 @@ impl Game {
         self.stock.charge = (self.stock.charge - drain * seconds).max(0.0);
         self.editions.lifetime += earned.value();
         self.power.pass(seconds);
-        self.call_foreman();
+        self.run_errands();
         self.play_on(seconds);
         self.build.pass(seconds);
         None
@@ -819,6 +819,7 @@ impl Game {
         let slices = (worked / SLICE).ceil();
         let slice = worked / slices.max(1.0);
         let mut total = Stock::default();
+        let mut bought = vec![];
         // Nobody is there to make use of it.
         self.power.pass(seconds);
         for _ in 0..slices as u32 {
@@ -841,13 +842,14 @@ impl Game {
             total += flow.earned;
             total -= used;
             self.build.pass(slice);
-            self.call_foreman();
+            bought.extend(self.run_errands());
         }
         self.build.pass_idle(seconds - worked);
         Absence {
             seconds,
             worked,
             earned: total,
+            bought,
         }
     }
 
@@ -866,6 +868,10 @@ impl Game {
             },
             ore_used: flow.ore_used,
             power: self.power_view(),
+            queue: self.owned.has(Upgrade::Queue).then(|| QueueView {
+                slots: self.owned.slots(),
+                upgrades: self.queue.clone(),
+            }),
             offers: self.offers(),
             crews: CrewView {
                 boards: self.crews.boards(self.owned.seeds()),
@@ -1012,6 +1018,7 @@ impl Game {
             && self.tower.is_valid()
             && self.snake.is_valid()
             && self.power.is_valid(self.owned.sockets())
+            && self.is_queue_valid()
             && self.helpers.due.iter().all(|due| (0.0..1.0).contains(due))
     }
 
@@ -1059,7 +1066,19 @@ pub struct View {
     pub helping: [bool; 4],
     /// Missing until something can be plugged in.
     pub power: Option<PowerView>,
+    /// Missing until there is a queue.
+    pub queue: Option<QueueView>,
     pub paid: Paid,
+}
+
+/// What is bought as soon as there is enough for it.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+pub struct QueueView {
+    /// How many things can wait at once.
+    pub slots: usize,
+    /// The next one comes first.
+    pub upgrades: Vec<Upgrade>,
 }
 
 /// What is plugged in, and what more could be.
@@ -1620,30 +1639,6 @@ mod tests {
         }
         assert_eq!(uses(&game), before.map(|uses| uses + 1));
         assert!(game.is_valid());
-    }
-
-    #[test]
-    fn the_foreman_buys_numbers_but_never_tools_or_dear_things() {
-        let mut game = Game::new(1);
-        game.cheat(1e5);
-        for upgrade in [Upgrade::MinesChord, Upgrade::MinesCrew] {
-            game.act(Action::Buy(upgrade)).unwrap();
-        }
-        game.build.talents.extend(&Talent::ALL[5..9]);
-        game.editions.acclaim = 2000;
-        assert!(game.is_valid());
-        game.stock = Stock::ore(1e5);
-        game.advance(0.0);
-        game.advance(1000.0);
-        assert!(game.stock.ore > 5e4, "{:?}", game.stock);
-        assert!(game.owned.level(Upgrade::MinesYield) > 3);
-        for upgrade in Upgrade::ALL {
-            let tool = upgrade.terms().tool;
-            let bought = game.owned.has(upgrade) && upgrade != Upgrade::MinesChord;
-            assert!(!tool || !bought, "{upgrade:?}");
-        }
-        let price = game.price(Upgrade::MinesYield).unwrap();
-        assert!(price.ore > PETTY * game.stock.ore);
     }
 
     #[test]

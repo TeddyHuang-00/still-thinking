@@ -1,7 +1,29 @@
 import type { Upgrade } from '../engine/protocol'
 
-/** Line drawings for upgrades that change a game, on a grid of 24 by 24. */
-export const icons: Partial<Record<Upgrade, string>> = {
+const more =
+  'M12 4c4 0 7 1 7 3s-3 3-7 3-7-1-7-3 3-3 7-3zM5 7v5c0 2 3 3 7 3s7-1 7-3V7M5 12v5c0 2 3 3 7 3s7-1 7-3v-5'
+const bot = 'M5 9h14v10H5zM12 9V5M9.5 5h5M9 13v2M15 13v2M2 12v4M22 12v4'
+const quicker = 'M12 6a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM12 13.5l3-3.5M9.5 3h5M12 3v3'
+
+/** Line drawings for everything in the shop, on a grid of 24 by 24. */
+export const icons: Record<Upgrade, string> = {
+  minesYield: more,
+  minesCrew: bot,
+  minesPace: quicker,
+  mergeYield: more,
+  mergeCrew: bot,
+  mergePace: quicker,
+  towerCrew: bot,
+  towerPace: quicker,
+  snakeYield: more,
+  snakeCrew: bot,
+  snakePace: quicker,
+  towerDisks: 'M3 20h11v-4H3zM5 16h7v-4H5zM18.5 20V6M15.5 9l3-3 3 3',
+  nights: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z',
+  overtime: 'M20.5 10A9 9 0 1 0 21 12M12 7v5l3.5 2M21 4v6h-6',
+  calendar: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h3M13 17h3',
+  queue: 'M9 6h11M9 12h11M9 18h7M4 6h.01M4 12h.01M4 18h.01',
+  habits: 'M3.5 12a8.5 8.5 0 1 0 2.8-6.3L3.5 8.5M3.5 4v4.5H8M12 7.5V12l3 2',
   // A pointer in the middle of its neighbours
   minesChord: 'M9 9h6v6H9zM4 4h2M18 4h2M4 20h2M18 20h2M12 3v2M12 19v2M3 12h2M19 12h2',
   minesFlags: 'M7 3v18M7 4l11 4-11 5',

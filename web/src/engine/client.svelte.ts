@@ -44,6 +44,7 @@ class EngineClient {
   offers = $derived(this.view?.offers)
   build = $derived(this.view?.build)
   power = $derived(this.view?.power)
+  queue = $derived(this.view?.queue)
   /** Whether there is anything to spend or to risk yet. */
   hasStarted = $derived.by(() => {
     if (!this.view) return false
@@ -56,6 +57,8 @@ class EngineClient {
   saving = $state(true)
   /** Hears of every action, before the engine has carried it out. */
   onact?: (action: Action) => void
+  /** Hears of what the queue has bought. */
+  onbought?: (upgrade: Upgrade) => void
   #worker?: Worker
 
   start() {
@@ -101,6 +104,7 @@ class EngineClient {
   #receive(update: Update) {
     switch (update.type) {
       case 'view':
+        this.#follow(update.view)
         this.view = merged(this.view, update.view)
         if (this.phase.name !== 'playing') this.phase = { name: 'playing' }
         break
@@ -122,6 +126,13 @@ class EngineClient {
       case 'crashed':
         this.#crash()
         break
+    }
+  }
+
+  #follow(next: View) {
+    for (const upgrade of this.queue?.upgrades ?? []) {
+      const offer = next.offers.find((offer) => offer.upgrade === upgrade)
+      if (offer && offer.level > this.level(upgrade)) this.onbought?.(upgrade)
     }
   }
 

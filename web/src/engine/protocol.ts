@@ -16,6 +16,7 @@ export type {
   Offer,
   Plug,
   PowerView,
+  QueueView,
   SnakeMove,
   Speed,
   Stock,
