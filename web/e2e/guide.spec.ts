@@ -86,3 +86,27 @@ test('the shop shows the nearest tools, and says what a win has paid', async ({ 
   await page.getByRole('button', { name: /^Show \d+ more$/ }).click()
   expect(await tools.count()).toBeGreaterThan(4)
 })
+
+test('the bots stay right under the board, however long the shop is', async ({ page }) => {
+  await open(page)
+  await loadSave(page, busyGame())
+  // Measured on the page, because a click may scroll it.
+  const edges = (selector: string) =>
+    page.locator(selector).evaluate((element) => {
+      const { top, bottom } = element.getBoundingClientRect()
+      return { top: top + scrollY, bottom: bottom + scrollY }
+    })
+  const before = await edges('main .bots')
+  expect(before.top - (await edges('main .board')).bottom).toBeLessThan(40)
+  const column = [
+    await edges('main .top'),
+    await edges('main .top ~ .controls'),
+    await edges('main .notes'),
+  ]
+  for (const [at, { top }] of column.slice(1).entries()) {
+    expect(top, 'nothing overlaps').toBeGreaterThan(column[at]!.bottom)
+  }
+  await page.getByRole('button', { name: /^Show \d+ more$/ }).click()
+  await expect(page.locator('[data-upgrade].tool').nth(5)).toBeVisible()
+  expect((await edges('main .bots')).top).toBe(before.top)
+})

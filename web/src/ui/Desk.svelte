@@ -267,11 +267,14 @@
     section {
       --around-board: 20rem;
 
+      /* The bots stay right under the board, however long the shop or the notes
+         are. The first two rows can't grow, so a tall board makes only the third
+         one taller, and everything else ends in the last. */
       grid-template:
-        'top board shop' auto
-        'controls board shop' auto
-        'notes board shop' 1fr
-        'notes bots shop' auto
+        'top board shop' minmax(min-content, 0)
+        'controls board shop' minmax(min-content, 0)
+        'notes board shop' auto
+        'notes bots shop' 1fr
         / 16rem 1fr 21rem;
       column-gap: 2.5rem;
       row-gap: 1.5rem;
