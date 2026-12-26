@@ -88,6 +88,9 @@ const FIRST_WIN: u8 = 8;
 /// The share of the pay for a board that helpers play while nobody is there.
 const ALONE: f64 = 0.25;
 
+/// The foreman may spend this share of what is in stock on one thing.
+const PETTY: f64 = 0.1;
+
 /// What each point of acclaim adds to all pay.
 const ACCLAIM_PAY: f64 = 0.05;
 /// Lifetime earnings, in ore, for the first point of acclaim.
@@ -252,7 +255,9 @@ impl Game {
                 if talent.price() > self.unspent() {
                     return Err(MoveError::TooExpensive);
                 }
-                self.build.talents.insert(talent);
+                self.refit(|game| {
+                    game.build.talents.insert(talent);
+                });
                 self.call_veterans();
             }
             Action::Forget => {
@@ -267,8 +272,46 @@ impl Game {
         Ok(())
     }
 
-    fn play_mines(&mut self, action: mines::MinesMove) -> Result<(), MoveError> {
+    /// Adds one use to a tool that runs out, for players to whom it is second nature.
+    fn with_practice(&self, uses: u8) -> u8 {
+        uses + u8::from(uses > 0 && self.build.has(Talent::SecondNature))
+    }
+
+    fn mines_tools(&self) -> mines::Tools {
         let tools = self.owned.mines_tools();
+        mines::Tools {
+            fuses: self.with_practice(tools.fuses),
+            blasts: self.with_practice(tools.blasts),
+            ..tools
+        }
+    }
+
+    fn merge_tools(&self) -> merge::Tools {
+        let tools = self.owned.merge_tools();
+        merge::Tools {
+            undos: self.with_practice(tools.undos),
+            hammers: self.with_practice(tools.hammers),
+            rescues: self.with_practice(tools.rescues),
+            ..tools
+        }
+    }
+
+    fn snake_tools(&self) -> snake::Tools {
+        let tools = self.owned.snake_tools();
+        snake::Tools {
+            brakes: self.with_practice(tools.brakes),
+            skins: self.with_practice(tools.skins),
+            ..tools
+        }
+    }
+
+    /// How often a tower may bend its rule.
+    fn loose(&self) -> u8 {
+        self.with_practice(self.owned.level(Upgrade::TowerLoose) as u8)
+    }
+
+    fn play_mines(&mut self, action: mines::MinesMove) -> Result<(), MoveError> {
+        let tools = self.mines_tools();
         let played = self.mines.play(action, &tools, &mut self.rng)?;
         self.build.moved();
         self.settle_mines(played);
@@ -309,12 +352,12 @@ impl Game {
 
     fn deal(&mut self) -> Result<(), MoveError> {
         self.spend(Stock::ore(self.owned.board_price()))?;
-        self.merge.deal(&self.owned.merge_tools(), &mut self.rng);
+        self.merge.deal(&self.merge_tools(), &mut self.rng);
         Ok(())
     }
 
     fn slide(&mut self, direction: Direction) -> Result<(), MoveError> {
-        let tools = self.owned.merge_tools();
+        let tools = self.merge_tools();
         let played = self.merge.slide(direction, &tools, &mut self.rng)?;
         let alloy: f64 = played.merged.iter().map(pay::alloy).sum();
         let alloy = alloy * played.combo * self.worth(GameId::Merge);
@@ -355,8 +398,7 @@ impl Game {
             disks,
             ..self.owned.tower_shape()
         };
-        let loose = self.owned.level(Upgrade::TowerLoose) as u8;
-        self.tower.set_up(shape, loose);
+        self.tower.set_up(shape, self.loose());
     }
 
     fn carry(&mut self, step: Carry, force: bool) -> Result<(), MoveError> {
@@ -378,7 +420,7 @@ impl Game {
         if !self.owned.is_open(GameId::Snake) {
             return Err(MoveError::NotNow);
         }
-        let tools = self.owned.snake_tools();
+        let tools = self.snake_tools();
         let played = self.snake.play(action, &tools, &mut self.rng)?;
         // Pausing often means that the player is about to do something else.
         if action != snake::SnakeMove::Pause {
@@ -399,7 +441,7 @@ impl Game {
     /// and a snake keeps going. Time that passes in [`Game::advance`] includes this.
     pub fn play_on(&mut self, seconds: f64) {
         self.help(seconds);
-        let tools = self.owned.snake_tools();
+        let tools = self.snake_tools();
         let played = self.snake.crawl(seconds, &tools, &mut self.rng);
         self.settle_snake(played);
     }
@@ -436,7 +478,7 @@ impl Game {
     fn help_mines(&mut self) {
         use mines::solver::Skill;
         let skill = self.owned.mines_skill().clamp(Skill::Single, Skill::Pairs);
-        let tools = self.owned.mines_tools();
+        let tools = self.mines_tools();
         if let Some(played) = self.mines.help(skill, &tools, &mut self.rng) {
             self.settle_mines(played);
         }
@@ -465,7 +507,7 @@ impl Game {
     fn help_snake(&mut self) {
         use snake::bot::Skill;
         let skill = self.owned.snake_skill().max(Skill::Careful);
-        let tools = self.owned.snake_tools();
+        let tools = self.snake_tools();
         if let Some(played) = self.snake.help(skill, &tools, &mut self.rng) {
             self.settle_snake(played);
         }
@@ -523,28 +565,55 @@ impl Game {
         }
         let price = self.price(upgrade).ok_or(MoveError::NotNow)?;
         self.spend(price)?;
-        let (mines, merge) = (self.owned.mines_tools(), self.owned.merge_tools());
-        let snake = self.owned.snake_tools();
-        self.owned.add(upgrade);
-        self.crews.hire(&self.owned);
-        if upgrade == Upgrade::MergeDesk {
-            self.merge.deal(&self.owned.merge_tools(), &mut self.rng);
+        self.refit(|game| {
+            game.owned.add(upgrade);
+            game.crews.hire(&game.owned);
+            if upgrade == Upgrade::MergeDesk {
+                game.merge.deal(&game.merge_tools(), &mut game.rng);
+            }
+        });
+        if upgrade == Upgrade::SnakeDesk {
+            let tools = self.snake_tools();
+            self.snake.equip(&tools, &tools, &mut self.rng);
         }
-        // New tools work at once, also on the boards already on the desk.
-        self.merge.equip(&merge, &self.owned.merge_tools());
-        if upgrade == Upgrade::TowerLoose {
-            self.tower.loosen();
-        }
-        let tools = self.owned.snake_tools();
-        if tools != snake || upgrade == Upgrade::SnakeDesk {
+        Ok(())
+    }
+
+    /// Makes a change that may bring better tools. They work at once, also on the
+    /// boards already on the desk.
+    fn refit(&mut self, change: impl FnOnce(&mut Self)) {
+        let (mines, merge) = (self.mines_tools(), self.merge_tools());
+        let (snake, loose) = (self.snake_tools(), self.loose());
+        change(self);
+        self.merge.equip(&merge, &self.merge_tools());
+        self.tower.loosen(self.loose() - loose);
+        let tools = self.snake_tools();
+        if tools != snake {
             self.snake.equip(&snake, &tools, &mut self.rng);
         }
-        let tools = self.owned.mines_tools();
+        let tools = self.mines_tools();
         if tools != mines {
             let played = self.mines.equip(&mines, &tools, &mut self.rng);
             self.settle_mines(played);
         }
-        Ok(())
+    }
+
+    /// Buys whatever only raises a number, as long as it costs little.
+    fn call_foreman(&mut self) {
+        if !self.build.has(Talent::Foreman) {
+            return;
+        }
+        let cheap = |game: &Self, upgrade: Upgrade| {
+            let price = game.price(upgrade);
+            !upgrade.terms().tool && price.is_some_and(|price| (game.stock * PETTY).covers(price))
+        };
+        while let Some(upgrade) = Upgrade::ALL.into_iter().find(|&upgrade| {
+            cheap(self, upgrade) && self.owned.is_on_offer(upgrade, self.editions.number)
+        }) {
+            if self.buy(upgrade).is_err() {
+                break;
+            }
+        }
     }
 
     fn price(&self, upgrade: Upgrade) -> Option<Stock> {
@@ -580,11 +649,10 @@ impl Game {
         self.owned.fill_gaps();
         self.crews.hire(&self.owned);
         if !was_open[0] {
-            self.merge.deal(&self.owned.merge_tools(), &mut self.rng);
+            self.merge.deal(&self.merge_tools(), &mut self.rng);
         }
         if !was_open[1] {
-            self.snake
-                .get_ready(&self.owned.snake_tools(), &mut self.rng);
+            self.snake.get_ready(&self.snake_tools(), &mut self.rng);
         }
     }
 
@@ -629,8 +697,13 @@ impl Game {
         if self.build.is_playing() {
             self.hand_pay(game)
         } else {
+            let share = if self.build.has(Talent::Duet) {
+                1.0
+            } else {
+                ALONE
+            };
             // Focus waits for the player.
-            ALONE * self.hand_pay(game) / self.build.focus()
+            share * self.hand_pay(game) / self.build.focus()
         }
     }
 
@@ -732,6 +805,7 @@ impl Game {
         self.stock.charge = (self.stock.charge - drain * seconds).max(0.0);
         self.editions.lifetime += earned.value();
         self.power.pass(seconds);
+        self.call_foreman();
         self.play_on(seconds);
         self.build.pass(seconds);
         None
@@ -767,6 +841,7 @@ impl Game {
             total += flow.earned;
             total -= used;
             self.build.pass(slice);
+            self.call_foreman();
         }
         self.build.pass_idle(seconds - worked);
         Absence {
@@ -871,7 +946,7 @@ impl Game {
 
     pub fn snake_desk(&self) -> Option<SnakeDesk> {
         self.owned.is_open(GameId::Snake).then(|| {
-            let fastest = self.owned.snake_tools().fastest;
+            let fastest = self.snake_tools().fastest;
             let speeds = snake::Speed::ALL.into_iter();
             SnakeDesk {
                 board: self.snake.view(),
@@ -1062,7 +1137,7 @@ pub struct BuildView {
     /// How far along the next point is, from 0 to 1.
     pub progress: f64,
     pub can_forget: bool,
-    pub talents: [TalentView; 9],
+    pub talents: [TalentView; Talent::ALL.len()],
     /// Multiplies everything, thanks to acclaim.
     pub pay: f64,
     /// Multiplies what bots earn, thanks to running for long.
@@ -1127,7 +1202,12 @@ mod tests {
     const HOUR: f64 = 3_600_000.0;
 
     fn with_everything() -> Game {
+        with_everything_of(1)
+    }
+
+    fn with_everything_of(edition: u32) -> Game {
         let mut game = Game::new(1);
+        game.editions.number = edition;
         game.advance(0.0);
         game.cheat(1e12);
         while let Some(offer) = game.offers().iter().find(|offer| offer.level == 0) {
@@ -1513,6 +1593,57 @@ mod tests {
         game.act(Action::Forget).unwrap();
         assert_eq!(game.view().build.unspent, 3);
         assert_eq!(game.act(Action::Forget), Err(MoveError::NotNow));
+    }
+
+    #[test]
+    fn second_nature_adds_a_use_to_every_tool_that_runs_out() {
+        let mut game = with_everything_of(3);
+        let uses = |game: &Game| {
+            let view = game.view();
+            let (merge, tower) = (view.merge.unwrap().board, view.tower.unwrap().board);
+            let snake = view.snake.unwrap().board;
+            [
+                view.mines.fuses,
+                view.mines.blasts,
+                merge.hammers,
+                merge.rescues,
+                tower.loose,
+                snake.brakes,
+                snake.skins,
+            ]
+        };
+        let before = uses(&game);
+        assert!(before.iter().all(|&uses| uses > 0), "{before:?}");
+        game.editions.acclaim = 2000;
+        for talent in &Talent::ALL[..4] {
+            game.act(Action::Learn(*talent)).unwrap();
+        }
+        assert_eq!(uses(&game), before.map(|uses| uses + 1));
+        assert!(game.is_valid());
+    }
+
+    #[test]
+    fn the_foreman_buys_numbers_but_never_tools_or_dear_things() {
+        let mut game = Game::new(1);
+        game.cheat(1e5);
+        for upgrade in [Upgrade::MinesChord, Upgrade::MinesCrew] {
+            game.act(Action::Buy(upgrade)).unwrap();
+        }
+        game.build.talents.extend(&Talent::ALL[5..9]);
+        game.editions.acclaim = 2000;
+        assert!(game.is_valid());
+        game.stock = Stock::ore(1e5);
+        game.advance(0.0);
+        game.advance(1000.0);
+        assert!(game.stock.ore > 5e4, "{:?}", game.stock);
+        assert!(game.owned.level(Upgrade::MinesYield) > 3);
+        for upgrade in Upgrade::ALL {
+            let tool = upgrade.terms().tool;
+            let bought = game.owned.has(upgrade) && upgrade != Upgrade::MinesChord;
+            assert!(!tool || !bought, "{upgrade:?}");
+        }
+        let price = game.price(Upgrade::MinesYield).unwrap();
+        assert!(price.ore > PETTY * game.stock.ore);
     }
 
     #[test]

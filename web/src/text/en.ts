@@ -308,12 +308,21 @@ const talents: Record<Talent, { name: string; about: string }> = {
     name: 'Nerve',
     about: 'A mine takes only half the haul. Wins count twice for the streak.',
   },
+  secondNature: {
+    name: 'Second nature',
+    about: 'Fuses, hammers, brakes and the like work once more on each board.',
+  },
+  virtuoso: { name: 'Virtuoso', about: 'Your streak goes on up to ×5.' },
   momentum: { name: 'Momentum', about: 'Left alone, bots work up to ×5 within 8 hours.' },
   nightShift: { name: 'Night shift', about: 'Bots work twice as long while you’re away.' },
   veterans: { name: 'Veterans', about: 'Start with every game open and two bots in each.' },
+  foreman: { name: 'Foreman', about: 'Buys upgrades by itself while they cost little.' },
+  longHaul: { name: 'Long haul', about: 'Momentum goes on up to ×9 within a day.' },
   apprentices: { name: 'Apprentices', about: 'Your win doubles that game’s bots for an hour.' },
   sharedNotes: { name: 'Shared notes', about: 'Your win also pays a minute of that game’s bots.' },
   rounds: { name: 'Rounds', about: 'Switch games, and your boards pay ×2 until you win.' },
+  openLessons: { name: 'Open lessons', about: 'Your win trains the bots of every game.' },
+  duet: { name: 'Duet', about: 'Your helpers earn full pay when they play alone.' },
 }
 
 const games: Record<GameId, string> = {
@@ -563,7 +572,7 @@ export const en = {
     talents: 'Talents',
     unspent: (points: number) =>
       points === 1 ? '1 point to spend' : `${count(points)} points to spend`,
-    price: (points: number) => `${points} acclaim`,
+    price: (points: number) => `${count(points)} acclaim`,
     known: 'Learnt',
     forget: 'Unlearn everything',
     branches: [

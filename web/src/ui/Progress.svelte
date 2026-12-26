@@ -11,12 +11,13 @@
 
   const words = text.progress
   const terms = $derived(appearance.theme!.terms)
-  const branches = $derived(
-    words.branches.map((branch, at) => ({
+  const branches = $derived.by(() => {
+    const length = build.talents.length / words.branches.length
+    return words.branches.map((branch, at) => ({
       ...branch,
-      talents: build.talents.slice(at * 3, at * 3 + 3),
-    })),
-  )
+      talents: build.talents.slice(at * length, (at + 1) * length),
+    }))
+  })
 
   let asking = $state(false)
 

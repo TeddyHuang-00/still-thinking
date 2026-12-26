@@ -230,8 +230,8 @@ impl Desk {
     }
 
     /// Allows one more broken rule on this tower.
-    pub fn loosen(&mut self) {
-        self.loose += 1;
+    pub fn loosen(&mut self, more: u8) {
+        self.loose += more;
     }
 
     /// Returns whether this move finished the tower.

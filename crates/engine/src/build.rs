@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::shop::GameId;
 
-/// Three branches of three. Each talent needs the one before it in its branch.
+/// Three branches of five. Each talent needs the one before it in its branch.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
@@ -17,40 +17,61 @@ pub enum Talent {
     Rested,
     /// Hand: a mine costs only half the haul, and each win counts twice for the streak.
     Nerve,
+    /// Hand: every tool that runs out works once more on each board.
+    SecondNature,
+    /// Hand: the streak goes on for twice as long.
+    Virtuoso,
     /// Machine: bots earn more the longer they run without interruption.
     Momentum,
     /// Machine: bots keep working for twice as long while the game is closed.
     NightShift,
     /// Machine: every edition starts with all games open and bots in each.
     Veterans,
+    /// Machine: whatever only raises a number is bought once it costs little.
+    Foreman,
+    /// Machine: momentum keeps building for a whole day.
+    LongHaul,
     /// Binding: a board solved by hand trains that game's bots for a while.
     Apprentices,
     /// Binding: a win by hand also pays what that game's bots earn in a minute.
     SharedNotes,
     /// Binding: the first win after switching games pays more.
     Rounds,
+    /// Binding: a win trains the bots of every game.
+    OpenLessons,
+    /// Binding: helpers earn full pay when nobody plays along.
+    Duet,
 }
 
+/// How many talents a branch has.
+const BRANCH: usize = 5;
+
 impl Talent {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 3 * BRANCH] = [
         Self::Streak,
         Self::Rested,
         Self::Nerve,
+        Self::SecondNature,
+        Self::Virtuoso,
         Self::Momentum,
         Self::NightShift,
         Self::Veterans,
+        Self::Foreman,
+        Self::LongHaul,
         Self::Apprentices,
         Self::SharedNotes,
         Self::Rounds,
+        Self::OpenLessons,
+        Self::Duet,
     ];
 
     fn tier(self) -> usize {
-        self as usize % 3
+        self as usize % BRANCH
     }
 
     /// Acclaim to learn it.
     pub fn price(self) -> u32 {
-        [3, 15, 75][self.tier()]
+        [3, 15, 75, 300, 1000][self.tier()]
     }
 
     pub fn needs(self) -> Option<Self> {
@@ -60,6 +81,7 @@ impl Talent {
 
 const STREAK_STEP: f64 = 0.1;
 const LONGEST_STREAK: u32 = 20;
+const VIRTUOSO_STREAK: u32 = 40;
 
 const FOCUS_PAY: f64 = 4.0;
 const MOST_FOCUS: f64 = 3600.0;
@@ -68,6 +90,9 @@ const REST: f64 = 8.0;
 
 const MOMENTUM_PAY: f64 = 4.0;
 const FULL_MOMENTUM: f64 = 8.0 * 3600.0;
+/// What a long haul adds after that, and when it ends.
+const HAUL_PAY: f64 = 4.0;
+const LONGEST_HAUL: f64 = 24.0 * 3600.0;
 
 const TRAINING_PAY: f64 = 1.0;
 const TRAINING: f64 = 3600.0;
@@ -130,18 +155,36 @@ impl Build {
         } = self.form;
         let within = |time: f64, most: f64| (0.0..=most).contains(&time);
         within(focus, MOST_FOCUS)
-            && within(momentum, FULL_MOMENTUM)
+            && within(momentum, self.longest_run())
             && training.iter().all(|&time| within(time, MOST_TRAINING))
             && within(playing, STILL_PLAYING)
-            && self.form.streak <= LONGEST_STREAK
+            && self.form.streak <= self.longest_streak()
             && self
                 .talents
                 .iter()
                 .all(|talent| talent.needs().is_none_or(|needed| self.has(needed)))
     }
 
+    fn longest_streak(&self) -> u32 {
+        if self.has(Talent::Virtuoso) {
+            VIRTUOSO_STREAK
+        } else {
+            LONGEST_STREAK
+        }
+    }
+
+    /// Seconds until momentum stops building.
+    fn longest_run(&self) -> f64 {
+        if self.has(Talent::LongHaul) {
+            LONGEST_HAUL
+        } else {
+            FULL_MOMENTUM
+        }
+    }
+
     /// Lets time pass.
     pub fn pass(&mut self, seconds: f64) {
+        let longest = self.longest_run();
         let form = &mut self.form;
         let played = seconds.min(form.playing);
         let rested = seconds - played;
@@ -151,7 +194,7 @@ impl Build {
             form.focus = (form.focus + rested / REST).min(MOST_FOCUS);
         }
         if self.talents.contains(&Talent::Momentum) {
-            form.momentum = (form.momentum + rested).min(FULL_MOMENTUM);
+            form.momentum = (form.momentum + rested).min(longest);
         }
         for left in &mut form.training {
             *left = (*left - seconds).max(0.0);
@@ -172,6 +215,7 @@ impl Build {
     }
 
     pub fn won(&mut self, game: GameId) {
+        let longest = self.longest_streak();
         let form = &mut self.form;
         if self.talents.contains(&Talent::Streak) {
             let wins = if self.talents.contains(&Talent::Nerve) {
@@ -179,11 +223,15 @@ impl Build {
             } else {
                 1
             };
-            form.streak = (form.streak + wins).min(LONGEST_STREAK);
+            form.streak = (form.streak + wins).min(longest);
         }
         if self.talents.contains(&Talent::Apprentices) {
-            let left = &mut form.training[game as usize];
-            *left = (*left + TRAINING).min(MOST_TRAINING);
+            let everyone = self.talents.contains(&Talent::OpenLessons);
+            for (at, left) in form.training.iter_mut().enumerate() {
+                if everyone || at == game as usize {
+                    *left = (*left + TRAINING).min(MOST_TRAINING);
+                }
+            }
         }
         form.last_won = Some(game);
     }
@@ -230,7 +278,9 @@ impl Build {
 
     /// The share of [`Build::bots`] that comes from running for long.
     pub fn momentum(&self) -> f64 {
-        1.0 + MOMENTUM_PAY * self.form.momentum / FULL_MOMENTUM
+        let first = (self.form.momentum / FULL_MOMENTUM).min(1.0);
+        let more = (self.form.momentum - FULL_MOMENTUM).max(0.0) / (LONGEST_HAUL - FULL_MOMENTUM);
+        1.0 + MOMENTUM_PAY * first + HAUL_PAY * more
     }
 
     /// The part of the haul that survives a mine.
@@ -314,6 +364,34 @@ mod tests {
         assert_eq!(build.bots(GameId::Mines), 1.0);
         build.pass(3600.0);
         assert_eq!(build.bots(GameId::Merge), 1.0);
+    }
+
+    #[test]
+    fn the_last_talents_go_further() {
+        use Talent::{Apprentices, LongHaul, Momentum, OpenLessons, Streak, Virtuoso};
+        let mut build = knowing(&[Momentum, LongHaul]);
+        build.pass(8.0 * 3600.0);
+        assert_eq!(build.momentum(), 5.0);
+        build.pass(8.0 * 3600.0);
+        assert_eq!(build.momentum(), 7.0);
+        build.pass(80.0 * 3600.0);
+        assert_eq!(build.momentum(), 9.0);
+
+        let mut build = knowing(&[Streak, Virtuoso, Apprentices, OpenLessons]);
+        for _ in 0..50 {
+            build.won(GameId::Merge);
+        }
+        assert_eq!(build.hand(GameId::Mines), 5.0);
+        assert_eq!(build.bots(GameId::Tower), 2.0);
+    }
+
+    #[test]
+    fn each_talent_needs_the_one_before_it() {
+        for (at, talent) in Talent::ALL.into_iter().enumerate() {
+            assert_eq!(talent as usize, at);
+            let needed = (at % BRANCH > 0).then(|| Talent::ALL[at - 1]);
+            assert_eq!(talent.needs(), needed);
+        }
     }
 
     #[test]
