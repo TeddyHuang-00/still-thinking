@@ -250,8 +250,10 @@
     box-shadow: inset 0.35rem 0 0 var(--text);
   }
 
-  .branch [aria-disabled='false']:active {
-    scale: 0.985;
+  @media (prefers-reduced-motion: no-preference) {
+    .branch [aria-disabled='false']:active {
+      scale: 0.985;
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {

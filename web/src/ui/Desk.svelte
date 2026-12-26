@@ -176,8 +176,10 @@
     content: '';
   }
 
-  .help:active {
-    scale: 0.95;
+  @media (prefers-reduced-motion: no-preference) {
+    .help:active {
+      scale: 0.95;
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {

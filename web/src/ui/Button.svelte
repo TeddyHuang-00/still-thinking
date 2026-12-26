@@ -36,8 +36,10 @@
     color: var(--background);
   }
 
-  button:active {
-    scale: 0.97;
+  @media (prefers-reduced-motion: no-preference) {
+    button:active {
+      scale: 0.97;
+    }
   }
 
   button:disabled {

@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { busyGame, cell, go, loadSave, open } from './helpers'
+import { busyGame, cell, go, loadSave, open, plainTower } from './helpers'
 
 const pages = ['Minesweeper', '2048', 'Hanoi', 'Editions']
 
@@ -86,4 +86,42 @@ test('the first load is under 300 kB', async ({ page }) => {
   const total = (await Promise.all(sizes)).reduce((sum, size) => sum + size, 0)
   console.log(`first load: ${Math.round(total / 1000)} kB gzipped`)
   expect(total).toBeLessThan(300_000)
+})
+
+test('nothing moves for players who prefer less motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page)
+  await loadSave(page, busyGame({ owned: { ...plainTower, minesSweep: 0, minesHelper: 0 } }))
+  // Collects everything that changes place or size from now on.
+  await page.evaluate(() => {
+    const moves = new Set<string>()
+    const moving = ['transform', 'translate', 'scale', 'rotate', '--radius']
+    const watch = () => {
+      for (const { effect } of document.getAnimations()) {
+        if (!(effect instanceof KeyframeEffect)) continue
+        const frames = effect.getKeyframes()
+        for (const property of moving) {
+          const values = new Set(frames.map((frame) => frame[property]).filter(Boolean))
+          if (values.size > 1) moves.add(`${effect.target?.className} ${property}`)
+        }
+      }
+      requestAnimationFrame(watch)
+    }
+    watch()
+    Object.assign(window, { moves })
+  })
+  await page.getByRole('button', { name: /^Next board/ }).click()
+  await page.locator('[data-upgrade="minesCrew"]').click()
+  await page.locator('[data-upgrade="minesSweep"]').click()
+  await page.waitForTimeout(300)
+  await go(page, '2048')
+  for (const key of ['ArrowLeft', 'ArrowDown', 'ArrowRight']) await page.keyboard.press(key)
+  await page.waitForTimeout(300)
+  await go(page, 'Hanoi')
+  for (const key of ['n', '1', '3']) await page.keyboard.press(key)
+  await page.waitForTimeout(300)
+  await page.keyboard.press('u')
+  await page.waitForTimeout(300)
+  const moves = await page.evaluate(() => [...(window as unknown as { moves: Set<string> }).moves])
+  expect(moves).toEqual([])
 })
