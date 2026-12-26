@@ -68,7 +68,8 @@ test('a helper plays the board on its own, until it is switched off', async ({ p
   await expect(helper).not.toBeChecked()
   await helper.click()
   await expect(helper).toBeChecked()
-  await expect(page.getByRole('heading', { name: 'Minesweeper No. 3' })).toBeVisible()
+  // It may finish board 3 before anyone looks.
+  await expect(page.getByRole('heading', { name: /Minesweeper No. ([3-9]|\d\d)/ })).toBeVisible()
   await expect(page.locator('[aria-label*="clear"]').first()).toBeAttached()
   await helper.click()
   await expect(helper).not.toBeChecked()
