@@ -1,14 +1,27 @@
 //! Minesweeper logic that sees only what a player can see.
 
-use crate::grid::Grid;
+use crate::{grid::Grid, rng::Rng};
 
 /// How far a solver can reason. Later skills include the earlier ones.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Skill {
+    /// Doesn't reason at all.
+    Random,
     /// Looks at one number at a time.
     Single,
     /// Also compares two overlapping numbers.
     Pairs,
+    /// Also guesses where a mine is least likely.
+    Odds,
+}
+
+impl Skill {
+    pub const ALL: [Self; 4] = [Self::Random, Self::Single, Self::Pairs, Self::Odds];
+
+    /// The skill for a number of upgrades, up to the best there is.
+    pub fn at(level: u32) -> Self {
+        Self::ALL[(level as usize).min(Self::ALL.len() - 1)]
+    }
 }
 
 /// What a solver knows about a board. It never contains a hidden mine.
@@ -73,6 +86,9 @@ impl Constraint {
 impl Knowledge {
     /// Everything that follows from one step of reasoning, or `None` if stuck.
     pub fn deduce(&self, skill: Skill) -> Option<Deduction> {
+        if skill == Skill::Random {
+            return None;
+        }
         let constraints = self.constraints();
         constraints
             .iter()
@@ -83,6 +99,32 @@ impl Knowledge {
                     .then(|| Self::compare_pairs(&constraints))
                     .flatten()
             })
+    }
+
+    /// Picks a cell to dig when nothing can be proved. `None` if none are left.
+    pub fn guess(&self, skill: Skill, rng: &mut Rng) -> Option<usize> {
+        let unknown = self.remaining();
+        if unknown.cells.is_empty() {
+            return None;
+        }
+        if skill < Skill::Odds {
+            let pick = rng.below(unknown.cells.len() as u32) as usize;
+            return Some(unknown.cells[pick]);
+        }
+        // The most worrying number next to a cell sets its risk. Cells no number
+        // touches share the average.
+        let mut risk = vec![None; self.grid.area()];
+        for constraint in self.constraints() {
+            let share = constraint.mines as f64 / constraint.cells.len() as f64;
+            for cell in constraint.cells {
+                let worst = risk[cell].map_or(share, |known: f64| known.max(share));
+                risk[cell] = Some(worst);
+            }
+        }
+        let average = unknown.mines as f64 / unknown.cells.len() as f64;
+        let risk_of = |cell: &usize| risk[*cell].unwrap_or(average);
+        let safest = |a: &usize, b: &usize| risk_of(a).total_cmp(&risk_of(b));
+        unknown.cells.iter().copied().min_by(safest)
     }
 
     fn compare_pairs(constraints: &[Constraint]) -> Option<Deduction> {
@@ -165,6 +207,14 @@ mod tests {
     fn the_mine_total_settles_cells_no_number_touches() {
         let found = knowledge(&["*10.", "1100"], 1).deduce(Skill::Single);
         assert_eq!(found.unwrap().safe, [3]);
+    }
+
+    #[test]
+    fn odds_dig_where_a_mine_is_least_likely() {
+        // Touching the 2 is a coin flip or worse. The far column holds no mine.
+        let board = knowledge(&["...", "2..", "..."], 2);
+        let guess = board.guess(Skill::Odds, &mut Rng::new(0)).unwrap();
+        assert!([2, 5, 8].contains(&guess), "{guess}");
     }
 
     #[test]

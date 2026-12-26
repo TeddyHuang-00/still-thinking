@@ -1,6 +1,7 @@
 //! Minesweeper.
 
 pub mod board;
+pub mod bot;
 pub mod layout;
 pub mod solver;
 
@@ -22,7 +23,7 @@ impl MinesSize {
     pub const ALL: [Self; 3] = [Self::Small, Self::Medium, Self::Large];
 
     /// Boards are taller than wide so that they fit a page and a phone.
-    fn board(self) -> Board {
+    pub fn board(self) -> Board {
         match self {
             Self::Small => Board::new(Grid::new(8, 8), 10),
             Self::Medium => Board::new(Grid::new(10, 13), 20),

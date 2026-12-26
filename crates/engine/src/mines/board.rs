@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::layout;
+use super::{layout, solver::Knowledge};
 use crate::{cells::Cells, grid::Grid, rng::Rng};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -68,8 +68,7 @@ impl Board {
         }
         if self.status == MinesStatus::Fresh {
             let mines = usize::from(self.mines);
-            self.mined = layout::fair(self.grid, mines, cell, rng).into();
-            self.status = MinesStatus::Playing;
+            self.place(layout::fair(self.grid, mines, cell, rng));
         }
         if self.open[cell] {
             self.dig_around(cell);
@@ -84,6 +83,40 @@ impl Board {
         if !self.is_over() && !self.open[cell] {
             self.flagged[cell] = !self.flagged[cell];
         }
+    }
+
+    /// Digs as a bot does: on an ordinary board, which may force a guess.
+    pub fn dig_unaided(&mut self, cell: usize, rng: &mut Rng) {
+        if self.status == MinesStatus::Fresh {
+            let mines = usize::from(self.mines);
+            self.place(layout::random(self.grid, mines, cell, rng));
+        }
+        self.dig(cell, rng);
+    }
+
+    fn place(&mut self, mined: Vec<bool>) {
+        self.mined = mined.into();
+        self.status = MinesStatus::Playing;
+    }
+
+    /// What can be known from the open cells, trusting every flag.
+    pub fn knowledge(&self) -> Knowledge {
+        let clue = |cell: usize| self.open[cell].then(|| self.clue(cell));
+        Knowledge {
+            grid: self.grid,
+            mines: usize::from(self.mines),
+            clues: (0..self.grid.area()).map(clue).collect(),
+            proved: self.flagged.to_vec(),
+        }
+    }
+
+    pub fn is_covered(&self, cell: usize) -> bool {
+        !self.open[cell] && !self.flagged[cell]
+    }
+
+    /// Safe cells dug so far.
+    pub fn dug(&self) -> usize {
+        self.open.count() - usize::from(self.status == MinesStatus::Lost)
     }
 
     fn dig_around(&mut self, cell: usize) {

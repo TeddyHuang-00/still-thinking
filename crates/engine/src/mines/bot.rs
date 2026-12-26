@@ -1,0 +1,138 @@
+//! A bot that plays Minesweeper one square at a time.
+
+use super::{
+    MinesSize,
+    board::{Board, MinesStatus},
+    solver::Skill,
+};
+use crate::rng::Rng;
+
+/// Moves spent looking at a finished board and laying out the next one.
+pub const PAUSE: u32 = 4;
+
+/// Not saved: after a reload, bots simply lay out new boards.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Bot {
+    pub size: MinesSize,
+    board: Board,
+    /// Squares already proved safe but not yet dug.
+    safe: Vec<usize>,
+    pause: u32,
+}
+
+/// How a board ended.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Outcome {
+    pub size: MinesSize,
+    pub won: bool,
+    /// Safe squares dug.
+    pub dug: usize,
+}
+
+impl Bot {
+    pub fn new(size: MinesSize) -> Self {
+        Self {
+            size,
+            board: size.board(),
+            safe: vec![],
+            pause: 0,
+        }
+    }
+
+    pub fn board(&self) -> &Board {
+        &self.board
+    }
+
+    /// Makes one move. Returns the outcome when that move ends a board. The next
+    /// board is laid out in `size`.
+    pub fn step(&mut self, skill: Skill, size: MinesSize, rng: &mut Rng) -> Option<Outcome> {
+        if self.pause > 0 {
+            self.pause -= 1;
+            if self.pause == 0 {
+                *self = Self::new(size);
+            }
+            return None;
+        }
+        let cell = self.choose(skill, rng);
+        self.board.dig_unaided(cell, rng);
+        self.board.is_over().then(|| {
+            self.pause = PAUSE;
+            Outcome {
+                size: self.size,
+                won: self.board.status() == MinesStatus::Won,
+                dug: self.board.dug(),
+            }
+        })
+    }
+
+    fn choose(&mut self, skill: Skill, rng: &mut Rng) -> usize {
+        if self.board.status() == MinesStatus::Fresh {
+            let grid = self.board.grid();
+            return grid.area() / 2 + usize::from(grid.width) / 2;
+        }
+        loop {
+            while let Some(cell) = self.safe.pop() {
+                if self.board.is_covered(cell) {
+                    return cell;
+                }
+            }
+            let known = self.board.knowledge();
+            let Some(found) = known.deduce(skill) else {
+                return known
+                    .guess(skill, rng)
+                    .expect("a board in play has covered cells");
+            };
+            for cell in found.mines {
+                self.board.toggle_flag(cell);
+            }
+            self.safe = found.safe;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Share of boards won, and mean share of safe squares dug.
+    fn play(skill: Skill, size: MinesSize, boards: u32) -> (f64, f64) {
+        let mut rng = Rng::new(11);
+        let mut bot = Bot::new(size);
+        let (mut won, mut dug, mut ended) = (0, 0, 0);
+        while ended < boards {
+            if let Some(outcome) = bot.step(skill, size, &mut rng) {
+                won += u32::from(outcome.won);
+                dug += outcome.dug;
+                ended += 1;
+            }
+        }
+        let board = size.board();
+        let safe = board.grid().area() - usize::from(board.mines());
+        let boards = f64::from(boards);
+        (f64::from(won) / boards, dug as f64 / boards / safe as f64)
+    }
+
+    #[test]
+    fn each_skill_beats_the_one_below() {
+        for size in MinesSize::ALL {
+            let results = Skill::ALL.map(|skill| play(skill, size, 600));
+            for pair in results.windows(2) {
+                assert!(
+                    pair[1].0 > pair[0].0 || pair[0].0 == 0.0,
+                    "{size:?} {results:?}"
+                );
+                assert!(pair[1].1 > pair[0].1, "{size:?} {results:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_logical_bot_never_digs_a_square_it_proved_to_be_a_mine() {
+        let mut rng = Rng::new(4);
+        let mut bot = Bot::new(MinesSize::Medium);
+        for _ in 0..20_000 {
+            bot.step(Skill::Pairs, MinesSize::Medium, &mut rng);
+            assert!(!bot.board().picture().contains('W'));
+        }
+    }
+}
