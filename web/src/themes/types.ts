@@ -1,0 +1,61 @@
+import type { Component } from 'svelte'
+import type { Cell } from '../games/mines/cell'
+
+/**
+ * A theme is everything that may differ between looks. Code outside
+ * `src/themes` must not assume paper, ink or any particular colour: it uses the
+ * CSS variables made from these tokens (see `cssVariables`), the skins and the
+ * terms.
+ */
+export interface Theme {
+  id: string
+  fonts: {
+    /** Titles and headings */
+    display: string
+    /** Everything else */
+    body: string
+  }
+  shape: {
+    /** Corner radius of controls */
+    radius: string
+    /** Thin lines, such as those between cells */
+    line: string
+    /** The outer edge of a board */
+    frame: string
+  }
+  palettes: Record<Mode, Palette>
+  skins: Skins
+  terms: Terms
+}
+
+export type Mode = 'light' | 'dark'
+export type GameId = 'mines'
+
+export interface Palette {
+  background: string
+  /** Open cells, fields and dialogs */
+  surface: string
+  text: string
+  textSoft: string
+  line: string
+  danger: string
+  /** Each game has its own colour, and one that is readable on top of it. */
+  games: Record<GameId, { accent: string; onAccent: string }>
+}
+
+export interface Skins {
+  /**
+   * Fills one square. It is drawn inside a button, so it can react to the
+   * button's hover, press and focus. `--reveal-delay` is set when a square opens
+   * as part of a larger area.
+   */
+  minesCell: Component<{ cell: Cell }>
+  /** Marks a finished board. */
+  stamp: Component<{ text: string }>
+}
+
+/** Wording that belongs to the theme's fiction. */
+export interface Terms {
+  light: string
+  dark: string
+}
