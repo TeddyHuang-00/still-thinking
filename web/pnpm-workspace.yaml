@@ -1,0 +1,3 @@
+# Only wasm-pack may run an install script: it downloads its own binary.
+allowBuilds:
+  wasm-pack: true
