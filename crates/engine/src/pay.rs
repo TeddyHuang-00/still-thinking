@@ -4,6 +4,7 @@
 
 use crate::{
     mines::{Density, MinesSize, bot::Outcome},
+    pipes::PipesSize,
     sudoku::{MOST_SLIPS, rules::SudokuSize, solver::Technique},
     tower::Shape,
 };
@@ -105,6 +106,20 @@ pub fn reasoning(grade: Technique) -> f64 {
 /// one digit finishes so many of them.
 pub fn full_house(units: usize) -> f64 {
     0.02 * (units * units.min(8)) as f64
+}
+
+/// Flow for a finished Pipes board. Wasted turns cost up to half. Turns saved pay
+/// extra, up to a limit.
+pub fn flow(size: PipesSize, fewest: u32, turns: u32, most: f64) -> f64 {
+    let tile = [1.0, 1.5, 2.2, 3.2][size as usize];
+    let thrift = f64::from(fewest.max(1)) / f64::from(turns.max(1));
+    tile * size.grid().area() as f64 * thrift.clamp(0.5, most)
+}
+
+/// The share of a board's flow that a single turn pays at once for letting water
+/// into some part of it for the first time.
+pub fn pressure(part: f64) -> f64 {
+    0.2 * part + part * part
 }
 
 #[cfg(test)]

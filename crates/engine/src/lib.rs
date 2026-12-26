@@ -13,6 +13,7 @@ pub mod grid;
 pub mod merge;
 pub mod mines;
 pub mod pay;
+pub mod pipes;
 pub mod power;
 pub mod rng;
 pub mod save;
