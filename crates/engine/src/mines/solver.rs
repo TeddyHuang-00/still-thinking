@@ -83,22 +83,42 @@ impl Constraint {
     }
 }
 
+impl Deduction {
+    fn and(mut self, mut other: Self) -> Self {
+        self.safe.append(&mut other.safe);
+        self.mines.append(&mut other.mines);
+        self
+    }
+}
+
 impl Knowledge {
     /// Everything that follows from one step of reasoning, or `None` if stuck.
     pub fn deduce(&self, skill: Skill) -> Option<Deduction> {
+        self.reason(skill, false)
+    }
+
+    /// The same, but takes all steps at once that need only one number. That gets
+    /// to the end of a board much sooner. A cell may be listed more than once.
+    pub fn deduce_widely(&self, skill: Skill) -> Option<Deduction> {
+        self.reason(skill, true)
+    }
+
+    fn reason(&self, skill: Skill, widely: bool) -> Option<Deduction> {
         if skill == Skill::Random {
             return None;
         }
         let constraints = self.constraints();
-        constraints
-            .iter()
-            .find_map(Constraint::resolve)
-            .or_else(|| self.remaining().resolve())
-            .or_else(|| {
-                (skill >= Skill::Pairs)
-                    .then(|| Self::compare_pairs(&constraints))
-                    .flatten()
-            })
+        let mut simple = constraints.iter().filter_map(Constraint::resolve);
+        let found = if widely {
+            simple.reduce(Deduction::and)
+        } else {
+            simple.next()
+        };
+        found.or_else(|| self.remaining().resolve()).or_else(|| {
+            (skill >= Skill::Pairs)
+                .then(|| Self::compare_pairs(&constraints))
+                .flatten()
+        })
     }
 
     /// Picks a cell to dig when nothing can be proved. `None` if none are left.
@@ -141,11 +161,10 @@ impl Knowledge {
             .filter_map(|(cell, clue)| {
                 let clue = usize::from((*clue)?);
                 let around = || self.grid.neighbours(cell);
-                let proved = around().filter(|&c| self.proved[c]).count();
                 let cells: Vec<usize> = around().filter(|&c| self.unknown(c)).collect();
                 (!cells.is_empty()).then(|| Constraint {
                     cells,
-                    mines: clue - proved,
+                    mines: clue - around().filter(|&c| self.proved[c]).count(),
                 })
             })
             .collect()

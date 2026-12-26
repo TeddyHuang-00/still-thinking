@@ -134,7 +134,7 @@ impl Board {
     pub fn sweep(&mut self) {
         let mut known = self.unflagged();
         while self.status == MinesStatus::Playing {
-            let Some(found) = known.deduce(Skill::Single) else {
+            let Some(found) = known.deduce_widely(Skill::Single) else {
                 return;
             };
             for cell in found.mines {
@@ -142,7 +142,9 @@ impl Board {
                 known.proved[cell] = true;
             }
             for cell in found.safe {
-                self.uncover(cell, &mut 0);
+                if !self.open[cell] {
+                    self.uncover(cell, &mut 0);
+                }
             }
             known.clues = self.clues();
             self.finish_if_cleared();
@@ -155,7 +157,7 @@ impl Board {
             return false;
         }
         let mut known = self.unflagged();
-        while let Some(found) = known.deduce(skill) {
+        while let Some(found) = known.deduce_widely(skill) {
             if let Some(&cell) = found.safe.first() {
                 self.uncover(cell, &mut 0);
                 self.finish_if_cleared();

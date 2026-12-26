@@ -79,7 +79,7 @@ pub fn is_fair(grid: Grid, mined: &[bool], first: usize) -> bool {
         if remaining == 0 {
             return true;
         }
-        let Some(found) = known.deduce(Skill::Pairs) else {
+        let Some(found) = known.deduce_widely(Skill::Pairs) else {
             return false;
         };
         for cell in found.mines {
