@@ -1,6 +1,6 @@
 //! The quickest way to move a tower.
 
-use std::collections::VecDeque;
+use std::{collections::VecDeque, sync::OnceLock};
 
 use serde::{Deserialize, Serialize};
 
@@ -83,6 +83,7 @@ fn carry(disks: u8, from: u8, to: u8, spare: &[u8], plan: &mut Vec<Carry>) {
 
 /// Every position of this many disks on four pegs can still be searched quickly.
 const SEARCHABLE: usize = 8;
+const PEGS: usize = 4;
 
 /// The next move that brings every disk to the last peg, from any position. The
 /// smallest disk comes first in `at`, which tells the peg each one is on. If `near`,
@@ -95,8 +96,8 @@ pub fn next(at: &[u8], pegs: u8, near: bool) -> Option<Carry> {
     if at.iter().all(|&peg| peg == last) {
         return None;
     }
-    if pegs > 3 && at.len() <= SEARCHABLE {
-        return search(at, pegs, near);
+    if usize::from(pegs) == PEGS && at.len() <= SEARCHABLE {
+        return search(at, near);
     }
     // To move the largest disk that isn't home yet, all smaller ones must wait on
     // a third peg. The same goes for each of those in turn.
@@ -120,44 +121,72 @@ pub fn next(at: &[u8], pegs: u8, near: bool) -> Option<Carry> {
     step
 }
 
-/// Looks outward from the finished tower until it meets the position.
-fn search(at: &[u8], pegs: u8, near: bool) -> Option<Carry> {
-    let code = |at: &[u8]| {
-        let digits = at.iter().rev();
-        digits.fold(0, |code, &peg| code * usize::from(pegs) + usize::from(peg))
-    };
-    let start = code(at);
-    let mut position = vec![pegs - 1; at.len()];
-    let mut seen = vec![false; usize::from(pegs).pow(at.len() as u32)];
-    let mut queue = VecDeque::from([code(&position)]);
-    seen[code(&position)] = true;
-    while let Some(here) = queue.pop_front() {
-        let mut rest = here;
-        for peg in &mut position {
-            *peg = (rest % usize::from(pegs)) as u8;
-            rest /= usize::from(pegs);
-        }
-        for disk in 0..position.len() {
-            let from = position[disk];
-            let covered = |peg: u8| position[..disk].contains(&peg);
-            if covered(from) {
-                continue;
+/// The quickest move with four pegs, found by looking at what is left after each one.
+fn search(at: &[u8], near: bool) -> Option<Carry> {
+    let left = moves_left(at.len(), near);
+    let here = code(at);
+    let step = steps(at, near).find(|step| left[step.there] + 1 == left[here]);
+    step.map(|step| step.carry)
+}
+
+/// The number of a position, counting the pegs of its disks as digits.
+fn code(at: &[u8]) -> usize {
+    let digits = at.iter().rev();
+    digits.fold(0, |code, &peg| code * PEGS + usize::from(peg))
+}
+
+struct Step {
+    carry: Carry,
+    /// The number of the position it leads to.
+    there: usize,
+}
+
+/// All moves with four pegs from some position.
+fn steps(at: &[u8], near: bool) -> impl Iterator<Item = Step> {
+    let here = code(at);
+    let covered = |disk: usize, peg: u8| at[..disk].contains(&peg);
+    let top = (0..at.len()).filter(move |&disk| !covered(disk, at[disk]));
+    top.flat_map(move |disk| {
+        let (from, worth) = (at[disk], PEGS.pow(disk as u32));
+        let reaches = move |&to: &u8| to != from && (!near || to.abs_diff(from) == 1);
+        let free = (0..PEGS as u8).filter(reaches);
+        free.filter(move |&to| !covered(disk, to))
+            .map(move |to| Step {
+                carry: Carry { from, to },
+                there: here - usize::from(from) * worth + usize::from(to) * worth,
+            })
+    })
+}
+
+/// The fewest moves from every position with four pegs to the finished tower. Each
+/// table is made only once.
+fn moves_left(disks: usize, near: bool) -> &'static [u8] {
+    type Table = OnceLock<Vec<u8>>;
+    static TABLES: [[Table; SEARCHABLE + 1]; 2] =
+        [const { [const { OnceLock::new() }; SEARCHABLE + 1] }; 2];
+    TABLES[usize::from(near)][disks].get_or_init(|| {
+        const UNKNOWN: u8 = u8::MAX;
+        let mut left = vec![UNKNOWN; PEGS.pow(disks as u32)];
+        let end = left.len() - 1;
+        left[end] = 0;
+        // Every move can be taken back, so this looks outward from the end.
+        let mut queue = VecDeque::from([end]);
+        let mut position = vec![0; disks];
+        while let Some(here) = queue.pop_front() {
+            let mut rest = here;
+            for peg in &mut position {
+                *peg = (rest % PEGS) as u8;
+                rest /= PEGS;
             }
-            let reaches = |to: u8| to != from && (!near || to.abs_diff(from) == 1);
-            for to in (0..pegs).filter(|&to| reaches(to) && !covered(to)) {
-                let there = here - usize::from(from) * usize::from(pegs).pow(disk as u32)
-                    + usize::from(to) * usize::from(pegs).pow(disk as u32);
-                if there == start {
-                    // The search runs backwards, so the move does too.
-                    return Some(Carry { from: to, to: from });
-                }
-                if !std::mem::replace(&mut seen[there], true) {
+            for Step { there, .. } in steps(&position, near) {
+                if left[there] == UNKNOWN {
+                    left[there] = left[here] + 1;
                     queue.push_back(there);
                 }
             }
         }
-    }
-    None
+        left
+    })
 }
 
 #[cfg(test)]
