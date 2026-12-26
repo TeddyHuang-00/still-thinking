@@ -2,6 +2,7 @@
   import { engine } from '../../engine/client.svelte'
   import type { NonogramMove, NonogramSize } from '../../engine/protocol'
   import { text } from '../../text'
+  import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
   import Bots from '../../ui/Bots.svelte'
   import Button from '../../ui/Button.svelte'
@@ -20,7 +21,7 @@
 
   const view = $derived(engine.nonogram!)
 
-  const words = text.nonogram
+  const words = later.nonogram
   const Stamp = $derived(appearance.theme!.skins.stamp)
   const over = $derived(view.status !== 'playing')
   const left = $derived(missing(view.clues, view.cells))

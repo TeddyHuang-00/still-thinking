@@ -2,6 +2,7 @@
   import { engine } from '../../engine/client.svelte'
   import type { Direction, MergeMove } from '../../engine/protocol'
   import { text } from '../../text'
+  import { later } from '../../text/later'
   import Bots from '../../ui/Bots.svelte'
   import Button from '../../ui/Button.svelte'
   import Choice from '../../ui/Choice.svelte'
@@ -17,7 +18,7 @@
 
   const desk = $derived(engine.merge!)
 
-  const words = text.merge
+  const words = later.merge
   const board = $derived(desk.board)
   const empty = $derived(board.tiles.length === 0)
   const top = $derived(Math.max(0, ...board.tiles.map(({ power }) => (power === WILD ? 0 : power))))

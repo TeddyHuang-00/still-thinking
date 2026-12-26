@@ -1,4 +1,4 @@
-import type { Perk, SetView, Talent } from '../engine/protocol'
+import type { Perk, SetView, Talent, Upgrade } from '../engine/protocol'
 import { multiplies, type Effect } from './en'
 import { count, duration, price, times } from './format'
 
@@ -39,6 +39,183 @@ const talents: Record<Talent, { name: string; about: string }> = {
 
 /** The words for what comes much later, which are fetched with those pages. */
 export const en = {
+  merge: {
+    heading: (number: number) => `2048 No. ${number}`,
+    highest: (tile: number) => `Highest tile: ${tile}`,
+    stuck: 'No moves left.',
+    newBoard: (ore: number) => `New board for ${price(ore)} ore`,
+    undo: (left: number) => `Undo (${left})`,
+    hammer: (left: number) => `Hammer (${left})`,
+    smash: 'Pick a tile to smash.',
+    tile: (value: string) => `Smash the ${value}`,
+    wild: 'star',
+    slide: { left: 'Slide left', up: 'Slide up', down: 'Slide down', right: 'Slide right' },
+    board: '2048 board',
+    row: (row: number, cells: string[]) => `Row ${row}: ${cells.join(', ')}`,
+    empty: 'empty',
+  },
+  tower: {
+    heading: (number: number) => `Tower of Hanoi No. ${number}`,
+    playing: (moves: number, fewest: number) => `${count(moves)} of ${count(fewest)} moves`,
+    done: (moves: number, fewest: number) =>
+      moves < fewest
+        ? `Done in ${moves}, fewer than the fewest!`
+        : moves === fewest
+          ? `Perfect: done in ${moves} moves`
+          : `Done in ${moves} moves. Perfect is ${fewest}.`,
+    stamp: 'Moved',
+    newTower: 'New tower',
+    disks: (height: number) => `${height} disks`,
+    fewer: 'Fewer disks',
+    more: 'More disks',
+    undo: 'Undo',
+    loose: (left: number) => (left === 1 ? '1 rule to bend' : `${left} rules to bend`),
+    board: 'Tower of Hanoi',
+    peg: (number: number, disks: number[], lifted: boolean) =>
+      `Peg ${number}, ${disks.length === 0 ? 'empty' : `disks ${disks.join(', ')} from the bottom`}${lifted ? ', top disk lifted' : ''}`,
+    hint: { from: ', lift here next', to: ', drop here next' },
+  },
+  snake: {
+    heading: (number: number) => `Snake No. ${number}`,
+    fresh: 'Pick a direction to set off.',
+    bites: (bites: number) => (bites === 1 ? '1 bite' : `${count(bites)} bites`),
+    paused: 'Paused. Any turn goes on.',
+    braked: 'Phew! Pick a way out.',
+    shed: 'That cost half your tail. Go on!',
+    crashed: (bites: number) => `Ouch! That was ${bites === 1 ? '1 bite' : `${bites} bites`}.`,
+    full: 'You filled the whole court!',
+    stamp: 'Full',
+    speed: 'Speed, and what bites pay',
+    speeds: {
+      own: 'My pace',
+      slow: 'Slow',
+      normal: 'Normal',
+      fast: 'Fast',
+      frantic: 'Frantic',
+    },
+    choice: (speed: string, pay: number) => `${speed} ×${times(pay)}`,
+    newRun: 'New run',
+    pause: 'Pause',
+    turn: { left: 'Turn left', up: 'Turn up', down: 'Turn down', right: 'Turn right' },
+    headings: { left: 'left', up: 'up', down: 'down', right: 'right' },
+    court: (side: number) => `Snake court, ${side} by ${side}`,
+    place: (row: number, column: number) => `row ${row}, column ${column}`,
+    situation: (head: string, heading: string, food: string[]) =>
+      `Head at ${head}, going ${heading}. Food at ${food.join(' and at ')}.`,
+  },
+  sudoku: {
+    heading: (number: number) => `Sudoku No. ${number}`,
+    playing: (empty: number) => (empty === 1 ? '1 cell left' : `${empty} cells left`),
+    slips: (slips: number, most: number) => `${slips} of ${most} mistakes`,
+    won: 'Solved!',
+    lost: 'Three mistakes. What you wrote still pays a little.',
+    stamp: 'Solved',
+    newGrid: 'New grid',
+    size: 'Grid size',
+    sizes: { small: '4 × 4', medium: '6 × 6', large: '9 × 9' },
+    grade: 'Grade',
+    grades: ['Easy', 'Tricky', 'Hard', 'Fiendish'],
+    choice: (grade: string, pay: number) => (pay === 1 ? grade : `${grade} ×${times(pay)}`),
+    pad: 'Digits',
+    mode: 'Pencil',
+    modes: {
+      write: 'Write',
+      cross: 'Cross out',
+      stamp: (left: number) => `Stamp (${left})`,
+    },
+    digit: (digit: number, left: number) =>
+      left === 0 ? `${digit}, all done` : `${digit}, ${left} left`,
+    board: (side: number) => `Sudoku grid, ${side} by ${side}`,
+    cell: (row: number, column: number, contents: string) =>
+      `Row ${row}, column ${column}, ${contents}`,
+    contents: {
+      given: (digit: number) => `${digit}, printed`,
+      written: (digit: number) => `${digit}`,
+      empty: 'empty',
+      marks: (digits: number[]) => `empty, may be ${digits.join(', ')}`,
+      wrong: (digits: number[]) => `not ${digits.join(', ')}`,
+    },
+  },
+  pipes: {
+    heading: (number: number) => `Pipes No. ${number}`,
+    playing: (dry: number, turns: number, fewest: number) =>
+      `${dry} to go · ${count(turns)} of ${count(fewest)} turns`,
+    done: (turns: number, fewest: number) =>
+      turns < fewest
+        ? `Done in ${turns} turns instead of ${fewest}!`
+        : turns === fewest
+          ? `Perfect: done in ${turns} turns`
+          : `Done in ${turns} turns. Perfect is ${fewest}.`,
+    stamp: 'Flowing',
+    newBoard: 'New board',
+    size: 'Board size',
+    sizes: { small: '5 × 5', medium: '7 × 9', large: '9 × 11', huge: '11 × 15' },
+    tool: 'Tool',
+    tools: { right: 'Right', left: 'Left', rubber: (left: number) => `Rubber (${left})` },
+    board: (width: number, height: number) => `Pipes, ${width} by ${height}`,
+    sides: ['up', 'right', 'down', 'left'],
+    leads: (sides: string[]) => `leads ${sides.join(', ')}`,
+    rubber: 'rubber piece',
+    dry: 'dry',
+    wet: 'has water',
+    cell: (row: number, column: number, pipe: string, state: string) =>
+      `Row ${row}, column ${column}, ${pipe}, ${state}`,
+  },
+  nonogram: {
+    heading: (number: number) => `Nonogram No. ${number}`,
+    playing: (left: number) => `${left} to paint`,
+    unsure: 'Some clues are missing',
+    slips: (slips: number, most: number) => `${slips} of ${most} mistakes`,
+    won: 'Painted!',
+    lost: 'Three mistakes. What you painted still pays a little.',
+    stamp: 'Printed',
+    hung: 'Hung',
+    newBoard: 'New picture',
+    newPicture: 'Paint for the gallery',
+    size: 'Picture size',
+    // With thin spaces, all of them fit in one row.
+    sizes: { small: '5 × 5', medium: '8 × 8', large: '10 × 10', huge: '15 × 15' },
+    tool: 'Tool',
+    tools: { fill: 'Paint', cross: 'Cross out', roller: (left: number) => `Roller (${left})` },
+    board: (side: number) => `Nonogram, ${side} by ${side}`,
+    row: 'Row',
+    column: 'Column',
+    clue: (name: string, line: number, blocks: number[] | null) =>
+      `${name} ${line}: ${blocks === null ? 'not told' : blocks.join(', ') || 'nothing'}`,
+    roll: (line: string) => `Roll over ${line}`,
+    cell: (row: number, column: number, contents: string) =>
+      `Row ${row}, column ${column}, ${contents}`,
+    contents: {
+      ink: 'painted',
+      empty: 'empty',
+      guess: 'crossed out by you',
+      slip: 'painted by mistake',
+      blank: 'open',
+    },
+  },
+  main: {
+    heading: 'The main',
+    about: (strength: number) =>
+      `Each bot upstream adds ${times(strength * 100)}% to the games after it.`,
+    pay: (pay: number) => `Pay ×${times(pay)}`,
+    upstream: (bots: number) => (bots === 1 ? '1 bot upstream' : `${bots} bots upstream`),
+    up: (game: string) => `Move ${game} upstream`,
+    down: (game: string) => `Move ${game} downstream`,
+    off: (game: string) => `Take ${game} off the main`,
+    connect: 'Connect',
+  },
+  research: {
+    heading: 'Research',
+    about: 'Insight spent here helps every game.',
+    branches: [
+      { name: 'Techniques', upgrades: ['studyLines', 'studyPairs', 'studyWings'] },
+      { name: 'Hands', upgrades: ['studyPractice', 'studyTempo'] },
+      { name: 'Works', upgrades: ['studyOffices', 'studyShifts'] },
+      { name: 'Theory', upgrades: ['studyReviews'] },
+    ] as { name: string; upgrades: Upgrade[] }[],
+    done: 'Done',
+    after: (name: string) => `After ${name}`,
+  },
   progress: {
     acclaim: (points: number, pay: number) =>
       points === 0

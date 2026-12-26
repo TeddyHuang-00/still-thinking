@@ -4,7 +4,7 @@
   import { quintOut } from 'svelte/easing'
   import { prefersReducedMotion } from 'svelte/motion'
   import type { NonogramView } from '../../engine/protocol'
-  import { text } from '../../text'
+  import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
   import { above, beside, readFace, type Clue, type Face } from './squares'
 
@@ -24,7 +24,7 @@
   const WAVE = 24
   const HOLD_MS = 350
 
-  const words = text.nonogram
+  const words = later.nonogram
   const Square = $derived(appearance.theme!.skins.nonogramSquare)
   const side = $derived(view.side)
   const cells = $derived(Array.from(view.cells, readFace))

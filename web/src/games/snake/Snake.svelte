@@ -3,6 +3,7 @@
   import { engine } from '../../engine/client.svelte'
   import type { Direction, SnakeMove, Speed } from '../../engine/protocol'
   import { text } from '../../text'
+  import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
   import Bots from '../../ui/Bots.svelte'
   import Button from '../../ui/Button.svelte'
@@ -16,7 +17,7 @@
 
   const desk = $derived(engine.snake!)
 
-  const words = text.snake
+  const words = later.snake
   const Stamp = $derived(appearance.theme!.skins.stamp)
   const board = $derived(desk.board)
   const live = $derived(board.status === 'live')

@@ -2,13 +2,14 @@
   import { engine } from '../engine/client.svelte'
   import type { Upgrade } from '../engine/protocol'
   import { text } from '../text'
+  import { later } from '../text/later'
   import Icon from './Icon.svelte'
   import { icons } from './icons'
   import { arrive } from './motion'
   import Sale from './Sale.svelte'
   import { isResearch } from './shop'
 
-  const words = text.research
+  const words = later.research
   const id = $props.id()
   const offers = $derived(new Map(engine.offers!.map((offer) => [offer.upgrade, offer])))
   const begun = $derived(engine.offers!.some(({ upgrade }) => isResearch(upgrade)))

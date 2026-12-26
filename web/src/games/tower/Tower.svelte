@@ -2,6 +2,7 @@
   import { engine } from '../../engine/client.svelte'
   import type { TowerMove } from '../../engine/protocol'
   import { text } from '../../text'
+  import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
   import Bots from '../../ui/Bots.svelte'
   import Button from '../../ui/Button.svelte'
@@ -15,7 +16,7 @@
 
   const desk = $derived(engine.tower!)
 
-  const words = text.tower
+  const words = later.tower
   const Stamp = $derived(appearance.theme!.skins.stamp)
   const board = $derived(desk.board)
 

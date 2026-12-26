@@ -2,7 +2,6 @@
   import { engine } from '../engine/client.svelte'
   import type { SetView } from '../engine/protocol'
   import { outline } from '../games/nonogram/squares'
-  import { text } from '../text'
   import { later } from '../text/later'
   import { arrive } from './motion'
 
@@ -63,7 +62,7 @@
               <b>{words.price(gallery.price)}</b>
             </button>
           {:else if open && !full && !set.onEasel && gallery.price !== null}
-            <small>{words.needs(text.nonogram.sizes[set.size])}</small>
+            <small>{words.needs(later.nonogram.sizes[set.size])}</small>
           {/if}
         </div>
       {/each}

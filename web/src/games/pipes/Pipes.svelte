@@ -2,6 +2,7 @@
   import { engine } from '../../engine/client.svelte'
   import type { PipesMove, PipesSize } from '../../engine/protocol'
   import { text } from '../../text'
+  import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
   import Bots from '../../ui/Bots.svelte'
   import Button from '../../ui/Button.svelte'
@@ -17,7 +18,7 @@
 
   const view = $derived(engine.pipes!)
 
-  const words = text.pipes
+  const words = later.pipes
   const Stamp = $derived(appearance.theme!.skins.stamp)
   const dry = $derived(view.reach.filter((steps) => steps === null).length)
   const status = $derived(

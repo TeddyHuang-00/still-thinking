@@ -3,11 +3,12 @@
   import { games } from '../engine/games'
   import type { GameId } from '../engine/protocol'
   import { text } from '../text'
+  import { later } from '../text/later'
   import Icon from './Icon.svelte'
   import { pageIcons } from './icons'
   import { arrive, closeUp } from './motion'
 
-  const words = text.main
+  const words = later.main
   const id = $props.id()
   const main = $derived(engine.view!.main)
   const stops = $derived(main?.stops ?? [])

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Carry, TowerDesk } from '../../engine/protocol'
-  import { text } from '../../text'
+  import { later } from '../../text/later'
   import Disk from './Disk.svelte'
 
   interface Props {
@@ -14,7 +14,7 @@
 
   let { board, hint, lifted, onpeg }: Props = $props()
 
-  const words = text.tower
+  const words = later.tower
   /** Disks of the same block move together. */
   const block = (disk: number) => Math.floor((disk - 1) / board.grip)
   const disks = $derived(

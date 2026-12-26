@@ -3,6 +3,7 @@
   import { prefersReducedMotion } from 'svelte/motion'
   import type { Direction, SnakeDesk } from '../../engine/protocol'
   import { text } from '../../text'
+  import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
   import { angle, between, CELL, line, middle, stretch } from './way'
 
@@ -21,7 +22,7 @@
   const STEP = 90
 
   const skin = $derived(appearance.theme!.skins.snake)
-  const words = text.snake
+  const words = later.snake
   /** What is drawn, which may lag behind the engine by a few milliseconds. */
   let shown = $state.raw(untrack(() => board))
   /** How much of the last step can be seen, from 0 to 1. */

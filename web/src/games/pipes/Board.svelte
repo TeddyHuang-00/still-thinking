@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { PipesView } from '../../engine/protocol'
-  import { text } from '../../text'
+  import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
   import { between, met, sides, type Ends } from './turns'
 
@@ -22,7 +22,7 @@
   const MOST_WATER = 700
   const HOLD_MS = 350
 
-  const words = text.pipes
+  const words = later.pipes
   const Tile = $derived(appearance.theme!.skins.pipesTile)
   const width = $derived(view.width)
   const row = (cell: number) => Math.floor(cell / width)

@@ -4,7 +4,7 @@
   import { quintOut } from 'svelte/easing'
   import { prefersReducedMotion } from 'svelte/motion'
   import type { SudokuView } from '../../engine/protocol'
-  import { text } from '../../text'
+  import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
   import { digitsIn, finished, units } from './units'
 
@@ -24,7 +24,7 @@
   /** Milliseconds for a wave to get one cell further. */
   const WAVE = 28
 
-  const words = text.sudoku
+  const words = later.sudoku
   const Digit = $derived(appearance.theme!.skins.sudokuDigit)
   const side = $derived(view.side)
   const [width, height] = $derived(view.part)

@@ -2,6 +2,7 @@
   import { engine } from '../../engine/client.svelte'
   import type { SudokuMove, SudokuSize, Technique } from '../../engine/protocol'
   import { text } from '../../text'
+  import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
   import Bots from '../../ui/Bots.svelte'
   import Button from '../../ui/Button.svelte'
@@ -20,7 +21,7 @@
 
   const view = $derived(engine.sudoku!)
 
-  const words = text.sudoku
+  const words = later.sudoku
   const Stamp = $derived(appearance.theme!.skins.stamp)
   const over = $derived(view.status !== 'playing')
   const empty = $derived(view.digits.filter((digit) => digit === 0).length)

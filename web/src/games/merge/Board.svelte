@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Direction, MergeDesk } from '../../engine/protocol'
-  import { text } from '../../text'
+  import { later } from '../../text/later'
   import { WILD } from './tile'
   import Tile from './Tile.svelte'
 
@@ -19,7 +19,7 @@
   /** How far a finger must move, in pixels. */
   const SWIPE = 22
 
-  const words = text.merge
+  const words = later.merge
   // Merged tiles stay until the next move, under the tile they became.
   const tiles = $derived(
     [
