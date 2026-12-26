@@ -1,0 +1,37 @@
+import { expect, test } from '@playwright/test'
+import { busyGame, loadSave, open } from './helpers'
+
+test('chips explain themselves', async ({ page }) => {
+  await open(page)
+  await loadSave(page, busyGame())
+  const fuses = page.getByRole('button', { name: '2 fuses' })
+  await fuses.click()
+  await expect(page.getByText('A mine you hit on this board turns into a flag.')).toBeVisible()
+  await fuses.click()
+  await expect(page.getByText('A mine you hit on this board turns into a flag.')).toBeHidden()
+  await page.getByRole('button', { name: 'Auto-flag' }).click()
+  await expect(page.getByText('they are flagged for you')).toBeVisible()
+})
+
+test('a helper plays the board on its own, until it is switched off', async ({ page }) => {
+  await open(page)
+  await loadSave(page, busyGame({ owned: { minesHelper: 4, minesLogic: 3, minesNext: 1 } }))
+  await expect(page.getByRole('heading', { name: 'Minesweeper No. 2' })).toBeVisible()
+  const helper = page.getByRole('switch', { name: 'Helping hand' })
+  await expect(helper).not.toBeChecked()
+  await helper.click()
+  await expect(helper).toBeChecked()
+  await expect(page.getByRole('heading', { name: 'Minesweeper No. 3' })).toBeVisible()
+  await expect(page.locator('[aria-label*="clear"]').first()).toBeAttached()
+  await helper.click()
+  await expect(helper).not.toBeChecked()
+})
+
+test('the shop shows the nearest tools first', async ({ page }) => {
+  await open(page)
+  await loadSave(page, busyGame())
+  const tools = page.locator('[data-upgrade].tool')
+  await expect(tools).toHaveCount(4)
+  await page.getByRole('button', { name: /^Show \d+ more$/ }).click()
+  expect(await tools.count()).toBeGreaterThan(4)
+})

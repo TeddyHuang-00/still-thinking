@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     averages,
-    merge::{self, bot::Step},
+    merge::{self, bot::Step, slide},
     mines::{self, MinesSize},
     pay,
     rng::Rng,
@@ -95,7 +95,7 @@ impl Crews {
             .bots
             .resize_with(count(GameId::Merge), Default::default);
         self.tower.bots.resize_with(count(GameId::Tower), || {
-            tower::Bot::new(owned.tallest(), owned.pegs())
+            tower::Bot::new(owned.tower_shape())
         });
     }
 
@@ -138,12 +138,10 @@ impl Crews {
             });
         stock.alloy += earned.alloy;
 
-        let (disks, pegs) = (owned.tallest(), owned.pegs());
+        let next = owned.tower_shape();
         self.tower.work(moves(GameId::Tower), |bot| {
-            let height = bot.tower.pegs.len() as u8;
-            if let Some(done) = bot.step(disks, pegs) {
-                let perfect = tower::plan::fewest_moves(done, height);
-                earned.hours += pay::hours(done, height, perfect) * worth(GameId::Tower);
+            if let Some(done) = bot.step(next) {
+                earned.hours += pay::hours(done, done.fewest_moves()) * worth(GameId::Tower);
             }
         });
         stock.hours += earned.hours;
@@ -160,7 +158,7 @@ impl Crews {
             earned: Stock {
                 ore: averages::ore(owned.mines_skill(), self.orders.plot) * worth(GameId::Mines),
                 alloy: merging.alloy * worth(GameId::Merge) * working,
-                hours: averages::hours(owned.tallest(), owned.pegs()) * worth(GameId::Tower),
+                hours: averages::hours(owned.tower_shape()) * worth(GameId::Tower),
             },
             ore_used: merging.boards * moves(GameId::Merge) * owned.board_price() * working,
         }
@@ -175,7 +173,8 @@ impl Crews {
             && self.orders.plot as usize <= plots
     }
 
-    pub fn boards(&self) -> CrewBoards {
+    pub fn boards(&self, seeds: u8) -> CrewBoards {
+        let shown = |&power: &u8| slide::shown(power, seeds);
         CrewBoards {
             mines: self
                 .mines
@@ -187,7 +186,7 @@ impl Crews {
                 .merge
                 .bots
                 .iter()
-                .map(|bot| bot.tiles.used().into())
+                .map(|bot| bot.tiles.used().iter().map(shown).collect())
                 .collect(),
             tower: self
                 .tower

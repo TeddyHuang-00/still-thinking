@@ -6,7 +6,7 @@ pub mod slide;
 use serde::{Deserialize, Serialize};
 
 use crate::{game::MoveError, rng::Rng};
-use slide::{Direction, Merged, Tiles};
+use slide::{Direction, Merged, Tiles, WILD};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
@@ -17,7 +17,37 @@ pub enum MergeMove {
     Slide {
         direction: Direction,
     },
+    /// Takes back the last slide.
+    Undo,
+    /// Smashes a tile with the hammer.
+    Smash {
+        cell: u8,
+    },
 }
+
+/// What the player owns that changes the rules of the desk.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Tools {
+    pub side: u8,
+    /// How many steps higher new tiles start.
+    pub seeds: u8,
+    /// Slides that can be taken back on each board.
+    pub undos: u8,
+    /// Tiles that can be smashed on each board.
+    pub hammers: u8,
+    /// Times that a stuck board is cleared a little.
+    pub rescues: u8,
+    /// Slides that merge pay more the more of them there are.
+    pub combo: bool,
+    /// Some new tiles merge with anything.
+    pub wild: bool,
+}
+
+/// One new tile in this many is wild.
+const WILD_CHANCE: u32 = 8;
+/// Each slide that merges adds this much to what the next one pays.
+const COMBO_STEP: f64 = 0.1;
+const LONGEST_COMBO: u32 = 20;
 
 /// A tile that keeps its identity as it moves, so that it can be animated.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -25,12 +55,12 @@ pub enum MergeMove {
 pub struct Tile {
     pub id: u32,
     pub cell: u8,
-    /// The tile shows two to this power.
+    /// The tile shows two to this power, or is wild if this is [`slide::WILD`].
     pub power: u8,
 }
 
 /// What the player may see.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct MergeView {
@@ -43,10 +73,25 @@ pub struct MergeView {
     pub number: u32,
     /// The highest power ever made by hand.
     pub best: u8,
+    /// What the combo multiplies the next merge by.
+    pub combo: f64,
+    /// Slides that can be taken back right now.
+    pub undos: u8,
+    pub hammers: u8,
+    pub rescues: u8,
+}
+
+/// The board as it was before a slide.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+struct Past {
+    tiles: Vec<Tile>,
+    combo: u32,
+    /// Alloy that the slide paid.
+    paid: f64,
 }
 
 /// The board being played, and the record so far.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Desk {
     side: u8,
     tiles: Vec<Tile>,
@@ -55,12 +100,22 @@ pub struct Desk {
     next_id: u32,
     number: u32,
     best: u8,
+    combo: u32,
+    undos: u8,
+    hammers: u8,
+    rescues: u8,
+    /// Slides that can still be taken back, oldest first.
+    past: Vec<Past>,
+    /// Alloy already paid for slides that were taken back.
+    owed: f64,
 }
 
 /// What a slide led to.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Played {
     pub merged: Merged,
+    /// What the combo multiplies this slide by.
+    pub combo: f64,
     /// The board's highest tile, if this move made it.
     pub new_top: Option<u8>,
 }
@@ -75,22 +130,38 @@ impl Default for Desk {
             next_id: 0,
             number: 0,
             best: 0,
+            combo: 0,
+            undos: 0,
+            hammers: 0,
+            rescues: 0,
+            past: vec![],
+            owed: 0.0,
         }
     }
 }
 
 impl Desk {
-    pub fn deal(&mut self, side: u8, rng: &mut Rng) {
-        self.side = side;
+    pub fn deal(&mut self, tools: &Tools, rng: &mut Rng) {
+        self.clear();
+        self.side = tools.side;
+        self.undos = tools.undos;
+        self.hammers = tools.hammers;
+        self.rescues = tools.rescues;
         self.number += 1;
-        self.gone.clear();
-        self.tiles.clear();
-        let start = Tiles::start(side, rng);
+        let start = Tiles::start(self.side, rng);
         for (cell, &power) in start.used().iter().enumerate() {
             if power > 0 {
                 self.add(cell, power);
             }
         }
+    }
+
+    /// Lets newly bought tools work on the board that is on the desk.
+    pub fn equip(&mut self, old: &Tools, new: &Tools) {
+        self.undos += new.undos - old.undos;
+        self.hammers += new.hammers - old.hammers;
+        self.rescues += new.rescues - old.rescues;
+        self.rescue();
     }
 
     fn add(&mut self, cell: usize, power: u8) {
@@ -111,15 +182,22 @@ impl Desk {
         tiles
     }
 
-    pub fn slide(&mut self, direction: Direction, rng: &mut Rng) -> Result<Played, MoveError> {
+    /// Slides the tiles. Tell [`Desk::paid`] what the merges were worth.
+    pub fn slide(
+        &mut self,
+        direction: Direction,
+        tools: &Tools,
+        rng: &mut Rng,
+    ) -> Result<Played, MoveError> {
         let before = self.tiles();
         let slide = before.slide(direction).ok_or(MoveError::NotNow)?;
+        self.remember();
         self.gone.clear();
         let mut moved: Vec<Tile> = vec![];
         for mut tile in std::mem::take(&mut self.tiles) {
             tile.cell = slide.targets[usize::from(tile.cell)];
             if let Some(partner) = moved.iter_mut().find(|other| other.cell == tile.cell) {
-                partner.power += 1;
+                partner.power = slide.after.cells[usize::from(tile.cell)];
                 self.gone.push(tile);
             } else {
                 moved.push(tile);
@@ -129,45 +207,147 @@ impl Desk {
 
         let mut after = slide.after;
         if let Some(cell) = after.spawn(rng) {
-            self.add(cell, after.cells[cell]);
+            let wild = tools.wild && rng.below(WILD_CHANCE) == 0;
+            let power = if wild { WILD } else { after.cells[cell] };
+            self.add(cell, power);
         }
         let top = slide.after.top();
-        self.best = self.best.max(top);
+        self.best = self.best.max(top + tools.seeds);
+        let combo = self.bonus();
+        if slide.merged.iter().next().is_none() {
+            self.combo /= 2;
+        } else if tools.combo {
+            self.combo = (self.combo + 1).min(LONGEST_COMBO);
+        }
+        self.rescue();
         Ok(Played {
             merged: slide.merged,
+            combo,
             new_top: (top > before.top()).then_some(top),
         })
+    }
+
+    /// Notes what the last slide paid, and returns what is left after settling
+    /// what is owed for slides that were taken back.
+    pub fn paid(&mut self, alloy: f64) -> f64 {
+        if let Some(last) = self.past.last_mut() {
+            last.paid = alloy;
+        }
+        let settled = alloy.min(self.owed);
+        self.owed -= settled;
+        alloy - settled
+    }
+
+    fn remember(&mut self) {
+        if self.undos == 0 {
+            return;
+        }
+        if self.past.len() >= usize::from(self.undos) {
+            self.past.remove(0);
+        }
+        self.past.push(Past {
+            tiles: self.tiles.clone(),
+            combo: self.combo,
+            paid: 0.0,
+        });
+    }
+
+    /// Takes back the last slide. Its alloy stays, but the next merges pay for it.
+    pub fn undo(&mut self) -> Result<(), MoveError> {
+        let past = self.past.pop().ok_or(MoveError::NotNow)?;
+        self.undos -= 1;
+        self.tiles = past.tiles;
+        self.combo = past.combo;
+        self.owed += past.paid;
+        self.gone.clear();
+        Ok(())
+    }
+
+    pub fn smash(&mut self, cell: u8) -> Result<(), MoveError> {
+        let found = self.tiles.iter().position(|tile| tile.cell == cell);
+        let at = found.ok_or(MoveError::NoSuchCell(cell.into()))?;
+        // The last tile has to stay, or nothing could slide.
+        if self.hammers == 0 || self.tiles.len() == 1 {
+            return Err(MoveError::NotNow);
+        }
+        self.hammers -= 1;
+        self.tiles.remove(at);
+        self.gone.clear();
+        self.past.clear();
+        Ok(())
+    }
+
+    /// Clears the smaller half of a stuck board, if a rescue is left.
+    fn rescue(&mut self) {
+        if self.rescues == 0 || !self.tiles().is_stuck() {
+            return;
+        }
+        self.rescues -= 1;
+        self.past.clear();
+        let mut powers: Vec<u8> = self.tiles.iter().map(|tile| tile.power).collect();
+        powers.sort_unstable();
+        let middle = powers[powers.len() / 2];
+        self.tiles.retain(|tile| tile.power >= middle);
+        self.tiles.truncate(powers.len() - 1);
+    }
+
+    fn bonus(&self) -> f64 {
+        1.0 + COMBO_STEP * f64::from(self.combo)
     }
 
     /// Clears the desk for a new edition, keeping the record.
     pub fn clear(&mut self) {
         self.tiles.clear();
         self.gone.clear();
+        self.past.clear();
+        self.combo = 0;
+        self.owed = 0.0;
     }
 
-    pub fn view(&self) -> MergeView {
+    /// The tiles as they look with this many seeds.
+    pub fn view(&self, seeds: u8) -> MergeView {
+        let shown = |tiles: &[Tile]| {
+            let lift = |tile: &Tile| Tile {
+                power: slide::shown(tile.power, seeds),
+                ..*tile
+            };
+            tiles.iter().map(lift).collect()
+        };
         MergeView {
             side: self.side,
-            tiles: self.tiles.clone(),
-            gone: self.gone.clone(),
+            tiles: shown(&self.tiles),
+            gone: shown(&self.gone),
             stuck: self.tiles().is_stuck(),
             number: self.number,
             best: self.best,
+            combo: self.bonus(),
+            undos: self.undos.min(self.past.len() as u8),
+            hammers: self.hammers,
+            rescues: self.rescues,
         }
     }
 
     pub fn is_valid(&self) -> bool {
+        (4..=slide::LARGEST_SIDE as u8).contains(&self.side)
+            && self.are_valid(&self.tiles)
+            && self.past.iter().all(|past| {
+                self.are_valid(&past.tiles) && past.combo <= LONGEST_COMBO && past.paid >= 0.0
+            })
+            && self.past.len() <= usize::from(self.undos)
+            && self.combo <= LONGEST_COMBO
+            && self.owed >= 0.0
+    }
+
+    fn are_valid(&self, tiles: &[Tile]) -> bool {
         let area = self.side.saturating_mul(self.side);
         let unique = |key: fn(&Tile) -> u32| {
-            let mut keys: Vec<u32> = self.tiles.iter().map(key).collect();
+            let mut keys: Vec<u32> = tiles.iter().map(key).collect();
             keys.sort_unstable();
             keys.is_sorted_by(|a, b| a < b)
         };
-        (4..=slide::LARGEST_SIDE as u8).contains(&self.side)
-            && self.tiles.iter().all(|tile| {
-                tile.cell < area && (1..31).contains(&tile.power) && tile.id < self.next_id
-            })
-            && unique(|tile| tile.id)
+        tiles.iter().all(|tile| {
+            tile.cell < area && (1..=WILD).contains(&tile.power) && tile.id < self.next_id
+        }) && unique(|tile| tile.id)
             && unique(|tile| u32::from(tile.cell))
     }
 }
@@ -176,15 +356,37 @@ impl Desk {
 mod tests {
     use super::*;
 
+    const BARE: Tools = Tools {
+        side: 4,
+        seeds: 0,
+        undos: 0,
+        hammers: 0,
+        rescues: 0,
+        combo: false,
+        wild: false,
+    };
+
+    /// Plays until no move is left. Returns the slides and the sum of the merges.
+    fn play_out(desk: &mut Desk, tools: Tools, rng: &mut Rng) -> (u32, u64) {
+        let (mut slides, mut score) = (0, 0);
+        while let Some(direction) = bot::Skill::Glance.choose(&desk.tiles(), rng) {
+            let played = desk.slide(direction, &tools, rng).unwrap();
+            assert!(desk.is_valid());
+            slides += 1;
+            score += played.merged.iter().map(|power| 1 << power).sum::<u64>();
+        }
+        (slides, score)
+    }
+
     #[test]
     fn tiles_keep_their_identity_while_the_rules_stay_the_same() {
         let mut rng = Rng::new(8);
         let mut desk = Desk::default();
-        desk.deal(4, &mut rng);
+        desk.deal(&BARE, &mut rng);
         while let Some(direction) = bot::Skill::Glance.choose(&desk.tiles(), &mut rng) {
             let before = desk.clone();
             let expected = before.tiles().slide(direction).unwrap();
-            let played = desk.slide(direction, &mut rng).unwrap();
+            let played = desk.slide(direction, &BARE, &mut rng).unwrap();
 
             let (spawned, stayed) = desk.tiles.split_last().unwrap();
             assert_eq!(spawned.id, before.next_id);
@@ -199,7 +401,79 @@ mod tests {
             }
             assert!(desk.is_valid());
         }
-        assert!(desk.view().stuck);
-        assert_eq!(desk.slide(Direction::Up, &mut rng), Err(MoveError::NotNow));
+        assert!(desk.view(0).stuck);
+        assert_eq!(
+            desk.slide(Direction::Up, &BARE, &mut rng),
+            Err(MoveError::NotNow)
+        );
+    }
+
+    #[test]
+    fn taking_back_a_slide_restores_the_board_but_not_its_pay() {
+        let tools = Tools {
+            undos: 3,
+            combo: true,
+            ..BARE
+        };
+        let (mut desk, mut rng) = (Desk::default(), Rng::new(8));
+        desk.deal(&tools, &mut rng);
+        assert_eq!(desk.undo(), Err(MoveError::NotNow));
+        for _ in 0..20 {
+            let direction = bot::Skill::Glance.choose(&desk.tiles(), &mut rng).unwrap();
+            desk.slide(direction, &tools, &mut rng).unwrap();
+            desk.paid(1.0);
+        }
+        let before = desk.view(0);
+        let direction = bot::Skill::Glance.choose(&desk.tiles(), &mut rng).unwrap();
+        desk.slide(direction, &tools, &mut rng).unwrap();
+        assert_eq!(desk.paid(5.0), 5.0);
+        desk.undo().unwrap();
+        assert_eq!(
+            (&desk.view(0).tiles, desk.view(0).combo),
+            (&before.tiles, before.combo)
+        );
+        desk.slide(direction, &tools, &mut rng).unwrap();
+        assert_eq!(desk.paid(5.0), 0.0, "already paid once");
+        assert_eq!(desk.paid(5.0), 5.0);
+        desk.undo().unwrap();
+        desk.undo().unwrap();
+        assert_eq!(desk.undo(), Err(MoveError::NotNow), "all three are used");
+    }
+
+    #[test]
+    fn a_hammer_removes_one_tile() {
+        let tools = Tools { hammers: 1, ..BARE };
+        let (mut desk, mut rng) = (Desk::default(), Rng::new(8));
+        desk.deal(&tools, &mut rng);
+        let cell = desk.tiles[0].cell;
+        desk.smash(cell).unwrap();
+        assert_eq!(desk.tiles.len(), 1);
+        assert_eq!(desk.smash(cell), Err(MoveError::NoSuchCell(cell.into())));
+        assert_eq!(desk.smash(desk.tiles[0].cell), Err(MoveError::NotNow));
+    }
+
+    #[test]
+    fn rescues_make_boards_last_and_wild_tiles_make_them_pay() {
+        let total = |tools: Tools| {
+            let mut rng = Rng::new(5);
+            let boards = (0..150).map(|_| {
+                let mut desk = Desk::default();
+                desk.deal(&tools, &mut rng);
+                play_out(&mut desk, tools, &mut rng)
+            });
+            boards.fold((0, 0), |sum, board| (sum.0 + board.0, sum.1 + board.1))
+        };
+        let plain = total(BARE);
+        assert!(total(Tools { rescues: 2, ..BARE }).0 > plain.0 * 5 / 4);
+        assert!(total(Tools { wild: true, ..BARE }).1 > plain.1 * 5 / 4);
+    }
+
+    #[test]
+    fn seeds_lift_every_tile_that_the_player_sees() {
+        let (mut desk, mut rng) = (Desk::default(), Rng::new(8));
+        desk.deal(&BARE, &mut rng);
+        let powers = |seeds| desk.view(seeds).tiles.into_iter().map(|tile| tile.power);
+        let lifted: Vec<u8> = powers(0).map(|power| power + 2).collect();
+        assert!(powers(2).eq(lifted));
     }
 }

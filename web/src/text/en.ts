@@ -1,108 +1,228 @@
 import type { GameId, Talent, Upgrade } from '../engine/protocol'
 import { amount, count, duration, price, times } from './format'
 
-/** What an upgrade does, given what it is worth now and at the next level. */
+/** What the next level does, given what the upgrade is worth now and then. */
 type Effect = (now: number, next: number) => string
+
+interface Sold {
+  name: string
+  /** A few words for the shop. */
+  effect: Effect
+  /** How to use it. Only for tools. */
+  tip?: string
+}
 
 const multiplies =
   (what: string): Effect =>
   (now, next) =>
     `×${times(now)} → ×${times(next)} ${what}`
 const crew: Effect = (now, next) =>
-  now === 0 ? 'It works on its own, all the time' : `${now} → ${next} bots`
-const pace: Effect = (now, next) => `${times(now)} → ${times(next)} moves a second for each bot`
+  now === 0 ? 'Plays on its own, day and night' : `${now} → ${next} bots`
+const pace: Effect = (now, next) => `${times(now)} → ${times(next)} moves a second`
 /** For upgrades whose every level is different. */
 const levels =
   (...each: string[]): Effect =>
   (now) =>
     each[now] ?? ''
+const repeats = (count: number) => (count === 1 ? 'once' : count === 2 ? 'twice' : `${count} times`)
+const every = (moves: number) =>
+  moves < 1 ? `one every ${times(1 / moves)} s` : `${times(moves)} a second`
 
-const upgrades: Record<Upgrade, { name: string; effect: Effect }> = {
+const upgrades: Record<Upgrade, Sold> = {
   minesYield: { name: 'Richer ground', effect: multiplies('ore') },
-  minesCrew: {
-    name: 'Hire a bot',
-    effect: (now, next) => (now === 0 ? 'It clicks at random and is rather bad' : crew(now, next)),
-  },
-  minesPace: { name: 'Quicker digging', effect: pace },
+  minesCrew: { name: 'Hire a bot', effect: crew },
+  minesPace: { name: 'Quicker bots', effect: pace },
   minesLogic: {
     name: 'Teach logic',
     effect: levels(
-      'Bots learn to read a number',
-      'Bots learn to compare two numbers',
-      'Bots learn to weigh the odds when they must guess',
+      'Bots read one number at a time',
+      'Bots compare two numbers',
+      'Bots guess where it is safest',
     ),
+    tip: 'Your bots just got smarter. A helping hand on your own board learns the same.',
+  },
+  minesChord: {
+    name: 'Quick dig',
+    effect: () => 'Dig all around a number at once',
+    tip: 'Flag a number’s mines, then dig the number itself. The rest around it opens.',
+  },
+  minesFlags: {
+    name: 'Auto-flag',
+    effect: () => 'Obvious mines get their flag for free',
+    tip: 'When only mines are left around a number, they are flagged for you.',
+  },
+  minesChain: {
+    name: 'Winning chain',
+    effect: () => 'Wins in a row pay up to ×3',
+    tip: 'Wins now pile up in a haul. Bank it in time: a mine costs all of it.',
   },
   minesPlots: {
-    name: 'Larger boards for bots',
-    effect: levels('Medium boards pay more for each square', 'Large boards pay the most'),
+    name: 'Larger boards',
+    effect: levels('Medium boards, for you and your bots', 'Large boards, for you and your bots'),
+    tip: 'Pick the size below your board. Your bots have their own choice further down.',
   },
-  mergeDesk: { name: 'Open 2048', effect: () => 'Merges ore into alloy, which makes bots smarter' },
-  mergeYield: {
-    name: 'Better moulds',
-    effect: (now, next) => `${multiplies('alloy')(now, next)}, for a little more ore`,
+  minesFuse: {
+    name: 'Spare fuse',
+    effect: (_, next) => `Survive ${next === 1 ? 'a mine' : `${next} mines`} on every board`,
+    tip: 'Hit a mine and it turns into a flag instead. Works again on each new board.',
   },
+  minesOpening: {
+    name: 'Head start',
+    effect: (_, next) => `Boards begin with ${next === 1 ? 'an open area' : `${next} open areas`}`,
+    tip: 'Every new board now starts partly open.',
+  },
+  minesSweep: {
+    name: 'Auto-dig',
+    effect: () => 'Obvious safe squares open by themselves',
+    tip: 'Whatever one number proves now happens alone. The tricky spots are yours.',
+  },
+  minesHelper: {
+    name: 'Helping hand',
+    effect: (_, next) => `Makes sure moves for you, ${every(next)}`,
+    tip: 'It plays your board while this page is open, and knows what your bots know.',
+  },
+  minesVeins: {
+    name: 'Glitter',
+    effect: (_, next) => `${next === 1 ? 'A square' : `${next} squares`} a board pays at once`,
+    tip: 'Glittering squares are safe and pay as soon as you dig them.',
+  },
+  minesBlast: {
+    name: 'Dynamite',
+    effect: (_, next) => `Blast 3 × 3 squares, ${repeats(next)} a board`,
+    tip: 'Pick Blast, then a square. Mines in the blast become flags.',
+  },
+  minesNext: {
+    name: 'Endless boards',
+    effect: () => 'Your helper starts the next board',
+    tip: 'Your helper now goes from board to board, and banks a full chain.',
+  },
+  mergeDesk: {
+    name: 'Open 2048',
+    effect: () => 'A new game, which pays alloy',
+  },
+  mergeYield: { name: 'Better moulds', effect: multiplies('alloy') },
   mergeCrew: { name: 'Hire a bot', effect: crew },
-  mergePace: { name: 'Quicker merging', effect: pace },
+  mergePace: { name: 'Quicker bots', effect: pace },
   mergeLogic: {
     name: 'Teach strategy',
     effect: levels(
-      'Bots learn to push tiles into a corner',
-      'Bots learn to try each move first',
-      'Bots learn to plan for the next tile',
-      'Bots learn to look further ahead when it gets crowded',
+      'Bots push tiles into a corner',
+      'Bots try each move first',
+      'Bots plan for the next tile',
+      'Bots look further when it’s crowded',
     ),
+    tip: 'Your bots just got smarter. A helping hand on your own board learns the same.',
   },
-  mergeGrid: { name: 'A 5 × 5 board', effect: () => 'Room for far higher tiles, for more ore' },
-  towerDesk: {
-    name: 'Open the Tower of Hanoi',
-    effect: () => 'Earns hours, which buy time for every bot',
+  mergeGrid: {
+    name: '5 × 5 board',
+    effect: () => 'Room for far higher tiles',
+    tip: 'Your next board has 25 cells. Bots switch too, as they start new boards.',
   },
+  mergeUndo: {
+    name: 'Undo',
+    effect: levels('Take back a slide', 'Take back 3 slides a board', 'Take back 9 slides a board'),
+    tip: 'Regret a slide? Take it back with the button below the board.',
+  },
+  mergeCombo: {
+    name: 'Combo',
+    effect: () => 'Merge on every slide for up to ×3',
+    tip: 'Each slide that merges raises the combo. One that doesn’t halves it.',
+  },
+  mergeHammer: {
+    name: 'Hammer',
+    effect: (_, next) => `Smash ${next === 1 ? 'a tile' : `${next} tiles`} on every board`,
+    tip: 'Pick the hammer, then the tile that is in your way.',
+  },
+  mergeSeeds: {
+    name: 'Bigger tiles',
+    effect: (now, next) => `Start with ${2 ** (next + 1)}s instead of ${2 ** (now + 1)}s`,
+    tip: 'Every tile just doubled, and new ones start higher from now on.',
+  },
+  mergeRescue: {
+    name: 'Second wind',
+    effect: (_, next) => `Stuck boards go on, ${repeats(next)}`,
+    tip: 'When you are stuck, the smaller half of the tiles vanishes and you play on.',
+  },
+  mergeHelper: {
+    name: 'Helping hand',
+    effect: (_, next) => `Slides while you pause, ${every(next)}`,
+    tip: 'Stop for two seconds and it takes over. Any slide of yours takes back control.',
+  },
+  mergeWild: {
+    name: 'Wild tiles',
+    effect: () => 'Some new tiles merge with any other',
+    tip: 'A star merges with any tile but the very highest. Save it for a big one.',
+  },
+  mergeNext: {
+    name: 'Endless boards',
+    effect: () => 'Your helper buys the next board',
+    tip: 'Your helper now goes from board to board, as long as there is ore.',
+  },
+  towerDesk: { name: 'Open Hanoi', effect: () => 'A new game, which pays hours' },
   towerCrew: { name: 'Hire a bot', effect: crew },
-  towerPace: { name: 'Quicker hands', effect: pace },
+  towerPace: { name: 'Quicker bots', effect: pace },
   towerDisks: { name: 'Taller towers', effect: (now, next) => `${now} → ${next} disks` },
-  towerPeg: { name: 'A fourth peg', effect: () => '10 disks take 49 moves instead of 1,023' },
+  towerPeg: {
+    name: 'Fourth peg',
+    effect: () => 'Far fewer moves for tall towers',
+    tip: 'Your next tower has a spare peg. 10 disks take 49 moves instead of 1,023.',
+  },
+  towerUndo: {
+    name: 'Undo',
+    effect: () => 'Take back moves, as many as you like',
+    tip: 'Moves you take back don’t count.',
+  },
+  towerGuide: {
+    name: 'Guide',
+    effect: () => 'Arrows show the best next move',
+    tip: 'Lift where the arrow points up, drop where it points down.',
+  },
+  towerFlawless: {
+    name: 'Flawless',
+    effect: () => 'Perfect towers in a row pay up to ×3',
+    tip: 'Finish in the fewest moves to raise the bonus. One wasted move resets it.',
+  },
+  towerGrip: {
+    name: 'Firm grip',
+    effect: (_, next) => `Carry ${next} disks at once`,
+    tip: 'From the next tower on, disks travel in blocks. Bots carry them too.',
+  },
+  towerHelper: {
+    name: 'Helping hand',
+    effect: (_, next) => `Moves while you pause, ${every(next)}`,
+    tip: 'Stop for two seconds and it takes over, always with the best move.',
+  },
+  towerLoose: {
+    name: 'Bend the rule',
+    effect: (_, next) => `Put a disk on a smaller one, ${repeats(next)}`,
+    tip: 'Just try it: drop a disk on a smaller one. Fewer moves than the fewest pay extra.',
+  },
+  towerNext: {
+    name: 'Endless towers',
+    effect: () => 'Your helper sets up the next tower',
+    tip: 'Your helper now goes from tower to tower.',
+  },
   nights: {
     name: 'Longer nights',
-    effect: (now, next) => `Bots work ${now} → ${next} hours while you are away`,
+    effect: (now, next) => `${now} → ${next} h of bots while you’re away`,
   },
-  overtime: { name: 'Overtime', effect: multiplies('speed for every bot') },
+  overtime: { name: 'Overtime', effect: multiplies('speed for all bots') },
   calendar: { name: 'Calendar', effect: multiplies('for everything') },
 }
 
 const talents: Record<Talent, { name: string; about: string }> = {
-  streak: {
-    name: 'Streak',
-    about: 'Each win in a row adds 10% to boards you solve, up to 200%. A mine halves it.',
-  },
-  rested: {
-    name: 'Rested focus',
-    about: 'Eight hours without playing charge one hour in which your boards pay ×4.',
-  },
+  streak: { name: 'Streak', about: 'Each win in a row adds 10% for you, up to ×3.' },
+  rested: { name: 'Rested focus', about: 'A night off charges an hour of ×4 for your boards.' },
   nerve: {
     name: 'Nerve',
-    about: 'A mine costs only half the haul, and every win counts twice for your streak.',
+    about: 'A mine takes only half the haul. Wins count twice for the streak.',
   },
-  momentum: {
-    name: 'Momentum',
-    about: 'Bots earn more the longer they run, up to ×5 after 8 hours. Playing only pauses it.',
-  },
-  nightShift: { name: 'Night shift', about: 'Bots work twice as long while you are away.' },
-  veterans: {
-    name: 'Veterans',
-    about: 'Every edition begins with all games open and two bots in each.',
-  },
-  apprentices: {
-    name: 'Apprentices',
-    about: 'A board you solve doubles what that game’s bots earn for an hour. Up to 8 hours.',
-  },
-  sharedNotes: {
-    name: 'Shared notes',
-    about: 'A board you solve also pays what that game’s bots earn in a minute.',
-  },
-  rounds: {
-    name: 'Rounds',
-    about: 'Your boards pay double until your first win after switching games.',
-  },
+  momentum: { name: 'Momentum', about: 'Left alone, bots work up to ×5 within 8 hours.' },
+  nightShift: { name: 'Night shift', about: 'Bots work twice as long while you’re away.' },
+  veterans: { name: 'Veterans', about: 'Start with every game open and two bots in each.' },
+  apprentices: { name: 'Apprentices', about: 'Your win doubles that game’s bots for an hour.' },
+  sharedNotes: { name: 'Shared notes', about: 'Your win also pays a minute of that game’s bots.' },
+  rounds: { name: 'Rounds', about: 'Switch games, and your boards pay ×2 until you win.' },
 }
 
 const games: Record<GameId, string> = {
@@ -159,12 +279,16 @@ export const en = {
   amount,
   price,
   shop: {
-    heading: 'Upgrades',
+    tools: 'Tools',
+    numbers: 'Upgrades',
+    owned: 'In use',
+    more: (tools: number) => `Show ${tools} more`,
+    /** Marks a tool that an earlier edition had, and which is cheap now. */
+    again: 'Bring back',
     upgrades,
     level: (level: number, highest: number | null) =>
-      highest === null ? `Level ${level}` : `${level} of ${highest}`,
+      highest === null || highest > 6 ? `Level ${level}` : `${level} of ${highest}`,
     soon: (seconds: number) => `in ${duration(seconds)}`,
-    finished: (names: string[]) => `Finished: ${names.join(', ')}`,
   },
   bots: {
     heading: (bots: number) => (bots === 1 ? 'Your bot' : `Your ${bots} bots`),
@@ -175,11 +299,45 @@ export const en = {
     momentum: (multiplier: number) => `Momentum ×${times(multiplier)}`,
     trained: (seconds: number) => `Trained by you for ${duration(seconds)}`,
   },
-  hand: {
-    pay: (by: number) => `Boards you solve pay ×${times(by)}.`,
-    help: 'Your bots lend a hand, so hiring and speeding them up raises this too.',
-    streak: (wins: number) => (wins === 1 ? 'Streak: 1 win' : `Streak: ${wins} wins`),
-    focus: (seconds: number) => `Rested focus: ${duration(seconds)} left`,
+  helper: 'Helping hand',
+  /** Small notes on what is at work. Each opens a line that explains it. */
+  chips: {
+    pay: (by: number) => ({
+      label: `Pay ×${times(by)}`,
+      about: 'What your own boards pay. It grows with your upgrades and with your bots.',
+    }),
+    streak: (wins: number) => ({
+      label: `Streak ${wins}`,
+      about: 'Wins in a row. Each adds 10% to your boards, up to ×3. A mine halves it.',
+    }),
+    focus: (seconds: number) => ({
+      label: `Focus ${duration(seconds)}`,
+      about: 'You are well rested. Your boards pay ×4 for this long.',
+    }),
+    fuse: (fuses: number) => ({
+      label: fuses === 1 ? '1 fuse' : `${fuses} fuses`,
+      about: 'A mine you hit on this board turns into a flag.',
+    }),
+    combo: (by: number) => ({
+      label: `Combo ×${times(by)}`,
+      about: 'Slides that merge raise it, up to ×3. A slide without a merge halves it.',
+    }),
+    rescue: (rescues: number) => ({
+      label: rescues === 1 ? '1 second wind' : `${rescues} second winds`,
+      about: 'When this board is stuck, its smaller tiles vanish and you play on.',
+    }),
+    flawless: (by: number) => ({
+      label: `Flawless ×${times(by)}`,
+      about: 'Perfect towers in a row pay more, up to ×3. A wasted move resets it.',
+    }),
+    solved: (boards: number) => ({
+      label: `${count(boards)} solved`,
+      about: 'Boards you have finished yourself, in all editions.',
+    }),
+    best: (tile: number) => ({
+      label: `Best ${tile}`,
+      about: 'The highest tile you have ever made.',
+    }),
   },
   away: {
     heading: 'While you were away',
@@ -194,12 +352,11 @@ export const en = {
       points === 0
         ? 'You have no acclaim yet.'
         : `Acclaim: ${count(points)}. Everything pays ×${times(pay)}.`,
-    about:
-      'Everything you ever earn builds towards acclaim. Start afresh to collect it, then spend it on talents.',
+    about: 'Start afresh to turn all you have earned into acclaim, and spend it on talents.',
     next: 'Progress to the next point',
     gain: (points: number) => (points === 1 ? '1 point ready' : `${count(points)} points ready`),
     question: (points: number) =>
-      `Start afresh for ${count(points)} acclaim? You give up your stock, upgrades and bots. You keep your talents, acclaim and records.`,
+      `Start afresh for ${count(points)} acclaim? Your stock, upgrades and bots go. Tools you had come back for a fraction of the price.`,
     cancel: 'Not yet',
     talents: 'Talents',
     unspent: (points: number) =>
@@ -216,16 +373,9 @@ export const en = {
   },
   merge: {
     heading: (number: number) => `2048 No. ${number}`,
-    rules:
-      'Slide the tiles. Equal tiles merge and pay alloy at once, and each higher tile pays three times as much.',
     highest: (tile: number) => `Highest tile: ${tile}`,
     stuck: 'No moves left.',
-    best: (tile: number) => `Your best tile is ${tile}`,
     newBoard: (ore: number) => `New board for ${price(ore)} ore`,
-    help: {
-      mouse: 'Use the arrow keys, or W A S D. N starts a new board.',
-      touch: 'Swipe on the board, or use the arrows below it.',
-    },
     slide: { left: 'Slide left', up: 'Slide up', down: 'Slide down', right: 'Slide right' },
     board: '2048 board',
     row: (row: number, cells: string[]) => `Row ${row}: ${cells.join(', ')}`,
@@ -233,58 +383,42 @@ export const en = {
   },
   tower: {
     heading: (number: number) => `Tower of Hanoi No. ${number}`,
-    rules:
-      'Bring the whole tower to the last peg. Carry one disk at a time, and never put a disk on a smaller one. The fewer the moves, the better the pay.',
-    playing: (moves: number, fewest: number) =>
-      `${moves === 1 ? '1 move' : `${moves} moves`} so far. It can be done in ${fewest}.`,
+    playing: (moves: number, fewest: number) => `${count(moves)} of ${count(fewest)} moves`,
     done: (moves: number, fewest: number) =>
-      moves === fewest
-        ? `Done in ${moves} moves. It can’t be done in fewer.`
-        : `Done in ${moves} moves. The fewest is ${fewest}.`,
-    solved: (towers: number) => (towers === 1 ? '1 tower moved' : `${towers} towers moved`),
+      moves < fewest
+        ? `Done in ${moves}, fewer than the fewest!`
+        : moves === fewest
+          ? `Perfect: done in ${moves} moves`
+          : `Done in ${moves} moves. Perfect is ${fewest}.`,
     stamp: 'Moved',
     newTower: 'New tower',
     disks: (height: number) => `${height} disks`,
     fewer: 'Fewer disks',
     more: 'More disks',
-    help: {
-      mouse:
-        'Click a peg to lift its top disk, then a peg to put it on. The keys 1, 2, 3 and 4 do the same.',
-      touch: 'Tap a peg to lift its top disk, then a peg to put it on.',
-    },
     board: 'Tower of Hanoi',
     peg: (number: number, disks: number[], lifted: boolean) =>
       `Peg ${number}, ${disks.length === 0 ? 'empty' : `disks ${disks.join(', ')} from the bottom`}${lifted ? ', top disk lifted' : ''}`,
   },
   mines: {
     heading: (number: number) => `Minesweeper No. ${number}`,
-    rules:
-      'Dig every square that has no mine. A number tells you how many mines touch that square. You never have to guess.',
     haul: (ore: number) => `Haul: ${amount(ore)} ore`,
-    risk: 'Bank it, or risk it: each board in a chain pays more, but a mine costs the whole haul.',
     bank: (ore: number) => `Bank ${amount(ore)} ore`,
     next: (bonus: number) => `Next board pays ×${times(bonus)}`,
-    fresh: 'Dig anywhere to begin. The first dig is always safe.',
+    fresh: 'Dig anywhere. The first dig is safe.',
     playing: (left: number) =>
       left === 1
         ? '1 mine left to flag'
         : left >= 0
           ? `${left} mines left to flag`
           : 'Too many flags',
-    won: 'Every safe square is dug.',
+    won: 'Solved!',
     lost: 'That was a mine.',
-    solved: (boards: number) => (boards === 1 ? '1 board solved' : `${boards} boards solved`),
     stamp: 'Solved',
     size: 'Board size',
     sizes: { small: 'Small', medium: 'Medium', large: 'Large' },
     tool: 'Tool',
     tools: { dig: 'Dig', flag: 'Flag' },
     newBoard: 'New board',
-    help: {
-      mouse: 'Right-click to flag. Click a number to dig around it once its mines are flagged.',
-      touch: 'Hold to flag. Tap a number to dig around it once its mines are flagged.',
-      keyboard: 'Arrow keys move, Enter digs, F flags and N starts a new board.',
-    },
     board: (width: number, height: number) => `Minesweeper board, ${width} by ${height}`,
     square: (row: number, column: number, contents: string) =>
       `Row ${row}, column ${column}, ${contents}`,

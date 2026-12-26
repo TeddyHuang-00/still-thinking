@@ -61,8 +61,9 @@
     flex: 1;
     place-items: center;
     min-height: 2.6rem;
-    padding: 0.3rem 0.85rem;
+    padding: 0.3rem 0.6rem;
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
     touch-action: manipulation;
     user-select: none;

@@ -14,7 +14,7 @@
   import Progress from './ui/Progress.svelte'
   import SaveDialog from './ui/SaveDialog.svelte'
   import StockBar from './ui/StockBar.svelte'
-  import { sold } from './ui/shop'
+  import { soldOn } from './ui/shop'
 
   /** Shorter absences aren't worth a report. */
   const REPORT_AFTER = 120
@@ -35,7 +35,7 @@
     const affordable = (page: PageId) =>
       page === 'progress'
         ? build!.talents.some((talent) => talent.canLearn)
-        : offers!.some((offer) => offer.affordable && sold[offer.upgrade] === page)
+        : offers!.some((offer) => offer.affordable && soldOn(offer.upgrade) === page)
     return open.map((id) => ({
       id,
       name: id === 'progress' ? appearance.theme!.terms.progress : text.games[id as GameId],

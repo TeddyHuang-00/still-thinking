@@ -2,7 +2,10 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{layout, solver::Knowledge};
+use super::{
+    layout,
+    solver::{Knowledge, Skill},
+};
 use crate::{cells::Cells, grid::Grid, rng::Rng};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -60,22 +63,139 @@ impl Board {
         matches!(self.status, MinesStatus::Won | MinesStatus::Lost)
     }
 
-    /// Opens a covered cell. On an open number whose mines are all flagged, opens
-    /// the rest of its neighbours. The first dig is always safe.
-    pub fn dig(&mut self, cell: usize, rng: &mut Rng) {
-        if self.is_over() || self.flagged[cell] {
+    /// Opens a covered cell. The first dig is always safe. Each mine dug by
+    /// accident burns one of the `fuses` instead of ending the board.
+    pub fn dig(&mut self, cell: usize, fuses: &mut u8, rng: &mut Rng) {
+        if self.is_over() || self.flagged[cell] || self.open[cell] {
             return;
         }
         if self.status == MinesStatus::Fresh {
             let mines = usize::from(self.mines);
             self.place(layout::fair(self.grid, mines, cell, rng));
         }
-        if self.open[cell] {
-            self.dig_around(cell);
-        } else {
-            self.uncover(cell);
+        self.uncover(cell, fuses);
+        self.finish_if_cleared();
+    }
+
+    /// Opens the neighbours of an open number, if its mines are all flagged.
+    pub fn dig_around(&mut self, cell: usize, fuses: &mut u8) {
+        if self.is_over() || !self.open[cell] {
+            return;
+        }
+        let flags = self.grid.neighbours(cell).filter(|&c| self.flagged[c]);
+        if flags.count() != usize::from(self.clue(cell)) {
+            return;
+        }
+        for near in self.grid.neighbours(cell) {
+            if self.is_covered(near) && !self.is_over() {
+                self.uncover(near, fuses);
+            }
         }
         self.finish_if_cleared();
+    }
+
+    /// Clears a cell and its neighbours. Mines there go off without harm.
+    pub fn blast(&mut self, cell: usize) {
+        if self.status != MinesStatus::Playing {
+            return;
+        }
+        let block: Vec<usize> = self.grid.neighbours(cell).chain([cell]).collect();
+        for near in block {
+            if self.mined[near] {
+                self.flagged[near] = true;
+            } else if !self.open[near] {
+                self.uncover(near, &mut 0);
+            }
+        }
+        self.finish_if_cleared();
+    }
+
+    /// Flags the covered neighbours of every number that needs them all.
+    pub fn flag_obvious(&mut self) {
+        if self.status != MinesStatus::Playing {
+            return;
+        }
+        for cell in (0..self.grid.area()).filter(|&c| self.open[c]) {
+            let covered = || self.grid.neighbours(cell).filter(|&c| !self.open[c]);
+            if covered().count() == usize::from(self.clue(cell)) {
+                let mines: Vec<usize> = covered().collect();
+                for mine in mines {
+                    self.flagged[mine] = true;
+                }
+            }
+        }
+    }
+
+    /// Flags and digs whatever follows from one number at a time, until nothing
+    /// more does. Ignores the player's flags, which may be wrong.
+    pub fn sweep(&mut self) {
+        let mut known = self.unflagged();
+        while self.status == MinesStatus::Playing {
+            let Some(found) = known.deduce(Skill::Single) else {
+                return;
+            };
+            for cell in found.mines {
+                self.flagged[cell] = true;
+                known.proved[cell] = true;
+            }
+            for cell in found.safe {
+                self.uncover(cell, &mut 0);
+            }
+            known.clues = self.clues();
+            self.finish_if_cleared();
+        }
+    }
+
+    /// Digs or flags one more cell that can be proved. Returns whether it could.
+    pub fn help(&mut self, skill: Skill) -> bool {
+        if self.status != MinesStatus::Playing {
+            return false;
+        }
+        let mut known = self.unflagged();
+        while let Some(found) = known.deduce(skill) {
+            if let Some(&cell) = found.safe.first() {
+                self.uncover(cell, &mut 0);
+                self.finish_if_cleared();
+                return true;
+            }
+            for cell in found.mines {
+                known.proved[cell] = true;
+                if !self.flagged[cell] {
+                    self.flagged[cell] = true;
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    /// Starts the board with this many areas open.
+    pub fn open_areas(&mut self, areas: u8, rng: &mut Rng) {
+        let middle = self.grid.area() / 2 + usize::from(self.grid.width) / 2;
+        for area in 0..areas {
+            let clues = layout::count_clues(self.grid, &self.mined);
+            let clear: Vec<usize> = (0..self.grid.area())
+                .filter(|&c| !self.open[c] && !self.mined[c] && clues[c] == 0)
+                .collect();
+            let cell = match clear.len() {
+                _ if area == 0 => middle,
+                0 => return,
+                count => clear[rng.below(count as u32) as usize],
+            };
+            self.dig(cell, &mut 0, rng);
+        }
+    }
+
+    /// Picks covered safe cells, for something good to find.
+    pub fn pick_safe(&self, count: u8, rng: &mut Rng) -> Vec<usize> {
+        let mut safe: Vec<usize> = (0..self.grid.area())
+            .filter(|&c| !self.open[c] && !self.mined[c])
+            .collect();
+        let mut picked = vec![];
+        while picked.len() < usize::from(count) && !safe.is_empty() {
+            picked.push(safe.swap_remove(rng.below(safe.len() as u32) as usize));
+        }
+        picked
     }
 
     /// Adds or removes a flag on a covered cell.
@@ -91,7 +211,7 @@ impl Board {
             let mines = usize::from(self.mines);
             self.place(layout::random(self.grid, mines, cell, rng));
         }
-        self.dig(cell, rng);
+        self.dig(cell, &mut 0, rng);
     }
 
     fn place(&mut self, mined: Vec<bool>) {
@@ -101,13 +221,24 @@ impl Board {
 
     /// What can be known from the open cells, trusting every flag.
     pub fn knowledge(&self) -> Knowledge {
-        let clue = |cell: usize| self.open[cell].then(|| self.clue(cell));
+        Knowledge {
+            proved: self.flagged.to_vec(),
+            ..self.unflagged()
+        }
+    }
+
+    fn unflagged(&self) -> Knowledge {
         Knowledge {
             grid: self.grid,
             mines: usize::from(self.mines),
-            clues: (0..self.grid.area()).map(clue).collect(),
-            proved: self.flagged.to_vec(),
+            clues: self.clues(),
+            proved: vec![false; self.grid.area()],
         }
+    }
+
+    fn clues(&self) -> Vec<Option<u8>> {
+        let clue = |cell: usize| self.open[cell].then(|| self.clue(cell));
+        (0..self.grid.area()).map(clue).collect()
     }
 
     #[cfg(test)]
@@ -124,19 +255,16 @@ impl Board {
         self.open.count() - usize::from(self.status == MinesStatus::Lost)
     }
 
-    fn dig_around(&mut self, cell: usize) {
-        let flags = self.grid.neighbours(cell).filter(|&c| self.flagged[c]);
-        if flags.count() != usize::from(self.clue(cell)) {
-            return;
-        }
-        for near in self.grid.neighbours(cell) {
-            if !self.flagged[near] && !self.open[near] {
-                self.uncover(near);
-            }
-        }
+    pub fn is_open(&self, cell: usize) -> bool {
+        self.open[cell]
     }
 
-    fn uncover(&mut self, cell: usize) {
+    fn uncover(&mut self, cell: usize, fuses: &mut u8) {
+        if self.mined[cell] && *fuses > 0 {
+            *fuses -= 1;
+            self.flagged[cell] = true;
+            return;
+        }
         if self.mined[cell] {
             self.open[cell] = true;
             self.status = MinesStatus::Lost;
@@ -215,7 +343,11 @@ mod tests {
     }
 
     fn dig(board: &mut Board, cell: usize) {
-        board.dig(cell, &mut Rng::new(0));
+        if board.is_open(cell) {
+            board.dig_around(cell, &mut 0);
+        } else {
+            board.dig(cell, &mut 0, &mut Rng::new(0));
+        }
     }
 
     #[test]
@@ -288,5 +420,53 @@ mod tests {
         let mut board = Board::new(Grid::new(10, 13), 20);
         dig(&mut board, 60);
         assert!(!board.picture().contains(['*', 'X', 'W']));
+    }
+
+    #[test]
+    fn a_fuse_turns_an_accident_into_a_flag() {
+        let mut board = board(&["*..", "...", "..*"]);
+        let mut fuses = 1;
+        board.dig(0, &mut fuses, &mut Rng::new(0));
+        assert_eq!((fuses, board.picture().as_str()), (0, "F........"));
+        board.dig(8, &mut fuses, &mut Rng::new(0));
+        assert_eq!(board.status(), MinesStatus::Lost);
+    }
+
+    #[test]
+    fn a_blast_clears_a_block_and_the_mines_in_it() {
+        let mut board = board(&["*....", "...*.", "....."]);
+        board.toggle_flag(1);
+        board.blast(6);
+        assert_eq!(board.picture(), "F11..111..001..");
+        assert_eq!(board.status(), MinesStatus::Playing);
+    }
+
+    #[test]
+    fn obvious_mines_get_flags_but_nothing_is_dug() {
+        let mut board = board(&["*...", "....", "...*"]);
+        for cell in [8, 1] {
+            board.uncover(cell, &mut 0);
+        }
+        board.flag_obvious();
+        assert_eq!(board.picture(), "F1..111.001.");
+    }
+
+    #[test]
+    fn sweeping_ignores_wrong_flags_and_never_digs_a_mine() {
+        let mut rng = Rng::new(9);
+        for _ in 0..200 {
+            let mut board = Board::new(Grid::new(10, 13), 20);
+            board.dig(65, &mut 0, &mut rng);
+            for cell in 0..20 {
+                board.toggle_flag(cell * 6);
+            }
+            while board.status() == MinesStatus::Playing {
+                board.sweep();
+                if board.status() == MinesStatus::Playing {
+                    assert!(board.help(Skill::Pairs), "no guess is ever needed");
+                }
+            }
+            assert_eq!(board.status(), MinesStatus::Won);
+        }
     }
 }

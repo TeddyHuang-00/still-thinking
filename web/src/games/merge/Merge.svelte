@@ -1,6 +1,6 @@
 <script lang="ts">
   import { engine } from '../../engine/client.svelte'
-  import type { Direction, MergeDesk } from '../../engine/protocol'
+  import type { Direction, MergeDesk, MergeMove } from '../../engine/protocol'
   import { text } from '../../text'
   import Bots from '../../ui/Bots.svelte'
   import Button from '../../ui/Button.svelte'
@@ -22,6 +22,12 @@
   const crews = $derived(engine.crews!)
   const waiting = $derived(crews.boards.merge.some((cells) => cells.every((power) => power === 0)))
 
+  const chips = $derived([
+    ...(board.combo > 1 ? [text.chips.combo(board.combo)] : []),
+    ...(board.rescues > 0 ? [text.chips.rescue(board.rescues)] : []),
+    ...(board.best > 0 ? [text.chips.best(2 ** board.best)] : []),
+  ])
+
   let asking = $state(false)
 
   const arrows: [Direction, string][] = [
@@ -41,13 +47,17 @@
     s: 'down',
   }
 
+  function play(detail: MergeMove) {
+    engine.act({ type: 'merge', detail })
+  }
+
   function slide(direction: Direction) {
-    if (!board.stuck && !empty) engine.act({ type: 'merge', detail: { type: 'slide', direction } })
+    if (!board.stuck && !empty) play({ type: 'slide', direction })
   }
 
   function start() {
     asking = false
-    engine.act({ type: 'merge', detail: { type: 'new' } })
+    play({ type: 'new' })
   }
 
   function ask() {
@@ -72,11 +82,7 @@
   game="merge"
   heading={words.heading(board.number)}
   status={board.stuck ? words.stuck : words.highest(2 ** top)}
-  help={{
-    both: board.best > 0 ? [words.rules, words.best(2 ** board.best)] : [words.rules],
-    mouse: [words.help.mouse],
-    touch: [words.help.touch],
-  }}
+  {chips}
 >
   {#snippet surface()}
     <Board board={desk.board} onslide={slide} />

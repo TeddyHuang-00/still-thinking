@@ -1,18 +1,16 @@
 import { expect, test } from '@playwright/test'
-import { almostSolved, board, cell, loadSave, open } from './helpers'
+import { almostSolved, board, busyGame, cell, loadSave, open } from './helpers'
 
 test('a reload restores the exact board', async ({ page }) => {
   await open(page)
-  await page.getByText('Medium').click()
-  await expect(page.locator('[data-cell]')).toHaveCount(130)
-  await cell(page, 64).click()
-  await expect(cell(page, 64)).toHaveAccessibleName(/clear/)
+  await cell(page, 27).click()
+  await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
   await page.locator('[aria-label$="covered"]').first().click({ button: 'right' })
-  await expect(page.getByText('19 mines left to flag')).toBeVisible()
+  await expect(page.getByText('9 mines left to flag')).toBeVisible()
 
   const before = await board(page)
   await page.reload()
-  await expect(page.locator('[data-cell]')).toHaveCount(130)
+  await expect(page.locator('[data-cell]')).toHaveCount(64)
   expect(await board(page)).toEqual(before)
 })
 
@@ -47,10 +45,10 @@ test('can be played with only a keyboard', async ({ page }) => {
 test('solving a board stamps and counts it', async ({ page }) => {
   await open(page)
   await loadSave(page, almostSolved())
-  await expect(page.getByText('3 boards solved')).toBeVisible()
+  await expect(page.getByText('3 solved')).toBeVisible()
   await cell(page, 63).click()
   await expect(page.getByText('Solved', { exact: true })).toBeVisible()
-  await expect(page.getByText('4 boards solved')).toBeVisible()
+  await expect(page.getByText('4 solved')).toBeVisible()
   await expect(cell(page, 0)).toHaveAccessibleName(/flagged/)
 })
 
@@ -70,10 +68,14 @@ test('digging a mine shows where the others were', async ({ page }) => {
 
 test('keeping an unfinished board also keeps its size', async ({ page }) => {
   await open(page)
-  await cell(page, 27).click()
-  await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
-  await page.getByText('Large').click()
+  await expect(page.getByRole('group', { name: 'Board size' }), 'not for beginners').toBeHidden()
+  await loadSave(page, busyGame())
+  const size = page.getByRole('group', { name: 'Board size' })
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /^Next board/ }).click()
+  await expect(page.getByRole('heading', { name: 'Minesweeper No. 3' })).toBeVisible()
+  await size.getByText('Large').click()
   await page.getByRole('button', { name: 'Keep playing' }).click()
-  await expect(page.getByRole('radio', { name: 'Small' })).toBeChecked()
-  await expect(page.locator('[data-cell]')).toHaveCount(64)
+  await expect(size.getByRole('radio', { name: 'Medium' })).toBeChecked()
+  await expect(page.locator('[data-cell]')).toHaveCount(130)
 })

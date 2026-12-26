@@ -10,8 +10,9 @@ use serde::{Deserialize, Serialize};
 use crate::{game::MoveError, grid::Grid, rng::Rng};
 use board::{Board, MinesStatus};
 use bot::Outcome;
+use solver::Skill;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
 pub enum MinesSize {
@@ -48,8 +49,35 @@ pub enum MinesMove {
     Dig { cell: usize },
     /// Adds or removes a flag.
     Flag { cell: usize },
+    /// Uses dynamite to clear a cell and its neighbours, mines included.
+    Blast { cell: usize },
     /// Moves the haul to safety and starts a new chain.
     Bank,
+}
+
+/// What the player owns that changes the rules of the desk.
+#[allow(clippy::struct_excessive_bools)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Tools {
+    pub largest: MinesSize,
+    /// Digging a number opens its neighbours once its mines are flagged.
+    pub chord: bool,
+    /// Obvious mines get flags by themselves.
+    pub flags: bool,
+    /// Whatever follows from one number at a time happens by itself.
+    pub sweep: bool,
+    /// Solved boards go on a haul that grows and can be lost.
+    pub chain: bool,
+    /// Areas already open on a new board.
+    pub openings: u8,
+    /// Mines survived on each board.
+    pub fuses: u8,
+    /// Glittering squares on each board.
+    pub veins: u8,
+    /// Dynamite for each board.
+    pub blasts: u8,
+    /// New boards are laid out by themselves.
+    pub next: bool,
 }
 
 /// What the player may see.
@@ -74,6 +102,11 @@ pub struct MinesView {
     pub chain: u32,
     /// What the chain multiplies the next board by.
     pub bonus: f64,
+    /// Mines that can still go off without harm.
+    pub fuses: u8,
+    pub blasts: u8,
+    /// Covered squares that glitter.
+    pub veins: Vec<usize>,
 }
 
 /// The board being played, and the record so far.
@@ -85,21 +118,26 @@ pub struct Desk {
     solved: u32,
     haul: f64,
     chain: u32,
+    fuses: u8,
+    blasts: u8,
+    /// Glittering squares that are still covered.
+    veins: Vec<usize>,
 }
 
 /// What a move led to.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Played {
-    Nothing,
-    /// The board is over. Pass its ore to [`Desk::settle`].
-    Ended(Outcome),
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Played {
+    /// Set when the board is over. Pass its ore to [`Desk::settle`].
+    pub ended: Option<Outcome>,
     /// Ore that is now safe.
-    Banked(f64),
+    pub banked: f64,
+    /// Glittering squares dug up.
+    pub veins: u32,
 }
 
 /// Each solved board in a chain adds this much to what the next one pays.
 const CHAIN_STEP: f64 = 0.25;
-const LONGEST_CHAIN: u32 = 8;
+pub const LONGEST_CHAIN: u32 = 8;
 
 impl Default for Desk {
     fn default() -> Self {
@@ -110,62 +148,161 @@ impl Default for Desk {
             solved: 0,
             haul: 0.0,
             chain: 0,
+            fuses: 0,
+            blasts: 0,
+            veins: vec![],
         }
     }
 }
 
 impl Desk {
-    pub fn play(&mut self, action: MinesMove, rng: &mut Rng) -> Result<Played, MoveError> {
+    pub fn play(
+        &mut self,
+        action: MinesMove,
+        tools: &Tools,
+        rng: &mut Rng,
+    ) -> Result<Played, MoveError> {
+        let over = self.board.is_over();
         match action {
             MinesMove::New { size } => {
+                if size > tools.largest {
+                    return Err(MoveError::NotNow);
+                }
                 // Giving up on a board keeps the haul but ends the chain, so that a
                 // hard board can't simply be swapped for an easy one.
                 if self.board.status() == MinesStatus::Playing {
                     self.chain = 0;
                 }
-                self.size = size;
-                self.board = size.board();
-                self.number += 1;
+                self.lay_out(size, tools, rng);
             }
             MinesMove::Dig { cell } => {
                 let cell = self.check(cell)?;
-                let was_over = self.board.is_over();
-                self.board.dig(cell, rng);
-                if !was_over && self.board.is_over() {
-                    let won = self.board.status() == MinesStatus::Won;
-                    self.solved += u32::from(won);
-                    return Ok(Played::Ended(Outcome {
-                        size: self.size,
-                        won,
-                        dug: self.board.dug(),
-                    }));
+                if self.board.status() == MinesStatus::Fresh {
+                    self.begin(cell, tools, rng);
+                } else if !self.board.is_open(cell) {
+                    self.board.dig(cell, &mut self.fuses, rng);
+                } else if tools.chord {
+                    self.board.dig_around(cell, &mut self.fuses);
                 }
             }
             MinesMove::Flag { cell } => {
                 let cell = self.check(cell)?;
                 self.board.toggle_flag(cell);
+                // Tidying up now would put a flag back that was just taken off.
+                return Ok(Played::default());
+            }
+            MinesMove::Blast { cell } => {
+                let cell = self.check(cell)?;
+                if self.blasts == 0 || self.board.is_over() {
+                    return Err(MoveError::NotNow);
+                }
+                if self.board.status() == MinesStatus::Fresh {
+                    self.begin(cell, tools, rng);
+                }
+                self.blasts -= 1;
+                self.board.blast(cell);
             }
             MinesMove::Bank => {
                 if self.board.status() == MinesStatus::Playing {
                     return Err(MoveError::NotNow);
                 }
                 self.chain = 0;
-                return Ok(Played::Banked(std::mem::take(&mut self.haul)));
+                return Ok(Played {
+                    banked: std::mem::take(&mut self.haul),
+                    ..Played::default()
+                });
             }
         }
-        Ok(Played::Nothing)
+        Ok(self.follow_up(over, tools))
     }
 
-    /// Adds the ore from a finished board. A solved board goes on the haul. A mine
-    /// costs the haul, except the part kept, and the ore dug up is safe at once.
-    pub fn settle(&mut self, won: bool, ore: f64, kept: f64) -> f64 {
-        if won {
+    /// Makes one move that needs no luck, or lays out the next board if the player
+    /// owns that. Returns `None` if there was nothing to do.
+    pub fn help(&mut self, skill: Skill, tools: &Tools, rng: &mut Rng) -> Option<Played> {
+        match self.board.status() {
+            MinesStatus::Fresh => {
+                let Grid { width, height } = self.board.grid();
+                let middle = usize::from(width) * usize::from(height) / 2 + usize::from(width) / 2;
+                self.play(MinesMove::Dig { cell: middle }, tools, rng).ok()
+            }
+            MinesStatus::Playing => self.board.help(skill).then(|| self.follow_up(false, tools)),
+            _ if !tools.next => None,
+            // Banks a full chain, because it can't grow any more.
+            _ if self.chain >= LONGEST_CHAIN => self.play(MinesMove::Bank, tools, rng).ok(),
+            _ => {
+                let size = self.size.min(tools.largest);
+                self.play(MinesMove::New { size }, tools, rng).ok()
+            }
+        }
+    }
+
+    pub fn size(&self) -> MinesSize {
+        self.size
+    }
+
+    /// Lets newly bought tools work on the board that is on the desk.
+    pub fn equip(&mut self, old: &Tools, new: &Tools, rng: &mut Rng) -> Played {
+        self.fuses += new.fuses - old.fuses;
+        self.blasts += new.blasts - old.blasts;
+        if new.veins > old.veins && self.board.status() == MinesStatus::Playing {
+            self.veins = self.board.pick_safe(new.veins, rng);
+        }
+        self.follow_up(self.board.is_over(), new)
+    }
+
+    /// The first dig, which decides where the mines are.
+    fn begin(&mut self, cell: usize, tools: &Tools, rng: &mut Rng) {
+        self.board.dig(cell, &mut self.fuses, rng);
+        self.veins = self.board.pick_safe(tools.veins, rng);
+    }
+
+    fn lay_out(&mut self, size: MinesSize, tools: &Tools, rng: &mut Rng) {
+        self.size = size;
+        self.board = size.board();
+        self.number += 1;
+        self.fuses = tools.fuses;
+        self.blasts = tools.blasts;
+        self.veins.clear();
+        if tools.openings > 0 {
+            self.board.open_areas(tools.openings, rng);
+            self.veins = self.board.pick_safe(tools.veins, rng);
+        }
+    }
+
+    /// Lets the tools finish what a move began, and sums up what came of it.
+    fn follow_up(&mut self, was_over: bool, tools: &Tools) -> Played {
+        if tools.sweep {
+            self.board.sweep();
+        } else if tools.flags {
+            self.board.flag_obvious();
+        }
+        let hidden = self.veins.len();
+        self.veins.retain(|&cell| !self.board.is_open(cell));
+        let won = self.board.status() == MinesStatus::Won;
+        let ended = !was_over && self.board.is_over();
+        self.solved += u32::from(ended && won);
+        Played {
+            ended: ended.then(|| Outcome {
+                size: self.size,
+                won,
+                dug: self.board.dug(),
+            }),
+            banked: 0.0,
+            veins: (hidden - self.veins.len()) as u32,
+        }
+    }
+
+    /// Adds the ore from a finished board, and returns what is safe at once. With
+    /// `chain`, a solved board goes on the haul. A mine costs the haul, except the
+    /// part kept.
+    pub fn settle(&mut self, won: bool, ore: f64, chain: bool, kept: f64) -> f64 {
+        if won && chain {
             self.haul += ore * self.bonus();
             self.chain += 1;
             return 0.0;
         }
         self.chain = 0;
-        std::mem::take(&mut self.haul) * kept + ore
+        std::mem::take(&mut self.haul) * if won { 1.0 } else { kept } + ore
     }
 
     fn bonus(&self) -> f64 {
@@ -207,6 +344,9 @@ impl Desk {
             haul: self.haul,
             chain: self.chain,
             bonus: self.bonus(),
+            fuses: self.fuses,
+            blasts: self.blasts,
+            veins: self.veins.clone(),
         }
     }
 
@@ -217,18 +357,36 @@ impl Desk {
             && self.board.is_valid()
             && self.board.grid() == expected.grid()
             && self.board.mines() == expected.mines()
+            && self
+                .veins
+                .iter()
+                .all(|&cell| cell < self.board.grid().area())
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use solver::{Knowledge, Skill};
+    use solver::Knowledge;
+
+    const BARE: Tools = Tools {
+        largest: MinesSize::Large,
+        chord: false,
+        flags: false,
+        sweep: false,
+        chain: true,
+        openings: 0,
+        fuses: 0,
+        veins: 0,
+        blasts: 0,
+        next: false,
+    };
 
     /// Plays a whole board using only the view, as a careful player would.
     fn solve(desk: &mut Desk, rng: &mut Rng) {
         let first = desk.board.grid().area() / 2;
-        desk.play(MinesMove::Dig { cell: first }, rng).unwrap();
+        desk.play(MinesMove::Dig { cell: first }, &BARE, rng)
+            .unwrap();
         while desk.view().status == MinesStatus::Playing {
             let view = desk.view();
             let known = Knowledge {
@@ -243,10 +401,10 @@ mod tests {
             };
             let found = known.deduce(Skill::Pairs).expect("no guess is ever needed");
             for cell in found.mines {
-                desk.play(MinesMove::Flag { cell }, rng).unwrap();
+                desk.play(MinesMove::Flag { cell }, &BARE, rng).unwrap();
             }
             for cell in found.safe {
-                desk.play(MinesMove::Dig { cell }, rng).unwrap();
+                desk.play(MinesMove::Dig { cell }, &BARE, rng).unwrap();
             }
         }
     }
@@ -257,7 +415,7 @@ mod tests {
             let mut rng = Rng::new(size as u64);
             let mut desk = Desk::default();
             for solved in 1..=100 {
-                desk.play(MinesMove::New { size }, &mut rng).unwrap();
+                desk.play(MinesMove::New { size }, &BARE, &mut rng).unwrap();
                 solve(&mut desk, &mut rng);
                 assert_eq!(desk.view().status, MinesStatus::Won, "{size:?}");
                 assert_eq!(desk.view().solved, solved);
@@ -270,7 +428,8 @@ mod tests {
         let mut rng = Rng::new(5);
         let mut desk = Desk::default();
         solve(&mut desk, &mut rng);
-        desk.play(MinesMove::Dig { cell: 0 }, &mut rng).unwrap();
+        desk.play(MinesMove::Dig { cell: 0 }, &BARE, &mut rng)
+            .unwrap();
         assert_eq!(desk.view().solved, 1);
     }
 
@@ -278,17 +437,21 @@ mod tests {
     fn a_chain_pays_more_until_a_mine_or_the_bank_ends_it() {
         let mut rng = Rng::new(5);
         let mut desk = Desk::default();
-        assert_eq!(desk.settle(true, 100.0, 0.0), 0.0);
-        assert_eq!(desk.settle(true, 100.0, 0.0), 0.0);
+        assert_eq!(desk.settle(true, 100.0, true, 0.0), 0.0);
+        assert_eq!(desk.settle(true, 100.0, true, 0.0), 0.0);
         assert_eq!(desk.view().haul, 225.0);
-        let banked = desk.play(MinesMove::Bank, &mut rng);
-        assert_eq!(banked, Ok(Played::Banked(225.0)));
+        let banked = desk.play(MinesMove::Bank, &BARE, &mut rng);
+        assert_eq!(banked.unwrap().banked, 225.0);
         assert_eq!((desk.view().haul, desk.view().bonus), (0.0, 1.0));
 
-        desk.settle(true, 100.0, 0.0);
-        assert_eq!(desk.settle(false, 7.0, 0.0), 7.0, "only the haul is lost");
-        desk.settle(true, 100.0, 0.0);
-        assert_eq!(desk.settle(false, 7.0, 0.5), 57.0);
+        desk.settle(true, 100.0, true, 0.0);
+        assert_eq!(
+            desk.settle(false, 7.0, true, 0.0),
+            7.0,
+            "only the haul is lost"
+        );
+        desk.settle(true, 100.0, true, 0.0);
+        assert_eq!(desk.settle(false, 7.0, true, 0.5), 57.0);
         assert_eq!(desk.view().chain, 0);
     }
 
@@ -296,17 +459,111 @@ mod tests {
     fn giving_up_on_a_board_keeps_the_haul_but_not_the_chain() {
         let mut rng = Rng::new(5);
         let mut desk = Desk::default();
-        desk.settle(true, 100.0, 0.0);
-        desk.play(MinesMove::Dig { cell: 27 }, &mut rng).unwrap();
-        assert_eq!(desk.play(MinesMove::Bank, &mut rng), Err(MoveError::NotNow));
+        desk.settle(true, 100.0, true, 0.0);
+        desk.play(MinesMove::Dig { cell: 27 }, &BARE, &mut rng)
+            .unwrap();
+        assert_eq!(
+            desk.play(MinesMove::Bank, &BARE, &mut rng),
+            Err(MoveError::NotNow)
+        );
         let size = MinesSize::Small;
-        desk.play(MinesMove::New { size }, &mut rng).unwrap();
+        desk.play(MinesMove::New { size }, &BARE, &mut rng).unwrap();
         assert_eq!((desk.view().haul, desk.view().chain), (100.0, 0));
     }
 
     #[test]
     fn cells_outside_the_board_are_refused() {
-        let result = Desk::default().play(MinesMove::Dig { cell: 64 }, &mut Rng::new(0));
+        let result = Desk::default().play(MinesMove::Dig { cell: 64 }, &BARE, &mut Rng::new(0));
         assert_eq!(result, Err(MoveError::NoSuchCell(64)));
+    }
+
+    #[test]
+    fn a_board_without_a_chain_pays_at_once() {
+        let mut desk = Desk::default();
+        assert_eq!(desk.settle(true, 100.0, false, 0.0), 100.0);
+        assert_eq!((desk.haul, desk.chain), (0.0, 0));
+    }
+
+    #[test]
+    fn larger_boards_must_be_owned() {
+        let tools = Tools {
+            largest: MinesSize::Medium,
+            ..BARE
+        };
+        let (mut desk, mut rng) = (Desk::default(), Rng::new(1));
+        let mut new = |size| desk.play(MinesMove::New { size }, &tools, &mut rng);
+        assert!(new(MinesSize::Medium).is_ok());
+        assert_eq!(new(MinesSize::Large), Err(MoveError::NotNow));
+    }
+
+    #[test]
+    fn a_number_opens_its_neighbours_only_with_the_tool() {
+        for chord in [false, true] {
+            let tools = Tools {
+                chord,
+                flags: true,
+                ..BARE
+            };
+            let (mut desk, mut rng) = (Desk::default(), Rng::new(3));
+            let first = MinesMove::Dig { cell: 27 };
+            desk.play(first, &tools, &mut rng).unwrap();
+            let opened = desk.view().cells;
+            for cell in (0..64).filter(|&cell| opened.as_bytes()[cell].is_ascii_digit()) {
+                desk.play(MinesMove::Dig { cell }, &tools, &mut rng)
+                    .unwrap();
+            }
+            assert_eq!(desk.view().cells != opened, chord);
+        }
+    }
+
+    #[test]
+    fn a_blast_may_open_the_board() {
+        let tools = Tools { blasts: 1, ..BARE };
+        let (mut desk, mut rng) = (Desk::default(), Rng::new(3));
+        desk.play(
+            MinesMove::New {
+                size: MinesSize::Small,
+            },
+            &tools,
+            &mut rng,
+        )
+        .unwrap();
+        let blast = MinesMove::Blast { cell: 27 };
+        desk.play(blast, &tools, &mut rng).unwrap();
+        let view = desk.view();
+        assert_eq!((view.blasts, view.status), (0, MinesStatus::Playing));
+        for cell in [18, 19, 20, 26, 27, 28, 34, 35, 36] {
+            assert_ne!(view.cells.as_bytes()[cell], b'.', "{}", view.cells);
+        }
+        assert!(desk.play(blast, &tools, &mut rng).is_err());
+    }
+
+    #[test]
+    fn every_tool_together_plays_and_restarts_without_a_loss() {
+        let tools = Tools {
+            openings: 3,
+            fuses: 1,
+            veins: 5,
+            blasts: 1,
+            sweep: true,
+            next: true,
+            ..BARE
+        };
+        let (mut desk, mut rng) = (Desk::default(), Rng::new(7));
+        let (mut solved, mut banked, mut veins) = (0, 0, 0);
+        while solved < 60 {
+            let played = desk.help(Skill::Pairs, &tools, &mut rng).unwrap();
+            if let Some(outcome) = played.ended {
+                assert!(outcome.won);
+                desk.settle(true, 1.0, true, 0.0);
+                solved += 1;
+            }
+            banked += u32::from(played.banked > 0.0);
+            veins += played.veins;
+            assert!(desk.is_valid());
+        }
+        assert_eq!(desk.fuses, 1, "the helper never digs a mine");
+        assert_eq!(banked, 7, "once for every full chain");
+        assert!(veins > 200, "{veins}");
     }
 }

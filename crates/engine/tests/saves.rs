@@ -3,31 +3,16 @@ use engine::{
     merge::{MergeMove, slide::Direction},
     mines::{MinesMove, MinesSize},
     save::{self, LoadError},
+    shop::Upgrade,
     stock::Stock,
     tower::TowerMove,
 };
 
-/// The game that version 1 saves were made from.
-fn first_milestone() -> Game {
-    let mut game = Game::new(2026);
-    let moves = [
-        MinesMove::New {
-            size: MinesSize::Medium,
-        },
-        MinesMove::Dig { cell: 64 },
-        MinesMove::Flag { cell: 2 },
-    ];
-    for action in moves {
-        game.act(Action::Mines(action)).unwrap();
-    }
-    game
-}
-
-/// A game in full swing: every desk open, bots at work and an edition behind it.
+/// A game in full swing: every desk open, and bots and tools at work.
 fn played() -> Game {
-    let mut game = first_milestone();
+    let mut game = Game::new(2026);
     game.advance(1e12);
-    game.cheat(1e9);
+    game.cheat(1e12);
     for level in 0..2 {
         while let Some(offer) = game
             .view()
@@ -37,6 +22,15 @@ fn played() -> Game {
         {
             game.act(Action::Buy(offer.upgrade)).unwrap();
         }
+    }
+    for action in [
+        MinesMove::New {
+            size: MinesSize::Medium,
+        },
+        MinesMove::Dig { cell: 64 },
+        MinesMove::Flag { cell: 2 },
+    ] {
+        game.act(Action::Mines(action)).unwrap();
     }
     game.act(Action::Merge(MergeMove::Slide {
         direction: Direction::Left,
@@ -94,14 +88,31 @@ fn saves_from_every_version_still_load() {
 
 #[test]
 fn version_1_saves_keep_their_board_and_start_the_economy() {
-    let game = save::read(&sample(1)).unwrap();
-    assert_eq!(game.view().mines, first_milestone().view().mines);
-    assert_eq!(game.view().stock, Stock::default());
+    let view = save::read(&sample(1)).unwrap().view();
+    assert_eq!((view.mines.size, view.mines.number), (MinesSize::Medium, 2));
+    assert_eq!(view.mines.flags, 1);
+    assert!(view.mines.cells.contains('0'), "part of it is open");
+    assert_eq!(view.stock, Stock::default());
 }
 
 #[test]
-fn version_2_saves_keep_everything() {
-    let game = save::read(&sample(2)).unwrap();
+fn version_2_saves_keep_what_they_had_and_get_the_tools_it_needs() {
+    let view = save::read(&sample(2)).unwrap().view();
+    assert!(view.stock.ore > 1e8 && view.stock.alloy > 1e8);
+    assert_eq!(view.crews.boards.merge.len(), 2);
+    assert_eq!(view.mines.size, MinesSize::Medium);
+    let level = |upgrade| {
+        let found = view.offers.iter().find(|offer| offer.upgrade == upgrade);
+        found.map(|offer| offer.level)
+    };
+    assert_eq!(level(Upgrade::MinesPlots), Some(2));
+    assert_eq!(level(Upgrade::MinesChain), Some(1), "larger boards need it");
+    assert_eq!(level(Upgrade::MinesFuse), Some(0));
+}
+
+#[test]
+fn version_3_saves_keep_everything() {
+    let game = save::read(&sample(3)).unwrap();
     // Compared as text because Minesweeper bots start new boards after loading.
     assert_eq!(save::write(&game), save::write(&played()));
 }
@@ -114,12 +125,12 @@ fn damaged_saves_are_refused_without_crashing() {
         String::new(),
         "{}".into(),
         good[..good.len() / 2].into(),
-        swap(r#""version":2"#, r#""version":0"#),
+        swap(r#""version":3"#, r#""version":0"#),
         swap(r#""width":10"#, r#""width":0"#),
         swap(r#""width":10"#, r#""width":200"#),
         swap(r#""size":"medium""#, r#""size":"small""#),
         swap(r#""mines":20"#, r#""mines":65535"#),
-        swap("01", "0"),
+        swap(r#""mined":"0"#, r#""mined":""#),
         swap(r#""ore":"#, r#""ore":-"#),
         swap(r#""minesCrew":2"#, r#""minesCrew":9"#),
         swap(r#""mergeCrew":2"#, r#""mergeCrew":3"#),
@@ -129,6 +140,13 @@ fn damaged_saves_are_refused_without_crashing() {
         swap(r#""streak":0"#, r#""streak":99"#),
         swap(r#""talents":[]"#, r#""talents":["streak"]"#),
         swap(r#""disks":5"#, r#""disks":4"#),
+        swap(r#""grip":3"#, r#""grip":0"#),
+        swap(r#""veins":["#, r#""veins":[900,"#),
+        swap(
+            r#""past":[{"#,
+            r#""past":[{"tiles":[],"combo":99,"paid":0.0},{"#,
+        ),
+        swap(r#""due":[0"#, r#""due":[7"#),
     ];
     for text in bad {
         assert_ne!(text, good, "the edit must change something");
@@ -141,7 +159,7 @@ fn damaged_saves_are_refused_without_crashing() {
 
 #[test]
 fn saves_from_a_newer_game_are_recognised() {
-    let text = save::write(&played()).replace(r#""version":2"#, r#""version":99"#);
+    let text = save::write(&played()).replace(r#""version":3"#, r#""version":99"#);
     assert_eq!(save::read(&text), Err(LoadError::TooNew(99)));
 }
 

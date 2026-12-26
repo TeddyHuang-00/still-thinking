@@ -44,9 +44,18 @@ impl Stock {
         self.ore >= price.ore && self.alloy >= price.alloy && self.hours >= price.hours
     }
 
+    #[must_use]
+    pub fn map(self, change: impl Fn(f64) -> f64) -> Self {
+        Self {
+            ore: change(self.ore),
+            alloy: change(self.alloy),
+            hours: change(self.hours),
+        }
+    }
+
     /// What it is worth in ore, for measuring a lifetime of work.
     pub fn value(self) -> f64 {
-        self.ore + 20.0 * self.alloy + 100.0 * self.hours
+        self.ore + 2.0 * self.alloy + 5.0 * self.hours
     }
 
     /// Whether a loaded stock could have come from real play.

@@ -4,7 +4,7 @@
 
 use crate::{
     mines::{MinesSize, bot::Outcome},
-    tower::plan::fewest_moves,
+    tower::Shape,
 };
 
 /// Solving a Minesweeper board multiplies what its squares pay.
@@ -30,10 +30,20 @@ pub fn ore(outcome: Outcome) -> f64 {
     dug * square * rate
 }
 
+/// Ore for a glittering square, dug up on a board of this size.
+pub fn vein(size: MinesSize) -> f64 {
+    let whole = Outcome {
+        size,
+        won: true,
+        dug: size.safe_squares(),
+    };
+    0.1 * ore(whole)
+}
+
 /// Alloy for making a tile by merging. Each step up pays three times as much and
 /// takes twice the work, so long boards are worth far more than short ones.
 pub fn alloy(power: u8) -> f64 {
-    0.1 * 3_f64.powi(i32::from(power) - 5)
+    3_f64.powi(i32::from(power) - 5)
 }
 
 /// Ore needed to lay out a 2048 board.
@@ -41,15 +51,24 @@ pub fn board_price(side: u8) -> f64 {
     if side > 4 { 1500.0 } else { 100.0 }
 }
 
-/// Hours for a finished tower. Wasted moves cost a share of the pay.
-pub fn hours(disks: u8, pegs: u8, moves: u32) -> f64 {
-    let perfect = f64::from(fewest_moves(disks, pegs));
-    0.05 * 2.2_f64.powi(i32::from(disks) - 3) * perfect / f64::from(moves.max(1))
+/// Hours for a finished tower. Wasted moves cost a share of the pay, and the few
+/// ways to save moves earn some.
+pub fn hours(shape: Shape, moves: u32) -> f64 {
+    let perfect = f64::from(shape.fewest_moves());
+    2.2_f64.powi(i32::from(shape.disks) - 3) * (perfect / f64::from(moves.max(1))).min(2.0)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn plain(disks: u8) -> Shape {
+        Shape {
+            disks,
+            pegs: 3,
+            grip: 1,
+        }
+    }
 
     #[test]
     fn a_solved_board_beats_an_almost_solved_one() {
@@ -67,14 +86,14 @@ mod tests {
     #[test]
     fn each_extra_disk_pays_more_for_each_move() {
         let per_move = |disks| {
-            let moves = fewest_moves(disks, 3);
-            hours(disks, 3, moves) / f64::from(moves)
+            let moves = plain(disks).fewest_moves();
+            hours(plain(disks), moves) / f64::from(moves)
         };
         assert!((3..12).all(|disks| per_move(disks + 1) > per_move(disks)));
     }
 
     #[test]
     fn a_wasteful_tower_pays_less() {
-        assert!(hours(4, 3, 30) < 0.51 * hours(4, 3, 15));
+        assert!(hours(plain(4), 30) < 0.51 * hours(plain(4), 15));
     }
 }

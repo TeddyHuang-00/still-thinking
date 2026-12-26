@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::slide::{Direction, Merged, Tiles};
+use super::slide::{Direction, Merged, Slide, Tiles, WILD};
 use crate::rng::Rng;
 
 /// Moves spent looking at a finished board and laying out the next one.
@@ -64,13 +64,24 @@ fn best(tiles: &Tiles, depth: u32) -> Option<(f64, Direction)> {
     let mut found: Option<(f64, Direction)> = None;
     for direction in Direction::ALL {
         if let Some(slide) = tiles.slide(direction) {
-            let value = expected(&slide.after, depth);
+            let value = expected(&slide.after, depth) + wild_gain(tiles, &slide);
             if found.is_none_or(|(best, _)| value > best) {
                 found = Some((value, direction));
             }
         }
     }
     found
+}
+
+/// Wild tiles are best spent on large tiles, which [`outlook`] can't tell.
+fn wild_gain(before: &Tiles, slide: &Slide) -> f64 {
+    let wild = |tiles: &Tiles| tiles.used().iter().filter(|&&power| power == WILD).count();
+    if wild(before) == wild(&slide.after) {
+        return 0.0;
+    }
+    let largest = slide.merged.iter().max().unwrap_or(0);
+    // Twice what the outlook takes off for a tile of that size.
+    22.0 * WEIGHT[usize::from(largest)] as f64
 }
 
 /// The mean value of a board over every tile that may appear next.
@@ -112,6 +123,10 @@ fn line_outlook(line: impl Iterator<Item = u8>) -> i64 {
     let (mut empty, mut merges, mut weight, mut falling, mut rising) = (0, 0, 0, 0, 0);
     let (mut last_tile, mut run, mut before) = (0, 0, None);
     for power in line {
+        if power == WILD {
+            // It fits anywhere, so where it is doesn't matter.
+            continue;
+        }
         weight += WEIGHT[usize::from(power)];
         if power == 0 {
             empty += 1;

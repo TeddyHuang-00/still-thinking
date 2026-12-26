@@ -1,4 +1,13 @@
-import type { Absence, Action, ExportReply, ImportReply, Request, Update, View } from './protocol'
+import type {
+  Absence,
+  Action,
+  ExportReply,
+  ImportReply,
+  Request,
+  Update,
+  Upgrade,
+  View,
+} from './protocol'
 
 export type Phase =
   | { name: 'loading' }
@@ -40,6 +49,8 @@ class EngineClient {
     const bought = offers.some((offer) => offer.level > 0)
     return stock.ore > 0 || mines.haul > 0 || build.edition > 1 || bought
   })
+  /** The level of every upgrade that is on offer. */
+  #levels = $derived(new Map(this.offers?.map((offer) => [offer.upgrade, offer.level])))
   saving = $state(true)
   #worker?: Worker
 
@@ -51,6 +62,10 @@ class EngineClient {
 
   act(action: Action) {
     this.#send({ type: 'act', action })
+  }
+
+  level(upgrade: Upgrade): number {
+    return this.#levels.get(upgrade) ?? 0
   }
 
   takeOver() {

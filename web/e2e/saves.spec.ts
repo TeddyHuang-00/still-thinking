@@ -69,12 +69,12 @@ test('a damaged save is reported and left alone until the player decides', async
 test('starting over asks first', async ({ page }) => {
   await open(page)
   await loadSave(page, almostSolved())
-  await expect(page.getByText('3 boards solved')).toBeVisible()
+  await expect(page.getByText('3 solved')).toBeVisible()
   await page.getByRole('button', { name: 'Backup' }).click()
   await page.getByRole('button', { name: 'Start over…' }).click()
   await page.getByRole('button', { name: 'Erase everything and start over' }).click()
   await expect(page.getByRole('heading', { name: 'Minesweeper No. 1' })).toBeVisible()
-  await expect(page.getByText('boards solved')).toBeHidden()
+  await expect(page.getByText(/\d solved/)).toBeHidden()
 })
 
 test('only one tab plays at a time, and progress moves with it', async ({ context }) => {

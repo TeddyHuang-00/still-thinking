@@ -54,16 +54,30 @@ interface Changes {
   clock?: number
   stock?: { ore: number; alloy: number; hours: number }
   editions?: { number: number; acclaim: number; lifetime: number; can_forget: boolean }
+  /** Levels that differ from two of everything. */
+  owned?: Record<string, number>
+  /** Whether helpers play the player's own boards. */
+  helping?: boolean
 }
 
 /** A game with every page open and two bots in each game. */
-export function busyGame(changes: Changes = {}): string {
-  const path = join(import.meta.dirname, '../../crates/engine/tests/saves/v2.json')
+export function busyGame({ owned, editions, helping = false, ...changes }: Changes = {}): string {
+  const path = join(import.meta.dirname, '../../crates/engine/tests/saves/v3.json')
   const save = JSON.parse(readFileSync(path, 'utf8'))
-  const editions = { number: 2, acclaim: 7, lifetime: 9e9, can_forget: true }
-  Object.assign(save.game, { clock: Date.now(), editions }, changes)
+  Object.assign(
+    save.game.editions,
+    { number: 5, acclaim: 7, lifetime: 2e10, can_forget: true },
+    editions,
+  )
+  Object.assign(save.game, { clock: Date.now() }, changes)
+  save.game.helpers.on.fill(helping)
+  const levels = Object.entries<number>({ ...save.game.owned, ...owned })
+  save.game.owned = Object.fromEntries(levels.filter(([, level]) => level > 0))
   return btoa(JSON.stringify(save))
 }
+
+/** Without these, a tower has three pegs and disks move one at a time. */
+export const plainTower = { towerPeg: 0, towerGrip: 0 }
 
 export const upgrade = (page: Page, id: string) => page.locator(`[data-upgrade="${id}"]`)
 

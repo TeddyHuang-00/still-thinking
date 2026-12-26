@@ -4,7 +4,12 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{merge, mines, stock::Stock, tower::plan::TALLEST};
+use crate::{
+    merge,
+    mines::{self, MinesSize},
+    stock::Stock,
+    tower::{self, plan::TALLEST},
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
@@ -30,8 +35,28 @@ pub enum Upgrade {
     MinesPace,
     /// Better reasoning for the Minesweeper bots.
     MinesLogic,
-    /// Lets the bots work on larger boards.
+    /// Larger boards, for the player and the bots.
     MinesPlots,
+    /// Digging a number opens its neighbours once its mines are flagged.
+    MinesChord,
+    /// Obvious mines get their flags by themselves.
+    MinesFlags,
+    /// Solved boards form a chain that pays more and more, until a mine ends it.
+    MinesChain,
+    /// Survives a mine on each board.
+    MinesFuse,
+    /// Boards start with an area already open.
+    MinesOpening,
+    /// Numbers whose mines are all known open the rest by themselves.
+    MinesSweep,
+    /// Digs whatever can be proved on the player's own board.
+    MinesHelper,
+    /// Some safe squares glitter, and pay extra.
+    MinesVeins,
+    /// Lays out the player's next board, and banks a full chain.
+    MinesNext,
+    /// Clears a block of squares, mines included.
+    MinesBlast,
     /// Opens 2048.
     MergeDesk,
     MergeYield,
@@ -40,6 +65,19 @@ pub enum Upgrade {
     MergeLogic,
     /// Boards of 5 × 5.
     MergeGrid,
+    MergeUndo,
+    /// Merging again and again pays more and more.
+    MergeCombo,
+    /// Smashes a tile.
+    MergeHammer,
+    /// New tiles start higher, for the player and the bots.
+    MergeSeeds,
+    /// Clears the smallest tiles when the board is stuck.
+    MergeRescue,
+    MergeHelper,
+    /// Some new tiles merge with anything.
+    MergeWild,
+    MergeNext,
     /// Opens the Tower of Hanoi.
     TowerDesk,
     TowerCrew,
@@ -48,6 +86,17 @@ pub enum Upgrade {
     TowerDisks,
     /// A fourth peg.
     TowerPeg,
+    TowerUndo,
+    /// Shows the best next move.
+    TowerGuide,
+    /// Towers without a wasted move pay more and more.
+    TowerFlawless,
+    /// Carries more disks at once, for the player and the bots.
+    TowerGrip,
+    TowerHelper,
+    /// Puts a disk on a smaller one.
+    TowerLoose,
+    TowerNext,
     /// Bots keep working for longer while the game is closed.
     Nights,
     /// Every bot works faster.
@@ -59,94 +108,207 @@ pub enum Upgrade {
 /// Most bots a game can have.
 const CREW: u32 = 8;
 const PACES: u32 = 15;
+/// What an upgrade costs and when it appears.
+#[derive(Clone, Copy, Debug)]
+pub struct Terms {
+    /// What must be owned before this is on offer.
+    pub needs: Option<Upgrade>,
+    /// The first edition that sells it.
+    pub edition: u32,
+    /// The highest level, or `None` if it never ends.
+    pub highest: Option<u32>,
+    price: Price,
+    /// Whether it changes how a game is played, instead of raising a number.
+    pub tool: bool,
+}
+
+#[derive(Clone, Copy, Debug)]
+enum Price {
+    /// The price of the first level, and what each further level multiplies it by.
+    Growing(Stock, f64),
+    /// What each level costs in one currency.
+    Listed(fn(f64) -> Stock, &'static [f64]),
+}
+
+/// Something that raises a number.
+fn number(needs: Upgrade, highest: Option<u32>, base: Stock, growth: f64) -> Terms {
+    Terms {
+        needs: Some(needs),
+        edition: 1,
+        highest,
+        price: Price::Growing(base, growth),
+        tool: false,
+    }
+}
+
+/// Something that changes how a game is played.
+fn tool(needs: Upgrade, currency: fn(f64) -> Stock, prices: &'static [f64]) -> Terms {
+    Terms {
+        needs: Some(needs),
+        edition: 1,
+        highest: Some(prices.len() as u32),
+        price: Price::Listed(currency, prices),
+        tool: true,
+    }
+}
+
+impl Terms {
+    fn since_edition(self, edition: u32) -> Self {
+        Self { edition, ..self }
+    }
+
+    /// For what the shop sells from the very start.
+    fn at_once(self) -> Self {
+        Self {
+            needs: None,
+            ..self
+        }
+    }
+}
 
 impl Upgrade {
-    pub const ALL: [Self; 19] = [
+    pub const ALL: [Self; 44] = [
+        Self::MinesChord,
+        Self::MinesFlags,
+        Self::MinesChain,
+        Self::MinesPlots,
+        Self::MinesFuse,
+        Self::MinesOpening,
+        Self::MinesSweep,
+        Self::MinesHelper,
+        Self::MinesVeins,
+        Self::MinesBlast,
+        Self::MinesNext,
         Self::MinesYield,
         Self::MinesCrew,
         Self::MinesPace,
         Self::MinesLogic,
-        Self::MinesPlots,
         Self::MergeDesk,
+        Self::MergeUndo,
+        Self::MergeCombo,
+        Self::MergeHammer,
+        Self::MergeSeeds,
+        Self::MergeRescue,
+        Self::MergeGrid,
+        Self::MergeHelper,
+        Self::MergeWild,
+        Self::MergeNext,
         Self::MergeYield,
         Self::MergeCrew,
         Self::MergePace,
         Self::MergeLogic,
-        Self::MergeGrid,
         Self::TowerDesk,
+        Self::TowerUndo,
+        Self::TowerGuide,
+        Self::TowerFlawless,
+        Self::TowerGrip,
+        Self::TowerPeg,
+        Self::TowerHelper,
+        Self::TowerLoose,
+        Self::TowerNext,
+        Self::TowerDisks,
         Self::TowerCrew,
         Self::TowerPace,
-        Self::TowerDisks,
-        Self::TowerPeg,
         Self::Nights,
         Self::Overtime,
         Self::Calendar,
     ];
 
-    /// The highest level, or `None` if it never ends.
+    /// What it takes to buy it, and from when on it is for sale.
+    pub fn terms(self) -> Terms {
+        const { assert!(TALLEST > SHORTEST) };
+        let (ore, alloy, hours) = (Stock::ore, Stock::alloy, Stock::hours);
+        match self {
+            Self::MinesYield => number(self, None, ore(60.0), 1.6).at_once(),
+            Self::MinesCrew => number(Self::MinesChord, Some(CREW), ore(11e3), 8.0),
+            Self::MinesPace => number(Self::MinesCrew, Some(PACES), ore(5000.0), 4.0),
+            Self::MinesLogic => tool(Self::MergeDesk, alloy, &[300.0, 9000.0, 140e3]),
+
+            Self::MinesChord => tool(self, ore, &[1500.0]).at_once(),
+            Self::MinesFlags => tool(Self::MinesChord, ore, &[5000.0]),
+            Self::MinesChain => tool(Self::MinesFlags, ore, &[45e3]),
+            Self::MinesPlots => tool(Self::MinesChain, ore, &[130e3, 25e6]),
+            Self::MinesFuse => tool(Self::MinesChain, ore, &[350e3, 130e6, 45e9]),
+            Self::MinesOpening => tool(Self::MinesPlots, ore, &[600e3, 270e6, 500e9]),
+            Self::MinesSweep => tool(Self::MinesLogic, alloy, &[1700.0]),
+            Self::MinesHelper => tool(Self::MinesSweep, hours, &[450.0, 32e3, 19e6, 1.7e9]),
+            Self::MinesVeins => {
+                tool(Self::MinesChain, ore, &[400e3, 3e9, 50e9, 2e12, 5e12]).since_edition(2)
+            }
+            Self::MinesNext => tool(Self::MinesHelper, hours, &[20e3]).since_edition(3),
+            Self::MinesBlast => tool(Self::MinesVeins, ore, &[1e6, 250e9, 3.5e12]).since_edition(3),
+
+            Self::MergeDesk => tool(Self::MinesCrew, ore, &[230e3]),
+            Self::MergeYield => number(Self::MergeDesk, None, alloy(80.0), 1.6),
+            Self::MergeCrew => number(Self::MergeDesk, Some(CREW), ore(300e3), 8.0),
+            Self::MergePace => number(Self::MergeCrew, Some(PACES), alloy(600.0), 4.0),
+            Self::MergeLogic => tool(Self::MergeCrew, alloy, &[1000.0, 80e3, 30e6, 8e9]),
+
+            Self::MergeUndo => tool(Self::MergeDesk, alloy, &[130.0, 30e3, 8e9]),
+            Self::MergeCombo => tool(Self::MergeUndo, alloy, &[320.0]),
+            Self::MergeHammer => tool(Self::MergeCombo, alloy, &[1500.0, 110e3, 40e9]),
+            Self::MergeSeeds => {
+                let prices = &[3300.0, 300e3, 60e6, 40e9, 300e9, 15e12];
+                tool(Self::MergeLogic, alloy, prices)
+            }
+            Self::MergeRescue => tool(Self::MergeHammer, alloy, &[14e3, 900e6, 370e9]),
+            Self::MergeGrid => tool(Self::MergeSeeds, alloy, &[170e3]),
+            Self::MergeHelper => tool(Self::MergeHammer, hours, &[2300.0, 70e3, 30e6, 1.1e9]),
+            Self::MergeWild => tool(Self::MergeRescue, alloy, &[5e6]).since_edition(2),
+            Self::MergeNext => tool(Self::MergeHelper, hours, &[60e3]).since_edition(4),
+
+            Self::TowerDesk => tool(Self::MergeCrew, alloy, &[2200.0]),
+            Self::TowerCrew => number(Self::TowerDesk, Some(CREW), alloy(2200.0), 8.0),
+            Self::TowerPace => number(Self::TowerCrew, Some(PACES), hours(150.0), 4.0),
+            Self::TowerDisks => {
+                let heights = Some(u32::from(TALLEST - SHORTEST));
+                number(Self::TowerDesk, heights, alloy(2000.0), 5.0)
+            }
+            Self::Nights => {
+                let nights = Some(NIGHTS.len() as u32 - 1);
+                number(Self::TowerDesk, nights, hours(75.0), 6.0)
+            }
+            Self::Overtime => number(Self::TowerCrew, Some(10), hours(5500.0), 5.0),
+            Self::Calendar => number(Self::Nights, None, hours(350.0), 2.0),
+
+            Self::TowerUndo => tool(Self::TowerDesk, hours, &[30.0]),
+            Self::TowerGuide => tool(Self::TowerUndo, hours, &[60.0]),
+            Self::TowerFlawless => tool(Self::TowerGuide, hours, &[180.0]),
+            Self::TowerGrip => tool(Self::TowerFlawless, alloy, &[60e3, 3.5e9]),
+            Self::TowerPeg => tool(Self::TowerGrip, alloy, &[2e6]),
+            Self::TowerHelper => tool(Self::TowerFlawless, hours, &[3700.0, 4.7e6, 130e6, 10e9]),
+            Self::TowerLoose => tool(Self::TowerPeg, hours, &[60e3, 700e6]).since_edition(3),
+            Self::TowerNext => tool(Self::TowerHelper, hours, &[60e3]).since_edition(5),
+        }
+    }
+
     pub fn highest(self) -> Option<u32> {
-        match self {
-            Self::MinesYield | Self::MergeYield | Self::Calendar => None,
-            Self::MinesCrew | Self::MergeCrew | Self::TowerCrew => Some(CREW),
-            Self::MinesPace | Self::MergePace | Self::TowerPace => Some(PACES),
-            Self::MinesLogic => Some(mines::solver::Skill::ALL.len() as u32 - 1),
-            Self::MergeLogic => Some(merge::bot::Skill::ALL.len() as u32 - 1),
-            Self::MinesPlots => Some(mines::MinesSize::ALL.len() as u32 - 1),
-            Self::MergeDesk | Self::MergeGrid | Self::TowerDesk | Self::TowerPeg => Some(1),
-            Self::TowerDisks => Some(u32::from(TALLEST - SHORTEST)),
-            Self::Nights => Some(NIGHTS.len() as u32 - 1),
-            Self::Overtime => Some(10),
-        }
+        self.terms().highest
     }
 
-    /// What must be owned before this is on offer.
     pub fn needs(self) -> Option<Self> {
-        match self {
-            Self::MinesYield | Self::MinesCrew => None,
-            Self::MinesPace | Self::MergeDesk => Some(Self::MinesCrew),
-            Self::MinesLogic | Self::MergeYield | Self::MergeCrew | Self::TowerDesk => {
-                Some(Self::MergeDesk)
-            }
-            Self::MinesPlots => Some(Self::MinesLogic),
-            Self::MergePace | Self::MergeLogic => Some(Self::MergeCrew),
-            Self::MergeGrid => Some(Self::MergeLogic),
-            Self::TowerCrew | Self::TowerDisks | Self::Nights | Self::Calendar => {
-                Some(Self::TowerDesk)
-            }
-            Self::TowerPace | Self::Overtime | Self::TowerPeg => Some(Self::TowerCrew),
-        }
+        self.terms().needs
     }
 
-    /// The price of the next level for someone who has `level` already.
-    pub fn price(self, level: u32) -> Option<Stock> {
-        if self.highest().is_some_and(|highest| level >= highest) {
+    /// The price of the next level for someone who has `level` already. Levels of a
+    /// tool that an earlier edition reached, up to `known`, cost far less.
+    pub fn price(self, level: u32, known: u32) -> Option<Stock> {
+        let terms = self.terms();
+        if terms.highest.is_some_and(|highest| level >= highest) {
             return None;
         }
+        let full = match terms.price {
+            Price::Growing(base, growth) => base * growth.powi(level as i32),
+            Price::Listed(currency, prices) => currency(prices[level as usize]),
+        };
+        let share = if level < known { KNOWN } else { 1.0 };
         // Whole numbers are easier to read and compare.
-        let grow = |base: f64, rate: f64| (base * rate.powi(level as i32)).ceil();
-        Some(match self {
-            Self::MinesYield => Stock::ore(grow(60.0, 1.6)),
-            Self::MinesCrew => Stock::ore(grow(250.0, 8.0)),
-            Self::MinesPace => Stock::ore(grow(300.0, 2.8)),
-            Self::MinesLogic => Stock::alloy(grow(10.0, 10.0)),
-            Self::MinesPlots => Stock::ore(grow(2e4, 40.0)),
-            Self::MergeDesk => Stock::ore(2500.0),
-            Self::MergeYield => Stock::alloy(grow(8.0, 1.6)),
-            Self::MergeCrew => Stock::ore(grow(6000.0, 8.0)),
-            Self::MergePace => Stock::alloy(grow(20.0, 2.8)),
-            Self::MergeLogic => Stock::alloy(grow(40.0, 20.0)),
-            Self::MergeGrid => Stock::alloy(1e6),
-            Self::TowerDesk => Stock::alloy(60.0),
-            Self::TowerCrew => Stock::alloy(grow(60.0, 8.0)),
-            Self::TowerPace => Stock::hours(grow(1.0, 2.8)),
-            Self::TowerDisks => Stock::alloy(grow(50.0, 4.0)),
-            Self::TowerPeg => Stock::alloy(2e6),
-            Self::Nights => Stock::hours(grow(2.0, 4.0)),
-            Self::Overtime => Stock::hours(grow(10.0, 2.2)),
-            Self::Calendar => Stock::hours(grow(5.0, 1.35)),
-        })
+        Some((full * share).map(f64::ceil))
     }
 }
+
+/// The share of its price that a tool costs once it has been owned before.
+const KNOWN: f64 = 0.04;
 
 /// The shortest tower on offer.
 pub const SHORTEST: u8 = 3;
@@ -168,17 +330,35 @@ impl Owned {
         self.level(upgrade) > 0
     }
 
-    pub fn is_on_offer(&self, upgrade: Upgrade) -> bool {
-        upgrade.needs().is_none_or(|needed| self.has(needed))
+    pub fn is_on_offer(&self, upgrade: Upgrade, edition: u32) -> bool {
+        let terms = upgrade.terms();
+        edition >= terms.edition && terms.needs.is_none_or(|needed| self.has(needed))
     }
 
     pub fn add(&mut self, upgrade: Upgrade) {
         *self.0.entry(upgrade).or_default() += 1;
     }
 
-    pub fn is_valid(&self) -> bool {
-        self.0.iter().all(|(upgrade, &level)| {
-            level <= upgrade.highest().unwrap_or(10_000) && self.is_on_offer(*upgrade)
+    pub fn iter(&self) -> impl Iterator<Item = (Upgrade, u32)> {
+        self.0.iter().map(|(&upgrade, &level)| (upgrade, level))
+    }
+
+    /// Adds whatever must be owned before the things that are. Saves from before
+    /// a tool existed may lack it.
+    pub fn fill_gaps(&mut self) {
+        for upgrade in Upgrade::ALL {
+            let mut owned = self.has(upgrade).then_some(upgrade);
+            while let Some(needed) = owned.and_then(Upgrade::needs) {
+                let level = self.0.entry(needed).or_default();
+                *level = (*level).max(1);
+                owned = Some(needed);
+            }
+        }
+    }
+
+    pub fn is_valid(&self, edition: u32) -> bool {
+        self.iter().all(|(upgrade, level)| {
+            level <= upgrade.highest().unwrap_or(10_000) && self.is_on_offer(upgrade, edition)
         })
     }
 
@@ -194,7 +374,7 @@ impl Owned {
     pub fn effect(upgrade: Upgrade, level: u32) -> f64 {
         let steps = f64::from(level);
         // Adds up steadily, and doubles at round numbers.
-        let doubling = |every: u32| (1.0 + steps) * 2_f64.powi((level / every) as i32);
+        let doubling = |every: u32| (1.0 + 0.5 * steps) * 2_f64.powi((level / every) as i32);
         match upgrade {
             Upgrade::MinesYield | Upgrade::MergeYield => doubling(10),
             Upgrade::MinesPace | Upgrade::MergePace | Upgrade::TowerPace => {
@@ -203,6 +383,11 @@ impl Owned {
             Upgrade::TowerDisks => f64::from(SHORTEST) + steps,
             Upgrade::Nights => NIGHTS[(level as usize).min(NIGHTS.len() - 1)],
             Upgrade::Overtime | Upgrade::Calendar => 1.0 + 0.1 * steps,
+            // Moves in a second.
+            Upgrade::MinesHelper | Upgrade::MergeHelper | Upgrade::TowerHelper => {
+                0.125 * 2_f64.powi(level as i32)
+            }
+            Upgrade::TowerGrip => 1.0 + steps,
             _ => steps,
         }
     }
@@ -233,16 +418,83 @@ impl Owned {
     pub fn pay(&self, game: GameId) -> f64 {
         let own = match game {
             GameId::Mines => self.total(Upgrade::MinesYield),
-            GameId::Merge => self.total(Upgrade::MergeYield),
+            GameId::Merge => {
+                let head_start = 3_f64.powi(i32::from(self.seeds()));
+                self.total(Upgrade::MergeYield) * head_start
+            }
             GameId::Tower => 1.0,
         };
         own * self.total(Upgrade::Calendar)
     }
 
-    /// Ore to lay out a 2048 board. Better moulds need more ore, though less than
-    /// they give back.
+    /// Ore to lay out a 2048 board. Better moulds and larger tiles need more ore,
+    /// though less than they give back.
     pub fn board_price(&self) -> f64 {
-        crate::pay::board_price(self.side()) * self.total(Upgrade::MergeYield).powf(0.75)
+        crate::pay::board_price(self.side())
+            * self.total(Upgrade::MergeYield).powf(0.75)
+            * 1.5_f64.powi(i32::from(self.seeds()))
+    }
+
+    /// How many steps higher new 2048 tiles start.
+    pub fn seeds(&self) -> u8 {
+        self.level(Upgrade::MergeSeeds) as u8
+    }
+
+    /// The most disks carried at once.
+    pub fn grip(&self) -> u8 {
+        self.total(Upgrade::TowerGrip) as u8
+    }
+
+    /// Moves that the helper of a game makes in a second.
+    pub fn helper(&self, game: GameId) -> f64 {
+        let upgrade = match game {
+            GameId::Mines => Upgrade::MinesHelper,
+            GameId::Merge => Upgrade::MergeHelper,
+            GameId::Tower => Upgrade::TowerHelper,
+        };
+        if self.has(upgrade) {
+            self.total(upgrade)
+        } else {
+            0.0
+        }
+    }
+
+    pub fn mines_tools(&self) -> mines::Tools {
+        let count = |upgrade| self.level(upgrade) as u8;
+        mines::Tools {
+            largest: MinesSize::ALL[self.level(Upgrade::MinesPlots) as usize],
+            chord: self.has(Upgrade::MinesChord),
+            flags: self.has(Upgrade::MinesFlags),
+            sweep: self.has(Upgrade::MinesSweep),
+            chain: self.has(Upgrade::MinesChain),
+            openings: count(Upgrade::MinesOpening),
+            fuses: count(Upgrade::MinesFuse),
+            veins: count(Upgrade::MinesVeins),
+            blasts: count(Upgrade::MinesBlast),
+            next: self.has(Upgrade::MinesNext),
+        }
+    }
+
+    pub fn merge_tools(&self) -> merge::Tools {
+        let count = |upgrade| self.level(upgrade) as u8;
+        merge::Tools {
+            side: self.side(),
+            seeds: self.seeds(),
+            undos: [0, 1, 3, 9][self.level(Upgrade::MergeUndo) as usize],
+            hammers: count(Upgrade::MergeHammer),
+            rescues: count(Upgrade::MergeRescue),
+            combo: self.has(Upgrade::MergeCombo),
+            wild: self.has(Upgrade::MergeWild),
+        }
+    }
+
+    /// The rules for the next tower.
+    pub fn tower_shape(&self) -> tower::Shape {
+        tower::Shape {
+            disks: self.tallest(),
+            pegs: self.pegs(),
+            grip: self.grip(),
+        }
     }
 
     pub fn side(&self) -> u8 {
@@ -283,9 +535,9 @@ mod tests {
                 needed = needed.and_then(Upgrade::needs);
             }
             assert_eq!(needed, None, "{upgrade:?} needs itself");
-            assert_ne!(upgrade.price(0), Some(Stock::default()));
+            assert_ne!(upgrade.price(0, 1), Some(Stock::default()));
             let end = upgrade.highest().unwrap_or(500);
-            assert_eq!(upgrade.price(end).is_none(), upgrade.highest().is_some());
+            assert_eq!(upgrade.price(end, 0).is_none(), upgrade.highest().is_some());
             for level in 0..end {
                 let effect = |level| Owned::effect(upgrade, level);
                 assert!(effect(level + 1) > effect(level), "{upgrade:?} {level}");

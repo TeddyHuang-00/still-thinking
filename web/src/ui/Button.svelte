@@ -30,7 +30,8 @@
     transition: scale 120ms ease-out;
   }
 
-  .solid {
+  .solid,
+  [aria-pressed='true'] {
     background: var(--text);
     color: var(--background);
   }
@@ -52,7 +53,7 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    button:hover:enabled {
+    button:not([aria-pressed='true']):hover:enabled {
       background: color-mix(in srgb, var(--text) 9%, transparent);
     }
 

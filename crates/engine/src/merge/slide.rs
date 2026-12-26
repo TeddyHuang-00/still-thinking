@@ -7,8 +7,13 @@ use serde::{Deserialize, Serialize};
 use crate::rng::Rng;
 
 pub const LARGEST_SIDE: usize = 5;
-/// More than a 5 × 5 grid can ever reach, and what the tables allow for.
-const HIGHEST: u8 = 31;
+/// Stands for a tile that merges with any other up to [`WILD_LIMIT`], except
+/// another of its kind. No grid is large enough to reach it as a number.
+pub const WILD: u8 = 31;
+
+/// Without a limit, spending every wild tile on the largest one would double it
+/// again and again.
+const WILD_LIMIT: u8 = 7;
 const AREA: usize = LARGEST_SIDE * LARGEST_SIDE;
 
 /// A new tile is a 4 one time in this many, and otherwise a 2.
@@ -63,6 +68,26 @@ impl Merged {
     }
 }
 
+/// The power to show for a tile when all tiles start this many seeds higher. The
+/// rules never need it, since every tile is lifted alike.
+pub fn shown(power: u8, seeds: u8) -> u8 {
+    match power {
+        0 | WILD => power,
+        _ => power + seeds,
+    }
+}
+
+/// What two tiles become, if they merge. `open` is 0 if there is no second one.
+fn merged(power: u8, open: u8) -> Option<u8> {
+    let same = if power == WILD { open } else { power };
+    let wild = power == WILD || open == WILD;
+    match wild {
+        _ if open == 0 => None,
+        true => (same <= WILD_LIMIT).then_some(same + 1),
+        false => (power == open).then_some(power + 1),
+    }
+}
+
 impl Tiles {
     pub fn empty(side: u8) -> Self {
         Self {
@@ -87,8 +112,10 @@ impl Tiles {
         &self.cells[..self.area()]
     }
 
+    /// The highest power, not counting wild tiles.
     pub fn top(&self) -> u8 {
-        self.used().iter().copied().max().unwrap_or(0)
+        let numbered = self.used().iter().copied().filter(|&power| power < WILD);
+        numbered.max().unwrap_or(0)
     }
 
     pub fn empties(&self) -> usize {
@@ -130,11 +157,11 @@ impl Tiles {
                 if power == 0 {
                     continue;
                 }
-                if power == open {
+                if let Some(power) = merged(power, open) {
                     let target = at(next - 1);
-                    slide.after.cells[target] = power + 1;
+                    slide.after.cells[target] = power;
                     slide.targets[at(step)] = target as u8;
-                    slide.merged.push(power + 1);
+                    slide.merged.push(power);
                     open = 0;
                 } else {
                     slide.after.cells[at(next)] = power;
@@ -151,7 +178,7 @@ impl Tiles {
     pub fn is_valid(&self) -> bool {
         (4..=LARGEST_SIDE as u8).contains(&self.side)
             && self.cells[self.area()..].iter().all(|&cell| cell == 0)
-            && self.top() < HIGHEST
+            && self.used().iter().all(|&power| power <= WILD)
     }
 
     pub fn is_stuck(&self) -> bool {
@@ -192,6 +219,14 @@ mod tests {
         assert_eq!(ends(Direction::Right), [2, 8]);
         assert_eq!(ends(Direction::Up), [0, 1]);
         assert_eq!(ends(Direction::Down), [6, 7]);
+    }
+
+    #[test]
+    fn a_wild_tile_merges_with_anything_but_another_one() {
+        let before = tiles(&[&[3, WILD, 0], &[WILD, 0, 5], &[WILD, WILD, 0]]);
+        let after = before.slide(Direction::Left).unwrap().after;
+        assert_eq!(after, tiles(&[&[4, 0, 0], &[6, 0, 0], &[WILD, WILD, 0]]));
+        assert_eq!(before.top(), 5);
     }
 
     #[test]

@@ -1,6 +1,6 @@
 //! Versioned save files.
 //!
-//! A save is JSON: `{"version": 2, "game": {…}}`. When the shape of [`Game`]
+//! A save is JSON: `{"version": 3, "game": {…}}`. When the shape of [`Game`]
 //! changes, raise [`VERSION`], add a step to [`upgrade`], and add a file to
 //! `tests/saves` so that old saves are known to keep loading.
 
@@ -9,9 +9,9 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::game::Game;
+use crate::{game::Game, shop::Owned};
 
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 3;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum LoadError {
@@ -75,6 +75,7 @@ pub fn read(text: &str) -> Result<Game, LoadError> {
 fn upgrade(version: u32, game: Value) -> Result<Value, LoadError> {
     match version {
         1 => upgrade(2, add_economy(game)),
+        2 => upgrade(3, add_tools(game)?),
         VERSION => Ok(game),
         other => Err(LoadError::Damaged(format!("unknown format {other}"))),
     }
@@ -117,4 +118,56 @@ fn add_economy(mut old: Value) -> Value {
         mines.insert("chain".into(), json!(0));
     }
     game
+}
+
+/// Version 2 had no tools: what they do was either free or didn't exist.
+fn add_tools(mut game: Value) -> Result<Value, LoadError> {
+    let damaged = |error: serde_json::Error| LoadError::Damaged(error.to_string());
+    let mut owned: Owned = serde_json::from_value(game["owned"].take()).map_err(damaged)?;
+    owned.fill_gaps();
+    game["owned"] = serde_json::to_value(owned).map_err(damaged)?;
+    // Alloy, hours and acclaim are counted in other units now.
+    for (path, scale) in [
+        ("/stock/alloy", 10.0),
+        ("/stock/hours", 20.0),
+        ("/editions/lifetime", 25.0),
+    ] {
+        if let Some(amount) = game.pointer_mut(path)
+            && let Some(old) = amount.as_f64()
+        {
+            *amount = json!(old * scale);
+        }
+    }
+    for (path, new) in [
+        ("/editions", json!({ "known": {} })),
+        ("/mines", json!({ "fuses": 0, "blasts": 0, "veins": [] })),
+        (
+            "/merge",
+            json!({
+                "combo": 0, "undos": 0, "hammers": 0, "rescues": 0,
+                "past": [], "owed": 0.0,
+            }),
+        ),
+        ("/tower", json!({ "loose": 0, "flawless": 0, "past": [] })),
+        ("/tower/tower", json!({ "grip": 1 })),
+        (
+            "",
+            json!({ "helpers": { "on": [true, true, true], "due": [0.0, 0.0, 0.0] } }),
+        ),
+    ] {
+        add(game.pointer_mut(path), new);
+    }
+    if let Some(Value::Array(bots)) = game.pointer_mut("/crews/tower/bots") {
+        for bot in bots {
+            add(bot.get_mut("tower"), json!({ "grip": 1 }));
+        }
+    }
+    Ok(game)
+}
+
+/// Adds fields to a part of a save. A part that is missing is found out later.
+fn add(part: Option<&mut Value>, new: Value) {
+    if let (Some(Value::Object(part)), Value::Object(new)) = (part, new) {
+        part.extend(new);
+    }
 }

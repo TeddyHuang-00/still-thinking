@@ -22,13 +22,17 @@
     view.status === 'playing' ? words.playing(view.mines - view.flags) : words[view.status],
   )
   const crews = $derived(engine.crews!)
-  /** The sizes that bots may work on so far. */
+  /** The sizes that may be played so far, by the player and by bots. */
   const plots = $derived(
     Object.fromEntries(Object.entries(words.sizes).slice(0, crews.plots)) as Record<
       MinesSize,
       string
     >,
   )
+  const chips = $derived([
+    ...(view.fuses > 0 ? [text.chips.fuse(view.fuses)] : []),
+    ...(view.solved > 0 ? [text.chips.solved(view.solved)] : []),
+  ])
 
   let tool = $state<Tool>('dig')
   /** A board waiting for the player to agree to discard the current one. */
@@ -40,7 +44,8 @@
 
   function start(size: MinesSize) {
     wanted = undefined
-    play({ type: 'new', size })
+    // Boards from old saves may be larger than what is allowed now.
+    play({ type: 'new', size: size in plots ? size : 'small' })
   }
 
   function ask(size: MinesSize) {
@@ -49,7 +54,8 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (shortcut(event) === 'n') ask(view.size)
+    const key = shortcut(event)
+    if (key === 'n') ask(view.size)
   }
 </script>
 
@@ -60,11 +66,7 @@
   heading={words.heading(view.number)}
   {status}
   bad={view.status === 'lost'}
-  help={{
-    both: view.solved > 0 ? [words.rules, words.solved(view.solved)] : [words.rules],
-    mouse: [words.help.mouse, words.help.keyboard],
-    touch: [words.help.touch],
-  }}
+  {chips}
 >
   {#snippet surface()}
     <Board {view} {tool} onmove={(type, cell) => play({ type, cell })} />
@@ -81,25 +83,28 @@
       oncancel={() => (wanted = undefined)}
     >
       <div class="controls">
-        {#if view.haul > 0 && view.status !== 'playing'}
+        {#if view.haul > 0 && over}
           <div class="haul">
             <Button solid onclick={() => ask(view.size)}>{words.next(view.bonus)}</Button>
             <Button onclick={() => play({ type: 'bank' })}>{words.bank(view.haul)}</Button>
-            <p>{words.risk}</p>
           </div>
         {:else}
           {#if view.haul > 0}<p class="held">{words.haul(view.haul)}</p>{/if}
-          <Choice
-            legend={words.tool}
-            options={words.tools}
-            value={tool}
-            onchoose={(chosen) => (tool = chosen)}
-          />
+          <div>
+            <Choice
+              legend={words.tool}
+              options={words.tools}
+              value={tool}
+              onchoose={(option) => (tool = option)}
+            />
+          </div>
           <Button solid={over} onclick={() => ask(view.size)}>{words.newBoard}</Button>
         {/if}
-        <div class="sizes">
-          <Choice legend={words.size} options={words.sizes} value={view.size} onchoose={ask} />
-        </div>
+        {#if crews.plots > 1}
+          <div class="sizes">
+            <Choice legend={words.size} options={plots} value={view.size} onchoose={ask} />
+          </div>
+        {/if}
       </div>
     </Confirm>
   {/snippet}
@@ -144,12 +149,6 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.75rem;
-  }
-
-  .haul p {
-    grid-column: 1 / -1;
-    color: var(--text-soft);
-    font-size: 0.9rem;
   }
 
   .held {

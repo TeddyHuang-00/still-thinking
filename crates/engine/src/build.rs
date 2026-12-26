@@ -192,18 +192,34 @@ impl Build {
         self.form.streak /= 2;
     }
 
+    pub fn is_playing(&self) -> bool {
+        self.form.playing > 0.0
+    }
+
+    /// Whether the player made a move just now, so that a helper should wait.
+    pub fn is_busy(&self) -> bool {
+        self.form.playing > STILL_PLAYING - 2.0
+    }
+
     /// Multiplies what hand play in a game pays.
     pub fn hand(&self, game: GameId) -> f64 {
         let form = &self.form;
         let streak = 1.0 + STREAK_STEP * f64::from(form.streak);
-        let focus = if form.focus > 0.0 { FOCUS_PAY } else { 1.0 };
         let switched = form.last_won.is_some_and(|last| last != game);
         let rounds = if switched && self.has(Talent::Rounds) {
             ROUNDS_PAY
         } else {
             1.0
         };
-        streak * focus * rounds
+        streak * self.focus() * rounds
+    }
+
+    pub fn focus(&self) -> f64 {
+        if self.form.focus > 0.0 {
+            FOCUS_PAY
+        } else {
+            1.0
+        }
     }
 
     /// Multiplies what the bots of a game earn.

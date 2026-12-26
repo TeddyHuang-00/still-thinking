@@ -10,18 +10,41 @@ use plan::{Carry, fewest_moves, quickest};
 /// Moves spent looking at a finished tower and setting up the next one.
 pub const PAUSE: u32 = 2;
 
+/// What a tower is made of, and how it may be moved.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Shape {
+    pub disks: u8,
+    pub pegs: u8,
+    /// The most disks carried at once.
+    pub grip: u8,
+}
+
+impl Shape {
+    /// Disks are always carried in the same blocks, so a tower is as hard to move
+    /// as one with a disk for each block.
+    pub fn blocks(self) -> u8 {
+        self.disks.div_ceil(self.grip)
+    }
+
+    pub fn fewest_moves(self) -> u32 {
+        fewest_moves(self.blocks(), self.pegs)
+    }
+}
+
 /// Pegs and the disks on them, from the bottom up. Larger numbers are wider.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Tower {
     pub disks: u8,
+    pub grip: u8,
     pub pegs: Vec<Vec<u8>>,
     pub moves: u32,
 }
 
 impl Tower {
-    pub fn new(disks: u8, pegs: u8) -> Self {
+    pub fn new(Shape { disks, pegs, grip }: Shape) -> Self {
         let mut tower = Self {
             disks,
+            grip,
             pegs: vec![vec![]; usize::from(pegs)],
             moves: 0,
         };
@@ -29,43 +52,97 @@ impl Tower {
         tower
     }
 
-    /// Returns whether the move was allowed.
-    pub fn carry(&mut self, Carry { from, to }: Carry) -> bool {
+    pub fn shape(&self) -> Shape {
+        Shape {
+            disks: self.disks,
+            pegs: self.pegs.len() as u8,
+            grip: self.grip,
+        }
+    }
+
+    /// The block that a disk belongs to, counting from the smallest.
+    fn block(&self, disk: u8) -> u8 {
+        (disk - 1) / self.grip
+    }
+
+    /// Whether the rules allow a move. `loose` allows a disk on a smaller one.
+    fn allows(&self, Carry { from, to }: Carry, loose: bool) -> bool {
         let peg = |index: u8| self.pegs.get(usize::from(index));
         let (Some(source), Some(target)) = (peg(from), peg(to)) else {
             return false;
         };
-        let allowed = match (source.last(), target.last()) {
-            (Some(disk), Some(under)) => disk < under,
+        match (source.last(), target.last()) {
+            (Some(disk), Some(under)) => from != to && (loose || disk < under),
             (Some(_), None) => true,
             (None, _) => false,
-        };
-        if allowed && !self.is_done() {
-            let disk = self.pegs[usize::from(from)].pop();
-            self.pegs[usize::from(to)].extend(disk);
+        }
+    }
+
+    /// Returns whether the move was allowed.
+    pub fn carry(&mut self, step: Carry) -> bool {
+        let allowed = !self.is_done() && self.allows(step, false);
+        if allowed {
+            self.shift(step);
             self.moves += 1;
         }
         allowed
     }
 
+    /// Moves the top block, whatever the rules say.
+    fn shift(&mut self, Carry { from, to }: Carry) {
+        let source = &self.pegs[usize::from(from)];
+        let top = self.block(source[source.len() - 1]);
+        let lifted = source.iter().rev().take_while(|&&d| self.block(d) == top);
+        let stay = source.len() - lifted.count();
+        let block = self.pegs[usize::from(from)].split_off(stay);
+        self.pegs[usize::from(to)].extend(block);
+    }
+
     pub fn is_done(&self) -> bool {
-        self.pegs.last().map(Vec::len) == Some(usize::from(self.disks))
+        self.pegs
+            .last()
+            .is_some_and(|peg| peg.len() == usize::from(self.disks) && is_stacked(peg))
     }
 
     pub fn fewest_moves(&self) -> u32 {
-        fewest_moves(self.disks, self.pegs.len() as u8)
+        self.shape().fewest_moves()
+    }
+
+    /// The best next move, if the tower isn't done.
+    pub fn next(&self) -> Option<Carry> {
+        // A disk that lies on a smaller one is in the way until it moves.
+        for (from, peg) in self.pegs.iter().enumerate() {
+            if !is_stacked(peg) {
+                return (0..self.pegs.len() as u8)
+                    .map(|to| Carry {
+                        from: from as u8,
+                        to,
+                    })
+                    .find(|&step| self.allows(step, false));
+            }
+        }
+        let mut at = vec![0; usize::from(self.shape().blocks())];
+        for (peg, disks) in self.pegs.iter().enumerate() {
+            for &disk in disks {
+                at[usize::from(self.block(disk))] = peg as u8;
+            }
+        }
+        plan::next(&at, self.pegs.len() as u8)
     }
 
     /// Whether a loaded tower could have come from real play.
     pub fn is_valid(&self) -> bool {
         let mut disks: Vec<u8> = self.pegs.concat();
         disks.sort_unstable();
-        let stacked = |peg: &Vec<u8>| peg.is_sorted_by(|under, over| under > over);
         (1..=plan::TALLEST).contains(&self.disks)
+            && (1..=3).contains(&self.grip)
             && (3..=4).contains(&self.pegs.len())
             && disks.iter().copied().eq(1..=self.disks)
-            && self.pegs.iter().all(stacked)
     }
+}
+
+fn is_stacked(peg: &[u8]) -> bool {
+    peg.is_sorted_by(|under, over| under > over)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -76,14 +153,20 @@ pub enum TowerMove {
     New { disks: u8 },
     /// Carries the top disk of one peg to another.
     Carry { from: u8, to: u8 },
+    /// The same, but the disk may go on a smaller one.
+    Force { from: u8, to: u8 },
+    /// Takes back the last move.
+    Undo,
 }
 
 /// What the player may see.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct TowerView {
     pub disks: u8,
+    /// Disks that move together.
+    pub grip: u8,
     /// The disks on each peg, from the bottom up. Larger numbers are wider.
     pub pegs: Vec<Vec<u8>>,
     pub moves: u32,
@@ -92,6 +175,22 @@ pub struct TowerView {
     /// Counts every tower started, beginning at 1.
     pub number: u32,
     pub solved: u32,
+    /// Whether there is a move to take back.
+    pub can_undo: bool,
+    /// Times that a disk may still go on a smaller one.
+    pub loose: u8,
+    /// Towers in a row without a wasted move.
+    pub flawless: u32,
+    /// What those multiply the next tower by.
+    pub bonus: f64,
+}
+
+/// A move that can be taken back.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+struct Past {
+    #[serde(flatten)]
+    step: Carry,
+    forced: bool,
 }
 
 /// The tower being moved by hand, and the record so far.
@@ -100,46 +199,130 @@ pub struct Desk {
     pub tower: Tower,
     number: u32,
     solved: u32,
+    loose: u8,
+    flawless: u32,
+    past: Vec<Past>,
 }
 
+/// Each tower in a row without a wasted move adds this much to the next.
+const FLAWLESS_STEP: f64 = 0.25;
+const MOST_FLAWLESS: u32 = 8;
+/// Older moves than this can't be taken back.
+const MEMORY: usize = 100;
+
 impl Desk {
-    pub fn new(disks: u8, pegs: u8) -> Self {
+    pub fn new(shape: Shape) -> Self {
         Self {
-            tower: Tower::new(disks, pegs),
+            tower: Tower::new(shape),
             number: 1,
             solved: 0,
+            loose: 0,
+            flawless: 0,
+            past: vec![],
         }
     }
 
-    pub fn set_up(&mut self, disks: u8, pegs: u8) {
-        self.tower = Tower::new(disks, pegs);
+    pub fn set_up(&mut self, shape: Shape, loose: u8) {
+        self.tower = Tower::new(shape);
         self.number += 1;
+        self.loose = loose;
+        self.past.clear();
+    }
+
+    /// Allows one more broken rule on this tower.
+    pub fn loosen(&mut self) {
+        self.loose += 1;
     }
 
     /// Returns whether this move finished the tower.
-    pub fn carry(&mut self, step: Carry) -> Result<bool, MoveError> {
-        if self.tower.is_done() || !self.tower.carry(step) {
+    pub fn carry(&mut self, step: Carry, force: bool) -> Result<bool, MoveError> {
+        let forced = force && !self.tower.allows(step, false);
+        if self.tower.is_done() || (forced && self.loose == 0) || !self.tower.allows(step, forced) {
             return Err(MoveError::NotNow);
         }
+        self.tower.shift(step);
+        self.tower.moves += 1;
+        self.loose -= u8::from(forced);
+        if self.past.len() == MEMORY {
+            self.past.remove(0);
+        }
+        self.past.push(Past { step, forced });
         let done = self.tower.is_done();
         self.solved += u32::from(done);
         Ok(done)
     }
 
+    pub fn undo(&mut self) -> Result<(), MoveError> {
+        if self.tower.is_done() {
+            return Err(MoveError::NotNow);
+        }
+        let Past { step, forced } = self.past.pop().ok_or(MoveError::NotNow)?;
+        self.tower.shift(Carry {
+            from: step.to,
+            to: step.from,
+        });
+        self.tower.moves -= 1;
+        self.loose += u8::from(forced);
+        Ok(())
+    }
+
+    /// Notes how a finished tower went, and returns what the towers before it
+    /// multiply its pay by.
+    pub fn settle(&mut self) -> f64 {
+        let bonus = self.bonus();
+        if self.tower.moves <= self.tower.fewest_moves() {
+            self.flawless = (self.flawless + 1).min(MOST_FLAWLESS);
+        } else {
+            self.flawless = 0;
+        }
+        bonus
+    }
+
+    fn bonus(&self) -> f64 {
+        1.0 + FLAWLESS_STEP * f64::from(self.flawless)
+    }
+
+    /// Clears the desk for a new edition, keeping the record.
+    pub fn clear(&mut self, shape: Shape) {
+        self.set_up(shape, 0);
+        self.flawless = 0;
+    }
+
     pub fn view(&self) -> TowerView {
         TowerView {
             disks: self.tower.disks,
+            grip: self.tower.grip,
             pegs: self.tower.pegs.clone(),
             moves: self.tower.moves,
             fewest: self.tower.fewest_moves(),
             done: self.tower.is_done(),
             number: self.number,
             solved: self.solved,
+            can_undo: !self.past.is_empty() && !self.tower.is_done(),
+            loose: self.loose,
+            flawless: self.flawless,
+            bonus: self.bonus(),
         }
     }
 
     pub fn is_valid(&self) -> bool {
+        let pegs = self.tower.pegs.len() as u8;
+        // Taking everything back must never lift a disk from an empty peg.
+        let mut replay = self.tower.clone();
         self.tower.is_valid()
+            && self.flawless <= MOST_FLAWLESS
+            && self.past.len() <= replay.moves as usize
+            && self.past.iter().rev().all(|Past { step, .. }| {
+                let fits = step.from < pegs && step.to < pegs && step.from != step.to;
+                let possible = fits && !replay.pegs[usize::from(step.to)].is_empty();
+                if possible {
+                    replay.shift(Carry {
+                        from: step.to,
+                        to: step.from,
+                    });
+                }
+                possible
+            })
     }
 }
 
@@ -154,33 +337,34 @@ pub struct Bot {
 }
 
 impl Bot {
-    pub fn new(disks: u8, pegs: u8) -> Self {
+    pub fn new(shape: Shape) -> Self {
         Self {
-            tower: Tower::new(disks, pegs),
+            tower: Tower::new(shape),
             pause: 0,
             plan: vec![],
         }
     }
 
-    /// Makes one move. Returns the finished tower's disks when it is done. The
+    /// Makes one move. Returns the finished tower's shape when it is done. The
     /// next tower has the given shape.
-    pub fn step(&mut self, disks: u8, pegs: u8) -> Option<u8> {
+    pub fn step(&mut self, next: Shape) -> Option<Shape> {
         if self.pause > 0 {
             self.pause -= 1;
             if self.pause == 0 {
-                *self = Self::new(disks, pegs);
+                *self = Self::new(next);
             }
             return None;
         }
+        let shape = self.tower.shape();
         if self.plan.is_empty() {
-            self.plan = quickest(self.tower.disks, self.tower.pegs.len() as u8);
+            self.plan = quickest(shape.blocks(), shape.pegs);
         }
-        if let Some(&next) = self.plan.get(self.tower.moves as usize) {
-            self.tower.carry(next);
+        if let Some(&step) = self.plan.get(self.tower.moves as usize) {
+            self.tower.carry(step);
         }
         self.tower.is_done().then(|| {
             self.pause = PAUSE;
-            self.tower.disks
+            shape
         })
     }
 
@@ -189,9 +373,9 @@ impl Bot {
         if !self.tower.is_valid() || self.pause > PAUSE {
             return false;
         }
-        let pegs = self.tower.pegs.len() as u8;
-        let mut replay = Tower::new(self.tower.disks, pegs);
-        for step in quickest(self.tower.disks, pegs)
+        let shape = self.tower.shape();
+        let mut replay = Tower::new(shape);
+        for step in quickest(shape.blocks(), shape.pegs)
             .into_iter()
             .take(self.tower.moves as usize)
         {
@@ -205,43 +389,130 @@ impl Bot {
 mod tests {
     use super::*;
 
+    const fn shape(disks: u8, pegs: u8, grip: u8) -> Shape {
+        Shape { disks, pegs, grip }
+    }
+
+    const fn step(from: u8, to: u8) -> Carry {
+        Carry { from, to }
+    }
+
     #[test]
     fn plans_are_legal_and_as_short_as_possible() {
         for pegs in [3, 4] {
-            for disks in 1..=12 {
-                let mut tower = Tower::new(disks, pegs);
-                for step in quickest(disks, pegs) {
-                    assert!(!tower.is_done());
-                    assert!(tower.carry(step), "{disks} disks, {pegs} pegs");
+            for grip in 1..=3 {
+                for disks in 1..=12 {
+                    let shape = shape(disks, pegs, grip);
+                    let mut tower = Tower::new(shape);
+                    for step in quickest(shape.blocks(), pegs) {
+                        assert!(!tower.is_done());
+                        assert!(tower.carry(step), "{shape:?}");
+                        assert!(tower.pegs.iter().all(|peg| is_stacked(peg)));
+                    }
+                    assert!(tower.is_done());
+                    assert_eq!(tower.moves, tower.fewest_moves());
                 }
-                assert!(tower.is_done());
-                assert_eq!(tower.moves, tower.fewest_moves());
             }
         }
     }
 
     #[test]
     fn a_disk_never_goes_on_a_smaller_one() {
-        let mut tower = Tower::new(3, 3);
-        assert!(tower.carry(Carry { from: 0, to: 1 }));
-        assert!(!tower.carry(Carry { from: 0, to: 1 }));
-        assert!(!tower.carry(Carry { from: 2, to: 0 }));
-        assert!(!tower.carry(Carry { from: 0, to: 9 }));
+        let mut tower = Tower::new(shape(3, 3, 1));
+        assert!(tower.carry(step(0, 1)));
+        assert!(!tower.carry(step(0, 1)));
+        assert!(!tower.carry(step(2, 0)));
+        assert!(!tower.carry(step(0, 9)));
         assert_eq!(tower.moves, 1);
         assert!(tower.is_valid());
     }
 
     #[test]
+    fn a_stronger_grip_carries_blocks() {
+        let mut tower = Tower::new(shape(5, 3, 2));
+        assert_eq!(tower.fewest_moves(), 7);
+        tower.carry(step(0, 2));
+        assert_eq!(tower.pegs, [vec![5, 4, 3], vec![], vec![2, 1]]);
+    }
+
+    #[test]
+    fn moves_can_be_taken_back() {
+        let mut desk = Desk::new(shape(4, 3, 2));
+        let before = desk.tower.clone();
+        assert_eq!(desk.undo(), Err(MoveError::NotNow));
+        desk.carry(step(0, 1), false).unwrap();
+        desk.carry(step(0, 2), false).unwrap();
+        assert!(desk.is_valid());
+        desk.undo().unwrap();
+        desk.undo().unwrap();
+        assert_eq!(desk.tower, before);
+    }
+
+    #[test]
+    fn the_loose_rule_saves_moves_and_is_spent() {
+        let mut desk = Desk::new(shape(3, 3, 1));
+        desk.set_up(shape(3, 3, 1), 1);
+        desk.carry(step(0, 1), true).unwrap();
+        assert_eq!(desk.view().loose, 1, "that move broke no rule");
+        assert_eq!(desk.carry(step(0, 1), false), Err(MoveError::NotNow));
+        desk.carry(step(0, 1), true).unwrap();
+        assert_eq!(desk.carry(step(2, 1), true), Err(MoveError::NotNow));
+        desk.carry(step(0, 2), false).unwrap();
+        desk.carry(step(1, 2), false).unwrap();
+        assert_eq!(desk.carry(step(1, 2), false), Ok(true));
+        assert_eq!((desk.tower.moves, desk.tower.fewest_moves()), (5, 7));
+    }
+
+    #[test]
+    fn the_guide_finishes_any_tower_even_after_a_broken_rule() {
+        for (disks, pegs, grip) in [(5, 3, 1), (7, 4, 1), (9, 3, 2), (12, 4, 1)] {
+            let mut desk = Desk::new(shape(disks, pegs, grip));
+            desk.set_up(shape(disks, pegs, grip), 1);
+            for step in [step(0, 1), step(0, 2), step(0, 1)] {
+                desk.carry(step, true).unwrap();
+            }
+            let mut moves = 0;
+            while let Some(step) = desk.tower.next() {
+                desk.carry(step, false).unwrap();
+                moves += 1;
+                assert!(moves < 5000);
+            }
+            assert!(desk.tower.is_done());
+        }
+    }
+
+    #[test]
+    fn towers_without_a_wasted_move_pay_more_in_a_row() {
+        let mut desk = Desk::new(shape(3, 3, 1));
+        let mut finish = |detour: bool| {
+            desk.set_up(shape(3, 3, 1), 0);
+            if detour {
+                desk.carry(step(0, 1), false).unwrap();
+            }
+            while let Some(step) = desk.tower.next() {
+                desk.carry(step, false).unwrap();
+            }
+            desk.settle()
+        };
+        assert_eq!(
+            [finish(false), finish(false), finish(true)],
+            [1.0, 1.25, 1.5]
+        );
+        assert_eq!(finish(false), 1.0);
+    }
+
+    #[test]
     fn a_saved_bot_carries_on_where_it_stopped() {
-        let mut bot = Bot::new(5, 4);
+        let shape = shape(5, 4, 1);
+        let mut bot = Bot::new(shape);
         for _ in 0..7 {
-            bot.step(5, 4);
+            bot.step(shape);
         }
         let text = serde_json::to_string(&bot).unwrap();
         let mut loaded: Bot = serde_json::from_str(&text).unwrap();
         assert!(loaded.is_valid());
-        let left = (1..100).find(|_| loaded.step(5, 4).is_some()).unwrap();
-        assert_eq!(7 + left, fewest_moves(5, 4));
+        let left = (1..100).find(|_| loaded.step(shape).is_some()).unwrap();
+        assert_eq!(7 + left, shape.fewest_moves());
         loaded.tower.moves = 3;
         assert!(!loaded.is_valid());
     }

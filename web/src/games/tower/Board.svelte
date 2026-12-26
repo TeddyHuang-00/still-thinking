@@ -14,6 +14,8 @@
 
   const words = text.tower
   const Skin = $derived(appearance.theme!.skins.towerDisk)
+  /** Disks of the same block move together. */
+  const block = (disk: number) => Math.floor((disk - 1) / board.grip)
   const disks = $derived(
     board.pegs
       .flatMap((peg, x) =>
@@ -21,7 +23,8 @@
           disk,
           x,
           level,
-          up: lifted === x && level === peg.length - 1,
+          up: lifted === x && block(disk) === block(peg.at(-1)!),
+          above: peg.length - 1 - level,
         })),
       )
       .sort((a, b) => a.disk - b.disk),
@@ -60,11 +63,12 @@
       onclick={() => onpeg(x)}
     ></button>
   {/each}
-  {#each disks as { disk, x, level, up } (disk)}
+  {#each disks as { disk, x, level, up, above } (disk)}
     <span
       class={['disk', { up }]}
       style:--x={x}
       style:--level={level}
+      style:--above={above}
       style:--share={disk / board.disks}
       aria-hidden="true"
     >
@@ -136,7 +140,7 @@
 
   .up {
     translate: calc((var(--x) + 0.5) * var(--column) - 50%)
-      calc((var(--tall) - var(--disk-height) - 1.6rem) * -1);
+      calc((var(--tall) - var(--disk-height) * (1 + var(--above)) - 1.6rem) * -1);
   }
 
   @media (prefers-reduced-motion: reduce) {

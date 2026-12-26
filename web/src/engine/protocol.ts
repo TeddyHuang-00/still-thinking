@@ -6,6 +6,7 @@ export type {
   Direction,
   GameId,
   MergeDesk,
+  MergeMove,
   MinesMove,
   MinesPicture,
   MinesSize,

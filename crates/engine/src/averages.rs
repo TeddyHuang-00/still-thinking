@@ -8,7 +8,7 @@ use crate::{
     mines::{self, MinesSize},
     pay,
     rng::Rng,
-    tower::{self, plan::fewest_moves},
+    tower::{self, Shape},
 };
 
 /// Averages for one move of a 2048 bot.
@@ -32,11 +32,11 @@ const fn merges(alloy: f64, boards: f64) -> Merging {
 
 /// By skill, then for grids of 4 and 5.
 const MERGE: [[Merging; 2]; 5] = [
-    [merges(0.0247, 0.008_172_9), merges(0.0766, 0.001_842_4)],
-    [merges(0.0379, 0.004_357_5), merges(0.0862, 0.001_116_4)],
-    [merges(0.0528, 0.002_768_9), merges(0.1946, 0.000_384_8)],
-    [merges(0.1977, 0.000_610_7), merges(0.8619, 0.000_056_0)],
-    [merges(0.2836, 0.000_353_5), merges(0.9723, 0.000_061_9)],
+    [merges(0.247, 0.008_172_9), merges(0.766, 0.001_842_4)],
+    [merges(0.379, 0.004_357_5), merges(0.862, 0.001_116_4)],
+    [merges(0.528, 0.002_768_9), merges(1.946, 0.000_384_8)],
+    [merges(1.977, 0.000_610_7), merges(8.619, 0.000_056_0)],
+    [merges(2.836, 0.000_353_5), merges(9.723, 0.000_061_9)],
 ];
 
 pub fn ore(skill: mines::solver::Skill, size: MinesSize) -> f64 {
@@ -48,7 +48,7 @@ pub fn merging(skill: merge::bot::Skill, side: u8) -> Merging {
 }
 
 /// Hours for each move of a tower bot. Bots waste no moves, so this is exact.
-pub fn hours(disks: u8, pegs: u8) -> f64 {
-    let moves = fewest_moves(disks, pegs);
-    pay::hours(disks, pegs, moves) / f64::from(moves + tower::PAUSE)
+pub fn hours(shape: Shape) -> f64 {
+    let moves = shape.fewest_moves();
+    pay::hours(shape, moves) / f64::from(moves + tower::PAUSE)
 }

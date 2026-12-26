@@ -22,6 +22,13 @@
   let wanted = $state<number>()
   const disks = $derived(wanted ?? board.disks)
 
+  const chips = $derived([
+    ...(engine.level('towerFlawless') > 0 && board.bonus > 1
+      ? [text.chips.flawless(board.bonus)]
+      : []),
+    ...(board.solved > 0 ? [text.chips.solved(board.solved)] : []),
+  ])
+
   function play(detail: TowerMove) {
     engine.act({ type: 'tower', detail })
   }
@@ -62,11 +69,7 @@
   game="tower"
   heading={words.heading(board.number)}
   status={(board.done ? words.done : words.playing)(board.moves, board.fewest)}
-  help={{
-    both: board.solved > 0 ? [words.rules, words.solved(board.solved)] : [words.rules],
-    mouse: [words.help.mouse],
-    touch: [words.help.touch],
-  }}
+  {chips}
 >
   {#snippet surface()}
     <Board board={desk.board} {lifted} onpeg={peg} />

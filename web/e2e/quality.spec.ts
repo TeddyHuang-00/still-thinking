@@ -1,9 +1,15 @@
 import { gzipSync } from 'node:zlib'
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { busyGame, cell, go, loadSave, open } from './helpers'
 
 const pages = ['Minesweeper', '2048', 'Hanoi', 'Editions']
+
+/** Faults on the page as it looks once everything has arrived. */
+async function faults(page: Page) {
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)))
+  return (await new AxeBuilder({ page }).analyze()).violations
+}
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`has no accessibility faults, ${colorScheme}`, async ({ page }) => {
@@ -11,17 +17,16 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await open(page)
     await cell(page, 27).click()
     await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    expect(await faults(page)).toEqual([])
     await loadSave(page, busyGame())
     for (const name of pages) {
       await go(page, name)
       await expect(page.locator('main h2')).toBeVisible()
-      expect((await new AxeBuilder({ page }).analyze()).violations, name).toEqual([])
+      expect(await faults(page), name).toEqual([])
     }
     await page.getByRole('button', { name: 'Backup' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
-    await page.waitForTimeout(300)
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    expect(await faults(page)).toEqual([])
   })
 }
 
@@ -49,12 +54,15 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   await open(page)
   // Measured from the screen, because phones widen the page to fit what sticks out.
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - 320)
+  const stock = { ore: 123_456, alloy: 98_765.4, hours: 0.0123 }
+  // Without a head start, new boards are untouched and may be swapped freely.
+  await loadSave(page, busyGame({ stock, owned: { minesOpening: 0 } }))
+  const sizes = page.getByRole('group', { name: 'Board size' })
   for (const size of ['Small', 'Medium', 'Large']) {
-    await page.getByText(size).click()
-    await expect(page.getByRole('radio', { name: size })).toBeChecked()
+    await sizes.getByText(size).click()
+    await expect(sizes.getByRole('radio', { name: size })).toBeChecked()
     expect(await overflow(), size).toBeLessThanOrEqual(0)
   }
-  await loadSave(page, busyGame({ stock: { ore: 123_456, alloy: 98_765.4, hours: 0.0123 } }))
   for (const name of pages) {
     await go(page, name)
     await expect(page.locator('main h2')).toBeVisible()

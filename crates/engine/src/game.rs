@@ -1,6 +1,6 @@
 //! The whole game: every desk, the bots, the shop and the editions.
 
-use std::fmt;
+use std::{collections::BTreeMap, fmt};
 
 use serde::{Deserialize, Serialize};
 
@@ -11,7 +11,7 @@ use crate::{
     rng::Rng,
     shop::{GameId, Owned, SHORTEST, Upgrade},
     stock::Stock,
-    tower,
+    tower::{self, plan::Carry},
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -24,6 +24,11 @@ pub enum Action {
     Buy(Upgrade),
     /// Changes what the bots do.
     Order(Orders),
+    /// Switches the helper of one game on or off.
+    Help {
+        game: GameId,
+        on: bool,
+    },
     Learn(Talent),
     /// Unlearns every talent. Possible once in each edition.
     Forget,
@@ -59,10 +64,13 @@ const HELP: [f64; GameId::ALL.len()] = [1.0, 0.4, 0.5];
 /// 2048 boards count as won at each new tile from 256 up.
 const FIRST_WIN: u8 = 8;
 
+/// The share of the pay for a board that helpers play while nobody is there.
+const ALONE: f64 = 0.25;
+
 /// What each point of acclaim adds to all pay.
 const ACCLAIM_PAY: f64 = 0.05;
 /// Lifetime earnings, in ore, for the first point of acclaim.
-const FIRST_ACCLAIM: f64 = 2e6;
+const FIRST_ACCLAIM: f64 = 5e7;
 
 /// Longer gaps than this count as time away, in seconds.
 const AWAY: f64 = 15.0;
@@ -86,6 +94,9 @@ struct Editions {
     /// The value in ore of everything ever earned.
     lifetime: f64,
     can_forget: bool,
+    /// The highest level of each tool in earlier editions, which is cheap to get
+    /// back.
+    known: BTreeMap<Upgrade, u32>,
 }
 
 impl Editions {
@@ -96,6 +107,23 @@ impl Editions {
     fn pending(&self) -> u32 {
         Self::total_for(self.lifetime).saturating_sub(self.acclaim)
     }
+}
+
+/// The helpers on the player's own boards. They work only while the game is open.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+struct Helpers {
+    on: [bool; GameId::ALL.len()],
+    /// Moves earned but not yet made.
+    due: [f64; GameId::ALL.len()],
+}
+
+/// What hand play earned last, for showing.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+pub struct Paid {
+    /// Goes up with every payment.
+    pub number: u32,
+    pub earned: Stock,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -111,7 +139,17 @@ pub struct Game {
     mines: mines::Desk,
     merge: merge::Desk,
     tower: tower::Desk,
+    helpers: Helpers,
+    #[serde(skip)]
+    paid: Paid,
 }
+
+/// The tower that every edition starts with.
+const FIRST_TOWER: tower::Shape = tower::Shape {
+    disks: SHORTEST,
+    pegs: 3,
+    grip: 1,
+};
 
 impl Game {
     pub fn new(seed: u64) -> Self {
@@ -127,10 +165,16 @@ impl Game {
                 acclaim: 0,
                 lifetime: 0.0,
                 can_forget: false,
+                known: BTreeMap::new(),
             },
             mines: mines::Desk::default(),
             merge: merge::Desk::default(),
-            tower: tower::Desk::new(SHORTEST, 3),
+            tower: tower::Desk::new(FIRST_TOWER),
+            helpers: Helpers {
+                on: [true; 3],
+                due: [0.0; 3],
+            },
+            paid: Paid::default(),
         }
     }
 
@@ -145,6 +189,10 @@ impl Game {
                     return Err(MoveError::NotNow);
                 }
                 self.crews.orders = orders;
+            }
+            Action::Help { game, on } => {
+                self.helpers.on[game as usize] = on;
+                self.helpers.due[game as usize] = 0.0;
             }
             Action::Learn(talent) => {
                 if !self.build.can_learn(talent) {
@@ -169,24 +217,29 @@ impl Game {
     }
 
     fn play_mines(&mut self, action: mines::MinesMove) -> Result<(), MoveError> {
-        let played = self.mines.play(action, &mut self.rng)?;
+        let tools = self.owned.mines_tools();
+        let played = self.mines.play(action, &tools, &mut self.rng)?;
         self.build.moved();
-        match played {
-            mines::Played::Nothing => {}
-            mines::Played::Banked(ore) => self.earn(Stock::ore(ore)),
-            mines::Played::Ended(outcome) => {
-                let ore = pay::ore(outcome) * self.hand_pay(GameId::Mines);
-                let kept = self.build.haul_kept();
-                let safe = self.mines.settle(outcome.won, ore, kept);
-                self.earn(Stock::ore(safe));
-                if outcome.won {
-                    self.win(GameId::Mines);
-                } else {
-                    self.build.slipped();
-                }
+        self.settle_mines(played);
+        Ok(())
+    }
+
+    fn settle_mines(&mut self, played: mines::Played) {
+        let worth = self.worth(GameId::Mines);
+        let glitter = f64::from(played.veins) * pay::vein(self.mines.size()) * worth;
+        let mut safe = played.banked + glitter;
+        if let Some(outcome) = played.ended {
+            let chain = self.owned.has(Upgrade::MinesChain);
+            let kept = self.build.haul_kept();
+            let ore = pay::ore(outcome) * worth;
+            safe += self.mines.settle(outcome.won, ore, chain, kept);
+            if outcome.won {
+                self.win(GameId::Mines);
+            } else {
+                self.build.slipped();
             }
         }
-        Ok(())
+        self.pay(Stock::ore(safe));
     }
 
     fn play_merge(&mut self, action: merge::MergeMove) -> Result<(), MoveError> {
@@ -194,20 +247,31 @@ impl Game {
             return Err(MoveError::NotNow);
         }
         match action {
-            merge::MergeMove::New => {
-                self.spend(Stock::ore(self.owned.board_price()))?;
-                self.merge.deal(self.owned.side(), &mut self.rng);
-            }
-            merge::MergeMove::Slide { direction } => {
-                let played = self.merge.slide(direction, &mut self.rng)?;
-                let alloy: f64 = played.merged.iter().map(pay::alloy).sum();
-                self.earn(Stock::alloy(alloy * self.hand_pay(GameId::Merge)));
-                if played.new_top.is_some_and(|top| top >= FIRST_WIN) {
-                    self.win(GameId::Merge);
-                }
-            }
+            merge::MergeMove::New => self.deal()?,
+            merge::MergeMove::Slide { direction } => self.slide(direction)?,
+            merge::MergeMove::Undo => self.merge.undo()?,
+            merge::MergeMove::Smash { cell } => self.merge.smash(cell)?,
         }
         self.build.moved();
+        Ok(())
+    }
+
+    fn deal(&mut self) -> Result<(), MoveError> {
+        self.spend(Stock::ore(self.owned.board_price()))?;
+        self.merge.deal(&self.owned.merge_tools(), &mut self.rng);
+        Ok(())
+    }
+
+    fn slide(&mut self, direction: merge::slide::Direction) -> Result<(), MoveError> {
+        let tools = self.owned.merge_tools();
+        let played = self.merge.slide(direction, &tools, &mut self.rng)?;
+        let alloy: f64 = played.merged.iter().map(pay::alloy).sum();
+        let alloy = alloy * played.combo * self.worth(GameId::Merge);
+        let alloy = self.merge.paid(alloy);
+        self.pay(Stock::alloy(alloy));
+        if played.new_top.is_some_and(|top| top >= FIRST_WIN) {
+            self.win(GameId::Merge);
+        }
         Ok(())
     }
 
@@ -220,20 +284,97 @@ impl Game {
                 if !(SHORTEST..=self.owned.tallest()).contains(&disks) {
                     return Err(MoveError::NotNow);
                 }
-                self.tower.set_up(disks, self.owned.pegs());
+                self.set_up(disks);
             }
-            tower::TowerMove::Carry { from, to } => {
-                if self.tower.carry(tower::plan::Carry { from, to })? {
-                    let tower::Tower { disks, moves, .. } = self.tower.tower;
-                    let pegs = self.tower.tower.pegs.len() as u8;
-                    let hours = pay::hours(disks, pegs, moves);
-                    self.earn(Stock::hours(hours * self.hand_pay(GameId::Tower)));
-                    self.win(GameId::Tower);
+            tower::TowerMove::Carry { from, to } => self.carry(Carry { from, to }, false)?,
+            tower::TowerMove::Force { from, to } => self.carry(Carry { from, to }, true)?,
+            tower::TowerMove::Undo => {
+                if !self.owned.has(Upgrade::TowerUndo) {
+                    return Err(MoveError::NotNow);
                 }
+                self.tower.undo()?;
             }
         }
         self.build.moved();
         Ok(())
+    }
+
+    fn set_up(&mut self, disks: u8) {
+        let shape = tower::Shape {
+            disks,
+            ..self.owned.tower_shape()
+        };
+        let loose = self.owned.level(Upgrade::TowerLoose) as u8;
+        self.tower.set_up(shape, loose);
+    }
+
+    fn carry(&mut self, step: Carry, force: bool) -> Result<(), MoveError> {
+        if self.tower.carry(step, force)? {
+            let tower = &self.tower.tower;
+            let hours = pay::hours(tower.shape(), tower.moves) * self.worth(GameId::Tower);
+            let bonus = if self.owned.has(Upgrade::TowerFlawless) {
+                self.tower.settle()
+            } else {
+                1.0
+            };
+            self.pay(Stock::hours(hours * bonus));
+            self.win(GameId::Tower);
+        }
+        Ok(())
+    }
+
+    /// Lets the helpers make the moves that fall within some seconds. Time that
+    /// passes in [`Game::advance`] includes this.
+    pub fn help(&mut self, seconds: f64) {
+        for game in GameId::ALL {
+            let rate = self.owned.helper(game);
+            // Moving tiles or disks at the same time as the player would only get
+            // in the way.
+            let waits = game != GameId::Mines && self.build.is_busy();
+            if rate == 0.0 || !self.helpers.on[game as usize] || waits {
+                continue;
+            }
+            self.helpers.due[game as usize] += seconds * rate;
+            while self.helpers.due[game as usize] >= 1.0 {
+                self.helpers.due[game as usize] -= 1.0;
+                match game {
+                    GameId::Mines => self.help_mines(),
+                    GameId::Merge => self.help_merge(),
+                    GameId::Tower => self.help_tower(),
+                }
+            }
+        }
+    }
+
+    /// Helpers know what the bots know, but never less than the basics and never
+    /// how to guess.
+    fn help_mines(&mut self) {
+        use mines::solver::Skill;
+        let skill = self.owned.mines_skill().clamp(Skill::Single, Skill::Pairs);
+        let tools = self.owned.mines_tools();
+        if let Some(played) = self.mines.help(skill, &tools, &mut self.rng) {
+            self.settle_mines(played);
+        }
+    }
+
+    fn help_merge(&mut self) {
+        use merge::bot::Skill;
+        let skill = self.owned.merge_skill().clamp(Skill::Corner, Skill::Search);
+        let tiles = self.merge.tiles();
+        // Neither can fail in a way that matters: the helper simply waits.
+        if let Some(direction) = skill.choose(&tiles, &mut self.rng) {
+            let _ = self.slide(direction);
+        } else if self.owned.has(Upgrade::MergeNext) && self.crews.orders.merging {
+            let _ = self.deal();
+        }
+    }
+
+    fn help_tower(&mut self) {
+        if let Some(step) = self.tower.tower.next() {
+            let _ = self.carry(step, false);
+        } else if self.owned.has(Upgrade::TowerNext) {
+            self.set_up(self.tower.tower.disks);
+        }
     }
 
     fn win(&mut self, game: GameId) {
@@ -247,6 +388,15 @@ impl Game {
             self.earn(notes * NOTES);
         }
         self.build.won(game);
+    }
+
+    /// Earns something by hand.
+    fn pay(&mut self, earned: Stock) {
+        if earned.value() > 0.0 {
+            self.paid.number += 1;
+            self.paid.earned = earned;
+            self.earn(earned);
+        }
     }
 
     fn earn(&mut self, earned: Stock) {
@@ -263,19 +413,36 @@ impl Game {
     }
 
     fn buy(&mut self, upgrade: Upgrade) -> Result<(), MoveError> {
-        if !self.owned.is_on_offer(upgrade) {
+        if !self.owned.is_on_offer(upgrade, self.editions.number) {
             return Err(MoveError::NotNow);
         }
-        let price = upgrade
-            .price(self.owned.level(upgrade))
-            .ok_or(MoveError::NotNow)?;
+        let price = self.price(upgrade).ok_or(MoveError::NotNow)?;
         self.spend(price)?;
+        let (mines, merge) = (self.owned.mines_tools(), self.owned.merge_tools());
         self.owned.add(upgrade);
         self.crews.hire(&self.owned);
         if upgrade == Upgrade::MergeDesk {
-            self.merge.deal(self.owned.side(), &mut self.rng);
+            self.merge.deal(&self.owned.merge_tools(), &mut self.rng);
+        }
+        // New tools work at once, also on the boards already on the desk.
+        self.merge.equip(&merge, &self.owned.merge_tools());
+        if upgrade == Upgrade::TowerLoose {
+            self.tower.loosen();
+        }
+        let tools = self.owned.mines_tools();
+        if tools != mines {
+            let played = self.mines.equip(&mines, &tools, &mut self.rng);
+            self.settle_mines(played);
         }
         Ok(())
+    }
+
+    fn price(&self, upgrade: Upgrade) -> Option<Stock> {
+        upgrade.price(self.owned.level(upgrade), self.known(upgrade))
+    }
+
+    fn known(&self, upgrade: Upgrade) -> u32 {
+        self.editions.known.get(&upgrade).copied().unwrap_or(0)
     }
 
     /// Gives an edition what its veterans bring, if there are any.
@@ -297,9 +464,10 @@ impl Game {
                 self.owned.add(upgrade);
             }
         }
+        self.owned.fill_gaps();
         self.crews.hire(&self.owned);
         if !was_open {
-            self.merge.deal(self.owned.side(), &mut self.rng);
+            self.merge.deal(&self.owned.merge_tools(), &mut self.rng);
         }
     }
 
@@ -311,13 +479,19 @@ impl Game {
         self.editions.acclaim += gained;
         self.editions.number += 1;
         self.editions.can_forget = true;
+        for (upgrade, level) in self.owned.iter() {
+            if upgrade.terms().tool {
+                let known = self.editions.known.entry(upgrade).or_default();
+                *known = level.max(*known);
+            }
+        }
         self.stock = Stock::default();
         self.owned = Owned::default();
         self.crews = Crews::default();
         self.build.turn_page();
         self.mines.clear();
         self.merge.clear();
-        self.tower.set_up(SHORTEST, 3);
+        self.tower.clear(FIRST_TOWER);
         self.call_veterans();
         Ok(())
     }
@@ -328,6 +502,17 @@ impl Game {
 
     fn acclaim_pay(&self) -> f64 {
         1.0 + ACCLAIM_PAY * f64::from(self.editions.acclaim)
+    }
+
+    /// Multiplies what a board on the player's desk pays right now, whether the
+    /// player or a helper finishes it.
+    fn worth(&self, game: GameId) -> f64 {
+        if self.build.is_playing() {
+            self.hand_pay(game)
+        } else {
+            // Focus waits for the player.
+            ALONE * self.hand_pay(game) / self.build.focus()
+        }
     }
 
     /// Multiplies what a board solved by hand pays.
@@ -359,6 +544,7 @@ impl Game {
             .crews
             .work(seconds, &self.owned, boost, &mut self.stock, &mut self.rng);
         self.editions.lifetime += earned.value();
+        self.help(seconds);
         self.build.pass(seconds);
         None
     }
@@ -399,7 +585,7 @@ impl Game {
             ore_used: used,
             offers: self.offers(),
             crews: CrewView {
-                boards: self.crews.boards(),
+                boards: self.crews.boards(self.owned.seeds()),
                 orders: self.crews.orders,
                 plots: self.owned.level(Upgrade::MinesPlots) + 1,
             },
@@ -420,33 +606,51 @@ impl Game {
                 pay: self.acclaim_pay(),
                 momentum: self.build.momentum(),
                 form: self.build.form,
+                coming: Upgrade::ALL
+                    .into_iter()
+                    .filter(|upgrade| upgrade.terms().edition == self.editions.number + 1)
+                    .collect(),
             },
             night: self.owned.night() * self.build.night(),
             mines: self.mines.view(),
             merge: self.owned.is_open(GameId::Merge).then(|| MergeDesk {
-                board: self.merge.view(),
+                board: self.merge.view(self.owned.seeds()),
                 price: self.owned.board_price(),
             }),
             tower: self.owned.is_open(GameId::Tower).then(|| TowerDesk {
                 board: self.tower.view(),
                 shortest: SHORTEST,
                 tallest: self.owned.tallest(),
+                hint: self
+                    .owned
+                    .has(Upgrade::TowerGuide)
+                    .then(|| self.tower.tower.next())
+                    .flatten(),
             }),
+            helping: self.helpers.on,
+            paid: self.paid,
         }
     }
 
-    fn offers(&self) -> Vec<Offer> {
+    pub fn paid(&self) -> Paid {
+        self.paid
+    }
+
+    pub fn offers(&self) -> Vec<Offer> {
         let on_offer = Upgrade::ALL
             .into_iter()
-            .filter(|&upgrade| self.owned.is_on_offer(upgrade));
+            .filter(|&upgrade| self.owned.is_on_offer(upgrade, self.editions.number));
         on_offer
             .map(|upgrade| {
                 let level = self.owned.level(upgrade);
-                let price = upgrade.price(level);
+                let price = self.price(upgrade);
+                let terms = upgrade.terms();
                 Offer {
                     upgrade,
                     level,
-                    highest: upgrade.highest(),
+                    highest: terms.highest,
+                    tool: terms.tool,
+                    known: level < self.known(upgrade),
                     price,
                     affordable: price.is_some_and(|price| self.stock.covers(price)),
                     now: Owned::effect(upgrade, level),
@@ -467,7 +671,7 @@ impl Game {
     pub fn is_valid(&self) -> bool {
         self.clock.is_none_or(f64::is_finite)
             && self.stock.is_valid()
-            && self.owned.is_valid()
+            && self.owned.is_valid(self.editions.number)
             && self.crews.is_valid(&self.owned)
             && self.build.is_valid()
             && self.build.spent() <= self.editions.acclaim
@@ -476,6 +680,7 @@ impl Game {
             && self.mines.is_valid()
             && self.merge.is_valid()
             && self.tower.is_valid()
+            && self.helpers.due.iter().all(|due| (0.0..1.0).contains(due))
     }
 
     /// Adds to the stock without earning it. For tests.
@@ -515,6 +720,9 @@ pub struct View {
     pub merge: Option<MergeDesk>,
     /// Missing until the Tower of Hanoi is open.
     pub tower: Option<TowerDesk>,
+    /// Whether each helper is switched on, in the order of [`GameId`].
+    pub helping: [bool; 3],
+    pub paid: Paid,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
@@ -525,6 +733,10 @@ pub struct Offer {
     pub level: u32,
     /// Missing if it can be bought without end.
     pub highest: Option<u32>,
+    /// Whether it changes how a game is played, instead of raising a number.
+    pub tool: bool,
+    /// Whether it is cheap because an earlier edition had this level.
+    pub known: bool,
     /// Missing at the highest level.
     pub price: Option<Stock>,
     pub affordable: bool,
@@ -562,6 +774,8 @@ pub struct BuildView {
     /// Multiplies what bots earn, thanks to running for long.
     pub momentum: f64,
     pub form: Form,
+    /// What the next edition puts on sale for the first time.
+    pub coming: Vec<Upgrade>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -588,11 +802,14 @@ pub struct TowerDesk {
     pub board: tower::TowerView,
     pub shortest: u8,
     pub tallest: u8,
+    /// The best next move, for players with a guide.
+    pub hint: Option<Carry>,
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::mines::solver::Skill;
     use mines::{MinesMove, MinesSize};
 
     const HOUR: f64 = 3_600_000.0;
@@ -622,7 +839,8 @@ mod tests {
     fn the_same_seed_and_actions_give_the_same_game() {
         let play = |seed| {
             let mut game = Game::new(seed);
-            game.cheat(1e4);
+            game.cheat(1e5);
+            game.act(Action::Buy(Upgrade::MinesChord)).unwrap();
             game.act(Action::Buy(Upgrade::MinesCrew)).unwrap();
             game.act(Action::Mines(MinesMove::Dig { cell: 27 }))
                 .unwrap();
@@ -653,34 +871,99 @@ mod tests {
     }
 
     #[test]
-    fn a_first_board_pays_for_a_first_upgrade() {
+    fn a_first_board_pays_at_once_and_buys_a_first_upgrade() {
         let mut game = Game::new(4);
         finish_board(&mut game, false);
-        assert_eq!(game.view().mines.haul, 54.0 * 4.0);
-        assert_eq!(game.stock, Stock::default(), "a haul isn't safe yet");
-        game.act(Action::Mines(MinesMove::Bank)).unwrap();
+        let earned = Stock::ore(54.0 * 4.0);
+        assert_eq!((game.stock, game.paid.earned), (earned, earned));
         game.act(Action::Buy(Upgrade::MinesYield)).unwrap();
-        assert_eq!(game.stock, Stock::ore(216.0 - 60.0));
+        let price = Upgrade::MinesYield.price(0, 0).unwrap();
+        assert_eq!(game.stock.ore, earned.ore - price.ore);
         assert_eq!(
             game.act(Action::Buy(Upgrade::MinesCrew)),
-            Err(MoveError::TooExpensive)
-        );
-        assert_eq!(
-            game.act(Action::Buy(Upgrade::TowerCrew)),
             Err(MoveError::NotNow)
+        );
+        game.act(Action::Buy(Upgrade::MinesChord)).ok();
+        let size = MinesSize::Medium;
+        assert_eq!(
+            game.act(Action::Mines(MinesMove::New { size })),
+            Err(MoveError::NotNow),
+            "larger boards have to be earned"
         );
     }
 
     #[test]
     fn a_mine_costs_only_the_haul() {
         let mut game = Game::new(4);
+        for tool in [
+            Upgrade::MinesChord,
+            Upgrade::MinesFlags,
+            Upgrade::MinesChain,
+        ] {
+            game.owned.add(tool);
+        }
         game.cheat(100.0);
         finish_board(&mut game, false);
+        assert_eq!(game.view().mines.haul, 54.0 * 4.0);
+        assert_eq!(game.stock.ore, 100.0, "a haul isn't safe yet");
         let size = MinesSize::Small;
         game.act(Action::Mines(MinesMove::New { size })).unwrap();
         finish_board(&mut game, true);
         assert_eq!(game.view().mines.haul, 0.0);
         assert!(game.stock.ore > 100.0);
+    }
+
+    #[test]
+    fn helpers_finish_boards_while_the_player_watches() {
+        let mut game = with_everything();
+        // Some boards need more than one number at a time.
+        while game.owned.mines_skill() < Skill::Pairs {
+            game.owned.add(Upgrade::MinesLogic);
+        }
+        game.cheat(1e6);
+        for second in 0..3600 {
+            game.advance(f64::from(second) * 1000.0);
+        }
+        let view = game.view();
+        assert_eq!(view.mines.solved, 1, "it stops at the end of a board");
+        assert!(view.tower.unwrap().board.done);
+        assert!(view.merge.unwrap().board.stuck);
+
+        // Later editions sell what lays out the next one.
+        game.editions.number = 5;
+        for next in [Upgrade::MinesNext, Upgrade::MergeNext, Upgrade::TowerNext] {
+            game.cheat(1e12);
+            game.act(Action::Buy(next)).unwrap();
+        }
+        for second in 3600..7200 {
+            game.advance(f64::from(second) * 1000.0);
+        }
+        let view = game.view();
+        assert!(view.mines.solved > 5, "{}", view.mines.solved);
+        assert!(view.tower.unwrap().board.solved > 50);
+        assert!(view.merge.unwrap().board.number > 1);
+        assert!(game.is_valid());
+    }
+
+    #[test]
+    fn a_helper_can_be_switched_off() {
+        let mut game = with_everything();
+        for (at, game_id) in GameId::ALL.into_iter().enumerate() {
+            let help = Action::Help {
+                game: game_id,
+                on: false,
+            };
+            game.act(help).unwrap();
+            assert!(!game.view().helping[at]);
+        }
+        let before = game.view();
+        for second in 0..60 {
+            game.advance(f64::from(second) * 1000.0);
+        }
+        let after = game.view();
+        assert_eq!(after.mines, before.mines);
+        assert_eq!(after.merge, before.merge);
+        assert_eq!(after.tower, before.tower);
     }
 
     #[test]
@@ -719,6 +1002,15 @@ mod tests {
         assert_eq!((view.merge, view.tower), (None, None));
         assert_eq!(view.hand_pay, [1.2; 3]);
         assert_eq!(game.act(Action::Publish), Err(MoveError::NotNow));
+        let price = |upgrade: Upgrade| {
+            let offers = view.offers.iter();
+            let offer = offers.clone().find(|offer| offer.upgrade == upgrade);
+            offer.unwrap().price.unwrap()
+        };
+        let full = |upgrade: Upgrade| upgrade.price(0, 0).unwrap();
+        let chord = price(Upgrade::MinesChord);
+        assert!(chord.ore <= full(Upgrade::MinesChord).ore / 9.0);
+        assert_eq!(price(Upgrade::MinesYield), full(Upgrade::MinesYield));
     }
 
     #[test]
