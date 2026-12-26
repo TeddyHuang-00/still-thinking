@@ -205,7 +205,7 @@ mod tests {
         for upgrade in [Upgrade::MinesChord, Upgrade::MinesCrew] {
             game.act(Action::Buy(upgrade)).unwrap();
         }
-        game.build.talents.extend(&Talent::ALL[5..9]);
+        game.build.talents.extend(&Talent::ALL[5..8]);
         game.editions.acclaim = 2000;
         assert!(game.is_valid());
         game.stock = Stock::ore(1e5);

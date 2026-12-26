@@ -65,6 +65,7 @@ pub fn read(text: &str) -> Result<Game, LoadError> {
         return Err(LoadError::TooNew(version));
     }
     let mut game: Game = serde_json::from_value(upgrade(version, game)?).map_err(damaged)?;
+    game.mend();
     if !game.is_valid() {
         return Err(LoadError::Damaged("the numbers don't add up".into()));
     }

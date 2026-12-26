@@ -23,12 +23,12 @@ pub enum Talent {
     Virtuoso,
     /// Machine: bots earn more the longer they run without interruption.
     Momentum,
-    /// Machine: bots keep working for twice as long while the game is closed.
-    NightShift,
     /// Machine: every edition starts with all games open and bots in each.
     Veterans,
     /// Machine: whatever only raises a number is bought once it costs little.
     Foreman,
+    /// Machine: bots keep working for twice as long while the game is closed.
+    NightShift,
     /// Machine: momentum keeps building for a whole day.
     LongHaul,
     /// Binding: a board solved by hand trains that game's bots for a while.
@@ -54,9 +54,9 @@ impl Talent {
         Self::SecondNature,
         Self::Virtuoso,
         Self::Momentum,
-        Self::NightShift,
         Self::Veterans,
         Self::Foreman,
+        Self::NightShift,
         Self::LongHaul,
         Self::Apprentices,
         Self::SharedNotes,
@@ -143,6 +143,16 @@ impl Build {
 
     pub fn can_learn(&self, talent: Talent) -> bool {
         !self.has(talent) && talent.needs().is_none_or(|needed| self.has(needed))
+    }
+
+    /// Talents have traded places since some games were saved. Whoever has learnt a
+    /// few of a branch has the first few, which cost the same.
+    pub fn mend(&mut self) {
+        let old = std::mem::take(&mut self.talents);
+        for branch in Talent::ALL.chunks(BRANCH) {
+            let known = branch.iter().filter(|talent| old.contains(talent)).count();
+            self.talents.extend(&branch[..known]);
+        }
     }
 
     pub fn is_valid(&self) -> bool {
@@ -383,6 +393,19 @@ mod tests {
         }
         assert_eq!(build.hand(GameId::Mines), 5.0);
         assert_eq!(build.bots(GameId::Tower), 2.0);
+    }
+
+    #[test]
+    fn talents_that_have_moved_make_way_for_the_first_ones() {
+        use Talent::{Foreman, Momentum, NightShift, Streak, Veterans};
+        let mut build = knowing(&[Streak, Momentum, NightShift]);
+        let spent = build.spent();
+        build.mend();
+        assert_eq!(build, knowing(&[Streak, Momentum, Veterans]));
+        let mut build = knowing(&[Momentum, NightShift, Veterans]);
+        build.mend();
+        assert_eq!(build, knowing(&[Momentum, Veterans, Foreman]));
+        assert!(build.is_valid() && spent > 0);
     }
 
     #[test]

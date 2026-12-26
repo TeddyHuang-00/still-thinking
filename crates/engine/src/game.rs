@@ -1032,6 +1032,11 @@ impl Game {
         };
     }
 
+    /// Fits an older game to how things are now. Call it before checking the game.
+    pub fn mend(&mut self) {
+        self.build.mend();
+    }
+
     /// Restores what isn't saved. Call it once after loading.
     pub fn wake(&mut self) {
         self.crews.hire(&self.owned);
@@ -1653,7 +1658,7 @@ mod tests {
         let mut game = Game::new(1);
         game.earn(Stock::ore(1e6 * FIRST_ACCLAIM));
         game.act(Action::Publish).unwrap();
-        for talent in [Talent::Momentum, Talent::NightShift, Talent::Veterans] {
+        for talent in [Talent::Momentum, Talent::Veterans] {
             game.act(Action::Learn(talent)).unwrap();
         }
         let view = game.view();
