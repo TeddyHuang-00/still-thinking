@@ -32,9 +32,9 @@ impl Engine {
         save::write(&self.0)
     }
 
-    #[allow(clippy::needless_pass_by_value)] // wasm-bindgen passes ownership
-    pub fn act(&mut self, action: Ts<Action>) -> Result<(), JsError> {
-        self.0.act(action.to_rust()?)?;
+    /// Takes an [`Action`] as JSON.
+    pub fn act(&mut self, action: &str) -> Result<(), JsError> {
+        self.0.act(Action::read(action)?)?;
         Ok(())
     }
 

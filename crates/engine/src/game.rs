@@ -39,6 +39,16 @@ pub enum Action {
     Publish,
 }
 
+impl Action {
+    /// Reads an action from JSON. Going through a [`Value`] looks like a detour, but
+    /// it shares all its code with loading saves, which makes the download smaller.
+    ///
+    /// [`Value`]: serde_json::Value
+    pub fn read(json: &str) -> Result<Self, serde_json::Error> {
+        serde_json::from_value(serde_json::from_str(json)?)
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MoveError {
     NoSuchCell(usize),

@@ -130,7 +130,7 @@ function importSave(text: string): ImportReply {
 
 function act(action: Action) {
   try {
-    engine?.act(action)
+    engine?.act(JSON.stringify(action))
   } catch (error) {
     // A trap means the engine is broken. Anything else is a refused move, such
     // as a click on a square that the newest board no longer has.
