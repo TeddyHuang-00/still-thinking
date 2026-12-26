@@ -58,6 +58,7 @@
     /* Without this, the boards would claim their full width on a narrow page. */
     grid-template-columns: minmax(0, 1fr);
     gap: 0.6rem;
+    max-width: 40rem;
   }
 
   h3 {
@@ -74,7 +75,6 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
     gap: 0.75rem;
-    max-width: 40rem;
   }
 
   canvas {

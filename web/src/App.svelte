@@ -128,7 +128,7 @@
 
 <style>
   .page {
-    max-width: 82rem;
+    max-width: 100rem;
     margin-inline: auto;
     padding: 0.75rem 1rem 2rem;
   }

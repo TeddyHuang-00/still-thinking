@@ -3,6 +3,7 @@
   import { text } from '../../text'
   import { appearance } from '../../themes/appearance.svelte'
   import { readCell, type Cell } from './cell'
+  import { isTurned } from './turn'
 
   export type Tool = 'dig' | 'flag' | 'blast'
 
@@ -26,9 +27,23 @@
         : readCell(character),
     ),
   )
+  /** What the page has around the board from top to bottom, in pixels. */
+  const AROUND = 320
+  let width = $state(0)
+  let screen = $state(0)
+  const turned = $derived(isTurned(view.width, view.height, { width, height: screen - AROUND }))
+  const columns = $derived(turned ? view.height : view.width)
+  const height = $derived(turned ? view.width : view.height)
+  const at = (row: number, column: number) =>
+    turned ? column * view.width + row : row * view.width + column
+  /** The row and column where a square is shown. */
+  function place(index: number): [row: number, column: number] {
+    const [y, x] = [Math.floor(index / view.width), index % view.width]
+    return turned ? [x, y] : [y, x]
+  }
   const rows = $derived(
-    Array.from({ length: view.height }, (_, y) =>
-      Array.from({ length: view.width }, (_, x) => y * view.width + x),
+    Array.from({ length: height }, (_, row) =>
+      Array.from({ length: columns }, (_, column) => at(row, column)),
     ),
   )
   const Skin = $derived(appearance.theme!.skins.minesCell)
@@ -48,7 +63,8 @@
         : cell.kind === 'covered' && cell.glitter
           ? contents.glitter
           : contents[cell.kind]
-    return square(Math.floor(index / view.width) + 1, (index % view.width) + 1, words)
+    const [row, column] = place(index)
+    return square(row + 1, column + 1, words)
   }
 
   function rippleDelay(index: number): string {
@@ -107,15 +123,14 @@
 
   function onkeydown(event: KeyboardEvent) {
     if (event.ctrlKey || event.metaKey || event.altKey) return
-    const x = current % view.width
-    const y = Math.floor(current / view.width)
+    const [row, column] = place(current)
     const targets: Record<string, number | false> = {
-      ArrowLeft: x > 0 && current - 1,
-      ArrowRight: x < view.width - 1 && current + 1,
-      ArrowUp: y > 0 && current - view.width,
-      ArrowDown: y < view.height - 1 && current + view.width,
-      Home: current - x,
-      End: current - x + view.width - 1,
+      ArrowLeft: column > 0 && at(row, column - 1),
+      ArrowRight: column < columns - 1 && at(row, column + 1),
+      ArrowUp: row > 0 && at(row - 1, column),
+      ArrowDown: row < height - 1 && at(row + 1, column),
+      Home: at(row, 0),
+      End: at(row, columns - 1),
     }
     const target = targets[event.key]
     if (target !== undefined) {
@@ -129,13 +144,15 @@
   }
 </script>
 
-<div class="fit" style:--columns={view.width} style:--rows={view.height}>
+<svelte:window bind:innerHeight={screen} />
+
+<div class="fit" bind:clientWidth={width} style:--columns={columns} style:--rows={height}>
   <div
     bind:this={grid}
     class={['grid', { blasting: tool === 'blast' }]}
     role="grid"
     tabindex="-1"
-    aria-label={text.mines.board(view.width, view.height)}
+    aria-label={text.mines.board(columns, height)}
     {onclick}
     {onpointerdown}
     onpointerup={release}
@@ -143,7 +160,7 @@
     {oncontextmenu}
     {onkeydown}
   >
-    {#each rows as row, y (y)}
+    {#each rows as row, at (at)}
       <div class="row" role="row">
         {#each row as index (index)}
           <button
@@ -174,7 +191,11 @@
     --down: calc((100dvh - var(--around-board, 12rem)) / var(--rows));
     /* Fits the screen if that leaves squares big enough to hit, and otherwise
        scrolls. Whole pixels keep the lines sharp. */
-    --cell: max(20px, round(down, min(var(--across), max(var(--down), 30px), 46px), 1px));
+    --cell: max(
+      18px,
+      round(down, min(var(--across), max(var(--down), var(--comfortable)), 46px), 1px)
+    );
+    --comfortable: 30px;
 
     display: grid;
     gap: var(--line-width);
@@ -186,6 +207,23 @@
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
+  }
+
+  @media (pointer: fine) {
+    .grid {
+      --comfortable: 24px;
+    }
+  }
+
+  /* On the narrowest phones, the largest boards are wider than the page. The
+     padding leaves room for the outline of the outermost squares. */
+  @media (max-width: 30rem) {
+    .fit {
+      width: auto;
+      margin: -5px;
+      padding: 5px;
+      overflow: auto hidden;
+    }
   }
 
   .row {

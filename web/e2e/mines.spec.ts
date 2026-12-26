@@ -110,3 +110,21 @@ test('dynamite clears nine squares, mines and all', async ({ page }) => {
   await expect(page.getByRole('radio', { name: /Blast/ })).toHaveCount(0)
   await expect(page.locator('[aria-label$="covered and glittering"]').first()).toBeVisible()
 })
+
+test('the largest board lies on its side where the page is wide', async ({ page }) => {
+  await open(page)
+  await loadSave(page, busyGame({ owned: { minesOpening: 0, minesPlots: 4 } }))
+  const sizes = page.getByRole('group', { name: 'Board size' })
+  await sizes.getByText('Expert').click()
+  await expect(page.locator('[data-cell]')).toHaveCount(480)
+  const lines = () => page.getByRole('row').count()
+  await page.setViewportSize({ width: 1600, height: 900 })
+  await expect.poll(lines).toBe(16)
+  // Arrows follow what is shown, wherever that is on the board.
+  await cell(page, 0).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(cell(page, 16)).toBeFocused()
+  await expect(cell(page, 16)).toHaveAccessibleName('Row 1, column 2, covered')
+  await page.setViewportSize({ width: 500, height: 900 })
+  await expect.poll(lines).toBe(30)
+})
