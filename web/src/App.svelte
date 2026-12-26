@@ -10,23 +10,32 @@
   import CopyButton from './ui/CopyButton.svelte'
   import Nav, { type PageId } from './ui/Nav.svelte'
   import Notice from './ui/Notice.svelte'
+  import Progress from './ui/Progress.svelte'
   import SaveDialog from './ui/SaveDialog.svelte'
   import StockBar from './ui/StockBar.svelte'
   import { sold } from './ui/shop'
+
+  /** The page about acclaim appears once it is within sight. */
+  const IN_SIGHT = 0.1
 
   const phase = $derived(engine.phase)
   const otherMode = $derived(appearance.mode === 'light' ? 'dark' : 'light')
 
   const pages = $derived.by(() => {
-    const { merge, tower, offers } = engine
+    const { merge, tower, build, offers } = engine
     const open: PageId[] = ['mines']
     if (merge) open.push('merge')
     if (tower) open.push('tower')
+    if (build && (build.edition > 1 || build.pending > 0 || build.progress > IN_SIGHT)) {
+      open.push('progress')
+    }
     const affordable = (page: PageId) =>
-      offers!.some((offer) => offer.affordable && sold[offer.upgrade] === page)
+      page === 'progress'
+        ? build!.talents.some((talent) => talent.canLearn)
+        : offers!.some((offer) => offer.affordable && sold[offer.upgrade] === page)
     return open.map((id) => ({
       id,
-      name: text.games[id as GameId],
+      name: id === 'progress' ? appearance.theme!.terms.progress : text.games[id as GameId],
       hint: affordable(id),
     }))
   })
@@ -96,6 +105,8 @@
           <Merge desk={engine.merge} />
         {:else if page === 'tower' && engine.tower}
           <Tower desk={engine.tower} />
+        {:else if page === 'progress'}
+          <Progress build={engine.build} />
         {:else}
           <Mines view={engine.mines} />
         {/if}
