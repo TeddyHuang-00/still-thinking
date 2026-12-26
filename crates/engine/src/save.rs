@@ -2,7 +2,8 @@
 //!
 //! A save is JSON: `{"version": 3, "game": {…}}`. When the shape of [`Game`]
 //! changes, raise [`VERSION`], add a step to [`upgrade`], and add a file to
-//! `tests/saves` so that old saves are known to keep loading.
+//! `tests/saves` so that old saves are known to keep loading. Something new that
+//! can start from its default needs only `#[serde(default)]`.
 
 use std::fmt;
 

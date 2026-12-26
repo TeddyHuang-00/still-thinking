@@ -100,6 +100,9 @@ pub struct Desk {
     next_id: u32,
     number: u32,
     best: u8,
+    /// The highest tile made on this board, even if it was taken back since.
+    #[serde(default)]
+    top: u8,
     combo: u32,
     undos: u8,
     hammers: u8,
@@ -116,7 +119,7 @@ pub struct Played {
     pub merged: Merged,
     /// What the combo multiplies this slide by.
     pub combo: f64,
-    /// The board's highest tile, if this move made it.
+    /// The board's highest tile, if this move made it for the first time.
     pub new_top: Option<u8>,
 }
 
@@ -130,6 +133,7 @@ impl Default for Desk {
             next_id: 0,
             number: 0,
             best: 0,
+            top: 0,
             combo: 0,
             undos: 0,
             hammers: 0,
@@ -154,6 +158,7 @@ impl Desk {
                 self.add(cell, power);
             }
         }
+        self.top = start.top();
     }
 
     /// Lets newly bought tools work on the board that is on the desk.
@@ -213,6 +218,9 @@ impl Desk {
         }
         let top = slide.after.top();
         self.best = self.best.max(top + tools.seeds);
+        // Saves from before this was kept have only the board to go by.
+        let highest = self.top.max(before.top());
+        self.top = highest.max(top);
         let combo = self.bonus();
         if slide.merged.iter().next().is_none() {
             self.combo /= 2;
@@ -223,7 +231,7 @@ impl Desk {
         Ok(Played {
             merged: slide.merged,
             combo,
-            new_top: (top > before.top()).then_some(top),
+            new_top: (top > highest).then_some(top),
         })
     }
 
@@ -438,6 +446,24 @@ mod tests {
         desk.undo().unwrap();
         desk.undo().unwrap();
         assert_eq!(desk.undo(), Err(MoveError::NotNow), "all three are used");
+    }
+
+    #[test]
+    fn making_the_highest_tile_again_is_nothing_new() {
+        let tools = Tools { undos: 1, ..BARE };
+        let (mut desk, mut rng) = (Desk::default(), Rng::new(8));
+        desk.deal(&tools, &mut rng);
+        loop {
+            let direction = bot::Skill::Glance.choose(&desk.tiles(), &mut rng).unwrap();
+            let played = desk.slide(direction, &tools, &mut rng).unwrap();
+            if let Some(top) = played.new_top {
+                assert_eq!(desk.tiles().top(), top);
+                desk.undo().unwrap();
+                let again = desk.slide(direction, &tools, &mut rng).unwrap();
+                assert_eq!((again.merged, again.new_top), (played.merged, None));
+                return;
+            }
+        }
     }
 
     #[test]
