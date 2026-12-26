@@ -6,6 +6,7 @@
 pub mod cells;
 pub mod game;
 pub mod grid;
+pub mod merge;
 pub mod mines;
 pub mod rng;
 pub mod save;
