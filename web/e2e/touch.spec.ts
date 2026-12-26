@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { busyGame, cell, go, loadSave, open } from './helpers'
+import { busyGame, cell, go, loadSave, open, plainSnake } from './helpers'
 
 async function hold(page: Page, index: number, moveBy = 0) {
   const box = (await cell(page, index).boundingBox())!
@@ -53,28 +53,52 @@ test('dragging does not flag when there is nothing to scroll', async ({ page }) 
   await expect(cell(page, 28)).toHaveAccessibleName(/covered/)
 })
 
-test('swiping slides 2048 tiles without scrolling the page', async ({ page }) => {
-  await open(page)
-  await loadSave(page, busyGame())
-  await go(page, '2048')
-  const rows = () => page.locator('[data-row]').allTextContents()
-  const before = await rows()
-  const box = (await page.locator('.grid').boundingBox())!
+/** Drags a finger from the middle of something. */
+async function swipe(page: Page, selector: string, ways: (readonly [number, number])[]) {
+  const box = (await page.locator(selector).boundingBox())!
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
   const session = await page.context().newCDPSession(page)
   const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: object[]) =>
     session.send('Input.dispatchTouchEvent', { type, touchPoints: touchPoints as [] })
-  // One of these is always possible.
-  for (const [dx, dy] of [
-    [0, -90],
-    [90, 0],
-  ] as const) {
+  for (const [dx, dy] of ways) {
     await send('touchStart', [{ x, y }])
     for (const part of [0.3, 0.6, 1]) {
       await send('touchMove', [{ x: x + dx * part, y: y + dy * part }])
     }
     await send('touchEnd', [])
   }
+}
+
+test('a snake can be steered by swiping, stopped with a tap and turned with buttons', async ({
+  page,
+}) => {
+  await open(page)
+  await loadSave(page, busyGame({ owned: plainSnake }))
+  await go(page, 'Snake')
+  await page.getByRole('button', { name: 'New run' }).tap()
+  const head = async () => Number(await page.locator('[data-head]').getAttribute('data-head'))
+  await expect.poll(head).toBe(45)
+  await swipe(page, '.court', [[0, 40]])
+  await expect.poll(head).toBeGreaterThanOrEqual(55)
+  await page.locator('.court').tap()
+  await expect(page.getByText('Paused. Any turn goes on.')).toBeVisible()
+  const stopped = await head()
+  await page.getByRole('button', { name: 'Turn left' }).tap()
+  await expect.poll(head).toBeLessThan(stopped)
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+})
+
+test('swiping slides 2048 tiles without scrolling the page', async ({ page }) => {
+  await open(page)
+  await loadSave(page, busyGame())
+  await go(page, '2048')
+  const rows = () => page.locator('[data-row]').allTextContents()
+  const before = await rows()
+  // One of these is always possible.
+  await swipe(page, '.grid', [
+    [0, -90],
+    [90, 0],
+  ])
   await expect.poll(rows).not.toEqual(before)
   expect(await page.evaluate(() => scrollY)).toBe(0)
 })

@@ -39,4 +39,18 @@ export const icons: Partial<Record<Upgrade, string>> = {
   towerHelper: 'M4 20h16M7 20v-6h4M17 20V9M7 9c0-4 9-6 10-1M14 6l3 3 3-3',
   towerLoose: 'M4 12h16v4H4zM8 16h8v4H8zM12 9V3M9 6l3 3 3-3',
   towerNext: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',
+  snakeDesk: 'M4 18h12a4 4 0 0 0 0-8H8a3 3 0 0 1 0-6h9M17 2v4M20 4h.01',
+  snakeCourt: 'M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M9 12h6',
+  snakeSpeed: 'M4 5l7 7-7 7M12 5l7 7-7 7',
+  snakeFood:
+    'M8 8a4.5 4.5 0 1 0 .01 0M8 8c0-2 1-3 3-4M17 12a3.5 3.5 0 1 0 .01 0M17 12c0-1.5.8-2.5 2.5-3',
+  snakeGold: 'M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6.1L12 16.7l-5.3 3 1.1-6.1L3.4 9.4l6-.8z',
+  snakeBrake: 'M8 3h8l5 5v8l-5 5H8l-5-5V8zM9 8v8M15 8v8',
+  snakeSkin: 'M3 17h7a3.5 3.5 0 0 0 0-7H9M14 5l-3 14M16 14h2M20 14h1M16 9a3 3 0 0 1 3-3h2',
+  snakeLogic: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z',
+  snakeHelper:
+    'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM3.5 10l6.5 1M14 11l6.5-1M12 14v7',
+  snakeOpen: 'M8 4H4v16h4M16 4h4v16h-4M1 12h6M17 12h6M20 9l3 3-3 3',
+  snakeReach: 'M3 12h11M14 12l5-4M14 12l5 4M5 8a5 5 0 0 0 0 8',
+  snakeNext: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',
 }

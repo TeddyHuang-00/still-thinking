@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     merge,
     mines::{self, MinesSize},
+    snake::{self, COURTS, Speed},
     stock::Stock,
     tower::{self, plan::TALLEST},
 };
@@ -18,10 +19,11 @@ pub enum GameId {
     Mines,
     Merge,
     Tower,
+    Snake,
 }
 
 impl GameId {
-    pub const ALL: [Self; 3] = [Self::Mines, Self::Merge, Self::Tower];
+    pub const ALL: [Self; 4] = [Self::Mines, Self::Merge, Self::Tower, Self::Snake];
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -97,6 +99,30 @@ pub enum Upgrade {
     /// Puts a disk on a smaller one.
     TowerLoose,
     TowerNext,
+    /// Opens Snake.
+    SnakeDesk,
+    SnakeYield,
+    SnakeCrew,
+    SnakePace,
+    SnakeLogic,
+    /// Larger courts, for the player and the bots.
+    SnakeCourt,
+    /// Faster speeds to choose from.
+    SnakeSpeed,
+    /// More food at once.
+    SnakeFood,
+    /// Golden food, which vanishes but pays far more.
+    SnakeGold,
+    /// Stops just before a crash.
+    SnakeBrake,
+    /// Loses half the body instead of the run.
+    SnakeSkin,
+    SnakeHelper,
+    /// Walls lead to the opposite side.
+    SnakeOpen,
+    /// Eats food from a distance.
+    SnakeReach,
+    SnakeNext,
     /// Bots keep working for longer while the game is closed.
     Nights,
     /// Every bot works faster.
@@ -167,7 +193,7 @@ impl Terms {
 }
 
 impl Upgrade {
-    pub const ALL: [Self; 44] = [
+    pub const ALL: [Self; 59] = [
         Self::MinesChord,
         Self::MinesFlags,
         Self::MinesChain,
@@ -212,12 +238,27 @@ impl Upgrade {
         Self::Nights,
         Self::Overtime,
         Self::Calendar,
+        Self::SnakeDesk,
+        Self::SnakeSpeed,
+        Self::SnakeBrake,
+        Self::SnakeFood,
+        Self::SnakeCourt,
+        Self::SnakeGold,
+        Self::SnakeSkin,
+        Self::SnakeHelper,
+        Self::SnakeOpen,
+        Self::SnakeReach,
+        Self::SnakeNext,
+        Self::SnakeYield,
+        Self::SnakeCrew,
+        Self::SnakePace,
+        Self::SnakeLogic,
     ];
 
     /// What it takes to buy it, and from when on it is for sale.
     pub fn terms(self) -> Terms {
         const { assert!(TALLEST > SHORTEST) };
-        let (ore, alloy, hours) = (Stock::ore, Stock::alloy, Stock::hours);
+        let (ore, alloy, hours, charge) = (Stock::ore, Stock::alloy, Stock::hours, Stock::charge);
         match self {
             Self::MinesYield => number(self, None, ore(60.0), 1.6).at_once(),
             Self::MinesCrew => number(Self::MinesChord, Some(CREW), ore(11e3), 8.0),
@@ -279,6 +320,23 @@ impl Upgrade {
             Self::TowerHelper => tool(Self::TowerFlawless, hours, &[3700.0, 4.7e6, 130e6, 10e9]),
             Self::TowerLoose => tool(Self::TowerPeg, hours, &[60e3, 700e6]).since_edition(3),
             Self::TowerNext => tool(Self::TowerHelper, hours, &[60e3]).since_edition(5),
+
+            Self::SnakeDesk => tool(Self::TowerFlawless, hours, &[4000.0]),
+            Self::SnakeYield => number(Self::SnakeDesk, None, charge(100.0), 1.6),
+            Self::SnakeCrew => number(Self::SnakeDesk, Some(CREW), hours(3000.0), 8.0),
+            Self::SnakePace => number(Self::SnakeCrew, Some(PACES), charge(400.0), 4.0),
+            Self::SnakeLogic => tool(Self::SnakeCrew, charge, &[1500.0, 100e3, 20e6]),
+
+            Self::SnakeBrake => tool(Self::SnakeDesk, charge, &[60.0, 9000.0, 5e6]),
+            Self::SnakeSpeed => tool(Self::SnakeDesk, charge, &[200.0, 20e3]),
+            Self::SnakeFood => tool(Self::SnakeBrake, charge, &[500.0, 60e3]),
+            Self::SnakeCourt => tool(Self::SnakeFood, charge, &[1200.0, 30e3, 3e6, 1e9]),
+            Self::SnakeGold => tool(Self::SnakeSpeed, charge, &[4000.0]),
+            Self::SnakeSkin => tool(Self::SnakeCourt, charge, &[10e3, 50e6]),
+            Self::SnakeHelper => tool(Self::SnakeSkin, hours, &[50e3, 1e6, 100e6, 5e9]),
+            Self::SnakeOpen => tool(Self::SnakeSkin, charge, &[1e6]).since_edition(2),
+            Self::SnakeNext => tool(Self::SnakeHelper, hours, &[60e3]).since_edition(4),
+            Self::SnakeReach => tool(Self::SnakeOpen, charge, &[10e6, 1e9]).since_edition(5),
         }
     }
 
@@ -367,6 +425,7 @@ impl Owned {
             GameId::Mines => true,
             GameId::Merge => self.has(Upgrade::MergeDesk),
             GameId::Tower => self.has(Upgrade::TowerDesk),
+            GameId::Snake => self.has(Upgrade::SnakeDesk),
         }
     }
 
@@ -376,8 +435,8 @@ impl Owned {
         // Adds up steadily, and doubles at round numbers.
         let doubling = |every: u32| (1.0 + 0.5 * steps) * 2_f64.powi((level / every) as i32);
         match upgrade {
-            Upgrade::MinesYield | Upgrade::MergeYield => doubling(10),
-            Upgrade::MinesPace | Upgrade::MergePace | Upgrade::TowerPace => {
+            Upgrade::MinesYield | Upgrade::MergeYield | Upgrade::SnakeYield => doubling(10),
+            Upgrade::MinesPace | Upgrade::MergePace | Upgrade::TowerPace | Upgrade::SnakePace => {
                 0.5 * 1.2_f64.powi(level as i32)
             }
             Upgrade::TowerDisks => f64::from(SHORTEST) + steps,
@@ -387,6 +446,10 @@ impl Owned {
             Upgrade::MinesHelper | Upgrade::MergeHelper | Upgrade::TowerHelper => {
                 0.125 * 2_f64.powi(level as i32)
             }
+            // A snake needs far more of them.
+            Upgrade::SnakeHelper => 0.5 * 2_f64.powi(level as i32),
+            Upgrade::SnakeCourt => f64::from(COURTS[(level as usize).min(COURTS.len() - 1)]),
+            Upgrade::SnakeSpeed => fastest(level).pace(),
             Upgrade::TowerGrip => 1.0 + steps,
             _ => steps,
         }
@@ -401,6 +464,7 @@ impl Owned {
             GameId::Mines => Upgrade::MinesCrew,
             GameId::Merge => Upgrade::MergeCrew,
             GameId::Tower => Upgrade::TowerCrew,
+            GameId::Snake => Upgrade::SnakeCrew,
         })
     }
 
@@ -410,6 +474,7 @@ impl Owned {
             GameId::Mines => Upgrade::MinesPace,
             GameId::Merge => Upgrade::MergePace,
             GameId::Tower => Upgrade::TowerPace,
+            GameId::Snake => Upgrade::SnakePace,
         });
         own * self.total(Upgrade::Overtime)
     }
@@ -423,6 +488,7 @@ impl Owned {
                 self.total(Upgrade::MergeYield) * head_start
             }
             GameId::Tower => 1.0,
+            GameId::Snake => self.total(Upgrade::SnakeYield),
         };
         own * self.total(Upgrade::Calendar)
     }
@@ -451,6 +517,7 @@ impl Owned {
             GameId::Mines => Upgrade::MinesHelper,
             GameId::Merge => Upgrade::MergeHelper,
             GameId::Tower => Upgrade::TowerHelper,
+            GameId::Snake => Upgrade::SnakeHelper,
         };
         if self.has(upgrade) {
             self.total(upgrade)
@@ -488,6 +555,26 @@ impl Owned {
         }
     }
 
+    pub fn snake_tools(&self) -> snake::Tools {
+        let count = |upgrade| self.level(upgrade) as u8;
+        snake::Tools {
+            side: self.court(),
+            fastest: fastest(self.level(Upgrade::SnakeSpeed)),
+            helpings: 1 + count(Upgrade::SnakeFood),
+            golden: self.has(Upgrade::SnakeGold),
+            brakes: count(Upgrade::SnakeBrake),
+            skins: count(Upgrade::SnakeSkin),
+            open: self.has(Upgrade::SnakeOpen),
+            reach: count(Upgrade::SnakeReach),
+            next: self.has(Upgrade::SnakeNext),
+        }
+    }
+
+    /// The side of the next Snake court.
+    pub fn court(&self) -> u8 {
+        self.total(Upgrade::SnakeCourt) as u8
+    }
+
     /// The rules for the next tower.
     pub fn tower_shape(&self) -> tower::Shape {
         tower::Shape {
@@ -521,6 +608,16 @@ impl Owned {
     pub fn merge_skill(&self) -> merge::bot::Skill {
         merge::bot::Skill::at(self.level(Upgrade::MergeLogic))
     }
+
+    pub fn snake_skill(&self) -> snake::bot::Skill {
+        snake::bot::Skill::at(self.level(Upgrade::SnakeLogic))
+    }
+}
+
+/// The fastest speed that a snake can be set to.
+fn fastest(level: u32) -> Speed {
+    let speeds = Speed::ALL;
+    speeds[(Speed::PLAIN as usize + level as usize).min(speeds.len() - 1)]
 }
 
 #[cfg(test)]

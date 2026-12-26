@@ -1,7 +1,7 @@
 //! Browser bindings. Rules belong in the `engine` crate, not here.
 
 use engine::{
-    game::{Absence, Action, Game, View},
+    game::{Absence, Action, Game, SnakeDesk, View},
     save,
 };
 use tsify::{Ts, Tsify};
@@ -50,5 +50,16 @@ impl Engine {
 
     pub fn view(&self) -> Result<Ts<View>, JsError> {
         Ok(self.0.view().into_ts()?)
+    }
+
+    /// Milliseconds until the snake moves by itself, if it does.
+    #[wasm_bindgen(js_name = nextStep)]
+    pub fn next_step(&self) -> Option<f64> {
+        self.0.next_step().map(|seconds| 1000.0 * seconds)
+    }
+
+    /// The part of the view that changes with every step of a snake.
+    pub fn snake(&self) -> Result<Option<Ts<SnakeDesk>>, JsError> {
+        Ok(self.0.snake_desk().map(|desk| desk.into_ts()).transpose()?)
     }
 }

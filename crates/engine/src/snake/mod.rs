@@ -135,8 +135,12 @@ pub struct SnakeView {
     pub body: Vec<u16>,
     pub heading: Direction,
     pub food: Vec<Food>,
+    /// Moves for which new golden food stays.
+    pub golden_lasts: u16,
     pub status: SnakeStatus,
     pub speed: Speed,
+    /// Moves in a second at that speed.
+    pub pace: f64,
     /// Counts every move of this run.
     pub moves: u32,
     /// Bites in this run.
@@ -177,8 +181,9 @@ pub struct Played {
     pub wins: u32,
 }
 
-/// The side of the first court.
-pub const SMALLEST: u8 = 10;
+/// The sides of the courts, from the first to the last that can be earned.
+pub const COURTS: [u8; 5] = [10, 12, 14, 16, 20];
+const SMALLEST: u8 = COURTS[0];
 /// Turns remembered at once, so that quick turns in a row aren't lost.
 const FORESIGHT: usize = 3;
 /// A run counts as won at every so many bites.
@@ -343,7 +348,7 @@ impl Desk {
                 played.charge += pay * worth * pay::bite(self.bites, self.court.side);
                 played.wins += u32::from(self.bites.is_multiple_of(WIN));
                 if tools.golden && self.bites.is_multiple_of(GOLDEN_EVERY) {
-                    self.court.treat(3 * u16::from(self.court.side), rng);
+                    self.court.treat(self.golden_lasts(), rng);
                 }
             }
         }
@@ -356,6 +361,11 @@ impl Desk {
             self.court.feed(tools.helpings, rng);
         }
         played
+    }
+
+    /// Long enough to get there from anywhere, if the way is clear.
+    fn golden_lasts(&self) -> u16 {
+        3 * u16::from(self.court.side)
     }
 
     /// Something is in the way. That ends the run, unless a tool helps.
@@ -404,8 +414,10 @@ impl Desk {
             body: self.court.body.iter().copied().collect(),
             heading: self.court.heading(),
             food: self.court.food.clone(),
+            golden_lasts: self.golden_lasts(),
             status: self.status,
             speed: self.speed,
+            pace: self.speed.pace(),
             moves: self.moves,
             bites: self.bites,
             best: self.best,

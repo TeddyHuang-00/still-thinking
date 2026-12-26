@@ -57,6 +57,18 @@ export interface Skins {
   mergeTile: Component<{ power?: number }>
   /** Fills one disk of a tower. Number 1 is the smallest. */
   towerDisk: Component<{ disk: number; tallest: number }>
+  /**
+   * Draws a snake, in an SVG where each cell of the court is 10 by 10. `body` gets
+   * the way along the middle of the cells, in up to three pieces that must not
+   * show where they meet. The other two are drawn around the origin, and the head
+   * looks to the right.
+   */
+  snake: {
+    body: Component<{ way: string }>
+    head: Component
+    /** Golden food also gets the share of its time that is left. */
+    food: Component<{ golden?: number }>
+  }
   /** Marks a finished board. It may wait for `--stamp-delay` to let a last move end. */
   stamp: Component<{ text: string }>
 }

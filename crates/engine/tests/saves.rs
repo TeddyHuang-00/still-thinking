@@ -5,6 +5,7 @@ use engine::{
     mines::{MinesMove, MinesSize},
     save::{self, LoadError},
     shop::Upgrade,
+    snake::SnakeMove,
     stock::Stock,
     tower::TowerMove,
 };
@@ -45,6 +46,10 @@ fn played() -> Game {
     .unwrap();
     game.act(Action::Tower(TowerMove::Carry { from: 0, to: 2 }))
         .unwrap();
+    game.act(Action::Snake(SnakeMove::Turn {
+        direction: Direction::Up,
+    }))
+    .unwrap();
     for second in 0..300 {
         game.advance(1e12 + f64::from(second) * 1000.0);
     }
@@ -118,6 +123,9 @@ fn keeps(new: &Value, old: &Value) -> bool {
         (Value::Object(new), Value::Object(old)) => old
             .iter()
             .all(|(key, old)| new.get(key).is_some_and(|new| keeps(new, old))),
+        (Value::Array(new), Value::Array(old)) => {
+            new.len() >= old.len() && old.iter().zip(new).all(|(old, new)| keeps(new, old))
+        }
         _ => new == old,
     }
 }
@@ -125,8 +133,9 @@ fn keeps(new: &Value, old: &Value) -> bool {
 #[test]
 fn version_3_saves_keep_everything() {
     let game = save::read(&sample(3)).unwrap();
-    let json = |text: &str| serde_json::from_str::<Value>(text).unwrap();
-    assert!(keeps(&json(&save::write(&game)), &json(&sample(3))));
+    let content = |text: &str| serde_json::from_str::<Value>(text).unwrap()["game"].take();
+    assert!(keeps(&content(&save::write(&game)), &content(&sample(3))));
+    assert_eq!(game.view().snake, None, "it has to be earned first");
 }
 
 #[test]
@@ -137,7 +146,7 @@ fn damaged_saves_are_refused_without_crashing() {
         String::new(),
         "{}".into(),
         good[..good.len() / 2].into(),
-        swap(r#""version":3"#, r#""version":0"#),
+        swap(r#""version":4"#, r#""version":0"#),
         swap(r#""width":10"#, r#""width":0"#),
         swap(r#""width":10"#, r#""width":200"#),
         swap(r#""size":"medium""#, r#""size":"small""#),
@@ -171,7 +180,7 @@ fn damaged_saves_are_refused_without_crashing() {
 
 #[test]
 fn saves_from_a_newer_game_are_recognised() {
-    let text = save::write(&played()).replace(r#""version":3"#, r#""version":99"#);
+    let text = save::write(&played()).replace(r#""version":4"#, r#""version":99"#);
     assert_eq!(save::read(&text), Err(LoadError::TooNew(99)));
 }
 

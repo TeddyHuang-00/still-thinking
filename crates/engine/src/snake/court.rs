@@ -293,7 +293,7 @@ mod tests {
 
     #[test]
     fn a_new_snake_lies_in_the_middle_and_goes_right() {
-        for side in [10, 12, 14, 16, 20] {
+        for side in crate::snake::COURTS {
             let court = Court::new(side, false);
             assert!(court.is_valid());
             assert_eq!(court.heading(), Right);

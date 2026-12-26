@@ -3,6 +3,9 @@ import '@fontsource-variable/libre-franklin/wght.css'
 import type { Theme } from '../types'
 import MergeTile from './MergeTile.svelte'
 import MinesCell from './MinesCell.svelte'
+import SnakeBody from './SnakeBody.svelte'
+import SnakeFood from './SnakeFood.svelte'
+import SnakeHead from './SnakeHead.svelte'
 import Stamp from './Stamp.svelte'
 import TowerDisk from './TowerDisk.svelte'
 
@@ -27,6 +30,7 @@ const book: Theme = {
         mines: { accent: '#0a6b5a', onAccent: '#ffffff' },
         merge: { accent: '#8c4708', onAccent: '#ffffff' },
         tower: { accent: '#3f4aa3', onAccent: '#ffffff' },
+        snake: { accent: '#8f2468', onAccent: '#ffffff' },
       },
     },
     dark: {
@@ -40,10 +44,17 @@ const book: Theme = {
         mines: { accent: '#5cc7ae', onAccent: '#0d1714' },
         merge: { accent: '#e5a662', onAccent: '#1a1208' },
         tower: { accent: '#a3b0f5', onAccent: '#10132a' },
+        snake: { accent: '#ee96c9', onAccent: '#2a0c1e' },
       },
     },
   },
-  skins: { minesCell: MinesCell, mergeTile: MergeTile, towerDisk: TowerDisk, stamp: Stamp },
+  skins: {
+    minesCell: MinesCell,
+    mergeTile: MergeTile,
+    towerDisk: TowerDisk,
+    snake: { body: SnakeBody, head: SnakeHead, food: SnakeFood },
+    stamp: Stamp,
+  },
   terms: {
     light: 'Day edition',
     dark: 'Night edition',

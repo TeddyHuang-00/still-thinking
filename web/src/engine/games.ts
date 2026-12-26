@@ -1,13 +1,14 @@
 import type { GameId, Stock } from './protocol'
 
 /** Every game, in the order that the engine lists them. */
-export const games: GameId[] = ['mines', 'merge', 'tower']
+export const games: GameId[] = ['mines', 'merge', 'tower', 'snake']
 
 /** What each game makes. */
 export const makes: Record<GameId, keyof Stock> = {
   mines: 'ore',
   merge: 'alloy',
   tower: 'hours',
+  snake: 'charge',
 }
 
 /** The game that makes each resource, which lends it its colour. */

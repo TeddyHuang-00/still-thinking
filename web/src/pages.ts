@@ -5,6 +5,7 @@ import type { PageId } from './ui/Nav.svelte'
 const later = {
   merge: () => import('./games/merge/Merge.svelte'),
   tower: () => import('./games/tower/Tower.svelte'),
+  snake: () => import('./games/snake/Snake.svelte'),
   progress: () => import('./ui/Progress.svelte'),
 } satisfies Record<Exclude<PageId, 'mines'>, () => Promise<{ default: Component }>>
 

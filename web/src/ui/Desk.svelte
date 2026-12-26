@@ -95,8 +95,9 @@
   </div>
   <div class="board">
     {@render surface()}
-    <!-- Slides pay with every key press, which would be far too much to show. -->
-    {#if game !== 'merge'}<Gain resource={makes[game]} />{/if}
+    <!-- Slides pay with every key press, which would be far too much to show. A
+         snake shows what it eats by itself. -->
+    {#if game !== 'merge' && game !== 'snake'}<Gain resource={makes[game]} />{/if}
   </div>
   <div class="controls">{@render controls()}</div>
   <div class="notes">

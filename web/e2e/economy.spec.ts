@@ -22,16 +22,16 @@ test('a solved board leads to a first upgrade', async ({ page }) => {
 
 test('a chain of wins can be banked', async ({ page }) => {
   await open(page)
-  await loadSave(page, busyGame({ stock: { ore: 0, alloy: 0, hours: 0 } }))
-  await expect(page.getByRole('button', { name: 'Next board pays ×1.25' })).toBeVisible()
-  await page.getByRole('button', { name: 'Bank 7,058 ore' }).click()
-  await expect(stock(page, 'ore')).toHaveText(/^7,\d+$/)
+  await loadSave(page, busyGame({ stock: { ore: 0, alloy: 0, hours: 0, charge: 0 } }))
+  await expect(page.getByRole('button', { name: 'Next board pays ×1.5' })).toBeVisible()
+  await page.getByRole('button', { name: 'Bank 9,001 ore' }).click()
+  await expect(stock(page, 'ore')).toHaveText(/^9,\d+$/)
   await expect(page.getByRole('button', { name: /^Bank/ })).toBeHidden()
 })
 
 test('bots play real boards and earn while you watch', async ({ page }) => {
   await open(page)
-  await loadSave(page, busyGame({ stock: { ore: 0, alloy: 0, hours: 0 } }))
+  await loadSave(page, busyGame({ stock: { ore: 0, alloy: 0, hours: 0, charge: 0 } }))
   await expect(page.getByRole('heading', { name: 'Your 2 bots' })).toBeVisible()
   await expect(upgrade(page, 'minesYield')).toContainText(/in \d+/)
   const bot = page.locator('canvas').first()

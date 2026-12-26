@@ -1,4 +1,4 @@
-//! The three resources, held or priced.
+//! The four resources, held or priced.
 
 use std::ops::{Add, AddAssign, Mul, SubAssign};
 
@@ -13,35 +13,39 @@ pub struct Stock {
     pub alloy: f64,
     /// Kept by the Tower of Hanoi.
     pub hours: f64,
+    /// Made by Snake.
+    pub charge: f64,
 }
+
+const NOTHING: Stock = Stock {
+    ore: 0.0,
+    alloy: 0.0,
+    hours: 0.0,
+    charge: 0.0,
+};
 
 impl Stock {
     pub const fn ore(ore: f64) -> Self {
-        Self {
-            ore,
-            alloy: 0.0,
-            hours: 0.0,
-        }
+        Self { ore, ..NOTHING }
     }
 
     pub const fn alloy(alloy: f64) -> Self {
-        Self {
-            ore: 0.0,
-            alloy,
-            hours: 0.0,
-        }
+        Self { alloy, ..NOTHING }
     }
 
     pub const fn hours(hours: f64) -> Self {
-        Self {
-            ore: 0.0,
-            alloy: 0.0,
-            hours,
-        }
+        Self { hours, ..NOTHING }
+    }
+
+    pub const fn charge(charge: f64) -> Self {
+        Self { charge, ..NOTHING }
     }
 
     pub fn covers(self, price: Self) -> bool {
-        self.ore >= price.ore && self.alloy >= price.alloy && self.hours >= price.hours
+        self.ore >= price.ore
+            && self.alloy >= price.alloy
+            && self.hours >= price.hours
+            && self.charge >= price.charge
     }
 
     #[must_use]
@@ -50,17 +54,18 @@ impl Stock {
             ore: change(self.ore),
             alloy: change(self.alloy),
             hours: change(self.hours),
+            charge: change(self.charge),
         }
     }
 
     /// What it is worth in ore, for measuring a lifetime of work.
     pub fn value(self) -> f64 {
-        self.ore + 2.0 * self.alloy + 5.0 * self.hours
+        self.ore + 2.0 * self.alloy + 5.0 * self.hours + 10.0 * self.charge
     }
 
     /// Whether a loaded stock could have come from real play.
     pub fn is_valid(self) -> bool {
-        [self.ore, self.alloy, self.hours]
+        [self.ore, self.alloy, self.hours, self.charge]
             .iter()
             .all(|amount| amount.is_finite() && *amount >= 0.0)
     }
@@ -74,6 +79,7 @@ impl Add for Stock {
             ore: self.ore + other.ore,
             alloy: self.alloy + other.alloy,
             hours: self.hours + other.hours,
+            charge: self.charge + other.charge,
         }
     }
 }
@@ -98,6 +104,7 @@ impl Mul<f64> for Stock {
             ore: self.ore * times,
             alloy: self.alloy * times,
             hours: self.hours * times,
+            charge: self.charge * times,
         }
     }
 }

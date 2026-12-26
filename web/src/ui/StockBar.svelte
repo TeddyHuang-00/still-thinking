@@ -29,13 +29,13 @@
 <style>
   dl {
     display: flex;
-    gap: 0.5rem 1rem;
+    gap: 0.5rem clamp(0.35rem, 3vw, 1rem);
   }
 
   div {
     flex: 1;
     min-width: 0;
-    padding-left: 0.6rem;
+    padding-left: clamp(0.3rem, 1.6vw, 0.6rem);
     border-left: 4px solid var(--accent);
   }
 
@@ -54,7 +54,8 @@
   }
 
   strong {
-    font-size: 1.3rem;
+    /* Four of them fit on the narrowest phones. */
+    font-size: clamp(0.95rem, 4.7vw, 1.3rem);
     font-weight: 800;
   }
 

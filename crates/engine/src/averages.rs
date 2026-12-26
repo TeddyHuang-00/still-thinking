@@ -8,6 +8,7 @@ use crate::{
     mines::{self, MinesSize},
     pay,
     rng::Rng,
+    snake::{self, COURTS},
     tower::{self, Shape},
 };
 
@@ -39,12 +40,25 @@ const MERGE: [[Merging; 2]; 5] = [
     [merges(2.836, 0.000_353_5), merges(9.723, 0.000_061_9)],
 ];
 
+/// Charge for each move, by skill and then by court.
+const SNAKE: [[f64; 5]; 4] = [
+    [0.128, 0.148, 0.166, 0.184, 0.217],
+    [0.180, 0.240, 0.303, 0.369, 0.516],
+    [0.338, 0.419, 0.493, 0.574, 0.720],
+    [0.639, 0.816, 0.991, 1.165, 1.499],
+];
+
 pub fn ore(skill: mines::solver::Skill, size: MinesSize) -> f64 {
     MINES[skill as usize][size as usize]
 }
 
 pub fn merging(skill: merge::bot::Skill, side: u8) -> Merging {
     MERGE[skill as usize][usize::from(side > 4)]
+}
+
+pub fn charge(skill: snake::bot::Skill, side: u8) -> f64 {
+    let court = COURTS.iter().position(|&court| court == side);
+    SNAKE[skill as usize][court.unwrap_or(0)]
 }
 
 /// Hours for each move of a tower bot. Bots waste no moves, so this is exact.

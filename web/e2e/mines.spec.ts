@@ -101,6 +101,7 @@ test('dynamite clears nine squares, mines and all', async ({ page }) => {
   await expect(blast, 'a first dig needs no dynamite').not.toBeChecked()
 
   await page.keyboard.press('b')
+  await expect(blast).toBeChecked()
   const names = await board(page)
   const inner = (index: number) => index > 10 && index < 119 && index % 10 > 0 && index % 10 < 9
   const target = names.findIndex((name, index) => inner(index) && name!.endsWith('covered'))

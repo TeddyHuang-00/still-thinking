@@ -93,10 +93,16 @@
     button {
       flex: 1;
       min-height: 3.25rem;
-      padding-inline: 0.2rem;
+      padding-inline: 0.1rem;
       border-top: 4px solid transparent;
       border-bottom: 0;
-      font-size: 0.9rem;
+      font-size: clamp(0.72rem, 3.5vw, 0.9rem);
+    }
+
+    /* There is no room beside the names. */
+    .hint::after {
+      top: -0.55rem;
+      left: calc(50% - 0.25rem);
     }
   }
 </style>

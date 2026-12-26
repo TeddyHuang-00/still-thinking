@@ -11,6 +11,7 @@ use crate::{
     merge, mines, pay,
     rng::Rng,
     shop::{GameId, Owned, SHORTEST, Upgrade},
+    snake,
     stock::Stock,
     tower::{self, plan::Carry},
 };
@@ -22,6 +23,7 @@ pub enum Action {
     Mines(mines::MinesMove),
     Merge(merge::MergeMove),
     Tower(tower::TowerMove),
+    Snake(snake::SnakeMove),
     Buy(Upgrade),
     /// Changes what the bots do.
     Order(Orders),
@@ -60,7 +62,7 @@ impl std::error::Error for MoveError {}
 
 /// How much each bot adds to what boards solved by hand pay, compared with a bot
 /// that has no upgrades.
-const HELP: [f64; GameId::ALL.len()] = [1.0, 0.4, 0.5];
+const HELP: [f64; GameId::ALL.len()] = [1.0, 0.4, 0.5, 0.5];
 
 /// 2048 boards count as won at each new tile from 256 up.
 const FIRST_WIN: u8 = 8;
@@ -140,6 +142,8 @@ pub struct Game {
     mines: mines::Desk,
     merge: merge::Desk,
     tower: tower::Desk,
+    #[serde(default)]
+    snake: snake::Desk,
     helpers: Helpers,
     #[serde(skip)]
     paid: Paid,
@@ -171,9 +175,10 @@ impl Game {
             mines: mines::Desk::default(),
             merge: merge::Desk::default(),
             tower: tower::Desk::new(FIRST_TOWER),
+            snake: snake::Desk::default(),
             helpers: Helpers {
-                on: [true; 3],
-                due: [0.0; 3],
+                on: [true; GameId::ALL.len()],
+                due: [0.0; GameId::ALL.len()],
             },
             paid: Paid::default(),
         }
@@ -184,6 +189,7 @@ impl Game {
             Action::Mines(action) => self.play_mines(action)?,
             Action::Merge(action) => self.play_merge(action)?,
             Action::Tower(action) => self.play_tower(action)?,
+            Action::Snake(action) => self.play_snake(action)?,
             Action::Buy(upgrade) => self.buy(upgrade)?,
             Action::Order(orders) => {
                 if orders.plot as u32 > self.owned.level(Upgrade::MinesPlots) {
@@ -324,9 +330,42 @@ impl Game {
         Ok(())
     }
 
-    /// Lets the helpers make the moves that fall within some seconds. Time that
-    /// passes in [`Game::advance`] includes this.
-    pub fn help(&mut self, seconds: f64) {
+    fn play_snake(&mut self, action: snake::SnakeMove) -> Result<(), MoveError> {
+        if !self.owned.is_open(GameId::Snake) {
+            return Err(MoveError::NotNow);
+        }
+        let tools = self.owned.snake_tools();
+        let played = self.snake.play(action, &tools, &mut self.rng)?;
+        // Pausing often means that the player is about to do something else.
+        if action != snake::SnakeMove::Pause {
+            self.build.moved();
+        }
+        self.settle_snake(played);
+        Ok(())
+    }
+
+    fn settle_snake(&mut self, played: snake::Played) {
+        self.pay(Stock::charge(played.charge * self.worth(GameId::Snake)));
+        for _ in 0..played.wins {
+            self.win(GameId::Snake);
+        }
+    }
+
+    /// Lets some seconds pass on the player's own desks: helpers make their moves,
+    /// and a snake keeps going. Time that passes in [`Game::advance`] includes this.
+    pub fn play_on(&mut self, seconds: f64) {
+        self.help(seconds);
+        let tools = self.owned.snake_tools();
+        let played = self.snake.crawl(seconds, &tools, &mut self.rng);
+        self.settle_snake(played);
+    }
+
+    /// Seconds until something on the desk moves by itself and should be shown.
+    pub fn next_step(&self) -> Option<f64> {
+        self.snake.next_step()
+    }
+
+    fn help(&mut self, seconds: f64) {
         for game in GameId::ALL {
             let rate = self.owned.helper(game);
             // Moving tiles or disks at the same time as the player would only get
@@ -342,6 +381,7 @@ impl Game {
                     GameId::Mines => self.help_mines(),
                     GameId::Merge => self.help_merge(),
                     GameId::Tower => self.help_tower(),
+                    GameId::Snake => self.help_snake(),
                 }
             }
         }
@@ -378,6 +418,15 @@ impl Game {
         }
     }
 
+    fn help_snake(&mut self) {
+        use snake::bot::Skill;
+        let skill = self.owned.snake_skill().max(Skill::Careful);
+        let tools = self.owned.snake_tools();
+        if let Some(played) = self.snake.help(skill, &tools, &mut self.rng) {
+            self.settle_snake(played);
+        }
+    }
+
     fn win(&mut self, game: GameId) {
         if self.build.has(Talent::SharedNotes) {
             let earned = self.rates().earned;
@@ -385,6 +434,7 @@ impl Game {
                 GameId::Mines => Stock::ore(earned.ore),
                 GameId::Merge => Stock::alloy(earned.alloy),
                 GameId::Tower => Stock::hours(earned.hours),
+                GameId::Snake => Stock::charge(earned.charge),
             };
             self.earn(notes * NOTES);
         }
@@ -420,6 +470,7 @@ impl Game {
         let price = self.price(upgrade).ok_or(MoveError::NotNow)?;
         self.spend(price)?;
         let (mines, merge) = (self.owned.mines_tools(), self.owned.merge_tools());
+        let snake = self.owned.snake_tools();
         self.owned.add(upgrade);
         self.crews.hire(&self.owned);
         if upgrade == Upgrade::MergeDesk {
@@ -429,6 +480,10 @@ impl Game {
         self.merge.equip(&merge, &self.owned.merge_tools());
         if upgrade == Upgrade::TowerLoose {
             self.tower.loosen();
+        }
+        let tools = self.owned.snake_tools();
+        if tools != snake || upgrade == Upgrade::SnakeDesk {
+            self.snake.equip(&snake, &tools, &mut self.rng);
         }
         let tools = self.owned.mines_tools();
         if tools != mines {
@@ -451,7 +506,7 @@ impl Game {
         if !self.build.has(Talent::Veterans) {
             return;
         }
-        let was_open = self.owned.is_open(GameId::Merge);
+        let was_open = [GameId::Merge, GameId::Snake].map(|game| self.owned.is_open(game));
         for (upgrade, level) in [
             (Upgrade::MinesCrew, 2),
             (Upgrade::MinesLogic, 1),
@@ -460,6 +515,9 @@ impl Game {
             (Upgrade::MergeLogic, 1),
             (Upgrade::TowerDesk, 1),
             (Upgrade::TowerCrew, 2),
+            (Upgrade::SnakeDesk, 1),
+            (Upgrade::SnakeCrew, 2),
+            (Upgrade::SnakeLogic, 1),
         ] {
             while self.owned.level(upgrade) < level {
                 self.owned.add(upgrade);
@@ -467,8 +525,12 @@ impl Game {
         }
         self.owned.fill_gaps();
         self.crews.hire(&self.owned);
-        if !was_open {
+        if !was_open[0] {
             self.merge.deal(&self.owned.merge_tools(), &mut self.rng);
+        }
+        if !was_open[1] {
+            self.snake
+                .get_ready(&self.owned.snake_tools(), &mut self.rng);
         }
     }
 
@@ -493,6 +555,7 @@ impl Game {
         self.mines.clear();
         self.merge.clear();
         self.tower.clear(FIRST_TOWER);
+        self.snake.clear();
         self.call_veterans();
         Ok(())
     }
@@ -538,6 +601,8 @@ impl Game {
         // A clock that was set back must not take anything away.
         let seconds = ((now - before) / 1000.0).max(0.0);
         if seconds > AWAY {
+            // Nobody has been steering.
+            self.snake.pause();
             return Some(self.rest(seconds));
         }
         let boost = self.boost();
@@ -545,7 +610,7 @@ impl Game {
             .crews
             .work(seconds, &self.owned, boost, &mut self.stock, &mut self.rng);
         self.editions.lifetime += earned.value();
-        self.help(seconds);
+        self.play_on(seconds);
         self.build.pass(seconds);
         None
     }
@@ -628,9 +693,28 @@ impl Game {
                     .then(|| self.tower.tower.next())
                     .flatten(),
             }),
+            snake: self.snake_desk(),
             helping: self.helpers.on,
             paid: self.paid,
         }
+    }
+
+    pub fn snake_desk(&self) -> Option<SnakeDesk> {
+        self.owned.is_open(GameId::Snake).then(|| {
+            let fastest = self.owned.snake_tools().fastest;
+            let speeds = snake::Speed::ALL.into_iter();
+            SnakeDesk {
+                board: self.snake.view(),
+                paid: self.paid,
+                speeds: speeds
+                    .filter(|&speed| speed <= fastest)
+                    .map(|speed| SpeedOffer {
+                        speed,
+                        pay: speed.pay(),
+                    })
+                    .collect(),
+            }
+        })
     }
 
     pub fn paid(&self) -> Paid {
@@ -681,6 +765,7 @@ impl Game {
             && self.mines.is_valid()
             && self.merge.is_valid()
             && self.tower.is_valid()
+            && self.snake.is_valid()
             && self.helpers.due.iter().all(|due| (0.0..1.0).contains(due))
     }
 
@@ -690,6 +775,7 @@ impl Game {
             ore: amount,
             alloy: amount,
             hours: amount,
+            charge: amount,
         };
     }
 
@@ -712,7 +798,7 @@ pub struct View {
     pub offers: Vec<Offer>,
     pub crews: CrewView,
     /// What hand-solved boards are multiplied by, in the order of [`GameId`].
-    pub hand_pay: [f64; 3],
+    pub hand_pay: [f64; 4],
     pub build: BuildView,
     /// Seconds that bots keep working while the game is closed.
     pub night: f64,
@@ -721,8 +807,10 @@ pub struct View {
     pub merge: Option<MergeDesk>,
     /// Missing until the Tower of Hanoi is open.
     pub tower: Option<TowerDesk>,
+    /// Missing until Snake is open.
+    pub snake: Option<SnakeDesk>,
     /// Whether each helper is switched on, in the order of [`GameId`].
-    pub helping: [bool; 3],
+    pub helping: [bool; 4],
     pub paid: Paid,
 }
 
@@ -805,6 +893,24 @@ pub struct TowerDesk {
     pub tallest: u8,
     /// The best next move, for players with a guide.
     pub hint: Option<Carry>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+pub struct SnakeDesk {
+    pub board: snake::SnakeView,
+    /// The same as in [`View`], since a snake is shown more often than the rest.
+    pub paid: Paid,
+    /// The speeds that the player may choose from, slowest first.
+    pub speeds: Vec<SpeedOffer>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+pub struct SpeedOffer {
+    pub speed: snake::Speed,
+    /// Multiplies what every bite pays.
+    pub pay: f64,
 }
 
 #[cfg(test)]
@@ -929,10 +1035,16 @@ mod tests {
         assert_eq!(view.mines.solved, 1, "it stops at the end of a board");
         assert!(view.tower.unwrap().board.done);
         assert!(view.merge.unwrap().board.stuck);
+        assert!(view.snake.unwrap().board.status.is_over());
 
         // Later editions sell what lays out the next one.
         game.editions.number = 5;
-        for next in [Upgrade::MinesNext, Upgrade::MergeNext, Upgrade::TowerNext] {
+        for next in [
+            Upgrade::MinesNext,
+            Upgrade::MergeNext,
+            Upgrade::TowerNext,
+            Upgrade::SnakeNext,
+        ] {
             game.cheat(1e12);
             game.act(Action::Buy(next)).unwrap();
         }
@@ -943,6 +1055,7 @@ mod tests {
         assert!(view.mines.solved > 5, "{}", view.mines.solved);
         assert!(view.tower.unwrap().board.solved > 50);
         assert!(view.merge.unwrap().board.number > 1);
+        assert!(view.snake.unwrap().board.number > 2);
         assert!(game.is_valid());
     }
 
@@ -965,6 +1078,7 @@ mod tests {
         assert_eq!(after.mines, before.mines);
         assert_eq!(after.merge, before.merge);
         assert_eq!(after.tower, before.tower);
+        assert_eq!(after.snake, before.snake);
     }
 
     #[test]
@@ -977,6 +1091,26 @@ mod tests {
         let stock = game.stock;
         game.advance(100.0 * HOUR);
         assert_eq!(game.stock, stock);
+    }
+
+    #[test]
+    fn a_snake_waits_while_nobody_is_there() {
+        let mut game = Game::new(1);
+        game.advance(0.0);
+        for upgrade in [Upgrade::TowerDesk, Upgrade::SnakeDesk] {
+            game.owned.add(upgrade);
+        }
+        game.snake
+            .get_ready(&game.owned.snake_tools(), &mut game.rng);
+        let turn = snake::SnakeMove::Turn {
+            direction: Direction::Up,
+        };
+        game.act(Action::Snake(turn)).unwrap();
+        game.advance(410.0);
+        let moves = |game: &Game| game.view().snake.unwrap().board.moves;
+        assert_eq!((moves(&game), game.next_step().is_some()), (3, true));
+        game.advance(100_000.0);
+        assert_eq!((moves(&game), game.next_step()), (3, None));
     }
 
     #[test]
@@ -1001,7 +1135,8 @@ mod tests {
         assert_eq!((view.build.acclaim, view.build.pending), (4, 0));
         assert_eq!(view.stock, Stock::default());
         assert_eq!((view.merge, view.tower), (None, None));
-        assert_eq!(view.hand_pay, [1.2; 3]);
+        assert_eq!(view.snake, None);
+        assert_eq!(view.hand_pay, [1.2; 4]);
         assert_eq!(game.act(Action::Publish), Err(MoveError::NotNow));
         let price = |upgrade: Upgrade| {
             let offers = view.offers.iter();
@@ -1043,6 +1178,7 @@ mod tests {
         let view = game.view();
         assert_eq!(view.crews.boards.tower.len(), 2);
         assert_eq!(view.merge.unwrap().board.tiles.len(), 2);
+        assert_eq!(view.snake.unwrap().board.food.len(), 1);
         assert!(game.is_valid());
     }
 }

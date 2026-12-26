@@ -23,10 +23,11 @@
   const otherMode = $derived(appearance.mode === 'light' ? 'dark' : 'light')
 
   const pages = $derived.by(() => {
-    const { merge, tower, build, offers } = engine
+    const { merge, tower, snake, build, offers } = engine
     const open: PageId[] = ['mines']
     if (merge) open.push('merge')
     if (tower) open.push('tower')
+    if (snake) open.push('snake')
     if (build && (build.edition > 1 || build.pending > 0 || build.progress > IN_SIGHT)) {
       open.push('progress')
     }
@@ -44,6 +45,7 @@
     const met: (keyof Stock)[] = ['ore']
     if (engine.merge) met.push('alloy')
     if (engine.tower) met.push('hours')
+    if (engine.snake) met.push('charge')
     return met
   })
 

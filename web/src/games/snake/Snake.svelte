@@ -1,0 +1,192 @@
+<script lang="ts">
+  import { onDestroy } from 'svelte'
+  import { engine } from '../../engine/client.svelte'
+  import type { Direction, SnakeMove, Speed } from '../../engine/protocol'
+  import { text } from '../../text'
+  import { appearance } from '../../themes/appearance.svelte'
+  import Bots from '../../ui/Bots.svelte'
+  import Button from '../../ui/Button.svelte'
+  import Choice from '../../ui/Choice.svelte'
+  import Desk from '../../ui/Desk.svelte'
+  import { directions, shortcut } from '../../ui/keys'
+  import { botNotes } from '../../ui/notes'
+  import Board from './Board.svelte'
+  import Lesson from './Lesson.svelte'
+  import { paint } from './paint'
+
+  const desk = $derived(engine.snake!)
+
+  const words = text.snake
+  const Stamp = $derived(appearance.theme!.skins.stamp)
+  const board = $derived(desk.board)
+  const live = $derived(board.status === 'live')
+  const over = $derived(board.status === 'crashed' || board.status === 'full')
+  const status = $derived.by(() => {
+    switch (board.status) {
+      case 'fresh':
+        return words.fresh
+      case 'braked':
+        return words.braked
+      case 'shed':
+        return words.shed
+      case 'crashed':
+        return words.crashed(board.bites)
+      case 'full':
+        return words.full
+      case 'waiting':
+        return board.speed === 'own' ? words.bites(board.bites) : words.paused
+      case 'live':
+        return words.bites(board.bites)
+    }
+  })
+  const chips = $derived([
+    ...(board.brakes > 0 ? [text.chips.brakes(board.brakes)] : []),
+    ...(board.skins > 0 ? [text.chips.skins(board.skins)] : []),
+    ...(board.best > 0 ? [text.chips.longest(board.best)] : []),
+  ])
+  const speeds = $derived(
+    Object.fromEntries(
+      desk.speeds.map(({ speed, pay }) => [speed, words.choice(words.speeds[speed], pay)]),
+    ) as Record<Speed, string>,
+  )
+
+  const cross: [Direction, string][] = [
+    ['up', '↑'],
+    ['left', '←'],
+    ['down', '↓'],
+    ['right', '→'],
+  ]
+
+  function play(detail: SnakeMove) {
+    engine.act({ type: 'snake', detail })
+  }
+
+  function turn(direction: Direction) {
+    if (!over) play({ type: 'turn', direction })
+  }
+
+  const pause = () => engine.pause()
+
+  /** What a tap or the space bar does. */
+  function rest() {
+    // Asks to pause even if no step was seen yet, for the quickest of fingers.
+    play({ type: over ? 'new' : 'pause' })
+  }
+
+  /** Whether arrow keys choose a speed. After a click they should steer again. */
+  let choosing = $state(false)
+
+  function onkeydown(event: KeyboardEvent) {
+    const key = shortcut(event)
+    const on = event.target as Element
+    if (!key || choosing) return
+    const direction = directions[key]
+    if (direction) {
+      event.preventDefault()
+      // From here on, the space bar is for pausing and not for a clicked button.
+      if (on instanceof HTMLElement) on.blur()
+      // Holding a key down is a way to move, but only at your own pace.
+      if (!event.repeat || board.speed === 'own') turn(direction)
+    } else if (key === ' ' && !on.matches('button')) {
+      event.preventDefault()
+      rest()
+    } else if (key === 'n') play({ type: 'new' })
+  }
+
+  // A snake must never run into a wall while nobody is looking.
+  onDestroy(pause)
+</script>
+
+<svelte:window {onkeydown} onblur={pause} />
+<svelte:document onvisibilitychange={pause} />
+
+<Desk
+  game="snake"
+  heading={words.heading(board.number)}
+  {status}
+  bad={board.status === 'crashed'}
+  {chips}
+>
+  {#snippet surface()}
+    <Board board={desk.board} paid={desk.paid} onturn={turn} ontap={rest} />
+    {#if desk.board.status === 'full'}
+      <div class="stamp"><Stamp text={words.stamp} /></div>
+    {/if}
+  {/snippet}
+
+  {#snippet lesson(card)}<Lesson {card} />{/snippet}
+
+  {#snippet controls()}
+    <div class="controls">
+      <div class="cross">
+        {#each cross as [direction, arrow] (direction)}
+          <!-- Reacts to the touch itself, since a click would come too late. -->
+          <Button
+            aria-label={words.turn[direction]}
+            style="grid-area: {direction}"
+            onpointerdown={(event) => {
+              event.preventDefault()
+              turn(direction)
+            }}
+            onclick={(event) => event.detail === 0 && turn(direction)}
+          >
+            {arrow}
+          </Button>
+        {/each}
+      </div>
+      <div class="buttons">
+        <Button disabled={!live} onclick={pause}>{words.pause}</Button>
+        <Button solid={over} onclick={() => play({ type: 'new' })}>{words.newRun}</Button>
+      </div>
+      <div
+        onfocusin={(event) => (choosing = (event.target as Element).matches(':focus-visible'))}
+        onfocusout={() => (choosing = false)}
+      >
+        <Choice
+          legend={words.speed}
+          options={speeds}
+          value={board.speed}
+          onchoose={(speed) => play({ type: 'speed', speed })}
+        />
+      </div>
+    </div>
+  {/snippet}
+
+  {#snippet bots()}
+    <Bots boards={engine.crews!.boards.snake} {paint} notes={botNotes('snake')} />
+  {/snippet}
+</Desk>
+
+<style>
+  .controls {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .stamp {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+
+  .cross {
+    display: none;
+    grid-template: '. up .' 3.25rem 'left down right' 3.25rem / 1fr 1fr 1fr;
+    gap: 0.4rem;
+    touch-action: none;
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .cross {
+      display: grid;
+    }
+  }
+</style>

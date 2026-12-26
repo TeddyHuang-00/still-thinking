@@ -9,6 +9,7 @@ use crate::{
     pay,
     rng::Rng,
     shop::{GameId, Owned, Upgrade},
+    snake,
     stock::Stock,
     tower,
 };
@@ -78,6 +79,8 @@ pub struct Crews {
     mines: Crew<mines::bot::Bot>,
     merge: Crew<merge::bot::Bot>,
     tower: Crew<tower::Bot>,
+    #[serde(default)]
+    snake: Crew<snake::bot::Bot>,
 }
 
 /// Multiplies what the bots of each game earn.
@@ -97,6 +100,9 @@ impl Crews {
         self.tower.bots.resize_with(count(GameId::Tower), || {
             tower::Bot::new(owned.tower_shape())
         });
+        self.snake
+            .bots
+            .resize_with(count(GameId::Snake), || snake::bot::Bot::new(owned.court()));
     }
 
     /// Plays real boards for some seconds. 2048 boards are paid for from `stock`,
@@ -145,6 +151,12 @@ impl Crews {
             }
         });
         stock.hours += earned.hours;
+
+        let (skill, side) = (owned.snake_skill(), owned.court());
+        self.snake.work(moves(GameId::Snake), |bot| {
+            earned.charge += bot.step(skill, side, rng) * worth(GameId::Snake);
+        });
+        stock.charge += earned.charge;
         earned
     }
 
@@ -159,6 +171,7 @@ impl Crews {
                 ore: averages::ore(owned.mines_skill(), self.orders.plot) * worth(GameId::Mines),
                 alloy: merging.alloy * worth(GameId::Merge) * working,
                 hours: averages::hours(owned.tower_shape()) * worth(GameId::Tower),
+                charge: averages::charge(owned.snake_skill(), owned.court()) * worth(GameId::Snake),
             },
             ore_used: merging.boards * moves(GameId::Merge) * owned.board_price() * working,
         }
@@ -170,6 +183,8 @@ impl Crews {
             && self.tower.is_valid(owned.crew(GameId::Tower))
             && self.merge.bots.iter().all(merge::bot::Bot::is_valid)
             && self.tower.bots.iter().all(tower::Bot::is_valid)
+            && self.snake.is_valid(owned.crew(GameId::Snake))
+            && self.snake.bots.iter().all(snake::bot::Bot::is_valid)
             && self.orders.plot as usize <= plots
     }
 
@@ -193,6 +208,12 @@ impl Crews {
                 .bots
                 .iter()
                 .map(|bot| bot.tower.pegs.clone())
+                .collect(),
+            snake: self
+                .snake
+                .bots
+                .iter()
+                .map(|bot| bot.court.picture())
                 .collect(),
         }
     }
@@ -246,6 +267,8 @@ pub struct CrewBoards {
     pub merge: Vec<Vec<u8>>,
     /// The disks on each peg, from the bottom up.
     pub tower: Vec<Vec<Vec<u8>>>,
+    /// See [`snake::court::Court::picture`] for the meaning of each character.
+    pub snake: Vec<String>,
 }
 
 #[cfg(test)]
@@ -273,6 +296,10 @@ mod tests {
             (Upgrade::MergeLogic, 2),
             (Upgrade::TowerDesk, 1),
             (Upgrade::TowerCrew, 2),
+            (Upgrade::SnakeDesk, 1),
+            (Upgrade::SnakeCrew, 4),
+            (Upgrade::SnakePace, 6),
+            (Upgrade::SnakeLogic, 1),
         ])
     }
 
@@ -284,14 +311,15 @@ mod tests {
         let (mut stock, mut rng) = (Stock::ore(1e6), Rng::new(3));
         let mut lived = Stock::default();
         for _ in 0..8 * 3600 {
-            lived += crews.work(1.0, &owned, [1.0; 3], &mut stock, &mut rng);
+            lived += crews.work(1.0, &owned, [1.0; 4], &mut stock, &mut rng);
         }
         let used = 1e6 + lived.ore - stock.ore;
-        let (expected, expected_used) = crews.rates(&owned, [1.0; 3]).over(8.0 * 3600.0, 1e6);
+        let (expected, expected_used) = crews.rates(&owned, [1.0; 4]).over(8.0 * 3600.0, 1e6);
         for (lived, expected) in [
             (lived.ore, expected.ore),
             (lived.alloy, expected.alloy),
             (lived.hours, expected.hours),
+            (lived.charge, expected.charge),
             (used, expected_used),
         ] {
             assert!((lived / expected - 1.0).abs() < 0.05, "{lived} {expected}");
@@ -310,10 +338,10 @@ mod tests {
         crews.hire(&owned);
         let (mut stock, mut rng) = (Stock::ore(250.0), Rng::new(3));
         for _ in 0..2_000 {
-            crews.work(1.0, &owned, [1.0; 3], &mut stock, &mut rng);
+            crews.work(1.0, &owned, [1.0; 4], &mut stock, &mut rng);
             assert!(stock.is_valid());
         }
-        let (gained, used) = crews.rates(&owned, [1.0; 3]).over(1000.0, 0.0);
+        let (gained, used) = crews.rates(&owned, [1.0; 4]).over(1000.0, 0.0);
         assert!((used - gained.ore).abs() < 1e-6 && gained.alloy > 0.0);
     }
 
@@ -324,9 +352,9 @@ mod tests {
         crews.orders.merging = false;
         crews.hire(&owned);
         let (mut stock, mut rng) = (Stock::ore(1e6), Rng::new(3));
-        let earned = crews.work(100.0, &owned, [1.0; 3], &mut stock, &mut rng);
+        let earned = crews.work(100.0, &owned, [1.0; 4], &mut stock, &mut rng);
         assert_eq!(earned.alloy, 0.0);
         assert!(stock.ore >= 1e6);
-        assert_eq!(crews.rates(&owned, [1.0; 3]).ore_used, 0.0);
+        assert_eq!(crews.rates(&owned, [1.0; 4]).ore_used, 0.0);
     }
 }

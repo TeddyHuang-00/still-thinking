@@ -1,6 +1,6 @@
 //! Versioned save files.
 //!
-//! A save is JSON: `{"version": 3, "game": {…}}`. When the shape of [`Game`]
+//! A save is JSON: `{"version": 4, "game": {…}}`. When the shape of [`Game`]
 //! changes, raise [`VERSION`], add a step to [`upgrade`], and add a file to
 //! `tests/saves` so that old saves are known to keep loading. Something new that
 //! can start from its default needs only `#[serde(default)]`.
@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 
 use crate::{game::Game, shop::Owned};
 
-pub const VERSION: u32 = 3;
+pub const VERSION: u32 = 4;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum LoadError {
@@ -77,6 +77,7 @@ fn upgrade(version: u32, game: Value) -> Result<Value, LoadError> {
     match version {
         1 => upgrade(2, add_economy(game)),
         2 => upgrade(3, add_tools(game)?),
+        3 => upgrade(4, add_snake(game)),
         VERSION => Ok(game),
         other => Err(LoadError::Damaged(format!("unknown format {other}"))),
     }
@@ -164,6 +165,21 @@ fn add_tools(mut game: Value) -> Result<Value, LoadError> {
         }
     }
     Ok(game)
+}
+
+/// Version 3 had three games, and kept some lists with a place for each.
+fn add_snake(mut game: Value) -> Value {
+    for (path, new) in [
+        ("/helpers/on", json!(true)),
+        ("/helpers/due", json!(0.0)),
+        ("/build/form/training", json!(0.0)),
+    ] {
+        if let Some(Value::Array(games)) = game.pointer_mut(path) {
+            games.push(new);
+        }
+    }
+    add(game.pointer_mut("/stock"), json!({ "charge": 0.0 }));
+    game
 }
 
 /// Adds fields to a part of a save. A part that is missing is found out later.

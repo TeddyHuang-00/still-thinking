@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { busyGame, cell, go, loadSave, open, plainTower } from './helpers'
 
-const pages = ['Minesweeper', '2048', 'Hanoi', 'Editions']
+const pages = ['Minesweeper', '2048', 'Hanoi', 'Snake', 'Editions']
 
 /** Faults on the page as it looks once everything has arrived. */
 async function faults(page: Page) {
@@ -43,6 +43,8 @@ test('works in a theme that has nothing to do with paper', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '2048 No. 1' })).toBeVisible()
   await go(page, 'Hanoi')
   await expect(page.getByRole('heading', { name: 'Tower of Hanoi No. 1' })).toBeVisible()
+  await go(page, 'Snake')
+  await expect(page.getByRole('heading', { name: 'Snake No. 1' })).toBeVisible()
 })
 
 test('the chosen edition is remembered', async ({ page }) => {
@@ -60,7 +62,7 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   await page.getByRole('button', { name: 'How to play' }).click()
   expect(await overflow(), 'cards').toBeLessThanOrEqual(0)
   await page.getByRole('button', { name: 'Let’s play' }).click()
-  const stock = { ore: 123_456, alloy: 98_765.4, hours: 0.0123 }
+  const stock = { ore: 123_456, alloy: 98_765.4, hours: 0.0123, charge: 99_999 }
   // Without a head start, new boards are untouched and may be swapped freely.
   await loadSave(page, busyGame({ stock, owned: { minesOpening: 0, minesPlots: 4 } }))
   const sizes = page.getByRole('group', { name: 'Board size' })
@@ -122,6 +124,10 @@ test('nothing moves for players who prefer less motion', async ({ page }) => {
   await page.waitForTimeout(300)
   await page.keyboard.press('u')
   await page.waitForTimeout(300)
+  await go(page, 'Snake')
+  await page.keyboard.press('n')
+  await page.keyboard.press('ArrowUp')
+  await page.waitForTimeout(600)
   const moves = await page.evaluate(() => [...(window as unknown as { moves: Set<string> }).moves])
   expect(moves).toEqual([])
 })

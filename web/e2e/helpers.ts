@@ -13,7 +13,7 @@ export const board = (page: Page) =>
 /** Opens the game as somebody who has read the picture cards before. */
 export async function open(page: Page, path = '/') {
   await page.addInitScript(() => {
-    localStorage.setItem('back-page:met', JSON.stringify(['mines', 'merge', 'tower']))
+    localStorage.setItem('back-page:met', JSON.stringify(['mines', 'merge', 'tower', 'snake']))
   })
   await page.goto(path)
   await expect(cell(page, 0)).toBeVisible()
@@ -56,7 +56,7 @@ export async function loadSave(page: Page, save: string) {
 /** Parts of a save that tests change. */
 interface Changes {
   clock?: number
-  stock?: { ore: number; alloy: number; hours: number }
+  stock?: { ore: number; alloy: number; hours: number; charge: number }
   editions?: { number: number; acclaim: number; lifetime: number; can_forget: boolean }
   /** Levels that differ from two of everything. */
   owned?: Record<string, number>
@@ -66,7 +66,7 @@ interface Changes {
 
 /** A game with every page open and two bots in each game. */
 export function busyGame({ owned, editions, helping = false, ...changes }: Changes = {}): string {
-  const path = join(import.meta.dirname, '../../crates/engine/tests/saves/v3.json')
+  const path = join(import.meta.dirname, '../../crates/engine/tests/saves/v4.json')
   const save = JSON.parse(readFileSync(path, 'utf8'))
   Object.assign(
     save.game.editions,
@@ -83,11 +83,20 @@ export function busyGame({ owned, editions, helping = false, ...changes }: Chang
 /** Without these, a tower has three pegs and disks move one at a time. */
 export const plainTower = { towerPeg: 0, towerGrip: 0 }
 
+/** Without these, a snake is on a court of 10 by 10 with one piece of food. */
+export const plainSnake = {
+  snakeCourt: 0,
+  snakeFood: 0,
+  snakeSkin: 0,
+  snakeHelper: 0,
+  snakeBrake: 0,
+}
+
 export const upgrade = (page: Page, id: string) => page.locator(`[data-upgrade="${id}"]`)
 
 export const go = (page: Page, name: string) =>
   page.getByRole('navigation').getByRole('button', { name }).click()
 
 /** What the page says is in stock, such as "1.33M". */
-export const stock = (page: Page, name: 'ore' | 'alloy' | 'hours') =>
+export const stock = (page: Page, name: 'ore' | 'alloy' | 'hours' | 'charge') =>
   page.locator(`[data-stock="${name}"]`)

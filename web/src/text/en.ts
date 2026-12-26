@@ -213,6 +213,69 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => 'Your helper sets up the next tower',
     tip: 'Your helper now goes from tower to tower.',
   },
+  snakeDesk: { name: 'Open Snake', effect: () => 'A new game, which pays charge' },
+  snakeYield: { name: 'Juicier food', effect: multiplies('charge') },
+  snakeCrew: { name: 'Hire a bot', effect: crew },
+  snakePace: { name: 'Quicker bots', effect: pace },
+  snakeLogic: {
+    name: 'Teach foresight',
+    effect: levels(
+      'Bots keep out of tight corners',
+      'Bots always leave a way out',
+      'Bots fill the whole court',
+    ),
+    tip: 'Your bots just got smarter. A helping hand on your own court learns the same.',
+  },
+  snakeCourt: {
+    name: 'Larger courts',
+    effect: (now, next) => `${now} × ${now} → ${next} × ${next} squares`,
+    tip: 'From the next run on, there is more room, and every bite pays more.',
+  },
+  snakeSpeed: {
+    name: 'Faster speeds',
+    effect: levels('Choose Fast, which pays ×1.4', 'Choose Frantic, which pays ×2'),
+    tip: 'Pick the speed below the court, whenever you like.',
+  },
+  snakeFood: {
+    name: 'Second helping',
+    effect: (_, next) => `${next + 1} pieces of food at once`,
+    tip: 'More food lies around now, so the next bite is never far.',
+  },
+  snakeGold: {
+    name: 'Golden food',
+    effect: () => 'Every few bites, a star that pays ×5',
+    tip: 'Stars pay five bites at once, but don’t stay for long.',
+  },
+  snakeBrake: {
+    name: 'Cold feet',
+    effect: (_, next) => `Stop just before a crash, ${repeats(next)} a run`,
+    tip: 'Your snake now stops at the last moment. Take your time and pick a way out.',
+  },
+  snakeSkin: {
+    name: 'Shed skin',
+    effect: (_, next) => `A crash costs half your tail, ${repeats(next)} a run`,
+    tip: 'You lose half the tail but go on, and bites keep paying as much as before.',
+  },
+  snakeHelper: {
+    name: 'Helping hand',
+    effect: (_, next) => `Steers while you pause, ${every(next)}`,
+    tip: 'Pause for two seconds and it takes over. Any turn of yours takes back control.',
+  },
+  snakeOpen: {
+    name: 'Open walls',
+    effect: () => 'Leave on one side, come in on the other',
+    tip: 'Walls are open now. Only your own tail can stop you.',
+  },
+  snakeReach: {
+    name: 'Long tongue',
+    effect: (_, next) => `Catch food ${next === 1 ? 'a square' : `${next} squares`} ahead`,
+    tip: 'Food straight ahead is yours before you reach it.',
+  },
+  snakeNext: {
+    name: 'Endless runs',
+    effect: () => 'Your helper starts the next run',
+    tip: 'Your helper now goes from run to run.',
+  },
   nights: {
     name: 'Longer nights',
     effect: (now, next) => `${now} → ${next} h of bots while you’re away`,
@@ -240,6 +303,7 @@ const games: Record<GameId, string> = {
   mines: 'Minesweeper',
   merge: '2048',
   tower: 'Hanoi',
+  snake: 'Snake',
 }
 
 /** What to press, and what it does. */
@@ -301,7 +365,7 @@ export const en = {
     confirm: 'Discard it',
     cancel: 'Keep playing',
   },
-  stock: { ore: 'Ore', alloy: 'Alloy', hours: 'Hours' },
+  stock: { ore: 'Ore', alloy: 'Alloy', hours: 'Hours', charge: 'Charge' },
   rate: (each: number) => (each === 0 ? '' : `${each > 0 ? '+' : '−'}${amount(Math.abs(each))}/s`),
   amount,
   price,
@@ -376,6 +440,23 @@ export const en = {
       ],
       touch: [['Tap', 'lift, then drop']],
     },
+    snake: {
+      cards: [
+        'Steer to the food. You set off with your first turn.',
+        'Every bite makes you longer, and the next one pays more.',
+        'Walls and your own tail end the run. What you earned is yours.',
+      ],
+      mouse: [],
+      keys: [
+        ['←↑↓→', 'steer'],
+        ['Space', 'pause'],
+        ['N', 'new run'],
+      ],
+      touch: [
+        ['Swipe', 'steer'],
+        ['Tap', 'pause'],
+      ],
+    },
   } satisfies { open: string; close: string } & Record<GameId, HowTo>,
   tip: { close: 'Got it' },
   helper: 'Helping hand',
@@ -417,6 +498,18 @@ export const en = {
     best: (tile: number) => ({
       label: `Best ${tile}`,
       about: 'The highest tile you have ever made.',
+    }),
+    longest: (bites: number) => ({
+      label: `Best ${bites}`,
+      about: 'The most bites you have ever had in one run.',
+    }),
+    brakes: (stops: number) => ({
+      label: stops === 1 ? '1 stop' : `${stops} stops`,
+      about: 'Your snake stops just before a crash, as often as this in this run.',
+    }),
+    skins: (skins: number) => ({
+      label: skins === 1 ? '1 spare skin' : `${skins} spare skins`,
+      about: 'A crash costs half the tail instead of the run.',
     }),
   },
   away: {
@@ -527,6 +620,34 @@ export const en = {
       wrongFlag: 'flagged by mistake',
       open: (near: number) => (near === 0 ? 'clear' : `${near}`),
     },
+  },
+  snake: {
+    heading: (number: number) => `Snake No. ${number}`,
+    fresh: 'Pick a direction to set off.',
+    bites: (bites: number) => (bites === 1 ? '1 bite' : `${count(bites)} bites`),
+    paused: 'Paused. Any turn goes on.',
+    braked: 'Phew! Pick a way out.',
+    shed: 'That cost half your tail. Go on!',
+    crashed: (bites: number) => `Ouch! That was ${bites === 1 ? '1 bite' : `${bites} bites`}.`,
+    full: 'You filled the whole court!',
+    stamp: 'Full',
+    speed: 'Speed, and what bites pay',
+    speeds: {
+      own: 'My pace',
+      slow: 'Slow',
+      normal: 'Normal',
+      fast: 'Fast',
+      frantic: 'Frantic',
+    },
+    choice: (speed: string, pay: number) => `${speed} ×${times(pay)}`,
+    newRun: 'New run',
+    pause: 'Pause',
+    turn: { left: 'Turn left', up: 'Turn up', down: 'Turn down', right: 'Turn right' },
+    headings: { left: 'left', up: 'up', down: 'down', right: 'right' },
+    court: (side: number) => `Snake court, ${side} by ${side}`,
+    place: (row: number, column: number) => `row ${row}, column ${column}`,
+    situation: (head: string, heading: string, food: string[]) =>
+      `Head at ${head}, going ${heading}. Food at ${food.join(' and at ')}.`,
   },
   copied: 'Copied',
   copyFailed: 'The browser blocked copying',

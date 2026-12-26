@@ -39,6 +39,7 @@ class EngineClient {
   mines = $derived(this.view?.mines)
   merge = $derived(this.view?.merge)
   tower = $derived(this.view?.tower)
+  snake = $derived(this.view?.snake)
   crews = $derived(this.view?.crews)
   offers = $derived(this.view?.offers)
   build = $derived(this.view?.build)
@@ -65,6 +66,11 @@ class EngineClient {
   act(action: Action) {
     this.#send({ type: 'act', action })
     this.onact?.(action)
+  }
+
+  /** Stops what moves by itself, for when the player looks elsewhere. */
+  pause() {
+    if (this.snake?.board.status === 'live') this.act({ type: 'snake', detail: { type: 'pause' } })
   }
 
   level(upgrade: Upgrade): number {
@@ -96,6 +102,9 @@ class EngineClient {
       case 'view':
         this.view = merged(this.view, update.view)
         if (this.phase.name !== 'playing') this.phase = { name: 'playing' }
+        break
+      case 'snake':
+        if (this.view) this.view = { ...this.view, snake: update.snake }
         break
       case 'absence':
         this.absence = update.absence

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import { engine } from '../engine/client.svelte'
 
   interface Props {
     heading: string
@@ -15,7 +16,10 @@
   const id = $props.id()
   let dialog: HTMLDialogElement
 
-  $effect(() => dialog.showModal())
+  $effect(() => {
+    dialog.showModal()
+    engine.pause()
+  })
 
   function onclick(event: MouseEvent) {
     // The dialog fills its own box with content, so only its backdrop hits this.

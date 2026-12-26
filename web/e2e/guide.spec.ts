@@ -27,7 +27,7 @@ test('a new tool comes with one tip', async ({ page }) => {
   await open(page)
   await loadSave(
     page,
-    busyGame({ owned: { mergeHammer: 1 }, stock: { ore: 0, alloy: 1e9, hours: 0 } }),
+    busyGame({ owned: { mergeHammer: 1 }, stock: { ore: 0, alloy: 1e9, hours: 0, charge: 0 } }),
   )
   await go(page, '2048')
   await upgrade(page, 'mergeHammer').click()

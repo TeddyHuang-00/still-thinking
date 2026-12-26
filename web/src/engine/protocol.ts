@@ -1,6 +1,6 @@
-import type { Absence, Action, View } from './pkg/engine'
+import type { Absence, Action, SnakeDesk, View } from './pkg/engine'
 
-export type { Absence, Action, View }
+export type { Absence, Action, SnakeDesk, View }
 export type {
   BuildView,
   Carry,
@@ -14,6 +14,8 @@ export type {
   MinesStatus,
   MinesView,
   Offer,
+  SnakeMove,
+  Speed,
   Stock,
   Talent,
   Tile,
@@ -34,6 +36,8 @@ export type Request =
 
 export type Update =
   | { type: 'view'; view: View }
+  /** A snake moves more often than views are sent. */
+  | { type: 'snake'; snake: SnakeDesk }
   /** What the bots did while the game was closed. */
   | { type: 'absence'; absence: Absence }
   /** Another tab has the game open, so this one must not write saves. */

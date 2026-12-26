@@ -1,6 +1,9 @@
 import type { Theme } from '../types'
 import MergeTile from './MergeTile.svelte'
 import MinesCell from './MinesCell.svelte'
+import SnakeBody from './SnakeBody.svelte'
+import SnakeFood from './SnakeFood.svelte'
+import SnakeHead from './SnakeHead.svelte'
 import Stamp from './Stamp.svelte'
 import TowerDisk from './TowerDisk.svelte'
 
@@ -24,6 +27,7 @@ const plain: Theme = {
         mines: { accent: '#0000cc', onAccent: '#ffffff' },
         merge: { accent: '#880088', onAccent: '#ffffff' },
         tower: { accent: '#006600', onAccent: '#ffffff' },
+        snake: { accent: '#775500', onAccent: '#ffffff' },
       },
     },
     dark: {
@@ -37,10 +41,17 @@ const plain: Theme = {
         mines: { accent: '#99bbff', onAccent: '#000000' },
         merge: { accent: '#ff99ff', onAccent: '#000000' },
         tower: { accent: '#99ff99', onAccent: '#000000' },
+        snake: { accent: '#ffdd66', onAccent: '#000000' },
       },
     },
   },
-  skins: { minesCell: MinesCell, mergeTile: MergeTile, towerDisk: TowerDisk, stamp: Stamp },
+  skins: {
+    minesCell: MinesCell,
+    mergeTile: MergeTile,
+    towerDisk: TowerDisk,
+    snake: { body: SnakeBody, head: SnakeHead, food: SnakeFood },
+    stamp: Stamp,
+  },
   terms: {
     light: 'Light',
     dark: 'Dark',

@@ -33,7 +33,7 @@
     ),
   )
   /** What a price is worth in ore, which only changes when something is bought. */
-  const worth = ({ ore, alloy, hours }: Stock) => ore + 2 * alloy + 5 * hours
+  const worth = ({ ore, alloy, hours, charge }: Stock) => ore + 2 * alloy + 5 * hours + 10 * charge
   const tools = $derived(
     open.filter(({ offer }) => offer.tool).sort((a, b) => worth(a.price) - worth(b.price)),
   )

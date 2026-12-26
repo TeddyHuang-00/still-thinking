@@ -17,6 +17,8 @@ const SAVE_EVERY_MS = 10_000
 let engine: Engine | undefined
 let storage: Storage | undefined
 let savedAt = 0
+/** Wakes up for the next move of a snake. */
+let step: ReturnType<typeof setTimeout> | undefined
 
 const post = (update: Update) => self.postMessage(update)
 
@@ -40,6 +42,20 @@ function use(next: Engine) {
 function pass() {
   const absence = engine?.advance(Date.now())
   if (absence) post({ type: 'absence', absence })
+  waitForStep()
+}
+
+/** Ticks are too far apart, and too irregular, for a snake to move with them. */
+function waitForStep() {
+  clearTimeout(step)
+  const wait = engine?.nextStep()
+  if (wait !== undefined) step = setTimeout(showStep, wait)
+}
+
+function showStep() {
+  pass()
+  const snake = engine?.snake()
+  if (snake) post({ type: 'snake', snake })
 }
 
 function show() {
@@ -121,6 +137,7 @@ function act(action: Action) {
     if (error instanceof WebAssembly.RuntimeError) throw error
     console.warn(messageOf(error))
   }
+  waitForStep()
   show()
   save()
 }

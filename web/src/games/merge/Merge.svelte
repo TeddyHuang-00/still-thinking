@@ -8,7 +8,7 @@
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
   import { botNotes } from '../../ui/notes'
-  import { shortcut } from '../../ui/keys'
+  import { directions, shortcut } from '../../ui/keys'
   import { arrive } from '../../ui/motion'
   import Board from './Board.svelte'
   import Lesson from './Lesson.svelte'
@@ -42,16 +42,6 @@
     ['down', '↓'],
     ['right', '→'],
   ]
-  const keys: Record<string, Direction> = {
-    arrowleft: 'left',
-    arrowright: 'right',
-    arrowup: 'up',
-    arrowdown: 'down',
-    a: 'left',
-    d: 'right',
-    w: 'up',
-    s: 'down',
-  }
 
   function play(detail: MergeMove) {
     engine.act({ type: 'merge', detail })
@@ -80,9 +70,9 @@
   function onkeydown(event: KeyboardEvent) {
     const key = shortcut(event)
     if (!key || asking) return
-    if (keys[key]) {
+    if (directions[key]) {
       event.preventDefault()
-      slide(keys[key])
+      slide(directions[key])
     } else if (key === 'n') ask()
     else if (key === 'u' && board.undos > 0) play({ type: 'undo' })
     else if (key === 'h' && board.hammers > 0) swinging = !swinging

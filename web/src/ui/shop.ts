@@ -43,6 +43,21 @@ export const played: Record<Upgrade, GameId> = {
   towerHelper: 'tower',
   towerLoose: 'tower',
   towerNext: 'tower',
+  snakeDesk: 'snake',
+  snakeYield: 'snake',
+  snakeCrew: 'snake',
+  snakePace: 'snake',
+  snakeLogic: 'snake',
+  snakeCourt: 'snake',
+  snakeSpeed: 'snake',
+  snakeFood: 'snake',
+  snakeGold: 'snake',
+  snakeBrake: 'snake',
+  snakeSkin: 'snake',
+  snakeHelper: 'snake',
+  snakeOpen: 'snake',
+  snakeReach: 'snake',
+  snakeNext: 'snake',
   nights: 'tower',
   overtime: 'tower',
   calendar: 'tower',
@@ -52,5 +67,6 @@ export const played: Record<Upgrade, GameId> = {
 export function soldOn(upgrade: Upgrade): GameId {
   if (upgrade === 'mergeDesk') return 'mines'
   if (upgrade === 'towerDesk') return 'merge'
+  if (upgrade === 'snakeDesk') return 'tower'
   return played[upgrade]
 }

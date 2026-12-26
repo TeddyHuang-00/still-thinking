@@ -269,8 +269,7 @@ impl Bot {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    const SIDES: [u8; 5] = [10, 12, 14, 16, 20];
+    use crate::snake::COURTS;
 
     /// Plays whole runs and returns the bites in each.
     fn play(skill: Skill, side: u8, runs: usize) -> Vec<u32> {
@@ -289,7 +288,7 @@ mod tests {
 
     #[test]
     fn a_circuit_visits_every_cell_and_closes() {
-        for side in SIDES {
+        for side in COURTS {
             let court = Court::new(side, false);
             let area = court.area() as u16;
             let mut cells: Vec<u16> = (0..area).collect();
@@ -306,7 +305,7 @@ mod tests {
     /// This also shows that every court can be filled.
     #[test]
     fn bots_on_a_circuit_fill_every_court() {
-        for (side, runs) in SIDES.into_iter().zip([60, 40, 20, 10, 4]) {
+        for (side, runs) in COURTS.into_iter().zip([60, 40, 20, 10, 4]) {
             let full = u32::from(side) * u32::from(side) - SHORTEST as u32;
             assert_eq!(play(Skill::Circuit, side, runs), vec![full; runs]);
         }
