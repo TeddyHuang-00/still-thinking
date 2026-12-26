@@ -1,5 +1,3 @@
-import '@fontsource-variable/besley/wght.css'
-import '@fontsource-variable/libre-franklin/wght.css'
 import './fonts.css'
 import type { Theme } from '../types'
 import MergeTile from './MergeTile.svelte'

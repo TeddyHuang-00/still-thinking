@@ -1,6 +1,5 @@
-/* Loaded after the full fonts, so that these small copies are used for every
-   character they have. Browsers fetch the full files only for the others, as long
-   as both state the same weights. See `scripts/fonts.mjs`. */
+/* Small copies with only the characters that the game uses. The system's fonts step
+   in for all others, such as arrows. See `scripts/fonts.mjs`. */
 
 @font-face {
   font-family: 'Besley Variable';

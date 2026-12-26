@@ -115,7 +115,9 @@ test('the first load is under 300 kB', async ({ page }) => {
   page.on('response', (response) => {
     sizes.push(response.body().then((body) => gzipSync(body).length))
   })
-  await open(page)
+  // Not with `open`, because newcomers get to see the picture cards as well.
+  await page.goto('/')
+  await expect(page.getByRole('dialog')).toBeVisible()
   await page.waitForLoadState('networkidle')
   const total = (await Promise.all(sizes)).reduce((sum, size) => sum + size, 0)
   console.log(`first load: ${Math.round(total / 1000)} kB gzipped`)
