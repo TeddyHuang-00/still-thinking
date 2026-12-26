@@ -8,6 +8,7 @@ pub mod build;
 pub mod cells;
 pub mod crew;
 pub mod each;
+pub mod gallery;
 pub mod game;
 pub mod grid;
 pub mod merge;
