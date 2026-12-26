@@ -5,6 +5,8 @@
   import { appearance } from '../themes/appearance.svelte'
   import Button from './Button.svelte'
   import Confirm from './Confirm.svelte'
+  import Icon from './Icon.svelte'
+  import { icons } from './icons'
 
   let { build }: { build: BuildView } = $props()
 
@@ -49,6 +51,18 @@
         {#if build.pending > 0}<span>{words.gain(build.pending)}</span>{/if}
       </div>
     </Confirm>
+    {#if build.coming.length > 0}
+      <h3 class="coming">{words.coming}</h3>
+      <ul>
+        {#each build.coming as upgrade (upgrade)}
+          <li>
+            <Icon path={icons[upgrade] ?? ''} />
+            <strong>{text.shop.upgrades[upgrade].name}</strong>
+            <span class="soft">{text.shop.upgrades[upgrade].effect(0, 1)}</span>
+          </li>
+        {/each}
+      </ul>
+    {/if}
   </div>
 
   <div class="talents">
@@ -109,6 +123,30 @@
 
   h4 {
     font: 700 1.1rem/1.2 var(--font-display);
+  }
+
+  .coming {
+    margin-top: 0.75rem;
+    font-size: 1.15rem;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 0.75rem;
+    line-height: 1.3;
+  }
+
+  li > :global(svg) {
+    grid-row: span 2;
   }
 
   .soft,

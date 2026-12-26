@@ -427,6 +427,7 @@ export const en = {
     gain: (points: number) => (points === 1 ? '1 point ready' : `${count(points)} points ready`),
     question: (points: number) =>
       `Start afresh for ${count(points)} acclaim? Your stock, upgrades and bots go. Tools you had come back for a fraction of the price.`,
+    coming: 'New next time',
     cancel: 'Not yet',
     talents: 'Talents',
     unspent: (points: number) =>
