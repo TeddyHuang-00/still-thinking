@@ -20,16 +20,18 @@ pub enum Plug {
     Hand,
     Sudoku,
     Pipes,
+    Nonogram,
 }
 
 impl Plug {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::Mines,
         Self::Merge,
         Self::Tower,
         Self::Hand,
         Self::Sudoku,
         Self::Pipes,
+        Self::Nonogram,
     ];
 
     /// The plug on the bots of a game, if they have one.
@@ -41,6 +43,7 @@ impl Plug {
             GameId::Snake => None,
             GameId::Sudoku => Some(Self::Sudoku),
             GameId::Pipes => Some(Self::Pipes),
+            GameId::Nonogram => Some(Self::Nonogram),
         }
     }
 }

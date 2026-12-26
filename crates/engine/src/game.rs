@@ -11,10 +11,11 @@ use crate::{
     build::{Build, Form, NOTES, Talent},
     crew::{CrewBoards, Crews, Drive, Orders, Rates},
     each::{Each, on_by_default},
+    gallery::{Gallery, GalleryView, Set},
     grid::Direction,
     lean,
     mains::{Main, MainView},
-    merge, mines, pay, pipes,
+    merge, mines, nonogram, pay, pipes,
     power::{self, Length, Plug, Power, Surge},
     rng::Rng,
     shop::{GameId, Owned, SHORTEST, Upgrade},
@@ -34,6 +35,9 @@ pub enum Action {
     Snake(snake::SnakeMove),
     Sudoku(sudoku::SudokuMove),
     Pipes(pipes::PipesMove),
+    Nonogram(nonogram::NonogramMove),
+    /// Buys the next picture of a set and puts it on the easel.
+    Frame(Set),
     /// Puts a game at some place along the main, or takes it off.
     Lay {
         game: GameId,
@@ -105,7 +109,7 @@ fn from_each_bot(game: GameId) -> f64 {
     match game {
         GameId::Mines => 0.5,
         GameId::Merge => 0.2,
-        GameId::Tower | GameId::Snake | GameId::Sudoku | GameId::Pipes => 0.25,
+        GameId::Tower | GameId::Snake | GameId::Sudoku | GameId::Pipes | GameId::Nonogram => 0.25,
     }
 }
 
@@ -200,6 +204,11 @@ pub struct Game {
     pipes: pipes::Desk,
     #[serde(default)]
     main: Main,
+    #[serde(default)]
+    nonogram: nonogram::Desk,
+    /// Stays for good.
+    #[serde(default)]
+    gallery: Gallery,
     helpers: Helpers,
     #[serde(default)]
     power: Power,
@@ -240,6 +249,8 @@ impl Game {
             sudoku: sudoku::Desk::default(),
             pipes: pipes::Desk::default(),
             main: Main::default(),
+            nonogram: nonogram::Desk::default(),
+            gallery: Gallery::default(),
             helpers: Helpers {
                 on: Each::all(true),
                 due: Each::all(0.0),
@@ -258,6 +269,8 @@ impl Game {
             Action::Snake(action) => self.play_snake(action)?,
             Action::Sudoku(action) => self.play_sudoku(action)?,
             Action::Pipes(action) => self.play_pipes(action)?,
+            Action::Nonogram(action) => self.play_nonogram(action)?,
+            Action::Frame(set) => self.frame(set)?,
             Action::Lay { game, at } => self.lay(game, at)?,
             Action::Plug { plug, on: true } => {
                 if self.owned.sockets() == 0 {
@@ -312,7 +325,11 @@ impl Game {
 
     /// Adds one use to a tool that runs out, for players to whom it is second nature.
     fn with_practice(&self, uses: u8) -> u8 {
-        uses + u8::from(uses > 0 && self.build.has(Talent::SecondNature))
+        let more = [
+            self.build.has(Talent::SecondNature),
+            self.gallery.has_all(Set::Animals),
+        ];
+        uses + more.into_iter().filter(|&more| uses > 0 && more).count() as u8
     }
 
     fn mines_tools(&self) -> mines::Tools {
@@ -360,6 +377,15 @@ impl Game {
         }
     }
 
+    fn nonogram_tools(&self) -> nonogram::Tools {
+        let tools = self.owned.nonogram_tools();
+        nonogram::Tools {
+            erasers: self.with_practice(tools.erasers),
+            rollers: self.with_practice(tools.rollers),
+            ..tools
+        }
+    }
+
     /// How often a tower may bend its rule.
     fn loose(&self) -> u8 {
         self.with_practice(self.owned.level(Upgrade::TowerLoose) as u8)
@@ -385,7 +411,7 @@ impl Game {
             if outcome.won {
                 self.win(GameId::Mines);
             } else {
-                self.build.slipped();
+                self.slip();
             }
         }
         self.pay(Stock::ore(safe));
@@ -507,7 +533,7 @@ impl Game {
         self.pay(Stock::insight(played.insight * self.worth(GameId::Sudoku)));
         match played.won {
             Some(true) => self.win(GameId::Sudoku),
-            Some(false) => self.build.slipped(),
+            Some(false) => self.slip(),
             None => {}
         }
     }
@@ -527,6 +553,55 @@ impl Game {
         self.pay(Stock::flow(played.flow * self.worth(GameId::Pipes)));
         if played.won {
             self.win(GameId::Pipes);
+        }
+    }
+
+    fn play_nonogram(&mut self, action: nonogram::NonogramMove) -> Result<(), MoveError> {
+        if !self.owned.is_open(GameId::Nonogram) {
+            return Err(MoveError::NotNow);
+        }
+        let (easel, tools) = (self.gallery.easel(), self.nonogram_tools());
+        let played = self.nonogram.play(action, &easel, tools, &mut self.rng)?;
+        self.build.moved();
+        self.settle_nonogram(played);
+        Ok(())
+    }
+
+    fn settle_nonogram(&mut self, played: nonogram::Played) {
+        self.pay(Stock::plates(played.plates * self.worth(GameId::Nonogram)));
+        match played.won {
+            Some(true) => self.win(GameId::Nonogram),
+            Some(false) => self.slip(),
+            None => {}
+        }
+        if let Some(number) = played.hung {
+            self.hang(number);
+        }
+    }
+
+    fn frame(&mut self, set: Set) -> Result<(), MoveError> {
+        let largest = self.owned.pictures();
+        let open = self.owned.is_open(GameId::Nonogram);
+        if !open || !self.gallery.is_on_offer(set, largest) {
+            return Err(MoveError::NotNow);
+        }
+        let price = self.gallery.price().ok_or(MoveError::NotNow)?;
+        self.spend(Stock::plates(price))?;
+        self.gallery.set_up(set);
+        Ok(())
+    }
+
+    /// Hangs a picture that somebody has finished. What it does begins at once.
+    fn hang(&mut self, number: u8) {
+        self.refit(|game| {
+            game.gallery.hang(number);
+        });
+    }
+
+    /// A mistake that ended a board.
+    fn slip(&mut self) {
+        if !self.gallery.has_all(Set::Odds) {
+            self.build.slipped();
         }
     }
 
@@ -556,7 +631,7 @@ impl Game {
 
     fn help(&mut self, seconds: f64) {
         for game in GameId::ALL {
-            let rate = self.owned.helper(game);
+            let rate = self.owned.helper(game) * self.gallery.effect(Set::Animals);
             // Moving tiles or disks at the same time as the player would only get
             // in the way.
             let waits = game != GameId::Mines && self.build.is_busy();
@@ -573,6 +648,7 @@ impl Game {
                     GameId::Snake => self.help_snake(),
                     GameId::Sudoku => self.help_sudoku(),
                     GameId::Pipes => self.help_pipes(),
+                    GameId::Nonogram => self.help_nonogram(),
                 }
             }
         }
@@ -633,6 +709,14 @@ impl Game {
         }
     }
 
+    fn help_nonogram(&mut self) {
+        let (skill, easel) = (self.owned.nonogram_skill(), self.gallery.easel());
+        let tools = self.nonogram_tools();
+        if let Some(played) = self.nonogram.help(skill, &easel, tools, &mut self.rng) {
+            self.settle_nonogram(played);
+        }
+    }
+
     fn win(&mut self, game: GameId) {
         if self.build.has(Talent::SharedNotes) {
             let earned = self.rates().earned.made_in(game);
@@ -657,7 +741,13 @@ impl Game {
 
     fn earn(&mut self, earned: Stock) {
         self.stock += earned;
-        self.editions.lifetime += earned.value();
+        self.count(earned);
+    }
+
+    /// Counts what was earned towards Acclaim.
+    fn count(&mut self, earned: Stock) {
+        let twice = f64::from(u8::from(self.gallery.has_all(Set::Sky)));
+        self.editions.lifetime += earned.value() * (1.0 + twice);
     }
 
     fn spend(&mut self, price: Stock) -> Result<(), MoveError> {
@@ -699,6 +789,7 @@ impl Game {
         let (mines, merge) = (self.mines_tools(), self.merge_tools());
         let (snake, loose) = (self.snake_tools(), self.loose());
         let (sudoku, pipes) = (self.sudoku_tools(), self.pipes_tools());
+        let nonogram = self.nonogram_tools();
         change(self);
         self.merge.equip(&merge, &self.merge_tools());
         self.tower.loosen(self.loose() - loose);
@@ -716,6 +807,11 @@ impl Game {
             let played = self.pipes.equip(pipes, tools, &mut self.rng);
             self.settle_pipes(played);
         }
+        let tools = self.nonogram_tools();
+        if tools != nonogram && self.owned.is_open(GameId::Nonogram) {
+            let played = self.nonogram.equip(nonogram, tools, &mut self.rng);
+            self.settle_nonogram(played);
+        }
         let tools = self.mines_tools();
         if tools != mines {
             let played = self.mines.equip(&mines, &tools, &mut self.rng);
@@ -724,11 +820,10 @@ impl Game {
     }
 
     fn price(&self, upgrade: Upgrade) -> Option<Stock> {
-        upgrade.price(
-            self.owned.level(upgrade),
-            self.known(upgrade),
-            self.owned.room(),
-        )
+        let (level, known) = (self.owned.level(upgrade), self.known(upgrade));
+        let price = upgrade.price(level, known, self.room())?;
+        let free = level < known && self.gallery.has_all(Set::Town);
+        Some(if free { Stock::default() } else { price })
     }
 
     /// Opens every game that the Acclaim so far brings by itself.
@@ -749,6 +844,15 @@ impl Game {
             let tools = self.pipes_tools();
             self.pipes.equip(tools, tools, &mut self.rng);
         }
+        if self.owned.is_open(GameId::Nonogram) {
+            let tools = self.nonogram_tools();
+            self.nonogram.equip(tools, tools, &mut self.rng);
+        }
+    }
+
+    /// How many more bots each crew has room for.
+    fn room(&self) -> u32 {
+        self.owned.room() + 2 * u32::from(self.gallery.has_all(Set::Garden))
     }
 
     fn known(&self, upgrade: Upgrade) -> u32 {
@@ -764,6 +868,7 @@ impl Game {
         for (game, crew) in [
             (GameId::Sudoku, Upgrade::SudokuCrew),
             (GameId::Pipes, Upgrade::PipesCrew),
+            (GameId::Nonogram, Upgrade::NonogramCrew),
         ] {
             while self.owned.is_open(game) && self.owned.level(crew) < 2 {
                 self.owned.add(crew);
@@ -824,6 +929,7 @@ impl Game {
         self.snake.clear();
         self.sudoku.clear();
         self.pipes.clear();
+        self.nonogram.clear();
         self.power = Power::default();
         self.open_games();
         self.call_veterans();
@@ -835,7 +941,8 @@ impl Game {
     }
 
     fn acclaim_pay(&self) -> f64 {
-        1.0 + ACCLAIM_PAY * self.owned.reviews() * self.editions.acclaim as f64
+        let each = ACCLAIM_PAY * self.owned.reviews() * self.gallery.effect(Set::Sky);
+        1.0 + each * self.editions.acclaim as f64
     }
 
     /// Multiplies what a board on the player's desk pays right now, whether the
@@ -860,7 +967,8 @@ impl Game {
         let help = 1.0 + from_each_bot(game) * f64::from(self.owned.crew(game)) * faster;
         let build = self.build.hand(game) * self.surge(game) * self.owned.practice();
         let main = self.main.pay(&self.owned)[game];
-        self.owned.pay(game) * self.acclaim_pay() * help * build * main
+        let pictures = self.gallery.effect(Set::Odds) * self.gallery.effect(Set::Town);
+        self.owned.pay(game) * self.acclaim_pay() * help * build * main * pictures
     }
 
     /// What a surge multiplies the pay of a game by, if there is one now.
@@ -879,10 +987,11 @@ impl Game {
     /// How the bots do without any Charge.
     fn plain_drive(&self) -> Drive {
         let main = self.main.pay(&self.owned);
+        let pictures = self.gallery.effect(Set::Garden) * self.gallery.effect(Set::Town);
         Drive {
             pay: Each::new(|game| {
                 let learnt = self.owned.example(game) * self.owned.reasoning(game);
-                self.acclaim_pay() * learnt * self.build.bots(game) * main[game]
+                self.acclaim_pay() * learnt * self.build.bots(game) * main[game] * pictures
             }),
             ..Drive::default()
         }
@@ -935,10 +1044,15 @@ impl Game {
             return Some(self.rest(seconds));
         }
         let drive = self.drive();
-        let earned = self
+        let easel = self.gallery.easel();
+        let (stock, rng) = (&mut self.stock, &mut self.rng);
+        let worked = self
             .crews
-            .work(seconds, &self.owned, drive, &mut self.stock, &mut self.rng);
-        self.editions.lifetime += earned.value();
+            .work(seconds, &self.owned, drive, &easel, stock, rng);
+        self.count(worked.earned);
+        if let Some(number) = worked.hung {
+            self.hang(number);
+        }
         self.power.pass(seconds);
         self.run_errands();
         self.play_on(seconds);
@@ -950,7 +1064,7 @@ impl Game {
     pub fn rest(&mut self, seconds: f64) -> Absence {
         /// Short enough to follow changes in form, in seconds.
         const SLICE: f64 = 120.0;
-        let worked = seconds.min(self.owned.night() * self.build.night());
+        let worked = seconds.min(self.night());
         let slices = (worked / SLICE).ceil();
         let slice = worked / slices.max(1.0);
         let mut total = Stock::default();
@@ -970,11 +1084,36 @@ impl Game {
             bought.extend(self.run_errands());
         }
         self.build.pass_idle(seconds - worked);
+        self.paint_alone(worked);
         Absence {
             seconds,
             worked,
             earned: total,
             bought,
+        }
+    }
+
+    /// Seconds that bots go on without the player.
+    fn night(&self) -> f64 {
+        /// Longer than anybody stays away.
+        const ALWAYS: f64 = 1e9;
+        if self.gallery.has_all(Set::Sea) {
+            return ALWAYS;
+        }
+        (self.owned.night() + self.gallery.effect(Set::Sea)) * self.build.night()
+    }
+
+    /// Lets a bot finish the picture on the easel, if it had the time.
+    fn paint_alone(&mut self, seconds: f64) {
+        /// Moves for each square, more or less.
+        const MOVES: f64 = 2.0;
+        let Some((number, picture)) = self.gallery.easel() else {
+            return;
+        };
+        let game = GameId::Nonogram;
+        let moves = seconds * self.owned.pace(game) * f64::from(self.owned.crew(game).min(1));
+        if moves >= MOVES * picture.cells.len() as f64 {
+            self.hang(number);
         }
     }
 
@@ -1022,7 +1161,7 @@ impl Game {
                     .filter(|upgrade| upgrade.terms().edition == self.editions.number + 1)
                     .collect(),
             },
-            night: self.owned.night() * self.build.night(),
+            night: self.night(),
             mines: self.mines.view(&self.mines_tools()),
             merge: self.owned.is_open(GameId::Merge).then(|| MergeDesk {
                 board: self.merge.view(self.owned.seeds()),
@@ -1048,6 +1187,11 @@ impl Game {
                 .is_open(GameId::Pipes)
                 .then(|| self.pipes.view(self.pipes_tools())),
             main: self.main.view(&self.owned),
+            nonogram: self
+                .owned
+                .is_open(GameId::Nonogram)
+                .then(|| self.nonogram.view()),
+            gallery: self.gallery_view(),
             opening: GameId::ALL.into_iter().find_map(|game| {
                 let at = game.opens_at().filter(|_| !self.owned.is_open(game))?;
                 Some(Opening { game, at })
@@ -1055,6 +1199,11 @@ impl Game {
             helping: self.helpers.on,
             paid: self.paid,
         }
+    }
+
+    fn gallery_view(&self) -> Option<GalleryView> {
+        let begun = self.owned.is_open(GameId::Nonogram) || self.gallery.total() > 0;
+        begun.then(|| self.gallery.view(self.owned.pictures(), self.stock.plates))
     }
 
     fn power_view(&self) -> Option<PowerView> {
@@ -1121,7 +1270,7 @@ impl Game {
                 Offer {
                     upgrade,
                     level,
-                    highest: upgrade.highest(self.owned.room()),
+                    highest: upgrade.highest(self.room()),
                     tool: terms.tool,
                     known: level < self.known(upgrade),
                     price,
@@ -1144,7 +1293,7 @@ impl Game {
     pub fn is_valid(&self) -> bool {
         self.clock.is_none_or(f64::is_finite)
             && self.stock.is_valid()
-            && self.owned.is_valid(self.editions.number, self.owned.room())
+            && self.owned.is_valid(self.editions.number, self.room())
             && self.crews.is_valid(&self.owned)
             && self.build.is_valid()
             && self.build.spent() <= self.editions.acclaim
@@ -1157,6 +1306,8 @@ impl Game {
             && self.sudoku.is_valid()
             && self.pipes.is_valid()
             && self.main.is_valid()
+            && self.nonogram.is_valid()
+            && self.gallery.is_valid()
             && self.power.is_valid(self.owned.sockets())
             && self.is_queue_valid()
             && self.helpers.due.iter().all(|due| (0.0..1.0).contains(due))
@@ -1171,6 +1322,7 @@ impl Game {
             charge: amount,
             insight: amount,
             flow: amount,
+            plates: amount,
         };
     }
 
@@ -1219,6 +1371,10 @@ pub struct View {
     pub pipes: Option<pipes::PipesView>,
     /// Missing until there is a pipe to lay.
     pub main: Option<MainView>,
+    /// Missing until Nonogram is open.
+    pub nonogram: Option<nonogram::NonogramView>,
+    /// Missing until a picture hangs or could.
+    pub gallery: Option<GalleryView>,
     /// The next game that opens by itself.
     pub opening: Option<Opening>,
     /// Whether each helper is switched on, in the order of [`GameId`].
@@ -1902,6 +2058,104 @@ mod tests {
         game.act(lay(GameId::Merge, None)).unwrap();
         game.act(lay(GameId::Pipes, Some(0))).unwrap();
         assert!(game.main.is_valid());
+    }
+
+    /// A rich game with every desk open.
+    fn wealthy() -> Game {
+        let mut game = Game::new(5);
+        game.cheat(1e15);
+        game.editions.acclaim = 20_000_000;
+        game.open_games();
+        for upgrade in [Upgrade::MinesCrew, Upgrade::MergeDesk, Upgrade::MergeCrew] {
+            game.owned.add(upgrade);
+        }
+        game.owned.fill_gaps();
+        game.crews.hire(&game.owned);
+        game
+    }
+
+    fn hang_all(game: &mut Game, set: Set) {
+        while !game.gallery.has_all(set) {
+            game.gallery.set_up(set);
+            game.hang(game.gallery.waiting().unwrap());
+        }
+    }
+
+    #[test]
+    fn a_picture_is_bought_solved_and_kept_for_good() {
+        let mut game = wealthy();
+        game.act(Action::Frame(Set::Garden)).unwrap_err();
+        let plates = game.stock.plates;
+        let before = game.view();
+        game.act(Action::Frame(Set::Odds)).unwrap();
+        assert!(game.stock.plates < plates);
+        game.act(Action::Frame(Set::Odds)).unwrap_err();
+
+        let size = nonogram::NonogramSize::Small;
+        game.act(Action::Nonogram(nonogram::NonogramMove::New { size }))
+            .unwrap();
+        let picture = game.gallery.easel().unwrap().1;
+        for cell in (0..25).filter(|&cell| picture.cells[cell]) {
+            game.act(Action::Nonogram(nonogram::NonogramMove::Fill { cell }))
+                .unwrap();
+        }
+        let after = game.view();
+        assert_eq!(after.gallery.as_ref().unwrap().sets[0].pictures.len(), 1);
+        let gain = |game: GameId| after.hand_pay[game] / before.hand_pay[game];
+        assert!((gain(GameId::Merge) - 1.25).abs() < 1e-9);
+        assert!((after.rates.alloy - before.rates.alloy).abs() < 1e-9);
+
+        game.editions.lifetime = 1e30;
+        game.act(Action::Publish).unwrap();
+        assert_eq!(game.gallery.total(), 1);
+    }
+
+    #[test]
+    fn bots_paint_the_picture_on_the_easel() {
+        let mut game = wealthy();
+        game.owned.add(Upgrade::NonogramCrew);
+        game.crews.hire(&game.owned);
+        game.act(Action::Frame(Set::Odds)).unwrap();
+        game.advance(0.0);
+        for second in 1..300 {
+            game.advance(1000.0 * f64::from(second));
+        }
+        assert_eq!(game.gallery.total(), 1);
+        // Also while the player is away.
+        game.act(Action::Frame(Set::Odds)).unwrap();
+        game.rest(3600.0);
+        assert_eq!(game.gallery.total(), 2);
+    }
+
+    #[test]
+    fn whole_sets_change_the_rules() {
+        let mut game = wealthy();
+        game.build.form.streak = 8;
+        let rooms = |game: &Game| {
+            let offers = game.view().offers.into_iter();
+            let mut crews = offers.filter(|offer| offer.upgrade == Upgrade::MinesCrew);
+            crews.next().unwrap().highest
+        };
+        let room = rooms(&game).unwrap();
+        let night = game.night();
+        for set in Set::ALL {
+            hang_all(&mut game, set);
+        }
+        game.slip();
+        assert_eq!(game.build.form.streak, 8);
+        assert_eq!(rooms(&game), Some(room + 2));
+        assert_eq!(game.with_practice(1), 2);
+        assert_eq!(game.with_practice(0), 0);
+        assert!(game.night() > 1000.0 * night);
+
+        let lifetime = game.editions.lifetime;
+        game.earn(Stock::ore(100.0));
+        assert!((game.editions.lifetime - lifetime - 200.0).abs() < 1e-3);
+
+        game.editions.known.insert(Upgrade::MinesFuse, 1);
+        assert_eq!(game.price(Upgrade::MinesFuse), Some(Stock::default()));
+        assert_ne!(game.price(Upgrade::MinesSweep), Some(Stock::default()));
+        assert!(game.gallery.is_valid());
     }
 
     #[test]

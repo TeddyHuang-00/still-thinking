@@ -1,5 +1,7 @@
-import type { GameId, Talent, Upgrade } from '../engine/protocol'
+import type { GameId, SetView, Talent, Upgrade } from '../engine/protocol'
 import { amount, count, duration, price, times } from './format'
+
+type Set = SetView['set']
 
 /** What the next level does, given what the upgrade is worth now and then. */
 type Effect = (now: number, next: number) => string
@@ -18,6 +20,11 @@ const multiplies =
   (what: string): Effect =>
   (now, next) =>
     `×${times(now)} → ×${times(next)} ${what}`
+/** The same for what may have grown as far as it goes. */
+const gains =
+  (what: string): Effect =>
+  (now, next) =>
+    now === next ? `×${times(now)} ${what}` : multiplies(what)(now, next)
 const crew: Effect = (now, next) =>
   now === 0 ? 'Plays on its own, day and night' : `${now} → ${next} bots`
 const pace: Effect = (now, next) => `${times(now)} → ${times(next)} moves a second`
@@ -455,6 +462,72 @@ const upgrades: Record<Upgrade, Sold> = {
       now === 0 ? 'A pipe through three games, so bots help each other' : `${now} → ${next} games`,
     tip: 'Every bot upstream raises the pay of the games after it. Put what you need most last.',
   },
+  nonogramDesk: { name: 'Nonogram', effect: () => 'Pays plates' },
+  nonogramYield: { name: 'Finer print', effect: multiplies('plates') },
+  nonogramCrew: { name: 'Hire a bot', effect: crew },
+  nonogramPace: { name: 'Quicker bots', effect: pace },
+  nonogramLogic: {
+    name: 'Teach drawing',
+    effect: levels(
+      'Bots go where something has changed',
+      'Bots start where clues tell the most',
+      'Bots paint two squares with each stroke',
+    ),
+    tip: 'Your bots just got smarter. A helping hand on your own board learns the same.',
+  },
+  nonogramCrosses: {
+    name: 'Crosses',
+    effect: () => 'Finished rows and columns cross out what is left',
+    tip: 'Once all ink of a row or column is there, the rest of it gets its crosses.',
+  },
+  nonogramSizes: {
+    name: 'Larger pictures',
+    effect: levels(
+      '8 × 8, with new sets to hang',
+      '10 × 10, with new sets to hang',
+      '15 × 15, with a new set to hang',
+    ),
+    tip: 'Pick the size below the board. Large pictures pay far more.',
+  },
+  nonogramEraser: {
+    name: 'Eraser',
+    effect: (_, next) => `Forgives ${next === 1 ? 'a mistake' : `${next} mistakes`} a picture`,
+    tip: 'Your first mistakes on every picture don’t count.',
+  },
+  nonogramLines: {
+    name: 'Fine lines',
+    effect: () => 'Every finished row and column pays at once',
+    tip: 'Finish several with one square. That pays far more than one by one.',
+  },
+  nonogramRunning: {
+    name: 'Running ink',
+    effect: () => 'Ink runs on to whatever follows from it',
+    tip: 'A square now paints whatever is certain in its row and column.',
+  },
+  nonogramStart: {
+    name: 'Head start',
+    effect: (_, next) =>
+      next === 1
+        ? 'One line is painted from the start'
+        : `${next} lines are painted from the start`,
+    tip: 'Each picture begins with some rows or columns done.',
+  },
+  nonogramRoller: {
+    name: 'Ink roller',
+    effect: (_, next) => `Paints a whole line, ${repeats(next)} a picture`,
+    tip: 'Pick Roller, then the clue of a row or column.',
+    key: 'R',
+  },
+  nonogramHelper: {
+    name: 'Helping hand',
+    effect: (_, next) => `Paints squares for you, ${every(next)}`,
+    tip: 'It works on your picture while this page is open, wherever the clues allow it.',
+  },
+  nonogramNext: {
+    name: 'Endless pictures',
+    effect: () => 'Your helper starts the next picture',
+    tip: 'Your helper now goes from picture to picture.',
+  },
   mainStrength: {
     name: 'Water power',
     effect: (now, next) => `+${times(now * 100)}% → +${times(next * 100)}% for each bot upstream`,
@@ -498,6 +571,7 @@ const games: Record<GameId, string> = {
   snake: 'Snake',
   sudoku: 'Sudoku',
   pipes: 'Pipes',
+  nonogram: 'Nonogram',
 }
 
 /** What to press, and what it does. */
@@ -566,6 +640,7 @@ export const en = {
     charge: 'Charge',
     insight: 'Insight',
     flow: 'Flow',
+    plates: 'Plates',
   },
   rate: (each: number) => (each === 0 ? '' : `${each > 0 ? '+' : '−'}${amount(Math.abs(each))}/s`),
   amount,
@@ -577,6 +652,7 @@ export const en = {
     more: (tools: number) => `Show ${tools} more`,
     /** Marks a tool that an earlier edition had, and which is cheap now. */
     again: 'Bring back',
+    free: 'Free',
     upgrades,
     level: (level: number, highest: number | null) =>
       highest === null || highest > 6 ? `Level ${level}` : `${level} of ${highest}`,
@@ -694,6 +770,27 @@ export const en = {
       ],
       touch: [['Tap', 'turn a tile']],
     },
+    nonogram: {
+      cards: [
+        'The numbers are the blocks of ink in each row and column, in order.',
+        'Between two blocks there is at least one gap.',
+        'Three wrong squares end the picture. You never have to guess.',
+      ],
+      mouse: [
+        ['Click', 'paint'],
+        ['Right-click', 'cross out'],
+      ],
+      keys: [
+        ['←↑↓→', 'move'],
+        ['Enter', 'paint'],
+        ['X', 'cross out'],
+        ['N', 'new picture'],
+      ],
+      touch: [
+        ['Tap', 'paint'],
+        ['Hold', 'cross out'],
+      ],
+    },
   } satisfies { open: string; close: string } & Record<GameId, HowTo>,
   tip: { close: 'Got it' },
   helper: 'Helping hand',
@@ -728,7 +825,7 @@ export const en = {
     }),
     eraser: (erasers: number) => ({
       label: erasers === 1 ? '1 eraser' : `${erasers} erasers`,
-      about: 'A wrong digit on this grid doesn’t count, as often as this.',
+      about: 'A mistake on this board doesn’t count, as often as this.',
     }),
     fuse: (fuses: number) => ({
       label: fuses === 1 ? '1 fuse' : `${fuses} fuses`,
@@ -746,6 +843,10 @@ export const en = {
       label: `Flawless ×${times(by)}`,
       about: 'Perfect towers in a row pay more, up to ×3. A wasted move resets it.',
     }),
+    easel: {
+      label: 'For the gallery',
+      about: 'Finish this picture, and it hangs in the gallery for good.',
+    },
     patches: (tiles: number) => ({
       label: tiles === 1 ? '1 patch' : `${tiles} patches`,
       about: 'As many tiles may stay dry on every board.',
@@ -971,6 +1072,89 @@ export const en = {
     wet: 'has water',
     cell: (row: number, column: number, pipe: string, state: string) =>
       `Row ${row}, column ${column}, ${pipe}, ${state}`,
+  },
+  nonogram: {
+    heading: (number: number) => `Nonogram No. ${number}`,
+    playing: (left: number) => `${left} to paint`,
+    slips: (slips: number, most: number) => `${slips} of ${most} mistakes`,
+    won: 'Painted!',
+    lost: 'Three mistakes. What you painted still pays a little.',
+    stamp: 'Printed',
+    hung: 'Hung',
+    newBoard: 'New picture',
+    newPicture: 'Paint for the gallery',
+    size: 'Picture size',
+    // With thin spaces, all of them fit in one row.
+    sizes: { small: '5 × 5', medium: '8 × 8', large: '10 × 10', huge: '15 × 15' },
+    tool: 'Tool',
+    tools: { fill: 'Paint', cross: 'Cross out', roller: (left: number) => `Roller (${left})` },
+    board: (side: number) => `Nonogram, ${side} by ${side}`,
+    row: 'Row',
+    column: 'Column',
+    clue: (name: string, line: number, blocks: number[]) =>
+      `${name} ${line}: ${blocks.length > 0 ? blocks.join(', ') : 'nothing'}`,
+    roll: (line: string) => `Roll over ${line}`,
+    cell: (row: number, column: number, contents: string) =>
+      `Row ${row}, column ${column}, ${contents}`,
+    contents: {
+      ink: 'painted',
+      empty: 'empty',
+      guess: 'crossed out by you',
+      slip: 'painted by mistake',
+      blank: 'open',
+    },
+  },
+  gallery: {
+    heading: 'Gallery',
+    about: 'Buy a picture, then paint it or leave it to a bot. It hangs for good.',
+    next: 'Next picture',
+    price: (plates: number) => `${price(plates)} plates`,
+    of: (set: string) => `of ${set}`,
+    easel: 'On the easel',
+    empty: 'Empty frame',
+    needs: (size: string) => `Needs pictures of ${size}`,
+    all: (rule: string) => `All six: ${rule}`,
+    sets: {
+      odds: {
+        name: 'Odds and ends',
+        effect: gains('for boards by hand'),
+        all: 'mistakes don’t cut your streak.',
+        pictures: ['Heart', 'House', 'Umbrella', 'Boat', 'Ghost', 'Lamp'],
+      },
+      garden: {
+        name: 'Garden',
+        effect: gains('from all bots'),
+        all: 'two more bots in every crew.',
+        pictures: ['Apple', 'Fir', 'Tulip', 'Butterfly', 'Cactus', 'Acorn'],
+      },
+      animals: {
+        name: 'Animals',
+        effect: gains('speed for helping hands'),
+        all: 'tools that run out work once more on each board.',
+        pictures: ['Cat', 'Rabbit', 'Duck', 'Owl', 'Frog', 'Elephant'],
+      },
+      sea: {
+        name: 'Sea',
+        effect: (now, next) =>
+          now === 0
+            ? `Bots go on for ${duration(next)} longer while you’re away`
+            : `Bots go on for ${duration(now)}${now === next ? '' : ` → ${duration(next)}`} longer while you’re away`,
+        all: 'your bots never stop.',
+        pictures: ['Fish', 'Whale', 'Crab', 'Octopus', 'Anchor', 'Sailing boat'],
+      },
+      sky: {
+        name: 'Sky',
+        effect: gains('from every acclaim'),
+        all: 'what you earn counts twice for acclaim.',
+        pictures: ['Moon', 'Sun', 'Rocket', 'Balloon', 'Rain', 'Aeroplane'],
+      },
+      town: {
+        name: 'Town',
+        effect: gains('for everything'),
+        all: 'tools you had before are free.',
+        pictures: ['Castle', 'Lighthouse', 'Train', 'Windmill', 'Coffee', 'Clock'],
+      },
+    } satisfies Record<Set, { name: string; effect: Effect; all: string; pictures: string[] }>,
   },
   main: {
     heading: 'The main',

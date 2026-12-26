@@ -4,6 +4,7 @@ import './fonts.css'
 import type { Theme } from '../types'
 import MergeTile from './MergeTile.svelte'
 import MinesCell from './MinesCell.svelte'
+import NonogramSquare from './NonogramSquare.svelte'
 import PipesTile from './PipesTile.svelte'
 import SnakeBody from './SnakeBody.svelte'
 import SnakeFood from './SnakeFood.svelte'
@@ -36,6 +37,7 @@ const book: Theme = {
         snake: { accent: '#8f2468', onAccent: '#ffffff' },
         sudoku: { accent: '#00607f', onAccent: '#ffffff' },
         pipes: { accent: '#56610d', onAccent: '#ffffff' },
+        nonogram: { accent: '#6b3fa0', onAccent: '#ffffff' },
       },
     },
     dark: {
@@ -52,6 +54,7 @@ const book: Theme = {
         snake: { accent: '#ee96c9', onAccent: '#2a0c1e' },
         sudoku: { accent: '#74c6e8', onAccent: '#07161d' },
         pipes: { accent: '#bfcb5c', onAccent: '#15170a' },
+        nonogram: { accent: '#c9a4f2', onAccent: '#1c0f2c' },
       },
     },
   },
@@ -62,6 +65,7 @@ const book: Theme = {
     snake: { body: SnakeBody, head: SnakeHead, food: SnakeFood },
     sudokuDigit: SudokuDigit,
     pipesTile: PipesTile,
+    nonogramSquare: NonogramSquare,
     stamp: Stamp,
   },
   terms: {

@@ -6,6 +6,7 @@
 use crate::{
     merge::{self, bot::Step},
     mines::{self, MinesSize},
+    nonogram::{self, NonogramSize},
     pay,
     pipes::{self, PipesSize},
     rng::Rng,
@@ -66,6 +67,14 @@ const PIPES: [[f64; 4]; 4] = [
     [0.987, 1.587, 2.368, 3.478],
 ];
 
+/// Plates for each move, by skill and then by size.
+const NONOGRAM: [[f64; 4]; 4] = [
+    [0.504, 0.586, 0.716, 0.962],
+    [0.792, 1.380, 2.152, 3.685],
+    [0.978, 1.680, 2.612, 4.458],
+    [1.256, 2.341, 3.685, 6.369],
+];
+
 pub fn ore(skill: mines::solver::Skill, size: MinesSize) -> f64 {
     MINES[skill as usize][size as usize]
 }
@@ -85,6 +94,10 @@ pub fn insight(technique: Technique, size: SudokuSize) -> f64 {
 
 pub fn flow(skill: pipes::bot::Skill, size: PipesSize) -> f64 {
     PIPES[skill as usize][size as usize]
+}
+
+pub fn plates(skill: nonogram::bot::Skill, size: NonogramSize) -> f64 {
+    NONOGRAM[skill as usize][size as usize]
 }
 
 /// Hours for each move of a tower bot. Bots waste no moves, so this is exact.

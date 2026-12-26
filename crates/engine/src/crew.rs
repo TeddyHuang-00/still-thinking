@@ -7,6 +7,7 @@ use crate::{
     each::Each,
     merge::{self, bot::Step, slide},
     mines::{self, MinesSize},
+    nonogram::{self, Easel},
     pay, pipes,
     rng::Rng,
     shop::{GameId, Owned, Upgrade},
@@ -87,6 +88,8 @@ pub struct Crews {
     sudoku: Crew<sudoku::bot::Bot>,
     #[serde(skip)]
     pipes: Crew<pipes::bot::Bot>,
+    #[serde(skip)]
+    nonogram: Crew<nonogram::bot::Bot>,
 }
 
 /// What makes the bots of each game better than their upgrades alone would.
@@ -130,18 +133,23 @@ impl Crews {
         self.pipes
             .bots
             .resize_with(count(GameId::Pipes), || pipes::bot::Bot::new(owned.works()));
+        self.nonogram.bots.resize_with(count(GameId::Nonogram), || {
+            nonogram::bot::Bot::new(owned.pictures())
+        });
     }
 
     /// Plays real boards for some seconds. 2048 boards are paid for from `stock`,
-    /// and everything earned is added to it and returned.
+    /// and everything earned is added to it and returned. A picture on the easel comes
+    /// before all others.
     pub fn work(
         &mut self,
         seconds: f64,
         owned: &Owned,
         drive: Drive,
+        easel: &Easel,
         stock: &mut Stock,
         rng: &mut Rng,
-    ) -> Stock {
+    ) -> Worked {
         let moves = |game: GameId| {
             let bots = f64::from(owned.crew(game)) * drive.speed[game];
             seconds * owned.pace(game) * bots
@@ -199,7 +207,17 @@ impl Crews {
             earned.flow += bot.step(skill, size, rng) * worth(GameId::Pipes);
         });
         stock.flow += earned.flow;
-        earned
+
+        let (skill, size) = (owned.nonogram_skill(), owned.pictures());
+        let mut hung = None;
+        self.nonogram.work(moves(GameId::Nonogram), |bot| {
+            if let Some(done) = bot.step(skill, size, easel, rng) {
+                earned.plates += done.plates * worth(GameId::Nonogram);
+                hung = hung.or(done.hung);
+            }
+        });
+        stock.plates += earned.plates;
+        Worked { earned, hung }
     }
 
     /// What the bots earn and spend in a second, on average, if ore never runs out.
@@ -220,6 +238,8 @@ impl Crews {
                 insight: averages::insight(owned.sudoku_skill(), owned.grid())
                     * worth(GameId::Sudoku),
                 flow: averages::flow(owned.pipes_skill(), owned.works()) * worth(GameId::Pipes),
+                plates: averages::plates(owned.nonogram_skill(), owned.pictures())
+                    * worth(GameId::Nonogram),
             },
             ore_used: merging.boards * moves(GameId::Merge) * owned.board_price() * working,
         }
@@ -275,8 +295,22 @@ impl Crews {
                 .iter()
                 .map(pipes::bot::Bot::picture)
                 .collect(),
+            nonogram: self
+                .nonogram
+                .bots
+                .iter()
+                .map(nonogram::bot::Bot::picture)
+                .collect(),
         }
     }
+}
+
+/// What bots did in some time.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Worked {
+    pub earned: Stock,
+    /// The number of a picture for the gallery that one of them has finished.
+    pub hung: Option<u8>,
 }
 
 /// Income and upkeep for each second.
@@ -342,6 +376,8 @@ pub struct CrewBoards {
     /// See [`sudoku::bot::Bot::picture`] for the meaning of each number.
     pub sudoku: Vec<Vec<u8>>,
     pub pipes: Vec<pipes::PipesPicture>,
+    /// One character for each square: `#` for ink and `.` for paper.
+    pub nonogram: Vec<String>,
 }
 
 #[cfg(test)]
@@ -383,6 +419,11 @@ mod tests {
             (Upgrade::PipesPace, 6),
             (Upgrade::PipesWorks, 2),
             (Upgrade::PipesLogic, 2),
+            (Upgrade::NonogramDesk, 1),
+            (Upgrade::NonogramCrew, 4),
+            (Upgrade::NonogramPace, 6),
+            (Upgrade::NonogramSizes, 2),
+            (Upgrade::NonogramLogic, 2),
         ])
     }
 
@@ -394,7 +435,9 @@ mod tests {
         let (mut stock, mut rng) = (Stock::ore(1e6), Rng::new(3));
         let mut lived = Stock::default();
         for _ in 0..8 * 3600 {
-            lived += crews.work(1.0, &owned, Drive::default(), &mut stock, &mut rng);
+            lived += crews
+                .work(1.0, &owned, Drive::default(), &None, &mut stock, &mut rng)
+                .earned;
         }
         let used = 1e6 + lived.ore - stock.ore;
         let expected = crews
@@ -408,6 +451,7 @@ mod tests {
             (lived.charge, expected.charge),
             (lived.insight, expected.insight),
             (lived.flow, expected.flow),
+            (lived.plates, expected.plates),
             (used, expected_used),
         ] {
             assert!((lived / expected - 1.0).abs() < 0.05, "{lived} {expected}");
@@ -426,7 +470,7 @@ mod tests {
         crews.hire(&owned);
         let (mut stock, mut rng) = (Stock::ore(250.0), Rng::new(3));
         for _ in 0..2_000 {
-            crews.work(1.0, &owned, Drive::default(), &mut stock, &mut rng);
+            crews.work(1.0, &owned, Drive::default(), &None, &mut stock, &mut rng);
             assert!(stock.is_valid());
         }
         let flow = crews.rates(&owned, Drive::default()).over(1000.0, 0.0);
@@ -440,7 +484,10 @@ mod tests {
         crews.orders.merging = false;
         crews.hire(&owned);
         let (mut stock, mut rng) = (Stock::ore(1e6), Rng::new(3));
-        let earned = crews.work(100.0, &owned, Drive::default(), &mut stock, &mut rng);
+        let drive = Drive::default();
+        let earned = crews
+            .work(100.0, &owned, drive, &None, &mut stock, &mut rng)
+            .earned;
         assert_eq!(earned.alloy, 0.0);
         assert!(stock.ore >= 1e6);
         assert_eq!(crews.rates(&owned, Drive::default()).ore_used, 0.0);

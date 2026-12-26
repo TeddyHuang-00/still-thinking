@@ -24,6 +24,8 @@ pub struct Stock {
     pub insight: f64,
     /// Let through in Pipes.
     pub flow: f64,
+    /// Printed in Nonogram.
+    pub plates: f64,
 }
 
 const NOTHING: Stock = Stock {
@@ -33,6 +35,7 @@ const NOTHING: Stock = Stock {
     charge: 0.0,
     insight: 0.0,
     flow: 0.0,
+    plates: 0.0,
 };
 
 impl<'de> Deserialize<'de> for Stock {
@@ -47,6 +50,7 @@ impl<'de> Deserialize<'de> for Stock {
             charge: amount("charge"),
             insight: amount("insight"),
             flow: amount("flow"),
+            plates: amount("plates"),
         })
     }
 }
@@ -76,6 +80,10 @@ impl Stock {
         Self { flow, ..NOTHING }
     }
 
+    pub const fn plates(plates: f64) -> Self {
+        Self { plates, ..NOTHING }
+    }
+
     /// An amount of what a game makes.
     pub fn from(game: GameId, amount: f64) -> Self {
         let mut stock = NOTHING;
@@ -86,6 +94,7 @@ impl Stock {
             GameId::Snake => &mut stock.charge,
             GameId::Sudoku => &mut stock.insight,
             GameId::Pipes => &mut stock.flow,
+            GameId::Nonogram => &mut stock.plates,
         } = amount;
         stock
     }
@@ -99,6 +108,7 @@ impl Stock {
             GameId::Snake => self.charge,
             GameId::Sudoku => self.insight,
             GameId::Pipes => self.flow,
+            GameId::Nonogram => self.plates,
         }
     }
 
@@ -117,6 +127,7 @@ impl Stock {
             charge: change(self.charge),
             insight: change(self.insight),
             flow: change(self.flow),
+            plates: change(self.plates),
         }
     }
 
@@ -128,6 +139,7 @@ impl Stock {
             + 10.0 * self.charge
             + 20.0 * self.insight
             + 50.0 * self.flow
+            + 100.0 * self.plates
     }
 
     /// Whether a loaded stock could have come from real play.
@@ -148,6 +160,7 @@ impl Add for Stock {
             charge: self.charge + other.charge,
             insight: self.insight + other.insight,
             flow: self.flow + other.flow,
+            plates: self.plates + other.plates,
         }
     }
 }

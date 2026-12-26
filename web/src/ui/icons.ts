@@ -17,6 +17,7 @@ export const pageIcons: Record<PageId, string> = {
   snake: 'M4 18h12a4 4 0 0 0 0-8H8a3 3 0 0 1 0-6h9M17 2v4M20 4h.01',
   sudoku: 'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',
   pipes: 'M3 6h8a7 7 0 0 1 7 7v5M3 11h7a3 3 0 0 1 3 3v4M11 18h9v3h-9zM3 4v9',
+  nonogram: 'M8 3v18M3 8h18M12 12h4v4h-4zM16 16h4v4h-4zM5 3v2M3 5h2M13 3v2M18 3v2',
   progress: 'M4 4h13v16H6a2 2 0 0 1-2-2zM17 9h3v9a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4',
 }
 
@@ -133,5 +134,19 @@ export const icons: Record<Upgrade, string> = {
   pipesLogic: learn,
   main: 'M3 9h18v6H3zM7 6v12M17 6v12M12 15v5M9 20h6',
   mainStrength: 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11zM9 14a3 3 0 0 0 3 3',
+  nonogramDesk: pageIcons.nonogram,
+  nonogramYield: more,
+  nonogramCrew: bot,
+  nonogramPace: quicker,
+  nonogramCrosses: 'M4 4l6 6M10 4l-6 6M14 14l6 6M20 14l-6 6M14 4h6v6h-6zM4 14h6v6H4z',
+  nonogramSizes: 'M3 4h18v13H3zM3 14l5-5 4 4 3-2 6 5M8 21h8',
+  nonogramEraser: 'M8 20l-5-5L14 4l6 6-10 10zM9 9l6 6M12 20h9',
+  nonogramLines: 'M3 6h18M3 12h18M3 18h12M18 16l2 2 3-4',
+  nonogramRunning: 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11zM12 20v2M20 18v3M4 18v3',
+  nonogramStart: 'M4 4h16v16H4zM4 9h16M4 14h16M7 6.5h10',
+  nonogramRoller: 'M4 4h14v6H4zM18 7h3v5h-9v3M10 15h4v6h-4z',
+  nonogramHelper: 'M4 20c0-4 2-6 5-6l3 3c0 3-3 4-8 3zM10 13L19 3l2 2-9 11',
+  nonogramNext: again,
+  nonogramLogic: learn,
   studyReviews: 'M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6.1L12 16.7l-5.3 3 1.1-6.1L3.4 9.4l6-.8z',
 }

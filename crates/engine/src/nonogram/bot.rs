@@ -101,6 +101,13 @@ impl Bot {
         };
     }
 
+    pub fn picture(&self) -> String {
+        let cells = 0..self.painted.len();
+        cells
+            .map(|cell| if self.painted[cell] { '#' } else { '.' })
+            .collect()
+    }
+
     /// Makes one move. Returns what it brought when that ends a board. The next one
     /// is the picture on the easel, or else one of `size`.
     pub fn step(

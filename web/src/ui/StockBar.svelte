@@ -95,6 +95,14 @@
     .many {
       grid-template-columns: repeat(var(--count), 1fr);
     }
+
+    .many strong {
+      font-size: min(1rem, 3.6vw, 22vw / var(--count));
+    }
+
+    .many dt {
+      font-size: min(0.72rem, 19vw / var(--count));
+    }
   }
 
   @media (min-width: 72rem) {

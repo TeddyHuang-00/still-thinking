@@ -102,3 +102,13 @@ test('swiping slides 2048 tiles without scrolling the page', async ({ page }) =>
   await expect.poll(rows).not.toEqual(before)
   expect(await page.evaluate(() => scrollY)).toBe(0)
 })
+
+test('holding crosses out a square of a picture', async ({ page }) => {
+  await open(page)
+  await loadSave(page, busyGame({ owned: { nonogramCrew: 0 } }))
+  await go(page, 'Nonogram')
+  await hold(page, 6)
+  await expect(cell(page, 6)).toHaveAccessibleName(/crossed out by you/)
+  await cell(page, 6).tap()
+  await expect(cell(page, 6), 'a cross protects against taps').toHaveAccessibleName(/crossed out/)
+})

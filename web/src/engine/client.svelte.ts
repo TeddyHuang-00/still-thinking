@@ -43,6 +43,8 @@ class EngineClient {
   snake = $derived(this.view?.snake)
   sudoku = $derived(this.view?.sudoku)
   pipes = $derived(this.view?.pipes)
+  nonogram = $derived(this.view?.nonogram)
+  gallery = $derived(this.view?.gallery)
   crews = $derived(this.view?.crews)
   offers = $derived(this.view?.offers)
   build = $derived(this.view?.build)

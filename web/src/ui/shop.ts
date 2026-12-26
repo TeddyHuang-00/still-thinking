@@ -105,6 +105,20 @@ export const played: Record<Upgrade, GameId> = {
   pipesLogic: 'pipes',
   main: 'pipes',
   mainStrength: 'pipes',
+  nonogramDesk: 'nonogram',
+  nonogramYield: 'nonogram',
+  nonogramCrew: 'nonogram',
+  nonogramPace: 'nonogram',
+  nonogramCrosses: 'nonogram',
+  nonogramSizes: 'nonogram',
+  nonogramEraser: 'nonogram',
+  nonogramLines: 'nonogram',
+  nonogramRunning: 'nonogram',
+  nonogramStart: 'nonogram',
+  nonogramRoller: 'nonogram',
+  nonogramHelper: 'nonogram',
+  nonogramNext: 'nonogram',
+  nonogramLogic: 'nonogram',
 }
 
 /** The resources that a price asks for. */

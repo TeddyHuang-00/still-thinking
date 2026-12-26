@@ -68,7 +68,7 @@
     flex: 1;
     place-items: center;
     min-height: 2.6rem;
-    padding: 0.3rem 0.6rem;
+    padding: 0.3rem 0.5rem;
     background: var(--background);
     font-weight: 600;
     white-space: nowrap;

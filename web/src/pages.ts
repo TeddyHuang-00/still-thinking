@@ -8,6 +8,7 @@ const later = {
   snake: () => import('./games/snake/Snake.svelte'),
   sudoku: () => import('./games/sudoku/Sudoku.svelte'),
   pipes: () => import('./games/pipes/Pipes.svelte'),
+  nonogram: () => import('./games/nonogram/Nonogram.svelte'),
   progress: () => import('./ui/Progress.svelte'),
 } satisfies Record<Exclude<PageId, 'mines'>, () => Promise<{ default: Component }>>
 

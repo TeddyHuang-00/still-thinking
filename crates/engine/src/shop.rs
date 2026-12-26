@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     merge,
     mines::{self, MinesSize},
+    nonogram::{self, NonogramSize},
     pipes::{self, PipesSize},
     power::{SURGES, VOLTAGES},
     snake::{self, COURTS, Speed},
@@ -25,16 +26,18 @@ pub enum GameId {
     Snake,
     Sudoku,
     Pipes,
+    Nonogram,
 }
 
 impl GameId {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::Mines,
         Self::Merge,
         Self::Tower,
         Self::Snake,
         Self::Sudoku,
         Self::Pipes,
+        Self::Nonogram,
     ];
 
     /// The Acclaim that opens a game by itself. The others have to be bought.
@@ -43,6 +46,7 @@ impl GameId {
             Self::Mines | Self::Merge | Self::Tower | Self::Snake => None,
             Self::Sudoku => Some(500),
             Self::Pipes => Some(100_000),
+            Self::Nonogram => Some(10_000_000),
         }
     }
 
@@ -54,12 +58,16 @@ impl GameId {
             Self::Snake => Some(Upgrade::SnakeDesk),
             Self::Sudoku => Some(Upgrade::SudokuDesk),
             Self::Pipes => Some(Upgrade::PipesDesk),
+            Self::Nonogram => Some(Upgrade::NonogramDesk),
         }
     }
 
     /// Whether its boards are solved by reasoning alone.
     pub fn is_logic(self) -> bool {
-        matches!(self, Self::Mines | Self::Sudoku | Self::Pipes)
+        matches!(
+            self,
+            Self::Mines | Self::Sudoku | Self::Pipes | Self::Nonogram
+        )
     }
 }
 
@@ -241,6 +249,27 @@ pub enum Upgrade {
     Main,
     /// What each bot upstream adds.
     MainStrength,
+    /// Nonogram. Opens by itself as well.
+    NonogramDesk,
+    NonogramYield,
+    NonogramCrew,
+    NonogramPace,
+    /// Finished rows and columns cross out what is left.
+    NonogramCrosses,
+    /// Larger pictures, for the player, the bots and the gallery.
+    NonogramSizes,
+    NonogramEraser,
+    /// Finished rows and columns pay at once.
+    NonogramLines,
+    /// Ink runs on to whatever follows.
+    NonogramRunning,
+    /// Rows and columns that are finished from the start.
+    NonogramStart,
+    /// Paints a whole row or column.
+    NonogramRoller,
+    NonogramHelper,
+    NonogramNext,
+    NonogramLogic,
 }
 
 /// Most bots a game can have before there is room for more.
@@ -322,7 +351,7 @@ impl Terms {
 }
 
 impl Upgrade {
-    pub const ALL: [Self; 103] = [
+    pub const ALL: [Self; 117] = [
         Self::MinesChord,
         Self::MinesFlags,
         Self::MinesChain,
@@ -426,6 +455,20 @@ impl Upgrade {
         Self::PipesLogic,
         Self::Main,
         Self::MainStrength,
+        Self::NonogramDesk,
+        Self::NonogramCrosses,
+        Self::NonogramSizes,
+        Self::NonogramEraser,
+        Self::NonogramLines,
+        Self::NonogramRunning,
+        Self::NonogramStart,
+        Self::NonogramRoller,
+        Self::NonogramHelper,
+        Self::NonogramNext,
+        Self::NonogramYield,
+        Self::NonogramCrew,
+        Self::NonogramPace,
+        Self::NonogramLogic,
     ];
 
     /// What it takes to buy it, and from when on it is for sale.
@@ -523,9 +566,10 @@ impl Upgrade {
     }
 
     fn terms_in_act_two(self) -> Terms {
-        let (hours, insight, flow) = (Stock::hours, Stock::insight, Stock::flow);
+        let (hours, insight) = (Stock::hours, Stock::insight);
+        let (flow, plates) = (Stock::flow, Stock::plates);
         match self {
-            Self::SudokuDesk | Self::PipesDesk => given(),
+            Self::SudokuDesk | Self::PipesDesk | Self::NonogramDesk => given(),
             Self::SudokuYield => number(Self::SudokuDesk, None, insight(3000.0), 1.6),
             Self::SudokuCrew => number(Self::SudokuDesk, Some(CREW), hours(1e10), 8.0),
             Self::SudokuPace => number(Self::SudokuCrew, Some(PACES), insight(20e3), 4.0),
@@ -567,6 +611,21 @@ impl Upgrade {
 
             Self::Main => tool(Self::PipesWorks, flow, &[500e3, 20e6, 1e9, 50e9]),
             Self::MainStrength => tool(Self::Main, flow, &[5e6, 200e6, 10e9, 500e9]),
+
+            Self::NonogramYield => number(Self::NonogramDesk, None, plates(20e3), 1.6),
+            Self::NonogramCrew => number(Self::NonogramDesk, Some(CREW), flow(1e13), 8.0),
+            Self::NonogramPace => number(Self::NonogramCrew, Some(PACES), plates(100e3), 4.0),
+            Self::NonogramLogic => tool(Self::NonogramCrew, flow, &[100e12, 3e15, 100e15]),
+
+            Self::NonogramCrosses => tool(Self::NonogramDesk, plates, &[10e3]),
+            Self::NonogramSizes => tool(Self::NonogramCrosses, plates, &[60e3, 2e6, 200e6]),
+            Self::NonogramEraser => tool(Self::NonogramSizes, plates, &[300e3, 50e6]),
+            Self::NonogramLines => tool(Self::NonogramSizes, plates, &[1e6]),
+            Self::NonogramRunning => tool(Self::NonogramLines, plates, &[10e6]),
+            Self::NonogramStart => tool(Self::NonogramEraser, plates, &[3e6, 300e6, 30e9]),
+            Self::NonogramRoller => tool(Self::NonogramRunning, plates, &[100e6, 20e9]),
+            Self::NonogramHelper => tool(Self::NonogramRunning, plates, &[20e6, 1e9, 50e9, 3e12]),
+            Self::NonogramNext => tool(Self::NonogramHelper, plates, &[10e9]),
             _ => unreachable!("{self:?} belongs to the first act"),
         }
     }
@@ -635,6 +694,15 @@ impl Upgrade {
             | Self::PipesRubber
             | Self::PipesHelper
             | Self::PipesNext => Some(GameId::Pipes),
+            Self::NonogramCrosses
+            | Self::NonogramSizes
+            | Self::NonogramEraser
+            | Self::NonogramLines
+            | Self::NonogramRunning
+            | Self::NonogramStart
+            | Self::NonogramRoller
+            | Self::NonogramHelper
+            | Self::NonogramNext => Some(GameId::Nonogram),
             _ => None,
         }
     }
@@ -676,6 +744,7 @@ fn crew(game: GameId) -> Upgrade {
         GameId::Snake => Upgrade::SnakeCrew,
         GameId::Sudoku => Upgrade::SudokuCrew,
         GameId::Pipes => Upgrade::PipesCrew,
+        GameId::Nonogram => Upgrade::NonogramCrew,
     }
 }
 
@@ -757,13 +826,15 @@ impl Owned {
             | Upgrade::MergeYield
             | Upgrade::SnakeYield
             | Upgrade::SudokuYield
-            | Upgrade::PipesYield => doubling(10),
+            | Upgrade::PipesYield
+            | Upgrade::NonogramYield => doubling(10),
             Upgrade::MinesPace
             | Upgrade::MergePace
             | Upgrade::TowerPace
             | Upgrade::SnakePace
             | Upgrade::SudokuPace
-            | Upgrade::PipesPace => 0.5 * 1.2_f64.powi(level as i32),
+            | Upgrade::PipesPace
+            | Upgrade::NonogramPace => 0.5 * 1.2_f64.powi(level as i32),
             Upgrade::TowerDisks => f64::from(SHORTEST) + steps,
             Upgrade::Nights => NIGHTS[(level as usize).min(NIGHTS.len() - 1)],
             Upgrade::Overtime | Upgrade::Calendar => 1.0 + 0.1 * steps,
@@ -772,7 +843,8 @@ impl Owned {
             | Upgrade::MergeHelper
             | Upgrade::TowerHelper
             | Upgrade::SudokuHelper
-            | Upgrade::PipesHelper => 0.125 * 2_f64.powi(level as i32),
+            | Upgrade::PipesHelper
+            | Upgrade::NonogramHelper => 0.125 * 2_f64.powi(level as i32),
             // A snake needs far more of them.
             Upgrade::SnakeHelper => 0.5 * 2_f64.powi(level as i32),
             Upgrade::SnakeCourt => f64::from(COURTS[(level as usize).min(COURTS.len() - 1)]),
@@ -852,6 +924,7 @@ impl Owned {
             GameId::Snake => Upgrade::SnakePace,
             GameId::Sudoku => Upgrade::SudokuPace,
             GameId::Pipes => Upgrade::PipesPace,
+            GameId::Nonogram => Upgrade::NonogramPace,
         });
         own * self.total(Upgrade::Overtime) * self.total(Upgrade::StudyShifts)
     }
@@ -868,6 +941,7 @@ impl Owned {
             GameId::Snake => self.total(Upgrade::SnakeYield),
             GameId::Sudoku => self.total(Upgrade::SudokuYield),
             GameId::Pipes => self.total(Upgrade::PipesYield),
+            GameId::Nonogram => self.total(Upgrade::NonogramYield),
         };
         own * self.total(Upgrade::Calendar)
     }
@@ -899,6 +973,7 @@ impl Owned {
             GameId::Snake => Upgrade::SnakeHelper,
             GameId::Sudoku => Upgrade::SudokuHelper,
             GameId::Pipes => Upgrade::PipesHelper,
+            GameId::Nonogram => Upgrade::NonogramHelper,
         };
         if self.has(upgrade) {
             self.total(upgrade) * self.total(Upgrade::StudyTempo)
@@ -986,6 +1061,25 @@ impl Owned {
         sizes[(self.level(Upgrade::PipesWorks) as usize).min(sizes.len() - 1)]
     }
 
+    pub fn nonogram_tools(&self) -> nonogram::Tools {
+        nonogram::Tools {
+            largest: self.pictures(),
+            crosses: self.has(Upgrade::NonogramCrosses),
+            lines: self.has(Upgrade::NonogramLines),
+            running: self.has(Upgrade::NonogramRunning),
+            starts: self.level(Upgrade::NonogramStart) as u8,
+            erasers: self.level(Upgrade::NonogramEraser) as u8,
+            rollers: self.level(Upgrade::NonogramRoller) as u8,
+            next: self.has(Upgrade::NonogramNext),
+        }
+    }
+
+    /// The largest Nonogram pictures.
+    pub fn pictures(&self) -> NonogramSize {
+        let sizes = NonogramSize::ALL;
+        sizes[(self.level(Upgrade::NonogramSizes) as usize).min(sizes.len() - 1)]
+    }
+
     /// How many games the main can reach.
     pub fn main_length(&self) -> u32 {
         self.total(Upgrade::Main) as u32
@@ -1062,6 +1156,10 @@ impl Owned {
 
     pub fn snake_skill(&self) -> snake::bot::Skill {
         snake::bot::Skill::at(self.level(Upgrade::SnakeLogic))
+    }
+
+    pub fn nonogram_skill(&self) -> nonogram::bot::Skill {
+        nonogram::bot::Skill::at(self.level(Upgrade::NonogramLogic))
     }
 
     pub fn pipes_skill(&self) -> pipes::bot::Skill {

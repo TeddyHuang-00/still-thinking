@@ -33,7 +33,7 @@ export async function open(page: Page, path = '/') {
   await page.addInitScript(() => {
     localStorage.setItem(
       'back-page:met',
-      JSON.stringify(['mines', 'merge', 'tower', 'snake', 'sudoku', 'pipes']),
+      JSON.stringify(['mines', 'merge', 'tower', 'snake', 'sudoku', 'pipes', 'nonogram']),
     )
   })
   await page.goto(path)
@@ -74,7 +74,7 @@ export async function loadSave(page: Page, save: string) {
   await page.getByRole('button', { name: 'Replace my game with this' }).click()
 }
 
-type Resource = 'ore' | 'alloy' | 'hours' | 'charge' | 'insight' | 'flow'
+type Resource = 'ore' | 'alloy' | 'hours' | 'charge' | 'insight' | 'flow' | 'plates'
 
 /** Parts of a save that tests change. */
 interface Changes {
@@ -98,7 +98,14 @@ export function busyGame({ owned, editions, helping = false, ...changes }: Chang
   )
   Object.assign(save.game, { clock: Date.now() }, changes)
   save.game.helpers.on.fill(helping)
-  const later = { sudokuDesk: 1, sudokuCrew: 2, pipesDesk: 1, pipesCrew: 2 }
+  const later = {
+    sudokuDesk: 1,
+    sudokuCrew: 2,
+    pipesDesk: 1,
+    pipesCrew: 2,
+    nonogramDesk: 1,
+    nonogramCrew: 2,
+  }
   const levels = Object.entries<number>({ ...save.game.owned, ...later, ...owned })
   save.game.owned = Object.fromEntries(levels.filter(([, level]) => level > 0))
   return btoa(JSON.stringify(save))

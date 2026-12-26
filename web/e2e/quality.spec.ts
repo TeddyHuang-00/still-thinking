@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 import { busyGame, cell, go, loadSave, open, plainTower, test } from './helpers'
 
-const pages = ['Minesweeper', '2048', 'Hanoi', 'Snake', 'Sudoku', 'Pipes', 'Editions']
+const pages = ['Minesweeper', '2048', 'Hanoi', 'Snake', 'Sudoku', 'Pipes', 'Nonogram', 'Editions']
 
 /** Shows the research and the pencil marks as well. */
 const study = {
@@ -14,6 +14,11 @@ const study = {
   pipesSnug: 1,
   pipesWorks: 1,
   main: 1,
+  nonogramCrosses: 1,
+  nonogramSizes: 1,
+  nonogramLines: 1,
+  nonogramRunning: 1,
+  nonogramRoller: 1,
 }
 
 /** Faults on the page as it looks once everything has arrived. */
@@ -60,6 +65,8 @@ test('works in a theme that has nothing to do with paper', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Sudoku No. 1' })).toBeVisible()
   await go(page, 'Pipes')
   await expect(page.getByRole('heading', { name: 'Pipes No. 1' })).toBeVisible()
+  await go(page, 'Nonogram')
+  await expect(page.getByRole('heading', { name: 'Nonogram No. 1' })).toBeVisible()
 })
 
 test('the chosen edition is remembered', async ({ page }) => {
@@ -160,6 +167,9 @@ test('nothing moves for players who prefer less motion', async ({ page }) => {
   for (const key of ['1', '2', '3', '4']) await page.keyboard.press(key)
   await page.waitForTimeout(300)
   await go(page, 'Pipes')
+  for (const square of [0, 6, 12, 18]) await cell(page, square).click()
+  await page.waitForTimeout(300)
+  await go(page, 'Nonogram')
   for (const square of [0, 6, 12, 18]) await cell(page, square).click()
   await page.waitForTimeout(300)
   const moves = await page.evaluate(() => [...(window as unknown as { moves: Set<string> }).moves])

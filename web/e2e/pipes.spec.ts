@@ -99,10 +99,11 @@ test('tiles turn left, and rubber fits anywhere', async ({ page }) => {
   await expect.poll(lies).toBe(turned(before[corner]!))
   await page.keyboard.press('q')
   await expect.poll(lies).toBe(before[corner])
+  await expect(page.getByText('Rubber (1)')).toBeVisible()
   await page.keyboard.press('r')
   await cell(page, corner).click()
   await expect(cell(page, corner)).toHaveAccessibleName(/rubber piece/)
-  await expect(page.getByText(/^Rubber \(/)).toBeHidden()
+  await expect(page.getByText('Rubber (')).toBeHidden()
 })
 
 test('the main can be laid through any games', async ({ page }) => {

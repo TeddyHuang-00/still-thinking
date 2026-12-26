@@ -19,7 +19,7 @@ pub enum Set {
     Animals,
     /// Bots work longer while the player is away. All: they never stop.
     Sea,
-    /// Acclaim adds more to all pay. All: every edition brings a quarter more of it.
+    /// Acclaim adds more to all pay. All: what is earned counts twice for it.
     Sky,
     /// Everything pays more. All: tools from earlier editions cost nothing.
     Town,
@@ -136,19 +136,62 @@ impl Gallery {
         true
     }
 
-    /// The pictures that hang, by number.
-    pub fn pictures(&self) -> Vec<Option<Picture>> {
-        let numbered = PICTURES.iter().enumerate();
-        numbered
-            .map(|(at, picture)| {
-                (at % SET < self.count(Set::ALL[at / SET])).then(|| picture.clone())
-            })
-            .collect()
-    }
-
     pub fn is_valid(&self) -> bool {
         self.hung.iter().all(|&hung| usize::from(hung) <= SET)
             && self.easel.is_none_or(|set| !self.has_all(set))
+    }
+}
+
+/// What the player sees of one set.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+#[serde(rename_all = "camelCase")]
+pub struct SetView {
+    pub set: Set,
+    pub size: NonogramSize,
+    /// The pictures that hang, with `#` for ink and `.` for paper.
+    pub pictures: Vec<String>,
+    /// What they are worth, and what they would be worth with the next one.
+    pub now: f64,
+    pub next: f64,
+    /// Whether the next one could go on the easel, if there are enough plates.
+    pub on_offer: bool,
+    pub on_easel: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+pub struct GalleryView {
+    pub sets: Vec<SetView>,
+    /// Plates for the next picture. Missing while one is on the easel.
+    pub price: Option<f64>,
+    pub affordable: bool,
+}
+
+impl Gallery {
+    pub fn view(&self, largest: NonogramSize, plates: f64) -> GalleryView {
+        let price = self.price();
+        let sets = Set::ALL.into_iter().map(|set| {
+            let count = self.count(set);
+            let first = set as usize * SET;
+            SetView {
+                set,
+                size: set.size(),
+                pictures: PICTURES[first..first + count]
+                    .iter()
+                    .map(Picture::write)
+                    .collect(),
+                now: set.effect(count),
+                next: set.effect(count + 1),
+                on_offer: self.is_on_offer(set, largest),
+                on_easel: self.easel == Some(set),
+            }
+        });
+        GalleryView {
+            sets: sets.collect(),
+            price,
+            affordable: price.is_some_and(|price| price <= plates),
+        }
     }
 }
 
@@ -181,7 +224,10 @@ mod tests {
         assert!(gallery.hang(6) && !gallery.hang(6));
         assert_eq!((gallery.count(Set::Garden), gallery.total()), (1, 1));
         assert_eq!(gallery.price(), Some(FIRST * GROWTH));
-        assert!(gallery.pictures()[6].is_some() && gallery.pictures()[7].is_none());
+        let view = gallery.view(NonogramSize::Medium, 0.0);
+        let pictures = |set: Set| view.sets[set as usize].pictures.len();
+        assert_eq!((pictures(Set::Garden), pictures(Set::Odds)), (1, 0));
+        assert!(!view.affordable && view.sets[2].on_offer && !view.sets[3].on_offer);
         for number in 7..12 {
             gallery.set_up(Set::Garden);
             assert!(gallery.hang(number));

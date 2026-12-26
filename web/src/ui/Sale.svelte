@@ -72,6 +72,8 @@
         {text.price(price[resource])}
         {text.stock[resource].toLowerCase()}
       </b>
+    {:else}
+      <b>{words.free}</b>
     {/each}
   </span>
   <span class={['effect', { wide: !queued && !note }]}>{sold.effect(offer.now, offer.next)}</span>

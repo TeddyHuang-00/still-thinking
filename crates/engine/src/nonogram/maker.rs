@@ -48,6 +48,12 @@ impl Picture {
         }
     }
 
+    /// The squares in one go, with `#` for ink and `.` for paper.
+    pub fn write(&self) -> String {
+        let cells = self.cells.iter();
+        cells.map(|&ink| if ink { '#' } else { '.' }).collect()
+    }
+
     pub fn clues(&self) -> Vec<Vec<u8>> {
         let lines = 0..2 * usize::from(self.side);
         lines

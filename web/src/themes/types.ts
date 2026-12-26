@@ -1,6 +1,7 @@
 import type { Component } from 'svelte'
 import type { GameId } from '../engine/protocol'
 import type { Cell } from '../games/mines/cell'
+import type { Face } from '../games/nonogram/squares'
 
 /**
  * A theme is everything that may differ between looks. Code outside
@@ -78,6 +79,8 @@ export interface Skins {
    * of rubber.
    */
   pipesTile: Component<{ ends: number; wet: boolean; source: boolean; loose: boolean }>
+  /** Fills one square of a Nonogram, whose board may be `done` and only a picture. */
+  nonogramSquare: Component<{ face: Face; done: boolean }>
   /** Marks a finished board. It may wait for `--stamp-delay` to let a last move end. */
   stamp: Component<{ text: string }>
 }
