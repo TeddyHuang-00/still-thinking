@@ -3,6 +3,7 @@
 //! The engine takes actions and returns state. It contains no browser code and
 //! no clock, and the same seed and actions always give the same result.
 
+pub mod cells;
 pub mod grid;
 pub mod mines;
 pub mod rng;
