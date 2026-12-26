@@ -20,6 +20,9 @@ pub fn ore(outcome: Outcome) -> f64 {
         MinesSize::Small => 1.0,
         MinesSize::Medium => 1.5,
         MinesSize::Large => 2.25,
+        MinesSize::Huge => 3.4,
+        // Mines lie closer together there, so each square takes more thought.
+        MinesSize::Expert => 6.5,
     };
     let dug = outcome.dug as f64;
     let rate = if outcome.won {

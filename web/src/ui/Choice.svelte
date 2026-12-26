@@ -49,10 +49,15 @@
     font-size: 0.9rem;
   }
 
+  /* The gaps show the colour behind, which draws lines between the options even
+     where they need a second row. */
   div {
     display: flex;
+    flex-wrap: wrap;
+    gap: var(--line-width);
     border: calc(var(--line-width) * 1.5) solid var(--text);
     border-radius: var(--radius);
+    background: var(--text);
   }
 
   label {
@@ -62,16 +67,13 @@
     place-items: center;
     min-height: 2.6rem;
     padding: 0.3rem 0.6rem;
+    background: var(--background);
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
-  }
-
-  label + label {
-    border-left: var(--line-width) solid var(--text);
   }
 
   label:has(:checked) {
@@ -87,7 +89,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     label:not(:has(:checked)):hover {
-      background: color-mix(in srgb, var(--text) 9%, transparent);
+      background: color-mix(in srgb, var(--text) 9%, var(--background));
     }
   }
 </style>

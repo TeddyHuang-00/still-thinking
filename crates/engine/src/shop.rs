@@ -227,7 +227,7 @@ impl Upgrade {
             Self::MinesChord => tool(self, ore, &[1500.0]).at_once(),
             Self::MinesFlags => tool(Self::MinesChord, ore, &[5000.0]),
             Self::MinesChain => tool(Self::MinesFlags, ore, &[45e3]),
-            Self::MinesPlots => tool(Self::MinesChain, ore, &[130e3, 25e6]),
+            Self::MinesPlots => tool(Self::MinesChain, ore, &[130e3, 5e6, 150e6, 60e9]),
             Self::MinesFuse => tool(Self::MinesChain, ore, &[350e3, 130e6, 45e9]),
             Self::MinesOpening => tool(Self::MinesPlots, ore, &[600e3, 270e6, 500e9]),
             Self::MinesSweep => tool(Self::MinesLogic, alloy, &[1700.0]),

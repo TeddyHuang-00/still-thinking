@@ -60,7 +60,12 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   minesPlots: {
     name: 'Larger boards',
-    effect: levels('Medium boards, for you and your bots', 'Large boards, for you and your bots'),
+    effect: levels(
+      'Medium boards, for you and your bots',
+      'Large boards, for you and your bots',
+      'Huge boards, for you and your bots',
+      'Expert boards: 16 by 30, with 99 mines',
+    ),
     tip: 'Pick the size below your board. Your bots have their own choice further down.',
   },
   minesFuse: {
@@ -494,7 +499,13 @@ export const en = {
     lost: 'That was a mine.',
     stamp: 'Solved',
     size: 'Board size',
-    sizes: { small: 'Small', medium: 'Medium', large: 'Large' },
+    sizes: {
+      small: 'Small',
+      medium: 'Medium',
+      large: 'Large',
+      huge: 'Huge',
+      expert: 'Expert',
+    },
     tool: 'Tool',
     tools: { dig: 'Dig', flag: 'Flag' },
     blast: (left: number) => `Blast (${left})`,

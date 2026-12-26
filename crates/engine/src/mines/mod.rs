@@ -19,17 +19,29 @@ pub enum MinesSize {
     Small,
     Medium,
     Large,
+    Huge,
+    /// The size that Minesweeper calls expert, turned upright.
+    Expert,
 }
 
 impl MinesSize {
-    pub const ALL: [Self; 3] = [Self::Small, Self::Medium, Self::Large];
+    pub const ALL: [Self; 5] = [
+        Self::Small,
+        Self::Medium,
+        Self::Large,
+        Self::Huge,
+        Self::Expert,
+    ];
 
-    /// Boards are taller than wide so that they fit a page and a phone.
+    /// Boards are taller than wide so that they fit a phone. Wide pages may show
+    /// them on their side.
     pub fn board(self) -> Board {
         match self {
             Self::Small => Board::new(Grid::new(8, 8), 10),
             Self::Medium => Board::new(Grid::new(10, 13), 20),
             Self::Large => Board::new(Grid::new(12, 18), 36),
+            Self::Huge => Board::new(Grid::new(14, 24), 60),
+            Self::Expert => Board::new(Grid::new(16, 30), 99),
         }
     }
 
@@ -388,7 +400,7 @@ mod tests {
     use solver::Knowledge;
 
     const BARE: Tools = Tools {
-        largest: MinesSize::Large,
+        largest: MinesSize::Expert,
         chord: false,
         flags: false,
         sweep: false,

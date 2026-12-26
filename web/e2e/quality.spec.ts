@@ -62,9 +62,9 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   await page.getByRole('button', { name: 'Let’s play' }).click()
   const stock = { ore: 123_456, alloy: 98_765.4, hours: 0.0123 }
   // Without a head start, new boards are untouched and may be swapped freely.
-  await loadSave(page, busyGame({ stock, owned: { minesOpening: 0 } }))
+  await loadSave(page, busyGame({ stock, owned: { minesOpening: 0, minesPlots: 4 } }))
   const sizes = page.getByRole('group', { name: 'Board size' })
-  for (const size of ['Small', 'Medium', 'Large']) {
+  for (const size of ['Small', 'Medium', 'Large', 'Huge', 'Expert']) {
     await sizes.getByText(size).click()
     await expect(sizes.getByRole('radio', { name: size })).toBeChecked()
     expect(await overflow(), size).toBeLessThanOrEqual(0)
