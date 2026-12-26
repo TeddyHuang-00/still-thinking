@@ -1,0 +1,195 @@
+<script lang="ts">
+  import { engine } from '../engine/client.svelte'
+  import { madeBy } from '../engine/games'
+  import type { Offer, Stock } from '../engine/protocol'
+  import { text } from '../text'
+  import Icon from './Icon.svelte'
+  import { icons } from './icons'
+  import { flash } from './motion'
+  import { costs } from './shop'
+  import { tips } from './tips.svelte'
+
+  /** Something on sale, which has a price as long as there is more of it. */
+  let { offer }: { offer: Offer } = $props()
+
+  const words = text.shop
+  const sold = $derived(words.upgrades[offer.upgrade])
+  const price = $derived(offer.price!)
+
+  const seconds = $derived.by(() => {
+    const { stock, rates } = engine.view!
+    const wait = (name: keyof Stock) => {
+      const missing = price[name] - stock[name]
+      return missing <= 0 ? 0 : rates[name] > 0 ? missing / rates[name] : Infinity
+    }
+    const longest = Math.max(...costs(price).map(wait))
+    // Says nothing about what the bots will never earn.
+    return longest > 0 && longest < 1e7 ? longest : undefined
+  })
+
+  const queue = $derived(engine.queue)
+  const hasRoom = $derived(queue && queue.upgrades.length < queue.slots)
+  const queued = $derived(queue?.upgrades.includes(offer.upgrade) ?? false)
+
+  /** Buys it, or else puts it on the queue or takes it off. */
+  function choose() {
+    const { affordable, upgrade } = offer
+    if (affordable) {
+      engine.act({ type: 'buy', detail: upgrade })
+      tips.bought(upgrade)
+    } else if (queued || hasRoom) {
+      engine.act({ type: 'queue', detail: { upgrade, on: !queued } })
+    }
+  }
+</script>
+
+<button
+  type="button"
+  class={{ tool: offer.tool, dear: !offer.affordable, queued }}
+  data-upgrade={offer.upgrade}
+  aria-disabled={!offer.affordable && !queued && !hasRoom}
+  onclick={choose}
+>
+  {#key offer.level}<span class="flash" in:flash></span>{/key}
+  {#if offer.tool}
+    <span class="icon"><Icon path={icons[offer.upgrade]} /></span>
+  {/if}
+  <span class="name">{sold.name}</span>
+  <span class="price">
+    {#each costs(price) as resource (resource)}
+      <b style:--accent="var(--{madeBy[resource]}-accent)">
+        {text.price(price[resource])}
+        {text.stock[resource].toLowerCase()}
+      </b>
+    {/each}
+  </span>
+  <span class="effect">{sold.effect(offer.now, offer.next)}</span>
+  <span class="extra">
+    {#if queued}<strong>{words.queue.listed(offer.tool)}</strong>{/if}
+    {#if seconds !== undefined}
+      {words.soon(seconds)}
+    {:else if offer.known}
+      {words.again}
+    {:else if offer.level > 0}
+      {words.level(offer.level, offer.highest)}
+    {/if}
+  </span>
+</button>
+
+<style>
+  button {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.1rem 0.75rem;
+    width: 100%;
+    padding: 0.55rem 0.4rem;
+    border: 0;
+    background: none;
+    line-height: 1.3;
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: scale 120ms ease-out;
+  }
+
+  .tool {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .flash {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+    opacity: 0;
+  }
+
+  .icon {
+    display: grid;
+    grid-row: span 2;
+    place-items: center;
+    width: 2.5rem;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .name {
+    font-weight: 700;
+  }
+
+  .price {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  b {
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+    box-shadow: inset 0 0 0 var(--line-width) var(--accent);
+    font-weight: 700;
+  }
+
+  .effect,
+  .extra {
+    color: var(--text-soft);
+    font-size: 0.9rem;
+  }
+
+  .extra {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  /* Stays focusable, so that keyboards don't lose their place. */
+  button[aria-disabled='true'] {
+    cursor: default;
+  }
+
+  .dear .icon {
+    background: none;
+    box-shadow: inset 0 0 0 var(--line-width) var(--line);
+    color: var(--text-soft);
+  }
+
+  .dear .name {
+    color: var(--text-soft);
+    font-weight: 600;
+  }
+
+  .dear b {
+    background: none;
+    box-shadow: none;
+    color: var(--text-soft);
+    font-weight: 500;
+  }
+
+  .queued .icon {
+    box-shadow: inset 0 0 0 calc(var(--line-width) * 2) var(--accent);
+    color: var(--accent);
+  }
+
+  .extra strong {
+    margin-inline-end: 0.25rem;
+    color: var(--text);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    button[aria-disabled='false']:active {
+      scale: 0.985;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    button:not([aria-disabled='true']):hover {
+      background: color-mix(in srgb, var(--text) 7%, transparent);
+    }
+  }
+</style>
