@@ -27,7 +27,8 @@
   const Skin = $derived(appearance.theme!.skins.towerDisk)
   let element: HTMLElement
 
-  const across = (peg: number) => `calc((${peg} + 0.5) * var(--column) - 50%)`
+  /** Disks are laid out in a box that is as wide as a peg's column. */
+  const across = (peg: number) => `${peg * 100}%`
   const at = (level: number) => `translateY(calc(${level} * var(--disk-height) * -1))`
   const held = (above: number) =>
     `translateY(calc((var(--tall) - var(--disk-height) * ${1 + above} - 1.6rem) * -1))`
@@ -76,13 +77,10 @@
 
 <style>
   .disk {
-    --column: calc(100cqi / var(--pegs));
-    --width: calc(var(--column) * (0.26 + 0.68 * var(--share)));
-
     position: absolute;
     bottom: 0.75rem;
     left: 0;
-    width: var(--width);
+    width: calc(100% / var(--pegs));
     height: var(--disk-height);
     /* Crosses over first and then drops, though both take no longer than a blink. */
     transition:
@@ -97,7 +95,7 @@
 
   .body {
     position: absolute;
-    inset: 0;
+    inset: 0 calc(50% * (0.74 - 0.68 * var(--share)));
   }
 
   /* A finished tower cheers from the bottom to the top. */

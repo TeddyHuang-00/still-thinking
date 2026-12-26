@@ -64,8 +64,7 @@
     left: var(--gap);
     width: var(--cell);
     height: var(--cell);
-    translate: calc(var(--x) * (var(--cell) + var(--gap)))
-      calc(var(--y) * (var(--cell) + var(--gap)));
+    translate: calc(var(--x) * (100% + var(--gap))) calc(var(--y) * (100% + var(--gap)));
     transition:
       translate 100ms cubic-bezier(0.23, 1, 0.32, 1),
       scale 120ms cubic-bezier(0.23, 1, 0.32, 1) 60ms,

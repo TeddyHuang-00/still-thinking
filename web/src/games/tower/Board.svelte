@@ -97,7 +97,6 @@
     margin-inline: auto;
     border: var(--frame-width) solid var(--text);
     background: var(--surface);
-    container-type: inline-size;
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
