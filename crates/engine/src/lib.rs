@@ -8,6 +8,8 @@ pub mod game;
 pub mod grid;
 pub mod merge;
 pub mod mines;
+pub mod pay;
 pub mod rng;
 pub mod save;
+pub mod stock;
 pub mod tower;

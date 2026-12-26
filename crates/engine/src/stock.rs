@@ -1,0 +1,89 @@
+//! The three resources, held or priced.
+
+use std::ops::{Add, AddAssign, Mul, SubAssign};
+
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+pub struct Stock {
+    /// Dug up in Minesweeper.
+    pub ore: f64,
+    /// Merged from ore in 2048.
+    pub alloy: f64,
+    /// Kept by the Tower of Hanoi.
+    pub hours: f64,
+}
+
+impl Stock {
+    pub const fn ore(ore: f64) -> Self {
+        Self {
+            ore,
+            alloy: 0.0,
+            hours: 0.0,
+        }
+    }
+
+    pub const fn alloy(alloy: f64) -> Self {
+        Self {
+            ore: 0.0,
+            alloy,
+            hours: 0.0,
+        }
+    }
+
+    pub const fn hours(hours: f64) -> Self {
+        Self {
+            ore: 0.0,
+            alloy: 0.0,
+            hours,
+        }
+    }
+
+    pub fn covers(self, price: Self) -> bool {
+        self.ore >= price.ore && self.alloy >= price.alloy && self.hours >= price.hours
+    }
+
+    /// Whether a loaded stock could have come from real play.
+    pub fn is_valid(self) -> bool {
+        [self.ore, self.alloy, self.hours]
+            .iter()
+            .all(|amount| amount.is_finite() && *amount >= 0.0)
+    }
+}
+
+impl Add for Stock {
+    type Output = Self;
+
+    fn add(self, other: Self) -> Self {
+        Self {
+            ore: self.ore + other.ore,
+            alloy: self.alloy + other.alloy,
+            hours: self.hours + other.hours,
+        }
+    }
+}
+
+impl AddAssign for Stock {
+    fn add_assign(&mut self, other: Self) {
+        *self = *self + other;
+    }
+}
+
+impl SubAssign for Stock {
+    fn sub_assign(&mut self, other: Self) {
+        *self += other * -1.0;
+    }
+}
+
+impl Mul<f64> for Stock {
+    type Output = Self;
+
+    fn mul(self, times: f64) -> Self {
+        Self {
+            ore: self.ore * times,
+            alloy: self.alloy * times,
+            hours: self.hours * times,
+        }
+    }
+}

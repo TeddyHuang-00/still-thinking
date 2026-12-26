@@ -30,6 +30,11 @@ impl MinesSize {
             Self::Large => Board::new(Grid::new(12, 18), 36),
         }
     }
+
+    pub fn safe_squares(self) -> usize {
+        let board = self.board();
+        board.grid().area() - usize::from(board.mines())
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

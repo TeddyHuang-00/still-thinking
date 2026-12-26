@@ -106,10 +106,11 @@ mod tests {
                 ended += 1;
             }
         }
-        let board = size.board();
-        let safe = board.grid().area() - usize::from(board.mines());
         let boards = f64::from(boards);
-        (f64::from(won) / boards, dug as f64 / boards / safe as f64)
+        (
+            f64::from(won) / boards,
+            dug as f64 / boards / size.safe_squares() as f64,
+        )
     }
 
     #[test]
