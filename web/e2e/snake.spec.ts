@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { busyGame, go, loadSave, open, plainSnake, stock, upgrade } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { busyGame, go, loadSave, open, plainSnake, stock, test, upgrade } from './helpers'
 
 const court = (page: Page) => page.locator('[data-head]')
 const head = async (page: Page) => Number(await court(page).getAttribute('data-head'))

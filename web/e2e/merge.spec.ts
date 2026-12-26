@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { busyGame, go, loadSave, open } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { busyGame, go, loadSave, open, test } from './helpers'
 
 const rows = (page: Page) => page.locator('[data-row]').allTextContents()
 

@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import { almostSolved, busyGame, cell, go, loadSave, open, stock, upgrade } from './helpers'
+import { expect } from '@playwright/test'
+import { almostSolved, busyGame, cell, go, loadSave, open, stock, test, upgrade } from './helpers'
 
 test('a solved board leads to a first upgrade', async ({ page }) => {
   await open(page)

@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib'
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
-import { busyGame, cell, go, loadSave, open, plainTower } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { busyGame, cell, go, loadSave, open, plainTower, test } from './helpers'
 
 const pages = ['Minesweeper', '2048', 'Hanoi', 'Snake', 'Editions']
 

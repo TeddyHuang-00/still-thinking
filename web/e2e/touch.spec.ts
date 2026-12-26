@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { busyGame, cell, go, loadSave, open, plainSnake } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { busyGame, cell, go, loadSave, open, plainSnake, test } from './helpers'
 
 async function hold(page: Page, index: number, moveBy = 0) {
   const box = (await cell(page, index).boundingBox())!

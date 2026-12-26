@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { busyGame, go, loadSave, open, plainTower } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { busyGame, go, loadSave, open, plainTower, test } from './helpers'
 
 const peg = (page: Page, number: number) => page.locator(`[data-peg="${number - 1}"]`)
 

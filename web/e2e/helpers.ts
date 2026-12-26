@@ -1,14 +1,32 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, type Page } from '@playwright/test'
+import { test as base, expect, type Page } from '@playwright/test'
+
+/** A test that also fails if the page throws an error at any time. */
+export const test = base.extend<{ watch: void }>({
+  watch: [
+    async ({ page }, use) => {
+      const errors: Error[] = []
+      page.on('pageerror', (error) => errors.push(error))
+      await use()
+      expect(errors, 'errors on the page').toEqual([])
+    },
+    { auto: true },
+  ],
+})
 
 export const cell = (page: Page, index: number) => page.locator(`[data-cell="${index}"]`)
 
 /** What every square says to a screen reader, which covers all visible state. */
 export const board = (page: Page) =>
-  page
-    .locator('[data-cell]')
-    .evaluateAll((cells) => cells.map((cell) => cell.getAttribute('aria-label')))
+  page.locator('[data-cell]').evaluateAll((cells) => {
+    const names: string[] = []
+    // Not in the order of the page, because boards may lie on their side.
+    for (const cell of cells) {
+      names[Number(cell.getAttribute('data-cell'))] = cell.getAttribute('aria-label')!
+    }
+    return names
+  })
 
 /** Opens the game as somebody who has read the picture cards before. */
 export async function open(page: Page, path = '/') {

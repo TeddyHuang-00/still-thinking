@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import { almostSolved, board, busyGame, cell, loadSave, open } from './helpers'
+import { expect } from '@playwright/test'
+import { almostSolved, board, busyGame, cell, loadSave, open, test } from './helpers'
 
 test('a reload restores the exact board', async ({ page }) => {
   await open(page)
@@ -104,7 +104,7 @@ test('dynamite clears nine squares, mines and all', async ({ page }) => {
   await expect(blast).toBeChecked()
   const names = await board(page)
   const inner = (index: number) => index > 10 && index < 119 && index % 10 > 0 && index % 10 < 9
-  const target = names.findIndex((name, index) => inner(index) && name!.endsWith('covered'))
+  const target = names.findIndex((name, index) => inner(index) && name.endsWith('covered'))
   await cell(page, target).click()
   await clears(target)
   await expect(page.getByRole('radio', { name: 'Dig' })).toBeChecked()

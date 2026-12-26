@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { almostSolved, board, cell, loadSave, open } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { almostSolved, board, cell, loadSave, open, test } from './helpers'
 
 /** Reads the stored save, or replaces it if `value` is given. */
 const stored = (page: Page, value?: string) =>
