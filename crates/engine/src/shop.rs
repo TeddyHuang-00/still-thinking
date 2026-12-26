@@ -122,7 +122,8 @@ impl Upgrade {
         if self.highest().is_some_and(|highest| level >= highest) {
             return None;
         }
-        let grow = |base: f64, rate: f64| base * rate.powi(level as i32);
+        // Whole numbers are easier to read and compare.
+        let grow = |base: f64, rate: f64| (base * rate.powi(level as i32)).ceil();
         Some(match self {
             Self::MinesYield => Stock::ore(grow(60.0, 1.6)),
             Self::MinesCrew => Stock::ore(grow(250.0, 8.0)),
