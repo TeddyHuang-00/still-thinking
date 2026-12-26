@@ -17,6 +17,7 @@ export const played: Record<Upgrade, GameId> = {
   minesVeins: 'mines',
   minesNext: 'mines',
   minesBlast: 'mines',
+  minesDensity: 'mines',
   mergeDesk: 'merge',
   mergeYield: 'merge',
   mergeCrew: 'merge',

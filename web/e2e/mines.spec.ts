@@ -81,6 +81,31 @@ test('keeping an unfinished board also keeps its size', async ({ page }) => {
   await expect(page.locator('[data-cell]')).toHaveCount(130)
 })
 
+test('the player picks how many mines there are', async ({ page }) => {
+  await open(page)
+  const choice = page.getByRole('group', { name: 'Mines' })
+  await expect(choice, 'not before it is bought').toHaveCount(0)
+  // Without the tools that might finish the board at once.
+  await loadSave(page, busyGame({ owned: { minesDensity: 1, minesSweep: 0, minesHelper: 0 } }))
+  const mines = async () => {
+    const left = await page.getByText(/ left to flag$/).textContent()
+    const flags = (await board(page)).filter((name) => /flag/.test(name))
+    return parseInt(left!) + flags.length
+  }
+  await choice.getByText('Many ×').click()
+  await expect.poll(mines).toBe(28)
+  // The next board has just as many, unless the player changes that.
+  const discard = page.getByRole('button', { name: 'Discard it' })
+  await page.keyboard.press('n')
+  await discard.click()
+  await expect(page.getByRole('heading', { name: 'Minesweeper No. 4' })).toBeVisible()
+  await expect.poll(mines).toBe(28)
+  await choice.getByText('Few ×').click()
+  await discard.click()
+  await expect(choice.getByRole('radio', { name: /^Few/ })).toBeChecked()
+  await expect.poll(mines).toBe(14)
+})
+
 test('dynamite clears nine squares, mines and all', async ({ page }) => {
   await open(page)
   // Without the tools that would finish the board right after the blast.

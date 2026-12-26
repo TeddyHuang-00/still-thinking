@@ -3,7 +3,7 @@
 //! Boards solved by hand and by bots follow the same rules.
 
 use crate::{
-    mines::{MinesSize, bot::Outcome},
+    mines::{Density, MinesSize, bot::Outcome},
     tower::Shape,
 };
 
@@ -28,17 +28,28 @@ pub fn ore(outcome: Outcome) -> f64 {
     let rate = if outcome.won {
         SOLVED
     } else {
-        dug / outcome.size.safe_squares() as f64
+        dug / outcome.size.safe_squares(outcome.density) as f64
     };
-    dug * square * rate
+    dug * square * thought(outcome.density) * rate
+}
+
+/// The more mines there are, the more thought each square takes. Once tools dig
+/// whatever is obvious, boards with few mines take next to none.
+pub fn thought(density: Density) -> f64 {
+    match density {
+        Density::Few => 0.4,
+        Density::Usual => 1.0,
+        Density::Many => 2.0,
+    }
 }
 
 /// Ore for a glittering square, dug up on a board of this size.
-pub fn vein(size: MinesSize) -> f64 {
+pub fn vein(size: MinesSize, density: Density) -> f64 {
     let whole = Outcome {
         size,
+        density,
         won: true,
-        dug: size.safe_squares(),
+        dug: size.safe_squares(density),
     };
     0.1 * ore(whole)
 }
@@ -90,6 +101,7 @@ mod tests {
         let pay = |won, dug| {
             ore(Outcome {
                 size: MinesSize::Small,
+                density: Density::Usual,
                 won,
                 dug,
             })

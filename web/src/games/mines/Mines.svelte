@@ -1,6 +1,6 @@
 <script lang="ts">
   import { engine } from '../../engine/client.svelte'
-  import type { MinesMove, MinesSize } from '../../engine/protocol'
+  import type { Density, MinesMove, MinesSize } from '../../engine/protocol'
   import { text } from '../../text'
   import { appearance } from '../../themes/appearance.svelte'
   import Bots from '../../ui/Bots.svelte'
@@ -30,6 +30,15 @@
       string
     >,
   )
+  const densities = $derived.by(() => {
+    if (!view.densities) return
+    const names = Object.entries(words.densities)
+    const options = names.map(([density, name], at) => [
+      density,
+      words.choice(name, view.densities![at]!),
+    ])
+    return Object.fromEntries(options) as Record<Density, string>
+  })
   const chips = $derived([
     ...(view.fuses > 0 ? [text.chips.fuse(view.fuses)] : []),
     ...(view.solved > 0 ? [text.chips.solved(view.solved)] : []),
@@ -42,8 +51,13 @@
   let chosen = $state<Tool>('dig')
   /** Dynamite runs out. */
   const tool = $derived(chosen in tools ? chosen : 'dig')
+  interface Plot {
+    size: MinesSize
+    density: Density
+  }
+
   /** A board waiting for the player to agree to discard the current one. */
-  let wanted = $state<MinesSize>()
+  let wanted = $state<Plot>()
 
   function play(detail: MinesMove) {
     engine.act({ type: 'mines', detail })
@@ -55,20 +69,26 @@
     if (type === 'blast') chosen = 'dig'
   }
 
-  function start(size: MinesSize) {
+  function start({ size, density }: Plot) {
     wanted = undefined
-    // Boards from old saves may be larger than what is allowed now.
-    play({ type: 'new', size: size in plots ? size : 'small' })
+    // Boards from an earlier edition may be more than what is allowed now.
+    play({
+      type: 'new',
+      size: size in plots ? size : 'small',
+      density: view.densities ? density : 'usual',
+    })
   }
 
-  function ask(size: MinesSize) {
-    if (view.status === 'playing') wanted = size
-    else start(size)
+  /** Asks for another board like this one, except for what is different. */
+  function ask(different: Partial<Plot> = {}) {
+    const plot = { size: view.size, density: view.density, ...different }
+    if (view.status === 'playing') wanted = plot
+    else start(plot)
   }
 
   function onkeydown(event: KeyboardEvent) {
     const key = shortcut(event)
-    if (key === 'n') ask(view.size)
+    if (key === 'n') ask()
     else if (key === 'b' && view.blasts > 0) chosen = tool === 'blast' ? 'dig' : 'blast'
   }
 </script>
@@ -101,7 +121,7 @@
       <div class="controls">
         {#if view.haul > 0 && over}
           <div class="haul">
-            <Button solid onclick={() => ask(view.size)}>{words.next(view.bonus)}</Button>
+            <Button solid onclick={() => ask()}>{words.next(view.bonus)}</Button>
             <Button onclick={() => play({ type: 'bank' })}>{words.bank(view.haul)}</Button>
           </div>
         {:else}
@@ -114,11 +134,26 @@
               onchoose={(option) => (chosen = option)}
             />
           </div>
-          <Button solid={over} onclick={() => ask(view.size)}>{words.newBoard}</Button>
+          <Button solid={over} onclick={() => ask()}>{words.newBoard}</Button>
         {/if}
         {#if crews.plots > 1}
           <div class="sizes">
-            <Choice legend={words.size} options={plots} value={view.size} onchoose={ask} />
+            <Choice
+              legend={words.size}
+              options={plots}
+              value={view.size}
+              onchoose={(size) => ask({ size })}
+            />
+          </div>
+        {/if}
+        {#if densities}
+          <div class="sizes">
+            <Choice
+              legend={words.density}
+              options={densities}
+              value={view.density}
+              onchoose={(density) => ask({ density })}
+            />
           </div>
         {/if}
       </div>

@@ -7,7 +7,7 @@ pub mod solver;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{game::MoveError, grid::Grid, rng::Rng};
+use crate::{game::MoveError, grid::Grid, pay, rng::Rng};
 use board::{Board, MinesStatus};
 use bot::Outcome;
 use solver::Skill;
@@ -24,6 +24,22 @@ pub enum MinesSize {
     Expert,
 }
 
+/// How many mines a board has for its size.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+#[serde(rename_all = "camelCase")]
+pub enum Density {
+    Few,
+    #[default]
+    Usual,
+    /// About as many as leave enough boards that need no guess.
+    Many,
+}
+
+impl Density {
+    pub const ALL: [Self; 3] = [Self::Few, Self::Usual, Self::Many];
+}
+
 impl MinesSize {
     pub const ALL: [Self; 5] = [
         Self::Small,
@@ -35,18 +51,19 @@ impl MinesSize {
 
     /// Boards are taller than wide so that they fit a phone. Wide pages may show
     /// them on their side.
-    pub fn board(self) -> Board {
-        match self {
-            Self::Small => Board::new(Grid::new(8, 8), 10),
-            Self::Medium => Board::new(Grid::new(10, 13), 20),
-            Self::Large => Board::new(Grid::new(12, 18), 36),
-            Self::Huge => Board::new(Grid::new(14, 24), 60),
-            Self::Expert => Board::new(Grid::new(16, 30), 99),
-        }
+    pub fn board(self, density: Density) -> Board {
+        let (width, height, mines) = match self {
+            Self::Small => (8, 8, [7, 10, 14]),
+            Self::Medium => (10, 13, [14, 20, 28]),
+            Self::Large => (12, 18, [25, 36, 46]),
+            Self::Huge => (14, 24, [42, 60, 72]),
+            Self::Expert => (16, 30, [72, 99, 108]),
+        };
+        Board::new(Grid::new(width, height), mines[density as usize])
     }
 
-    pub fn safe_squares(self) -> usize {
-        let board = self.board();
+    pub fn safe_squares(self, density: Density) -> usize {
+        let board = self.board(density);
         board.grid().area() - usize::from(board.mines())
     }
 }
@@ -56,7 +73,11 @@ impl MinesSize {
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum MinesMove {
     /// Puts away the current board and starts another.
-    New { size: MinesSize },
+    New {
+        size: MinesSize,
+        #[serde(default)]
+        density: Density,
+    },
     /// Opens a covered cell, or the neighbours of a satisfied number.
     Dig { cell: usize },
     /// Adds or removes a flag.
@@ -72,6 +93,8 @@ pub enum MinesMove {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Tools {
     pub largest: MinesSize,
+    /// The player decides how many mines there are.
+    pub density: bool,
     /// Digging a number opens its neighbours once its mines are flagged.
     pub chord: bool,
     /// Obvious mines get flags by themselves.
@@ -98,6 +121,9 @@ pub struct Tools {
 #[serde(rename_all = "camelCase")]
 pub struct MinesView {
     pub size: MinesSize,
+    pub density: Density,
+    /// What each density multiplies pay by. Missing until the player may choose.
+    pub densities: Option<[f64; 3]>,
     pub width: u8,
     pub height: u8,
     pub mines: u16,
@@ -125,6 +151,8 @@ pub struct MinesView {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Desk {
     size: MinesSize,
+    #[serde(default)]
+    density: Density,
     board: Board,
     number: u32,
     solved: u32,
@@ -155,7 +183,8 @@ impl Default for Desk {
     fn default() -> Self {
         Self {
             size: MinesSize::Small,
-            board: MinesSize::Small.board(),
+            density: Density::Usual,
+            board: MinesSize::Small.board(Density::Usual),
             number: 1,
             solved: 0,
             haul: 0.0,
@@ -176,8 +205,9 @@ impl Desk {
     ) -> Result<Played, MoveError> {
         let mut over = self.board.is_over();
         match action {
-            MinesMove::New { size } => {
-                if size > tools.largest {
+            MinesMove::New { size, density } => {
+                let usual = density == Density::Usual;
+                if size > tools.largest || !(usual || tools.density) {
                     return Err(MoveError::NotNow);
                 }
                 // Giving up on a board keeps the haul but ends the chain, so that a
@@ -185,7 +215,7 @@ impl Desk {
                 if self.board.status() == MinesStatus::Playing {
                     self.chain = 0;
                 }
-                self.lay_out(size, tools, rng);
+                self.lay_out(size, density, tools, rng);
                 // The tools may finish it at once, which counts like any other.
                 over = false;
             }
@@ -249,13 +279,15 @@ impl Desk {
             _ if self.chain >= LONGEST_CHAIN => self.play(MinesMove::Bank, tools, rng).ok(),
             _ => {
                 let size = self.size.min(tools.largest);
-                self.play(MinesMove::New { size }, tools, rng).ok()
+                let density = self.density;
+                self.play(MinesMove::New { size, density }, tools, rng).ok()
             }
         }
     }
 
-    pub fn size(&self) -> MinesSize {
-        self.size
+    /// Ore for a glittering square on this board.
+    pub fn vein(&self) -> f64 {
+        pay::vein(self.size, self.density)
     }
 
     /// Lets newly bought tools work on the board that is on the desk.
@@ -280,9 +312,10 @@ impl Desk {
         self.veins = self.board.pick_safe(tools.veins, rng);
     }
 
-    fn lay_out(&mut self, size: MinesSize, tools: &Tools, rng: &mut Rng) {
+    fn lay_out(&mut self, size: MinesSize, density: Density, tools: &Tools, rng: &mut Rng) {
         self.size = size;
-        self.board = size.board();
+        self.density = density;
+        self.board = size.board(density);
         self.number += 1;
         self.fuses = tools.fuses;
         self.blasts = tools.blasts;
@@ -314,6 +347,7 @@ impl Desk {
         Played {
             ended: ended.then(|| Outcome {
                 size: self.size,
+                density: self.density,
                 won,
                 dug: self.board.dug(),
             }),
@@ -359,10 +393,12 @@ impl Desk {
         self.board.is_mine(cell)
     }
 
-    pub fn view(&self) -> MinesView {
+    pub fn view(&self, tools: &Tools) -> MinesView {
         let Grid { width, height } = self.board.grid();
         MinesView {
             size: self.size,
+            density: self.density,
+            densities: tools.density.then(|| Density::ALL.map(pay::thought)),
             width,
             height,
             mines: self.board.mines(),
@@ -381,7 +417,7 @@ impl Desk {
     }
 
     pub fn is_valid(&self) -> bool {
-        let expected = self.size.board();
+        let expected = self.size.board(self.density);
         self.haul.is_finite()
             && self.haul >= 0.0
             && self.board.is_valid()
@@ -401,6 +437,7 @@ mod tests {
 
     const BARE: Tools = Tools {
         largest: MinesSize::Expert,
+        density: true,
         chord: false,
         flags: false,
         sweep: false,
@@ -412,13 +449,18 @@ mod tests {
         next: false,
     };
 
+    fn usual(size: MinesSize) -> MinesMove {
+        let density = Density::Usual;
+        MinesMove::New { size, density }
+    }
+
     /// Plays a whole board using only the view, as a careful player would.
     fn solve(desk: &mut Desk, rng: &mut Rng) {
         let first = desk.board.grid().area() / 2;
         desk.play(MinesMove::Dig { cell: first }, &BARE, rng)
             .unwrap();
-        while desk.view().status == MinesStatus::Playing {
-            let view = desk.view();
+        while desk.view(&BARE).status == MinesStatus::Playing {
+            let view = desk.view(&BARE);
             let known = Knowledge {
                 grid: Grid::new(view.width, view.height),
                 mines: usize::from(view.mines),
@@ -440,15 +482,21 @@ mod tests {
     }
 
     #[test]
-    fn every_size_can_always_be_solved_without_guessing() {
+    fn every_board_can_be_solved_without_guessing() {
         for size in MinesSize::ALL {
-            let mut rng = Rng::new(size as u64);
-            let mut desk = Desk::default();
-            for solved in 1..=100 {
-                desk.play(MinesMove::New { size }, &BARE, &mut rng).unwrap();
-                solve(&mut desk, &mut rng);
-                assert_eq!(desk.view().status, MinesStatus::Won, "{size:?}");
-                assert_eq!(desk.view().solved, solved);
+            // Boards with many mines take far longer to find.
+            for (density, boards) in Density::ALL.into_iter().zip([50, 50, 20]) {
+                let mut rng = Rng::new(size as u64);
+                let mut desk = Desk::default();
+                for solved in 1..=boards {
+                    let new = MinesMove::New { size, density };
+                    desk.play(new, &BARE, &mut rng).unwrap();
+                    solve(&mut desk, &mut rng);
+                    let view = desk.view(&BARE);
+                    assert_eq!(view.status, MinesStatus::Won, "{size:?} {density:?}");
+                    assert_eq!(view.solved, solved);
+                    assert!(desk.is_valid());
+                }
             }
         }
     }
@@ -460,7 +508,7 @@ mod tests {
         solve(&mut desk, &mut rng);
         desk.play(MinesMove::Dig { cell: 0 }, &BARE, &mut rng)
             .unwrap();
-        assert_eq!(desk.view().solved, 1);
+        assert_eq!(desk.view(&BARE).solved, 1);
     }
 
     #[test]
@@ -469,10 +517,10 @@ mod tests {
         let mut desk = Desk::default();
         assert_eq!(desk.settle(true, 100.0, true, 0.0), 0.0);
         assert_eq!(desk.settle(true, 100.0, true, 0.0), 0.0);
-        assert_eq!(desk.view().haul, 225.0);
+        assert_eq!(desk.view(&BARE).haul, 225.0);
         let banked = desk.play(MinesMove::Bank, &BARE, &mut rng);
         assert_eq!(banked.unwrap().banked, 225.0);
-        assert_eq!((desk.view().haul, desk.view().bonus), (0.0, 1.0));
+        assert_eq!((desk.view(&BARE).haul, desk.view(&BARE).bonus), (0.0, 1.0));
 
         desk.settle(true, 100.0, true, 0.0);
         assert_eq!(
@@ -482,7 +530,7 @@ mod tests {
         );
         desk.settle(true, 100.0, true, 0.0);
         assert_eq!(desk.settle(false, 7.0, true, 0.5), 57.0);
-        assert_eq!(desk.view().chain, 0);
+        assert_eq!(desk.view(&BARE).chain, 0);
     }
 
     #[test]
@@ -497,8 +545,8 @@ mod tests {
             Err(MoveError::NotNow)
         );
         let size = MinesSize::Small;
-        desk.play(MinesMove::New { size }, &BARE, &mut rng).unwrap();
-        assert_eq!((desk.view().haul, desk.view().chain), (100.0, 0));
+        desk.play(usual(size), &BARE, &mut rng).unwrap();
+        assert_eq!((desk.view(&BARE).haul, desk.view(&BARE).chain), (100.0, 0));
     }
 
     #[test]
@@ -521,7 +569,7 @@ mod tests {
             ..BARE
         };
         let (mut desk, mut rng) = (Desk::default(), Rng::new(1));
-        let mut new = |size| desk.play(MinesMove::New { size }, &tools, &mut rng);
+        let mut new = |size| desk.play(usual(size), &tools, &mut rng);
         assert!(new(MinesSize::Medium).is_ok());
         assert_eq!(new(MinesSize::Large), Err(MoveError::NotNow));
     }
@@ -537,12 +585,12 @@ mod tests {
             let (mut desk, mut rng) = (Desk::default(), Rng::new(3));
             let first = MinesMove::Dig { cell: 27 };
             desk.play(first, &tools, &mut rng).unwrap();
-            let opened = desk.view().cells;
+            let opened = desk.view(&BARE).cells;
             for cell in (0..64).filter(|&cell| opened.as_bytes()[cell].is_ascii_digit()) {
                 desk.play(MinesMove::Dig { cell }, &tools, &mut rng)
                     .unwrap();
             }
-            assert_eq!(desk.view().cells != opened, chord);
+            assert_eq!(desk.view(&BARE).cells != opened, chord);
         }
     }
 
@@ -550,17 +598,11 @@ mod tests {
     fn a_blast_may_open_the_board() {
         let tools = Tools { blasts: 1, ..BARE };
         let (mut desk, mut rng) = (Desk::default(), Rng::new(3));
-        desk.play(
-            MinesMove::New {
-                size: MinesSize::Small,
-            },
-            &tools,
-            &mut rng,
-        )
-        .unwrap();
+        desk.play(usual(MinesSize::Small), &tools, &mut rng)
+            .unwrap();
         let blast = MinesMove::Blast { cell: 27 };
         desk.play(blast, &tools, &mut rng).unwrap();
-        let view = desk.view();
+        let view = desk.view(&BARE);
         assert_eq!((view.blasts, view.status), (1, MinesStatus::Playing));
         for cell in [18, 19, 20, 26, 27, 28, 34, 35, 36] {
             assert_ne!(view.cells.as_bytes()[cell], b'.', "{}", view.cells);
@@ -574,7 +616,7 @@ mod tests {
         let cell = view.cells.find('.').unwrap();
         let blast = MinesMove::Blast { cell };
         desk.play(blast, &tools, &mut rng).unwrap();
-        assert_eq!(desk.view().blasts, 0);
+        assert_eq!(desk.view(&BARE).blasts, 0);
         assert!(desk.play(blast, &tools, &mut rng).is_err());
     }
 
@@ -590,15 +632,20 @@ mod tests {
         let (mut desk, mut rng) = (Desk::default(), Rng::new(7));
         let mut at_once = 0;
         for _ in 0..200 {
-            let played = desk.play(MinesMove::New { size }, &tools, &mut rng);
-            let won = desk.view().status == MinesStatus::Won;
-            let outcome = won.then_some(Outcome { size, won, dug: 54 });
+            let played = desk.play(usual(size), &tools, &mut rng);
+            let won = desk.view(&BARE).status == MinesStatus::Won;
+            let outcome = won.then_some(Outcome {
+                size,
+                density: Density::Usual,
+                won,
+                dug: 54,
+            });
             assert_eq!(played.unwrap().ended, outcome);
             if won {
                 at_once += 1;
                 desk.settle(true, 1.0, true, 0.0);
             }
-            assert_eq!(desk.view().solved, at_once);
+            assert_eq!(desk.view(&BARE).solved, at_once);
         }
         assert!(at_once > 20, "{at_once}");
         assert!(desk.haul >= f64::from(at_once));
@@ -620,17 +667,17 @@ mod tests {
         desk.play(MinesMove::Dig { cell: 36 }, &tools, &mut Rng::new(3))
             .unwrap();
         assert_eq!(
-            desk.view().status,
+            desk.view(&BARE).status,
             MinesStatus::Fresh,
             "it stops the player"
         );
         desk.help(Skill::Single, &tools, &mut Rng::new(3)).unwrap();
-        assert_eq!(desk.view().status, MinesStatus::Playing);
+        assert_eq!(desk.view(&BARE).status, MinesStatus::Playing);
 
         let mut desk = flagged();
         desk.play(MinesMove::Blast { cell: 36 }, &tools, &mut Rng::new(3))
             .unwrap();
-        assert_eq!(desk.view().status, MinesStatus::Playing);
+        assert_eq!(desk.view(&BARE).status, MinesStatus::Playing);
     }
 
     #[test]
@@ -646,9 +693,9 @@ mod tests {
         };
         let (mut desk, mut rng) = (Desk::default(), Rng::new(3));
         let size = MinesSize::Medium;
-        desk.play(MinesMove::New { size }, &old, &mut rng).unwrap();
+        desk.play(usual(size), &old, &mut rng).unwrap();
         desk.equip(&old, &tools, &mut rng);
-        let view = desk.view();
+        let view = desk.view(&BARE);
         assert_eq!((view.status, view.veins.len()), (MinesStatus::Playing, 2));
 
         let more = Tools {
@@ -656,7 +703,7 @@ mod tests {
             ..tools
         };
         desk.equip(&tools, &more, &mut rng);
-        assert_ne!(desk.view().cells, view.cells);
+        assert_ne!(desk.view(&BARE).cells, view.cells);
         assert!(desk.is_valid());
     }
 

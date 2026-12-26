@@ -332,7 +332,7 @@ impl Game {
 
     fn settle_mines(&mut self, played: mines::Played) {
         let worth = self.worth(GameId::Mines);
-        let glitter = f64::from(played.veins) * pay::vein(self.mines.size()) * worth;
+        let glitter = f64::from(played.veins) * self.mines.vein() * worth;
         let mut safe = played.banked + glitter;
         if let Some(outcome) = played.ended {
             let chain = self.owned.has(Upgrade::MinesChain);
@@ -901,7 +901,7 @@ impl Game {
                     .collect(),
             },
             night: self.owned.night() * self.build.night(),
-            mines: self.mines.view(),
+            mines: self.mines.view(&self.mines_tools()),
             merge: self.owned.is_open(GameId::Merge).then(|| MergeDesk {
                 board: self.merge.view(self.owned.seeds()),
                 price: self.owned.board_price(),
@@ -1216,7 +1216,7 @@ pub struct SpeedOffer {
 mod tests {
     use super::*;
     use crate::mines::solver::Skill;
-    use mines::{MinesMove, MinesSize};
+    use mines::{Density, MinesMove, MinesSize};
 
     const HOUR: f64 = 3_600_000.0;
 
@@ -1440,7 +1440,10 @@ mod tests {
         game.act(Action::Buy(Upgrade::MinesChord)).ok();
         let size = MinesSize::Medium;
         assert_eq!(
-            game.act(Action::Mines(MinesMove::New { size })),
+            game.act(Action::Mines(MinesMove::New {
+                size,
+                density: Density::Usual
+            })),
             Err(MoveError::NotNow),
             "larger boards have to be earned"
         );
@@ -1461,7 +1464,11 @@ mod tests {
         assert_eq!(game.view().mines.haul, 54.0 * 4.0);
         assert_eq!(game.stock.ore, 100.0, "a haul isn't safe yet");
         let size = MinesSize::Small;
-        game.act(Action::Mines(MinesMove::New { size })).unwrap();
+        game.act(Action::Mines(MinesMove::New {
+            size,
+            density: Density::Usual,
+        }))
+        .unwrap();
         finish_board(&mut game, true);
         assert_eq!(game.view().mines.haul, 0.0);
         assert!(game.stock.ore > 100.0);

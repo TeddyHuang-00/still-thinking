@@ -58,6 +58,8 @@ pub enum Upgrade {
     MinesVeins,
     /// Lays out the player's next board, and banks a full chain.
     MinesNext,
+    /// Lets the player choose how many mines there are.
+    MinesDensity,
     /// Clears a block of squares, mines included.
     MinesBlast,
     /// Opens 2048.
@@ -204,7 +206,7 @@ impl Terms {
 }
 
 impl Upgrade {
-    pub const ALL: [Self; 64] = [
+    pub const ALL: [Self; 65] = [
         Self::MinesChord,
         Self::MinesFlags,
         Self::MinesChain,
@@ -215,6 +217,7 @@ impl Upgrade {
         Self::MinesHelper,
         Self::MinesVeins,
         Self::MinesBlast,
+        Self::MinesDensity,
         Self::MinesNext,
         Self::MinesYield,
         Self::MinesCrew,
@@ -292,6 +295,7 @@ impl Upgrade {
             Self::MinesVeins => {
                 tool(Self::MinesChain, ore, &[400e3, 3e9, 50e9, 2e12, 5e12]).since_edition(2)
             }
+            Self::MinesDensity => tool(Self::MinesOpening, ore, &[1.2e6]),
             Self::MinesNext => tool(Self::MinesHelper, hours, &[20e3]).since_edition(3),
             Self::MinesBlast => tool(Self::MinesVeins, ore, &[1e6, 250e9, 3.5e12]).since_edition(3),
 
@@ -557,6 +561,7 @@ impl Owned {
         let count = |upgrade| self.level(upgrade) as u8;
         mines::Tools {
             largest: MinesSize::ALL[self.level(Upgrade::MinesPlots) as usize],
+            density: self.has(Upgrade::MinesDensity),
             chord: self.has(Upgrade::MinesChord),
             flags: self.has(Upgrade::MinesFlags),
             sweep: self.has(Upgrade::MinesSweep),

@@ -38,6 +38,8 @@ export const icons: Record<Upgrade, string> = {
     'M8 12V5a1.5 1.5 0 0 1 3 0v6M11 10V4a1.5 1.5 0 0 1 3 0v7M14 11V6a1.5 1.5 0 0 1 3 0v8c0 4-2 7-5 7-4 0-5-2-7-6l-1-2c1-1 2-1 4 1',
   minesVeins: 'M6 4h12l3 5-9 11L3 9zM3 9h18M9 9l3 11 3-11-3-5z',
   minesBlast: 'M5 13h9v8H5zM8 13v8M14 15c4 0 2-6 6-6M20 5v2M17 7l1 1M22 8l-1 1',
+  minesDensity:
+    'M9 11a5 5 0 1 0 .01 0M9 8.5V11M4 16h-.8M14.8 16h-.8M18 4a2.5 2.5 0 1 0 .01 0M19 14a2 2 0 1 0 .01 0',
   minesNext: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',
   mergeDesk: 'M3 3h18v18H3zM12 3v18M3 12h18',
   mergeUndo: 'M8 5L3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3',

@@ -2,7 +2,7 @@ use engine::{
     game::{Action, Game},
     grid::Direction,
     merge::MergeMove,
-    mines::{MinesMove, MinesSize},
+    mines::{Density, MinesMove, MinesSize},
     save::{self, LoadError},
     shop::Upgrade,
     snake::SnakeMove,
@@ -29,6 +29,7 @@ fn played() -> Game {
     for action in [
         MinesMove::New {
             size: MinesSize::Medium,
+            density: Density::Usual,
         },
         MinesMove::Dig { cell: 64 },
         MinesMove::Flag { cell: 2 },
@@ -67,7 +68,11 @@ fn a_loaded_game_is_identical_and_continues_identically() {
     assert_eq!(loaded, original);
     for game in [&mut original, &mut loaded] {
         let size = MinesSize::Large;
-        game.act(Action::Mines(MinesMove::New { size })).unwrap();
+        game.act(Action::Mines(MinesMove::New {
+            size,
+            density: Density::Usual,
+        }))
+        .unwrap();
         game.act(Action::Mines(MinesMove::Dig { cell: 100 }))
             .unwrap();
         game.advance(1e12 + 310_000.0);

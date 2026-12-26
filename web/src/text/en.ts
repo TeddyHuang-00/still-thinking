@@ -99,6 +99,11 @@ const upgrades: Record<Upgrade, Sold> = {
     tip: 'Pick Blast, then a square. Mines in the blast become flags.',
     key: 'B',
   },
+  minesDensity: {
+    name: 'Pick your mines',
+    effect: () => 'Choose few, or many for more ore',
+    tip: 'Few mines make quick boards, many pay more. You still never have to guess.',
+  },
   minesNext: {
     name: 'Endless boards',
     effect: () => 'Your helper starts the next board',
@@ -659,6 +664,9 @@ export const en = {
       huge: 'Huge',
       expert: 'Expert',
     },
+    density: 'Mines',
+    densities: { few: 'Few', usual: 'Usual', many: 'Many' },
+    choice: (name: string, pay: number) => (pay === 1 ? name : `${name} ×${times(pay)}`),
     tool: 'Tool',
     tools: { dig: 'Dig', flag: 'Flag' },
     blast: (left: number) => `Blast (${left})`,

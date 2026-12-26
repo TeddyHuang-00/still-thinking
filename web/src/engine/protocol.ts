@@ -4,6 +4,7 @@ export type { Absence, Action, SnakeDesk, View }
 export type {
   BuildView,
   Carry,
+  Density,
   Direction,
   GameId,
   MergeDesk,

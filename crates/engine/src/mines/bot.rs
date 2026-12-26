@@ -1,7 +1,7 @@
 //! A bot that plays Minesweeper one square at a time.
 
 use super::{
-    MinesSize,
+    Density, MinesSize,
     board::{Board, MinesStatus},
     solver::Skill,
 };
@@ -24,6 +24,7 @@ pub struct Bot {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Outcome {
     pub size: MinesSize,
+    pub density: Density,
     pub won: bool,
     /// Safe squares dug.
     pub dug: usize,
@@ -33,7 +34,7 @@ impl Bot {
     pub fn new(size: MinesSize) -> Self {
         Self {
             size,
-            board: size.board(),
+            board: size.board(Density::Usual),
             safe: vec![],
             pause: 0,
         }
@@ -59,6 +60,7 @@ impl Bot {
             self.pause = PAUSE;
             Outcome {
                 size: self.size,
+                density: Density::Usual,
                 won: self.board.status() == MinesStatus::Won,
                 dug: self.board.dug(),
             }
@@ -108,7 +110,7 @@ mod tests {
         let boards = f64::from(boards);
         (
             f64::from(won) / boards,
-            dug as f64 / boards / size.safe_squares() as f64,
+            dug as f64 / boards / size.safe_squares(Density::Usual) as f64,
         )
     }
 
