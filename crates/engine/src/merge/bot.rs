@@ -1,5 +1,7 @@
 //! Bots that play 2048.
 
+use serde::{Deserialize, Serialize};
+
 use super::slide::{Direction, Merged, Tiles};
 use crate::rng::Rng;
 
@@ -155,8 +157,7 @@ const WEIGHT: [i64; 32] = {
     table
 };
 
-/// Not saved: after a reload, bots simply lay out new boards.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Bot {
     pub tiles: Tiles,
     pause: u32,
@@ -185,6 +186,14 @@ impl Bot {
         self.tiles = Tiles::start(side, rng);
     }
 
+    /// Whether a loaded bot could have come from real play.
+    pub fn is_valid(&self) -> bool {
+        self.tiles.is_valid()
+            && self.pause <= PAUSE
+            && (self.pause > 0 || self.tiles.top() == 0 || !self.tiles.is_stuck())
+    }
+
+    /// Makes one move.
     pub fn step(&mut self, skill: Skill, rng: &mut Rng) -> Step {
         if self.pause > 0 {
             self.pause -= 1;

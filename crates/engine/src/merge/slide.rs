@@ -7,6 +7,8 @@ use serde::{Deserialize, Serialize};
 use crate::rng::Rng;
 
 pub const LARGEST_SIDE: usize = 5;
+/// More than a 5 × 5 grid can ever reach, and what the tables allow for.
+const HIGHEST: u8 = 31;
 const AREA: usize = LARGEST_SIDE * LARGEST_SIDE;
 
 /// A new tile is a 4 one time in this many, and otherwise a 2.
@@ -143,6 +145,13 @@ impl Tiles {
             }
         }
         (slide.after != *self).then_some(slide)
+    }
+
+    /// Whether loaded tiles fit a real grid.
+    pub fn is_valid(&self) -> bool {
+        (4..=LARGEST_SIDE as u8).contains(&self.side)
+            && self.cells[self.area()..].iter().all(|&cell| cell == 0)
+            && self.top() < HIGHEST
     }
 
     pub fn is_stuck(&self) -> bool {

@@ -1,0 +1,333 @@
+//! The bots of every game, working in real time or summed up over an absence.
+
+use serde::{Deserialize, Serialize};
+
+use crate::{
+    averages,
+    merge::{self, bot::Step},
+    mines::{self, MinesSize},
+    pay,
+    rng::Rng,
+    shop::{GameId, Owned, Upgrade},
+    stock::Stock,
+    tower,
+};
+
+/// Bots of one game. They take turns, so their boards don't all move at once.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+struct Crew<Bot> {
+    bots: Vec<Bot>,
+    /// Moves earned but not yet made.
+    due: f64,
+    turn: usize,
+}
+
+impl<Bot> Default for Crew<Bot> {
+    fn default() -> Self {
+        Self {
+            bots: vec![],
+            due: 0.0,
+            turn: 0,
+        }
+    }
+}
+
+impl<Bot> Crew<Bot> {
+    /// Makes every move that falls within some seconds.
+    fn work(&mut self, moves: f64, mut step: impl FnMut(&mut Bot)) {
+        if self.bots.is_empty() {
+            return;
+        }
+        self.due += moves;
+        while self.due >= 1.0 {
+            self.due -= 1.0;
+            self.turn = (self.turn + 1) % self.bots.len();
+            step(&mut self.bots[self.turn]);
+        }
+    }
+
+    fn is_valid(&self, count: u32) -> bool {
+        self.bots.len() == count as usize && (0.0..1.0).contains(&self.due)
+    }
+}
+
+/// What the player tells the bots to do.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+#[serde(rename_all = "camelCase")]
+pub struct Orders {
+    pub plot: MinesSize,
+    /// Whether 2048 bots may take ore for new boards.
+    pub merging: bool,
+}
+
+impl Default for Orders {
+    fn default() -> Self {
+        Self {
+            plot: MinesSize::Small,
+            merging: true,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Crews {
+    pub orders: Orders,
+    /// Not saved: these boards are short, so bots start new ones after a reload.
+    #[serde(skip)]
+    mines: Crew<mines::bot::Bot>,
+    merge: Crew<merge::bot::Bot>,
+    tower: Crew<tower::Bot>,
+}
+
+/// Multiplies what the bots of each game earn.
+pub type Boost = [f64; GameId::ALL.len()];
+
+impl Crews {
+    /// Hires until every owned bot has a board.
+    pub fn hire(&mut self, owned: &Owned) {
+        let count = |game| owned.crew(game) as usize;
+        let plot = self.orders.plot;
+        self.mines
+            .bots
+            .resize_with(count(GameId::Mines), || mines::bot::Bot::new(plot));
+        self.merge
+            .bots
+            .resize_with(count(GameId::Merge), Default::default);
+        self.tower.bots.resize_with(count(GameId::Tower), || {
+            tower::Bot::new(owned.tallest(), owned.pegs())
+        });
+    }
+
+    /// Plays real boards for some seconds. 2048 boards are paid for from `stock`,
+    /// and everything earned is added to it and returned.
+    pub fn work(
+        &mut self,
+        seconds: f64,
+        owned: &Owned,
+        boost: Boost,
+        stock: &mut Stock,
+        rng: &mut Rng,
+    ) -> Stock {
+        let moves = |game: GameId| seconds * owned.pace(game) * f64::from(owned.crew(game));
+        let worth = |game: GameId| owned.pay(game) * boost[game as usize];
+        let mut earned = Stock::default();
+
+        let (skill, plot) = (owned.mines_skill(), self.orders.plot);
+        self.mines.work(moves(GameId::Mines), |bot| {
+            if let Some(outcome) = bot.step(skill, plot, rng) {
+                earned.ore += pay::ore(outcome) * worth(GameId::Mines);
+            }
+        });
+        stock.ore += earned.ore;
+
+        let (skill, price) = (owned.merge_skill(), owned.board_price());
+        self.merge
+            .work(moves(GameId::Merge), |bot| match bot.step(skill, rng) {
+                Step::Merged(merged) => {
+                    let alloy: f64 = merged.iter().map(pay::alloy).sum();
+                    earned.alloy += alloy * worth(GameId::Merge);
+                }
+                Step::Pausing => {}
+                Step::NeedsBoard => {
+                    if self.orders.merging && stock.ore >= price {
+                        stock.ore -= price;
+                        bot.deal(owned.side(), rng);
+                    }
+                }
+            });
+        stock.alloy += earned.alloy;
+
+        let (disks, pegs) = (owned.tallest(), owned.pegs());
+        self.tower.work(moves(GameId::Tower), |bot| {
+            let height = bot.tower.pegs.len() as u8;
+            if let Some(done) = bot.step(disks, pegs) {
+                let perfect = tower::plan::fewest_moves(done, height);
+                earned.hours += pay::hours(done, height, perfect) * worth(GameId::Tower);
+            }
+        });
+        stock.hours += earned.hours;
+        earned
+    }
+
+    /// What the bots earn and spend in a second, on average, if ore never runs out.
+    pub fn rates(&self, owned: &Owned, boost: Boost) -> Rates {
+        let moves = |game: GameId| owned.pace(game) * f64::from(owned.crew(game));
+        let worth = |game: GameId| moves(game) * owned.pay(game) * boost[game as usize];
+        let merging = averages::merging(owned.merge_skill(), owned.side());
+        let working = f64::from(u8::from(self.orders.merging));
+        Rates {
+            earned: Stock {
+                ore: averages::ore(owned.mines_skill(), self.orders.plot) * worth(GameId::Mines),
+                alloy: merging.alloy * worth(GameId::Merge) * working,
+                hours: averages::hours(owned.tallest(), owned.pegs()) * worth(GameId::Tower),
+            },
+            ore_used: merging.boards * moves(GameId::Merge) * owned.board_price() * working,
+        }
+    }
+
+    pub fn is_valid(&self, owned: &Owned) -> bool {
+        let plots = owned.level(Upgrade::MinesPlots) as usize;
+        self.merge.is_valid(owned.crew(GameId::Merge))
+            && self.tower.is_valid(owned.crew(GameId::Tower))
+            && self.merge.bots.iter().all(merge::bot::Bot::is_valid)
+            && self.tower.bots.iter().all(tower::Bot::is_valid)
+            && self.orders.plot as usize <= plots
+    }
+
+    pub fn boards(&self) -> CrewBoards {
+        CrewBoards {
+            mines: self
+                .mines
+                .bots
+                .iter()
+                .map(|bot| bot.board().into())
+                .collect(),
+            merge: self
+                .merge
+                .bots
+                .iter()
+                .map(|bot| bot.tiles.used().into())
+                .collect(),
+            tower: self
+                .tower
+                .bots
+                .iter()
+                .map(|bot| bot.tower.pegs.clone())
+                .collect(),
+        }
+    }
+}
+
+/// Income and upkeep for each second.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Rates {
+    pub earned: Stock,
+    /// Ore that 2048 boards take.
+    pub ore_used: f64,
+}
+
+impl Rates {
+    /// The change over some seconds, given the ore at the start. Merging slows to
+    /// whatever the ore allows.
+    pub fn over(self, seconds: f64, ore: f64) -> (Stock, f64) {
+        let earned = self.earned * seconds;
+        let wanted = self.ore_used * seconds;
+        let used = wanted.min(ore + earned.ore);
+        let share = if wanted > 0.0 { used / wanted } else { 1.0 };
+        let alloy = earned.alloy * share;
+        (Stock { alloy, ..earned }, used)
+    }
+}
+
+/// A bot's Minesweeper board.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+pub struct MinesPicture {
+    pub width: u8,
+    /// See [`mines::board::Board::picture`] for the meaning of each character.
+    pub cells: String,
+}
+
+impl From<&mines::board::Board> for MinesPicture {
+    fn from(board: &mines::board::Board) -> Self {
+        Self {
+            width: board.grid().width,
+            cells: board.picture(),
+        }
+    }
+}
+
+/// What the bots are doing, for drawing.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+pub struct CrewBoards {
+    pub mines: Vec<MinesPicture>,
+    /// The power of two in each cell, or 0. All zero while waiting for ore.
+    pub merge: Vec<Vec<u8>>,
+    /// The disks on each peg, from the bottom up.
+    pub tower: Vec<Vec<Vec<u8>>>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn owning(levels: &[(Upgrade, u32)]) -> Owned {
+        let mut owned = Owned::default();
+        for &(upgrade, level) in levels {
+            for _ in 0..level {
+                owned.add(upgrade);
+            }
+        }
+        owned
+    }
+
+    fn busy() -> Owned {
+        owning(&[
+            (Upgrade::MinesCrew, 4),
+            (Upgrade::MinesPace, 6),
+            (Upgrade::MinesLogic, 1),
+            (Upgrade::MergeDesk, 1),
+            (Upgrade::MergeCrew, 3),
+            (Upgrade::MergePace, 6),
+            (Upgrade::MergeLogic, 2),
+            (Upgrade::TowerDesk, 1),
+            (Upgrade::TowerCrew, 2),
+        ])
+    }
+
+    #[test]
+    fn eight_hours_on_average_match_eight_hours_played_out() {
+        let owned = busy();
+        let mut crews = Crews::default();
+        crews.hire(&owned);
+        let (mut stock, mut rng) = (Stock::ore(1e6), Rng::new(3));
+        let mut lived = Stock::default();
+        for _ in 0..8 * 3600 {
+            lived += crews.work(1.0, &owned, [1.0; 3], &mut stock, &mut rng);
+        }
+        let used = 1e6 + lived.ore - stock.ore;
+        let (expected, expected_used) = crews.rates(&owned, [1.0; 3]).over(8.0 * 3600.0, 1e6);
+        for (lived, expected) in [
+            (lived.ore, expected.ore),
+            (lived.alloy, expected.alloy),
+            (lived.hours, expected.hours),
+            (used, expected_used),
+        ] {
+            assert!((lived / expected - 1.0).abs() < 0.05, "{lived} {expected}");
+        }
+    }
+
+    #[test]
+    fn bots_never_spend_ore_that_is_not_there() {
+        let owned = owning(&[
+            (Upgrade::MinesCrew, 1),
+            (Upgrade::MergeDesk, 1),
+            (Upgrade::MergeCrew, 8),
+            (Upgrade::MergePace, 15),
+        ]);
+        let mut crews = Crews::default();
+        crews.hire(&owned);
+        let (mut stock, mut rng) = (Stock::ore(250.0), Rng::new(3));
+        for _ in 0..2_000 {
+            crews.work(1.0, &owned, [1.0; 3], &mut stock, &mut rng);
+            assert!(stock.is_valid());
+        }
+        let (gained, used) = crews.rates(&owned, [1.0; 3]).over(1000.0, 0.0);
+        assert!((used - gained.ore).abs() < 1e-6 && gained.alloy > 0.0);
+    }
+
+    #[test]
+    fn idle_2048_bots_take_no_ore() {
+        let owned = busy();
+        let mut crews = Crews::default();
+        crews.orders.merging = false;
+        crews.hire(&owned);
+        let (mut stock, mut rng) = (Stock::ore(1e6), Rng::new(3));
+        let earned = crews.work(100.0, &owned, [1.0; 3], &mut stock, &mut rng);
+        assert_eq!(earned.alloy, 0.0);
+        assert!(stock.ore >= 1e6);
+        assert_eq!(crews.rates(&owned, [1.0; 3]).ore_used, 0.0);
+    }
+}
