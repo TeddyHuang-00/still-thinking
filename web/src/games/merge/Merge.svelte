@@ -98,7 +98,13 @@
   {chips}
 >
   {#snippet surface()}
-    <Board board={desk.board} {smashing} onslide={slide} onsmash={smash} />
+    <Board
+      board={desk.board}
+      seeds={engine.level('mergeSeeds')}
+      {smashing}
+      onslide={slide}
+      onsmash={smash}
+    />
   {/snippet}
 
   {#snippet lesson(card)}<Lesson {card} />{/snippet}

@@ -52,6 +52,7 @@ test('slides can be taken back and tiles smashed, but only so often', async ({ p
   const tiles = await targets.count()
   await targets.first().click()
   await expect(targets).toHaveCount(0)
+  await expect(page.locator('.tile'), 'a smashed tile crumbles away').toHaveCount(tiles - 1)
   await page.getByRole('button', { name: 'Hammer (1)' }).click()
   await expect(targets).toHaveCount(tiles - 1)
   await page.keyboard.press('Escape')

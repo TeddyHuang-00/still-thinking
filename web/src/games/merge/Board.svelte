@@ -1,24 +1,25 @@
 <script lang="ts">
   import type { Direction, MergeDesk } from '../../engine/protocol'
   import { text } from '../../text'
-  import { appearance } from '../../themes/appearance.svelte'
   import { WILD } from './tile'
+  import Tile from './Tile.svelte'
 
   interface Props {
     board: MergeDesk['board']
+    /** How many steps higher new tiles start. */
+    seeds: number
     /** Whether to pick a tile to smash, instead of sliding. */
     smashing: boolean
     onslide: (direction: Direction) => void
     onsmash: (cell: number) => void
   }
 
-  let { board, smashing, onslide, onsmash }: Props = $props()
+  let { board, seeds, smashing, onslide, onsmash }: Props = $props()
 
   /** How far a finger must move, in pixels. */
   const SWIPE = 22
 
   const words = text.merge
-  const Skin = $derived(appearance.theme!.skins.mergeTile)
   // Merged tiles stay until the next move, under the tile they became.
   const tiles = $derived(
     [
@@ -63,16 +64,12 @@
     {#each { length: board.side * board.side } as _, cell (cell)}
       <span class="hole"></span>
     {/each}
-    {#each tiles as tile (tile.id)}
-      <span
-        class={['tile', { gone: tile.gone }]}
-        style:--x={tile.cell % board.side}
-        style:--y={Math.floor(tile.cell / board.side)}
-        aria-hidden="true"
-      >
-        <Skin power={tile.power === WILD ? undefined : tile.power} />
-      </span>
-    {/each}
+    <!-- Tiles crumble one by one, but a whole old board just makes way. -->
+    {#key board.number}
+      {#each tiles as { gone, ...tile } (tile.id)}
+        <Tile {tile} {gone} side={board.side} best={board.best} {seeds} />
+      {/each}
+    {/key}
     {#if smashing}
       {#each board.tiles as tile (tile.id)}
         <button
@@ -121,6 +118,7 @@
     user-select: none;
     -webkit-user-select: none;
     cursor: grab;
+    isolation: isolate;
   }
 
   .hole {
@@ -128,7 +126,6 @@
     background: color-mix(in srgb, var(--line) 45%, transparent);
   }
 
-  .tile,
   .target {
     position: absolute;
     top: var(--gap);
@@ -152,34 +149,6 @@
   @media (hover: hover) and (pointer: fine) {
     .target:hover {
       background: color-mix(in srgb, var(--danger) 45%, transparent);
-    }
-  }
-
-  .tile {
-    transition:
-      translate 100ms cubic-bezier(0.23, 1, 0.32, 1),
-      scale 120ms cubic-bezier(0.23, 1, 0.32, 1) 60ms,
-      opacity 80ms ease-out 60ms;
-
-    /* New tiles appear once the others have moved. */
-    @starting-style {
-      opacity: 0;
-      scale: 0.8;
-    }
-  }
-
-  .gone {
-    z-index: -1;
-    opacity: 0;
-  }
-
-  .grid {
-    isolation: isolate;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .tile {
-      transition: opacity 80ms ease-out;
     }
   }
 </style>
