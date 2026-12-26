@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { GameId, Stock } from '../engine/protocol'
+  import { madeBy } from '../engine/games'
+  import type { Stock } from '../engine/protocol'
   import { text } from '../text'
 
   interface Props {
@@ -11,13 +12,11 @@
   }
 
   let { stock, rates, known }: Props = $props()
-
-  const from: Record<keyof Stock, GameId> = { ore: 'mines', alloy: 'merge', hours: 'tower' }
 </script>
 
 <dl>
   {#each known as name (name)}
-    <div style:--accent="var(--{from[name]}-accent)">
+    <div style:--accent="var(--{madeBy[name]}-accent)">
       <dt>{text.stock[name]}</dt>
       <dd>
         <strong data-stock={name}>{text.amount(stock[name])}</strong>

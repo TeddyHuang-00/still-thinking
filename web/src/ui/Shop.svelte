@@ -1,5 +1,6 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
+  import { madeBy } from '../engine/games'
   import type { GameId, Offer, Stock } from '../engine/protocol'
   import { text } from '../text'
   import Chips, { type Chip } from './Chips.svelte'
@@ -71,8 +72,6 @@
     engine.act({ type: 'buy', detail: offer.upgrade })
     if (words.upgrades[offer.upgrade].tip) tips.bought(offer.upgrade)
   }
-
-  const accents: Record<keyof Stock, GameId> = { ore: 'mines', alloy: 'merge', hours: 'tower' }
 </script>
 
 {#each shelves as { name: shelf, items }, at (shelf)}
@@ -96,7 +95,7 @@
               <span class="name">{sold.name}</span>
               <span class="price">
                 {#each cost(price) as resource (resource)}
-                  <b style:--accent="var(--{accents[resource]}-accent)">
+                  <b style:--accent="var(--{madeBy[resource]}-accent)">
                     {text.price(price[resource])}
                     {text.stock[resource].toLowerCase()}
                   </b>

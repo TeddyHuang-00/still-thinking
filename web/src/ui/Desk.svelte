@@ -1,17 +1,16 @@
 <script module lang="ts">
-  import type { GameId, Stock } from '../engine/protocol'
   import { remembered } from './memory'
 
   /** The games that the player has read the picture cards of. */
   const met = remembered('met')
-  const order: GameId[] = ['mines', 'merge', 'tower']
-  const pays: Record<GameId, keyof Stock> = { mines: 'ore', merge: 'alloy', tower: 'hours' }
 </script>
 
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { untrack } from 'svelte'
   import { engine } from '../engine/client.svelte'
+  import { games, makes } from '../engine/games'
+  import type { GameId } from '../engine/protocol'
   import { text } from '../text'
   import Chips, { type Chip } from './Chips.svelte'
   import Gain from './Gain.svelte'
@@ -48,11 +47,11 @@
   }: Props = $props()
 
   const id = $props.id()
-  const pay = $derived(engine.view!.handPay[order.indexOf(game)]!)
+  const pay = $derived(engine.view!.handPay[games.indexOf(game)]!)
   const form = $derived(engine.build!.form)
   /** Nothing is on sale until the first ore has been earned. */
   const started = $derived(engine.hasStarted)
-  const helping = $derived(engine.view!.helping[order.indexOf(game)]!)
+  const helping = $derived(engine.view!.helping[games.indexOf(game)]!)
 
   const notes = $derived(
     [
@@ -97,7 +96,7 @@
   <div class="board">
     {@render surface()}
     <!-- Slides pay with every key press, which would be far too much to show. -->
-    {#if game !== 'merge'}<Gain resource={pays[game]} />{/if}
+    {#if game !== 'merge'}<Gain resource={makes[game]} />{/if}
   </div>
   <div class="controls">{@render controls()}</div>
   <div class="notes">
