@@ -10,9 +10,13 @@ import { Storage } from './storage'
 
 /** Long enough for a reloading tab to let go of the lock. */
 const LOCK_PATIENCE_MS = 1500
+const TICK_MS = 100
+/** Every move is saved at once. This is for what the bots do in between. */
+const SAVE_EVERY_MS = 10_000
 
 let engine: Engine | undefined
 let storage: Storage | undefined
+let savedAt = 0
 
 const post = (update: Update) => self.postMessage(update)
 
@@ -27,17 +31,35 @@ function messageOf(error: unknown): string {
 function use(next: Engine) {
   engine?.free()
   engine = next
-  publish()
+  pass()
+  show()
+  save()
 }
 
-/** Shows and saves the current state. */
-function publish() {
+/** Lets the bots catch up with the clock. */
+function pass() {
+  const absence = engine?.advance(Date.now())
+  if (absence) post({ type: 'absence', absence })
+}
+
+function show() {
+  if (engine) post({ type: 'view', view: engine.view() })
+}
+
+function save() {
   if (!engine) return
-  post({ type: 'view', view: engine.view() })
+  savedAt = Date.now()
   storage?.write(engine.save()).catch(() => {
     storage = undefined
     post({ type: 'notSaving' })
   })
+}
+
+function tick() {
+  if (!engine) return
+  pass()
+  show()
+  if (Date.now() - savedAt > SAVE_EVERY_MS) save()
 }
 
 async function open() {
@@ -99,7 +121,8 @@ function act(action: Action) {
     if (error instanceof WebAssembly.RuntimeError) throw error
     console.warn(messageOf(error))
   }
-  publish()
+  show()
+  save()
 }
 
 function handle({ data, ports }: MessageEvent<Request>) {
@@ -124,6 +147,7 @@ function handle({ data, ports }: MessageEvent<Request>) {
 
 // Errors in promises don't reach the page by themselves.
 self.onunhandledrejection = () => post({ type: 'crashed' })
+setInterval(tick, TICK_MS)
 
 const ready = init()
 self.onmessage = (message: MessageEvent<Request>) => ready.then(() => handle(message))

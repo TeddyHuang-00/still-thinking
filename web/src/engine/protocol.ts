@@ -1,7 +1,24 @@
-import type { Action, View } from './pkg/engine'
+import type { Absence, Action, View } from './pkg/engine'
 
-export type { Action, View }
-export type { MinesMove, MinesSize, MinesStatus, MinesView } from './pkg/engine'
+export type { Absence, Action, View }
+export type {
+  BuildView,
+  Direction,
+  GameId,
+  MergeDesk,
+  MinesMove,
+  MinesPicture,
+  MinesSize,
+  MinesStatus,
+  MinesView,
+  Offer,
+  Stock,
+  Talent,
+  Tile,
+  TowerDesk,
+  TowerMove,
+  Upgrade,
+} from './pkg/engine'
 
 /** Sent to the worker. Requests with an answer carry a port to reply on. */
 export type Request =
@@ -15,6 +32,8 @@ export type Request =
 
 export type Update =
   | { type: 'view'; view: View }
+  /** What the bots did while the game was closed. */
+  | { type: 'absence'; absence: Absence }
   /** Another tab has the game open, so this one must not write saves. */
   | { type: 'elsewhere' }
   /** There is a save but it can't be opened. It is left untouched. */

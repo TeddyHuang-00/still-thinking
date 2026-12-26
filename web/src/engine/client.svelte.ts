@@ -1,4 +1,4 @@
-import type { Action, ExportReply, ImportReply, Request, Update, View } from './protocol'
+import type { Absence, Action, ExportReply, ImportReply, Request, Update, View } from './protocol'
 
 export type Phase =
   | { name: 'loading' }
@@ -7,10 +7,39 @@ export type Phase =
   | { name: 'unreadable'; reason: string; text: string }
   | { name: 'crashed' }
 
+/**
+ * Keeps each part of the old view that hasn't changed. Views arrive ten times a
+ * second, and most parts of the page must not redraw that often.
+ */
+function merged(old: View | undefined, next: View): View {
+  if (!old) return next
+  const parts = Object.entries(next).map(([key, part]) => {
+    const before = old[key as keyof View]
+    return [key, JSON.stringify(before) === JSON.stringify(part) ? before : part]
+  })
+  return Object.fromEntries(parts) as View
+}
+
 /** The interface's side of the engine. */
 class EngineClient {
   phase = $state.raw<Phase>({ name: 'loading' })
   view = $state.raw<View>()
+  /** Set after a long time away, until the player has read about it. */
+  absence = $state.raw<Absence>()
+  // Separate, so that a desk redraws only when its own board changes.
+  mines = $derived(this.view?.mines)
+  merge = $derived(this.view?.merge)
+  tower = $derived(this.view?.tower)
+  crews = $derived(this.view?.crews)
+  offers = $derived(this.view?.offers)
+  build = $derived(this.view?.build)
+  /** Whether there is anything to spend or to risk yet. */
+  hasStarted = $derived.by(() => {
+    if (!this.view) return false
+    const { stock, mines, build, offers } = this.view
+    const bought = offers.some((offer) => offer.level > 0)
+    return stock.ore > 0 || mines.haul > 0 || build.edition > 1 || bought
+  })
   saving = $state(true)
   #worker?: Worker
 
@@ -47,8 +76,11 @@ class EngineClient {
   #receive(update: Update) {
     switch (update.type) {
       case 'view':
-        this.view = update.view
-        this.phase = { name: 'playing' }
+        this.view = merged(this.view, update.view)
+        if (this.phase.name !== 'playing') this.phase = { name: 'playing' }
+        break
+      case 'absence':
+        this.absence = update.absence
         break
       case 'elsewhere':
         this.phase = { name: 'elsewhere' }
