@@ -169,8 +169,7 @@ impl Desk {
             if size > tools.largest {
                 return Err(MoveError::NotNow);
             }
-            self.lay_out(size, tools, rng);
-            return Ok(Played::default());
+            return Ok(self.lay_out(size, tools, rng));
         };
         if cell >= self.solution.len() {
             return Err(MoveError::NoSuchCell(cell));
@@ -232,8 +231,7 @@ impl Desk {
     /// Lets newly bought tools work on the board that is on the desk.
     pub fn equip(&mut self, old: Tools, new: Tools, rng: &mut Rng) -> Played {
         if self.solution.is_empty() {
-            self.lay_out(PipesSize::Small, new, rng);
-            return Played::default();
+            return self.lay_out(PipesSize::Small, new, rng);
         }
         self.rubber += new.rubber - old.rubber;
         if self.done {
@@ -243,8 +241,9 @@ impl Desk {
         }
     }
 
-    fn lay_out(&mut self, size: PipesSize, tools: Tools, rng: &mut Rng) {
-        // A twisted board has no edges.
+    /// Good tools may finish a small board before anybody has touched it.
+    fn lay_out(&mut self, size: PipesSize, tools: Tools, rng: &mut Rng) -> Played {
+        // A twisted board has no edge on its left and right.
         let grid = size.grid().wrapping(self.twisted);
         let Works { network, solution } = make(grid, rng);
         *self = Self {
@@ -269,6 +268,7 @@ impl Desk {
             self.network.settle(&[], None);
         }
         self.reached = self.network.wet(&[]);
+        self.follow_up(None, tools)
     }
 
     /// Lets the tools finish what a move began, and sums up what came of it.
@@ -512,6 +512,21 @@ mod tests {
         assert!(desk.turns <= desk.fewest);
         while desk.help(Skill::Fitter, tools, &mut rng).is_some() && desk.solved < 100 {}
         assert!(!desk.done && desk.turns > 0, "some tiles need a trial");
+    }
+
+    #[test]
+    fn a_board_that_tools_finish_at_once_counts() {
+        let tools = Tools {
+            snug: true,
+            patches: 4,
+            ..BARE
+        };
+        let size = PipesSize::Small;
+        let (mut desk, mut rng) = desk(size, tools);
+        let mut deals = (0..1000).map(|_| desk.play(PipesMove::New { size }, tools, &mut rng));
+        let lucky = deals.find(|played| played.is_ok_and(|played| played.won));
+        assert!(lucky.unwrap().unwrap().flow > 0.0);
+        assert!(desk.done && desk.solved == 1);
     }
 
     #[test]
