@@ -56,13 +56,10 @@
       radial-gradient(circle at center, var(--mines-accent) 33%, transparent 38%) 0 0 / 4px 4px,
       color-mix(in srgb, var(--mines-accent) 12%, var(--surface));
     opacity: 0;
-    transition: opacity 140ms ease-out var(--reveal-delay, 0ms);
   }
 
-  /* Covering a square again, for a new board, happens at once. */
   .covered .tint {
     opacity: 0.75;
-    transition: none;
   }
 
   .mark {
@@ -89,10 +86,6 @@
   .flagged {
     background: var(--mines-accent);
     color: var(--mines-on-accent);
-  }
-
-  .flagged .tint {
-    transition: none;
   }
 
   .glitter {
@@ -136,11 +129,5 @@
 
   :global(button:active) > .covered .tint {
     opacity: 0.45;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .tint {
-      transition-delay: 0ms;
-    }
   }
 </style>

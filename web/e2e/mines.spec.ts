@@ -128,3 +128,22 @@ test('the largest board lies on its side where the page is wide', async ({ page 
   await page.setViewportSize({ width: 500, height: 900 })
   await expect.poll(lines).toBe(30)
 })
+
+test('what opens by itself spreads in a wave that never blocks the board', async ({ page }) => {
+  await open(page)
+  const owned = { minesOpening: 2, minesSweep: 0, minesHelper: 0 }
+  await loadSave(page, busyGame({ owned }))
+  // Slow enough to look at while it lasts.
+  const slow = await page.addStyleTag({
+    content: '.wave { animation-duration: 60s !important }',
+  })
+  await page.getByRole('button', { name: /^Next board/ }).click()
+  await expect(page.locator('.wave')).toHaveCount(1)
+  expect(await page.locator('.wave > span').count()).toBeGreaterThan(9)
+  const covered = page.locator('[aria-label$="covered"]').first()
+  const square = cell(page, Number(await covered.getAttribute('data-cell')))
+  await square.click({ button: 'right' })
+  await expect(square).toHaveAccessibleName(/flagged/)
+  await slow.evaluate((style) => style.parentNode!.removeChild(style))
+  await expect(page.locator('.wave')).toHaveCount(0)
+})

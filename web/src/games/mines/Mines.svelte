@@ -140,7 +140,10 @@
 </Desk>
 
 <style>
+  /* Comes down once the last flags are up. */
   .stamp {
+    --stamp-delay: 260ms;
+
     position: absolute;
     inset: 0;
     display: grid;

@@ -15,8 +15,8 @@
     font: 900 2.4rem/1.1 var(--font-display);
     rotate: -7deg;
     transition:
-      scale 220ms cubic-bezier(0.23, 1, 0.32, 1),
-      opacity 120ms ease-out;
+      scale 220ms cubic-bezier(0.23, 1, 0.32, 1) var(--stamp-delay, 0ms),
+      opacity 120ms ease-out var(--stamp-delay, 0ms);
 
     /* Comes down onto the page like a rubber stamp. */
     @starting-style {

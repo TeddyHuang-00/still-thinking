@@ -46,8 +46,8 @@ export interface Palette {
 export interface Skins {
   /**
    * Fills one square. It is drawn inside a button, so it can react to the
-   * button's hover, press and focus. `--reveal-delay` is set when a square opens
-   * as part of a larger area.
+   * button's hover, press and focus. Changes should show at once: the board lets
+   * them appear in a wave.
    */
   minesCell: Component<{ cell: Cell }>
   /**
@@ -57,7 +57,7 @@ export interface Skins {
   mergeTile: Component<{ power?: number }>
   /** Fills one disk of a tower. Number 1 is the smallest. */
   towerDisk: Component<{ disk: number; tallest: number }>
-  /** Marks a finished board. */
+  /** Marks a finished board. It may wait for `--stamp-delay` to let a last move end. */
   stamp: Component<{ text: string }>
 }
 

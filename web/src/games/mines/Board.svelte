@@ -1,9 +1,11 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import type { MinesView } from '../../engine/protocol'
   import { text } from '../../text'
   import { appearance } from '../../themes/appearance.svelte'
-  import { readCell, type Cell } from './cell'
+  import { GLITTER, readCell, type Cell } from './cell'
   import { isTurned } from './turn'
+  import { EDGE, spread, type Look, type Wave } from './wave'
 
   export type Tool = 'dig' | 'flag' | 'blast'
 
@@ -17,16 +19,33 @@
   let { view, tool, onmove }: Props = $props()
 
   const HOLD_MS = 350
-  const RIPPLE_MS_PER_CELL = 16
-  const RIPPLE_LIMIT_MS = 240
+  const MOST_WAVES = 6
 
-  const cells = $derived(
-    Array.from(view.cells, (character, index): Cell =>
-      view.veins.includes(index) && character === '.'
-        ? { kind: 'covered', glitter: true }
-        : readCell(character),
-    ),
-  )
+  const faces = $derived.by(() => {
+    const faces = Array.from(view.cells)
+    for (const vein of view.veins) if (faces[vein] === '.') faces[vein] = GLITTER
+    return faces.join('')
+  })
+  const cells = $derived(Array.from(faces, readCell))
+
+  /** The last square that the player used, where a wave may start. */
+  let touched: number | undefined
+  /** Changes that are still spreading, oldest first. */
+  let waves = $state.raw<(Wave & { id: number })[]>([])
+  let last: (Look & { id: number }) | undefined
+  // Before the page is updated, or squares would show their new face too early.
+  $effect.pre(() => {
+    const look = { number: view.number, width: view.width, faces }
+    untrack(() => {
+      const id = (last?.id ?? 0) + 1
+      // Nobody is watching a hidden page, and waves only end where they are seen.
+      const wave = last && !document.hidden ? spread(last, look, touched) : undefined
+      if (last?.number !== look.number) waves = []
+      if (wave) waves = [...waves.slice(1 - MOST_WAVES), { ...wave, id }]
+      last = { ...look, id }
+    })
+  })
+
   /** What the page has around the board from top to bottom, in pixels. */
   const AROUND = 320
   let width = $state(0)
@@ -50,8 +69,6 @@
 
   let grid: HTMLElement
   let cursor = $state(0)
-  /** Where the ripple of opening squares starts. Not used for keyboard moves. */
-  let origin = $state<number>()
   /** The one square that Tab reaches. Arrow keys move from there. */
   const current = $derived(Math.min(cursor, cells.length - 1))
 
@@ -67,11 +84,10 @@
     return square(row + 1, column + 1, words)
   }
 
-  function rippleDelay(index: number): string {
-    if (origin === undefined) return '0ms'
-    const dx = (index % view.width) - (origin % view.width)
-    const dy = Math.floor(index / view.width) - Math.floor(origin / view.width)
-    return `${Math.min(Math.hypot(dx, dy) * RIPPLE_MS_PER_CELL, RIPPLE_LIMIT_MS)}ms`
+  function move(tool: Tool, cell: number) {
+    cursor = cell
+    touched = cell
+    onmove(tool, cell)
   }
 
   function cellAt(event: Event): number | undefined {
@@ -84,9 +100,7 @@
     // Clicks made with the keyboard have no click count.
     const keyboard = event.detail === 0
     if (cell === undefined || (hold.done && !keyboard)) return
-    cursor = cell
-    origin = keyboard ? undefined : cell
-    onmove(tool, cell)
+    move(tool, cell)
   }
 
   // Holding a finger down does whatever a tap doesn't. If the finger moves, the
@@ -101,10 +115,8 @@
     if (cell === undefined || !hold.touch || !event.isPrimary) return
     hold.timer = window.setTimeout(() => {
       hold.done = true
-      cursor = cell
-      origin = cell
       navigator.vibrate?.(12)
-      onmove(tool === 'dig' ? 'flag' : 'dig', cell)
+      move(tool === 'dig' ? 'flag' : 'dig', cell)
     }, HOLD_MS)
   }
 
@@ -117,8 +129,7 @@
     const cell = cellAt(event)
     // On touch screens this event comes from holding, which is handled above.
     if (cell === undefined || hold.touch) return
-    cursor = cell
-    onmove('flag', cell)
+    move('flag', cell)
   }
 
   function onkeydown(event: KeyboardEvent) {
@@ -139,7 +150,7 @@
       cursor = target
       grid.querySelector<HTMLElement>(`[data-cell="${target}"]`)?.focus()
     } else if (event.key.toLowerCase() === 'f') {
-      onmove('flag', current)
+      move('flag', current)
     }
   }
 </script>
@@ -169,10 +180,29 @@
             data-cell={index}
             tabindex={index === current ? 0 : -1}
             aria-label={describe(index, cells[index]!)}
-            style:--reveal-delay={rippleDelay(index)}
           >
             <Skin cell={cells[index]!} />
           </button>
+        {/each}
+      </div>
+    {/each}
+    <!-- Each wave is a sheet with the old squares, in which a hole grows. One such
+         sheet costs far less than changing hundreds of squares one by one. -->
+    {#each waves as { id, covers, start, reach, duration } (id)}
+      {const [row, column] = $derived(place(start))}
+      <div
+        class="wave"
+        aria-hidden="true"
+        style:--row={row}
+        style:--column={column}
+        style:--reach={reach}
+        style:--edge={EDGE}
+        style:animation-duration="{duration}ms"
+        onanimationend={() => (waves = waves.filter((wave) => wave.id !== id))}
+      >
+        {#each covers as { square, face } (square)}
+          {const [row, column] = $derived(place(square))}
+          <span style:grid-area="{row + 1} / {column + 1}"><Skin cell={readCell(face)} /></span>
         {/each}
       </div>
     {/each}
@@ -186,6 +216,7 @@
   }
 
   .grid {
+    --step: calc(var(--cell) + var(--line-width));
     --room: calc(100cqi - 2 * var(--frame-width) - (var(--columns) - 1) * var(--line-width));
     --across: calc(var(--room) / var(--columns));
     --down: calc((100dvh - var(--around-board, 12rem)) / var(--rows));
@@ -197,6 +228,7 @@
     );
     --comfortable: 30px;
 
+    position: relative;
     display: grid;
     gap: var(--line-width);
     width: max-content;
@@ -240,6 +272,51 @@
     border: 0;
     background: none;
     cursor: pointer;
+  }
+
+  @property --radius {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  .wave {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: repeat(var(--rows), var(--cell)) / repeat(var(--columns), var(--cell));
+    gap: var(--line-width);
+    pointer-events: none;
+    mask-image: radial-gradient(
+      circle at calc((var(--column) + 0.5) * var(--step)) calc((var(--row) + 0.5) * var(--step)),
+      transparent calc(var(--radius) - var(--edge) * var(--step)),
+      black var(--radius)
+    );
+    /* A ripple travels at a constant speed. */
+    animation: spread linear both;
+  }
+
+  .wave span {
+    position: relative;
+  }
+
+  @keyframes spread {
+    to {
+      --radius: calc(var(--reach) * var(--step));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wave {
+      mask-image: none;
+      animation-name: fade;
+    }
+
+    @keyframes fade {
+      to {
+        opacity: 0;
+      }
+    }
   }
 
   /* Shows the 3 by 3 squares that dynamite would clear. */
