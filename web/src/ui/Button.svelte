@@ -39,12 +39,19 @@
     scale: 0.97;
   }
 
+  button:disabled {
+    border-color: var(--line);
+    color: var(--text-soft);
+    cursor: default;
+    scale: none;
+  }
+
   @media (hover: hover) and (pointer: fine) {
-    button:hover {
+    button:hover:enabled {
       background: color-mix(in srgb, var(--text) 9%, transparent);
     }
 
-    .solid:hover {
+    .solid:hover:enabled {
       background: color-mix(in srgb, var(--text) 86%, var(--background));
     }
   }

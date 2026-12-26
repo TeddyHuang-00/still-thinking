@@ -21,6 +21,19 @@ export const en = {
     body: 'Your progress is saved up to the last move. Reload to carry on.',
     action: 'Reload',
   },
+  save: {
+    open: 'Backup',
+    heading: 'Your save',
+    about:
+      'The game saves itself in this browser after every move. Copy the save to keep a backup or to carry on in another browser.',
+    copy: 'Copy save',
+    paste: 'Paste a save here',
+    load: 'Replace my game with this',
+    refused: (reason: string) => `Nothing was replaced: ${reason}.`,
+    startOver: 'Start over…',
+    confirm: 'Erase everything and start over',
+    close: 'Close',
+  },
   mines: {
     heading: (number: number) => `Minesweeper No. ${number}`,
     rules:

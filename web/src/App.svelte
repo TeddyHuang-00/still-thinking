@@ -6,9 +6,12 @@
   import Button from './ui/Button.svelte'
   import CopyButton from './ui/CopyButton.svelte'
   import Notice from './ui/Notice.svelte'
+  import SaveDialog from './ui/SaveDialog.svelte'
 
   const phase = $derived(engine.phase)
   const otherMode = $derived(appearance.mode === 'light' ? 'dark' : 'light')
+
+  let saving = $state(false)
 
   $effect(() => appearance.apply())
 </script>
@@ -18,6 +21,9 @@
     <header>
       <h1>{text.title}</h1>
       <div class="actions">
+        {#if phase.name === 'playing'}
+          <Button onclick={() => (saving = true)}>{text.save.open}</Button>
+        {/if}
         <Button onclick={() => appearance.choose(otherMode)}>
           {appearance.theme.terms[otherMode]}
         </Button>
@@ -54,6 +60,10 @@
         <Mines view={engine.view.mines} />
       {/if}
     </main>
+
+    {#if saving}
+      <SaveDialog onclose={() => (saving = false)} />
+    {/if}
   </div>
 {/if}
 
