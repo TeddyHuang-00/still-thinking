@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Carry, TowerDesk } from '../../engine/protocol'
   import { text } from '../../text'
-  import { appearance } from '../../themes/appearance.svelte'
+  import Disk from './Disk.svelte'
 
   interface Props {
     board: TowerDesk['board']
@@ -15,18 +15,17 @@
   let { board, hint, lifted, onpeg }: Props = $props()
 
   const words = text.tower
-  const Skin = $derived(appearance.theme!.skins.towerDisk)
   /** Disks of the same block move together. */
   const block = (disk: number) => Math.floor((disk - 1) / board.grip)
   const disks = $derived(
     board.pegs
-      .flatMap((peg, x) =>
-        peg.map((disk, level) => ({
+      .flatMap((stack, peg) =>
+        stack.map((disk, level) => ({
           disk,
-          x,
+          peg,
           level,
-          up: lifted === x && block(disk) === block(peg.at(-1)!),
-          above: peg.length - 1 - level,
+          above: stack.length - 1 - level,
+          up: lifted === peg && block(disk) === block(stack.at(-1)!),
         })),
       )
       .sort((a, b) => a.disk - b.disk),
@@ -71,17 +70,17 @@
       {#if x === hint?.to}<span class="hint">↓</span>{/if}
     </button>
   {/each}
-  {#each disks as { disk, x, level, up, above } (disk)}
-    <span
-      class={['disk', { up }]}
-      style:--x={x}
-      style:--level={level}
-      style:--above={above}
-      style:--share={disk / board.disks}
-      aria-hidden="true"
-    >
-      <Skin {disk} tallest={board.disks} />
-    </span>
+  {#each disks as { disk, peg, level, above, up } (disk)}
+    <Disk
+      {disk}
+      {peg}
+      {level}
+      {above}
+      {up}
+      tallest={board.disks}
+      tower={board.number}
+      done={board.done}
+    />
   {/each}
 </div>
 
@@ -138,32 +137,6 @@
   @media (hover: hover) and (pointer: fine) {
     button:hover {
       background-color: color-mix(in srgb, var(--accent) 7%, transparent);
-    }
-  }
-
-  .disk {
-    --column: calc(100cqi / var(--pegs));
-    --width: calc(var(--column) * (0.26 + 0.68 * var(--share)));
-
-    position: absolute;
-    bottom: 0.75rem;
-    left: 0;
-    width: var(--width);
-    height: var(--disk-height);
-    translate: calc((var(--x) + 0.5) * var(--column) - 50%)
-      calc(var(--level) * var(--disk-height) * -1);
-    transition: translate 130ms cubic-bezier(0.23, 1, 0.32, 1);
-    pointer-events: none;
-  }
-
-  .up {
-    translate: calc((var(--x) + 0.5) * var(--column) - 50%)
-      calc((var(--tall) - var(--disk-height) * (1 + var(--above)) - 1.6rem) * -1);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .disk {
-      transition: none;
     }
   }
 </style>

@@ -127,7 +127,10 @@
 </Desk>
 
 <style>
+  /* Comes down once the last disk has landed. */
   .stamp {
+    --stamp-delay: 260ms;
+
     position: absolute;
     inset: 0;
     display: grid;

@@ -85,3 +85,25 @@ test('a rule can be bent once', async ({ page }) => {
   await expect(peg(page, 2)).toHaveAccessibleName(/^Peg 2, disks 2, 1, 3 from the bottom/)
   await expect(page.getByText('rule to bend')).toBeHidden()
 })
+
+test('a disk that moves by itself goes over the pegs, not through them', async ({ page }) => {
+  await openTower(page)
+  await page.keyboard.press('1')
+  await page.keyboard.press('3')
+  await expect(page.getByText('1 of 7 moves')).toBeVisible()
+  await page.waitForTimeout(300)
+  // Follows the smallest disk from now on.
+  const highest = page.evaluate(async () => {
+    const disk = document.querySelector('.disk')!
+    const tops: number[] = []
+    const end = performance.now() + 1000
+    while (performance.now() < end) {
+      await new Promise(requestAnimationFrame)
+      tops.push(disk.getBoundingClientRect().top)
+    }
+    return Math.min(...tops) - document.querySelector('.tower')!.getBoundingClientRect().top
+  })
+  await page.keyboard.press('u')
+  await expect(page.getByText('0 of 7 moves')).toBeVisible()
+  expect(await highest).toBeLessThan(48)
+})
