@@ -19,4 +19,5 @@ pub mod save;
 pub mod shop;
 pub mod snake;
 pub mod stock;
+pub mod sudoku;
 pub mod tower;

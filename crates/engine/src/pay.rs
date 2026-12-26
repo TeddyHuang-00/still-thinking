@@ -4,6 +4,7 @@
 
 use crate::{
     mines::{Density, MinesSize, bot::Outcome},
+    sudoku::{MOST_SLIPS, rules::SudokuSize, solver::Technique},
     tower::Shape,
 };
 
@@ -82,6 +83,28 @@ pub fn bite(number: u32, side: u8) -> f64 {
 /// have paid.
 pub fn full_court(bites: u32, side: u8) -> f64 {
     (1..=bites).map(|number| bite(number, side)).sum()
+}
+
+/// Insight for a finished Sudoku with some cells to fill. Each slip costs a share,
+/// and a lost grid pays a little for what was right.
+pub fn insight(size: SudokuSize, grade: Technique, cells: usize, written: usize, slips: u8) -> f64 {
+    let whole = cells as f64 * [1.0, 1.6, 3.0][size as usize] * reasoning(grade);
+    if slips < MOST_SLIPS {
+        whole * (1.0 - 0.25 * f64::from(slips))
+    } else {
+        0.25 * whole * written as f64 / cells as f64
+    }
+}
+
+/// Harder techniques take more time to spot.
+pub fn reasoning(grade: Technique) -> f64 {
+    [1.0, 1.5, 2.2, 3.5][grade as usize]
+}
+
+/// The share of a grid's insight that its rows, columns and boxes pay at once when
+/// one digit finishes so many of them.
+pub fn full_house(units: usize) -> f64 {
+    0.02 * (units * units.min(8)) as f64
 }
 
 #[cfg(test)]
