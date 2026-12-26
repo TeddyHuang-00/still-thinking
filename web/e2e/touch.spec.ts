@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { cell, open } from './helpers'
+import { busyGame, cell, go, loadSave, open } from './helpers'
 
 async function hold(page: Page, index: number, moveBy = 0) {
   const box = (await cell(page, index).boundingBox())!
@@ -51,4 +51,30 @@ test('dragging does not flag when there is nothing to scroll', async ({ page }) 
   await open(page)
   await hold(page, 28, -60)
   await expect(cell(page, 28)).toHaveAccessibleName(/covered/)
+})
+
+test('swiping slides 2048 tiles without scrolling the page', async ({ page }) => {
+  await open(page)
+  await loadSave(page, busyGame())
+  await go(page, '2048')
+  const rows = () => page.locator('[data-row]').allTextContents()
+  const before = await rows()
+  const box = (await page.locator('.grid').boundingBox())!
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  const session = await page.context().newCDPSession(page)
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: object[]) =>
+    session.send('Input.dispatchTouchEvent', { type, touchPoints: touchPoints as [] })
+  // One of these is always possible.
+  for (const [dx, dy] of [
+    [0, -90],
+    [90, 0],
+  ] as const) {
+    await send('touchStart', [{ x, y }])
+    for (const part of [0.3, 0.6, 1]) {
+      await send('touchMove', [{ x: x + dx * part, y: y + dy * part }])
+    }
+    await send('touchEnd', [])
+  }
+  await expect.poll(rows).not.toEqual(before)
+  expect(await page.evaluate(() => scrollY)).toBe(0)
 })
