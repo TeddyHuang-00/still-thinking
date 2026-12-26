@@ -22,7 +22,7 @@ use crate::{
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
-#[serde(tag = "type", content = "detail", rename_all = "camelCase")]
+#[serde(rename_all = "camelCase")]
 pub enum Action {
     Mines(mines::MinesMove),
     Merge(merge::MergeMove),
@@ -1252,16 +1252,13 @@ mod tests {
     fn actions_use_the_json_shape_the_interface_sends() {
         for (text, action) in [
             (
-                r#"{"type":"mines","detail":{"type":"dig","cell":3}}"#,
+                r#"{"mines":{"dig":{"cell":3}}}"#,
                 Action::Mines(MinesMove::Dig { cell: 3 }),
             ),
+            (r#"{"buy":"minesYield"}"#, Action::Buy(Upgrade::MinesYield)),
+            (r#""publish""#, Action::Publish),
             (
-                r#"{"type":"buy","detail":"minesYield"}"#,
-                Action::Buy(Upgrade::MinesYield),
-            ),
-            (r#"{"type":"publish"}"#, Action::Publish),
-            (
-                r#"{"type":"plug","detail":{"plug":"hand","on":true}}"#,
+                r#"{"plug":{"plug":"hand","on":true}}"#,
                 Action::Plug {
                     plug: Plug::Hand,
                     on: true,

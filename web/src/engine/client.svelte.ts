@@ -74,7 +74,7 @@ class EngineClient {
 
   /** Stops what moves by itself, for when the player looks elsewhere. */
   pause() {
-    if (this.snake?.board.status === 'live') this.act({ type: 'snake', detail: { type: 'pause' } })
+    if (this.snake?.board.status === 'live') this.act({ snake: 'pause' })
   }
 
   level(upgrade: Upgrade): number {

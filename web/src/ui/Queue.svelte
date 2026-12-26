@@ -37,7 +37,7 @@
               style:--accent="var(--{played[upgrade]}-accent)"
               aria-label={words.remove(name, text.games[played[upgrade]])}
               title={name}
-              onclick={() => engine.act({ type: 'queue', detail: { upgrade, on: false } })}
+              onclick={() => engine.act({ queue: { upgrade, on: false } })}
             >
               <span class="saved" style:scale="1 {saved(upgrade)}"></span>
               <Icon path={icons[upgrade]} />

@@ -32,8 +32,8 @@
     ...(board.solved > 0 ? [text.chips.solved(board.solved)] : []),
   ])
 
-  function play(detail: TowerMove) {
-    engine.act({ type: 'tower', detail })
+  function play(move: TowerMove) {
+    engine.act({ tower: move })
   }
 
   function peg(at: number) {
@@ -44,9 +44,9 @@
     if (from === undefined) {
       if (top(at) !== undefined) lifted = at
     } else if (top(from)! < (top(at) ?? Infinity)) {
-      play({ type: 'carry', from, to: at })
+      play({ carry: { from, to: at } })
     } else if (board.loose > 0) {
-      play({ type: 'force', from, to: at })
+      play({ force: { from, to: at } })
     } else {
       // Not allowed there, so take that peg's disk instead.
       lifted = at
@@ -55,12 +55,12 @@
 
   function undo() {
     lifted = undefined
-    play({ type: 'undo' })
+    play('undo')
   }
 
   function start() {
     lifted = undefined
-    play({ type: 'new', disks })
+    play({ new: { disks } })
     wanted = undefined
   }
 

@@ -109,7 +109,7 @@
       <Switch
         label={text.helper}
         on={helping}
-        onchange={(on) => engine.act({ type: 'help', detail: { game, on } })}
+        onchange={(on) => engine.act({ help: { game, on } })}
       />
     {/if}
     <!-- Charge does nothing for the game that makes it. -->

@@ -34,7 +34,7 @@ impl NonogramSize {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
-#[serde(tag = "type", rename_all = "camelCase")]
+#[serde(rename_all = "camelCase")]
 pub enum NonogramMove {
     /// Puts away the current board and starts another. A picture that waits for the
     /// gallery comes first, whatever its size.

@@ -10,7 +10,7 @@ use slide::{Merged, Tiles, WILD};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
-#[serde(tag = "type", rename_all = "camelCase")]
+#[serde(rename_all = "camelCase")]
 pub enum MergeMove {
     /// Pays for and lays out another board.
     New,

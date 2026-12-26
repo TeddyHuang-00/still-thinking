@@ -57,12 +57,12 @@
     ['right', '→'],
   ]
 
-  function play(detail: SnakeMove) {
-    engine.act({ type: 'snake', detail })
+  function play(move: SnakeMove) {
+    engine.act({ snake: move })
   }
 
   function turn(direction: Direction) {
-    if (!over) play({ type: 'turn', direction })
+    if (!over) play({ turn: { direction } })
   }
 
   const pause = () => engine.pause()
@@ -70,7 +70,7 @@
   /** What a tap or the space bar does. */
   function rest() {
     // Asks to pause even if no step was seen yet, for the quickest of fingers.
-    play({ type: over ? 'new' : 'pause' })
+    play(over ? 'new' : 'pause')
   }
 
   /** Whether arrow keys choose a speed. After a click they should steer again. */
@@ -90,7 +90,7 @@
     } else if (key === ' ' && !on.matches('button')) {
       event.preventDefault()
       rest()
-    } else if (key === 'n') play({ type: 'new' })
+    } else if (key === 'n') play('new')
   }
 
   // A snake must never run into a wall while nobody is looking.
@@ -136,7 +136,7 @@
       </div>
       <div class="buttons">
         <Button disabled={!live} onclick={pause}>{words.pause}</Button>
-        <Button solid={over} onclick={() => play({ type: 'new' })}>{words.newRun}</Button>
+        <Button solid={over} onclick={() => play('new')}>{words.newRun}</Button>
       </div>
       <div
         onfocusin={(event) => (choosing = (event.target as Element).matches(':focus-visible'))}
@@ -146,7 +146,7 @@
           legend={words.speed}
           options={speeds}
           value={board.speed}
-          onchoose={(speed) => play({ type: 'speed', speed })}
+          onchoose={(speed) => play({ speed: { speed } })}
         />
       </div>
     </div>

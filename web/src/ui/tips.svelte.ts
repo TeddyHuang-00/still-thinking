@@ -28,9 +28,11 @@ class Tips {
   }
 
   noticed(action: Action) {
-    const move = 'detail' in action && action.detail
-    const type = typeof move === 'object' && 'type' in move ? move.type : action.type
-    if (this.current && uses[this.current] === type) this.dismiss()
+    // An action is named by its key, and so are the moves in it.
+    const names: unknown[] = typeof action === 'string' ? [action] : Object.entries(action).flat()
+    const move = names.at(-1)
+    if (move && typeof move === 'object') names.push(...Object.keys(move))
+    if (this.current && names.includes(uses[this.current])) this.dismiss()
   }
 
   dismiss() {

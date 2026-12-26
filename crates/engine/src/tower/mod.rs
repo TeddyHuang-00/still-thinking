@@ -147,7 +147,7 @@ fn is_stacked(peg: &[u8]) -> bool {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
-#[serde(tag = "type", rename_all = "camelCase")]
+#[serde(rename_all = "camelCase")]
 pub enum TowerMove {
     /// Puts away the current tower and sets up another.
     New { disks: u8 },

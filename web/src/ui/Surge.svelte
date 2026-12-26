@@ -25,7 +25,7 @@
 
   function start(choice: Choice) {
     if (allowed(choice)) {
-      engine.act({ type: 'surge', detail: { game, length: choice.length } })
+      engine.act({ surge: { game, length: choice.length } })
     }
   }
 </script>

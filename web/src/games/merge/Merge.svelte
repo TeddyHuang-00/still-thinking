@@ -43,22 +43,22 @@
     ['right', '→'],
   ]
 
-  function play(detail: MergeMove) {
-    engine.act({ type: 'merge', detail })
+  function play(move: MergeMove) {
+    engine.act({ merge: move })
   }
 
   function slide(direction: Direction) {
-    if (!board.stuck && !empty) play({ type: 'slide', direction })
+    if (!board.stuck && !empty) play({ slide: { direction } })
   }
 
   function smash(cell: number) {
     swinging = false
-    play({ type: 'smash', cell })
+    play({ smash: { cell } })
   }
 
   function start() {
     asking = false
-    play({ type: 'new' })
+    play('new')
   }
 
   function ask() {
@@ -74,7 +74,7 @@
       event.preventDefault()
       slide(directions[key])
     } else if (key === 'n') ask()
-    else if (key === 'u' && board.undos > 0) play({ type: 'undo' })
+    else if (key === 'u' && board.undos > 0) play('undo')
     else if (key === 'h' && board.hammers > 0) swinging = !swinging
     else if (key === 'escape') swinging = false
   }
@@ -112,7 +112,7 @@
         </div>
         {#if engine.level('mergeUndo') > 0}
           <div class="tools" in:arrive>
-            <Button disabled={board.undos === 0} onclick={() => play({ type: 'undo' })}>
+            <Button disabled={board.undos === 0} onclick={() => play('undo')}>
               {words.undo(board.undos)}
             </Button>
             {#if engine.level('mergeHammer') > 0}
@@ -145,8 +145,7 @@
         legend={text.bots.merging}
         options={text.bots.mergingOptions}
         value={crews.orders.merging ? 'yes' : 'no'}
-        onchoose={(choice) =>
-          engine.act({ type: 'order', detail: { ...crews.orders, merging: choice === 'yes' } })}
+        onchoose={(choice) => engine.act({ order: { ...crews.orders, merging: choice === 'yes' } })}
       />
     </Bots>
   {/snippet}

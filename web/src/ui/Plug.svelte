@@ -22,7 +22,7 @@
     label={plug === 'hand' ? words.plugHand : words.plugCrew}
     {note}
     {on}
-    onchange={(on) => engine.act({ type: 'plug', detail: { plug, on } })}
+    onchange={(on) => engine.act({ plug: { plug, on } })}
   />
 </div>
 

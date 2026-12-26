@@ -59,23 +59,24 @@
   /** A board waiting for the player to agree to discard the current one. */
   let wanted = $state<Plot>()
 
-  function play(detail: MinesMove) {
-    engine.act({ type: 'mines', detail })
+  function play(move: MinesMove) {
+    engine.act({ mines: move })
   }
 
-  function move(type: Tool, cell: number) {
-    play({ type, cell })
+  function use(tool: Tool, cell: number) {
+    play({ [tool]: { cell } } as MinesMove)
     // One stick at a time, or the next click would be an expensive surprise.
-    if (type === 'blast') chosen = 'dig'
+    if (tool === 'blast') chosen = 'dig'
   }
 
   function start({ size, density }: Plot) {
     wanted = undefined
     // Boards from an earlier edition may be more than what is allowed now.
     play({
-      type: 'new',
-      size: size in plots ? size : 'small',
-      density: view.densities ? density : 'usual',
+      new: {
+        size: size in plots ? size : 'small',
+        density: view.densities ? density : 'usual',
+      },
     })
   }
 
@@ -103,7 +104,7 @@
   {chips}
 >
   {#snippet surface()}
-    <Board {view} {tool} onmove={move} />
+    <Board {view} {tool} onmove={use} />
     {#if view.status === 'won'}
       <div class="stamp"><Stamp text={words.stamp} /></div>
     {/if}
@@ -122,7 +123,7 @@
         {#if view.haul > 0 && over}
           <div class="haul">
             <Button solid onclick={() => ask()}>{words.next(view.bonus)}</Button>
-            <Button onclick={() => play({ type: 'bank' })}>{words.bank(view.haul)}</Button>
+            <Button onclick={() => play('bank')}>{words.bank(view.haul)}</Button>
           </div>
         {:else}
           {#if view.haul > 0}<p class="held">{words.haul(view.haul)}</p>{/if}
@@ -167,7 +168,7 @@
           legend={text.bots.plots}
           options={plots}
           value={crews.orders.plot}
-          onchoose={(plot) => engine.act({ type: 'order', detail: { ...crews.orders, plot } })}
+          onchoose={(plot) => engine.act({ order: { ...crews.orders, plot } })}
         />
       {/if}
     </Bots>

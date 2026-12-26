@@ -35,10 +35,10 @@
   function choose() {
     const { affordable, upgrade } = offer
     if (affordable) {
-      engine.act({ type: 'buy', detail: upgrade })
+      engine.act({ buy: upgrade })
       tips.bought(upgrade)
     } else if (queued || hasRoom) {
-      engine.act({ type: 'queue', detail: { upgrade, on: !queued } })
+      engine.act({ queue: { upgrade, on: !queued } })
     }
   }
 </script>

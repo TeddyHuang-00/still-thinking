@@ -17,7 +17,7 @@ pub const MOST_SLIPS: u8 = 3;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
-#[serde(tag = "type", rename_all = "camelCase")]
+#[serde(rename_all = "camelCase")]
 pub enum SudokuMove {
     /// Puts away the current grid and starts another.
     New {

@@ -23,7 +23,7 @@
 
   function publish() {
     asking = false
-    engine.act({ type: 'publish' })
+    engine.act('publish')
   }
 </script>
 
@@ -70,7 +70,7 @@
       <h3>{words.talents}</h3>
       {#if build.acclaim > 0}<span>{words.unspent(build.unspent)}</span>{/if}
       {#if build.canForget}
-        <Button onclick={() => engine.act({ type: 'forget' })}>{words.forget}</Button>
+        <Button onclick={() => engine.act('forget')}>{words.forget}</Button>
       {/if}
     </div>
     <div class="tree">
@@ -84,7 +84,7 @@
               data-talent={talent}
               aria-disabled={!canLearn}
               class={{ known }}
-              onclick={() => canLearn && engine.act({ type: 'learn', detail: talent })}
+              onclick={() => canLearn && engine.act({ learn: talent })}
             >
               <span class="name">{words.talent[talent].name}</span>
               <span class="price">{known ? words.known : words.price(price)}</span>

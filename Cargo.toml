@@ -37,7 +37,7 @@ opt-level = 3
 
 # Only the browser build uses this, where a quick download matters more than speed.
 [profile.release]
-opt-level = "s"
+opt-level = "z"
 lto = true
 codegen-units = 1
 panic = "abort"
