@@ -208,9 +208,13 @@ impl Build {
 
     /// Multiplies what the bots of a game earn.
     pub fn bots(&self, game: GameId) -> f64 {
-        let momentum = 1.0 + MOMENTUM_PAY * self.form.momentum / FULL_MOMENTUM;
         let trained = self.form.training[game as usize] > 0.0;
-        momentum * if trained { 1.0 + TRAINING_PAY } else { 1.0 }
+        self.momentum() * if trained { 1.0 + TRAINING_PAY } else { 1.0 }
+    }
+
+    /// The share of [`Build::bots`] that comes from running for long.
+    pub fn momentum(&self) -> f64 {
+        1.0 + MOMENTUM_PAY * self.form.momentum / FULL_MOMENTUM
     }
 
     /// The part of the haul that survives a mine.

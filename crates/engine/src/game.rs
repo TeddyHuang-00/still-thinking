@@ -417,6 +417,8 @@ impl Game {
                     known: self.build.has(talent),
                     can_learn: self.build.can_learn(talent) && talent.price() <= self.unspent(),
                 }),
+                pay: self.acclaim_pay(),
+                momentum: self.build.momentum(),
                 form: self.build.form,
             },
             night: self.owned.night() * self.build.night(),
@@ -555,6 +557,10 @@ pub struct BuildView {
     pub progress: f64,
     pub can_forget: bool,
     pub talents: [TalentView; 9],
+    /// Multiplies everything, thanks to acclaim.
+    pub pay: f64,
+    /// Multiplies what bots earn, thanks to running for long.
+    pub momentum: f64,
     pub form: Form,
 }
 
