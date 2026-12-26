@@ -4,8 +4,9 @@
 
 use crate::{
     mines::{Density, MinesSize, bot::Outcome},
+    nonogram,
     pipes::PipesSize,
-    sudoku::{MOST_SLIPS, rules::SudokuSize, solver::Technique},
+    sudoku::{self, rules::SudokuSize, solver::Technique},
     tower::Shape,
 };
 
@@ -90,7 +91,7 @@ pub fn full_court(bites: u32, side: u8) -> f64 {
 /// and a lost grid pays a little for what was right.
 pub fn insight(size: SudokuSize, grade: Technique, cells: usize, written: usize, slips: u8) -> f64 {
     let whole = cells as f64 * [1.0, 1.6, 3.0][size as usize] * reasoning(grade);
-    if slips < MOST_SLIPS {
+    if slips < sudoku::MOST_SLIPS {
         whole * (1.0 - 0.25 * f64::from(slips))
     } else {
         0.25 * whole * written as f64 / cells as f64
@@ -120,6 +121,29 @@ pub fn flow(size: PipesSize, fewest: u32, turns: u32, most: f64) -> f64 {
 /// into some part of it for the first time.
 pub fn pressure(part: f64) -> f64 {
     0.2 * part + part * part
+}
+
+/// Plates for a finished Nonogram. Each slip costs a share, and a lost board pays a
+/// little for what was right.
+pub fn plates(side: u8, painted: f64, slips: u8) -> f64 {
+    let square = match side {
+        0..=5 => 1.0,
+        6..=8 => 1.5,
+        9..=10 => 2.2,
+        _ => 3.5,
+    };
+    let whole = square * f64::from(side) * f64::from(side);
+    if slips < nonogram::MOST_SLIPS {
+        whole * (1.0 - 0.25 * f64::from(slips))
+    } else {
+        0.25 * whole * painted
+    }
+}
+
+/// The share of a board's plates that one stroke pays at once for finishing some
+/// part of its rows and columns.
+pub fn fine_lines(part: f64) -> f64 {
+    0.3 * part + 2.0 * part * part
 }
 
 #[cfg(test)]
