@@ -7,10 +7,10 @@
 
 use std::fmt;
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use serde_json::{Value, json};
 
-use crate::{game::Game, shop::Owned};
+use crate::{game::Game, lean, shop::Owned};
 
 pub const VERSION: u32 = 4;
 
@@ -44,12 +44,6 @@ struct Written<'a> {
     game: &'a Game,
 }
 
-#[derive(Deserialize)]
-struct Found {
-    version: u32,
-    game: Value,
-}
-
 pub fn write(game: &Game) -> String {
     let save = Written {
         version: VERSION,
@@ -59,12 +53,18 @@ pub fn write(game: &Game) -> String {
 }
 
 pub fn read(text: &str) -> Result<Game, LoadError> {
-    let damaged = |error: serde_json::Error| LoadError::Damaged(error.to_string());
-    let Found { version, game } = serde_json::from_str(text).map_err(damaged)?;
+    let damaged = |error: lean::Error| LoadError::Damaged(error.to_string());
+    let mut save: Value =
+        serde_json::from_str(text).map_err(|error| LoadError::Damaged(error.to_string()))?;
+    let version = save["version"].as_u64().unwrap_or(0) as u32;
+    if version == 0 || save["game"].is_null() {
+        return Err(LoadError::Damaged("this is something else".into()));
+    }
     if version > VERSION {
         return Err(LoadError::TooNew(version));
     }
-    let mut game: Game = serde_json::from_value(upgrade(version, game)?).map_err(damaged)?;
+    let mut game: Game =
+        lean::from_value(upgrade(version, save["game"].take())?).map_err(damaged)?;
     game.mend();
     if !game.is_valid() {
         return Err(LoadError::Damaged("the numbers don't add up".into()));
@@ -125,10 +125,10 @@ fn add_economy(mut old: Value) -> Value {
 
 /// Version 2 had no tools: what they do was either free or didn't exist.
 fn add_tools(mut game: Value) -> Result<Value, LoadError> {
-    let damaged = |error: serde_json::Error| LoadError::Damaged(error.to_string());
-    let mut owned: Owned = serde_json::from_value(game["owned"].take()).map_err(damaged)?;
+    let damaged = |error: lean::Error| LoadError::Damaged(error.to_string());
+    let mut owned: Owned = lean::from_value(game["owned"].take()).map_err(damaged)?;
     owned.fill_gaps();
-    game["owned"] = serde_json::to_value(owned).map_err(damaged)?;
+    game["owned"] = serde_json::to_value(owned).expect("levels are plain data");
     // Alloy, hours and acclaim are counted in other units now.
     for (path, scale) in [
         ("/stock/alloy", 10.0),

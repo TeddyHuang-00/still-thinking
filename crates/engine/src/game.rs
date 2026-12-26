@@ -5,13 +5,14 @@ mod errands;
 use std::{collections::BTreeMap, fmt};
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use crate::{
     build::{Build, Form, NOTES, Talent},
     crew::{CrewBoards, Crews, Drive, Orders, Rates},
     each::{Each, on_by_default},
     grid::Direction,
-    merge, mines, pay,
+    lean, merge, mines, pay,
     power::{self, Length, Plug, Power, Surge},
     rng::Rng,
     shop::{GameId, Owned, SHORTEST, Upgrade},
@@ -63,10 +64,9 @@ pub enum Action {
 impl Action {
     /// Reads an action from JSON. Going through a [`Value`] looks like a detour, but
     /// it shares all its code with loading saves, which makes the download smaller.
-    ///
-    /// [`Value`]: serde_json::Value
-    pub fn read(json: &str) -> Result<Self, serde_json::Error> {
-        serde_json::from_value(serde_json::from_str(json)?)
+    pub fn read(json: &str) -> Result<Self, lean::Error> {
+        let value: Value = serde_json::from_str(json).unwrap_or_default();
+        lean::from_value(value)
     }
 }
 

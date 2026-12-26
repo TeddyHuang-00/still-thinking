@@ -11,6 +11,7 @@ pub mod each;
 pub mod gallery;
 pub mod game;
 pub mod grid;
+pub mod lean;
 pub mod merge;
 pub mod mines;
 pub mod nonogram;
