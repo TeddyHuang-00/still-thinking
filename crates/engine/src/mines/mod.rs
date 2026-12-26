@@ -83,9 +83,7 @@ pub struct Desk {
     board: Board,
     number: u32,
     solved: u32,
-    #[serde(default)]
     haul: f64,
-    #[serde(default)]
     chain: u32,
 }
 
@@ -187,6 +185,11 @@ impl Desk {
         (cell < self.board.grid().area())
             .then_some(cell)
             .ok_or(MoveError::NoSuchCell(cell))
+    }
+
+    #[cfg(test)]
+    pub fn is_mine(&self, cell: usize) -> bool {
+        self.board.is_mine(cell)
     }
 
     pub fn view(&self) -> MinesView {

@@ -1,17 +1,17 @@
 //! Versioned save files.
 //!
-//! A save is JSON: `{"version": 1, "game": {…}}`. When the shape of [`Game`]
+//! A save is JSON: `{"version": 2, "game": {…}}`. When the shape of [`Game`]
 //! changes, raise [`VERSION`], add a step to [`upgrade`], and add a file to
 //! `tests/saves` so that old saves are known to keep loading.
 
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::game::Game;
 
-pub const VERSION: u32 = 1;
+pub const VERSION: u32 = 2;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum LoadError {
@@ -63,17 +63,58 @@ pub fn read(text: &str) -> Result<Game, LoadError> {
     if version > VERSION {
         return Err(LoadError::TooNew(version));
     }
-    let game: Game = serde_json::from_value(upgrade(version, game)?).map_err(damaged)?;
+    let mut game: Game = serde_json::from_value(upgrade(version, game)?).map_err(damaged)?;
     if !game.is_valid() {
-        return Err(LoadError::Damaged("the board doesn't add up".into()));
+        return Err(LoadError::Damaged("the numbers don't add up".into()));
     }
+    game.wake();
     Ok(game)
 }
 
 /// Brings the game data of an older save up to the current shape.
 fn upgrade(version: u32, game: Value) -> Result<Value, LoadError> {
     match version {
+        1 => upgrade(2, add_economy(game)),
         VERSION => Ok(game),
         other => Err(LoadError::Damaged(format!("unknown format {other}"))),
     }
+}
+
+/// Version 1 held only the random generator and the Minesweeper desk.
+fn add_economy(mut old: Value) -> Value {
+    let mut game = json!({
+        "clock": null,
+        "stock": { "ore": 0.0, "alloy": 0.0, "hours": 0.0 },
+        "owned": {},
+        "crews": {
+            "orders": { "plot": "small", "merging": true },
+            "merge": { "bots": [], "due": 0.0, "turn": 0 },
+            "tower": { "bots": [], "due": 0.0, "turn": 0 },
+        },
+        "build": {
+            "talents": [],
+            "form": {
+                "streak": 0,
+                "focus": 0.0,
+                "momentum": 0.0,
+                "training": [0.0, 0.0, 0.0],
+                "playing": 0.0,
+                "lastWon": null,
+            },
+        },
+        "editions": { "number": 1, "acclaim": 0, "lifetime": 0.0, "can_forget": false },
+        "merge": { "side": 4, "tiles": [], "next_id": 0, "number": 0, "best": 0 },
+        "tower": {
+            "tower": { "disks": 3, "pegs": [[3, 2, 1], [], []], "moves": 0 },
+            "number": 1,
+            "solved": 0,
+        },
+    });
+    game["rng"] = old["rng"].take();
+    game["mines"] = old["mines"].take();
+    if let Some(mines) = game["mines"].as_object_mut() {
+        mines.insert("haul".into(), json!(0.0));
+        mines.insert("chain".into(), json!(0));
+    }
+    game
 }

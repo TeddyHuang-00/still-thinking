@@ -110,6 +110,11 @@ impl Board {
         }
     }
 
+    #[cfg(test)]
+    pub fn is_mine(&self, cell: usize) -> bool {
+        self.mined[cell]
+    }
+
     pub fn is_covered(&self, cell: usize) -> bool {
         !self.open[cell] && !self.flagged[cell]
     }

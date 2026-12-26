@@ -44,6 +44,11 @@ impl Stock {
         self.ore >= price.ore && self.alloy >= price.alloy && self.hours >= price.hours
     }
 
+    /// What it is worth in ore, for measuring a lifetime of work.
+    pub fn value(self) -> f64 {
+        self.ore + 20.0 * self.alloy + 100.0 * self.hours
+    }
+
     /// Whether a loaded stock could have come from real play.
     pub fn is_valid(self) -> bool {
         [self.ore, self.alloy, self.hours]

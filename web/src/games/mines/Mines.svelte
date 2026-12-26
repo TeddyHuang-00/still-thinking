@@ -24,7 +24,7 @@
   $effect(() => keepPlaying?.focus())
 
   function play(move: MinesMove) {
-    engine.act({ game: 'mines', move })
+    engine.act({ type: 'mines', detail: move })
   }
 
   function start(size: MinesSize) {

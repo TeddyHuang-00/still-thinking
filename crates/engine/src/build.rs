@@ -158,6 +158,14 @@ impl Build {
         }
     }
 
+    /// Lets time pass after the bots have stopped for the night. Only the player
+    /// rests.
+    pub fn pass_idle(&mut self, seconds: f64) {
+        let momentum = self.form.momentum;
+        self.pass(seconds);
+        self.form.momentum = momentum;
+    }
+
     /// Notes that the player made a move by hand.
     pub fn moved(&mut self) {
         self.form.playing = STILL_PLAYING;
