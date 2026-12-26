@@ -10,6 +10,7 @@
   import { botNotes } from '../../ui/notes'
   import { shortcut } from '../../ui/keys'
   import Board from './Board.svelte'
+  import Lesson from './Lesson.svelte'
   import { WILD } from './tile'
   import { paint } from './paint'
 
@@ -99,6 +100,8 @@
   {#snippet surface()}
     <Board board={desk.board} {smashing} onslide={slide} onsmash={smash} />
   {/snippet}
+
+  {#snippet lesson(card)}<Lesson {card} />{/snippet}
 
   {#snippet controls()}
     <Confirm {...text.discard} {asking} onconfirm={start} oncancel={() => (asking = false)}>

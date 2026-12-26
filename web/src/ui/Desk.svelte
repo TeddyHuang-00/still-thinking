@@ -1,14 +1,19 @@
 <script module lang="ts">
   import type { GameId } from '../engine/protocol'
+  import { remembered } from './memory'
 
+  /** The games that the player has read the picture cards of. */
+  const met = remembered('met')
   const order: GameId[] = ['mines', 'merge', 'tower']
 </script>
 
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import { untrack } from 'svelte'
   import { engine } from '../engine/client.svelte'
   import { text } from '../text'
   import Chips, { type Chip } from './Chips.svelte'
+  import HowTo from './HowTo.svelte'
   import Shop from './Shop.svelte'
   import Switch from './Switch.svelte'
 
@@ -20,12 +25,24 @@
     /** The board itself. */
     surface: Snippet
     controls: Snippet
+    /** Draws the picture on one of the three cards about the rules. */
+    lesson: Snippet<[number]>
     /** Notes about this board, besides those that every game has. */
     chips?: Omit<Chip, 'id'>[]
     bots: Snippet
   }
 
-  let { game, heading, status, bad = false, surface, controls, chips = [], bots }: Props = $props()
+  let {
+    game,
+    heading,
+    status,
+    bad = false,
+    surface,
+    controls,
+    lesson,
+    chips = [],
+    bots,
+  }: Props = $props()
 
   const id = $props.id()
   const pay = $derived(engine.view!.handPay[order.indexOf(game)]!)
@@ -45,6 +62,13 @@
       // A chip keeps its place and stays open while its number changes.
       .map((note) => ({ ...note, id: note.about })),
   )
+
+  let learning = $state(untrack(() => !met.has(game)))
+
+  function learnt() {
+    met.add(game)
+    learning = false
+  }
 </script>
 
 <section
@@ -53,7 +77,18 @@
   style:--on-accent="var(--{game}-on-accent)"
 >
   <div class="top">
-    <h2 {id}>{heading}</h2>
+    <div class="title">
+      <h2 {id}>{heading}</h2>
+      <button
+        type="button"
+        class="help"
+        aria-label={text.howTo.open}
+        title={text.howTo.open}
+        onclick={() => (learning = true)}
+      >
+        ?
+      </button>
+    </div>
     <p role="status" class={{ bad }}>{status}</p>
   </div>
   <div class="board">
@@ -75,6 +110,10 @@
     {#if started}<Shop {game} />{/if}
   </div>
 </section>
+
+{#if learning}
+  <HowTo {game} {lesson} onclose={learnt} />
+{/if}
 
 <style>
   section {
@@ -100,6 +139,45 @@
   h2 {
     font-size: 1.35rem;
     font-weight: 700;
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .help {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    padding: 0;
+    border: calc(var(--line-width) * 1.5) solid var(--text);
+    border-radius: 50%;
+    background: none;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .help::after {
+    position: absolute;
+    inset: -0.5rem;
+    content: '';
+  }
+
+  .help:active {
+    scale: 0.95;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .help:hover {
+      background: color-mix(in srgb, var(--text) 9%, transparent);
+    }
   }
 
   /* Always on its own line, or the board would move when the text changes. */

@@ -49,6 +49,20 @@ button {
   outline-offset: 2px;
 }
 
+kbd {
+  display: inline-block;
+  min-width: 1.7em;
+  padding: 0.05em 0.45em;
+  border: var(--line-width) solid var(--text);
+  border-bottom-width: 3px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font: 700 0.85rem/1.5 var(--font-body);
+  text-align: center;
+  white-space: nowrap;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

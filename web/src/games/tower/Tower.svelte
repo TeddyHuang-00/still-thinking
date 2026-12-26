@@ -9,6 +9,7 @@
   import { botNotes } from '../../ui/notes'
   import { shortcut } from '../../ui/keys'
   import Board from './Board.svelte'
+  import Lesson from './Lesson.svelte'
   import { paint } from './paint'
 
   let { desk }: { desk: TowerDesk } = $props()
@@ -86,6 +87,8 @@
       <div class="stamp"><Stamp text={words.stamp} /></div>
     {/if}
   {/snippet}
+
+  {#snippet lesson(card)}<Lesson {card} />{/snippet}
 
   {#snippet controls()}
     <div class="controls">

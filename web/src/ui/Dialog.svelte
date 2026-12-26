@@ -3,12 +3,14 @@
 
   interface Props {
     heading: string
+    /** For pictures side by side. */
+    wide?: boolean
     onclose: () => void
     /** Receives a function that closes the dialog. */
     children: Snippet<[() => void]>
   }
 
-  let { heading, onclose, children }: Props = $props()
+  let { heading, wide = false, onclose, children }: Props = $props()
 
   const id = $props.id()
   let dialog: HTMLDialogElement
@@ -22,7 +24,7 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<dialog bind:this={dialog} {onclose} {onclick} aria-labelledby={id}>
+<dialog bind:this={dialog} class={{ wide }} {onclose} {onclick} aria-labelledby={id}>
   <div class="content">
     <h2 {id}>{heading}</h2>
     {@render children(() => dialog.close())}
@@ -47,6 +49,10 @@
     @starting-style {
       opacity: 0;
     }
+  }
+
+  .wide {
+    width: min(46rem, 100vw - 2rem);
   }
 
   dialog::backdrop {

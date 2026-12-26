@@ -1,5 +1,27 @@
 import { expect, test } from '@playwright/test'
-import { busyGame, loadSave, open } from './helpers'
+import { busyGame, cell, go, loadSave, open } from './helpers'
+
+test('picture cards explain each game once, and again when asked', async ({ page }) => {
+  await page.goto('/')
+  const cards = page.getByRole('dialog', { name: 'Minesweeper' })
+  await expect(cards.getByRole('listitem')).toHaveCount(3)
+  await cards.getByRole('button', { name: 'Let’s play' }).click()
+  await expect(cards).toBeHidden()
+  await cell(page, 27).click()
+  await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
+
+  await page.reload()
+  await expect(cell(page, 27)).toBeVisible()
+  await expect(cards).toBeHidden()
+  await page.getByRole('button', { name: 'How to play' }).click()
+  await expect(cards).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(cards).toBeHidden()
+
+  await loadSave(page, busyGame())
+  await go(page, 'Hanoi')
+  await expect(page.getByRole('dialog', { name: 'Hanoi' })).toBeVisible()
+})
 
 test('chips explain themselves', async ({ page }) => {
   await open(page)

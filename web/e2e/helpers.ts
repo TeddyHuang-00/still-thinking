@@ -10,7 +10,11 @@ export const board = (page: Page) =>
     .locator('[data-cell]')
     .evaluateAll((cells) => cells.map((cell) => cell.getAttribute('aria-label')))
 
+/** Opens the game as somebody who has read the picture cards before. */
 export async function open(page: Page, path = '/') {
+  await page.addInitScript(() => {
+    localStorage.setItem('back-page:met', JSON.stringify(['mines', 'merge', 'tower']))
+  })
   await page.goto(path)
   await expect(cell(page, 0)).toBeVisible()
 }

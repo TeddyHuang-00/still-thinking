@@ -18,6 +18,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await cell(page, 27).click()
     await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
     expect(await faults(page)).toEqual([])
+    await page.getByRole('button', { name: 'How to play' }).click()
+    expect(await faults(page), 'cards').toEqual([])
+    await page.getByRole('button', { name: 'Let’s play' }).click()
     await loadSave(page, busyGame())
     for (const name of pages) {
       await go(page, name)
@@ -54,6 +57,9 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   await open(page)
   // Measured from the screen, because phones widen the page to fit what sticks out.
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - 320)
+  await page.getByRole('button', { name: 'How to play' }).click()
+  expect(await overflow(), 'cards').toBeLessThanOrEqual(0)
+  await page.getByRole('button', { name: 'Let’s play' }).click()
   const stock = { ore: 123_456, alloy: 98_765.4, hours: 0.0123 }
   // Without a head start, new boards are untouched and may be swapped freely.
   await loadSave(page, busyGame({ stock, owned: { minesOpening: 0 } }))

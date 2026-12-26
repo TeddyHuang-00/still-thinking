@@ -231,6 +231,17 @@ const games: Record<GameId, string> = {
   tower: 'Hanoi',
 }
 
+/** What to press, and what it does. */
+type Control = [press: string, does: string]
+
+interface HowTo {
+  /** Captions for three pictures. */
+  cards: [string, string, string]
+  mouse: Control[]
+  keys: Control[]
+  touch: Control[]
+}
+
 /** All wording outside themes. Another language is another file of this shape. */
 export const en = {
   title: 'Back Page',
@@ -299,6 +310,57 @@ export const en = {
     momentum: (multiplier: number) => `Momentum ×${times(multiplier)}`,
     trained: (seconds: number) => `Trained by you for ${duration(seconds)}`,
   },
+  howTo: {
+    open: 'How to play',
+    close: 'Let’s play',
+    mines: {
+      cards: [
+        'Dig every square that hides no mine.',
+        'A number counts the mines around it.',
+        'Flag the mines you find. You never have to guess.',
+      ],
+      mouse: [
+        ['Click', 'dig'],
+        ['Right-click', 'flag'],
+      ],
+      keys: [
+        ['←↑↓→', 'move'],
+        ['Enter', 'dig'],
+        ['F', 'flag'],
+        ['N', 'new board'],
+      ],
+      touch: [
+        ['Tap', 'dig'],
+        ['Hold', 'flag'],
+      ],
+    },
+    merge: {
+      cards: [
+        'Slide all the tiles at once.',
+        'Two equal tiles merge into one.',
+        'Every merge pays alloy. High tiles pay far more.',
+      ],
+      mouse: [],
+      keys: [
+        ['←↑↓→', 'slide'],
+        ['N', 'new board'],
+      ],
+      touch: [['Swipe', 'slide']],
+    },
+    tower: {
+      cards: [
+        'Bring the whole tower to the last peg.',
+        'One disk at a time, never on a smaller one.',
+        'The fewer the moves, the better the pay.',
+      ],
+      mouse: [['Click', 'lift, then drop']],
+      keys: [
+        ['1 2 3', 'the same, by peg'],
+        ['N', 'new tower'],
+      ],
+      touch: [['Tap', 'lift, then drop']],
+    },
+  } satisfies { open: string; close: string } & Record<GameId, HowTo>,
   helper: 'Helping hand',
   /** Small notes on what is at work. Each opens a line that explains it. */
   chips: {
