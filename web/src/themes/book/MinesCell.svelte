@@ -3,16 +3,21 @@
 
   let { cell }: { cell: Cell } = $props()
 
-  const covered = $derived(['covered', 'flag', 'wrongFlag'].includes(cell.kind))
+  const flagged = $derived(cell.kind === 'flag' || cell.kind === 'wrongFlag')
   // Heavier type for higher numbers: dangerous squares look heavier on the page.
   const weight = $derived(cell.kind === 'open' ? Math.min(900, 350 + cell.near * 150) : 900)
 </script>
 
-<span class={['cell', { covered, exploded: cell.kind === 'exploded' }]}>
+<span
+  class={[
+    'cell',
+    { flagged, covered: cell.kind === 'covered', exploded: cell.kind === 'exploded' },
+  ]}
+>
   <span class="tint"></span>
   {#if cell.kind === 'open' && cell.near > 0}
     <span class="mark number" style:font-weight={weight}>{cell.near}</span>
-  {:else if cell.kind === 'flag' || cell.kind === 'wrongFlag'}
+  {:else if flagged}
     <svg class="mark" viewBox="0 0 24 24">
       <path class="pennant" d="M8.4 4.2 19 8.1 8.4 12.9Z" />
       <path class="pole" d="M7.6 3.4 8.2 20.6M5 20.9l6.6-.5" />
@@ -37,10 +42,11 @@
     color: var(--text);
   }
 
-  /* A halftone tint, as a printer would shade an unsolved square. */
+  /* A halftone tint, as a printer would shade an unsolved square. The bare edge
+     keeps neighbouring squares apart. */
   .tint {
     position: absolute;
-    inset: 0;
+    inset: 2px;
     background:
       radial-gradient(circle at center, var(--mines-accent) 33%, transparent 38%) 0 0 / 4px 4px,
       color-mix(in srgb, var(--mines-accent) 12%, var(--surface));
@@ -50,7 +56,7 @@
 
   /* Covering a square again, for a new board, happens at once. */
   .covered .tint {
-    opacity: 0.62;
+    opacity: 0.75;
     transition: none;
   }
 
@@ -75,11 +81,25 @@
     stroke-width: 2.2;
   }
 
+  .flagged {
+    background: var(--mines-accent);
+    color: var(--mines-on-accent);
+  }
+
+  .flagged .tint {
+    transition: none;
+  }
+
   .pennant {
-    fill: var(--mines-accent);
-    stroke: var(--text);
+    fill: currentColor;
     stroke-width: 1.4;
     stroke-linejoin: round;
+  }
+
+  /* A wrong flag is outlined and struck through, so it differs by shape too. */
+  .flagged:has(.cross) {
+    background: var(--surface);
+    color: var(--mines-accent);
   }
 
   .cross {
@@ -98,12 +118,12 @@
 
   @media (hover: hover) and (pointer: fine) {
     :global(button:hover) > .covered .tint {
-      opacity: 0.9;
+      opacity: 1;
     }
   }
 
   :global(button:active) > .covered .tint {
-    opacity: 1;
+    opacity: 0.45;
   }
 
   @media (prefers-reduced-motion: reduce) {

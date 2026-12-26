@@ -1,5 +1,6 @@
 <script lang="ts">
   import { engine } from './engine/client.svelte'
+  import Mines from './games/mines/Mines.svelte'
   import { text } from './text'
   import { appearance } from './themes/appearance.svelte'
   import Button from './ui/Button.svelte'
@@ -49,6 +50,8 @@
             <Button solid onclick={() => location.reload()}>{text.crashed.action}</Button>
           {/snippet}
         </Notice>
+      {:else if engine.view}
+        <Mines view={engine.view.mines} />
       {/if}
     </main>
   </div>

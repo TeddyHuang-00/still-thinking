@@ -21,6 +21,48 @@ export const en = {
     body: 'Your progress is saved up to the last move. Reload to carry on.',
     action: 'Reload',
   },
+  mines: {
+    heading: (number: number) => `Minesweeper No. ${number}`,
+    rules:
+      'Dig every square that has no mine. A number tells you how many mines touch that square. You never have to guess.',
+    fresh: 'Dig anywhere to begin. The first dig is always safe.',
+    playing: (left: number) =>
+      left === 1
+        ? '1 mine left to flag'
+        : left >= 0
+          ? `${left} mines left to flag`
+          : 'Too many flags',
+    won: 'Every safe square is dug.',
+    lost: 'That was a mine.',
+    solved: (count: number) => (count === 1 ? '1 board solved' : `${count} boards solved`),
+    stamp: 'Solved',
+    size: 'Board size',
+    sizes: { small: 'Small', medium: 'Medium', large: 'Large' },
+    tool: 'Tool',
+    tools: { dig: 'Dig', flag: 'Flag' },
+    newBoard: 'New board',
+    discard: {
+      question: 'Discard this unfinished board?',
+      confirm: 'Discard it',
+      cancel: 'Keep playing',
+    },
+    help: {
+      mouse: 'Right-click to flag. Click a number to dig around it once its mines are flagged.',
+      touch: 'Hold to flag. Tap a number to dig around it once its mines are flagged.',
+      keyboard: 'Arrow keys move, Enter digs, F flags and N starts a new board.',
+    },
+    board: (width: number, height: number) => `Minesweeper board, ${width} by ${height}`,
+    square: (row: number, column: number, contents: string) =>
+      `Row ${row}, column ${column}, ${contents}`,
+    contents: {
+      covered: 'covered',
+      flag: 'flagged',
+      mine: 'mine',
+      exploded: 'the mine you dug',
+      wrongFlag: 'flagged by mistake',
+      open: (near: number) => (near === 0 ? 'clear' : `${near}`),
+    },
+  },
   copied: 'Copied',
   copyFailed: 'The browser blocked copying',
 }
