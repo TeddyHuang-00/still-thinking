@@ -7,6 +7,7 @@
   import Button from '../../ui/Button.svelte'
   import Desk from '../../ui/Desk.svelte'
   import { botNotes } from '../../ui/notes'
+  import { shortcut } from '../../ui/keys'
   import Board from './Board.svelte'
   import { paint } from './paint'
 
@@ -47,13 +48,11 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    const target = event.target as Element
-    const busy = target.closest('dialog, input, textarea') || document.querySelector('dialog[open]')
-    if (busy || event.ctrlKey || event.metaKey || event.altKey) return
-    const at = Number(event.key) - 1
+    const key = shortcut(event)
+    const at = Number(key) - 1
     if (at >= 0 && at < board.pegs.length) peg(at)
-    else if (event.key.toLowerCase() === 'n') start()
-    else if (event.key === 'Escape') lifted = undefined
+    else if (key === 'n') start()
+    else if (key === 'escape') lifted = undefined
   }
 </script>
 

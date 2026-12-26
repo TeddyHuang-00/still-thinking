@@ -8,6 +8,7 @@
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
   import { botNotes } from '../../ui/notes'
+  import { shortcut } from '../../ui/keys'
   import Board from './Board.svelte'
   import { paint } from './paint'
 
@@ -56,10 +57,8 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    const target = event.target as Element
-    const busy = target.closest('dialog, input, textarea') || document.querySelector('dialog[open]')
-    if (busy || asking || event.ctrlKey || event.metaKey || event.altKey) return
-    const key = event.key.toLowerCase()
+    const key = shortcut(event)
+    if (!key || asking) return
     if (keys[key]) {
       event.preventDefault()
       slide(keys[key])

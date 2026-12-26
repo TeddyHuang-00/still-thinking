@@ -9,6 +9,7 @@
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
   import { botNotes } from '../../ui/notes'
+  import { shortcut } from '../../ui/keys'
   import Board, { type Tool } from './Board.svelte'
   import { paint } from './paint'
 
@@ -48,10 +49,11 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    const plain = !event.ctrlKey && !event.metaKey && !event.altKey
-    if (plain && event.key.toLowerCase() === 'n') ask(view.size)
+    if (shortcut(event) === 'n') ask(view.size)
   }
 </script>
+
+<svelte:window {onkeydown} />
 
 <Desk
   game="mines"
@@ -63,7 +65,6 @@
     mouse: [words.help.mouse, words.help.keyboard],
     touch: [words.help.touch],
   }}
-  {onkeydown}
 >
   {#snippet surface()}
     <Board {view} {tool} onmove={(type, cell) => play({ type, cell })} />

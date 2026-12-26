@@ -16,20 +16,9 @@
     /** How to play, one paragraph each. */
     help: { both: string[]; mouse: string[]; touch: string[] }
     bots: Snippet
-    onkeydown?: (event: KeyboardEvent) => void
   }
 
-  let {
-    game,
-    heading,
-    status,
-    bad = false,
-    surface,
-    controls,
-    help,
-    bots,
-    onkeydown,
-  }: Props = $props()
+  let { game, heading, status, bad = false, surface, controls, help, bots }: Props = $props()
 
   const id = $props.id()
   const order: GameId[] = ['mines', 'merge', 'tower']
@@ -39,9 +28,7 @@
   const started = $derived(engine.hasStarted)
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <section
-  {onkeydown}
   aria-labelledby={id}
   style:--accent="var(--{game}-accent)"
   style:--on-accent="var(--{game}-on-accent)"
