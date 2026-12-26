@@ -40,10 +40,10 @@ impl Speed {
     pub fn pace(self) -> f64 {
         match self {
             Self::Own => 0.0,
-            Self::Slow => 5.0,
-            Self::Normal => 8.0,
-            Self::Fast => 12.0,
-            Self::Frantic => 16.0,
+            Self::Slow => 4.0,
+            Self::Normal => 6.5,
+            Self::Fast => 10.0,
+            Self::Frantic => 13.0,
         }
     }
 
@@ -469,10 +469,10 @@ mod tests {
         turn(&mut desk, Left, &BARE, &mut rng);
         assert_eq!(desk.status, SnakeStatus::Fresh, "it can't turn on the spot");
         turn(&mut desk, Up, &BARE, &mut rng);
-        assert_eq!((desk.moves, desk.next_step()), (1, Some(0.2)));
-        desk.crawl(0.45, &BARE, &mut rng);
+        assert_eq!((desk.moves, desk.next_step()), (1, Some(0.25)));
+        desk.crawl(0.55, &BARE, &mut rng);
         assert_eq!(desk.moves, 3);
-        assert!((desk.next_step().unwrap() - 0.15).abs() < 1e-9);
+        assert!((desk.next_step().unwrap() - 0.2).abs() < 1e-9);
         desk.play(SnakeMove::Pause, &BARE, &mut rng).unwrap();
         desk.crawl(10.0, &BARE, &mut rng);
         assert_eq!((desk.moves, desk.status), (3, SnakeStatus::Waiting));
@@ -487,7 +487,7 @@ mod tests {
             turn(&mut desk, direction, &BARE, &mut rng);
         }
         assert_eq!(desk.turns, [Left, Down]);
-        desk.crawl(0.4, &BARE, &mut rng);
+        desk.crawl(0.5, &BARE, &mut rng);
         assert_eq!(desk.court.heading(), Down);
     }
 

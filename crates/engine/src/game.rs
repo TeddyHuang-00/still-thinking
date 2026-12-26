@@ -1572,7 +1572,7 @@ mod tests {
             direction: Direction::Up,
         };
         game.act(Action::Snake(turn)).unwrap();
-        game.advance(410.0);
+        game.advance(510.0);
         let moves = |game: &Game| game.view().snake.unwrap().board.moves;
         assert_eq!((moves(&game), game.next_step().is_some()), (3, true));
         game.advance(100_000.0);
