@@ -4,15 +4,18 @@
  * Only one tab may play at a time, or two copies of the game would overwrite each
  * other's progress. A Web Lock decides which.
  */
-import init, { Engine } from './pkg/engine'
-import type { Action, ExportReply, ImportReply, Request, Update } from './protocol'
+import init, { Engine, saveVersion } from './pkg/engine'
+import type { Action, ExportReply, ImportReply, Request, SaveProblem, Update } from './protocol'
 import { Storage } from './storage'
+import { upToDate } from './upToDate'
 
 /** Long enough for a reloading tab to let go of the lock. */
 const LOCK_PATIENCE_MS = 1500
 const TICK_MS = 100
 /** Every move is saved at once. This is for what the bots do in between. */
 const SAVE_EVERY_MS = 10_000
+/** Statistics are long, and nobody reads them faster. */
+const COUNT_EVERY_MS = 1000
 
 let engine: Engine | undefined
 let storage: Storage | undefined
@@ -20,6 +23,8 @@ let savedAt = 0
 /** Wakes up for the next move of a snake that is being watched. */
 let step: ReturnType<typeof setTimeout> | undefined
 let watched = false
+/** When statistics were sent last, if anybody is reading them. */
+let countedAt: number | undefined
 
 const post = (update: Update) => self.postMessage(update)
 
@@ -31,11 +36,25 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
+/** Reads a save of any version. Throws a {@link SaveProblem}. */
+async function load(text: string): Promise<Engine> {
+  let current: string
+  try {
+    current = await upToDate(text, saveVersion())
+  } catch (error) {
+    console.warn(messageOf(error))
+    throw new Error('damaged' satisfies SaveProblem)
+  }
+  return Engine.load(current)
+}
+
+const problemOf = (error: unknown) => messageOf(error) as SaveProblem
+
 function use(next: Engine) {
   engine?.free()
   engine = next
   pass()
-  show()
+  show(true)
   save()
 }
 
@@ -59,8 +78,14 @@ function showStep() {
   if (snake) post({ type: 'snake', snake })
 }
 
-function show() {
-  if (engine) post({ type: 'view', view: engine.view() })
+function show(anew = false) {
+  if (engine) post({ type: 'view', view: engine.view(), anew })
+}
+
+function count() {
+  if (!engine) return
+  countedAt = Date.now()
+  post({ type: 'records', records: engine.records() })
 }
 
 function save() {
@@ -77,6 +102,7 @@ function tick() {
   pass()
   show()
   if (Date.now() - savedAt > SAVE_EVERY_MS) save()
+  if (countedAt !== undefined && Date.now() - countedAt > COUNT_EVERY_MS) count()
 }
 
 async function open() {
@@ -93,14 +119,14 @@ async function open() {
     return
   }
   try {
-    use(Engine.load(text))
+    use(await load(text))
   } catch (error) {
-    post({ type: 'unreadable', reason: messageOf(error), text: btoa(text) })
+    post({ type: 'unreadable', problem: problemOf(error), text: btoa(text) })
   }
 }
 
 function claim(options: LockOptions) {
-  const held = navigator.locks.request('back-page', options, async () => {
+  const held = navigator.locks.request('still-thinking', options, async () => {
     await open()
     // Hold the lock for as long as this tab lives.
     await new Promise(() => {})
@@ -114,18 +140,18 @@ function claim(options: LockOptions) {
   })
 }
 
-function importSave(text: string): ImportReply {
+async function importSave(text: string): Promise<ImportReply> {
   let save: string
   try {
     save = atob(text.trim())
   } catch {
-    return { error: 'that text isn’t a save' }
+    return { problem: 'notASave' }
   }
   try {
-    use(Engine.load(save))
+    use(await load(save))
     return {}
   } catch (error) {
-    return { error: messageOf(error) }
+    return { problem: problemOf(error) }
   }
 }
 
@@ -152,6 +178,10 @@ function handle({ data, ports }: MessageEvent<Request>) {
       watched = data.on
       waitForStep()
       break
+    case 'count':
+      countedAt = undefined
+      if (data.on) count()
+      break
     case 'takeOver':
       claim({ steal: true })
       break
@@ -162,7 +192,7 @@ function handle({ data, ports }: MessageEvent<Request>) {
       ports[0]?.postMessage({ text: btoa(engine?.save() ?? '') } satisfies ExportReply)
       break
     case 'import':
-      ports[0]?.postMessage(importSave(data.text))
+      importSave(data.text).then((reply) => ports[0]?.postMessage(reply))
       break
   }
 }

@@ -2,7 +2,8 @@
 
 use engine::{
     game::{Absence, Action, Game, SnakeDesk, View},
-    save,
+    records::RecordsView,
+    save::{self, LoadError},
 };
 use tsify::{Ts, Tsify};
 use wasm_bindgen::prelude::*;
@@ -10,6 +11,12 @@ use wasm_bindgen::prelude::*;
 #[wasm_bindgen(start)]
 pub fn start() {
     console_error_panic_hook::set_once();
+}
+
+/// The version of the saves that [`Engine::load`] can read.
+#[wasm_bindgen(js_name = saveVersion)]
+pub fn save_version() -> u32 {
+    save::VERSION
 }
 
 #[wasm_bindgen]
@@ -23,9 +30,16 @@ impl Engine {
         Self(Game::new(seed))
     }
 
-    /// Continues a saved game. Throws a readable message if it can't be loaded.
+    /// Continues a saved game. If that fails, the message is a word for the page to
+    /// explain.
     pub fn load(save: &str) -> Result<Self, JsError> {
-        Ok(Self(save::read(save)?))
+        let problem = |error| match error {
+            LoadError::Damaged(_) => "damaged",
+            LoadError::TooOld(_) => "tooOld",
+            LoadError::TooNew(_) => "tooNew",
+        };
+        let game = save::read(save).map_err(|error| JsError::new(problem(error)))?;
+        Ok(Self(game))
     }
 
     pub fn save(&self) -> String {
@@ -50,6 +64,11 @@ impl Engine {
 
     pub fn view(&self) -> Result<Ts<View>, JsError> {
         Ok(self.0.view().into_ts()?)
+    }
+
+    /// Everything that is counted, which is a lot to send with every view.
+    pub fn records(&self) -> Result<Ts<RecordsView>, JsError> {
+        Ok(self.0.records().into_ts()?)
     }
 
     /// Milliseconds until the snake moves by itself, if it does.

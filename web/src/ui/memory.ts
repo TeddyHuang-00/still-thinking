@@ -3,7 +3,7 @@
  * Losing them does no harm, so storage that fails is ignored.
  */
 export function remembered(key: string) {
-  const name = `back-page:${key}`
+  const name = `still-thinking:${key}`
   const all = (): string[] => {
     try {
       const found: unknown = JSON.parse(localStorage.getItem(name) ?? '[]')
@@ -12,15 +12,18 @@ export function remembered(key: string) {
       return []
     }
   }
+  const set = (items: string[]) => {
+    try {
+      localStorage.setItem(name, JSON.stringify(items))
+    } catch {
+      // The browser refuses to store anything.
+    }
+  }
   return {
+    all,
     has: (item: string) => all().includes(item),
-    add(item: string) {
-      try {
-        localStorage.setItem(name, JSON.stringify([...new Set([...all(), item])]))
-      } catch {
-        // The browser refuses to store anything.
-      }
-    },
+    set,
+    add: (item: string) => set([...new Set([...all(), item])]),
   }
 }
 

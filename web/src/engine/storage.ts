@@ -20,7 +20,7 @@ export class Storage {
   }
 
   static async open(): Promise<Storage> {
-    const request = indexedDB.open('back-page', 1)
+    const request = indexedDB.open('still-thinking', 1)
     request.onupgradeneeded = () => request.result.createObjectStore(STORE)
     return new Storage(await settled(request))
   }

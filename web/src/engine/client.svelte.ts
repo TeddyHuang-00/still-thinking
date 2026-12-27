@@ -2,9 +2,12 @@ import type {
   Absence,
   Action,
   ExportReply,
+  Feat,
   GameId,
   ImportReply,
+  RecordsView,
   Request,
+  SaveProblem,
   Update,
   Upgrade,
   View,
@@ -14,7 +17,7 @@ export type Phase =
   | { name: 'loading' }
   | { name: 'playing' }
   | { name: 'elsewhere' }
-  | { name: 'unreadable'; reason: string; text: string }
+  | { name: 'unreadable'; problem: SaveProblem; text: string }
   | { name: 'crashed' }
 
 /**
@@ -36,6 +39,8 @@ class EngineClient {
   view = $state.raw<View>()
   /** Set after a long time away, until the player has read about it. */
   absence = $state.raw<Absence>()
+  /** The statistics, kept up to date only while somebody reads them. */
+  records = $state.raw<RecordsView>()
   // Separate, so that a desk redraws only when its own board changes.
   mines = $derived(this.view?.mines)
   merge = $derived(this.view?.merge)
@@ -51,6 +56,7 @@ class EngineClient {
   build = $derived(this.view?.build)
   power = $derived(this.view?.power)
   queue = $derived(this.view?.queue)
+  feats = $derived(this.view?.feats)
   /** Whether there is anything to spend or to risk yet. */
   hasStarted = $derived.by(() => {
     if (!this.view) return false
@@ -61,10 +67,14 @@ class EngineClient {
   /** The level of every upgrade that is on offer. */
   #levels = $derived(new Map(this.offers?.map((offer) => [offer.upgrade, offer.level])))
   saving = $state(true)
-  /** Hears of every action, before the engine has carried it out. */
-  onact?: (action: Action) => void
+  /** Those who hear of every action, before the engine has carried it out. */
+  readonly onact: ((action: Action) => void)[] = []
   /** Hears of what the queue has bought. */
   onbought?: (upgrade: Upgrade) => void
+  /** Hears of new achievements. */
+  onfeat?: (feat: Feat) => void
+  /** Whether the game was taken from another tab just now. */
+  #hoards = false
   #worker?: Worker
 
   start() {
@@ -75,7 +85,7 @@ class EngineClient {
 
   act(action: Action) {
     this.#send({ type: 'act', action })
-    this.onact?.(action)
+    for (const hear of this.onact) hear(action)
   }
 
   /** Stops what moves by itself, for when the player looks elsewhere. */
@@ -86,6 +96,17 @@ class EngineClient {
   /** Asks for every step of the snake for as long as it can be seen. */
   watch(on: boolean) {
     this.#send({ type: 'watch', on })
+  }
+
+  /** Asks for statistics for as long as somebody reads them. */
+  count(on: boolean) {
+    this.#send({ type: 'count', on })
+  }
+
+  /** Notes an achievement that only the page can see. */
+  achieve(feat: Feat) {
+    const { feats } = this
+    if (feats && !feats.got.includes(feat)) this.#send({ type: 'act', action: { achieve: feat } })
   }
 
   isOpen(game: GameId): boolean {
@@ -103,6 +124,7 @@ class EngineClient {
 
   takeOver() {
     this.phase = { name: 'loading' }
+    this.#hoards = true
     this.#send({ type: 'takeOver' })
   }
 
@@ -115,21 +137,26 @@ class EngineClient {
     return text
   }
 
-  /** Replaces the current game. Resolves to an explanation if it can't. */
-  async importSave(text: string): Promise<string | undefined> {
-    const { error } = await this.#ask<ImportReply>({ type: 'import', text })
-    return error
+  /** Replaces the current game. Resolves to the reason if it can't. */
+  async importSave(text: string): Promise<SaveProblem | undefined> {
+    const { problem } = await this.#ask<ImportReply>({ type: 'import', text })
+    return problem
   }
 
   #receive(update: Update) {
     switch (update.type) {
       case 'view':
-        this.#follow(update.view)
+        if (!update.anew) this.#follow(update.view)
         this.view = merged(this.view, update.view)
         if (this.phase.name !== 'playing') this.phase = { name: 'playing' }
+        if (this.#hoards) this.achieve('tabHoarder')
+        this.#hoards = false
         break
       case 'snake':
         if (this.view) this.view = { ...this.view, snake: update.snake }
+        break
+      case 'records':
+        this.records = update.records
         break
       case 'absence':
         this.absence = update.absence
@@ -138,7 +165,7 @@ class EngineClient {
         this.phase = { name: 'elsewhere' }
         break
       case 'unreadable':
-        this.phase = { name: 'unreadable', reason: update.reason, text: update.text }
+        this.phase = { name: 'unreadable', problem: update.problem, text: update.text }
         break
       case 'notSaving':
         this.saving = false
@@ -153,6 +180,10 @@ class EngineClient {
     for (const upgrade of this.queue?.upgrades ?? []) {
       const offer = next.offers.find((offer) => offer.upgrade === upgrade)
       if (offer && offer.level > this.level(upgrade)) this.onbought?.(upgrade)
+    }
+    const known = this.feats?.got
+    if (known && next.feats.got.length > known.length) {
+      for (const feat of next.feats.got.slice(known.length)) this.onfeat?.(feat)
     }
   }
 

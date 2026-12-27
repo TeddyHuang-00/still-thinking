@@ -1,6 +1,6 @@
 [package]
 name = "wasm"
-description = "Browser bindings for the Back Page engine."
+description = "Browser bindings for the Still Thinking engine."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
