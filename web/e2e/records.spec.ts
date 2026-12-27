@@ -55,7 +55,7 @@ test('everything can be read in Chinese, and stays that way', async ({ page }) =
   await page.getByText('简体中文').click()
   // In the same place as before
   await expect(page.getByRole('dialog', { name: '菜单' })).toBeVisible()
-  await page.getByRole('button', { name: '关闭' }).click()
+  await page.getByRole('button', { name: '关闭', exact: true }).click()
   await expect(page.getByRole('heading', { name: '汉诺塔' })).toBeVisible()
   await expect(page).toHaveTitle('思考中')
   await page.reload()

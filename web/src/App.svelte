@@ -12,6 +12,7 @@
   import type { GameId } from './engine/protocol'
   import Mines from './games/mines/Mines.svelte'
   import { load } from './pages'
+  import { sound } from './sound/sound.svelte'
   import { text } from './text'
   import { speech } from './text/speech.svelte'
   import { appearance } from './themes/appearance.svelte'
@@ -23,10 +24,15 @@
   import Notice from './ui/Notice.svelte'
   import StockBar from './ui/StockBar.svelte'
   import Title from './ui/Title.svelte'
+  import Icon from './ui/Icon.svelte'
   import { shortcut } from './ui/keys'
   import { met } from './ui/memory'
   import { listen } from './ui/secrets'
   import { soldOn } from './ui/shop'
+
+  const SPEAKER = 'M4 9.5h3.5L12 5.5v13l-4.5-4H4z'
+  const SOUNDING = `${SPEAKER}M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11`
+  const SILENT = `${SPEAKER}M16 9.5l5 5M21 9.5l-5 5`
 
   /** Shorter absences aren't worth a report. */
   const REPORT_AFTER = 120
@@ -54,6 +60,30 @@
   /** A new edition closes pages, perhaps even the one being read. */
   const page = $derived(pages.some(({ id }) => id === chosen) ? chosen : 'mines')
 
+  const agents = $derived.by(() => {
+    const boards = engine.crews?.boards
+    if (!boards) return 0
+    if (page !== 'progress') return boards[page].length
+    return games.reduce((sum, game) => sum + boards[game].length, 0) / games.length
+  })
+  const generation = $derived(engine.volume?.number ?? 1)
+  const turbo = $derived(
+    page !== 'progress' && (engine.power?.surge?.running[games.indexOf(page)]?.left ?? 0) > 0,
+  )
+  $effect(() => {
+    const scene = { page, games: known.length, agents, generation, turbo, calm: sound.calm }
+    sound.follow(phase.name === 'playing' ? scene : undefined)
+  })
+
+  function turnTo(id: PageId) {
+    if (id !== page)
+      sound.play(
+        'page',
+        pages.findIndex((page) => page.id === id),
+      )
+    chosen = id
+  }
+
   const earned = $derived(Object.values(engine.absence?.earned ?? {}).some((amount) => amount > 0))
 
   $effect(() => appearance.apply())
@@ -63,10 +93,12 @@
 
   function onkeydown(event: KeyboardEvent) {
     listen(event)
-    const step = { '[': -1, ']': 1 }[shortcut(event) ?? '']
+    const key = shortcut(event)
+    if (key === 'm') sound.toggle()
+    const step = { '[': -1, ']': 1 }[key ?? '']
     if (!step) return
     const at = pages.findIndex(({ id }) => id === page) + step
-    chosen = pages.at(at % pages.length)!.id
+    turnTo(pages.at(at % pages.length)!.id)
   }
 
   /** Whether there have been news. Their place stays, so that the last ones can leave. */
@@ -89,6 +121,12 @@
     <header>
       <Title />
       <div class="actions">
+        <Button
+          aria-label={sound.muted ? text.menu.unmute : text.menu.mute}
+          onclick={() => sound.toggle()}
+        >
+          <Icon path={sound.muted ? SILENT : SOUNDING} />
+        </Button>
         {#if phase.name === 'playing' && engine.feats && engine.feats.got.length > 0}
           <Button onclick={() => (dialog = 'records')}>
             <span class={{ hint: news.unseen.length > 0 }}>{text.records}</span>
@@ -127,7 +165,7 @@
       {:else if engine.mines && engine.build}
         <div class="bar">
           {#if pages.length > 1}
-            <Nav {pages} current={page} label={text.pages} onchoose={(id) => (chosen = id)} />
+            <Nav {pages} current={page} label={text.pages} onchoose={turnTo} />
           {/if}
           <StockBar stock={engine.view!.stock} rates={engine.view!.rates} {known} />
         </div>

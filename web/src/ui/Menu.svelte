@@ -2,6 +2,7 @@
   import { engine } from '../engine/client.svelte'
   import { games } from '../engine/games'
   import { text } from '../text'
+  import { sound } from '../sound/sound.svelte'
   import { languages, speech } from '../text/speech.svelte'
   import { appearance } from '../themes/appearance.svelte'
   import type { Mode } from '../themes/types'
@@ -9,6 +10,7 @@
   import Dialog from './Dialog.svelte'
   import { keysOf } from './keys'
   import Save from './Save.svelte'
+  import Slider from './Slider.svelte'
 
   let { onclose }: { onclose: () => void } = $props()
 
@@ -17,6 +19,12 @@
   const words = text.menu
   const looks = $derived({ light: appearance.terms.light, dark: appearance.terms.dark })
   const known = $derived(games.filter((game) => engine.isOpen(game)))
+
+  /** Moving one of them while all is off brings back only that one. */
+  function loud(change: { music?: number; effects?: number }) {
+    const { on } = sound.volumes
+    sound.set({ ...(!on && { music: 0, effects: 0 }), ...change, on: true })
+  }
 
   function look(mode: Mode) {
     if (mode === 'dark') engine.achieve('darkRoom')
@@ -50,6 +58,20 @@
       <Choice legend={words.look} options={looks} value={appearance.mode} onchoose={look} />
     </div>
 
+    <div class="sound" role="group" aria-label={words.sound}>
+      <Slider
+        label={words.music}
+        value={sound.volumes.on ? sound.volumes.music : 0}
+        onchange={(music) => loud({ music })}
+      />
+      <Slider
+        label={words.effects}
+        value={sound.volumes.on ? sound.volumes.effects : 0}
+        onchange={(effects) => loud({ effects })}
+        onrelease={() => sound.play('buy')}
+      />
+    </div>
+
     <section class="shortcuts" aria-labelledby="menu-keys">
       <h3 id="menu-keys">{words.keys}</h3>
       <div class="lists">
@@ -78,6 +100,12 @@
   .choices {
     display: flex;
     flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+  }
+
+  .sound {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
     gap: 0.75rem 2rem;
   }
 

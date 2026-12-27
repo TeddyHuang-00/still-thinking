@@ -83,6 +83,8 @@ class EngineClient {
   onbought?: (upgrade: Upgrade) => void
   /** Hears of new achievements. */
   onfeat?: (feat: Feat) => void
+  /** Hears of everything that changes in a game, but not of another game. */
+  onchange?: (before: View, after: View) => void
   /** Whether the game was taken from another tab just now. */
   #hoards = false
   #worker?: Worker
@@ -157,13 +159,13 @@ class EngineClient {
     switch (update.type) {
       case 'view':
         if (!update.anew) this.#follow(update.view)
-        this.view = merged(this.view, update.view)
+        this.#show(merged(this.view, update.view), update.anew)
         if (this.phase.name !== 'playing') this.phase = { name: 'playing' }
         if (this.#hoards) this.achieve('tabHoarder')
         this.#hoards = false
         break
       case 'snake':
-        if (this.view) this.view = { ...this.view, snake: update.snake }
+        if (this.view) this.#show({ ...this.view, snake: update.snake })
         break
       case 'records':
         this.records = update.records
@@ -184,6 +186,12 @@ class EngineClient {
         this.#crash()
         break
     }
+  }
+
+  #show(next: View, anew = false) {
+    const before = this.view
+    this.view = next
+    if (before && !anew) this.onchange?.(before, next)
   }
 
   #follow(next: View) {

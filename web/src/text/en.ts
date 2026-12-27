@@ -614,7 +614,13 @@ export const en = {
     global: [
       ['?', 'how to play'],
       ['[ ]', 'last or next page'],
+      ['M', 'sound on or off'],
     ] as Control[],
+    sound: 'Sound',
+    mute: 'Turn sound off',
+    unmute: 'Turn sound on',
+    music: 'Music',
+    effects: 'Effects',
     about: 'About',
     story:
       'For everyone who is waiting for an answer: solve a few puzzles while your AI is still thinking. Or let the agents do it.',

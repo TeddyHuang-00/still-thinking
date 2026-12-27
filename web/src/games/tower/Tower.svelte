@@ -3,6 +3,7 @@
   import type { TowerMove } from '../../engine/protocol'
   import { text } from '../../text'
   import { later } from '../../text/later'
+  import { sound } from '../../sound/sound.svelte'
   import { appearance } from '../../themes/appearance.svelte'
   import Bots from '../../ui/Bots.svelte'
   import Button from '../../ui/Button.svelte'
@@ -37,24 +38,31 @@
     engine.act({ tower: move })
   }
 
+  const top = (peg: number) => board.pegs[peg]?.at(-1)
+
+  function lift(peg: number) {
+    lifted = peg
+    sound.play('lift', top(peg))
+  }
+
   function peg(at: number) {
     const from = lifted
     lifted = undefined
-    if (board.done || from === at) return
-    const top = (peg: number) => board.pegs[peg]?.at(-1)
+    if (board.done) return
+    if (from === at) return sound.play('drop', top(at))
     const reaches = from !== undefined && (!board.near || Math.abs(at - from) === 1)
     if (from === undefined) {
-      if (top(at) !== undefined) lifted = at
+      if (top(at) !== undefined) lift(at)
     } else if (!reaches) {
       // Too far away, so take that peg's disk instead if it has one.
-      lifted = top(at) === undefined ? from : at
+      lift(top(at) === undefined ? from : at)
     } else if (top(from)! < (top(at) ?? Infinity)) {
       play({ carry: { from, to: at } })
     } else if (board.loose > 0) {
       play({ force: { from, to: at } })
     } else {
       // Not allowed there, so take that peg's disk instead.
-      lifted = at
+      lift(at)
     }
   }
 
