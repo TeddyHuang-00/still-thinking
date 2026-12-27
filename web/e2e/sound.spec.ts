@@ -84,7 +84,16 @@ test('effects are heard without music as well', async ({ page }) => {
 test('every page has music', async ({ page }) => {
   await openWithEars(page)
   await loadSave(page, busyGame())
-  for (const name of ['2048', 'Hanoi', 'Snake', 'Sudoku', 'Pipes', 'Nonogram', 'Training']) {
+  for (const name of [
+    '2048',
+    'Hanoi',
+    'Snake',
+    'Sudoku',
+    'Pipes',
+    'Nonogram',
+    'Arrows',
+    'Training',
+  ]) {
     await go(page, name)
     await expect(page.locator('main h2').first()).toBeVisible()
     const before = await tones(page)
@@ -126,7 +135,7 @@ test('sound that got stuck goes on with the next touch', async ({ page }) => {
   expect(await clock(), 'still stuck').toBe(stopped)
   await page.keyboard.press('ArrowRight')
   await expect.poll(clock).toBeGreaterThan(stopped)
-  expect(await state(page)).toBe('running')
+  await expect.poll(() => state(page)).toBe('running')
 })
 
 test('phones whose silent mode mutes the game say so', async ({ page, isMobile }) => {

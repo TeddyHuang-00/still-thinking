@@ -15,7 +15,17 @@ import {
 } from './helpers'
 import { sheets } from '../src/ui/feats'
 
-const pages = ['Minesweeper', '2048', 'Hanoi', 'Snake', 'Sudoku', 'Pipes', 'Nonogram', 'Training']
+const pages = [
+  'Minesweeper',
+  '2048',
+  'Hanoi',
+  'Snake',
+  'Sudoku',
+  'Pipes',
+  'Nonogram',
+  'Arrows',
+  'Training',
+]
 
 /** Shows the research and the pencil marks as well. */
 const study = {
@@ -26,6 +36,16 @@ const study = {
   pipesSnug: 1,
   pipesWorks: 1,
   main: 1,
+  arrowsTrace: 1,
+  arrowsSizes: 3,
+  arrowsFlush: 1,
+  arrowsGrace: 1,
+  arrowsChain: 1,
+  arrowsBuffer: 1,
+  arrowsForce: 2,
+  hooks: 5,
+  hookEvents: 6,
+  hookEffects: 5,
   nonogramCrosses: 1,
   nonogramSizes: 1,
   nonogramLines: 1,
@@ -173,7 +193,7 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   expect(await overflow(), 'queue').toBeLessThanOrEqual(0)
 })
 
-test('the first load is under 330 kB', async ({ page }) => {
+test('the first load is under 355 kB', async ({ page }) => {
   const sizes: Promise<number>[] = []
   page.on('response', (response) => {
     // Fetched when all else is there
@@ -186,7 +206,7 @@ test('the first load is under 330 kB', async ({ page }) => {
   await page.waitForLoadState('networkidle')
   const total = (await Promise.all(sizes)).reduce((sum, size) => sum + size, 0)
   console.log(`first load: ${Math.round(total / 1000)} kB gzipped`)
-  expect(total).toBeLessThan(330_000)
+  expect(total).toBeLessThan(355_000)
 })
 
 test('nothing moves for players who prefer less motion', async ({ page }) => {

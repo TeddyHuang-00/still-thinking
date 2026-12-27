@@ -213,6 +213,8 @@ test('a page that is gone since a new release comes with that release', async ({
   await page.reload()
   await expect(page.getByRole('heading', { name: 'This page didn’t arrive' })).toBeVisible()
 
+  // The page has looked for one by now.
+  await page.waitForLoadState('networkidle')
   await page.unroute(/assets\/Pipes-.*\.js/)
   await page.route(/assets\/Pipes-.*\.js$/, (route) => route.fulfill({ status: 404 }))
   await release(page, () => page.unroute(/assets\/Pipes-.*\.js$/))

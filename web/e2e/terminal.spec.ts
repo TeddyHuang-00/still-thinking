@@ -76,8 +76,11 @@ test('every game can be played by typing', async ({ page }) => {
   await type(page, 'cd pipes', 'turn a1')
   await expect(status(page)).toContainText('1 of')
 
-  await type(page, 'cd nonogram', 'fill a2:e2')
-  await expect(status(page)).toContainText('11 to paint')
+  await type(page, 'cd nonogram', 'fill b2:d2')
+  await expect(status(page)).toContainText('10 to paint')
+
+  await type(page, 'cd arrows', 'send a1:e5')
+  await expect(status(page)).not.toContainText('Something is in the way')
 
   await type(page, 'cd snake', 'down')
   await expect(status(page)).not.toContainText('Paused')
@@ -85,15 +88,33 @@ test('every game can be played by typing', async ({ page }) => {
 
 test('a board that is solved by typing alone is remembered', async ({ page }) => {
   await start(page)
-  await type(page, 'cd sudoku', 'write a1 1; write b1 3; write d1 2; write a2 4; write c2 1')
-  await expect(status(page)).toContainText('7 cells left')
-  await type(page, 'write d2 3; write b3 4; write c3 2; write d3 1; write a4 2; write c4 3; d4 4')
+  await type(page, 'cd sudoku', 'write a1 3; write b1 1; write d1 2; write b2 4; write c2 1')
+  await expect(status(page)).toContainText('6 cells left')
+  await type(page, 'write d2 3; write b3 2; write d3 1; write a4 1; write c4 2; d4 4')
   await expect(output(page)).toContainText('d4: no such command')
   await expect(status(page)).toContainText('1 cell left')
   await type(page, 'write d4 4')
   await expect(status(page)).toContainText('Solved')
   await page.getByRole('button', { name: 'Log' }).click()
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Mouseless' })).toBeVisible()
+})
+
+test('a hook is a line, or a card', async ({ page }) => {
+  await start(
+    page,
+    'terminal',
+    busyGame({ owned: { arrowsTrace: 1, hooks: 2, hookEvents: 1, hookEffects: 1 } }),
+  )
+  await type(page, 'when win arrows then rush 2048')
+  await expect(output(page)).toContainText('When you win at Arrows then rush the agents of 2048')
+  await type(page, 'cd arrows', 'hook 1 off', 'hooks')
+  await expect(output(page).getByRole('button', { name: /you win at Arrows/ })).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Hook 1' })).not.toBeChecked()
+  await type(page, 'when win snake then solve snake')
+  await expect(output(page)).toContainText('Pick one of: mines, hanoi')
+  await prompt(page).fill('when clock th')
+  await prompt(page).press('Tab')
+  await expect(prompt(page)).toHaveValue('when clock then ')
 })
 
 test('things can be bought, queued and paid for', async ({ page }) => {

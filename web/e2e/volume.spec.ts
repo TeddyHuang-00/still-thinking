@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
-import { busyGame, cell, go, loadSave, open, stock, test } from './helpers'
+import { busyGame, cell, go, loadSave, open, pack, stock, test, unpack } from './helpers'
 
 const finished = { number: 40, acclaim: 1_200_000_000, lifetime: 1.2e35, can_forget: true }
 const perk = (page: Page, id: string) => page.locator(`[data-perk="${id}"]`)
@@ -17,7 +17,6 @@ async function turn(page: Page, game: string) {
   await start.click()
   await expect(page.getByText('Only memories and what is inherited stay.')).toBeVisible()
   await start.click()
-  await page.getByRole('button', { name: 'Keep going' }).click()
   await expect(page.getByRole('heading', { name: 'Generation 2' })).toBeVisible()
 }
 
@@ -47,16 +46,11 @@ test('a finished generation passes on a trait and a bug', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Generation 1' })).toBeVisible()
   await start.click()
   await start.click()
-  const told = page.getByRole('dialog', { name: 'This is as far as it goes, for now' })
-  await expect(told.getByRole('button', { name: 'Open GitHub' })).toBeVisible()
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
-  await told.getByRole('button', { name: 'Keep going' }).click()
-  await expect(told).toBeHidden()
-  await expect(page.getByText('Slow on purpose')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Generation 2' })).toBeVisible()
   await expect(page.getByText('Twice as many parameters.').first()).toBeVisible()
   await expect(page.getByRole('navigation').getByRole('button')).toHaveText([
     'Minesweeper',
+    'Arrows',
     'Training',
   ])
   await expect(stock(page, 'ore')).toHaveText('0')
@@ -77,6 +71,30 @@ test('a finished generation passes on a trait and a bug', async ({ page }) => {
   await expect(cell(page, 63)).toBeFocused()
   await page.getByRole('button', { name: 'How to play' }).click()
   await expect(page.getByRole('dialog').getByText('Opposite edges touch')).toBeVisible()
+})
+
+test('players are told where the game ends for now', async ({ page }) => {
+  await open(page)
+  const save = unpack(busyGame({ editions: { ...finished, acclaim: 2_000_000_000 } }))
+  const perks = ['openDoors', 'renown', 'masters']
+  const twisted = ['merge', 'tower', 'mines']
+  save.game.volumes = { number: 4, perks, twist: 'mines', twisted }
+  await loadSave(page, pack(save))
+  await go(page, 'Training')
+  await perk(page, 'echo').click()
+  await twist(page, 'arrows').click()
+  const start = page.getByRole('button', { name: 'Hand over to Generation 5' })
+  await start.click()
+  await start.click()
+  const told = page.getByRole('dialog', { name: 'This is as far as it goes, for now' })
+  await expect(told.getByRole('button', { name: 'Open GitHub' })).toBeVisible()
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  await told.getByRole('button', { name: 'Keep going' }).click()
+  await expect(told).toBeHidden()
+  await expect(page.getByText('Slow on purpose')).toBeVisible()
+  await go(page, 'Arrows')
+  await expect(page.getByRole('button', { name: 'Bug: Deadlock' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /tied to another/ }).first()).toBeVisible()
 })
 
 test('disks stay next door', async ({ page }) => {

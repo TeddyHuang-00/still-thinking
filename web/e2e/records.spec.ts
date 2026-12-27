@@ -1,5 +1,17 @@
 import { expect } from '@playwright/test'
-import { almostSolved, busyGame, cell, go, loadSave, open, openMenu, test } from './helpers'
+import { sheets } from '../src/ui/feats'
+import {
+  almostSolved,
+  busyGame,
+  cell,
+  go,
+  loadSave,
+  open,
+  openMenu,
+  pack,
+  test,
+  unpack,
+} from './helpers'
 
 test('a new sticker is announced, and kept in the album', async ({ page }) => {
   await open(page)
@@ -61,6 +73,39 @@ test('everything can be read in Chinese, and stays that way', async ({ page }) =
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
   await expect(page.getByRole('button', { name: '菜单' })).toBeVisible()
+})
+
+test('nothing is missing in Chinese', async ({ page }) => {
+  await open(page, '/zh/')
+  const save = unpack(busyGame({ owned: { arrowsTrace: 1, hooks: 2 } }))
+  save.game.volumes = { number: 2, perks: ['renown'], twist: 'arrows', twisted: ['arrows'] }
+  save.game.feats.got = sheets.flatMap(({ feats }) => feats)
+  await page.getByRole('button', { name: '菜单', exact: true }).click()
+  await page.getByLabel('把存档粘贴到这里').fill(pack(save))
+  await page.getByRole('button', { name: '用它替换当前进度' }).click()
+
+  const tabs = page.getByRole('navigation').getByRole('button')
+  await expect(tabs).toHaveCount(9)
+  for (const tab of await tabs.all()) {
+    await tab.click()
+    const name = (await tab.innerText()).trim()
+    const heading = name === '训练' ? '版本' : name
+    await expect(page.locator('main h2').first()).toContainText(heading)
+  }
+
+  await page.getByRole('button', { name: '日志', exact: true }).click()
+  const log = page.getByRole('dialog', { name: '日志' })
+  // The secret ones have a heading, too.
+  await expect(log.getByRole('heading', { level: 3 })).toHaveCount(sheets.length + 1)
+  await log.locator('[data-feat="inTheKnee"]').click()
+  await expect(log.getByRole('status')).toContainText('膝盖中了一箭')
+  await log.getByRole('button', { name: '统计' }).click()
+  await expect(log.getByText('买过的升级')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: '菜单', exact: true }).click()
+  await page.getByRole('button', { name: '看看更新内容' }).click()
+  await expect(page.getByRole('dialog', { name: '有什么新东西' })).toContainText('新游戏：箭头')
 })
 
 test.describe('a visitor from China', () => {

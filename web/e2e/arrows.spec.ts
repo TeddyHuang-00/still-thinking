@@ -1,0 +1,143 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, type Page } from '@playwright/test'
+import { busyGame, go, loadSave, open, stock, test, unpack, pack } from './helpers'
+
+const status = (page: Page) => page.getByRole('status').first()
+const left = (page: Page) => page.locator('[data-arrow]:not([aria-hidden])').count()
+const hook = (page: Page, at: number) => page.locator(`[data-hook="${at}"]`)
+
+interface Written {
+  event: string
+  effect: string
+  from?: string
+  to?: string
+}
+
+async function openArrows(page: Page, owned: Record<string, number> = {}, hooks: Written[] = []) {
+  await open(page)
+  const save = unpack(busyGame({ stock: { signals: 0 }, owned: { arrowsCrew: 0, ...owned } }))
+  save.game.hooks.slots = hooks.map((written) => ({
+    hook: { from: 'arrows', to: 'mines', on: true, ...written },
+    rest: 0,
+  }))
+  await loadSave(page, pack(save))
+  await go(page, 'Arrows')
+  await expect(page.getByRole('group', { name: 'Arrows, 5 by 5' })).toBeVisible()
+}
+
+const arrow = (page: Page, clear: boolean) => {
+  const all = page.getByRole('button', { name: /^Points/ })
+  const free = page.getByRole('button', { name: /the way is clear/ })
+  return (clear ? free : all.and(page.locator(':not(.free)'))).first()
+}
+
+/** Clicks on the head of an arrow, because the middle of one may belong to another. */
+async function tap(page: Page, clear: boolean) {
+  await page.evaluate(() => scrollTo(0, 0))
+  const name = (await arrow(page, clear).getAttribute('aria-label'))!
+  const [row, column] = name.match(/\d+/g)!.map(Number)
+  const box = (await page.locator('[data-lattice]').boundingBox())!
+  const side = box.width / 5
+  await page.mouse.click(box.x + (column! - 0.5) * side, box.y + (row! - 0.5) * side)
+}
+
+/** Sends off one arrow after the other. */
+async function clear(page: Page) {
+  for (let arrows = await left(page); arrows > 0; arrows = await left(page)) {
+    await tap(page, true)
+    await expect.poll(() => left(page)).toBeLessThan(arrows)
+  }
+}
+
+test('arrows leave if nothing is in their way', async ({ page }) => {
+  await openArrows(page, { arrowsTrace: 1 })
+  const arrows = await left(page)
+  await expect(status(page)).toHaveText(`${arrows} arrows left`)
+  await tap(page, false)
+  await expect(status(page)).toHaveText('Something is in the way.')
+  expect(await left(page)).toBe(arrows)
+  await clear(page)
+  await expect(status(page)).toContainText('All gone!')
+  await expect(stock(page, 'signals')).not.toHaveText('0')
+  await page.keyboard.press('n')
+  await expect(page.getByRole('heading', { name: 'Control room #2' })).toBeVisible()
+})
+
+test('an arrow leaves as a whole, along its own way', async ({ page }) => {
+  await openArrows(page, { arrowsTrace: 1 })
+  await expect(arrow(page, true)).toBeVisible()
+  // Holds the arrow in the middle of its flight, or it would be gone before it is measured.
+  const flying = page.evaluate(
+    () =>
+      new Promise<{ body: number; head: number }>((resolve) => {
+        const look = () => {
+          for (const flight of document.getAnimations()) {
+            const { target } = flight.effect as KeyframeEffect
+            const [shaft, head] = ['.shaft', '.head'].map((part) => target?.querySelector(part))
+            if (!target?.matches('[data-arrow][aria-hidden]') || !shaft || !head) continue
+            flight.pause()
+            flight.currentTime = Number(flight.effect!.getComputedTiming().duration) / 2
+            const body = -parseFloat(getComputedStyle(shaft).strokeDashoffset)
+            const [, up] = getComputedStyle(head).translate.split(' ')
+            return resolve({ body, head: -parseFloat(up ?? '0') })
+          }
+          requestAnimationFrame(look)
+        }
+        look()
+      }),
+  )
+  await tap(page, true)
+  const { body, head } = await flying
+  expect(head).toBeGreaterThan(0.5)
+  expect(body).toBeCloseTo(head, 2)
+})
+
+test('a board can be cleared with the keyboard', async ({ page }) => {
+  await openArrows(page, { arrowsTrace: 1 })
+  await page.locator('[data-arrow][tabindex="0"]').focus()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowDown')
+  await expect(page.locator('[data-arrow]:focus')).toHaveCount(1)
+  const arrows = await left(page)
+  await arrow(page, true).focus()
+  await page.keyboard.press('Enter')
+  await expect.poll(() => left(page)).toBeLessThan(arrows)
+  // The next one takes over.
+  await expect(page.locator('[data-arrow]:focus')).toHaveCount(1)
+})
+
+test('a hook is written with cards and works in another game', async ({ page }) => {
+  await openArrows(page, { arrowsTrace: 1, hooks: 2, hookEffects: 1 })
+  await page.getByRole('button', { name: 'Write a hook' }).click()
+  await expect(hook(page, 1).getByRole('combobox', { name: 'What happens' })).toHaveValue('win')
+  await hook(page, 1).getByRole('combobox', { name: 'What to do' }).selectOption('work')
+  await hook(page, 1).getByRole('combobox', { name: 'Game' }).last().selectOption('2048')
+  await expect(hook(page, 1)).toContainText('of work at once')
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  await clear(page)
+  await expect(hook(page, 1)).toContainText('rests for')
+
+  await page.getByRole('switch', { name: 'Hook 1' }).click()
+  await expect(hook(page, 1)).not.toContainText('rests for')
+  await page.getByRole('button', { name: 'Remove hook 1' }).click()
+  await expect(hook(page, 1)).toBeHidden()
+})
+
+test('hooks know which one comes next, and games that never end are not solved', async ({
+  page,
+}) => {
+  const all = { arrowsTrace: 1, hooks: 5, hookEvents: 6, hookEffects: 5 }
+  await openArrows(page, all, [
+    { event: 'win', effect: 'surge' },
+    { event: 'surge', effect: 'buy' },
+  ])
+  await expect(hook(page, 1)).toContainText('sets off hook 2')
+  await hook(page, 1).getByRole('combobox', { name: 'Game' }).last().selectOption('Snake')
+  await hook(page, 1).getByRole('combobox', { name: 'What to do' }).selectOption('solve')
+  const games = hook(page, 1).getByRole('combobox', { name: 'Game' }).last()
+  await expect(games).toHaveValue('mines')
+  await expect(games.getByRole('option')).not.toContainText(['2048'])
+  // The same thing never sets off two hooks, so they trade places.
+  await hook(page, 2).getByRole('combobox', { name: 'What happens' }).selectOption('win')
+  await expect(hook(page, 1).getByRole('combobox', { name: 'What happens' })).toHaveValue('surge')
+})

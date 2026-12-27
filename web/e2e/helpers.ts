@@ -39,7 +39,7 @@ export async function open(page: Page, path = '/', { asksForFile = false } = {})
   await page.addInitScript(() => {
     localStorage.setItem(
       'still-thinking:met',
-      JSON.stringify(['mines', 'merge', 'tower', 'snake', 'sudoku', 'pipes', 'nonogram']),
+      JSON.stringify(['mines', 'merge', 'tower', 'snake', 'sudoku', 'pipes', 'nonogram', 'arrows']),
     )
   })
   // A tab that has been here before would go on where it was.
@@ -53,7 +53,7 @@ export async function open(page: Page, path = '/', { asksForFile = false } = {})
 
 /** One of the saves that the engine is tested with. */
 function sample(name = '') {
-  const path = join(import.meta.dirname, `../../crates/engine/tests/saves/v2${name}.json`)
+  const path = join(import.meta.dirname, `../../crates/engine/tests/saves/v3${name}.json`)
   return JSON.parse(readFileSync(path, 'utf8'))
 }
 
@@ -97,7 +97,7 @@ export async function loadSave(page: Page, save: string) {
   await page.getByRole('button', { name: 'Replace my game with this' }).click()
 }
 
-type Resource = 'ore' | 'alloy' | 'hours' | 'charge' | 'insight' | 'flow' | 'plates'
+type Resource = 'ore' | 'alloy' | 'hours' | 'charge' | 'insight' | 'flow' | 'plates' | 'signals'
 
 /** Parts of a save that tests change. */
 interface Changes {
@@ -119,8 +119,9 @@ export function busyGame({
   ...changes
 }: Changes = {}): string {
   const save = sample()
-  const { sudoku, pipes, nonogram } = sample('-opened').game
-  Object.assign(save.game, { sudoku, pipes, nonogram })
+  const { sudoku, pipes, nonogram, arrows } = sample('-opened').game
+  Object.assign(save.game, { sudoku, pipes, nonogram, arrows })
+  for (const desk of [sudoku, pipes, nonogram, arrows]) desk.number = 1
   Object.assign(
     save.game.editions,
     { number: 5, acclaim: 7, lifetime: 2e10, can_forget: true },
@@ -139,6 +140,8 @@ export function busyGame({
     pipesCrew: 2,
     nonogramDesk: 1,
     nonogramCrew: 2,
+    arrowsDesk: 1,
+    arrowsCrew: 2,
   }
   const levels = Object.entries<number>({ ...save.game.owned, ...usual, ...owned })
   save.game.owned = Object.fromEntries(levels.filter(([, level]) => level > 0))
