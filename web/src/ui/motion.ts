@@ -29,6 +29,14 @@ export const closeUp = (node: Element, places: { from: DOMRect; to: DOMRect }): 
     ? { duration: 0 }
     : flip(node, places, { duration: 200, easing: quintOut })
 
+/** For news that come down from the top of the page, and go back there. */
+export const descend = (_: Element): TransitionConfig => ({
+  duration: 320,
+  easing: quintOut,
+  css: (t) =>
+    prefersReducedMotion.current ? `opacity: ${t}` : `opacity: ${t}; translate: 0 ${(t - 1) * 60}%`,
+})
+
 /** For what is taken away, unless it is `hidden` already. */
 export const crumble = (_: Element, { hidden = false } = {}): TransitionConfig => ({
   duration: hidden ? 0 : 200,
