@@ -1,8 +1,10 @@
 # Still Thinking
 
-**Play it at [teddyhuang.is-a.dev/still-thinking](https://teddyhuang.is-a.dev/still-thinking/).** 中文版也有，会按浏览器的语言自动切换。
+[![Still Thinking, with small boards of Minesweeper, 2048 and the Tower of Hanoi](web/public/preview.png)](https://teddyhuang.is-a.dev/still-thinking/)
 
-Small puzzles for while your AI is still thinking. It starts with Minesweeper and a handful of sand. What comes of it, and which puzzles follow, is for you to find out. Solve them by hand, or deploy agents that do. It is an incremental game, so there is always something to come back to.
+**Play it at [teddyhuang.is-a.dev/still-thinking](https://teddyhuang.is-a.dev/still-thinking/).** 中文版在这里：[思考中](https://teddyhuang.is-a.dev/still-thinking/zh/)。
+
+Small puzzles for while your AI is still thinking. It starts with Minesweeper and a handful of sand. What comes of it, and which puzzles follow, is for you to find out. Solve them by hand, or deploy agents that do. It is an idle, incremental game, so there is always something to come back to.
 
 It runs entirely in the browser, on a computer or a phone, in English and Chinese, with chiptunes that grow along with the game. There are no ads, no tracking and no account. Your progress stays in your browser, and in a file of yours if you like. More puzzles and an ending are on their way.
 
