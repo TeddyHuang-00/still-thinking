@@ -55,7 +55,7 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    button:not([aria-pressed='true']):hover:enabled {
+    button:not(.solid, [aria-pressed='true']):hover:enabled {
       background: color-mix(in srgb, var(--text) 9%, transparent);
     }
 
