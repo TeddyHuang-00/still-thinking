@@ -75,6 +75,24 @@ test('the music goes on from one page to the next without a pause', () => {
   expect(longestPause()).toBeLessThan(0.45)
 })
 
+test('whoever only looks in on a page doesn\u2019t change the tune', () => {
+  const heard = (visits: boolean) => {
+    vi.setSystemTime(2e6)
+    const listener = new Listener()
+    const band = new Band(listener as unknown as AudioContext, scene('mines'))
+    band.volume(1, 1)
+    for (let at = 0; at < 6; at++) {
+      vi.advanceTimersByTime(2000)
+      if (visits) band.follow(scene('snake'))
+      vi.advanceTimersByTime(1000)
+      if (visits) band.follow(scene('mines'))
+    }
+    band.volume(0, 0)
+    return listener.played
+  }
+  expect(heard(true)).toEqual(heard(false))
+})
+
 test('the whole band fits in without being held back', () => {
   const RATE = 12000
   for (const page of Object.keys(pieces) as Page[]) {

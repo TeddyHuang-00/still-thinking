@@ -332,11 +332,33 @@ export function compose(scene: Scene, bar: number, seed: number): Note[] {
 }
 
 /** Sixteenths that a bridge lasts, from one page to the next. */
-export const BRIDGE = 8
+export const BRIDGE = 16
+const HALF = BRIDGE / 2
+
+/** Somewhere between two numbers. It sets off slowly, and arrives slowly. */
+export const ease = (from: number, to: number, share: number) =>
+  from + (to - from) * share * share * (3 - 2 * share)
+
+/** What the old tune still had to say, more quietly with every note. */
+export const leaving = (notes: Note[]): Note[] =>
+  notes
+    .filter(({ step }) => step < HALF)
+    .map((note) => ({
+      ...note,
+      steps: Math.min(note.steps, HALF + 2 - note.step),
+      loud: note.loud * ease(0.9, 0.3, note.step / HALF),
+    }))
+
+/** How loud a voice is some sixteenths after a bridge. The tune comes first, and the band after it. */
+export function arriving(voice: Voice, since: number): number {
+  if (voice === 'lead') return 1
+  const [from, over] = voice === 'bass' || voice === 'chord' ? [0.7, STEPS] : [0.25, 2 * STEPS]
+  return ease(from, 1, Math.min(1, since / over))
+}
 
 /**
- * Leads from wherever the music was into the tune of another page: up to its first note,
- * over the chord that wants to go there.
+ * Leads into the tune of another page. While the old one leaves, a chord swells that wants to go
+ * where the new one begins, and a run climbs up to its first note.
  */
 export function bridge(scene: Scene, bar: number, seed: number): Note[] {
   const { page, games, generation } = scene
@@ -351,19 +373,35 @@ export function bridge(scene: Scene, bar: number, seed: number): Note[] {
     .reverse()
   const notes: Note[] = run.map((pitch, at) => ({
     voice: 'answer',
-    step: at * 2,
+    step: HALF + at * 2,
     steps: 2,
     pitch: pitch + key,
-    loud: 0.3 + at * 0.06,
+    loud: 0.24 + at * 0.07,
   }))
-  for (const step of [0, 6]) {
-    const pitch = step === 0 ? rootOf(dominant) : towards(chords[0]!, rootOf(dominant))
-    notes.push({ voice: 'bass', step, steps: step === 0 ? 5 : 2, pitch: pitch + key, loud: 0.7 })
+  // Soft and round, whatever the two tunes are made of
+  const [root, third, fifth] = spelled(dominant, 53, 80)
+  const above = [0, fifth! - root!, third! + 12 - root!]
+  for (const [step, steps, loud] of [
+    [HALF, 4, 0.16],
+    [HALF + 4, 4, 0.24],
+  ] as const) {
+    notes.push({ voice: 'chord', step, steps, pitch: root! + key, loud, above, wave: 'triangle' })
+  }
+  for (const [step, steps, pitch] of [
+    [HALF, 6, rootOf(dominant)],
+    [HALF + 6, 2, towards(chords[0]!, rootOf(dominant))],
+  ] as const) {
+    notes.push({ voice: 'bass', step, steps, pitch: pitch + key, loud: 0.45 })
+  }
+  // Somebody keeps the time, and hands it over.
+  if (games >= 3) {
+    for (let step = 2; step < BRIDGE; step += 4) {
+      notes.push({ voice: 'hat', step, steps: 1, pitch: 0, loud: 0.2 })
+    }
   }
   if (games >= 4) {
-    for (const [at, step] of [2, 4, 5, 6, 7].entries()) {
-      const voice = at < 3 ? 'snare' : 'tom'
-      notes.push({ voice, step, steps: 1, pitch: 54 - 3 * at, loud: 0.3 + at * 0.06 })
+    for (const [at, step] of [12, 14, 15].entries()) {
+      notes.push({ voice: 'tom', step, steps: 1, pitch: 54 - 3 * at, loud: 0.26 + at * 0.06 })
     }
   }
   return notes

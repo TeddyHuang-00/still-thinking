@@ -4,7 +4,18 @@ import type { View } from '../engine/protocol'
 import { Chip, type Blip, type Wave } from './chip'
 import { around, onBoard, type Cue } from './cues'
 import { effects, inKey, type Effect } from './effects'
-import { bridge, BRIDGE, compose, harmonyAt, partOf, swing, tempo } from './music'
+import {
+  arriving,
+  bridge,
+  BRIDGE,
+  compose,
+  ease,
+  harmonyAt,
+  leaving,
+  partOf,
+  swing,
+  tempo,
+} from './music'
 import type { Note, Scene, Voice } from './music'
 import { keyOf } from './scale'
 import { PART, STEPS, type Page } from './score'
@@ -27,7 +38,9 @@ const BY_HAND_MS = 250
 /** A snake goes on for a while before its copilot steers. */
 const BY_HAND_SNAKE_MS = 2000
 /** How much of the way to another tempo the music goes with every sixteenth. */
-const GLIDE = 0.25
+const GLIDE = 0.12
+/** Seconds on a page before the music follows. Whoever only looks in doesn't change the tune. */
+const STAYS = 1.5
 /** The music stops for the greatest moments, and begins afresh. */
 const HUSH: Partial<Record<Effect, number>> = { retrain: 2.2, handover: 3.7 }
 
@@ -79,7 +92,12 @@ const paceOf = (scene: Scene) => 60 / tempo(scene) / 4
 export class Band {
   readonly #chip: Chip
   readonly #seed = Math.floor(Math.random() * 2 ** 32)
+  /** What the player is looking at. */
+  #viewed: Scene
+  /** What the band plays for, which may still be the page before. */
   #scene: Scene
+  /** When the music may follow to another page. */
+  #turnAt = 0
   /** How many games the band plays for. New voices wait for the next part. */
   #games = 0
   #bar = 0
@@ -87,10 +105,12 @@ export class Band {
   readonly #left = new Map<Page, number>()
   /** The sixteenth of the bar. Below zero, it is one of the bridge that leads there. */
   #step = 0
-  /** Whether another page waits for its tune. */
-  #turning = false
+  /** Sixteenths since the tune began, or was taken up again. */
+  #since = 0
   /** Seconds that a sixteenth takes. Changes little by little. */
   #pace: number
+  /** The same when the last bridge began. */
+  #from: number
   /** When the next sixteenth begins. */
   #nextAt = 0
   /** What is still to come, counted in sixteenths from now. */
@@ -103,8 +123,8 @@ export class Band {
 
   constructor(context: AudioContext, scene: Scene) {
     this.#chip = new Chip(context)
-    this.#scene = scene
-    this.#pace = paceOf(scene)
+    this.#viewed = this.#scene = scene
+    this.#from = this.#pace = paceOf(scene)
     this.#chip.soften(scene.calm)
   }
 
@@ -126,13 +146,13 @@ export class Band {
   }
 
   follow(scene: Scene) {
-    const { page, calm } = this.#scene
-    this.#scene = scene
+    const { page, calm } = this.#viewed
+    this.#viewed = scene
     if (scene.calm !== calm) this.#chip.soften(scene.calm)
-    if (scene.page !== page) {
-      this.#left.set(page, this.#bar)
-      this.#turning = true
-    }
+    if (scene.page !== page) this.#turnAt = this.#now + STAYS
+    // Until the music follows, the tune goes on as it was.
+    if (scene.page === this.#scene.page || !this.#timer) this.#scene = scene
+    else this.#scene = { ...this.#scene, calm: scene.calm }
   }
 
   /**
@@ -145,7 +165,7 @@ export class Band {
       this.play(event.effect, event.size)
       this.#hushed = Math.max(this.#hushed, this.#now + (HUSH[event.effect] ?? 0))
     }
-    const { page } = this.#scene
+    const { page } = this.#viewed
     if (page === 'progress') return
     const copilot = after.offers.some(
       ({ upgrade, level }) => upgrade === `${page}Helper` && level > 0,
@@ -166,7 +186,7 @@ export class Band {
     this.#sounding = this.#sounding.filter((end) => end > at)
     if (this.#sounding.length >= MOST) return
     this.#heard.set(effect, at)
-    const plays = this.#timer && !this.#turning && this.#step >= 0
+    const plays = this.#timer && this.#step >= 0
     const chord = plays ? harmonyAt(this.#scene, this.#bar, this.#step, this.#seed) : []
     const blips = inKey(effects[effect](size), keyOf(this.#scene.generation), chord)
     this.#sounding.push(at + Math.max(...blips.map(({ at, lasts }) => at + lasts)))
@@ -192,6 +212,7 @@ export class Band {
 
   #start() {
     if (this.#timer) return
+    this.#scene = this.#viewed
     this.#begin()
     this.#nextAt = this.#now + 0.1
     this.#timer = setInterval(() => this.#look(), LOOK_EVERY_MS)
@@ -218,20 +239,35 @@ export class Band {
     this.#step = 0
     this.#due = []
     this.#games = this.#scene.games
-    this.#turning = false
+    this.#since = 0
+  }
+
+  /** Leaves the tune in the middle of a bar at the earliest, over a bridge to the other one. */
+  #turn() {
+    const old = leaving(this.#due)
+    this.#left.set(this.#scene.page, this.#bar)
+    this.#scene = this.#viewed
+    this.#begin()
+    this.#step = -BRIDGE
+    this.#from = this.#pace
+    this.#due = [...old, ...bridge(this.#scene, this.#bar, this.#seed)]
+    const beat = 2 * (this.#from + paceOf(this.#scene))
+    this.#chip.veil(this.#nextAt, this.#nextAt + 3 * beat)
+  }
+
+  /** Somewhere between the old tempo and the new one. */
+  #glide() {
+    const goal = paceOf(this.#scene)
+    if (this.#step >= 0) this.#pace += (goal - this.#pace) * GLIDE
+    else this.#pace = ease(this.#from, goal, 1 + this.#step / BRIDGE)
   }
 
   #sixteenthOf() {
     if (this.#nextAt < this.#hushed) {
       this.#nextAt = this.#hushed
+      this.#scene = this.#viewed
       this.#begin()
       return
-    }
-    // A bridge begins with the next beat, and carries the rhythm over to the other tune.
-    if (this.#turning && this.#step % 4 === 0) {
-      this.#begin()
-      this.#step = -BRIDGE
-      this.#due = bridge(this.#scene, this.#bar, this.#seed)
     }
     if (this.#step === 0) {
       if (this.#bar % PART === 0) this.#games = this.#scene.games
@@ -239,11 +275,15 @@ export class Band {
       this.#due.push(...compose(scene, this.#bar, this.#seed))
     }
 
-    this.#pace += (paceOf(this.#scene) - this.#pace) * GLIDE
+    const waits = this.#viewed.page !== this.#scene.page && this.#nextAt >= this.#turnAt
+    if (waits && this.#step >= 0 && this.#step % (STEPS / 2) === 0) this.#turn()
+
+    this.#glide()
     const late = this.#step & 1 ? swing(this.#scene) * this.#pace : 0
     for (const note of this.#due) {
       if (note.step !== 0) continue
-      for (const blip of perform(note, this.#nextAt + late, this.#pace)) {
+      const loud = note.loud * (this.#step < 0 ? 1 : arriving(note.voice, this.#since))
+      for (const blip of perform({ ...note, loud }, this.#nextAt + late, this.#pace)) {
         this.#chip.play(blip, this.#chip.music)
       }
     }
@@ -251,6 +291,7 @@ export class Band {
       note.step === 0 ? [] : [{ ...note, step: note.step - 1 }],
     )
     this.#nextAt += this.#pace
+    if (this.#step >= 0) this.#since++
     if (++this.#step < STEPS) return
     this.#step = 0
     this.#bar++

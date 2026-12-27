@@ -1,5 +1,16 @@
 import { describe, expect, test } from 'vitest'
-import { bridge, BRIDGE, compose, crowd, harmonyAt, partOf, tempo, vary } from './music'
+import {
+  arriving,
+  bridge,
+  BRIDGE,
+  compose,
+  crowd,
+  harmonyAt,
+  leaving,
+  partOf,
+  tempo,
+  vary,
+} from './music'
 import type { Scene, Voice } from './music'
 import { fitted, keyOf } from './scale'
 import { PART, pieces, STEPS, type Chord, type Page } from './score'
@@ -161,6 +172,24 @@ test('a bridge climbs up to the tune that it leads to', () => {
     const goal = lead(scene({ page }), 0)[0]!.pitch
     expect(goal - run.at(-1)!).toBeLessThanOrEqual(2)
     expect(notes.every(({ step }) => step < BRIDGE)).toBe(true)
+  }
+})
+
+test('one tune leaves before another one comes near', () => {
+  const old = leaving(compose(scene(), 3, 1))
+  const next = bridge(scene({ page: 'pipes' }), 0, 1)
+  const last = Math.max(...old.map(({ step }) => step))
+  const tuned = next.filter(({ voice }) => !drums.includes(voice))
+  expect(Math.min(...tuned.map(({ step }) => step))).toBeGreaterThan(last)
+  const [first, end] = [old.filter(({ step }) => step === 0), old.filter(({ step }) => step > 5)]
+  const loudest = (notes: typeof old) => Math.max(...notes.map(({ loud }) => loud))
+  expect(loudest(end)).toBeLessThan(0.6 * loudest(first))
+
+  expect(arriving('lead', 0)).toBe(1)
+  for (const voice of ['bass', 'pattern', 'snare'] as Voice[]) {
+    expect(arriving(voice, 0)).toBeLessThan(0.75)
+    expect(arriving(voice, 16)).toBeGreaterThan(arriving(voice, 0))
+    expect(arriving(voice, 1000)).toBe(1)
   }
 })
 

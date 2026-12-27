@@ -58,6 +58,8 @@ const WIDEST = 2
 /** Where the music loses its high tones, in hertz. */
 const BRIGHT = 6500
 const DIM = 1800
+/** The same between two tunes, so that one seems to walk off before the other comes near. */
+const FAR = 1100
 /** Notes to keep for the next time. Most of them come again within a few bars. */
 const MOST_KEPT = 300
 
@@ -187,6 +189,7 @@ export class Chip {
   readonly effects: GainNode
   /** Takes the edge off the music. */
   readonly #mellow: BiquadFilterNode
+  #clear = BRIGHT
   readonly #all: GainNode
   readonly #kept = new Map<string, AudioBuffer>()
 
@@ -227,7 +230,15 @@ export class Chip {
 
   /** Lets the music fade into the background, or come back. */
   soften(on: boolean) {
-    this.#mellow.frequency.setTargetAtTime(on ? DIM : BRIGHT, this.context.currentTime, 1.5)
+    this.#clear = on ? DIM : BRIGHT
+    this.#mellow.frequency.setTargetAtTime(this.#clear, this.context.currentTime, 1.5)
+  }
+
+  /** The music is far away between two moments, and near again after them. */
+  veil(from: number, until: number) {
+    const { frequency } = this.#mellow
+    frequency.setTargetAtTime(Math.min(FAR, this.#clear), from, (until - from) / 3)
+    frequency.setTargetAtTime(this.#clear, until, 0.35)
   }
 
   play({ at, ...blip }: Blip, into: AudioNode) {
