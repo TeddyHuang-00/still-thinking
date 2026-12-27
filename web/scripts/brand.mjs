@@ -12,7 +12,7 @@ const server = await createServer({ server: { middlewareMode: true }, logLevel: 
 const { pageIcons } = await server.ssrLoadModule('/src/ui/icons.ts')
 const { default: book } = await server.ssrLoadModule('/src/themes/book/index.ts')
 await server.close()
-const { background, text, textSoft, games } = book.palettes.light
+const { background, text, textSoft, line, games } = book.palettes.light
 
 const browser = await chromium.launch()
 const page = await browser.newPage()
@@ -31,11 +31,16 @@ async function draw(path, width, height, html) {
 const square = icon.replace('rx="6"', '')
 await draw('touch-icon.png', 180, 180, `<div style="width:180px">${square}</div>`)
 
-const tiles = Object.entries(games).map(
-  ([game, { accent, onAccent }]) => `<svg viewBox="0 0 24 24" style="width:58px;padding:26px;
+// Only the first few: the rest is for the player to find.
+const known = ['mines', 'merge', 'tower']
+const tile = 'width:58px;height:58px;padding:26px;'
+const tiles = known
+  .map((game) => [game, games[game]])
+  .map(
+    ([game, { accent, onAccent }]) => `<svg viewBox="0 0 24 24" style="${tile}
     background:${accent};fill:none;stroke:${onAccent};stroke-width:1.8;stroke-linecap:round;
     stroke-linejoin:round"><path d="${pageIcons[game]}"/></svg>`,
-)
+  )
 await draw(
   'preview.png',
   1200,
@@ -46,8 +51,9 @@ await draw(
       white-space:nowrap">Still Thinking<span style="display:inline-flex;gap:14px;margin-left:20px">
       ${'<i style="width:18px;height:18px;background:currentColor"></i>'.repeat(3)}</span></div>
     <div style="margin-top:34px;font-size:38px;color:${textSoft}">Small puzzles for while the AI thinks.<br>
-      Or let the bots solve them.</div>
-    <div style="margin-top:auto;display:flex;justify-content:space-between">${tiles.join('')}</div>
+      Or let the agents solve them.</div>
+    <div style="margin-top:auto;display:flex;gap:42px">${tiles.join('')}
+      ${`<div style="${tile}border:3px dashed ${line};margin:-3px"></div>`.repeat(3)}</div>
   </div>`,
 )
 await browser.close()
