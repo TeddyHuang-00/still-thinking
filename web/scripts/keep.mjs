@@ -25,6 +25,8 @@ const START = Number(process.env.START ?? 0)
 
 async function get(path) {
   const response = await fetch(`${SITE}${path}`)
+  // Caches remember for hours that something is missing.
+  if (response.status === 404) return
   const cached = Date.now() / 1000 - Number(response.headers.get('age') ?? 0)
   // Built files have another name whenever they change.
   if (cached < START && named(`/${path}`).length === 0) {
@@ -33,7 +35,6 @@ async function get(path) {
     await sleep(30_000)
     return get(path)
   }
-  if (response.status === 404) return
   if (!response.ok) throw new Error(`${path}: ${response.status}`)
   return Buffer.from(await response.arrayBuffer())
 }
