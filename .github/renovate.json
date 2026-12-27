@@ -1,0 +1,26 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommitTypeAll(chore)", ":automergeAll"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on monday"]
+  },
+  "packageRules": [
+    {
+      "description": "One PR a week for all patches",
+      "matchUpdateTypes": ["patch"],
+      "groupName": "patches",
+      "schedule": ["before 6am on monday"]
+    },
+    {
+      "description": "A PR for every minor and major update",
+      "matchUpdateTypes": ["minor", "major"],
+      "groupName": null
+    },
+    {
+      "description": "Bump the manifest range in Cargo.toml",
+      "matchManagers": ["cargo"],
+      "rangeStrategy": "bump"
+    }
+  ]
+}
