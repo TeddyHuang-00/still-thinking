@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@fontsource-variable/besley':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@fontsource-variable/libre-franklin':
         specifier: 5.3.1
         version: 5.3.1
@@ -246,8 +246,8 @@ packages:
     peerDependencies:
       playwright-core: '>= 1.0.0'
 
-  '@fontsource-variable/besley@5.3.1':
-    resolution: {integrity: sha512-DEOf6CiIKUJfkiq8CRxTryBik7EYlaSRySL+84daXJv5JUYLVtkpNkzVIO6gyjTdwkVu0OZq6a+gn/U6ViJ2/g==}
+  '@fontsource-variable/besley@6.0.0':
+    resolution: {integrity: sha512-kNFyw4RbeskYAWcbOHU3XG3R37qHxjh389GRfEqTg0f1JmwFYaDQp6ae3IYjTx9lT0grQJmY6G0RG8iiYF17Nw==}
 
   '@fontsource-variable/libre-franklin@5.3.1':
     resolution: {integrity: sha512-pjWTrc/QID+z7QxHO8mwSiOnRJyu1fPNm85fOQjbtOQjPRl5keeoHryOqu5zeeUx8pf45FfaImVsBzJNgvAQJg==}
@@ -998,7 +998,7 @@ snapshots:
       axe-core: 4.14.1
       playwright-core: 1.66.1
 
-  '@fontsource-variable/besley@5.3.1': {}
+  '@fontsource-variable/besley@6.0.0': {}
 
   '@fontsource-variable/libre-franklin@5.3.1': {}
 
