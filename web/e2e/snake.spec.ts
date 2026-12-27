@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { busyGame, go, loadSave, open, plainSnake, stock, test, upgrade } from './helpers'
+import { busyGame, go, loadSave, open, plainSnake, stock, openMenu, test, upgrade } from './helpers'
 
 const court = (page: Page) => page.locator('[data-head]')
 const head = async (page: Page) => Number(await court(page).getAttribute('data-head'))
@@ -52,7 +52,7 @@ test('nothing moves while the player looks elsewhere', async ({ page }) => {
   await expect(status(page)).toHaveText('Paused. Any turn goes on.')
   await page.getByRole('button', { name: 'New run' }).click()
   await page.keyboard.press('ArrowDown')
-  await page.getByRole('button', { name: 'Backup' }).click()
+  await openMenu(page)
   await page.waitForTimeout(1500)
   await page.getByRole('button', { name: 'Close' }).click()
   await expect(status(page)).toHaveText('Paused. Any turn goes on.')

@@ -24,8 +24,8 @@ test('a chain of wins can be banked', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame({ stock: { ore: 0, alloy: 0, hours: 0, charge: 0 } }))
   await expect(page.getByRole('button', { name: 'Next board pays ×1.5' })).toBeVisible()
-  await page.getByRole('button', { name: 'Bank 9,001 ore' }).click()
-  await expect(stock(page, 'ore')).toHaveText(/^9,\d+$/)
+  await page.getByRole('button', { name: 'Bank 5,531 ore' }).click()
+  await expect(stock(page, 'ore')).toHaveText(/^5,\d+$/)
   await expect(page.getByRole('button', { name: /^Bank/ })).toBeHidden()
 })
 

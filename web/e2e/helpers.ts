@@ -32,12 +32,18 @@ export const board = (page: Page) =>
 export async function open(page: Page, path = '/') {
   await page.addInitScript(() => {
     localStorage.setItem(
-      'back-page:met',
+      'still-thinking:met',
       JSON.stringify(['mines', 'merge', 'tower', 'snake', 'sudoku', 'pipes', 'nonogram']),
     )
   })
   await page.goto(path)
   await expect(cell(page, 0)).toBeVisible()
+}
+
+/** One of the saves that the engine is tested with. */
+function sample(name = '') {
+  const path = join(import.meta.dirname, `../../crates/engine/tests/saves/v1${name}.json`)
+  return JSON.parse(readFileSync(path, 'utf8'))
 }
 
 /** A small board, one safe dig (square 63) away from being solved. */
@@ -46,30 +52,30 @@ export function almostSolved(): string {
     Array.from({ length: 64 }, (_, index) => (cells.includes(index) ? '1' : '0')).join('')
   const mined = [0, 2, 4, 6, 9, 16, 20, 32, 34, 48]
   const safe = Array.from({ length: 63 }, (_, index) => index).filter((i) => !mined.includes(i))
-  const save = {
-    version: 1,
-    game: {
-      rng: { state: 1, stream: 109 },
-      mines: {
-        size: 'small',
-        board: {
-          grid: { width: 8, height: 8 },
-          mines: 10,
-          status: 'playing',
-          mined: picture(mined),
-          open: picture(safe),
-          flagged: picture([]),
-        },
-        number: 5,
-        solved: 3,
-      },
+  const save = sample('-new')
+  const grid = { ...save.game.mines.board.grid, width: 8, height: 8 }
+  Object.assign(save.game, { clock: Date.now() })
+  Object.assign(save.game.mines, {
+    size: 'small',
+    board: {
+      ...save.game.mines.board,
+      grid,
+      mines: 10,
+      status: 'playing',
+      mined: picture(mined),
+      open: picture(safe),
+      flagged: picture([]),
     },
-  }
+    number: 5,
+    solved: 3,
+  })
   return btoa(JSON.stringify(save))
 }
 
+export const openMenu = (page: Page) => page.getByRole('button', { name: 'Menu' }).click()
+
 export async function loadSave(page: Page, save: string) {
-  await page.getByRole('button', { name: 'Backup' }).click()
+  await openMenu(page)
   await page.getByLabel('Paste a save here').fill(save)
   await page.getByRole('button', { name: 'Replace my game with this' }).click()
 }
@@ -88,17 +94,27 @@ interface Changes {
 }
 
 /** A game with every page open and two bots in each game. */
-export function busyGame({ owned, editions, helping = false, ...changes }: Changes = {}): string {
-  const path = join(import.meta.dirname, '../../crates/engine/tests/saves/v4.json')
-  const save = JSON.parse(readFileSync(path, 'utf8'))
+export function busyGame({
+  owned,
+  editions,
+  stock,
+  helping = false,
+  ...changes
+}: Changes = {}): string {
+  const save = sample()
+  const { sudoku, pipes, nonogram } = sample('-opened').game
+  Object.assign(save.game, { sudoku, pipes, nonogram })
   Object.assign(
     save.game.editions,
     { number: 5, acclaim: 7, lifetime: 2e10, can_forget: true },
     editions,
   )
   Object.assign(save.game, { clock: Date.now() }, changes)
+  Object.assign(save.game.stock, stock)
   save.game.helpers.on.fill(helping)
-  const later = {
+  const usual = {
+    // Needs others that some tests do without.
+    minesDensity: 0,
     sudokuDesk: 1,
     sudokuCrew: 2,
     pipesDesk: 1,
@@ -106,8 +122,13 @@ export function busyGame({ owned, editions, helping = false, ...changes }: Chang
     nonogramDesk: 1,
     nonogramCrew: 2,
   }
-  const levels = Object.entries<number>({ ...save.game.owned, ...later, ...owned })
+  const levels = Object.entries<number>({ ...save.game.owned, ...usual, ...owned })
   save.game.owned = Object.fromEntries(levels.filter(([, level]) => level > 0))
+  // Every new board comes with these.
+  sudoku.erasers = owned?.sudokuEraser ?? 0
+  pipes.rubber = owned?.pipesRubber ?? 0
+  nonogram.erasers = owned?.nonogramEraser ?? 0
+  nonogram.rollers = owned?.nonogramRoller ?? 0
   return btoa(JSON.stringify(save))
 }
 

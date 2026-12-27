@@ -40,7 +40,7 @@ test('slides can be taken back and tiles smashed, but only so often', async ({ p
   await openMerge(page)
   await expect(page.locator('[data-row]').first()).toBeAttached()
   const before = await rows(page)
-  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowLeft')
   await expect.poll(() => rows(page)).not.toEqual(before)
   await page.getByRole('button', { name: 'Undo (3)' }).click()
   await expect.poll(() => rows(page)).toEqual(before)

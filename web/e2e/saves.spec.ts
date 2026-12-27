@@ -1,12 +1,12 @@
 import { expect, type Page } from '@playwright/test'
-import { almostSolved, board, cell, loadSave, open, test } from './helpers'
+import { almostSolved, board, cell, loadSave, open, openMenu, test } from './helpers'
 
 /** Reads the stored save, or replaces it if `value` is given. */
 const stored = (page: Page, value?: string) =>
   page.evaluate(
     (value) =>
       new Promise<string>((resolve, reject) => {
-        const opening = indexedDB.open('back-page', 1)
+        const opening = indexedDB.open('still-thinking', 1)
         opening.onerror = () => reject(opening.error)
         opening.onsuccess = () => {
           const transaction = opening.result.transaction('saves', 'readwrite')
@@ -30,7 +30,7 @@ test('a copied save can be loaded in another browser', async ({ browser, browser
   await cell(first, 20).click()
   await expect(cell(first, 20)).toHaveAccessibleName(/clear/)
   const expected = await board(first)
-  await first.getByRole('button', { name: 'Backup' }).click()
+  await openMenu(first)
   await first.getByRole('button', { name: 'Copy save' }).click()
   await expect(first.getByRole('button', { name: 'Copied' })).toBeVisible()
   // Pasting is the one way to read the clipboard that every browser allows.
@@ -70,7 +70,7 @@ test('starting over asks first', async ({ page }) => {
   await open(page)
   await loadSave(page, almostSolved())
   await expect(page.getByText('3 solved')).toBeVisible()
-  await page.getByRole('button', { name: 'Backup' }).click()
+  await openMenu(page)
   await page.getByRole('button', { name: 'Start over…' }).click()
   await page.getByRole('button', { name: 'Erase everything and start over' }).click()
   await expect(page.getByRole('heading', { name: 'Minesweeper No. 1' })).toBeVisible()
