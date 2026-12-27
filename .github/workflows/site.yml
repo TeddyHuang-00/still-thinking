@@ -50,6 +50,8 @@ jobs:
       - run: pnpm check
       - run: pnpm test
       - run: pnpm exec playwright install --with-deps chromium firefox
+      # A loudspeaker that doesn't exist. Without any, Firefox never plays a note.
+      - run: sudo apt-get install -y pulseaudio && pulseaudio --start --exit-idle-time=-1
       # Tests the very files that are published.
       - run: pnpm e2e
         env:
