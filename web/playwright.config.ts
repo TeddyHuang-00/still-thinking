@@ -2,12 +2,16 @@ import { defineConfig, devices } from '@playwright/test'
 
 const port = 4173
 
+/** Where it is about noon now, because some things happen only at certain hours. */
+const ahead = 12 - new Date().getUTCHours()
+const timezoneId = ahead === 0 ? 'Etc/GMT' : `Etc/GMT${ahead > 0 ? '-' : '+'}${Math.abs(ahead)}`
+
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
+  use: { baseURL: `http://localhost:${port}`, timezoneId, trace: 'retain-on-failure' },
   projects: [
     { name: 'desktop', use: devices['Desktop Chrome'], testIgnore: '**/touch.spec.ts' },
     { name: 'firefox', use: devices['Desktop Firefox'], testIgnore: '**/touch.spec.ts' },
