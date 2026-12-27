@@ -1,0 +1,163 @@
+/**
+ * Whether and how loud the game sounds. Browsers allow sound only after the player has
+ * touched something, so the band is fetched then, and the page loads without it.
+ */
+import { engine } from '../engine/client.svelte'
+import type { Band } from './band'
+import type { Effect } from './effects'
+import type { Scene } from './music'
+
+const STORAGE_KEY = 'still-thinking:sound'
+/** The music calms down after this much time without a touch. */
+const CALM_AFTER_MS = 90_000
+const FADE_MS = 400
+const FETCH_AFTER_MS = 1000
+
+interface Volumes {
+  on: boolean
+  /** From 0 to 1. */
+  music: number
+  effects: number
+}
+
+const usual: Volumes = { on: true, music: 0.45, effects: 0.7 }
+
+function remembered(): Volumes {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
+    const { on, music, effects } = { ...usual, ...(saved as Partial<Volumes>) }
+    const volume = (level: unknown, otherwise: number) =>
+      typeof level === 'number' && level >= 0 && level <= 1 ? level : otherwise
+    return {
+      on: on !== false,
+      music: volume(music, usual.music),
+      effects: volume(effects, usual.effects),
+    }
+  } catch {
+    return usual
+  }
+}
+
+const fetchBand = () => import('./band')
+
+class Sound {
+  volumes = $state.raw(remembered())
+  /** Whether nothing is heard at all. */
+  muted = $derived(!this.volumes.on || this.volumes.music + this.volumes.effects === 0)
+  calm = $state(false)
+  #context?: AudioContext
+  #band?: Band
+  #scene?: Scene
+  #fetched?: (scene: Scene) => Band
+  #movedAt = 0
+  #rest?: ReturnType<typeof setTimeout>
+  #sleep?: ReturnType<typeof setTimeout>
+
+  /** Listens for the first touch, and for whatever happens in the game. */
+  start() {
+    // Phones count a touch only once the finger is up again.
+    for (const kind of ['pointerup', 'keydown', 'click'] as const) {
+      addEventListener(kind, () => this.#stir(), { capture: true, passive: true })
+    }
+    addEventListener('click', (event) => this.#click(event))
+    document.addEventListener('visibilitychange', () => this.#rouse())
+    // The first touch should be heard as well, without holding up the page.
+    if (!this.muted) setTimeout(() => fetchBand().catch(() => {}), FETCH_AFTER_MS)
+    engine.onact.push(() => (this.#movedAt = performance.now()))
+    engine.onchange = (before, after) => {
+      if (!this.muted) this.#band?.hear(before, after, performance.now() - this.#movedAt)
+    }
+  }
+
+  /** Tells the band what to play for. Without a game there is no music. */
+  follow(scene: Scene | undefined) {
+    this.#scene = scene
+    this.#rouse()
+    if (!scene) return
+    if (this.#band) this.#band.follow(scene)
+    else this.#gather()
+  }
+
+  play(effect: Effect, size?: number) {
+    if (!this.muted) this.#band?.play(effect, size)
+  }
+
+  set(change: Partial<Volumes>) {
+    this.volumes = { ...this.volumes, ...change }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.volumes))
+    } catch {
+      // The browser refuses to store anything.
+    }
+    this.#wake()
+    this.#tune()
+  }
+
+  /** Switches everything off, or on again. */
+  toggle() {
+    const { music, effects } = this.volumes
+    if (!this.muted) return this.set({ on: false })
+    // Somebody who has turned both down to nothing still wants to hear something.
+    this.set(music + effects === 0 ? usual : { on: true })
+    this.play('hello')
+  }
+
+  #wake() {
+    if (this.muted) return
+    if (!this.#context) {
+      // Lets the player's own music go on, where the browser knows how.
+      const session = (navigator as { audioSession?: { type: string } }).audioSession
+      if (session) session.type = 'ambient'
+      this.#context = new AudioContext({ latencyHint: 'interactive' })
+      const context = this.#context
+      fetchBand().then(
+        ({ Band }) => {
+          this.#fetched = (scene) => new Band(context, scene)
+          this.#gather()
+        },
+        // The game goes on without.
+        () => {},
+      )
+    }
+    this.#rouse()
+  }
+
+  /** The band begins once it is there, and there is something to play for. */
+  #gather() {
+    if (this.#band || !this.#scene) return
+    this.#band = this.#fetched?.(this.#scene)
+    this.#tune()
+  }
+
+  #tune() {
+    const { on, music, effects } = this.volumes
+    this.#band?.volume(on ? music : 0, on ? effects : 0)
+    clearTimeout(this.#sleep)
+    // Nobody pays for silence with their battery.
+    this.#sleep = setTimeout(() => this.#rouse(), FADE_MS)
+  }
+
+  /** Sounds only while there is something to hear, and somebody to hear it. */
+  #rouse() {
+    const wanted = !this.muted && !document.hidden && this.#scene
+    const change = wanted ? this.#context?.resume() : this.#context?.suspend()
+    change?.catch(() => {})
+  }
+
+  /** Somebody is there. */
+  #stir() {
+    this.calm = false
+    clearTimeout(this.#rest)
+    this.#rest = setTimeout(() => (this.calm = true), CALM_AFTER_MS)
+    this.#wake()
+  }
+
+  /** Buttons tick. What they do is heard on top of it. */
+  #click({ target }: MouseEvent) {
+    const button = (target as Element).closest?.('button, input, a, summary')
+    if (!button || button.matches('[data-cell], [data-peg]')) return
+    this.play(button.getAttribute('aria-disabled') === 'true' ? 'no' : 'tick')
+  }
+}
+
+export const sound = new Sound()
