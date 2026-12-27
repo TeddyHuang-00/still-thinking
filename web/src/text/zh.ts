@@ -477,6 +477,100 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => '副驾会自己开下一幅',
     tip: '副驾现在会一幅接一幅地画。',
   },
+  arrowsDesk: { name: '箭头', effect: () => '产出信号' },
+  arrowsYield: { name: '信号增强', effect: multiplies('信号') },
+  arrowsCrew: { name: '部署智能体', effect: crew },
+  arrowsPace: { name: '智能体提速', effect: pace },
+  arrowsLogic: {
+    name: '教它往前看',
+    effect: levels('智能体先看前面通不通', '智能体会把连锁接下去', '智能体会先铺好一条长连锁'),
+    tip: '智能体变聪明了。你自己盘面上的副驾也一起学会了。',
+  },
+  arrowsTrace: {
+    name: '调用栈',
+    effect: () => '看得出哪些箭头能走',
+    tip: '有颜色的箭头，前面是通的。',
+  },
+  arrowsSizes: {
+    name: '更大的盘面',
+    effect: levels(
+      '解锁 7 × 8，智能体也能用',
+      '解锁 9 × 11，智能体也能用',
+      '解锁 12 × 15，智能体也能用',
+    ),
+    tip: '在盘面下方选大小。盘面越大，收益越高。',
+  },
+  arrowsFlush: {
+    name: '清空缓冲',
+    effect: () => '谁也不挡谁的时候，剩下的自己走光',
+    tip: '解开最后一个结，其余的就不用管了。',
+  },
+  arrowsGrace: {
+    name: '软失败',
+    effect: (_, next) => `每盘有 ${next} 次点错不会断连锁`,
+    tip: '最先点到的几支走不了的箭头，不影响连锁。',
+  },
+  arrowsChain: {
+    name: '尾调用',
+    effect: (now, next) => `连锁每多一支 +${100 + 50 * now}% → +${100 + 50 * next}%`,
+    tip: '长连锁更值钱了。动手之前，先往后多看几步。',
+  },
+  arrowsBuffer: {
+    name: '缓冲区',
+    effect: (_, next) =>
+      next === 1 ? '早一步腾出路的箭头，也能接上连锁' : `早 ${next} 步腾出路的也行`,
+    tip: '漏掉一支也不要紧，下一步还能接回来。',
+  },
+  arrowsForce: {
+    name: '强制放行',
+    effect: (_, next) => `挡着也能走，每盘 ${next} 次`,
+    tip: '选好强制放行，再点随便哪支箭头。它不会断连锁。',
+    key: 'R',
+  },
+  arrowsHelper: {
+    name: '副驾',
+    effect: (_, next) => `替你放走箭头，${every(next)}`,
+    tip: '只要页面开着，它就在你的盘面上帮忙，也会接着你的连锁走。',
+  },
+  arrowsNext: {
+    name: 'while (true)',
+    effect: () => '副驾会自己开下一盘',
+    tip: '副驾现在会一盘接一盘地玩。',
+  },
+  hooks: {
+    name: '钩子',
+    effect: (now, next) =>
+      now === 0 ? '自己写一条规则：每当发生这个，就做那个' : `${now} → ${next} 个`,
+    tip: '就写在这一页。它对所有游戏都有效，你不在的时候也照样干活。',
+  },
+  hookEffects: {
+    name: '工具调用',
+    effect: levels(
+      '钩子能让智能体加班',
+      '钩子能开超频',
+      '钩子能替你买东西',
+      '钩子能刷新你的上下文',
+      '钩子能训练新版本',
+    ),
+    tip: '钩子又多会了一样。它要是触发了另一个钩子，后面那个会更强。',
+  },
+  hookEvents: {
+    name: '事件监听',
+    effect: levels(
+      '钩子能听见智能体赢了一盘',
+      '钩子能听见你连赢五盘',
+      '钩子能听见超频',
+      '钩子能听见买了东西',
+      '钩子能听见你回来了',
+      '钩子能听见新版本开始',
+    ),
+    tip: '钩子又多了一样可等的。越难得的，力气越大。',
+  },
+  hookGain: { name: '放大器', effect: multiplies('每个钩子') },
+  hookRelay: {
+    name: '中继器',
+    effect: (now, next) => `前面每多一个钩子 +${times(now * 100)}% → +${times(next * 100)}%`,
+  },
   mainStrength: {
     name: '吞吐量',
     effect: (now, next) => `上游每个智能体 +${times(now * 100)}% → +${times(next * 100)}%`,
@@ -492,6 +586,7 @@ const places: Record<GameId, string> = {
   sudoku: '图书馆',
   pipes: '交换机房',
   nonogram: '暗房',
+  arrows: '中控室',
 }
 
 /** Why a save can't be opened. */
@@ -625,6 +720,7 @@ export const zh: Text = {
     sudoku: '数独',
     pipes: '接水管',
     nonogram: '数织',
+    arrows: '箭头',
   },
   place: (game, number) => `${places[game]} #${number}`,
   lead: (name) => `${name}：`,
@@ -641,6 +737,7 @@ export const zh: Text = {
     insight: 'Token',
     flow: '带宽',
     plates: '像素',
+    signals: '信号',
   },
   rate: (each) => (each === 0 ? '' : `${each > 0 ? '+' : '−'}${amount(Math.abs(each))}/秒`),
   amount,
@@ -791,6 +888,20 @@ export const zh: Text = {
         ['长按', '打叉'],
       ],
     },
+    arrows: {
+      cards: [
+        '让所有箭头都离开盘面。',
+        '前面没有东西挡着，箭头才走得掉。',
+        '接着放走刚腾出路的那支，就能连成一串，一支比一支值钱。',
+      ],
+      mouse: [['点击', '放走箭头']],
+      keys: [
+        ['←↑↓→', '移动'],
+        ['Enter', '放走箭头'],
+        ['N', '新的一盘'],
+      ],
+      touch: [['轻点', '放走箭头']],
+    },
   },
   tip: { close: '知道了' },
   helper: '副驾',
@@ -849,6 +960,10 @@ export const zh: Text = {
     patches: (tiles) => ({
       label: `补丁 ×${tiles}`,
       about: '每一盘允许这么多格没有水。',
+    }),
+    grace: (taps) => ({
+      label: `软失败 ×${taps}`,
+      about: '这一盘点到走不了的箭头，还有这么多次不会断连锁。',
     }),
     solved: (boards) => ({
       label: `解开 ${count(boards)} 盘`,
@@ -914,6 +1029,7 @@ export const zh: Text = {
     sudoku: { name: '需求又加了', about: '两条对角线上，每个数字也只出现一次。' },
     pipes: { name: '本地回环', about: '水管从左边出去，从右边回来。' },
     nonogram: { name: '数据缺失', about: '有些行和列看不到数字。' },
+    arrows: { name: '死锁', about: '有些箭头两两绑在一起，要走一起走。' },
   },
   copied: '已复制',
   copyFailed: '浏览器不允许复制',

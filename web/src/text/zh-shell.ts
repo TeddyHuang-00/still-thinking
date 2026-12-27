@@ -87,6 +87,8 @@ export const zh: ShellWords = {
     crossSquare: '打叉',
     roll: '涂满一整条',
     frame: '想起一幅画',
+    send: '放走一支箭头',
+    override: '挡着也放走一支',
 
     help: '就是这张表，也可以问某个命令',
     ls: '这里有什么',
@@ -105,6 +107,8 @@ export const zh: ShellWords = {
     learn: '学一项技能，或者开关它',
     forget: '忘掉所有技能',
     generation: '更大的重来',
+    when: '写一个钩子',
+    hooks: '看看你的钩子，或者开关它们',
     rules: '这个游戏怎么玩',
     log: '贴纸和统计',
     menu: '设置和存档',

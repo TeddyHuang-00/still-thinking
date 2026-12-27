@@ -527,6 +527,107 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => 'Your copilot starts the next picture',
     tip: 'Your copilot now goes from picture to picture.',
   },
+  arrowsDesk: { name: 'Arrows', effect: () => 'Pays signals' },
+  arrowsYield: { name: 'Signal boost', effect: multiplies('signals') },
+  arrowsCrew: { name: 'Deploy an agent', effect: crew },
+  arrowsPace: { name: 'Faster agents', effect: pace },
+  arrowsLogic: {
+    name: 'Teach foresight',
+    effect: levels(
+      'Agents look whether the way is clear',
+      'Agents follow a chain once it starts',
+      'Agents clear the way for a long chain first',
+    ),
+    tip: 'Your agents just got smarter. Your copilot learns the same.',
+  },
+  arrowsTrace: {
+    name: 'Stack trace',
+    effect: () => 'Shows which arrows can leave',
+    tip: 'Arrows in colour have a clear way.',
+  },
+  arrowsSizes: {
+    name: 'Larger boards',
+    effect: levels(
+      '7 × 8, for you and your agents',
+      '9 × 11, for you and your agents',
+      '12 × 15, for you and your agents',
+    ),
+    tip: 'Pick the size below the board. Large boards pay far more.',
+  },
+  arrowsFlush: {
+    name: 'Flush',
+    effect: () => 'Once no arrow blocks another, they all leave',
+    tip: 'Undo the last knot, and the rest goes by itself.',
+  },
+  arrowsGrace: {
+    name: 'Soft fail',
+    effect: (_, next) =>
+      `${next === 1 ? 'One blocked tap' : `${next} blocked taps`} a board won’t break a chain`,
+    tip: 'Your first taps on blocked arrows leave the chain alone.',
+  },
+  arrowsChain: {
+    name: 'Tail calls',
+    effect: (now, next) => `Each link adds +${100 + 50 * now}% → +${100 + 50 * next}%`,
+    tip: 'Long chains pay far more now. Look ahead before you start one.',
+  },
+  arrowsBuffer: {
+    name: 'Buffer',
+    effect: (_, next) =>
+      next === 1
+        ? 'An arrow set free one move earlier carries on a chain, too'
+        : `So does one set free ${next} moves earlier`,
+    tip: 'Miss a link, and you can still pick it up with the next move.',
+  },
+  arrowsForce: {
+    name: 'Override',
+    effect: (_, next) => `Sends off a blocked arrow, ${repeats(next)} a board`,
+    tip: 'Pick Override, then any arrow. It never breaks a chain.',
+    key: 'R',
+  },
+  arrowsHelper: {
+    name: 'Copilot',
+    effect: (_, next) => `Sends off arrows for you, ${every(next)}`,
+    tip: 'It works on your board while this page is open, and follows your chains.',
+  },
+  arrowsNext: {
+    name: 'while (true)',
+    effect: () => 'Your copilot starts the next board',
+    tip: 'Your copilot now goes from board to board.',
+  },
+  hooks: {
+    name: 'Hooks',
+    effect: (now, next) =>
+      now === 0 ? 'A rule of your own: when this happens, do that' : `${now} → ${next} hooks`,
+    tip: 'Write it on this page. It works in every game, and also while you’re away.',
+  },
+  hookEffects: {
+    name: 'Tool use',
+    effect: levels(
+      'Hooks can put agents to work overtime',
+      'Hooks can start a turbo',
+      'Hooks can go shopping',
+      'Hooks can refresh your context',
+      'Hooks can train a new version',
+    ),
+    tip: 'Your hooks can do one thing more. When it sets off another hook, that one is stronger.',
+  },
+  hookEvents: {
+    name: 'Event listener',
+    effect: levels(
+      'Hooks notice when agents win',
+      'Hooks notice five wins in a row',
+      'Hooks notice a turbo',
+      'Hooks notice what is bought',
+      'Hooks notice when you come back',
+      'Hooks notice a new version',
+    ),
+    tip: 'Your hooks can wait for one thing more. Some rare ones are far stronger.',
+  },
+  hookGain: { name: 'Amplifier', effect: multiplies('for every hook') },
+  hookRelay: {
+    name: 'Repeater',
+    effect: (now, next) => `+${times(now * 100)}% → +${times(next * 100)}% for each hook before it`,
+  },
   mainStrength: {
     name: 'Throughput',
     effect: (now, next) => `+${times(now * 100)}% → +${times(next * 100)}% for each agent upstream`,
@@ -541,6 +642,7 @@ const games: Record<GameId, string> = {
   sudoku: 'Sudoku',
   pipes: 'Pipes',
   nonogram: 'Nonogram',
+  arrows: 'Arrows',
 }
 
 /** Where each game is played, as far as anybody can tell. */
@@ -552,6 +654,7 @@ const places: Record<GameId, string> = {
   sudoku: 'Library',
   pipes: 'Switchboard',
   nonogram: 'Darkroom',
+  arrows: 'Control room',
 }
 
 /** Why a save can't be opened. */
@@ -716,6 +819,7 @@ export const en = {
     insight: 'Tokens',
     flow: 'Bandwidth',
     plates: 'Pixels',
+    signals: 'Signals',
   },
   rate: (each: number) => (each === 0 ? '' : `${each > 0 ? '+' : '−'}${amount(Math.abs(each))}/s`),
   amount,
@@ -868,6 +972,20 @@ export const en = {
         ['Hold', 'cross out'],
       ],
     },
+    arrows: {
+      cards: [
+        'Send every arrow off the board.',
+        'An arrow only leaves if nothing is in its way.',
+        'Carry on with the one you have just set free. Each link of a chain pays more.',
+      ],
+      mouse: [['Click', 'send off']],
+      keys: [
+        ['←↑↓→', 'move'],
+        ['Enter', 'send off'],
+        ['N', 'new board'],
+      ],
+      touch: [['Tap', 'send off']],
+    },
   } satisfies { open: string; close: string; tools: string } & Record<GameId, HowTo>,
   tip: { close: 'Got it' },
   helper: 'Copilot',
@@ -930,6 +1048,10 @@ export const en = {
     patches: (tiles: number) => ({
       label: tiles === 1 ? '1 patch' : `${tiles} patches`,
       about: 'As many tiles may stay dry on every board.',
+    }),
+    grace: (taps: number) => ({
+      label: taps === 1 ? '1 soft fail' : `${taps} soft fails`,
+      about: 'As many taps on blocked arrows won’t break a chain on this board.',
     }),
     solved: (boards: number) => ({
       label: `${count(boards)} solved`,
@@ -1020,6 +1142,7 @@ export const en = {
     sudoku: { name: 'Scope creep', about: 'Both diagonals hold every digit once, too.' },
     pipes: { name: 'Loopback', about: 'Pipes leave on the left and come back on the right.' },
     nonogram: { name: 'Missing data', about: 'Some rows and columns don’t tell their clue.' },
+    arrows: { name: 'Deadlock', about: 'Some arrows are tied in pairs and only leave together.' },
   } satisfies Record<GameId, { name: string; about: string }>,
   copied: 'Copied',
   copyFailed: 'The browser blocked copying',

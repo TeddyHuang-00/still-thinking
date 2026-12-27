@@ -96,6 +96,8 @@ export const en = {
     crossSquare: 'cross out a square',
     roll: 'paint a whole line',
     frame: 'try to remember a picture',
+    send: 'send off an arrow',
+    override: 'send one off, whatever is in its way',
 
     help: 'this list, or more about one command',
     ls: 'what there is',
@@ -114,6 +116,8 @@ export const en = {
     learn: 'learn a skill, or switch it on and off',
     forget: 'unlearn everything',
     generation: 'the long reset',
+    when: 'write a hook',
+    hooks: 'your hooks, and switching them on and off',
     rules: 'how to play this game',
     log: 'stickers and statistics',
     menu: 'settings and your save',

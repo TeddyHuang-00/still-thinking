@@ -1,4 +1,4 @@
-import type { Perk, SetView, Talent, Upgrade } from '../engine/protocol'
+import type { HookEffect, HookEvent, Perk, SetView, Talent, Upgrade } from '../engine/protocol'
 import { multiplies, type Effect } from './en'
 import { count, duration, price, times } from './format'
 
@@ -223,6 +223,70 @@ export const en = {
       blank: 'open',
     },
   },
+  arrows: {
+    playing: (left: number, chain: number) =>
+      `${left === 1 ? '1 arrow' : `${left} arrows`} left${chain > 1 ? ` · chain of ${chain}` : ''}`,
+    bumped: 'Something is in the way.',
+    done: (longest: number) => `All gone! Longest chain: ${longest}`,
+    stamp: 'Cleared',
+    newBoard: 'New board',
+    size: 'Board size',
+    sizes: { small: '5 × 5', medium: '7 × 8', large: '9 × 11', huge: '12 × 15' },
+    tool: 'Tool',
+    tools: { launch: 'Send off', force: (left: number) => `Override (${left})` },
+    board: (width: number, height: number) => `Arrows, ${width} by ${height}`,
+    headings: { up: 'up', right: 'right', down: 'down', left: 'left' },
+    arrow: (heading: string, row: number, column: number, notes: string[]) =>
+      `Points ${heading}, row ${row}, column ${column}${notes.map((note) => `, ${note}`).join('')}`,
+    free: 'the way is clear',
+    link: 'carries on the chain',
+    tied: 'tied to another',
+  },
+  hooks: {
+    heading: 'Hooks',
+    about: 'What one hook does can set off the next one.',
+    title: (hook: number) => `Hook ${hook}`,
+    when: 'When',
+    then: 'then',
+    event: 'What happens',
+    effect: 'What to do',
+    game: 'Game',
+    events: {
+      win: 'you win at',
+      clock: 'ten minutes pass',
+      crew: 'agents win at',
+      streak: 'you win five in a row',
+      surge: 'a turbo starts',
+      bought: 'something is bought',
+      back: 'you come back',
+      edition: 'a new version starts',
+    } satisfies Record<HookEvent, string>,
+    effects: {
+      solve: 'solve a board of',
+      work: 'rush the agents of',
+      surge: 'turbo',
+      buy: 'buy what I can afford',
+      focus: 'refresh my context',
+      edition: 'train a new version',
+    } satisfies Record<HookEffect, string>,
+    /** What a hook brings, as seconds or as a share of the pay. */
+    brings: {
+      solve: (amount: number) => `for ×${times(amount)} of the pay`,
+      work: (seconds: number) => `${duration(seconds)} of work at once`,
+      surge: (seconds: number) => `for ${duration(seconds)}`,
+      buy: () => 'cheapest first',
+      focus: (seconds: number) => `${duration(seconds)} of fresh context`,
+      edition: () => 'once that doubles your parameters',
+    } satisfies Record<HookEffect, (amount: number) => string>,
+    hourly: 'for each hour away',
+    next: (hook: number, relay: number) => `sets off hook ${hook}, +${times(relay * 100)}%`,
+    rest: (seconds: number) => `rests for ${duration(seconds)}`,
+    unknown: 'This one has to be learnt again first.',
+    write: 'Write a hook',
+    free: (hooks: number) => `${hooks} left`,
+    full: 'Your hooks have to learn one more thing first.',
+    remove: (hook: number) => `Remove hook ${hook}`,
+  },
   main: {
     heading: 'Pipeline',
     about: (strength: number) =>
@@ -282,7 +346,7 @@ export const en = {
   /** Told once, after the first handover, and in one line from then on. */
   edge: {
     heading: 'This is as far as it goes, for now',
-    body: 'There is no new game after this one yet. Each generation takes longer than the last, on purpose, while more is being made. Take your time, nothing here runs out.',
+    body: 'There is no new game after this one yet. From here on, generations take longer and longer, on purpose, while more is being made. Take your time, nothing here runs out.',
     how: 'To hear about it: on GitHub, choose Watch, Custom, Releases. A star helps others find the game.',
     open: 'Open GitHub',
     close: 'Keep going',
@@ -310,6 +374,7 @@ export const en = {
       guild: { name: 'Scale out', about: 'Room for four more agents in every game.' },
       inForm: { name: 'Always on', about: 'Context stays fresh, and the cache stays warm.' },
       renown: { name: 'Overparameterized', about: 'Twice as many parameters.' },
+      echo: { name: 'Recursion', about: 'Hooks may go round in circles, twice.' },
     } satisfies Record<Perk, { name: string; about: string }>,
   },
   gallery: {
