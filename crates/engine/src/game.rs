@@ -509,8 +509,14 @@ impl Game {
                 }
                 self.set_up(disks);
             }
-            tower::TowerMove::Carry { from, to } => self.carry(Carry { from, to }, false)?,
-            tower::TowerMove::Force { from, to } => self.carry(Carry { from, to }, true)?,
+            tower::TowerMove::Carry { from, to } => {
+                let step = self.tower.meant(Carry { from, to });
+                self.carry(step.ok_or(MoveError::NotNow)?, false)?;
+            }
+            tower::TowerMove::Force { from, to } => {
+                let step = self.tower.meant(Carry { from, to });
+                self.carry(step.ok_or(MoveError::NotNow)?, true)?;
+            }
             tower::TowerMove::Undo => {
                 if !self.owned.has(Upgrade::TowerUndo) {
                     return Err(MoveError::NotNow);
@@ -529,7 +535,7 @@ impl Game {
                 .owned
                 .tower_shape(self.volumes.is_twisted(GameId::Tower))
         };
-        self.tower.set_up(shape, self.loose());
+        self.tower.set_up(shape, self.loose(), &mut self.rng);
     }
 
     fn carry(&mut self, step: Carry, force: bool) -> Result<(), MoveError> {
@@ -1113,10 +1119,11 @@ impl Game {
         let twisted = |game| self.volumes.is_twisted(game);
         self.mines.clear(twisted(GameId::Mines));
         self.merge.clear(twisted(GameId::Merge));
-        self.tower.clear(tower::Shape {
+        let shape = tower::Shape {
             near: twisted(GameId::Tower),
             ..FIRST_TOWER
-        });
+        };
+        self.tower.clear(shape, &mut self.rng);
         self.snake.clear(twisted(GameId::Snake));
         self.sudoku.clear(twisted(GameId::Sudoku));
         self.pipes.clear(twisted(GameId::Pipes));
@@ -1512,7 +1519,7 @@ impl Game {
             board: self.tower.view(),
             shortest: SHORTEST,
             tallest: self.owned.tallest(),
-            hint: guide.then(|| self.tower.tower.next()).flatten(),
+            hint: guide.then(|| self.tower.hint()).flatten(),
         })
     }
 

@@ -6,8 +6,8 @@
 
   const Skin = $derived(appearance.theme!.skins.towerDisk)
   /** The disks on each peg from the bottom up, and a sign in the corner. */
-  const lessons = [
-    { pegs: [[], [], [3, 2, 1]], sign: '→' },
+  const lessons: { pegs: number[][]; sign: string; target?: number }[] = [
+    { pegs: [[], [3, 2, 1], []], sign: '→', target: 2 },
     { pegs: [[3], [1, 2], []], sign: '✗' },
     { pegs: [[3, 2], [], [1]], sign: '7' },
   ]
@@ -17,7 +17,13 @@
 <div class={{ bad: lesson.sign === '✗' }}>
   <strong>{lesson.sign}</strong>
   {#each lesson.pegs as disks, x (x)}
-    <span class="peg" style:--x={x}></span>
+    <span class={['peg', { target: x === lesson.target }]} style:--x={x}></span>
+    {#if x === lesson.target}
+      {#each [3, 2, 1] as disk, level (disk)}
+        <span class="disk place" style:--x={x} style:--level={level} style:--share={disk / 3}
+        ></span>
+      {/each}
+    {/if}
     {#each disks as disk, level (disk)}
       <span class="disk" style:--x={x} style:--level={level} style:--share={disk / 3}>
         <Skin {disk} tallest={3} />
@@ -67,6 +73,15 @@
     width: 4px;
     height: 3.6rem;
     background: var(--line);
+  }
+
+  .target {
+    background: var(--accent);
+  }
+
+  .place {
+    border: 1px dashed var(--accent);
+    border-radius: 0.15rem;
   }
 
   .disk {

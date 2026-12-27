@@ -516,31 +516,31 @@ impl Upgrade {
             Self::MergeNext => tool(Self::MergeHelper, hours, &[60e3]).since_edition(4),
 
             Self::TowerDesk => tool(Self::MergeCrew, alloy, &[1400.0]),
-            Self::TowerCrew => number(Self::TowerDesk, Some(CREW), alloy(2200.0), 8.0),
-            Self::TowerPace => number(Self::TowerCrew, Some(PACES), hours(150.0), 4.0),
+            Self::TowerCrew => number(Self::TowerDesk, Some(CREW), alloy(1600.0), 8.5),
+            Self::TowerPace => number(Self::TowerCrew, Some(PACES), hours(60.0), 5.0),
             Self::TowerDisks => {
                 let heights = Some(u32::from(TALLEST - SHORTEST));
-                number(Self::TowerDesk, heights, alloy(2000.0), 5.0)
+                number(Self::TowerDesk, heights, alloy(500.0), 7.0)
             }
             Self::Nights => {
                 let nights = Some(NIGHTS.len() as u32 - 1);
-                number(Self::TowerDesk, nights, hours(75.0), 6.0)
+                number(Self::TowerDesk, nights, hours(30.0), 8.0)
             }
             Self::Overtime => number(Self::TowerCrew, Some(10), hours(5500.0), 5.0),
             Self::Calendar => number(Self::Nights, None, hours(350.0), 2.0),
             Self::Queue => tool(Self::Nights, hours, &[600.0, 12e3, 1e6, 60e6]),
             Self::Habits => tool(self, ore, &[300e3]).at_once().since_edition(2),
 
-            Self::TowerUndo => tool(Self::TowerDesk, hours, &[30.0]),
-            Self::TowerGuide => tool(Self::TowerUndo, hours, &[60.0]),
-            Self::TowerFlawless => tool(Self::TowerGuide, hours, &[180.0]),
-            Self::TowerGrip => tool(Self::TowerFlawless, alloy, &[60e3, 3.5e9]),
+            Self::TowerUndo => tool(Self::TowerDesk, hours, &[5.0]),
+            Self::TowerGuide => tool(Self::TowerUndo, hours, &[12.0]),
+            Self::TowerFlawless => tool(Self::TowerGuide, hours, &[50.0]),
+            Self::TowerGrip => tool(Self::TowerFlawless, alloy, &[80e3, 3.5e9]),
             Self::TowerPeg => tool(Self::TowerGrip, alloy, &[2e6]),
-            Self::TowerHelper => tool(Self::TowerFlawless, hours, &[3700.0, 4.7e6, 130e6, 10e9]),
+            Self::TowerHelper => tool(Self::TowerFlawless, hours, &[2500.0, 4.7e6, 130e6, 10e9]),
             Self::TowerLoose => tool(Self::TowerPeg, hours, &[60e3, 700e6]).since_edition(3),
             Self::TowerNext => tool(Self::TowerHelper, hours, &[60e3]).since_edition(5),
 
-            Self::SnakeDesk => tool(Self::TowerFlawless, hours, &[650.0]),
+            Self::SnakeDesk => tool(Self::TowerFlawless, hours, &[1300.0]),
             Self::SnakeYield => number(Self::SnakeDesk, None, charge(100.0), 1.6),
             Self::SnakeCrew => number(Self::SnakeDesk, Some(CREW), hours(1500.0), 8.0),
             Self::SnakePace => number(Self::SnakeCrew, Some(PACES), charge(400.0), 4.0),
@@ -633,7 +633,7 @@ impl Upgrade {
     }
 
     /// The game that a tool changes. Some change none in particular.
-    fn game(self) -> Option<GameId> {
+    pub fn game(self) -> Option<GameId> {
         match self {
             Self::MinesLogic
             | Self::MinesChord

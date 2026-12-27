@@ -4,7 +4,7 @@ pub mod plan;
 
 use serde::{Deserialize, Serialize};
 
-use crate::game::MoveError;
+use crate::{game::MoveError, rng::Rng};
 use plan::{Carry, fewest_moves, quickest};
 
 /// Moves spent looking at a finished tower and setting up the next one.
@@ -192,6 +192,8 @@ pub struct TowerView {
     pub near: bool,
     /// The disks on each peg, from the bottom up. Larger numbers are wider.
     pub pegs: Vec<Vec<u8>>,
+    /// The peg that the tower has to get to.
+    pub target: u8,
     pub moves: u32,
     pub fewest: u32,
     pub done: bool,
@@ -219,7 +221,10 @@ struct Past {
 /// The tower being moved by hand, and the record so far.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Desk {
+    /// This one always goes from the first peg to the last.
     pub tower: Tower,
+    /// Where the player sees each of its pegs, so that every tower takes another way.
+    places: Vec<u8>,
     number: u32,
     solved: u32,
     loose: u8,
@@ -237,6 +242,7 @@ impl Desk {
     pub fn new(shape: Shape) -> Self {
         Self {
             tower: Tower::new(shape),
+            places: (0..shape.pegs).collect(),
             number: 1,
             solved: 0,
             loose: 0,
@@ -245,8 +251,9 @@ impl Desk {
         }
     }
 
-    pub fn set_up(&mut self, shape: Shape, loose: u8) {
+    pub fn set_up(&mut self, shape: Shape, loose: u8, rng: &mut Rng) {
         self.tower = Tower::new(shape);
+        self.places = places(shape, &self.places, rng);
         self.number += 1;
         self.loose = loose;
         self.past.clear();
@@ -255,6 +262,22 @@ impl Desk {
     /// Allows one more broken rule on this tower.
     pub fn loosen(&mut self, more: u8) {
         self.loose += more;
+    }
+
+    /// The move of the tower that looks like this one to the player.
+    pub fn meant(&self, Carry { from, to }: Carry) -> Option<Carry> {
+        let peg = |place: u8| self.places.iter().position(|&at| at == place);
+        let (from, to) = (peg(from)? as u8, peg(to)? as u8);
+        Some(Carry { from, to })
+    }
+
+    /// The best next move, as the player sees it.
+    pub fn hint(&self) -> Option<Carry> {
+        let place = |peg: u8| self.places[usize::from(peg)];
+        self.tower.next().map(|Carry { from, to }| Carry {
+            from: place(from),
+            to: place(to),
+        })
     }
 
     /// Returns whether this move finished the tower.
@@ -306,17 +329,22 @@ impl Desk {
     }
 
     /// Clears the desk for a new edition, keeping the record.
-    pub fn clear(&mut self, shape: Shape) {
-        self.set_up(shape, 0);
+    pub fn clear(&mut self, shape: Shape, rng: &mut Rng) {
+        self.set_up(shape, 0, rng);
         self.flawless = 0;
     }
 
     pub fn view(&self) -> TowerView {
+        let mut pegs = vec![vec![]; self.places.len()];
+        for (disks, &place) in self.tower.pegs.iter().zip(&self.places) {
+            pegs[usize::from(place)].clone_from(disks);
+        }
         TowerView {
             disks: self.tower.disks,
             grip: self.tower.grip,
             near: self.tower.near,
-            pegs: self.tower.pegs.clone(),
+            pegs,
+            target: self.places[self.places.len() - 1],
             moves: self.tower.moves,
             fewest: self.tower.fewest_moves(),
             done: self.tower.is_done(),
@@ -334,6 +362,7 @@ impl Desk {
         // Taking everything back must never lift a disk from an empty peg.
         let mut replay = self.tower.clone();
         self.tower.is_valid()
+            && is_seen_whole(&self.places, self.tower.shape())
             && self.flawless <= MOST_FLAWLESS
             && self.past.len() <= replay.moves as usize
             && self.past.iter().rev().all(|Past { step, .. }| {
@@ -348,6 +377,33 @@ impl Desk {
                 possible
             })
     }
+}
+
+/// Where to show the pegs of the next tower: in any order but the last one.
+fn places(shape: Shape, last: &[u8], rng: &mut Rng) -> Vec<u8> {
+    let mut places: Vec<u8> = (0..shape.pegs).collect();
+    if shape.near {
+        // Neighbours have to stay neighbours, so there are only two ways to go.
+        if rng.below(2) == 0 {
+            places.reverse();
+        }
+        return places;
+    }
+    loop {
+        rng.shuffle(&mut places);
+        if places != last {
+            return places;
+        }
+    }
+}
+
+/// Whether every peg has a place of its own that fits the rules.
+fn is_seen_whole(places: &[u8], shape: Shape) -> bool {
+    let mut each = places.to_vec();
+    each.sort_unstable();
+    let apart = |pair: &[u8]| pair[0].abs_diff(pair[1]);
+    each.into_iter().eq(0..shape.pegs)
+        && (!shape.near || places.windows(2).all(|pair| apart(pair) == 1))
 }
 
 /// A bot that moves towers without a wasted move.
@@ -489,7 +545,7 @@ mod tests {
     #[test]
     fn the_loose_rule_saves_moves_and_is_spent() {
         let mut desk = Desk::new(shape(3, 3, 1));
-        desk.set_up(shape(3, 3, 1), 1);
+        desk.set_up(shape(3, 3, 1), 1, &mut Rng::new(1));
         desk.carry(step(0, 1), true).unwrap();
         assert_eq!(desk.view().loose, 1, "that move broke no rule");
         assert_eq!(desk.carry(step(0, 1), false), Err(MoveError::NotNow));
@@ -505,7 +561,7 @@ mod tests {
     fn the_guide_finishes_any_tower_even_after_a_broken_rule() {
         for (disks, pegs, grip) in [(5, 3, 1), (7, 4, 1), (9, 3, 2), (12, 4, 1)] {
             let mut desk = Desk::new(shape(disks, pegs, grip));
-            desk.set_up(shape(disks, pegs, grip), 1);
+            desk.set_up(shape(disks, pegs, grip), 1, &mut Rng::new(1));
             for step in [step(0, 1), step(0, 2), step(0, 1)] {
                 desk.carry(step, true).unwrap();
             }
@@ -523,7 +579,7 @@ mod tests {
     fn towers_without_a_wasted_move_pay_more_in_a_row() {
         let mut desk = Desk::new(shape(3, 3, 1));
         let mut finish = |detour: bool| {
-            desk.set_up(shape(3, 3, 1), 0);
+            desk.set_up(shape(3, 3, 1), 0, &mut Rng::new(1));
             if detour {
                 desk.carry(step(0, 1), false).unwrap();
             }
@@ -537,6 +593,51 @@ mod tests {
             [1.0, 1.25, 1.5]
         );
         assert_eq!(finish(false), 1.0);
+    }
+
+    #[test]
+    fn every_tower_takes_another_way() {
+        let mut rng = Rng::new(4);
+        for pegs in [3, 4] {
+            let mut desk = Desk::new(shape(3, pegs, 1));
+            let mut ways = std::collections::BTreeSet::new();
+            for _ in 0..200 {
+                let last = desk.places.clone();
+                desk.set_up(shape(3, pegs, 1), 0, &mut rng);
+                assert_ne!(desk.places, last);
+                let from = desk.view().pegs.iter().position(|peg| !peg.is_empty());
+                ways.insert((from.unwrap() as u8, desk.view().target));
+            }
+            assert_eq!(ways.len(), usize::from(pegs * (pegs - 1)));
+        }
+    }
+
+    #[test]
+    fn the_player_and_the_guide_see_the_same_pegs() {
+        let mut rng = Rng::new(5);
+        for near in [false, true] {
+            for round in 0..40 {
+                let shape = Shape {
+                    near,
+                    ..shape(4, 3 + round % 2, 1)
+                };
+                let mut desk = Desk::new(shape);
+                desk.set_up(shape, 0, &mut rng);
+                while let Some(hint) = desk.hint() {
+                    assert!(!near || hint.from.abs_diff(hint.to) == 1);
+                    let before = desk.view().pegs;
+                    let step = desk.meant(hint).unwrap();
+                    desk.carry(step, false).unwrap();
+                    let moved = before[usize::from(hint.from)].last();
+                    assert_eq!(desk.view().pegs[usize::from(hint.to)].last(), moved);
+                    assert!(desk.is_valid());
+                }
+                let view = desk.view();
+                assert_eq!(view.pegs[usize::from(view.target)], [4, 3, 2, 1]);
+                assert_eq!(view.moves, view.fewest);
+                assert_eq!(desk.meant(step(0, 9)), None);
+            }
+        }
     }
 
     #[test]

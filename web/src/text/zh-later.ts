@@ -64,8 +64,8 @@ export const zh: Later = {
     undo: '悔棋',
     loose: (left) => `还能通融 ${left} 次`,
     board: '汉诺塔',
-    peg: (number, disks, lifted) =>
-      `第 ${number} 根柱子，${disks.length === 0 ? '空' : `从下往上是 ${disks.join('、')} 号盘`}${lifted ? '，最上面的已拿起' : ''}`,
+    peg: (number, disks, lifted, goal) =>
+      `第 ${number} 根柱子${goal ? '（目标）' : ''}，${disks.length === 0 ? '空' : `从下往上是 ${disks.join('、')} 号盘`}${lifted ? '，最上面的已拿起' : ''}`,
     hint: { from: '，下一步从这里拿', to: '，下一步放到这里' },
   },
   snake: {

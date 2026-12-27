@@ -31,6 +31,14 @@
       .sort((a, b) => a.disk - b.disk),
   )
 
+  /** Where each disk will be in the end, which is drawn on the peg they have to get to. */
+  const places = $derived(
+    Array.from({ length: board.disks }, (_, level) => ({
+      level,
+      share: (board.disks - level) / board.disks,
+    })),
+  )
+
   /** Whether the held disk can't get to a peg in one move. */
   const far = (peg: number) => board.near && lifted !== undefined && Math.abs(peg - lifted) > 1
 
@@ -64,12 +72,17 @@
     <button
       type="button"
       data-peg={x}
-      aria-label={words.peg(x + 1, peg, lifted === x) + hinted(x)}
+      aria-label={words.peg(x + 1, peg, lifted === x, x === board.target) + hinted(x)}
       aria-pressed={lifted === x}
-      class={{ far: far(x) }}
+      class={{ far: far(x), target: x === board.target }}
       onpointerdown={() => (pressed = x)}
       onclick={() => onpeg(x)}
     >
+      {#if x === board.target && !board.done}
+        {#each places as { level, share } (level)}
+          <span class="place" style:--level={level} style:--share={share}></span>
+        {/each}
+      {/if}
       {#if x === hint?.from}<span class="hint">↑</span>{/if}
       {#if x === hint?.to}<span class="hint">↓</span>{/if}
     </button>
@@ -116,6 +129,32 @@
     background: linear-gradient(var(--line), var(--line)) bottom / 6px calc(100% - 3rem) no-repeat;
     cursor: pointer;
     touch-action: none;
+  }
+
+  .target {
+    border-bottom-color: var(--accent);
+    background-image: linear-gradient(
+      color-mix(in srgb, var(--accent) 55%, var(--surface)),
+      color-mix(in srgb, var(--accent) 55%, var(--surface))
+    );
+  }
+
+  /* An empty place for every disk, as wide as the disk will be. */
+  .place {
+    position: absolute;
+    inset-inline: calc(50% * (0.74 - 0.68 * var(--share)));
+    bottom: calc(var(--level) * var(--disk-height));
+    height: calc(var(--disk-height) - 2px);
+    border: 1px dashed color-mix(in srgb, var(--accent) 65%, transparent);
+    border-radius: 0.2rem;
+    animation: mark 200ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+    animation-delay: calc(var(--level) * 25ms);
+  }
+
+  @keyframes mark {
+    from {
+      opacity: 0;
+    }
   }
 
   button[aria-pressed='true'] {

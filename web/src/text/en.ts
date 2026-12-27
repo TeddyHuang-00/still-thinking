@@ -706,7 +706,7 @@ export const en = {
     },
     tower: {
       cards: [
-        'Bring the whole tower to the last peg.',
+        'Bring the whole tower to the marked peg.',
         'One disk at a time, never on a smaller one.',
         'The fewer the moves, the better the pay.',
       ],
