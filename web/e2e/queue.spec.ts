@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { busyGame, go, loadSave, open, stock, test, upgrade } from './helpers'
+import { busyGame, go, loadSave, open, pack, stock, test, unpack, upgrade } from './helpers'
 
 const HOUR = 3_600_000
 const nothing = { ore: 0, alloy: 0, hours: 0, charge: 0 }
@@ -30,10 +30,10 @@ test('what is too dear waits in the queue until there is enough', async ({ page 
 
 test('the queue goes on while the game is closed', async ({ page }) => {
   await open(page)
-  const save = JSON.parse(atob(busyGame({ stock: nothing, owned: { queue: 1, minesYield: 1 } })))
+  const save = unpack(busyGame({ stock: nothing, owned: { queue: 1, minesYield: 1 } }))
   save.game.queue = ['minesYield']
   save.game.clock = Date.now() - HOUR
-  await loadSave(page, btoa(JSON.stringify(save)))
+  await loadSave(page, pack(save))
   const away = page.getByRole('dialog', { name: 'While you were away' })
   await expect(away.getByRole('listitem')).toHaveText([/Purer quartz/])
   await away.getByRole('button', { name: 'Carry on' }).click()

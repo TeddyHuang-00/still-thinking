@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { deflateSync, inflateSync } from 'node:zlib'
 import { test as base, expect, type Page } from '@playwright/test'
 
 /** A test that also fails if the page throws an error at any time. */
@@ -28,8 +29,13 @@ export const board = (page: Page) =>
     return names
   })
 
+/** Players who have decided about a copy of the save aren't asked again. */
+const decided = (page: Page) =>
+  page.addInitScript(() => localStorage.setItem('still-thinking:file', '["0","1"]'))
+
 /** Opens the game as somebody who has read the picture cards before. */
-export async function open(page: Page, path = '/') {
+export async function open(page: Page, path = '/', { asksForFile = false } = {}) {
+  if (!asksForFile) await decided(page)
   await page.addInitScript(() => {
     localStorage.setItem(
       'still-thinking:met',
@@ -45,6 +51,11 @@ function sample(name = '') {
   const path = join(import.meta.dirname, `../../crates/engine/tests/saves/v1${name}.json`)
   return JSON.parse(readFileSync(path, 'utf8'))
 }
+
+/** Writes a save the way the game copies it. */
+export const pack = (save: unknown) => deflateSync(JSON.stringify(save)).toString('base64url')
+export const unpack = (code: string) =>
+  JSON.parse(inflateSync(Buffer.from(code, 'base64url')).toString())
 
 /** A small board, one safe dig (square 63) away from being solved. */
 export function almostSolved(): string {
@@ -69,7 +80,7 @@ export function almostSolved(): string {
     number: 5,
     solved: 3,
   })
-  return btoa(JSON.stringify(save))
+  return pack(save)
 }
 
 export const openMenu = (page: Page) => page.getByRole('button', { name: 'Menu' }).click()
@@ -130,7 +141,7 @@ export function busyGame({
   pipes.rubber = owned?.pipesRubber ?? 0
   nonogram.erasers = owned?.nonogramEraser ?? 0
   nonogram.rollers = owned?.nonogramRoller ?? 0
-  return btoa(JSON.stringify(save))
+  return pack(save)
 }
 
 /** Without these, a tower has three pegs and disks move one at a time. */
