@@ -27,7 +27,6 @@ pub struct Grid {
     pub width: u8,
     pub height: u8,
     /// Whether opposite edges touch.
-    #[serde(default)]
     pub wraps: bool,
 }
 

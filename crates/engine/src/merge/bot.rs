@@ -177,7 +177,6 @@ const WEIGHT: [i64; 32] = {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Bot {
-    #[serde(default)]
     twisted: bool,
     pub tiles: Tiles,
     pause: u32,

@@ -41,7 +41,6 @@ pub struct Court {
     /// Whether the walls let a snake through to the opposite side.
     pub open: bool,
     /// Whether every bite turns the snake around.
-    #[serde(default)]
     pub twisted: bool,
     /// Cells from the head to the tail.
     pub body: VecDeque<u16>,

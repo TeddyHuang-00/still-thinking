@@ -120,7 +120,6 @@ pub struct Power {
     /// The newest comes last.
     plugged: Vec<Plug>,
     /// One for each game.
-    #[serde(default)]
     surges: Each<Surge>,
 }
 

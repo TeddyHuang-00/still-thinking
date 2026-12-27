@@ -145,18 +145,6 @@ impl Build {
         !self.has(talent) && talent.needs().is_none_or(|needed| self.has(needed))
     }
 
-    /// Talents have traded places since some games were saved. Whoever has learnt a
-    /// few of a branch has the first few, which cost the same. Momentum also used to
-    /// take longer to build.
-    pub fn mend(&mut self) {
-        let old = std::mem::take(&mut self.talents);
-        for branch in Talent::ALL.chunks(BRANCH) {
-            let known = branch.iter().filter(|talent| old.contains(talent)).count();
-            self.talents.extend(&branch[..known]);
-        }
-        self.form.momentum = self.form.momentum.min(self.longest_run());
-    }
-
     pub fn is_valid(&self) -> bool {
         let Form {
             focus,
@@ -402,29 +390,6 @@ mod tests {
         }
         assert_eq!(build.hand(GameId::Mines), 3.0);
         assert_eq!(build.bots(GameId::Tower), 2.5);
-    }
-
-    #[test]
-    fn talents_that_have_moved_make_way_for_the_first_ones() {
-        use Talent::{Foreman, Momentum, NightShift, Streak, Veterans};
-        let mut build = knowing(&[Streak, Momentum, NightShift]);
-        let spent = build.spent();
-        build.mend();
-        assert_eq!(build, knowing(&[Streak, Momentum, Veterans]));
-        let mut build = knowing(&[Momentum, NightShift, Veterans]);
-        build.mend();
-        assert_eq!(build, knowing(&[Momentum, Veterans, Foreman]));
-        assert!(build.is_valid() && spent > 0);
-    }
-
-    #[test]
-    fn momentum_that_took_longer_to_build_is_full_now() {
-        let mut build = knowing(&[Talent::Momentum]);
-        build.form.momentum = 8.0 * 3600.0;
-        assert!(!build.is_valid());
-        build.mend();
-        assert!(build.is_valid());
-        assert_eq!(build.momentum(), 1.0 + MOMENTUM_PAY);
     }
 
     #[test]

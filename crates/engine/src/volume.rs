@@ -57,7 +57,6 @@ pub struct Volumes {
     /// The game that follows another rule. There is none in the first volume.
     pub twist: Option<GameId>,
     /// The games that have had their twist since each of them had one.
-    #[serde(default)]
     twisted: BTreeSet<GameId>,
 }
 
@@ -104,11 +103,6 @@ impl Volumes {
         self.perks.extend(perk);
         self.twist = Some(twist);
         self.twisted.insert(twist);
-    }
-
-    /// The first saves with volumes didn't keep a list of twists.
-    pub fn mend(&mut self) {
-        self.twisted.extend(self.twist);
     }
 
     /// All the acclaim that this volume must bring before it can end.

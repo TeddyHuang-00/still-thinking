@@ -399,7 +399,6 @@ mod tests {
         #[serde(skip)]
         dusty: bool,
         books: u32,
-        #[serde(default)]
         lamp: Option<Upgrade>,
     }
 

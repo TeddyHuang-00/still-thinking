@@ -1,15 +1,12 @@
 //! The resources, held or priced.
 
-use std::{
-    collections::BTreeMap,
-    ops::{Add, AddAssign, Mul, SubAssign},
-};
+use std::ops::{Add, AddAssign, Mul, SubAssign};
 
-use serde::{Deserialize, Deserializer, Serialize};
+use serde::{Deserialize, Serialize};
 
 use crate::shop::GameId;
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 pub struct Stock {
     /// Dug up in Minesweeper.
@@ -37,23 +34,6 @@ const NOTHING: Stock = Stock {
     flow: 0.0,
     plates: 0.0,
 };
-
-impl<'de> Deserialize<'de> for Stock {
-    /// Saves from before a game existed lack what it makes.
-    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let amounts = BTreeMap::<String, f64>::deserialize(deserializer)?;
-        let amount = |name: &str| amounts.get(name).copied().unwrap_or_default();
-        Ok(Self {
-            ore: amount("ore"),
-            alloy: amount("alloy"),
-            hours: amount("hours"),
-            charge: amount("charge"),
-            insight: amount("insight"),
-            flow: amount("flow"),
-            plates: amount("plates"),
-        })
-    }
-}
 
 impl Stock {
     pub const fn ore(ore: f64) -> Self {
@@ -197,9 +177,5 @@ mod tests {
         }
         let saved = serde_json::to_string(&stock).unwrap();
         assert_eq!(serde_json::from_str::<Stock>(&saved).unwrap(), stock);
-        assert_eq!(
-            serde_json::from_str::<Stock>("{\"ore\": 2}").unwrap(),
-            Stock::ore(2.0)
-        );
     }
 }

@@ -1,16 +1,14 @@
 use engine::{
-    gallery::{Set, SetView},
+    gallery::Set,
     game::{Action, Game},
     grid::Direction,
     merge::MergeMove,
     mines::{Density, MinesMove, MinesSize},
     nonogram::{NonogramMove, NonogramSize},
-    pipes::PipesMove,
-    power::Plug,
+    pipes::{PipesMove, PipesSize},
     save::{self, LoadError},
     shop::{GameId, Upgrade},
     snake::SnakeMove,
-    stock::Stock,
     sudoku::{SudokuMove, rules::SudokuSize, solver::Technique},
     tower::TowerMove,
     volume::Perk,
@@ -84,6 +82,10 @@ fn played_long() -> Game {
         grade: Technique::Pairs,
     }))
     .unwrap();
+    game.act(Action::Pipes(PipesMove::New {
+        size: PipesSize::Huge,
+    }))
+    .unwrap();
     let view = game.view();
     let (sudoku, pipes) = (view.sudoku.unwrap(), view.pipes.unwrap());
     let gap = sudoku.digits.iter().position(|&digit| digit == 0).unwrap();
@@ -95,10 +97,6 @@ fn played_long() -> Game {
         }),
         Action::Pipes(PipesMove::Loosen { cell: dry }),
         Action::Frame(Set::Odds),
-        Action::Nonogram(NonogramMove::New {
-            size: NonogramSize::Small,
-        }),
-        Action::Nonogram(NonogramMove::Fill { cell: 12 }),
         Action::Lay {
             game: GameId::Nonogram,
             at: Some(0),
@@ -107,14 +105,17 @@ fn played_long() -> Game {
         game.act(action)
             .unwrap_or_else(|error| panic!("{action:?}: {error:?}"));
     }
+    game.act(Action::Nonogram(NonogramMove::New {
+        size: NonogramSize::Large,
+    }))
+    .unwrap();
+    let cell = game.view().nonogram.unwrap().cells.find('.').unwrap();
+    game.act(Action::Nonogram(NonogramMove::Fill { cell }))
+        .unwrap();
     for second in 400..430 {
         game.advance(1e12 + f64::from(second) * 1000.0);
     }
     game
-}
-
-fn sample(name: &str) -> String {
-    std::fs::read_to_string(format!("tests/saves/{name}.json")).unwrap()
 }
 
 #[test]
@@ -137,46 +138,6 @@ fn a_loaded_game_is_the_same_and_goes_on_the_same_way() {
         }
         assert!(are_alike(&loaded, &original));
     }
-}
-
-/// Never edit a file in `tests/saves`: each one stands for real players' saves.
-#[test]
-fn saves_from_every_version_still_load() {
-    let mut files = 0;
-    for entry in std::fs::read_dir("tests/saves").unwrap() {
-        let path = entry.unwrap().path();
-        let text = std::fs::read_to_string(&path).unwrap();
-        save::read(&text).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
-        files += 1;
-    }
-    for version in 1..=save::VERSION {
-        sample(&format!("v{version}"));
-    }
-    assert!(files > save::VERSION, "one of them is from the second act");
-}
-
-#[test]
-fn version_1_saves_keep_their_board_and_start_the_economy() {
-    let view = save::read(&sample("v1")).unwrap().view();
-    assert_eq!((view.mines.size, view.mines.number), (MinesSize::Medium, 2));
-    assert_eq!(view.mines.flags, 1);
-    assert!(view.mines.cells.contains('0'), "part of it is open");
-    assert_eq!(view.stock, Stock::default());
-}
-
-#[test]
-fn version_2_saves_keep_what_they_had_and_get_the_tools_it_needs() {
-    let view = save::read(&sample("v2")).unwrap().view();
-    assert!(view.stock.ore > 1e8 && view.stock.alloy > 1e8);
-    assert_eq!(view.crews.boards.merge.len(), 2);
-    assert_eq!(view.mines.size, MinesSize::Medium);
-    let level = |upgrade| {
-        let found = view.offers.iter().find(|offer| offer.upgrade == upgrade);
-        found.map(|offer| offer.level)
-    };
-    assert_eq!(level(Upgrade::MinesPlots), Some(2));
-    assert_eq!(level(Upgrade::MinesChain), Some(1), "larger boards need it");
-    assert_eq!(level(Upgrade::MinesFuse), Some(0));
 }
 
 fn content(save: &str) -> Value {
@@ -206,40 +167,18 @@ fn are_alike(a: &Game, b: &Game) -> bool {
     keeps(&a, &b) && keeps(&b, &a)
 }
 
+/// Players have saves like these. If this fails, the format has changed, and
+/// [`save`] says what to do about it. Never edit or replace the files.
 #[test]
-fn version_3_saves_keep_everything() {
-    let game = save::read(&sample("v3")).unwrap();
-    assert!(keeps(
-        &content(&save::write(&game)),
-        &content(&sample("v3"))
-    ));
-    assert_eq!(game.view().snake, None, "it has to be earned first");
-}
-
-#[test]
-fn saves_from_the_second_act_keep_everything() {
-    let old = sample("v4-second-volume");
-    let game = save::read(&old).unwrap();
-    assert!(keeps(&content(&save::write(&game)), &content(&old)));
-    let view = game.view();
-    assert_eq!(view.volume.unwrap().twist, Some(GameId::Sudoku));
-    assert!(view.main.unwrap().stops.len() > 2);
-    let hung = |set: &SetView| set.pictures.len() + usize::from(set.on_easel);
-    assert_eq!(
-        view.gallery.unwrap().sets.iter().map(hung).sum::<usize>(),
-        1
-    );
-}
-
-#[test]
-fn a_surge_from_before_each_game_had_its_own_is_over() {
-    let mut save: Value = serde_json::from_str(&save::write(&played())).unwrap();
-    save["game"]["power"] = json!({ "plugged": ["merge"], "surge": 30.0 });
-    let power = save::read(&save.to_string()).unwrap().view().power.unwrap();
-    let merge = Plug::ALL.map(|plug| plug == Plug::Merge);
-    assert_eq!(power.plugged, merge);
-    let running = power.surge.unwrap().running;
-    assert!(running.iter().all(|surge| surge.left == 0.0));
+fn saves_of_this_version_still_load_and_lose_nothing() {
+    for name in ["", "-second-volume"] {
+        let path = format!("tests/saves/v{}{name}.json", save::VERSION);
+        let old = std::fs::read_to_string(&path).unwrap();
+        let game = save::read(&old).unwrap_or_else(|error| panic!("{path}: {error}"));
+        let new = content(&save::write(&game));
+        let old = content(&old);
+        assert!(keeps(&new, &old) && keeps(&old, &new), "{path}");
+    }
 }
 
 #[test]
@@ -250,7 +189,7 @@ fn damaged_saves_are_refused_without_crashing() {
         String::new(),
         "{}".into(),
         good[..good.len() / 2].into(),
-        swap(r#""version":4"#, r#""version":0"#),
+        swap(r#""version":1"#, r#""version":0"#),
         swap(r#""width":10"#, r#""width":0"#),
         swap(r#""width":10"#, r#""width":200"#),
         swap(r#""size":"medium""#, r#""size":"small""#),
@@ -284,7 +223,7 @@ fn damaged_saves_are_refused_without_crashing() {
 
 #[test]
 fn saves_from_a_newer_game_are_recognised() {
-    let text = save::write(&played()).replace(r#""version":4"#, r#""version":99"#);
+    let text = save::write(&played()).replace(r#""version":1"#, r#""version":99"#);
     assert_eq!(save::read(&text), Err(LoadError::TooNew(99)));
 }
 

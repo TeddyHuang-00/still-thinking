@@ -86,7 +86,6 @@ pub struct Crews {
     mines: Crew<mines::bot::Bot>,
     merge: Crew<merge::bot::Bot>,
     tower: Crew<tower::Bot>,
-    #[serde(default)]
     snake: Crew<snake::bot::Bot>,
     /// Not saved either.
     #[serde(skip)]

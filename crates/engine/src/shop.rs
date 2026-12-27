@@ -811,8 +811,7 @@ impl Owned {
         self.0.iter().map(|(&upgrade, &level)| (upgrade, level))
     }
 
-    /// Adds whatever must be owned before the things that are. Saves from before
-    /// a tool existed may lack it.
+    /// Adds whatever must be owned before the things that are.
     pub fn fill_gaps(&mut self) {
         for upgrade in Upgrade::ALL {
             let mut owned = self.has(upgrade).then_some(upgrade);

@@ -45,7 +45,6 @@ pub struct Tower {
     pub disks: u8,
     pub grip: u8,
     /// Whether disks only move to a peg next to theirs.
-    #[serde(default)]
     pub near: bool,
     pub pegs: Vec<Vec<u8>>,
     pub moves: u32,
