@@ -39,7 +39,7 @@
   }
 
   $effect(() => {
-    document.title = title
+    document.title = `${title} - ${text.kind}`
   })
 </script>
 

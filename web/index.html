@@ -8,26 +8,81 @@
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="" />
+    <title>Still Thinking - idle puzzle game</title>
     <meta
       name="description"
-      content="Small puzzles for while the AI thinks. It starts with Minesweeper and a handful of sand. Solve them by hand, or deploy agents that do. Free, without ads or an account."
+      content="A free idle and incremental puzzle game for while your AI is still thinking. Dig for sand in Minesweeper, then deploy agents that solve the puzzles for you."
     />
-    <title>Still Thinking</title>
-    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./touch-icon.png" />
+    <meta name="robots" content="max-image-preview:large" />
     <link rel="canonical" href="https://teddyhuang.is-a.dev/still-thinking/" />
+    <link rel="alternate" hreflang="en" href="https://teddyhuang.is-a.dev/still-thinking/" />
+    <link rel="alternate" hreflang="zh" href="https://teddyhuang.is-a.dev/still-thinking/zh/" />
+    <link rel="alternate" hreflang="x-default" href="https://teddyhuang.is-a.dev/still-thinking/" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/touch-icon.png" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Still Thinking" />
+    <meta property="og:site_name" content="Still Thinking" />
+    <meta property="og:title" content="Still Thinking - idle puzzle game" />
     <meta
       property="og:description"
       content="Small puzzles for while the AI thinks. Solve them by hand, or deploy agents that do."
     />
     <meta property="og:url" content="https://teddyhuang.is-a.dev/still-thinking/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="zh_CN" />
     <meta property="og:image" content="https://teddyhuang.is-a.dev/still-thinking/preview.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The words Still Thinking and three dots, above small boards of Minesweeper, 2048 and the Tower of Hanoi"
+    />
     <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["VideoGame", "WebApplication"],
+        "name": "Still Thinking",
+        "alternateName": "思考中",
+        "url": "https://teddyhuang.is-a.dev/still-thinking/",
+        "description": "A free idle and incremental puzzle game for while your AI is still thinking. Dig for sand in Minesweeper, then deploy agents that solve the puzzles for you.",
+        "image": "https://teddyhuang.is-a.dev/still-thinking/preview.png",
+        "inLanguage": ["en", "zh-CN"],
+        "genre": ["Idle game", "Incremental game", "Puzzle"],
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "gamePlatform": "Web browser",
+        "playMode": "https://schema.org/SinglePlayer",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": 0,
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Nan Huang",
+          "url": "https://teddyhuang.is-a.dev/"
+        },
+        "license": "https://opensource.org/license/mit",
+        "sameAs": "https://github.com/TeddyHuang-00/still-thinking"
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>
+    <noscript>
+      <h1>Still Thinking</h1>
+      <p>
+        It starts with Minesweeper and a handful of sand. Solve the puzzles by hand, or deploy
+        agents that do. What comes of it, and which puzzles follow, is for you to find out.
+      </p>
+      <p>
+        The game runs in your browser and is free, without ads or an account. It needs JavaScript.
+      </p>
+      <p><a href="https://github.com/TeddyHuang-00/still-thinking">Source code</a></p>
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

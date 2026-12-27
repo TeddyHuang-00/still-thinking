@@ -17,6 +17,8 @@ export default defineConfig({
   define: { __BUILD__: JSON.stringify(build()) },
   // Relative paths, so the build works from any folder on any static host.
   base: './',
+  // The same game twice, so that search engines find it in either language.
+  build: { rolldownOptions: { input: ['index.html', 'zh/index.html'] } },
   plugins: [svelte()],
   worker: { format: 'es' },
   test: { include: ['src/**/*.test.ts'] },
