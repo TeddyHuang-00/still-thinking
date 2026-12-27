@@ -12,6 +12,10 @@ const STORAGE_KEY = 'still-thinking:sound'
 const CALM_AFTER_MS = 90_000
 const FADE_MS = 400
 const FETCH_AFTER_MS = 1000
+/** What didn't arrive is asked for again, but not with every touch. */
+const RETRY_AFTER_MS = 30_000
+/** A clock that stood still for this long has stopped. */
+const STUCK_AFTER_MS = 500
 
 interface Volumes {
   on: boolean
@@ -49,14 +53,17 @@ class Sound {
   #band?: Band
   #scene?: Scene
   #fetched?: (scene: Scene) => Band
+  #fetching = false
+  /** When somebody last touched something, and what the clock of the sound said. */
+  #heard = { at: 0, clock: -1 }
   #movedAt = 0
   #rest?: ReturnType<typeof setTimeout>
   #sleep?: ReturnType<typeof setTimeout>
 
   /** Listens for the first touch, and for whatever happens in the game. */
   start() {
-    // Phones count a touch only once the finger is up again.
-    for (const kind of ['pointerup', 'keydown', 'click'] as const) {
+    // Phones count a touch only once the finger is up again, and some only count `touchend`.
+    for (const kind of ['pointerup', 'touchend', 'keydown', 'click'] as const) {
       addEventListener(kind, () => this.#stir(), { capture: true, passive: true })
     }
     addEventListener('click', (event) => this.#click(event))
@@ -104,22 +111,37 @@ class Sound {
 
   #wake() {
     if (this.muted) return
-    if (!this.#context) {
-      // Lets the player's own music go on, where the browser knows how.
-      const session = (navigator as { audioSession?: { type: string } }).audioSession
-      if (session) session.type = 'ambient'
-      this.#context = new AudioContext({ latencyHint: 'interactive' })
-      const context = this.#context
-      fetchBand().then(
-        ({ Band }) => {
-          this.#fetched = (scene) => new Band(context, scene)
-          this.#gather()
-        },
-        // The game goes on without.
-        () => {},
-      )
-    }
+    this.#context ??= new AudioContext({ latencyHint: 'interactive' })
+    this.#fetch(this.#context)
+    this.#revive(this.#context)
     this.#rouse()
+  }
+
+  #fetch(context: AudioContext) {
+    if (this.#fetching) return
+    this.#fetching = true
+    fetchBand().then(
+      ({ Band }) => {
+        this.#fetched = (scene) => new Band(context, scene)
+        this.#gather()
+      },
+      // The game goes on without.
+      () => setTimeout(() => (this.#fetching = false), RETRY_AFTER_MS),
+    )
+  }
+
+  /** After a call or an alarm, phones may say that the sound is on when it isn't. */
+  #revive(context: AudioContext) {
+    const [at, clock] = [performance.now(), context.currentTime]
+    if (at - this.#heard.at < STUCK_AFTER_MS) return
+    const stuck = context.state === 'running' && clock === this.#heard.clock
+    this.#heard = { at, clock }
+    if (stuck) {
+      context
+        .suspend()
+        .then(() => this.#rouse())
+        .catch(() => {})
+    }
   }
 
   /** The band begins once it is there, and there is something to play for. */

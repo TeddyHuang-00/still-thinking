@@ -1,5 +1,15 @@
 import { expect, type Page } from '@playwright/test'
-import { almostSolved, busyGame, cell, go, loadSave, open, openMenu, test } from './helpers'
+import {
+  almostSolved,
+  busyGame,
+  cell,
+  go,
+  loadSave,
+  open,
+  openMenu,
+  release,
+  test,
+} from './helpers'
 
 declare global {
   interface Window {
@@ -80,4 +90,51 @@ test('every page has music', async ({ page }) => {
     const before = await tones(page)
     await expect.poll(() => tones(page), name).toBeGreaterThan(before + 4)
   }
+})
+
+test('music that is gone since a new release comes with that release', async ({ page }) => {
+  const music = /assets\/band-.*\.js/
+  await page.route(music, async (route) => {
+    await release(page, () => page.unroute(music))
+    await route.fulfill({ status: 404 })
+  })
+  await openWithEars(page)
+  await expect(page.locator('script[src*="../assets/main-"]')).toBeAttached()
+  await cell(page, 27).click()
+  await expect.poll(() => tones(page)).toBeGreaterThan(5)
+})
+
+test('sound that got stuck goes on with the next touch', async ({ page }) => {
+  await openWithEars(page)
+  await cell(page, 27).click()
+  await expect.poll(() => tones(page)).toBeGreaterThan(5)
+  await page.evaluate(() => {
+    const context = window.chip as AudioContext
+    const suspend = context.suspend.bind(context)
+    const stopped = context.currentTime
+    Object.defineProperty(context, 'currentTime', { get: () => stopped, configurable: true })
+    context.suspend = () => {
+      Reflect.deleteProperty(context, 'currentTime')
+      return suspend()
+    }
+  })
+  const clock = () => page.evaluate(() => window.chip!.currentTime)
+  await page.waitForTimeout(600)
+  await page.keyboard.press('ArrowRight')
+  const stopped = await clock()
+  await page.waitForTimeout(600)
+  expect(await clock(), 'still stuck').toBe(stopped)
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(clock).toBeGreaterThan(stopped)
+  expect(await state(page)).toBe('running')
+})
+
+test('phones whose silent mode mutes the game say so', async ({ page, isMobile }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } }),
+  )
+  await open(page)
+  await openMenu(page)
+  const note = page.getByText('Silent mode mutes the game as well.')
+  await expect(note).toBeVisible({ visible: isMobile })
 })
