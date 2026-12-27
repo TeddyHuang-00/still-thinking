@@ -6,6 +6,7 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
   use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
   projects: [
     { name: 'desktop', use: devices['Desktop Chrome'], testIgnore: '**/touch.spec.ts' },
@@ -17,7 +18,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm build && pnpm preview --port ${port} --strictPort`,
+    // Where the site has been built already, that is what gets tested.
+    command: `${process.env.BUILT ? '' : 'pnpm build && '}pnpm preview --port ${port} --strictPort`,
     port,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,

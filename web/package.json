@@ -1,15 +1,17 @@
 {
-  "name": "back-page",
+  "name": "still-thinking",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
   "type": "module",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "wasm": "RUSTFLAGS=\"--remap-path-prefix=$HOME=~\" wasm-pack build ../crates/wasm --release --target web --no-pack --out-name engine --out-dir ../../web/src/engine/pkg",
     "dev": "pnpm wasm && vite",
     "build": "pnpm wasm && vite build",
     "preview": "vite preview",
     "fonts": "node scripts/fonts.mjs",
+    "brand": "node scripts/brand.mjs",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
@@ -17,6 +19,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@fontsource/noto-serif-sc": "^6.0.0",
     "@playwright/test": "1.66.1",
     "@sveltejs/ts-content-mapper": "^0.2.2",
     "@sveltejs/vite-plugin-svelte": "7.4.0",
