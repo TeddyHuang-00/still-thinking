@@ -30,6 +30,8 @@
     bots: Snippet
     /** What the game does for all the others. */
     system?: Snippet
+    /** Something else to spend on, besides the shop. */
+    stall?: Snippet
   }
 
   let {
@@ -43,6 +45,7 @@
     chips = [],
     bots,
     system,
+    stall,
   }: Props = $props()
 
   const id = $props.id()
@@ -96,11 +99,22 @@
     </div>
     <p role="status" class={{ bad }}>{status}</p>
   </div>
-  <div class="board">
-    {@render surface()}
-    <!-- Slides pay with every key press, which would be far too much to show. A
-         snake shows what it eats by itself. -->
-    {#if game !== 'merge' && game !== 'snake'}<Gain resource={makes[game]} />{/if}
+  <!-- Only a box of its own on wide screens, where bots stay right under the
+       board, however long the columns beside it are. -->
+  <div class="middle">
+    <div class="board">
+      {@render surface()}
+      <!-- Slides pay with every key press, which would be far too much to show. A
+           snake shows what it eats by itself. -->
+      {#if game !== 'merge' && game !== 'snake'}<Gain resource={makes[game]} />{/if}
+    </div>
+    <div class={['bots', { plugged }]}>
+      {@render bots()}
+      {#if engine.power && game !== 'snake' && engine.level(`${game}Crew`) > 0}
+        <Plug plug={game} />
+      {/if}
+      {@render system?.()}
+    </div>
   </div>
   <div class="controls">{@render controls()}</div>
   <div class="notes">
@@ -119,15 +133,11 @@
     {/if}
     <Chips chips={notes} label={heading} />
   </div>
-  <div class={['bots', { plugged }]}>
-    {@render bots()}
-    {#if engine.power && game !== 'snake' && engine.level(`${game}Crew`) > 0}
-      <Plug plug={game} />
-    {/if}
-    {@render system?.()}
-  </div>
   <div class="shop">
-    {#if started}<Shop {game} />{/if}
+    {#if started}
+      <Shop {game} />
+      {@render stall?.()}
+    {/if}
   </div>
 </section>
 
@@ -144,8 +154,13 @@
     padding-top: 1rem;
   }
 
-  section > div {
+  section > div,
+  .middle > div {
     min-width: 0;
+  }
+
+  .middle {
+    display: contents;
   }
 
   .top {
@@ -226,8 +241,11 @@
     order: 2;
     display: grid;
     align-content: start;
+    /* Right in the middle under the board, whatever its size. */
+    justify-self: center;
     gap: 0.6rem;
-    max-width: 40rem;
+    width: 100%;
+    max-width: 34rem;
     margin-top: 0.75rem;
   }
 
@@ -291,14 +309,10 @@
     section {
       --around-board: 20rem;
 
-      /* The bots stay right under the board, however long the shop or the notes
-         are. The first two rows can't grow, so a tall board makes only the third
-         one taller, and everything else ends in the last. */
       grid-template:
-        'top board shop' minmax(min-content, 0)
-        'controls board shop' minmax(min-content, 0)
-        'notes board shop' auto
-        'notes bots shop' 1fr
+        'top middle shop' auto
+        'controls middle shop' auto
+        'notes middle shop' 1fr
         / 16rem 1fr 21rem;
       column-gap: 2.5rem;
       row-gap: 1.5rem;
@@ -313,6 +327,17 @@
 
     h2 {
       font-size: 1.9rem;
+    }
+
+    .middle {
+      display: grid;
+      grid-area: middle;
+      align-content: start;
+      gap: 1.5rem;
+    }
+
+    .middle > div {
+      grid-area: auto;
     }
 
     .bots {

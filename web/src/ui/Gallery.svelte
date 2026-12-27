@@ -196,6 +196,11 @@
   }
 
   @media (min-width: 48rem) {
+    h3,
+    h3 + p {
+      text-align: center;
+    }
+
     .sets {
       grid-template-columns: 1fr 1fr;
     }

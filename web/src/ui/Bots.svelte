@@ -72,17 +72,30 @@
   }
 
   .boards {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+    --most: 4;
+
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 0.75rem;
   }
 
   canvas {
-    width: 100%;
-    max-width: 8rem;
+    width: calc((100% - (var(--most) - 1) * 0.75rem) / var(--most));
     aspect-ratio: 1;
     /* Shows which bots run on Charge. */
     outline: 3px solid var(--current, transparent);
     transition: outline-color 200ms ease;
+  }
+
+  @media (min-width: 48rem) {
+    h3,
+    p {
+      text-align: center;
+    }
+
+    .boards {
+      --most: 6;
+    }
   }
 </style>

@@ -228,4 +228,11 @@
       display: none;
     }
   }
+
+  @media (min-width: 48rem) {
+    h3,
+    h3 + p {
+      text-align: center;
+    }
+  }
 </style>

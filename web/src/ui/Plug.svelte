@@ -29,6 +29,8 @@
 <style>
   /* Keeps the switch near its label. */
   div {
+    width: 100%;
     max-width: 22rem;
+    margin-inline: auto;
   }
 </style>
