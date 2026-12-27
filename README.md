@@ -2,9 +2,9 @@
 
 **Play it at [teddyhuang.is-a.dev/still-thinking](https://teddyhuang.is-a.dev/still-thinking/).** 中文版也有，会按浏览器的语言自动切换。
 
-Small puzzles for while your AI is still thinking: Minesweeper, 2048, the Tower of Hanoi, Snake, Sudoku, Pipes and Nonogram. Solve them by hand, or hire bots that do. It is an incremental game, so there is always something to come back to.
+Small puzzles for while your AI is still thinking. It starts with Minesweeper and a handful of sand. What comes of it, and which puzzles follow, is for you to find out. Solve them by hand, or deploy agents that do. It is an incremental game, so there is always something to come back to.
 
-It runs entirely in the browser, on a computer or a phone, in English and Chinese. There are no ads, no tracking and no account. More puzzles and an ending are on their way.
+It runs entirely in the browser, on a computer or a phone, in English and Chinese, with chiptunes that are composed while you play. There are no ads, no tracking and no account. More puzzles and an ending are on their way.
 
 ## Run it
 
@@ -43,6 +43,7 @@ pnpm e2e                   # the whole game in real browsers
 | `web/src/engine` | Worker that runs the engine and owns the save    |
 | `web/src/games`  | One folder per puzzle                            |
 | `web/src/themes` | Everything that differs between looks            |
+| `web/src/sound`  | The synthesiser, the effects and the composer    |
 | `web/src/text`   | All wording, in each language                    |
 
 `pnpm fonts` makes the small copies of the fonts again, which is needed after changing Chinese text. `pnpm brand` draws the pictures that other sites show for the game.
