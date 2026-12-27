@@ -180,9 +180,18 @@ impl Network {
             })
     }
 
+    /// The ways in which each tile may lie on a finished board.
+    pub fn possible(&self) -> Vec<Vec<Ends>> {
+        let mut plan = Plan::new(self);
+        plan.fit();
+        plan.ways
+    }
+
     /// Turns every dry tile that the water could flow into and that fits only one
-    /// way, and goes on from there. Tiles to `keep` stay as they are.
-    pub fn settle(&mut self, loose: &[usize], keep: Option<usize>) {
+    /// way, and goes on from there. Tiles to `keep` stay as they are. The water may
+    /// come from a tile that lies wrong, so no tile turns to a way that isn't
+    /// `possible`.
+    pub fn settle(&mut self, loose: &[usize], keep: Option<usize>, possible: &[Vec<Ends>]) {
         loop {
             let wet = self.wet(loose);
             let turn = (0..self.tiles.len()).find_map(|cell| {
@@ -192,7 +201,7 @@ impl Network {
                 } else {
                     vec![]
                 };
-                (fits.len() == 1).then(|| (cell, fits[0]))
+                (fits.len() == 1 && possible[cell].contains(&fits[0])).then(|| (cell, fits[0]))
             });
             let Some((cell, ends)) = turn else { return };
             self.tiles[cell] = ends;
@@ -331,11 +340,13 @@ mod tests {
         for _ in 0..50 {
             let Works { mut network, .. } = make(Grid::new(7, 9), &mut rng);
             let before = network.wet(&[]).iter().filter(|&&wet| wet).count();
-            network.settle(&[], None);
+            let possible = network.possible();
+            network.settle(&[], None, &possible);
             let wet = network.wet(&[]);
             settled += wet.iter().filter(|&&wet| wet).count() - before;
             for cell in (0..63).filter(|&cell| network.is_next(cell, &wet)) {
-                assert_ne!(network.snug(cell, &wet).len(), 1);
+                let fits = network.snug(cell, &wet);
+                assert!(fits.len() != 1 || !possible[cell].contains(&fits[0]));
             }
         }
         assert!((50..1000).contains(&settled), "{settled}");
