@@ -27,6 +27,7 @@ function tube(accent: string, onAccent: string, rest: Omit<Palette, 'games' | 's
     sudoku: colours,
     pipes: colours,
     nonogram: colours,
+    arrows: colours,
   }
   return { scheme: 'dark', ...rest, games }
 }
@@ -67,6 +68,12 @@ const crt: Theme = {
     sudokuDigit: SudokuDigit,
     pipesTile: PipesTile,
     nonogramSquare: NonogramSquare,
+    arrow: {
+      width: 0.26,
+      corners: 'miter',
+      // Made of large dots
+      head: 'M-0.08 -0.45H0.08V-0.3H0.2V-0.15H0.32V0H0.44V0.15H-0.44V0H-0.32V-0.15H-0.2V-0.3H-0.08z',
+    },
     award: Award,
     stamp: Stamp,
   },

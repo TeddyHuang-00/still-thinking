@@ -43,6 +43,7 @@ const book: Theme = {
         sudoku: { accent: '#00607f', onAccent: '#ffffff' },
         pipes: { accent: '#56610d', onAccent: '#ffffff' },
         nonogram: { accent: '#6b3fa0', onAccent: '#ffffff' },
+        arrows: { accent: '#2e6d16', onAccent: '#ffffff' },
       },
     },
     dark: {
@@ -61,6 +62,7 @@ const book: Theme = {
         sudoku: { accent: '#74c6e8', onAccent: '#07161d' },
         pipes: { accent: '#bfcb5c', onAccent: '#15170a' },
         nonogram: { accent: '#c9a4f2', onAccent: '#1c0f2c' },
+        arrows: { accent: '#8fd36b', onAccent: '#0f1a09' },
       },
     },
   },
@@ -73,6 +75,7 @@ const book: Theme = {
     sudokuDigit: SudokuDigit,
     pipesTile: PipesTile,
     nonogramSquare: NonogramSquare,
+    arrow: { width: 0.3, corners: 'round', head: 'M0 -0.42L0.33 0.14H-0.33z' },
     award: Award,
     stamp: Stamp,
   },

@@ -36,6 +36,7 @@ const plain: Theme = {
         sudoku: { accent: '#005577', onAccent: '#ffffff' },
         pipes: { accent: '#4a5400', onAccent: '#ffffff' },
         nonogram: { accent: '#6a1b9a', onAccent: '#ffffff' },
+        arrows: { accent: '#8a3300', onAccent: '#ffffff' },
       },
     },
     dark: {
@@ -54,6 +55,7 @@ const plain: Theme = {
         sudoku: { accent: '#66ddff', onAccent: '#000000' },
         pipes: { accent: '#d9e84a', onAccent: '#000000' },
         nonogram: { accent: '#d6a8ff', onAccent: '#000000' },
+        arrows: { accent: '#ffb08a', onAccent: '#000000' },
       },
     },
   },
@@ -66,6 +68,7 @@ const plain: Theme = {
     sudokuDigit: SudokuDigit,
     pipesTile: PipesTile,
     nonogramSquare: NonogramSquare,
+    arrow: { width: 0.2, corners: 'round', head: 'M0 -0.4L0.3 0.2H-0.3z' },
     award: Award,
     stamp: Stamp,
   },

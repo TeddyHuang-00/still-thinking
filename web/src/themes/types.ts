@@ -157,6 +157,11 @@ export interface Skins {
   /** Fills one square of a Nonogram, whose board may be `done` and only a picture. */
   nonogramSquare: Component<{ face: Face; done: boolean }>
   /**
+   * How arrows look, where each cell is 1 by 1. The `head` is a path around the middle
+   * of its cell and points up.
+   */
+  arrow: { width: number; corners: 'round' | 'miter'; head: string }
+  /**
    * Draws an achievement, 5.5 by 6.5 rem large and in the colour of `--ink`. Its `face`
    * is a very short text. Those still to come should look like empty places.
    */
