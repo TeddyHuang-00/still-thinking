@@ -70,6 +70,31 @@ for (const colorScheme of ['light', 'dark'] as const) {
   })
 }
 
+for (const [theme, colorScheme] of [
+  ['terminal', 'dark'],
+  ['terminal', 'light'],
+  ['crt', 'dark'],
+] as const) {
+  test(`has no accessibility faults with a command line, ${theme} ${colorScheme}`, async ({
+    page,
+  }) => {
+    test.slow()
+    await page.emulateMedia({ colorScheme })
+    await open(page, `/?theme=${theme}`)
+    await loadSave(page, busyGame({ owned: { plug: 1, surge: 1, ...study } }))
+    for (const name of pages) {
+      await go(page, name)
+      await expect(page.locator('main h2').first()).toBeVisible()
+      expect(await faults(page), name).toEqual([])
+    }
+    const line = page.getByRole('textbox', { name: 'Command line' })
+    await line.fill('help')
+    await line.press('Enter')
+    await expect(page.getByRole('log')).toBeVisible()
+    expect(await faults(page), 'help').toEqual([])
+  })
+}
+
 test('works in a theme that has nothing to do with paper', async ({ page }) => {
   await open(page, '/?theme=plain')
   await cell(page, 27).click()
@@ -151,6 +176,8 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
 test('the first load is under 320 kB', async ({ page }) => {
   const sizes: Promise<number>[] = []
   page.on('response', (response) => {
+    // Fetched when all else is there
+    if (response.url().includes('/band-')) return
     sizes.push(response.body().then((body) => gzipSync(body).length))
   })
   // Not with `open`, because newcomers get to see the picture cards as well.

@@ -121,3 +121,18 @@ test('holding crosses out a square of a picture', async ({ page }) => {
   await expect(cell(page, 7)).not.toHaveAccessibleName(/open/)
   await expect(cell(page, 6), 'a cross protects against taps').toHaveAccessibleName(/crossed out/)
 })
+
+for (const theme of ['terminal', 'crt']) {
+  test(`suggested words can be tapped, ${theme}`, async ({ page }) => {
+    await open(page, `/?theme=${theme}`)
+    await loadSave(page, busyGame())
+    const line = page.getByRole('textbox', { name: 'Command line' })
+    await page.getByRole('button', { name: 'help', exact: true }).tap()
+    await expect(page.getByRole('log')).toContainText('help')
+    await line.fill('cd hanoi')
+    await line.press('Enter')
+    await expect(page.getByRole('heading', { name: /^Hanoi/ })).toBeVisible()
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+    expect(wide).toBeLessThanOrEqual(0)
+  })
+}

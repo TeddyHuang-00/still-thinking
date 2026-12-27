@@ -53,7 +53,7 @@ export async function open(page: Page, path = '/', { asksForFile = false } = {})
 
 /** One of the saves that the engine is tested with. */
 function sample(name = '') {
-  const path = join(import.meta.dirname, `../../crates/engine/tests/saves/v1${name}.json`)
+  const path = join(import.meta.dirname, `../../crates/engine/tests/saves/v2${name}.json`)
   return JSON.parse(readFileSync(path, 'utf8'))
 }
 
@@ -88,7 +88,8 @@ export function almostSolved(): string {
   return pack(save)
 }
 
-export const openMenu = (page: Page) => page.getByRole('button', { name: 'Menu' }).click()
+export const openMenu = (page: Page) =>
+  page.getByRole('button', { name: 'Menu', exact: true }).click()
 
 export async function loadSave(page: Page, save: string) {
   await openMenu(page)

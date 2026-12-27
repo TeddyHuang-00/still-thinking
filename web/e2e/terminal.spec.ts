@@ -1,0 +1,180 @@
+import { expect, type Page } from '@playwright/test'
+import { busyGame, cell, go, loadSave, open, plainTower, stock, test } from './helpers'
+
+const prompt = (page: Page) => page.getByRole('textbox', { name: 'Command line' })
+const output = (page: Page) => page.getByRole('log')
+/** What stands above the board. */
+const status = (page: Page) => page.locator('main').getByRole('status').first()
+
+async function type(page: Page, ...lines: string[]) {
+  for (const line of lines) {
+    await prompt(page).fill(line)
+    await prompt(page).press('Enter')
+    // Nobody is faster, and the engine has to answer first.
+    await page.waitForTimeout(100)
+  }
+}
+
+/** Starts in a terminal, with a game that has every page. */
+async function start(page: Page, theme: 'terminal' | 'crt' = 'terminal', save = busyGame()) {
+  await open(page, `/?theme=${theme}`)
+  await loadSave(page, save)
+  await expect(page.getByRole('navigation').getByRole('button', { name: 'Pipes' })).toBeVisible()
+}
+
+test('a new player can play by typing', async ({ page }) => {
+  await open(page, '/?theme=terminal')
+  await type(page, 'help')
+  await expect(output(page).getByRole('button', { name: /^dig/ })).toBeVisible()
+  await type(page, 'dig c4')
+  await expect(status(page)).toContainText('left to flag')
+  // The output makes way as soon as a command has nothing to say.
+  await expect(output(page)).toBeHidden()
+  await type(page, 'dig z99')
+  await expect(output(page)).toContainText('off the board')
+  await prompt(page).press('Escape')
+  await expect(output(page)).toBeHidden()
+})
+
+test('cells are called what is written beside the board', async ({ page }) => {
+  // So wide that the board lies on its side.
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await start(page)
+  const covered = page.getByRole('gridcell', { name: /covered$/ })
+  // With so many tools, some boards are solved at once.
+  await expect(async () => {
+    await type(page, 'new -f')
+    expect(await covered.count()).toBeGreaterThan(0)
+  }).toPass()
+  const name = (await covered.last().getAttribute('aria-label'))!
+  const [row, column] = name.match(/\d+/g)!
+  const letter = 'abcdefghijklm'[Number(column) - 1]!
+  await type(page, `flag ${letter}${row}`)
+  const mark = (text: string) => page.locator('.rulers i').getByText(text, { exact: true })
+  const flag = page.getByRole('gridcell', { name: name.replace('covered', 'flagged') })
+  const box = (await flag.boundingBox())!
+  const above = (await mark(letter).boundingBox())!
+  const beside = (await mark(row!).boundingBox())!
+  const middle = (at: number, length: number) => at + length / 2
+  expect(Math.abs(middle(above.x, above.width) - middle(box.x, box.width))).toBeLessThan(4)
+  expect(Math.abs(middle(beside.y, beside.height) - middle(box.y, box.height))).toBeLessThan(4)
+})
+
+test('every game can be played by typing', async ({ page }) => {
+  await start(page, 'terminal', busyGame({ owned: { ...plainTower, mergeWild: 0 } }))
+  await type(page, 'cd 2048', 'new -f')
+  await expect(page.getByRole('heading', { name: 'Refinery #2' })).toBeVisible()
+  await type(page, 'down', 'left; right')
+  await expect(prompt(page)).toHaveValue('')
+
+  await type(page, 'cd hanoi', 'new -f')
+  await expect(status(page)).toContainText('0 of')
+  // Disks start on any peg, but one of these has some.
+  await type(page, 'move 1 2 -f', 'move 2 3 -f', 'move 3 1 -f')
+  await expect(status(page)).not.toContainText('0 of')
+
+  await type(page, 'cd pipes', 'turn a1')
+  await expect(status(page)).toContainText('1 of')
+
+  await type(page, 'cd nonogram', 'fill a2:e2')
+  await expect(status(page)).toContainText('11 to paint')
+
+  await type(page, 'cd snake', 'down')
+  await expect(status(page)).not.toContainText('Paused')
+})
+
+test('a board that is solved by typing alone is remembered', async ({ page }) => {
+  await start(page)
+  await type(page, 'cd sudoku', 'write a1 1; write b1 3; write d1 2; write a2 4; write c2 1')
+  await expect(status(page)).toContainText('7 cells left')
+  await type(page, 'write d2 3; write b3 4; write c3 2; write d3 1; write a4 2; write c4 3; d4 4')
+  await expect(output(page)).toContainText('d4: no such command')
+  await expect(status(page)).toContainText('1 cell left')
+  await type(page, 'write d4 4')
+  await expect(status(page)).toContainText('Solved')
+  await page.getByRole('button', { name: 'Log' }).click()
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Mouseless' })).toBeVisible()
+})
+
+test('things can be bought, queued and paid for', async ({ page }) => {
+  await start(page)
+  await expect(stock(page, 'ore')).toHaveText('1.00T')
+  await type(page, 'shop')
+  await output(page)
+    .getByRole('button', { name: /^agent/ })
+    .click()
+  await expect(page.locator('[data-upgrade="minesCrew"]')).toContainText('3 → 4')
+  await type(page, 'buy study')
+  await expect(output(page)).toContainText('isn’t on sale here')
+})
+
+test('the line completes, remembers and forgives', async ({ page }) => {
+  await start(page)
+  await prompt(page).fill('cd han')
+  await prompt(page).press('Tab')
+  await expect(prompt(page)).toHaveValue('cd hanoi ')
+  await prompt(page).press('Enter')
+  await expect(page.getByRole('heading', { name: 'Fab' })).toBeVisible()
+  await type(page, 'hepl')
+  await expect(output(page)).toContainText('Did you mean help?')
+  await type(page, 'dig a1')
+  await expect(output(page)).toContainText('dig works in mines')
+  await prompt(page).press('ArrowUp')
+  await prompt(page).press('ArrowUp')
+  await expect(prompt(page)).toHaveValue('hepl')
+})
+
+test('keys of a board don’t get in the way of typing', async ({ page }) => {
+  await start(page)
+  await page.keyboard.press('/')
+  await expect(prompt(page)).toBeFocused()
+  await page.keyboard.type('mute')
+  await expect(prompt(page)).toHaveValue('mute')
+  await expect(page.getByRole('button', { name: 'Turn sound off' })).toBeVisible()
+})
+
+test('the palette finds commands by what they do', async ({ page }) => {
+  await start(page)
+  await page.keyboard.press('Control+k')
+  await page.getByRole('combobox', { name: 'Search commands' }).fill('hanoi')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Fab' })).toBeVisible()
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
+
+test('an old terminal has keys with numbers', async ({ page }) => {
+  await start(page, 'crt')
+  await page.keyboard.press('F4')
+  await expect(page.getByRole('heading', { name: 'Fab' })).toBeVisible()
+  await page.keyboard.press('F1')
+  await expect(output(page).getByRole('button', { name: /^move/ })).toBeVisible()
+})
+
+test('an old terminal has another colour, for those who know', async ({ page }) => {
+  await start(page, 'crt')
+  await type(page, 'mode')
+  await expect(output(page)).not.toContainText(/amber/i)
+  await type(page, 'amber')
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'amber')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'amber')
+})
+
+test('one file stays closed', async ({ page }) => {
+  await start(page)
+  await type(page, 'ls', 'cat question.txt')
+  await expect(output(page)).toContainText('permission denied')
+  await type(page, 'sudo cat question.txt')
+  await expect(output(page).locator('.entry').last()).not.toContainText('?')
+})
+
+test('leaving asks first', async ({ page }) => {
+  await start(page)
+  await type(page, 'exit', 'n')
+  await expect(prompt(page)).toBeVisible()
+  await type(page, 'exit', 'y')
+  await expect(prompt(page)).toBeHidden()
+  await expect(cell(page, 0)).toBeVisible()
+  await go(page, '2048')
+  await expect(page.getByRole('heading', { name: 'Refinery' })).toBeVisible()
+})
