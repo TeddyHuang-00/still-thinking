@@ -74,6 +74,7 @@
 <style>
   section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 0.5rem;
   }
@@ -88,6 +89,7 @@
 
   ul {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     padding: 0;
     border-block: calc(var(--line-width) * 1.5) solid var(--text);
     list-style: none;

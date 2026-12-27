@@ -90,7 +90,7 @@
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.1rem 0.75rem;
     width: 100%;
     padding: 0.55rem 0.4rem;
@@ -106,7 +106,7 @@
   }
 
   .tool {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
   .flash {
@@ -192,6 +192,16 @@
   .extra strong {
     margin-inline-end: 0.25rem;
     color: var(--text);
+  }
+
+  @media (max-width: 22rem) {
+    button {
+      column-gap: 0.5rem;
+    }
+
+    .price {
+      font-size: 0.8rem;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

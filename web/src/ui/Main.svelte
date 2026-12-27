@@ -99,6 +99,7 @@
 <style>
   section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
     margin-top: 0.75rem;
   }
@@ -120,9 +121,9 @@
   li {
     position: relative;
     display: grid;
-    grid-template-columns: 2.6rem 1fr auto auto;
+    grid-template-columns: 2.6rem minmax(0, 1fr) minmax(0, auto) auto;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.6rem;
     min-height: 3.6rem;
   }
 
@@ -154,6 +155,7 @@
   .pay {
     display: grid;
     justify-items: end;
+    text-align: end;
     font-variant-numeric: tabular-nums;
     line-height: 1.25;
   }
@@ -219,9 +221,36 @@
     }
   }
 
+  /* The pay goes below the name. */
   @media (max-width: 26rem) {
     li {
-      gap: 0.5rem;
+      grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+      gap: 0 0.5rem;
+    }
+
+    .icon,
+    .moves {
+      grid-row: 1 / 3;
+    }
+
+    .moves {
+      grid-column: 3;
+    }
+
+    strong {
+      align-self: end;
+      line-height: 1.25;
+    }
+
+    .pay {
+      grid-column: 2;
+      align-self: start;
+      justify-items: start;
+    }
+
+    .pay b {
+      font-weight: 400;
+      font-size: 0.9rem;
     }
 
     .pay small {
