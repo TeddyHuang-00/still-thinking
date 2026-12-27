@@ -291,8 +291,9 @@ impl Board {
             self.status = MinesStatus::Lost;
             return;
         }
-        let clues = layout::count_clues(self.grid, &self.mined);
-        for opened in layout::flood(self.grid, &clues, &mut self.open, cell) {
+        let (grid, mined) = (self.grid, &self.mined);
+        let clue = |cell| grid.neighbours(cell).filter(|&c| mined[c]).count() as u8;
+        for opened in layout::flood(grid, clue, &mut self.open, cell) {
             // Flooding proves a cell is safe, so a flag there was a mistake.
             self.flagged[opened] = false;
         }

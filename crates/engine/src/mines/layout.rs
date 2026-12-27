@@ -5,6 +5,8 @@ use crate::{grid::Grid, rng::Rng};
 /// Enough that a fair layout is found for every size we offer. The tests check
 /// this, and running out only costs the player the guarantee.
 const ATTEMPTS: usize = 2_000;
+/// Attempts without any progress before starting over.
+const PATIENCE: usize = 30;
 
 /// The number each cell shows when open. Meaningless for mined cells.
 pub fn count_clues(grid: Grid, mined: &[bool]) -> Vec<u8> {
@@ -15,7 +17,7 @@ pub fn count_clues(grid: Grid, mined: &[bool]) -> Vec<u8> {
 
 /// Opens `cell` and, where no mine is near, everything around it.
 /// Returns the cells that were newly opened.
-pub fn flood(grid: Grid, clues: &[u8], open: &mut [bool], cell: usize) -> Vec<usize> {
+pub fn flood(grid: Grid, clue: impl Fn(usize) -> u8, open: &mut [bool], cell: usize) -> Vec<usize> {
     let mut opened = vec![];
     let mut queue = vec![cell];
     while let Some(next) = queue.pop() {
@@ -23,7 +25,7 @@ pub fn flood(grid: Grid, clues: &[u8], open: &mut [bool], cell: usize) -> Vec<us
             continue;
         }
         opened.push(next);
-        if clues[next] == 0 {
+        if clue(next) == 0 {
             queue.extend(grid.neighbours(next).filter(|&c| !open[c]));
         }
     }
@@ -45,16 +47,36 @@ pub fn random(grid: Grid, mines: usize, first: usize, rng: &mut Rng) -> Vec<bool
 }
 
 /// A random layout that logic alone can finish from `first`, with no guessing.
+///
+/// Trying whole layouts until one is fair takes hundreds of them on a large grid. So
+/// only the part that logic cannot finish is laid out anew, as long as that helps.
 pub fn fair(grid: Grid, mines: usize, first: usize, rng: &mut Rng) -> Vec<bool> {
     let around = Around::new(grid);
-    let mut mined = random(grid, mines, first, rng);
+    let start = |rng: &mut Rng| {
+        let mined = random(grid, mines, first, rng);
+        Trial::new(&around, mined).play(first)
+    };
+    let mut best = start(rng);
+    let mut patience = PATIENCE;
     for _ in 1..ATTEMPTS {
-        if Trial::new(&around, &mined).succeeds(first) {
+        if best.is_done() {
             break;
         }
-        mined = random(grid, mines, first, rng);
+        if patience == 0 {
+            (best, patience) = (start(rng), PATIENCE);
+            continue;
+        }
+        let next = Trial::new(&around, best.reshuffled(first, rng)).play(first);
+        patience = if next.left < best.left {
+            PATIENCE
+        } else {
+            patience - 1
+        };
+        if next.left <= best.left {
+            best = next;
+        }
     }
-    mined
+    best.mined
 }
 
 /// The neighbours of every cell. Looking them up is much quicker than working
@@ -91,7 +113,7 @@ enum Known {
 /// but looks again only at the numbers near something new.
 struct Trial<'a> {
     around: &'a Around,
-    mined: &'a [bool],
+    mined: Vec<bool>,
     known: Vec<Known>,
     /// Unknown cells next to each cell, and the mines among them.
     unknown: Vec<u8>,
@@ -105,35 +127,55 @@ struct Trial<'a> {
 }
 
 impl<'a> Trial<'a> {
-    fn new(around: &'a Around, mined: &'a [bool]) -> Self {
+    fn new(around: &'a Around, mined: Vec<bool>) -> Self {
         let mines = |cell| around.of(cell).filter(|&other| mined[other]).count() as u8;
         let hidden = mined.iter().filter(|&&mined| mined).count();
         Self {
             around,
-            mined,
             known: vec![Known::Nothing; mined.len()],
             unknown: around.0.iter().map(|near| near.1 as u8).collect(),
             mines: (0..mined.len()).map(mines).collect(),
             left: mined.len() - hidden,
             hidden,
             queue: vec![],
+            mined,
         }
     }
 
-    fn succeeds(mut self, first: usize) -> bool {
+    /// Goes as far as logic leads.
+    fn play(mut self, first: usize) -> Self {
         self.learn(first);
         loop {
             while let Some(cell) = self.queue.pop() {
                 self.settle(cell);
             }
-            // Without a mine left, everything else is safe.
-            if self.left == 0 || self.hidden == 0 {
-                return true;
-            }
-            if !(0..self.known.len()).any(|cell| self.compare(cell)) {
-                return false;
+            if self.is_done() || !(0..self.known.len()).any(|cell| self.compare(cell)) {
+                return self;
             }
         }
+    }
+
+    /// Without a mine left, everything else is safe.
+    fn is_done(&self) -> bool {
+        self.left == 0 || self.hidden == 0
+    }
+
+    /// The same layout, but with the mines moved about where nothing is known, and
+    /// next to there. The surroundings of `first` stay clear.
+    fn reshuffled(&self, first: usize, rng: &mut Rng) -> Vec<bool> {
+        let unknown = |cell: usize| self.known[cell] == Known::Nothing;
+        let is_clear = |cell: usize| cell == first || self.around.of(cell).any(|c| c == first);
+        let mut free: Vec<usize> = (0..self.known.len())
+            .filter(|&cell| unknown(cell) || self.around.of(cell).any(unknown))
+            .filter(|&cell| !is_clear(cell))
+            .collect();
+        let mines = free.iter().filter(|&&cell| self.mined[cell]).count();
+        rng.shuffle(&mut free);
+        let mut mined = self.mined.clone();
+        for (at, &cell) in free.iter().enumerate() {
+            mined[cell] = at < mines;
+        }
+        mined
     }
 
     /// Opens a cell that is safe, or marks one that is not.
@@ -222,7 +264,8 @@ mod tests {
     }
 
     fn is_fair(grid: Grid, mined: &[bool], first: usize) -> bool {
-        Trial::new(&Around::new(grid), mined).succeeds(first)
+        let around = Around::new(grid);
+        Trial::new(&around, mined.to_vec()).play(first).is_done()
     }
 
     /// The same question, put to the solver that the bots use.
@@ -238,7 +281,7 @@ mod tests {
         let mut safe = vec![first];
         loop {
             for cell in safe.drain(..) {
-                for opened in flood(grid, &clues, &mut open, cell) {
+                for opened in flood(grid, |cell| clues[cell], &mut open, cell) {
                     known.clues[opened] = Some(clues[opened]);
                 }
             }
@@ -286,7 +329,7 @@ mod tests {
         let grid = Grid::new(5, 1);
         let clues = count_clues(grid, &[false, false, false, true, false]);
         let mut open = vec![false; 5];
-        let mut opened = flood(grid, &clues, &mut open, 0);
+        let mut opened = flood(grid, |cell| clues[cell], &mut open, 0);
         opened.sort_unstable();
         assert_eq!(opened, [0, 1, 2]);
     }
