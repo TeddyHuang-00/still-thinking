@@ -1,4 +1,4 @@
-// Makes small copies of the fonts of the book theme, with only the characters and
+// Makes small copies of the fonts of the themes, with only the characters and
 // weights that the game uses. Run `pnpm fonts` after changing either, and after
 // changing any Chinese text. The licence of all fonts allows this, and stays with the
 // copies.
@@ -13,14 +13,14 @@ const COPYRIGHT_AND_LICENCE = [0, 13, 14]
 
 const web = new URL('..', import.meta.url)
 
-async function copy(name, source, characters, options) {
+async function copy(theme, name, source, characters, options) {
   const font = await readFile(new URL(`node_modules/${source}`, web))
   const small = await subsetFont(font, characters, {
     targetFormat: 'woff2',
     preserveNameIds: COPYRIGHT_AND_LICENCE,
     ...options,
   })
-  await writeFile(new URL(`src/themes/book/fonts/${name}.woff2`, web), small)
+  await writeFile(new URL(`src/themes/${theme}/fonts/${name}.woff2`, web), small)
   console.log(`${name}: ${font.length} -> ${small.length} bytes`)
 }
 
@@ -29,7 +29,7 @@ for (const [name, wght] of [
   ['libre-franklin', { min: 400, max: 800 }],
 ]) {
   const source = `@fontsource-variable/${name}/files/${name}-latin-wght-normal.woff2`
-  await copy(name, source, characters, { variationAxes: { wght } })
+  await copy('book', name, source, characters, { variationAxes: { wght } })
 }
 
 /** Every Chinese character in some files. */
@@ -40,10 +40,42 @@ async function chinese(...files) {
   return [...new Set(texts.join('').match(/[\u3000-\u9fff\uff00-\uffef]/g))].sort().join('')
 }
 
-const words = (await readdir(new URL('src/text', web))).filter((file) => file.startsWith('zh'))
-const song = '@fontsource/noto-serif-sc/files/noto-serif-sc-chinese-simplified-900-normal.woff2'
-const needed = await chinese('themes/book/index.ts', ...words.map((file) => `text/${file}`))
-console.log(`${[...needed].length} Chinese characters`)
-// A test compares this with the texts.
-await writeFile(new URL('src/themes/book/fonts/song.txt', web), `${needed}\n`)
-await copy('song', song, needed)
+const texts = (await readdir(new URL('src/text', web))).filter((file) => file.startsWith('zh'))
+const releases = (await readdir(new URL('src/releases', web))).filter((name) => /^\d+$/.test(name))
+const everywhere = [
+  ...texts.filter((file) => file !== 'zh-shell.ts').map((file) => `text/${file}`),
+  ...releases.map((version) => `releases/${version}/news.ts`),
+]
+
+/** The Chinese characters that a theme needs. A test compares the list with the texts. */
+async function needed(theme, ...files) {
+  const all = await chinese(`themes/${theme}/index.ts`, ...everywhere, ...files)
+  console.log(`${theme}: ${[...all].length} Chinese characters`)
+  await writeFile(new URL(`src/themes/${theme}/fonts/chinese.txt`, web), `${all}\n`)
+  return all
+}
+
+await copy(
+  'book',
+  'song',
+  '@fontsource/noto-serif-sc/files/noto-serif-sc-chinese-simplified-900-normal.woff2',
+  await needed('book'),
+)
+
+/** What boards and lines are drawn with, as far as a font has it. */
+const drawing = Array.from({ length: 0xa0 }, (_, at) => String.fromCharCode(0x2500 + at)).join('')
+const symbols = `${characters}${drawing}←↑→↓❯⌘★☆`
+
+const mono = '@fontsource-variable/jetbrains-mono/files/jetbrains-mono'
+const weights = { variationAxes: { wght: { min: 400, max: 800 } } }
+await copy('terminal', 'mono', `${mono}-latin-wght-normal.woff2`, symbols, weights)
+await copy('terminal', 'symbols', `${mono}-extra-wght-normal.woff2`, symbols, weights)
+
+const pixels = '@fontsource/fusion-pixel-12px-monospaced-sc/files/fusion-pixel-12px-monospaced-sc'
+await copy('crt', 'vt323', '@fontsource/vt323/files/vt323-latin-400-normal.woff2', symbols)
+await copy(
+  'crt',
+  'pixel',
+  `${pixels}-extra-400-normal.woff2`,
+  `${await needed('crt', 'text/zh-shell.ts')}${symbols}`,
+)

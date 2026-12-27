@@ -1,0 +1,38 @@
+/* Small copies with only the characters that the game uses. See `scripts/fonts.mjs`. */
+
+@font-face {
+  font-family: 'Still Thinking Screen';
+  font-display: swap;
+  /* These letters are small for their size. */
+  size-adjust: 116%;
+  src: url('./fonts/vt323.woff2') format('woff2');
+  unicode-range: U+20-7E, U+B7, U+D7, U+F6, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+2212;
+}
+
+@font-face {
+  font-family: 'Still Thinking Screen';
+  font-display: swap;
+  src: url('./fonts/pixel.woff2') format('woff2');
+  unicode-range: U+2190-2193, U+2500-25FF, U+2605-2606, U+3000-9FFF, U+FF00-FFEF;
+}
+
+/* There is only one weight, and a made-up bold one smears. Every character keeps a
+   place of its own. */
+:root[data-theme='crt'] {
+  font-variant-ligatures: none;
+  font-synthesis: none;
+  font-size: 106.25%;
+}
+
+:root[data-theme='crt'] dialog {
+  border: 3px double var(--outline);
+  box-shadow: 0 0 3rem color-mix(in srgb, var(--text) 18%, transparent);
+}
+
+:root[data-theme='crt'] dialog::backdrop {
+  background: color-mix(in srgb, var(--background) 78%, transparent);
+}
+
+:root[data-theme='crt'] :is(h1, h2, h3):lang(en) {
+  text-transform: uppercase;
+}

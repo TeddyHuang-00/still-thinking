@@ -24,13 +24,11 @@ const book: Theme = {
     body: "'Libre Franklin Variable', 'Franklin Gothic Book', 'Arial', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif",
   },
   shape: { radius: '3px', line: '1px', frame: '3px' },
-  // Holes for the wheels that pull the paper along.
-  edge: {
-    light: 'radial-gradient(circle, #c9cfcb 0.24rem, #b9c0bb 0.27rem, transparent 0.3rem)',
-    dark: 'none',
-  },
   palettes: {
     light: {
+      scheme: 'light',
+      // Holes for the wheels that pull the paper along.
+      edge: 'radial-gradient(circle, #c9cfcb 0.24rem, #b9c0bb 0.27rem, transparent 0.3rem)',
       background: '#e9ece8',
       surface: '#f9faf7',
       text: '#1b222e',
@@ -48,6 +46,7 @@ const book: Theme = {
       },
     },
     dark: {
+      scheme: 'dark',
       background: '#141922',
       surface: '#1c232e',
       text: '#e8eae5',
@@ -65,6 +64,7 @@ const book: Theme = {
       },
     },
   },
+  usual: (device) => device,
   skins: {
     minesCell: MinesCell,
     mergeTile: MergeTile,
@@ -78,8 +78,7 @@ const book: Theme = {
   },
   terms: {
     en: {
-      light: 'Paper',
-      dark: 'Screen',
+      palettes: { light: 'Paper', dark: 'Screen' },
       progress: 'Training',
       edition: (number) => `Version ${number}`,
       newEdition: 'Train a new version',
@@ -87,8 +86,7 @@ const book: Theme = {
       newVolume: (number) => `Hand over to Generation ${number}`,
     },
     zh: {
-      light: '打印纸',
-      dark: '屏幕',
+      palettes: { light: '打印纸', dark: '屏幕' },
       progress: '训练',
       edition: (number) => `版本\u00a0${number}`,
       newEdition: '训练新版本',

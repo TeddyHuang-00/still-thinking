@@ -1,0 +1,25 @@
+/* Small copies with only the characters that the game uses. See `scripts/fonts.mjs`. A
+   little narrower than usual, so that lines hold as much as in the other themes. */
+
+@font-face {
+  font-family: 'Still Thinking Mono';
+  font-display: swap;
+  font-weight: 400 800;
+  size-adjust: 92%;
+  src: url('./fonts/mono.woff2') format('woff2-variations');
+  unicode-range: U+20-7E, U+B7, U+D7, U+F6, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+2212;
+}
+
+@font-face {
+  font-family: 'Still Thinking Mono';
+  font-display: swap;
+  font-weight: 400 800;
+  size-adjust: 92%;
+  src: url('./fonts/symbols.woff2') format('woff2-variations');
+  unicode-range: U+2190-2193, U+2318, U+2500-259F, U+25A0-25FF, U+276F;
+}
+
+/* Every character keeps a place of its own. */
+:root[data-theme='terminal'] {
+  font-variant-ligatures: none;
+}
