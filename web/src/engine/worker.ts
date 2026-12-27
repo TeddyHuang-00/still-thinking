@@ -17,7 +17,7 @@ import type {
 } from './protocol'
 import init, { Engine, saveVersion } from './pkg/engine'
 import { Storage } from './storage'
-import { upToDate } from './upToDate'
+import { Unreachable, upToDate } from '../releases/steps'
 
 /** Long enough for a reloading tab to let go of the lock. */
 const LOCK_PATIENCE_MS = 1500
@@ -50,13 +50,14 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-/** Reads a save of any version. Throws a {@link SaveProblem}. */
+/** Reads a save of any version. Throws a {@link SaveProblem}, or {@link Unreachable}. */
 async function load(text: string): Promise<Engine> {
   let current: string
   try {
     current = await upToDate(text, saveVersion())
   } catch (error) {
     console.warn(messageOf(error))
+    if (error instanceof Unreachable) throw error
     throw new Error('damaged' satisfies SaveProblem)
   }
   return Engine.load(current)
@@ -172,6 +173,8 @@ async function open() {
   try {
     use(text === undefined ? new Engine(randomSeed()) : await load(text))
   } catch (error) {
+    // Nothing is wrong with the save, so that trying again is all it takes.
+    if (error instanceof Unreachable) return post({ type: 'crashed', reason: messageOf(error) })
     post({ type: 'unreadable', problem: problemOf(error), text: await pack(text!) })
   }
   if (storage) watchFile(storage)
@@ -199,6 +202,7 @@ async function importSave(text: string): Promise<ImportReply> {
     copy?.doubt()
     return {}
   } catch (error) {
+    if (error instanceof Unreachable) throw error
     return { problem: problemOf(error) }
   }
 }
