@@ -10,7 +10,7 @@ use crate::{game::MOST_ACCLAIM, shop::GameId};
 /// All the acclaim that each volume must bring before it can end. This grows
 /// faster than pay does, because perks add up as well.
 const NEEDS: [f64; 11] = [
-    10e6, 200e6, 450e6, 1.5e9, 9e9, 27e9, 90e9, 240e9, 4e12, 6e12, 14e12,
+    10e6, 200e6, 450e6, 1.5e9, 9e9, 27e9, 90e9, 240e9, 700e9, 6e12, 14e12,
 ];
 /// What every volume after those multiplies it by.
 const LATER_NEEDS: f64 = 2.5;
@@ -38,16 +38,19 @@ pub enum Perk {
     InForm,
     /// Twice as much acclaim.
     Renown,
+    /// Signals may pass every hook twice.
+    Echo,
 }
 
 impl Perk {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::Keepsakes,
         Self::OpenDoors,
         Self::Masters,
         Self::Guild,
         Self::InForm,
         Self::Renown,
+        Self::Echo,
     ];
 }
 
@@ -82,15 +85,28 @@ impl Volumes {
         self.twist == Some(game)
     }
 
+    /// The perks to choose from. Nobody who has met no hooks gets to hear of
+    /// them.
+    pub fn choices(&self) -> impl Iterator<Item = Perk> {
+        let known = |perk: &Perk| *perk != Perk::Echo || self.number > 1;
+        let perks = Perk::ALL.into_iter().filter(known);
+        perks.filter(|&perk| !self.has(perk))
+    }
+
     /// Whether this is something to choose now. Once all perks are taken there
     /// is nothing left.
     pub fn can_take(&self, perk: Option<Perk>) -> bool {
-        perk.map_or(self.perks.len() == Perk::ALL.len(), |perk| !self.has(perk))
+        let mut choices = self.choices();
+        choices.find(|&choice| perk.is_none_or(|perk| perk == choice)) == perk
     }
 
     /// Whether this game may be the next one with another rule. None has a
-    /// second turn before every other one had its first.
+    /// second turn before every other one had its first. Arrows isn't there yet
+    /// in the first volume.
     pub fn can_twist(&self, game: GameId) -> bool {
+        if game == GameId::Arrows && self.number == 1 {
+            return false;
+        }
         self.twisted.len() == GameId::ALL.len() || !self.twisted.contains(&game)
     }
 
@@ -129,7 +145,7 @@ impl Volumes {
     pub fn is_valid(&self) -> bool {
         let finished = self.number.wrapping_sub(1) as usize;
         (1..=100).contains(&self.number)
-            && self.perks.len() == finished.min(Perk::ALL.len())
+            && self.perks.len() <= finished
             && self.twist.is_none() == (self.number == 1)
             && self.twist.is_none_or(|game| self.twisted.contains(&game))
     }
@@ -146,6 +162,8 @@ pub struct VolumeView {
     pub ready: bool,
     /// Those already chosen.
     pub perks: Vec<Perk>,
+    /// Those that are left.
+    pub choices: Vec<Perk>,
     pub twist: Option<GameId>,
     /// The games that may have the next twist.
     pub twists: Vec<GameId>,
@@ -163,6 +181,7 @@ impl Volumes {
             needs: self.needs(),
             ready: acclaim >= self.needs(),
             perks: self.perks.iter().copied().collect(),
+            choices: self.choices().collect(),
             twist: self.twist,
             twists: GameId::ALL
                 .into_iter()
