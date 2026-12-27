@@ -2,9 +2,11 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use engine::{
+    arrows::{ArrowsMove, ArrowsSize},
     gallery::Set,
     game::{Action, Game},
     grid::Direction,
+    hooks::{Hook, HookEffect, HookEvent},
     merge::MergeMove,
     mines::{Density, MinesMove, MinesSize},
     nonogram::{NonogramMove, NonogramSize},
@@ -117,6 +119,29 @@ fn played_long() -> Game {
         size: NonogramSize::Large,
     }))
     .unwrap();
+    game.act(Action::Arrows(ArrowsMove::New {
+        size: ArrowsSize::Large,
+    }))
+    .unwrap();
+    let arrows = game.view().arrows.unwrap().arrows;
+    let free = arrows.iter().find(|arrow| arrow.free == Some(true));
+    let cell = free.unwrap().cells[0];
+    game.act(Action::Arrows(ArrowsMove::Launch { cell }))
+        .unwrap();
+    for (at, event, effect) in [
+        (0, HookEvent::Win, HookEffect::Solve),
+        (2, HookEvent::Clock, HookEffect::Work),
+    ] {
+        let hook = Hook {
+            event,
+            from: GameId::Nonogram,
+            effect,
+            to: GameId::Tower,
+            on: at == 0,
+        };
+        let hook = Some(hook);
+        game.act(Action::Hook { at, hook }).unwrap();
+    }
     let cell = game.view().nonogram.unwrap().cells.find('.').unwrap();
     game.act(Action::Nonogram(NonogramMove::Fill { cell }))
         .unwrap();
@@ -200,7 +225,7 @@ fn damaged_saves_are_refused_without_crashing() {
         String::new(),
         "{}".into(),
         good[..good.len() / 2].into(),
-        swap(r#""version":2"#, r#""version":0"#),
+        swap(r#""version":3"#, r#""version":0"#),
         swap(r#""width":10"#, r#""width":0"#),
         swap(r#""width":10"#, r#""width":200"#),
         swap(r#""size":"medium""#, r#""size":"small""#),
@@ -222,7 +247,7 @@ fn damaged_saves_are_refused_without_crashing() {
             r#""past":[{"tiles":[],"combo":99,"paid":0.0},{"#,
         ),
         swap(r#""due":[0"#, r#""due":[7"#),
-        swap(r#""news":2"#, r#""news":3"#),
+        swap(r#""news":3"#, r#""news":4"#),
         swap(r#""disks":null"#, r#""disks":200"#),
     ];
     for text in bad {
@@ -252,7 +277,7 @@ fn news_are_read_once() {
 fn saves_from_a_newer_game_are_recognised() {
     let text = save::write(&played())
         .unwrap()
-        .replace(r#""version":2"#, r#""version":99"#);
+        .replace(r#""version":3"#, r#""version":99"#);
     assert_eq!(save::read(&text), Err(LoadError::TooNew(99)));
 }
 

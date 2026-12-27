@@ -49,3 +49,15 @@ test.each(files)('%s gets the shape that the engine reads now', async (file) => 
   expect(shape(game)).toEqual(expect.arrayContaining(shape(old.game)))
   expect(Object.keys(game).sort()).toEqual(Object.keys(now).sort())
 })
+
+test('who has inherited everything gets the trait that came later', async () => {
+  const old = read('v2-second-volume.json')
+  const upgraded = async (number: number, perks: string[]) => {
+    const volumes = { ...old.game.volumes, number, perks }
+    const { game } = await upgrade({ ...old, game: { ...old.game, volumes } }, 3)
+    return (game.volumes as { perks: string[] }).perks
+  }
+  const six = ['a', 'b', 'c', 'd', 'e', 'f']
+  expect(await upgraded(7, six)).toEqual(six)
+  expect(await upgraded(8, six)).toEqual([...six, 'echo'])
+})
