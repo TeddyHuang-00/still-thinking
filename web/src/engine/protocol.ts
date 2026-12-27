@@ -46,6 +46,8 @@ export type {
 /** Sent to the worker. Requests with an answer carry a port to reply on. */
 export type Request =
   | { type: 'act'; action: Action }
+  /** Whether anybody is looking at the snake, which is shown step by step. */
+  | { type: 'watch'; on: boolean }
   /** Play here, and stop the tab that has the game open. */
   | { type: 'takeOver' }
   /** Discard the current save and begin again. */

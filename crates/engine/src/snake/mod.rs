@@ -325,6 +325,11 @@ impl Desk {
         live.then(|| (1.0 - self.due) / self.speed.pace())
     }
 
+    /// Whether there is anything to do for a helper, who may own the next run.
+    pub fn needs_help(&self, next: bool) -> bool {
+        self.status != SnakeStatus::Live && (next || !self.status.is_over())
+    }
+
     /// Makes one move for a player who isn't steering, or gets the next run ready
     /// if the player owns that. Returns `None` if there was nothing to do.
     pub fn help(&mut self, skill: Skill, tools: &Tools, rng: &mut Rng) -> Option<Played> {

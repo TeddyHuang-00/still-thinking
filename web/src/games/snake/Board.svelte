@@ -9,17 +9,22 @@
 
   interface Props {
     board: SnakeDesk['board']
+    helped: SnakeDesk['helped']
     paid: SnakeDesk['paid']
     onturn: (direction: Direction) => void
     ontap: () => void
   }
 
-  let { board, paid, onturn, ontap }: Props = $props()
+  let { board, helped, paid, onturn, ontap }: Props = $props()
 
   /** How far a finger must move for a turn, in pixels. */
   const SWIPE = 18
   /** How long a step takes that wasn't made at a steady speed, in milliseconds. */
   const STEP = 90
+  /** The longest that a step may take. A slow helper hops from cell to cell. */
+  const HOP = 220
+  /** Steps to catch up with. If there are more, nobody was looking. */
+  const MOST_WAITING = 6
 
   const skin = $derived(appearance.theme!.skins.snake)
   const words = later.snake
@@ -44,14 +49,15 @@
   $effect.pre(() => {
     const next = board
     untrack(() => {
-      if (next === shown) return
+      if (next === shown || next === waiting.at(-1)) return
+      if (waiting.length >= MOST_WAITING) waiting.length = 0
       waiting.push(next)
-      if (frame === undefined) carryOn(performance.now())
+      if (frame === undefined && begin(performance.now())) frame = requestAnimationFrame(draw)
     })
   })
 
-  function carryOn(now: number) {
-    frame = undefined
+  /** Shows the next step that can be seen, if there is one. */
+  function begin(now: number): boolean {
     while (waiting.length > 0) {
       const [before, next] = [shown, waiting.shift()!]
       shown = next
@@ -63,24 +69,28 @@
       if (turned) turns++
       left = single && !turned && tail !== next.body.at(-1) ? tail : undefined
       share = 1
-      if (!single || turned || waiting.length > 1 || prefersReducedMotion.current) continue
+      if (!single || turned || prefersReducedMotion.current) continue
       begins = now
-      lasts = next.status === 'live' ? 1000 / next.pace : STEP
+      const pace = next.status === 'live' ? next.pace : helped
+      lasts = pace ? Math.min(1000 / pace, HOP) : STEP
       // Makes up for a delay little by little.
-      if (waiting.length > 0) lasts *= 0.95
+      lasts *= 0.95 ** waiting.length
       share = 0
-      frame = requestAnimationFrame(draw)
-      return
+      return true
     }
+    return false
   }
 
   function draw(time: number) {
-    share = Math.min(1, Math.max(0, (time - begins) / lasts))
-    if (share < 1) frame = requestAnimationFrame(draw)
-    else {
-      carryOn(begins + lasts)
-      if (frame !== undefined) share = Math.max(0, (time - begins) / lasts)
+    frame = undefined
+    // The quickest snakes make more than one step between two frames.
+    while (time >= begins + lasts) {
+      if (begin(begins + lasts)) continue
+      share = 1
+      return
     }
+    share = Math.max(0, (time - begins) / lasts)
+    frame = requestAnimationFrame(draw)
   }
 
   onDestroy(() => frame !== undefined && cancelAnimationFrame(frame))

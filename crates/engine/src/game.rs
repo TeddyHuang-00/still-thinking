@@ -646,14 +646,32 @@ impl Game {
         self.settle_snake(played);
     }
 
-    /// Seconds until something on the desk moves by itself and should be shown.
+    /// Seconds until a snake moves without the player and should be shown.
     pub fn next_step(&self) -> Option<f64> {
-        self.snake.next_step()
+        let helped = || {
+            let pace = self.snake_help()?;
+            Some((1.0 - self.helpers.due[GameId::Snake]).max(0.0) / pace)
+        };
+        self.snake.next_step().or_else(helped)
+    }
+
+    /// Moves that the helper makes in a second.
+    fn helper(&self, game: GameId) -> f64 {
+        self.owned.helper(game) * self.gallery.effect(Set::Animals)
+    }
+
+    /// The same for the snake, unless the helper has to wait.
+    fn snake_help(&self) -> Option<f64> {
+        let game = GameId::Snake;
+        let pace = self.helper(game);
+        let next = self.owned.has(Upgrade::SnakeNext);
+        let helps = self.helpers.on[game] && !self.build.is_busy() && self.snake.needs_help(next);
+        (pace > 0.0 && helps).then_some(pace)
     }
 
     fn help(&mut self, seconds: f64) {
         for game in GameId::ALL {
-            let rate = self.owned.helper(game) * self.gallery.effect(Set::Animals);
+            let rate = self.helper(game);
             // Moving tiles or disks at the same time as the player would only get
             // in the way.
             let waits = game != GameId::Mines && self.build.is_busy();
@@ -1350,6 +1368,7 @@ impl Game {
             let speeds = snake::Speed::ALL.into_iter();
             SnakeDesk {
                 board: self.snake.view(),
+                helped: self.snake_help(),
                 paid: self.paid,
                 speeds: speeds
                     .filter(|&speed| speed <= fastest)
@@ -1641,6 +1660,8 @@ pub struct TowerDesk {
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 pub struct SnakeDesk {
     pub board: snake::SnakeView,
+    /// Moves in a second, while a helper is making them.
+    pub helped: Option<f64>,
     /// The same as in [`View`], since a snake is shown more often than the rest.
     pub paid: Paid,
     /// The speeds that the player may choose from, slowest first.
@@ -1995,6 +2016,32 @@ mod tests {
         assert_eq!((moves(&game), game.next_step().is_some()), (3, true));
         game.advance(100_000.0);
         assert_eq!((moves(&game), game.next_step()), (3, None));
+    }
+
+    #[test]
+    fn it_is_known_when_the_helper_moves_the_snake() {
+        let mut game = Game::new(1);
+        for upgrade in [Upgrade::TowerDesk, Upgrade::SnakeDesk, Upgrade::SnakeHelper] {
+            game.owned.add(upgrade);
+        }
+        game.snake
+            .get_ready(&game.owned.snake_tools(), &mut game.rng);
+        let moves = |game: &Game| game.snake_desk().unwrap().board.moves;
+        for step in 1..=3 {
+            let wait = game.next_step().unwrap();
+            assert!((wait - 1.0).abs() < 1e-5, "one move in a second");
+            game.play_on(wait - 1e-6);
+            assert_eq!(moves(&game), step - 1);
+            game.play_on(2e-6);
+            assert_eq!(moves(&game), step);
+        }
+        let help = |on| Action::Help {
+            game: GameId::Snake,
+            on,
+        };
+        game.act(help(false)).unwrap();
+        assert_eq!(game.next_step(), None);
+        assert_eq!(game.snake_desk().unwrap().helped, None);
     }
 
     #[test]

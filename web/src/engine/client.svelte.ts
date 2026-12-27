@@ -83,6 +83,11 @@ class EngineClient {
     if (this.snake?.board.status === 'live') this.act({ snake: 'pause' })
   }
 
+  /** Asks for every step of the snake for as long as it can be seen. */
+  watch(on: boolean) {
+    this.#send({ type: 'watch', on })
+  }
+
   isOpen(game: GameId): boolean {
     return Boolean(this[game])
   }

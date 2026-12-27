@@ -17,8 +17,9 @@ const SAVE_EVERY_MS = 10_000
 let engine: Engine | undefined
 let storage: Storage | undefined
 let savedAt = 0
-/** Wakes up for the next move of a snake. */
+/** Wakes up for the next move of a snake that is being watched. */
 let step: ReturnType<typeof setTimeout> | undefined
+let watched = false
 
 const post = (update: Update) => self.postMessage(update)
 
@@ -48,7 +49,7 @@ function pass() {
 /** Ticks are too far apart, and too irregular, for a snake to move with them. */
 function waitForStep() {
   clearTimeout(step)
-  const wait = engine?.nextStep()
+  const wait = watched ? engine?.nextStep() : undefined
   if (wait !== undefined) step = setTimeout(showStep, wait)
 }
 
@@ -146,6 +147,10 @@ function handle({ data, ports }: MessageEvent<Request>) {
   switch (data.type) {
     case 'act':
       act(data.action)
+      break
+    case 'watch':
+      watched = data.on
+      waitForStep()
       break
     case 'takeOver':
       claim({ steal: true })

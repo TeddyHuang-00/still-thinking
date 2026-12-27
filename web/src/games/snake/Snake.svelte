@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte'
+  import { onMount } from 'svelte'
   import { engine } from '../../engine/client.svelte'
   import type { Direction, SnakeMove, Speed } from '../../engine/protocol'
   import { text } from '../../text'
@@ -94,12 +94,23 @@
     } else if (key === 'n') play('new')
   }
 
-  // A snake must never run into a wall while nobody is looking.
-  onDestroy(pause)
+  onMount(() => {
+    look()
+    return () => {
+      // A snake must never run into a wall while nobody is looking.
+      pause()
+      engine.watch(false)
+    }
+  })
+
+  function look() {
+    pause()
+    engine.watch(!document.hidden)
+  }
 </script>
 
 <svelte:window {onkeydown} onblur={pause} />
-<svelte:document onvisibilitychange={pause} />
+<svelte:document onvisibilitychange={look} />
 
 <Desk
   game="snake"
@@ -109,7 +120,7 @@
   {chips}
 >
   {#snippet surface()}
-    <Board board={desk.board} paid={desk.paid} onturn={turn} ontap={rest} />
+    <Board {board} helped={desk.helped} paid={desk.paid} onturn={turn} ontap={rest} />
     {#if desk.board.status === 'full'}
       <div class="stamp"><Stamp text={words.stamp} /></div>
     {/if}
