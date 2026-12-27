@@ -36,7 +36,7 @@
 <svelte:window {onkeydown} />
 
 <div class={['window', { gone: stage.gone }]}>
-  <header>
+  <header class={{ many: pages.length > 8 }}>
     <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
     <Title />
     {#if playing && pages.length > 1}
@@ -419,6 +419,18 @@
     75% {
       opacity: 0;
       scale: 0.96;
+    }
+  }
+
+  /* So many tabs need a line of their own. */
+  @media (max-width: 85rem) {
+    .many {
+      flex-wrap: wrap;
+    }
+
+    .many nav {
+      order: 1;
+      flex-basis: 100%;
     }
   }
 
