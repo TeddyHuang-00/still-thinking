@@ -4,7 +4,7 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "wasm": "RUSTFLAGS=\"--remap-path-prefix=$HOME=~\" wasm-pack build ../crates/wasm --release --target web --no-pack --out-name engine --out-dir ../../web/src/engine/pkg",
     "dev": "pnpm wasm && vite",
