@@ -5,7 +5,8 @@
   import { sound } from '../sound/sound.svelte'
   import { languages, speech } from '../text/speech.svelte'
   import { appearance } from '../themes/appearance.svelte'
-  import type { Mode } from '../themes/types'
+  import { previews, type Offered } from '../themes/previews'
+  import Button from './Button.svelte'
   import Choice from './Choice.svelte'
   import Dialog from './Dialog.svelte'
   import { keysOf } from './keys'
@@ -13,12 +14,27 @@
   import Save from './Save.svelte'
   import Slider from './Slider.svelte'
 
-  let { onclose, oncompare }: { onclose: () => void; oncompare: () => void } = $props()
+  interface Props {
+    onclose: () => void
+    oncompare: () => void
+    onnews: () => void
+  }
+
+  let { onclose, oncompare, onnews }: Props = $props()
 
   const words = text.menu
   /** Phones whose silent mode goes for pages as well. */
   const hushes = 'audioSession' in navigator && matchMedia('(pointer: coarse)').matches
-  const looks = $derived({ light: appearance.terms.light, dark: appearance.terms.dark })
+  /** Its palettes, but for those that are still a secret. */
+  const looks = $derived.by(() => {
+    const { palettes } = appearance.theme!
+    const names = Object.entries(appearance.terms.palettes)
+    const known = names.filter(([id]) => {
+      const { secret } = palettes[id]!
+      return !secret || engine.feats?.got.includes(secret)
+    })
+    return Object.fromEntries(known)
+  })
   const known = $derived(games.filter((game) => engine.isOpen(game)))
 
   /** Moving one of them while all is off brings back only that one. */
@@ -27,7 +43,7 @@
     sound.set({ ...(!on && { music: 0, effects: 0 }), ...change, on: true })
   }
 
-  function look(mode: Mode) {
+  function look(mode: string) {
     if (mode === 'dark') engine.achieve('darkRoom')
     appearance.choose(mode)
   }
@@ -56,8 +72,28 @@
         value={speech.language}
         onchoose={(language) => speech.choose(language)}
       />
-      <Choice legend={words.look} options={looks} value={appearance.mode} onchoose={look} />
+      {#if Object.keys(looks).length > 1}
+        <Choice legend={words.look} options={looks} value={appearance.mode} onchoose={look} />
+      {/if}
     </div>
+
+    <fieldset class="themes">
+      <legend>{words.theme}</legend>
+      {#each Object.entries(previews) as [id, Preview] (id)}
+        <label>
+          <input
+            class="visually-hidden"
+            type="radio"
+            name="theme"
+            value={id}
+            checked={appearance.theme!.id === id}
+            onchange={() => appearance.wear(id as Offered)}
+          />
+          <span class="picture"><Preview /></span>
+          {words.themes[id as Offered]}
+        </label>
+      {/each}
+    </fieldset>
 
     <div class="sound" role="group" aria-label={words.sound}>
       <Slider
@@ -100,6 +136,7 @@
       <p>{words.story}</p>
       <p>{words.privacy}</p>
       <p>{words.source} <a href={SOURCE} target="_blank" rel="noopener">{words.code}</a></p>
+      <div><Button onclick={onnews}>{text.news.all}</Button></div>
     </section>
   {/snippet}
 </Dialog>
@@ -109,6 +146,50 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem 2rem;
+  }
+
+  .themes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0 0 0.35rem;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+  }
+
+  .themes label {
+    display: block;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .picture {
+    display: block;
+    margin-bottom: 0.35rem;
+    container-type: inline-size;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--radius);
+    outline: var(--line-width) solid var(--line);
+  }
+
+  :checked + .picture {
+    outline: 3px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  label:has(:focus-visible) .picture {
+    outline: 3px dashed var(--text);
+    outline-offset: 4px;
   }
 
   .sound {
