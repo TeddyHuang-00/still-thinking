@@ -9,7 +9,7 @@ license.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-console_error_panic_hook = "0.1"
+console_error_panic_hook = "0.1.7"
 engine = { workspace = true, features = ["ts"] }
 tsify.workspace = true
 wasm-bindgen.workspace = true
