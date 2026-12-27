@@ -1,0 +1,29 @@
+name: Something is wrong
+description: The game did something that it shouldn’t have
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? Pictures help.
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: Filled in if you come from the game
+  - type: input
+    id: setup
+    attributes:
+      label: Setup
+      description: Version, language, size of the window and browser
+  - type: textarea
+    id: save
+    attributes:
+      label: Save
+      description: >-
+        Lets others see just what you see. It holds nothing about you but the game. Copy it
+        from the menu of the game if it is missing here.
+      render: text

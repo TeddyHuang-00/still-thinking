@@ -630,14 +630,56 @@ export const en = {
   },
   save: {
     heading: 'Your save',
-    about:
-      'The game saves itself in this browser after every move. Copy the save to keep a backup or to carry on in another browser.',
+    about: 'The game saves itself in this browser after every move.',
     copy: 'Copy save',
     paste: 'Paste a save here',
     load: 'Replace my game with this',
     refused: (problem: SaveProblem) => `Nothing was replaced: ${problems[problem]}.`,
     startOver: 'Start over…',
     confirm: 'Erase everything and start over',
+    /** The copy in a file of the player's. */
+    file: {
+      why: 'Browsers forget things, though. Let the game keep a copy in a file of yours, and nothing gets lost.',
+      create: 'Keep a copy in a file',
+      choose: 'Use a file I have',
+      kept: (file: string, at: string) => `Copied to ${file} every 30 seconds, last at ${at}.`,
+      stop: 'Stop copying',
+      asleep: (file: string) => `The browser wants you to allow ${file} once more.`,
+      allow: 'Allow it',
+      differs: (file: string) => `${file} holds another game. Nothing is copied until you choose.`,
+      compare: 'Choose',
+      lost: (file: string) =>
+        `${file} is gone, or can’t be written. Your game is still safe in this browser.`,
+      refused: (problem: SaveProblem | 'unusable') =>
+        `That file wasn’t used: ${problem === 'unusable' ? 'the browser can’t write to it' : problems[problem]}.`,
+      download: 'Download a copy',
+      open: 'Open a copy…',
+      suggest: 'Only this browser has your game. Keep a copy in a file?',
+      later: 'Not now',
+    },
+    /** When the browser and the file disagree. */
+    versus: {
+      heading: 'Which game goes on?',
+      about: (file: string) =>
+        `This browser and ${file} hold different games. The one you don’t choose is replaced.`,
+      here: 'In this browser',
+      there: 'In the file',
+      parameters: 'Parameters',
+      version: 'Version',
+      generation: 'Generation',
+      open: 'Time played',
+      at: 'Last played',
+      keep: 'Go on with this one',
+    },
+  },
+  report: {
+    open: 'Report a problem',
+    about:
+      'This opens a form on GitHub, where you need an account. The page you are on and your save are filled in, so that others can see just what you see.',
+    long: 'Your save is too long for a link, so it will be copied. Paste it into the form.',
+    where: 'Page',
+    setup: 'Setup',
+    go: 'Go to GitHub',
   },
   games,
   place: (game: GameId, number: number) => `${places[game]} #${number}`,
