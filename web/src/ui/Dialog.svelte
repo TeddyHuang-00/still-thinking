@@ -1,17 +1,23 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { engine } from '../engine/client.svelte'
+  import { text } from '../text'
+  import Button from './Button.svelte'
 
   interface Props {
     heading: string
-    /** For pictures side by side. */
-    wide?: boolean
+    /** For pictures side by side, or for a whole page. */
+    size?: 'usual' | 'wide' | 'page'
     onclose: () => void
+    /** Keeps the heading in view, with a way out. */
+    long?: boolean
+    /** Beside the heading of something long. */
+    top?: Snippet
     /** Receives a function that closes the dialog. */
     children: Snippet<[() => void]>
   }
 
-  let { heading, wide = false, onclose, children }: Props = $props()
+  let { heading, size = 'usual', onclose, long = false, top, children }: Props = $props()
 
   const id = $props.id()
   let dialog: HTMLDialogElement | undefined
@@ -31,9 +37,17 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<dialog bind:this={dialog} class={{ wide }} {onclose} {onclick} aria-labelledby={id}>
+<dialog bind:this={dialog} class={size} {onclose} {onclick} aria-labelledby={id}>
   <div class="content">
-    <h2 {id}>{heading}</h2>
+    {#if long}
+      <header>
+        <h2 {id}>{heading}</h2>
+        <div class="top">{@render top?.()}</div>
+        <Button onclick={close}>{text.menu.close}</Button>
+      </header>
+    {:else}
+      <h2 {id}>{heading}</h2>
+    {/if}
     {@render children(close)}
   </div>
 </dialog>
@@ -62,6 +76,22 @@
     width: min(46rem, 100vw - 2rem);
   }
 
+  .page {
+    width: min(64rem, 100vw - 2rem);
+    min-height: min(44rem, 100dvh - 2rem);
+  }
+
+  /* A phone has no room to spare around a page. */
+  @media (max-width: 40rem) {
+    .page {
+      width: 100vw;
+      max-width: none;
+      height: 100dvh;
+      max-height: none;
+      border-width: 0;
+    }
+  }
+
   dialog::backdrop {
     background: color-mix(in srgb, var(--text) 45%, transparent);
   }
@@ -74,5 +104,35 @@
 
   h2 {
     font-size: 1.6rem;
+  }
+
+  header {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.5rem;
+    margin: -1.25rem -1.25rem 0;
+    padding: 0.75rem 1.25rem;
+    border-bottom: var(--line-width) solid var(--line);
+    background: var(--background);
+  }
+
+  .top {
+    margin-right: auto;
+  }
+
+  @media (max-width: 30rem) {
+    header {
+      justify-content: space-between;
+      padding-bottom: 0.4rem;
+    }
+
+    .top {
+      order: 1;
+      flex-basis: 100%;
+    }
   }
 </style>

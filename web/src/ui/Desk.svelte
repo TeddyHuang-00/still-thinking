@@ -8,6 +8,7 @@
   import Chips, { type Chip } from './Chips.svelte'
   import Gain from './Gain.svelte'
   import HowTo from './HowTo.svelte'
+  import { shortcut } from './keys'
   import { met } from './memory'
   import Plug from './Plug.svelte'
   import Shop from './Shop.svelte'
@@ -48,6 +49,9 @@
     stall,
   }: Props = $props()
 
+  /** Boards after which nobody needs the rules any more. */
+  const EXPERT = 100
+
   const id = $props.id()
   const pay = $derived(engine.view!.handPay[games.indexOf(game)]!)
   const form = $derived(engine.build!.form)
@@ -73,11 +77,25 @@
 
   let learning = $state(untrack(() => !met.has(game)))
 
+  function learn() {
+    learning = true
+    // Only the records tell how often the player has solved it already.
+    engine.count(true)
+  }
+
   function learnt() {
     met.add(game)
     learning = false
+    engine.count(false)
   }
+
+  $effect(() => {
+    const solved = engine.records?.all.solved[games.indexOf(game)] ?? 0
+    if (learning && solved >= EXPERT) engine.achieve('rtfm')
+  })
 </script>
+
+<svelte:window onkeydown={(event) => shortcut(event) === '?' && learn()} />
 
 <section
   aria-labelledby={id}
@@ -92,7 +110,7 @@
         class="help"
         aria-label={text.howTo.open}
         title={text.howTo.open}
-        onclick={() => (learning = true)}
+        onclick={learn}
       >
         ?
       </button>

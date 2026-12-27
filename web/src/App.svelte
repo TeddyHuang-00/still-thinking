@@ -1,3 +1,11 @@
+<script lang="ts" module>
+  import type { PageId } from './ui/Nav.svelte'
+
+  // Kept here, so that another language opens in the same place.
+  let chosen = $state<PageId>('mines')
+  let dialog = $state<'menu' | 'records'>()
+</script>
+
 <script lang="ts">
   import { engine } from './engine/client.svelte'
   import { games, makes } from './engine/games'
@@ -5,15 +13,19 @@
   import Mines from './games/mines/Mines.svelte'
   import { load } from './pages'
   import { text } from './text'
+  import { speech } from './text/speech.svelte'
   import { appearance } from './themes/appearance.svelte'
   import AwayDialog from './ui/AwayDialog.svelte'
   import Button from './ui/Button.svelte'
   import CopyButton from './ui/CopyButton.svelte'
-  import Nav, { type PageId } from './ui/Nav.svelte'
+  import Nav from './ui/Nav.svelte'
+  import { news } from './ui/news.svelte'
   import Notice from './ui/Notice.svelte'
-  import SaveDialog from './ui/SaveDialog.svelte'
   import StockBar from './ui/StockBar.svelte'
+  import Title from './ui/Title.svelte'
+  import { shortcut } from './ui/keys'
   import { met } from './ui/memory'
+  import { listen } from './ui/secrets'
   import { soldOn } from './ui/shop'
 
   /** Shorter absences aren't worth a report. */
@@ -22,7 +34,6 @@
   const IN_SIGHT = 0.1
 
   const phase = $derived(engine.phase)
-  const otherMode = $derived(appearance.mode === 'light' ? 'dark' : 'light')
 
   const pages = $derived.by(() => {
     const { build, offers, volume } = engine
@@ -37,7 +48,7 @@
         : offers!.some((offer) => offer.affordable && soldOn(offer.upgrade) === page)
     return open.map((id) => ({
       id,
-      name: id === 'progress' ? appearance.theme!.terms.progress : text.games[id as GameId],
+      name: id === 'progress' ? appearance.terms.progress : text.games[id as GameId],
       // Points at new games as well.
       hint: affordable(id) || (id !== 'progress' && !met.has(id)),
       surge: engine.power?.surge?.running[games.indexOf(id as GameId)],
@@ -45,14 +56,29 @@
   })
   const known = $derived(games.filter((game) => engine.isOpen(game)).map((game) => makes[game]))
 
-  let chosen = $state<PageId>('mines')
   /** A new edition closes pages, perhaps even the one being read. */
   const page = $derived(pages.some(({ id }) => id === chosen) ? chosen : 'mines')
-  let saving = $state(false)
 
   const earned = $derived(Object.values(engine.absence?.earned ?? {}).some((amount) => amount > 0))
 
   $effect(() => appearance.apply())
+
+  const withAlbum = <Module,>(fetched: Promise<Module>) =>
+    Promise.all([fetched, speech.need('album')]).then(([module]) => module)
+
+  function onkeydown(event: KeyboardEvent) {
+    listen(event)
+    const step = { '[': -1, ']': 1 }[shortcut(event) ?? '']
+    if (!step) return
+    const at = pages.findIndex(({ id }) => id === page) + step
+    chosen = pages.at(at % pages.length)!.id
+  }
+
+  /** Whether there have been news. Their place stays, so that the last ones can leave. */
+  let announced = $state(false)
+  $effect(() => {
+    if (news.waiting.length > 0) announced = true
+  })
 
   // By the time that the player opens a page, it should be there.
   $effect(() => {
@@ -61,17 +87,19 @@
   })
 </script>
 
+<svelte:window {onkeydown} />
+
 {#if appearance.theme}
   <div class="page">
     <header>
-      <h1>{text.title}</h1>
+      <Title />
       <div class="actions">
-        {#if phase.name === 'playing'}
-          <Button onclick={() => (saving = true)}>{text.save.open}</Button>
+        {#if phase.name === 'playing' && engine.feats && engine.feats.got.length > 0}
+          <Button onclick={() => (dialog = 'records')}>
+            <span class={{ hint: news.unseen.length > 0 }}>{text.records}</span>
+          </Button>
         {/if}
-        <Button onclick={() => appearance.choose(otherMode)}>
-          {appearance.theme.terms[otherMode]}
-        </Button>
+        <Button onclick={() => (dialog = 'menu')}>{text.menu.open}</Button>
       </div>
     </header>
 
@@ -89,7 +117,7 @@
           {/snippet}
         </Notice>
       {:else if phase.name === 'unreadable'}
-        <Notice heading={text.unreadable.heading} body={text.unreadable.body(phase.reason)}>
+        <Notice heading={text.unreadable.heading} body={text.unreadable.body(phase.problem)}>
           {#snippet actions()}
             <CopyButton label={text.unreadable.copy} value={() => phase.text} />
             <Button onclick={() => engine.startOver()}>{text.unreadable.startOver}</Button>
@@ -126,10 +154,22 @@
       {/if}
     </main>
 
-    {#if saving}
-      <SaveDialog onclose={() => (saving = false)} />
+    {#if dialog === 'menu'}
+      {#await import('./ui/Menu.svelte') then { default: Menu }}
+        <Menu onclose={() => (dialog = undefined)} />
+      {/await}
+    {:else if dialog === 'records' && engine.feats}
+      {#await withAlbum(import('./ui/Records.svelte')) then { default: Records }}
+        <Records onclose={() => (dialog = undefined)} />
+      {/await}
     {:else if engine.absence && engine.absence.seconds > REPORT_AFTER && earned}
       <AwayDialog absence={engine.absence} onclose={() => (engine.absence = undefined)} />
+    {/if}
+
+    {#if news.waiting.length > 0 || announced}
+      {#await withAlbum(import('./ui/News.svelte')) then { default: News }}
+        <News onopen={() => (dialog = 'records')} />
+      {/await}
     {/if}
   </div>
 {/if}
@@ -150,16 +190,25 @@
     border-bottom: calc(var(--frame-width) * 2) double var(--text);
   }
 
-  h1 {
-    margin-right: auto;
-    font-size: clamp(1.4rem, 0.8rem + 3vw, 2.75rem);
-    font-weight: 900;
-    letter-spacing: -0.02em;
-  }
-
   .actions {
     display: flex;
     gap: 0.5rem;
+  }
+
+  /* There are stamps that the player hasn't looked at. */
+  .hint {
+    position: relative;
+  }
+
+  .hint::after {
+    position: absolute;
+    top: -0.2rem;
+    left: calc(100% + 0.1rem);
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--danger);
+    content: '';
   }
 
   .bar {

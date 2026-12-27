@@ -5,10 +5,13 @@
     /** One line, shown when the chip is pressed. */
     about: string
     icon?: string
+    /** A key that does the same */
+    key?: string
   }
 </script>
 
 <script lang="ts">
+  import { text } from '../text'
   import Icon from './Icon.svelte'
   import { arrive } from './motion'
 
@@ -40,8 +43,8 @@
     </ul>
     <p {id} role="status">
       {#if open}
-        {#if open.icon}<strong>{open.label}.</strong>{/if}
-        {open.about}
+        {#if open.icon}<strong>{text.lead(open.label)}</strong>{/if}{open.about}
+        {#if open.key}<kbd>{open.key}</kbd>{/if}
       {/if}
     </p>
   </div>

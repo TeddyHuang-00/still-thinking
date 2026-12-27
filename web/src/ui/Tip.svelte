@@ -18,8 +18,7 @@
       <div class="tip" data-tip={upgrade}>
         <Icon path={icons[upgrade]} />
         <p>
-          <strong>{sold.name}.</strong>
-          {sold.tip}
+          <strong>{text.lead(sold.name)}</strong>{sold.tip}
           {#if sold.key}<kbd>{sold.key}</kbd>{/if}
         </p>
         <button type="button" onclick={() => tips.dismiss()}>{text.tip.close}</button>

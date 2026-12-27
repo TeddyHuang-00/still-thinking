@@ -1,4 +1,7 @@
-import type { Direction } from '../engine/protocol'
+import { engine } from '../engine/client.svelte'
+import type { Direction, GameId, Upgrade } from '../engine/protocol'
+import { text } from '../text'
+import { played } from './shop'
 
 /** Keys that steer, in the lower case that `shortcut` returns. */
 export const directions: Record<string, Direction> = {
@@ -10,6 +13,22 @@ export const directions: Record<string, Direction> = {
   d: 'right',
   w: 'up',
   s: 'down',
+}
+
+/** The tools for a game that the player has now. */
+export const toolsOf = (game: GameId): Upgrade[] =>
+  (engine.offers ?? [])
+    .filter(({ upgrade, level }) => level > 0 && played[upgrade] === game)
+    .map(({ upgrade }) => upgrade)
+    .filter((upgrade) => text.shop.upgrades[upgrade].tip)
+
+/** Every key that does something in a game, and what that is. */
+export function keysOf(game: GameId): [press: string, does: string][] {
+  const tools = toolsOf(game).flatMap((upgrade): [string, string][] => {
+    const { name, key } = text.shop.upgrades[upgrade]
+    return key ? [[key, name]] : []
+  })
+  return [...text.howTo[game].keys, ...tools]
 }
 
 /**

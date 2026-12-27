@@ -5,6 +5,9 @@
   import { text } from '../text'
   import Button from './Button.svelte'
   import Dialog from './Dialog.svelte'
+  import Icon from './Icon.svelte'
+  import { icons } from './icons'
+  import { toolsOf } from './keys'
 
   interface Props {
     game: GameId
@@ -16,6 +19,7 @@
   let { game, lesson, onclose }: Props = $props()
 
   const words = $derived(text.howTo[game])
+  const tools = $derived(toolsOf(game))
 </script>
 
 {#snippet controls(rows: [string, string][], kind: string)}
@@ -27,7 +31,7 @@
   {/each}
 {/snippet}
 
-<Dialog heading={text.games[game]} {onclose} wide>
+<Dialog heading={text.games[game]} {onclose} size="wide">
   {#snippet children(close)}
     <ol style:--accent="var(--{game}-accent)">
       {#each words.cards as caption, at (at)}
@@ -40,8 +44,7 @@
     {#if engine.isTwisted(game)}
       {const { name, about } = $derived(text.twists[game])}
       <p class="twist" style:--accent="var(--{game}-accent)">
-        <strong>{text.chips.twist(name, about).label}.</strong>
-        {about}
+        <strong>{text.lead(text.chips.twist(name, about).label)}</strong>{about}
       </p>
     {/if}
     <dl>
@@ -49,6 +52,21 @@
       {@render controls(words.keys, 'mouse')}
       {@render controls(words.touch, 'touch')}
     </dl>
+    {#if tools.length > 0}
+      <h3>{text.howTo.tools}</h3>
+      <ul class="tools" style:--accent="var(--{game}-accent)">
+        {#each tools as upgrade (upgrade)}
+          {const { name, tip, key } = $derived(text.shop.upgrades[upgrade])}
+          <li>
+            <Icon path={icons[upgrade]} />
+            <p>
+              <strong>{text.lead(name)}</strong>{tip}
+              {#if key}<kbd class="mouse">{key}</kbd>{/if}
+            </p>
+          </li>
+        {/each}
+      </ul>
+    {/if}
     <Button solid onclick={close}>{text.howTo.close}</Button>
   {/snippet}
 </Dialog>
@@ -61,7 +79,7 @@
     list-style: none;
   }
 
-  li {
+  ol li {
     display: grid;
     grid-template-columns: 8.5rem 1fr;
     align-items: center;
@@ -77,9 +95,34 @@
     background: var(--surface);
   }
 
-  li p {
+  ol p {
     font-weight: 600;
     line-height: 1.35;
+  }
+
+  h3 {
+    padding-top: 0.75rem;
+    border-top: var(--line-width) solid var(--line);
+    font: 700 1.15rem/1.2 var(--font-display);
+  }
+
+  .tools {
+    display: grid;
+    gap: 0.6rem 1.5rem;
+    padding: 0 0 0.5rem;
+    list-style: none;
+  }
+
+  .tools li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.7rem;
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+
+  .tools :global(svg) {
+    color: var(--accent);
   }
 
   .twist {
@@ -125,7 +168,11 @@
       gap: 1rem;
     }
 
-    li {
+    .tools {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    ol li {
       grid-template-columns: 1fr;
       align-content: start;
       gap: 0.6rem;

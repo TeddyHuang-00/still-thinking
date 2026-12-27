@@ -34,9 +34,9 @@
   ])
   const owned = $derived<Chip[]>(
     here.flatMap(({ upgrade, level }) => {
-      const { name, tip } = words.upgrades[upgrade]
+      const { name, tip, key } = words.upgrades[upgrade]
       return level > 0 && tip
-        ? [{ id: upgrade, label: name, about: tip, icon: icons[upgrade] }]
+        ? [{ id: upgrade, label: name, about: tip, icon: icons[upgrade], key }]
         : []
     }),
   )

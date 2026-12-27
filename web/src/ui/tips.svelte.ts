@@ -43,5 +43,5 @@ class Tips {
 
 export const tips = new Tips()
 
-engine.onact = (action) => tips.noticed(action)
+engine.onact.push((action) => tips.noticed(action))
 engine.onbought = (upgrade) => tips.bought(upgrade)
