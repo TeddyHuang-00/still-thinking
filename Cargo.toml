@@ -9,9 +9,9 @@ license = "MIT"
 
 [workspace.dependencies]
 engine = { path = "crates/engine" }
-serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["float_roundtrip"] }
-tsify = "0.5"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
+tsify = "0.5.8"
 wasm-bindgen = "0.2.131"
 
 [workspace.lints.rust]
