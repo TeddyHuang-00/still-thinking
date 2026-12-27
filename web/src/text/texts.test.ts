@@ -1,10 +1,12 @@
-import { readFileSync } from 'node:fs'
+import { globSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { duration, amount, setLanguage } from './format'
 import { best } from './speech.svelte'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
-const chinese = ['./zh.ts', './zh-later.ts', './zh-album.ts', '../themes/book/index.ts'].map(read)
+const words = ['./zh.ts', './zh-later.ts', './zh-album.ts'].map(read)
+const shell = read('./zh-shell.ts')
+const news = globSync('src/releases/*/news.ts').map((path) => readFileSync(path, 'utf8'))
 
 test('the game speaks the first language of the device that it knows', () => {
   expect(best(['zh-TW', 'en'])).toBe('zh')
@@ -21,13 +23,18 @@ test('numbers and times are written the way each language does', () => {
   setLanguage('en')
 })
 
-test('the font for Chinese headings has every character, so none looks out of place', () => {
-  const has = new Set(read('../themes/book/fonts/song.txt'))
-  const needed = new Set(chinese.join('').match(/[\u3000-\u9fff\uff00-\uffef]/g))
-  const missing = [...needed].filter((character) => !has.has(character))
+test.each([
+  ['book', [...words, ...news]],
+  ['crt', [...words, ...news, shell]],
+])('the Chinese font of the %s theme has every character it needs', (theme, texts) => {
+  const has = new Set(read(`../themes/${theme}/fonts/chinese.txt`))
+  const all = [...texts, read(`../themes/${theme}/index.ts`)].join('')
+  const missing = [...new Set(all.match(/[\u3000-\u9fff\uff00-\uffef]/g))].filter(
+    (character) => !has.has(character),
+  )
   expect(missing.join(''), 'run `pnpm fonts`').toBe('')
 })
 
 test('Chinese has none of the marks that the Latin fonts would draw too narrow', () => {
-  for (const text of chinese.slice(0, 3)) expect(text.match(/[“”‘’…]|——/g)).toBeNull()
+  for (const text of [...words, shell]) expect(text.match(/[“”‘’…]|——/g)).toBeNull()
 })

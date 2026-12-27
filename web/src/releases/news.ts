@@ -1,13 +1,16 @@
 import type { Component } from 'svelte'
 import type { Language } from '../text/speech.svelte'
+import type { ThemeId } from '../themes'
 import type { Part } from '../ui/reached'
 
 /** One new thing that the player can do. */
 export interface Item {
   /** Kept from players who haven't come across this part of the game. */
   about?: Part
-  /** Shows it at a glance, and may let the player try it. */
+  /** Shows it at a glance. */
   Picture: Component
+  /** The theme that the player may try at once. */
+  theme?: ThemeId
   words: Record<Language, { heading: string; body: string }>
 }
 

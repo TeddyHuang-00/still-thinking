@@ -611,6 +611,8 @@ export const en = {
     open: 'Menu',
     close: 'Close',
     language: 'Language',
+    theme: 'Theme',
+    themes: { book: 'Printout', terminal: 'Terminal', crt: 'CRT' },
     look: 'Look',
     keys: 'Keys',
     keysAbout: 'The rules of each game list its tools as well.',
@@ -632,6 +634,17 @@ export const en = {
     privacy: 'No ads, no tracking, no account. Your game stays in this browser.',
     source: 'Free and open source, under the MIT licence.',
     code: 'Source code',
+  },
+  /** What a new version of the game brings. */
+  news: {
+    heading: 'What’s new',
+    all: 'See what’s new',
+    next: 'Next',
+    done: 'Let’s play',
+    /** For a theme that is shown in the news. */
+    tryIt: 'Try it',
+    back: 'Change back',
+    page: (at: number, all: number) => `${at} of ${all}`,
   },
   save: {
     heading: 'Your save',
