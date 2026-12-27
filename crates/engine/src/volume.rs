@@ -9,7 +9,7 @@ use crate::{game::MOST_ACCLAIM, shop::GameId};
 
 /// All the acclaim that each volume must bring before it can end. This grows faster
 /// than pay does, because perks add up as well.
-const NEEDS: [f64; 7] = [10e6, 20e6, 60e6, 300e6, 1e9, 4e9, 12e9];
+const NEEDS: [f64; 7] = [10e6, 35e6, 150e6, 600e6, 2.4e9, 10e9, 40e9];
 /// What every volume after those multiplies it by.
 const LATER_NEEDS: f64 = 4.0;
 

@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Six for each [`Sheet`], in the same order, and then the secret ones.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
 pub enum Feat {
@@ -271,9 +271,9 @@ impl Feat {
         Self::TouchGrass,
     ];
 
-    /// Those on the sheets, without the secret ones.
-    fn on_sheets() -> &'static [Self] {
-        &Self::ALL[..SHEETS * SHEET]
+    /// Its bit in a set.
+    fn bit(self) -> u128 {
+        1 << self as u32
     }
 
     /// Whether only the page can tell. It is asked to be honest.
@@ -293,7 +293,7 @@ impl Feat {
     }
 }
 
-/// What each stamp on a sheet adds to all pay.
+/// What each stamp on a sheet adds to the pay of bots.
 const PAY: f64 = 0.02;
 /// What [`Sheet::Beyond`] multiplies all pay by.
 const FAR: f64 = 7.0;
@@ -328,6 +328,11 @@ pub struct Feats {
 }
 
 impl Feats {
+    /// In the order in which they were earned.
+    pub fn got(&self) -> &[Feat] {
+        &self.got
+    }
+
     pub fn has(&self, feat: Feat) -> bool {
         self.got.contains(&feat)
     }
@@ -341,28 +346,36 @@ impl Feats {
         new
     }
 
+    /// All of them as a set, which is much quicker to search.
+    fn bits(&self) -> u128 {
+        self.got.iter().fold(0, |bits, feat| bits | feat.bit())
+    }
+
     /// Those still to be earned by playing.
     pub fn missing(&self) -> impl Iterator<Item = Feat> {
+        let bits = self.bits();
         let all = Feat::ALL.into_iter();
-        all.filter(|&feat| !feat.is_seen_by_page() && !self.has(feat))
+        all.filter(move |feat| !feat.is_seen_by_page() && bits & feat.bit() == 0)
     }
 
     pub fn is_full(&self, sheet: Sheet) -> bool {
-        let first = sheet as usize * SHEET;
-        let mut stamps = Feat::ALL[first..first + SHEET].iter();
-        stamps.all(|&feat| self.has(feat))
+        let stamps = ((1 << SHEET) - 1) << (sheet as usize * SHEET);
+        self.bits() & stamps == stamps
+    }
+
+    /// Multiplies what bots earn.
+    pub fn bot_pay(&self) -> f64 {
+        let secrets = u128::MAX << (SHEETS * SHEET);
+        1.0 + PAY * f64::from((self.bits() & !secrets).count_ones())
     }
 
     /// Multiplies all pay.
     pub fn pay(&self) -> f64 {
-        let stamps = Feat::on_sheets().iter();
-        let stamps = stamps.filter(|&&feat| self.has(feat)).count();
-        let far = if self.is_full(Sheet::Beyond) {
+        if self.is_full(Sheet::Beyond) {
             FAR
         } else {
             1.0
-        };
-        (1.0 + PAY * stamps as f64) * far
+        }
     }
 
     /// Notes that the player is back after some seconds.
@@ -389,7 +402,7 @@ impl Feats {
     pub fn view(&self) -> FeatsView {
         FeatsView {
             got: self.got.clone(),
-            pay: self.pay(),
+            pay: self.bot_pay(),
             rush: self.rush.ceil(),
         }
     }
@@ -401,7 +414,7 @@ impl Feats {
 pub struct FeatsView {
     /// In the order in which they were earned.
     pub got: Vec<Feat>,
-    /// Multiplies all pay.
+    /// Multiplies what bots earn.
     pub pay: f64,
     /// Seconds for which the bots still hurry.
     pub rush: f64,
@@ -414,19 +427,19 @@ mod tests {
     #[test]
     fn stamps_count_once_and_full_sheets_bring_perks() {
         let mut feats = Feats::default();
-        assert_eq!(feats.pay(), 1.0);
+        assert_eq!(feats.bot_pay(), 1.0);
         for feat in &Feat::ALL[..SHEET] {
             assert!(!feats.is_full(Sheet::Basics));
             assert!(feats.add(*feat) && !feats.add(*feat));
         }
         assert!(feats.is_full(Sheet::Basics) && !feats.is_full(Sheet::Learning));
-        assert!((feats.pay() - 1.12).abs() < 1e-9);
+        assert!((feats.bot_pay() - 1.12).abs() < 1e-9);
         feats.add(Feat::TouchGrass);
-        assert!((feats.pay() - 1.12).abs() < 1e-9, "secrets pay nothing");
+        assert!((feats.bot_pay() - 1.12).abs() < 1e-9, "secrets pay nothing");
         for feat in Feat::ALL {
             feats.add(feat);
         }
-        assert!((feats.pay() - 2.2 * FAR).abs() < 1e-9);
+        assert_eq!((feats.bot_pay(), feats.pay()), (2.2, FAR));
         assert!(feats.is_valid());
     }
 

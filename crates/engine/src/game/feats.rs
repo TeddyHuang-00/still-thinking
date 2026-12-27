@@ -46,7 +46,7 @@ impl Game {
         }
     }
 
-    fn deserves(&self, feat: Feat) -> bool {
+    pub(super) fn deserves(&self, feat: Feat) -> bool {
         let owned = &self.owned;
         let crews = || GameId::ALL.into_iter().map(|game| owned.crew(game));
         let bots = || crews().sum::<u32>();
@@ -338,8 +338,8 @@ mod tests {
         back.leave(MISSED);
         assert!(back.rates().earned.ore / before > 0.99 * HURRY);
 
-        let pay = |game: &Game| game.all_pay();
-        assert!(pay(&with(Sheet::Beyond)) / pay(&plain) > 7.0);
+        let far = with(Sheet::Beyond).all_pay() / plain.all_pay();
+        assert!((far - 7.0).abs() < 1e-9);
     }
 
     #[test]
