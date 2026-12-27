@@ -189,8 +189,8 @@ importers:
         specifier: 6.0.0
         version: 6.0.0
       '@fontsource-variable/libre-franklin':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
     devDependencies:
       '@axe-core/playwright':
         specifier: 4.14.1
@@ -249,8 +249,8 @@ packages:
   '@fontsource-variable/besley@6.0.0':
     resolution: {integrity: sha512-kNFyw4RbeskYAWcbOHU3XG3R37qHxjh389GRfEqTg0f1JmwFYaDQp6ae3IYjTx9lT0grQJmY6G0RG8iiYF17Nw==}
 
-  '@fontsource-variable/libre-franklin@5.3.1':
-    resolution: {integrity: sha512-pjWTrc/QID+z7QxHO8mwSiOnRJyu1fPNm85fOQjbtOQjPRl5keeoHryOqu5zeeUx8pf45FfaImVsBzJNgvAQJg==}
+  '@fontsource-variable/libre-franklin@6.0.0':
+    resolution: {integrity: sha512-Zc7iHk6hqwrbB2f2Bz1brcBVKMuM6JY4CdM22/PEWGpWKCNwwxyx3hYjPbCHvWjt+KhcZd0Ek8lrEEtsp9Q3BA==}
 
   '@fontsource/noto-serif-sc@6.0.0':
     resolution: {integrity: sha512-LnJ1p2n2L/aalMnI1Ji7oh8tfA5jPgM18FGMsr0L3ipd+bRjpz78PJ7+/LCc3DdD6b6kwPRUUlt1j/aLBVZ5jQ==}
@@ -1000,7 +1000,7 @@ snapshots:
 
   '@fontsource-variable/besley@6.0.0': {}
 
-  '@fontsource-variable/libre-franklin@5.3.1': {}
+  '@fontsource-variable/libre-franklin@6.0.0': {}
 
   '@fontsource/noto-serif-sc@6.0.0': {}
 
