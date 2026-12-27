@@ -1,8 +1,8 @@
 //! Turns JSON into the engine's types.
 //!
-//! `serde_json` can also read a struct from a list, a number from a string and so
-//! on, and the code for all of that would be a good part of the download. This
-//! understands only what `serde_json` writes.
+//! `serde_json` can also read a struct from a list, a number from a string and
+//! so on, and the code for all of that would be a good part of the download.
+//! This understands only what `serde_json` writes.
 
 use std::fmt;
 
@@ -14,8 +14,8 @@ use serde_json::Value;
 
 const NO_GROUP: Error = Error("a group is missing");
 
-/// Says what is wrong. Only fixed words, because the code that puts together and
-/// frees anything longer would be needed in hundreds of places.
+/// Says what is wrong. Only fixed words, because the code that puts together
+/// and frees anything longer would be needed in hundreds of places.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Error(&'static str);
 

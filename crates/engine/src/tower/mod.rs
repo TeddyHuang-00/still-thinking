@@ -2,10 +2,10 @@
 
 pub mod plan;
 
+use plan::{Carry, fewest_moves, quickest};
 use serde::{Deserialize, Serialize};
 
 use crate::{game::MoveError, rng::Rng};
-use plan::{Carry, fewest_moves, quickest};
 
 /// Moves spent looking at a finished tower and setting up the next one.
 pub const PAUSE: u32 = 2;
@@ -22,8 +22,8 @@ pub struct Shape {
 }
 
 impl Shape {
-    /// Disks are always carried in the same blocks, so a tower is as hard to move
-    /// as one with a disk for each block.
+    /// Disks are always carried in the same blocks, so a tower is as hard to
+    /// move as one with a disk for each block.
     pub fn blocks(self) -> u8 {
         self.disks.div_ceil(self.grip)
     }
@@ -223,7 +223,8 @@ struct Past {
 pub struct Desk {
     /// This one always goes from the first peg to the last.
     pub tower: Tower,
-    /// Where the player sees each of its pegs, so that every tower takes another way.
+    /// Where the player sees each of its pegs, so that every tower takes
+    /// another way.
     places: Vec<u8>,
     number: u32,
     solved: u32,
@@ -436,7 +437,8 @@ impl Bot {
             return None;
         }
         let shape = self.tower.shape();
-        // Those plans would be long, and with neighbouring pegs there is little choice.
+        // Those plans would be long, and with neighbouring pegs there is little
+        // choice.
         let step = if shape.near {
             self.tower.next()
         } else {

@@ -15,7 +15,8 @@ pub enum Set {
     Odds,
     /// Bots earn more. All: every crew has room for two more.
     Garden,
-    /// Helpers are faster. All: tools that run out work once more on each board.
+    /// Helpers are faster. All: tools that run out work once more on each
+    /// board.
     Animals,
     /// Bots work longer while the player is away. All: they never stop.
     Sea,
@@ -67,7 +68,8 @@ static PICTURES: LazyLock<Vec<Picture>> = LazyLock::new(|| {
     pictures.map(Picture::read).collect()
 });
 
-/// Plates for the first picture, and what each one after it multiplies the price by.
+/// Plates for the first picture, and what each one after it multiplies the
+/// price by.
 const FIRST: f64 = 10e12;
 const GROWTH: f64 = 3.5;
 
@@ -99,8 +101,8 @@ impl Gallery {
         set.effect(self.count(set))
     }
 
-    /// The price of the next picture, whichever it is. Missing while one is on the
-    /// easel.
+    /// The price of the next picture, whichever it is. Missing while one is on
+    /// the easel.
     pub fn price(&self) -> Option<f64> {
         let price = FIRST * GROWTH.powi(self.total() as i32);
         self.easel.is_none().then(|| price.ceil())

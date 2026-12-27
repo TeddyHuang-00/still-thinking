@@ -4,11 +4,11 @@ pub mod bot;
 pub mod line;
 pub mod maker;
 
+use bot::Skill;
+use maker::{Notes, Picture, draw, line_of, lines_through, squares};
 use serde::{Deserialize, Serialize};
 
 use crate::{cells::Cells, game::MoveError, pay, rng::Rng};
-use bot::Skill;
-use maker::{Notes, Picture, draw, line_of, lines_through, squares};
 
 /// The slip that ends a board.
 pub const MOST_SLIPS: u8 = 3;
@@ -36,8 +36,8 @@ impl NonogramSize {
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
 pub enum NonogramMove {
-    /// Puts away the current board and starts another. A picture that waits for the
-    /// gallery comes first, whatever its size.
+    /// Puts away the current board and starts another. A picture that waits for
+    /// the gallery comes first, whatever its size.
     New { size: NonogramSize },
     /// Fills a square with ink. A wrong one is crossed out.
     Fill { cell: usize },
@@ -87,14 +87,14 @@ pub struct NonogramView {
     /// The number of a picture that will hang in the gallery.
     pub easel: Option<u8>,
     pub side: u8,
-    /// The lengths of the blocks in each row and then in each column. Twisted boards
-    /// keep some of them back.
+    /// The lengths of the blocks in each row and then in each column. Twisted
+    /// boards keep some of them back.
     pub clues: Vec<Option<Vec<u8>>>,
     /// Whether all ink of each row and column is there.
     pub finished: Vec<bool>,
     pub status: NonogramStatus,
-    /// One character for each square: `#` for ink, `x` for surely empty, `-` for
-    /// crossed out by the player, `!` for a slip and `.` for unknown.
+    /// One character for each square: `#` for ink, `x` for surely empty, `-`
+    /// for crossed out by the player, `!` for a slip and `.` for unknown.
     pub cells: String,
     pub slips: u8,
     pub erasers: u8,
@@ -238,8 +238,8 @@ impl Desk {
         Ok(self.follow_up(&finished, tools))
     }
 
-    /// Fills one square that follows from the clues, or lays out the next board if
-    /// the player owns that. Returns `None` if there was nothing to do.
+    /// Fills one square that follows from the clues, or lays out the next board
+    /// if the player owns that. Returns `None` if there was nothing to do.
     pub fn help(
         &mut self,
         skill: Skill,

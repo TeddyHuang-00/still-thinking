@@ -98,8 +98,8 @@ impl Board {
         self.finish_if_cleared();
     }
 
-    /// Clears a cell and its neighbours. Mines there go off without harm. Returns
-    /// whether there was anything to clear.
+    /// Clears a cell and its neighbours. Mines there go off without harm.
+    /// Returns whether there was anything to clear.
     pub fn blast(&mut self, cell: usize) -> bool {
         let around = self.grid.neighbours(cell).chain([cell]);
         let block: Vec<usize> = around.filter(|&near| !self.open[near]).collect();
@@ -155,7 +155,8 @@ impl Board {
         }
     }
 
-    /// Digs or flags one more cell that can be proved. Returns whether it could.
+    /// Digs or flags one more cell that can be proved. Returns whether it
+    /// could.
     pub fn help(&mut self, skill: Skill) -> bool {
         if self.status != MinesStatus::Playing {
             return false;
@@ -317,7 +318,8 @@ impl Board {
     /// One character per cell, showing only what the player may know:
     ///
     /// - `.` covered, `F` flagged, `0`–`8` open
-    /// - after a loss: `X` the mine that was dug, `*` other mines, `W` wrong flags
+    /// - after a loss: `X` the mine that was dug, `*` other mines, `W` wrong
+    ///   flags
     pub fn picture(&self) -> String {
         let lost = self.status == MinesStatus::Lost;
         (0..self.grid.area())

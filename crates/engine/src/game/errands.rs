@@ -7,8 +7,8 @@ use crate::{build::Talent, shop::Upgrade, stock::Stock};
 const PETTY: f64 = 0.1;
 
 impl Game {
-    /// Puts something on the queue. Tools leave it when they are bought. What only
-    /// raises a number stays, to be bought again and again.
+    /// Puts something on the queue. Tools leave it when they are bought. What
+    /// only raises a number stays, to be bought again and again.
     pub(super) fn enqueue(&mut self, upgrade: Upgrade) -> Result<(), MoveError> {
         let room = self.queue.len() < self.slots();
         if !room || !self.is_for_sale(upgrade) || self.queue.contains(&upgrade) {

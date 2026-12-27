@@ -63,8 +63,8 @@ impl Picture {
             .collect()
     }
 
-    /// Whether looking at one line at a time is enough to find the whole picture.
-    /// Then it is the only one that fits the clues.
+    /// Whether looking at one line at a time is enough to find the whole
+    /// picture. Then it is the only one that fits the clues.
     pub fn is_fair(&self, hidden: &[usize]) -> bool {
         let mut notes = Notes::new(self.side, self.clues(hidden));
         let side = usize::from(self.side);
@@ -86,8 +86,8 @@ impl Picture {
             .any(|(filled, empty)| !filled && !empty)
     }
 
-    /// Picks clues that the picture can do without, up to a third of them. Each try
-    /// asks whether one more clue can go.
+    /// Picks clues that the picture can do without, up to a third of them. Each
+    /// try asks whether one more clue can go.
     pub fn spare_clues(&self, tries: usize, rng: &mut Rng) -> Vec<usize> {
         let count = 2 * usize::from(self.side);
         let mut lines: Vec<usize> = (0..count).collect();
@@ -141,8 +141,8 @@ impl Notes {
         (self.clues, self.filled, self.empty)
     }
 
-    /// Works out what follows from a single line, and tells which of its squares that
-    /// says anything new about.
+    /// Works out what follows from a single line, and tells which of its
+    /// squares that says anything new about.
     pub fn study(&mut self, line: usize) -> Line {
         let Some(clue) = &self.clues[line] else {
             return 0;
@@ -160,8 +160,8 @@ impl Notes {
     }
 }
 
-/// Draws a picture that is the same on both sides, which looks more like something
-/// than plain noise does.
+/// Draws a picture that is the same on both sides, which looks more like
+/// something than plain noise does.
 pub fn draw(side: u8, rng: &mut Rng) -> Picture {
     loop {
         let width = usize::from(side);

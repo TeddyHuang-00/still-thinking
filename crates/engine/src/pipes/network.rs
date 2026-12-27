@@ -6,8 +6,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::{grid::Grid, rng::Rng};
 
-/// The sides of a tile that its pipe leads to: up, right, down and left, from the
-/// lowest bit.
+/// The sides of a tile that its pipe leads to: up, right, down and left, from
+/// the lowest bit.
 pub type Ends = u8;
 
 /// The same tile after a quarter turn clockwise.
@@ -31,8 +31,8 @@ fn middle(grid: Grid) -> usize {
     usize::from(grid.height / 2) * usize::from(grid.width) + usize::from(grid.width / 2)
 }
 
-/// A board of tiles that make up a single tree, so water from the source can reach
-/// every tile and there is never one pipe too many.
+/// A board of tiles that make up a single tree, so water from the source can
+/// reach every tile and there is never one pipe too many.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Network {
     pub grid: Grid,
@@ -45,8 +45,9 @@ impl Network {
         self.grid
     }
 
-    /// The cell next to another one, unless an edge is there. If the grid wraps, only
-    /// the left and right edges touch: without any edge there would be no place to start.
+    /// The cell next to another one, unless an edge is there. If the grid
+    /// wraps, only the left and right edges touch: without any edge there would
+    /// be no place to start.
     pub fn beside(&self, cell: usize, side: usize) -> Option<usize> {
         let (width, height) = (usize::from(self.grid.width), usize::from(self.grid.height));
         let (x, y) = (cell % width, cell / width);
@@ -114,9 +115,9 @@ impl Network {
         !self.tiles.contains(&0)
     }
 
-    /// How many tiles the water passes on its way to each one, or `None` for those
-    /// that stay dry. A `loose` tile takes it in from any side, and passes it on to
-    /// wherever another pipe meets it.
+    /// How many tiles the water passes on its way to each one, or `None` for
+    /// those that stay dry. A `loose` tile takes it in from any side, and
+    /// passes it on to wherever another pipe meets it.
     pub fn reach(&self, loose: &[usize]) -> Vec<Option<u16>> {
         let mut reach = vec![None; self.tiles.len()];
         reach[self.source] = Some(0);
@@ -187,10 +188,10 @@ impl Network {
         plan.ways
     }
 
-    /// Turns every dry tile that the water could flow into and that fits only one
-    /// way, and goes on from there. Tiles to `keep` stay as they are. The water may
-    /// come from a tile that lies wrong, so no tile turns to a way that isn't
-    /// `possible`.
+    /// Turns every dry tile that the water could flow into and that fits only
+    /// one way, and goes on from there. Tiles to `keep` stay as they are. The
+    /// water may come from a tile that lies wrong, so no tile turns to a way
+    /// that isn't `possible`.
     pub fn settle(&mut self, loose: &[usize], keep: Option<usize>, possible: &[Vec<Ends>]) {
         loop {
             let wet = self.wet(loose);
@@ -209,8 +210,8 @@ impl Network {
     }
 }
 
-/// The fewest quarter turns from one way to lie to another. Turning left as well
-/// can save some.
+/// The fewest quarter turns from one way to lie to another. Turning left as
+/// well can save some.
 pub fn turns(from: Ends, to: Ends, both_ways: bool) -> u32 {
     let all = std::iter::successors(Some(from), |&ends| Some(turned(ends)));
     let right = all.take(4).position(|ends| ends == to).unwrap_or(0) as u32;
@@ -262,8 +263,8 @@ impl<'a> Plan<'a> {
         ways.all(|way| way == first).then_some(first)
     }
 
-    /// Rules out whatever doesn't fit the neighbours of a cell. Returns whether that
-    /// changed anything.
+    /// Rules out whatever doesn't fit the neighbours of a cell. Returns whether
+    /// that changed anything.
     fn narrow(&mut self, cell: usize) -> bool {
         let sides: [Option<bool>; 4] =
             std::array::from_fn(|side| match self.network.beside(cell, side) {

@@ -18,7 +18,8 @@ impl Rng {
         Self::with_stream(seed, 54)
     }
 
-    /// Generators with different streams are independent, even with equal seeds.
+    /// Generators with different streams are independent, even with equal
+    /// seeds.
     pub fn with_stream(seed: u64, stream: u64) -> Self {
         let mut rng = Self {
             state: 0,
@@ -63,7 +64,8 @@ mod tests {
 
     #[test]
     fn matches_the_reference_pcg32_output() {
-        // First outputs of the reference C implementation's demo (seed 42, stream 54).
+        // First outputs of the reference C implementation's demo (seed 42,
+        // stream 54).
         let mut rng = Rng::with_stream(42, 54);
         let got: Vec<u32> = (0..6).map(|_| rng.next_u32()).collect();
         assert_eq!(

@@ -77,8 +77,8 @@ pub enum Action {
     Forget,
     /// Starts a new edition: trades this one's stock and upgrades for acclaim.
     Publish,
-    /// Starts a new volume: trades everything but the gallery for a perk. One game has
-    /// another rule from then on.
+    /// Starts a new volume: trades everything but the gallery for a perk. One
+    /// game has another rule from then on.
     Volume {
         perk: Option<Perk>,
         twist: GameId,
@@ -88,8 +88,9 @@ pub enum Action {
 }
 
 impl Action {
-    /// Reads an action from JSON. Going through a [`Value`] looks like a detour, but
-    /// it shares all its code with loading saves, which makes the download smaller.
+    /// Reads an action from JSON. Going through a [`Value`] looks like a
+    /// detour, but it shares all its code with loading saves, which makes the
+    /// download smaller.
     pub fn read(json: &str) -> Result<Self, lean::Error> {
         let value: Value = serde_json::from_str(json).unwrap_or_default();
         lean::from_value(value)
@@ -117,8 +118,8 @@ impl fmt::Display for MoveError {
 
 impl std::error::Error for MoveError {}
 
-/// How much each bot adds to what boards solved by hand pay, compared with a bot
-/// that has no upgrades.
+/// How much each bot adds to what boards solved by hand pay, compared with a
+/// bot that has no upgrades.
 fn from_each_bot(game: GameId) -> f64 {
     match game {
         GameId::Mines => 0.5,
@@ -164,8 +165,8 @@ struct Editions {
     /// The value in ore of everything ever earned.
     lifetime: f64,
     can_forget: bool,
-    /// The highest level of each tool in earlier editions, which is cheap to get
-    /// back.
+    /// The highest level of each tool in earlier editions, which is cheap to
+    /// get back.
     known: BTreeMap<Upgrade, u32>,
 }
 
@@ -191,7 +192,8 @@ impl Editions {
     }
 }
 
-/// The helpers on the player's own boards. They work only while the game is open.
+/// The helpers on the player's own boards. They work only while the game is
+/// open.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Helpers {
     pub on: Each<bool>,
@@ -368,7 +370,8 @@ impl Game {
         self.editions.can_forget || self.feats.is_full(Sheet::Shipping)
     }
 
-    /// Adds one use to a tool that runs out, for players to whom it is second nature.
+    /// Adds one use to a tool that runs out, for players to whom it is second
+    /// nature.
     fn with_practice(&self, uses: u8) -> u8 {
         let more = [
             self.build.has(Talent::SecondNature),
@@ -688,8 +691,9 @@ impl Game {
         }
     }
 
-    /// Lets some seconds pass on the player's own desks: helpers make their moves,
-    /// and a snake keeps going. Time that passes in [`Game::advance`] includes this.
+    /// Lets some seconds pass on the player's own desks: helpers make their
+    /// moves, and a snake keeps going. Time that passes in [`Game::advance`]
+    /// includes this.
     pub fn play_on(&mut self, seconds: f64) {
         let taken = self.taken() * seconds;
         self.stock.charge = (self.stock.charge - taken).max(0.0);
@@ -727,8 +731,8 @@ impl Game {
         (pace > 0.0 && helps).then_some(pace)
     }
 
-    /// Moving tiles or disks at the same time as the player would only get in the way,
-    /// so helpers wait. Minesweeper is the exception.
+    /// Moving tiles or disks at the same time as the player would only get in
+    /// the way, so helpers wait. Minesweeper is the exception.
     pub fn waits(&self, game: GameId) -> bool {
         game != GameId::Mines && self.build.is_busy()
     }
@@ -760,8 +764,8 @@ impl Game {
         }
     }
 
-    /// Helpers know what the bots know, but never less than the basics and never
-    /// how to guess.
+    /// Helpers know what the bots know, but never less than the basics and
+    /// never how to guess.
     pub fn mines_helper(&self) -> mines::solver::Skill {
         use mines::solver::Skill;
         self.owned.mines_skill().clamp(Skill::Single, Skill::Pairs)
@@ -910,8 +914,8 @@ impl Game {
         Ok(())
     }
 
-    /// Makes a change that may bring better tools. They work at once, also on the
-    /// boards already on the desk.
+    /// Makes a change that may bring better tools. They work at once, also on
+    /// the boards already on the desk.
     fn refit(&mut self, change: impl FnOnce(&mut Self)) {
         let (mines, merge) = (self.mines_tools(), self.merge_tools());
         let (snake, loose) = (self.snake_tools(), self.loose());
@@ -958,8 +962,8 @@ impl Game {
         })
     }
 
-    /// Opens every game that the Acclaim so far brings by itself, and lays out a
-    /// first board where there is none.
+    /// Opens every game that the Acclaim so far brings by itself, and lays out
+    /// a first board where there is none.
     fn open_games(&mut self) {
         for game in GameId::ALL {
             let opens = self.volumes.has(Perk::OpenDoors)
@@ -1743,8 +1747,8 @@ pub struct SurgeView {
     pub choices: [SurgeChoice; 3],
     /// The most seconds that a game can have left.
     pub holds: f64,
-    /// The surge of each game, in the order of [`GameId`]. What is left of it is
-    /// rounded up to whole seconds.
+    /// The surge of each game, in the order of [`GameId`]. What is left of it
+    /// is rounded up to whole seconds.
     pub running: Each<Surge>,
 }
 
@@ -1845,7 +1849,8 @@ pub struct SnakeDesk {
     pub board: snake::SnakeView,
     /// Moves in a second, while a helper is making them.
     pub helped: Option<f64>,
-    /// The same as in [`View`], since a snake is shown more often than the rest.
+    /// The same as in [`View`], since a snake is shown more often than the
+    /// rest.
     pub paid: Paid,
     /// The speeds that the player may choose from, slowest first.
     pub speeds: Vec<SpeedOffer>,
@@ -1861,9 +1866,10 @@ pub struct SpeedOffer {
 
 #[cfg(test)]
 mod tests {
+    use mines::{Density, MinesMove, MinesSize};
+
     use super::*;
     use crate::mines::solver::Skill;
-    use mines::{Density, MinesMove, MinesSize};
 
     const HOUR: f64 = 3_600_000.0;
 

@@ -15,9 +15,9 @@ const SOLVED: f64 = 4.0;
 
 /// Ore for a finished Minesweeper board.
 ///
-/// A lost board pays by how far it got: half the squares earn half the rate. The
-/// first dig opens a large area for free, so paying the full rate would reward
-/// losing quickly.
+/// A lost board pays by how far it got: half the squares earn half the rate.
+/// The first dig opens a large area for free, so paying the full rate would
+/// reward losing quickly.
 pub fn ore(outcome: Outcome) -> f64 {
     let square = match outcome.size {
         MinesSize::Small => 1.0,
@@ -57,8 +57,8 @@ pub fn vein(size: MinesSize, density: Density) -> f64 {
     0.1 * ore(whole)
 }
 
-/// Alloy for making a tile by merging. Each step up pays three times as much and
-/// takes twice the work, so long boards are worth far more than short ones.
+/// Alloy for making a tile by merging. Each step up pays three times as much
+/// and takes twice the work, so long boards are worth far more than short ones.
 pub fn alloy(power: u8) -> f64 {
     3_f64.powi(i32::from(power) - 5)
 }
@@ -68,8 +68,8 @@ pub fn board_price(side: u8) -> f64 {
     if side > 4 { 1500.0 } else { 100.0 }
 }
 
-/// Hours for a finished tower. Wasted moves cost a share of the pay, and the few
-/// ways to save moves earn some.
+/// Hours for a finished tower. Wasted moves cost a share of the pay, and the
+/// few ways to save moves earn some.
 pub fn hours(shape: Shape, moves: u32) -> f64 {
     let perfect = f64::from(shape.fewest_moves());
     // Longer ways pay for the time they take.
@@ -77,8 +77,8 @@ pub fn hours(shape: Shape, moves: u32) -> f64 {
     height * (perfect / f64::from(moves.max(1))).min(2.0)
 }
 
-/// Charge for the bite with this number in a run of Snake. Every further bite pays
-/// more, and food on a larger court is further away.
+/// Charge for the bite with this number in a run of Snake. Every further bite
+/// pays more, and food on a larger court is further away.
 pub fn bite(number: u32, side: u8) -> f64 {
     f64::from(number) / 10.0 * f64::from(side) / 10.0
 }
@@ -89,8 +89,8 @@ pub fn full_court(bites: u32, side: u8) -> f64 {
     (1..=bites).map(|number| bite(number, side)).sum()
 }
 
-/// Insight for a finished Sudoku with some cells to fill. Each slip costs a share,
-/// and a lost grid pays a little for what was right.
+/// Insight for a finished Sudoku with some cells to fill. Each slip costs a
+/// share, and a lost grid pays a little for what was right.
 pub fn insight(size: SudokuSize, grade: Technique, cells: usize, written: usize, slips: u8) -> f64 {
     let whole = cells as f64 * [1.0, 1.6, 3.0][size as usize] * reasoning(grade);
     if slips < sudoku::MOST_SLIPS {
@@ -105,28 +105,28 @@ pub fn reasoning(grade: Technique) -> f64 {
     [1.0, 1.5, 2.2, 3.5][grade as usize]
 }
 
-/// The share of a grid's insight that its rows, columns and boxes pay at once when
-/// one digit finishes so many of them.
+/// The share of a grid's insight that its rows, columns and boxes pay at once
+/// when one digit finishes so many of them.
 pub fn full_house(units: usize) -> f64 {
     0.02 * (units * units.min(8)) as f64
 }
 
-/// Flow for a finished Pipes board. Wasted turns cost up to half. Turns saved pay
-/// extra, up to a limit.
+/// Flow for a finished Pipes board. Wasted turns cost up to half. Turns saved
+/// pay extra, up to a limit.
 pub fn flow(size: PipesSize, fewest: u32, turns: u32, most: f64) -> f64 {
     let tile = [1.0, 1.5, 2.2, 3.2][size as usize];
     let thrift = f64::from(fewest.max(1)) / f64::from(turns.max(1));
     tile * size.grid().area() as f64 * thrift.max(0.5).min(most)
 }
 
-/// The share of a board's flow that a single turn pays at once for letting water
-/// into some part of it for the first time.
+/// The share of a board's flow that a single turn pays at once for letting
+/// water into some part of it for the first time.
 pub fn pressure(part: f64) -> f64 {
     0.2 * part + part * part
 }
 
-/// Plates for a finished Nonogram. Each slip costs a share, and a lost board pays a
-/// little for what was right.
+/// Plates for a finished Nonogram. Each slip costs a share, and a lost board
+/// pays a little for what was right.
 pub fn plates(side: u8, painted: f64, slips: u8) -> f64 {
     let square = match side {
         0..=5 => 1.0,
@@ -142,8 +142,8 @@ pub fn plates(side: u8, painted: f64, slips: u8) -> f64 {
     }
 }
 
-/// The share of a board's plates that one stroke pays at once for finishing some
-/// part of its rows and columns.
+/// The share of a board's plates that one stroke pays at once for finishing
+/// some part of its rows and columns.
 pub fn fine_lines(part: f64) -> f64 {
     0.3 * part + 2.0 * part * part
 }

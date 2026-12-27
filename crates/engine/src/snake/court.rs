@@ -152,8 +152,8 @@ impl Court {
         self.body.len() + usize::from(self.growing) >= self.area()
     }
 
-    /// Moves one cell and eats what is there, and also whatever lies up to `reach`
-    /// cells straight ahead. Returns `None` if something is in the way.
+    /// Moves one cell and eats what is there, and also whatever lies up to
+    /// `reach` cells straight ahead. Returns `None` if something is in the way.
     pub fn go(&mut self, direction: Direction, reach: u8) -> Option<Bites> {
         let mut bites = Bites::default();
         let target = self.target(direction)?;
@@ -256,9 +256,9 @@ impl Court {
         }
     }
 
-    /// One character for each cell, row by row: `.` is free, `o` is food, `H` is
-    /// the head, and `<`, `>`, `^` and `v` are parts of the body, pointing towards
-    /// the head.
+    /// One character for each cell, row by row: `.` is free, `o` is food, `H`
+    /// is the head, and `<`, `>`, `^` and `v` are parts of the body, pointing
+    /// towards the head.
     pub fn picture(&self) -> String {
         let mut cells = vec![b'.'; self.area()];
         for food in &self.food {
@@ -304,8 +304,9 @@ impl Court {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use Direction::{Down, Left, Right, Up};
+
+    use super::*;
 
     fn court(side: u8, body: &[u16]) -> Court {
         Court {

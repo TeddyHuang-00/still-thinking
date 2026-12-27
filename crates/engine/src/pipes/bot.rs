@@ -11,9 +11,9 @@ use crate::{pay, rng::Rng};
 /// Moves spent looking at a finished board and laying out the next one.
 pub const PAUSE: u32 = 4;
 
-/// How a bot finds the next tile, from worst to best. All of them can tell how a
-/// tile lies once there is only one way left. Those that pick a tile too early turn
-/// it for nothing.
+/// How a bot finds the next tile, from worst to best. All of them can tell how
+/// a tile lies once there is only one way left. Those that pick a tile too
+/// early turn it for nothing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Skill {
@@ -87,8 +87,8 @@ impl Bot {
         };
     }
 
-    /// Makes one turn and returns the flow it brought. The next board is laid out in
-    /// `size`.
+    /// Makes one turn and returns the flow it brought. The next board is laid
+    /// out in `size`.
     pub fn step(&mut self, skill: Skill, size: PipesSize, rng: &mut Rng) -> f64 {
         if self.pause > 0 {
             self.pause -= 1;

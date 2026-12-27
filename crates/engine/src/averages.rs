@@ -1,7 +1,8 @@
 //! What bots achieve on average for each move they make.
 //!
 //! Time away is too long to play out move by move, so it uses these figures.
-//! They come from the same bots, first for the plain games and then for their twists.
+//! They come from the same bots, first for the plain games and then for their
+//! twists.
 
 use crate::{
     merge,

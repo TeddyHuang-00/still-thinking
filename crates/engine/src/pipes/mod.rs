@@ -3,11 +3,11 @@
 pub mod bot;
 pub mod network;
 
+use bot::Skill;
+use network::{Ends, Network, Works, make, turned, turns};
 use serde::{Deserialize, Serialize};
 
 use crate::{game::MoveError, grid::Grid, pay, rng::Rng};
-use bot::Skill;
-use network::{Ends, Network, Works, make, turned, turns};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
@@ -75,11 +75,11 @@ pub struct PipesView {
     pub size: PipesSize,
     pub width: u8,
     pub height: u8,
-    /// The sides that each pipe leads to: up, right, down and left, from the lowest
-    /// bit.
+    /// The sides that each pipe leads to: up, right, down and left, from the
+    /// lowest bit.
     pub tiles: Vec<Ends>,
-    /// How many tiles the water passes on its way to each one, or `null` for dry
-    /// ones.
+    /// How many tiles the water passes on its way to each one, or `null` for
+    /// dry ones.
     pub reach: Vec<Option<u16>>,
     pub source: usize,
     /// Where rubber pieces are.
@@ -199,8 +199,8 @@ impl Desk {
         self.turns += 1;
     }
 
-    /// Makes one turn that needs no luck, or lays out the next board if the player
-    /// owns that. Returns `None` if there was nothing to do.
+    /// Makes one turn that needs no luck, or lays out the next board if the
+    /// player owns that. Returns `None` if there was nothing to do.
     pub fn help(&mut self, skill: Skill, tools: Tools, rng: &mut Rng) -> Option<Played> {
         if self.done {
             let size = self.size.min(tools.largest);
@@ -225,8 +225,8 @@ impl Desk {
         let cell = cells.min_by_key(|&cell| !wet[cell] && !self.network.is_next(cell, &wet))?;
         let left = tools.both_ways && aim(cell) == Some(self.back(cell));
         self.turn(cell, left);
-        // If tiles could settle in other ways than the helper has in mind, the two
-        // might turn them back and forth for ever.
+        // If tiles could settle in other ways than the helper has in mind, the
+        // two might turn them back and forth for ever.
         Some(self.follow_up(Some(cell), tools, Some(possible)))
     }
 
@@ -285,8 +285,9 @@ impl Desk {
     }
 
     /// Lets the tools finish what a move began, and sums up what came of it.
-    /// The tile that has just been turned stays that way. All others may only turn to
-    /// ways that are `possible`, as far as one can tell unless told more.
+    /// The tile that has just been turned stays that way. All others may only
+    /// turn to ways that are `possible`, as far as one can tell unless told
+    /// more.
     fn follow_up(
         &mut self,
         keep: Option<usize>,

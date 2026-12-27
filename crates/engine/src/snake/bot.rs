@@ -14,13 +14,15 @@ const AREA: usize = LARGEST_SIDE as usize * LARGEST_SIDE as usize;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Skill {
-    /// Heads straight for the food, and avoids only what is right in front of it.
+    /// Heads straight for the food, and avoids only what is right in front of
+    /// it.
     Chase,
     /// Looks for the shortest way, and keeps out of corners that are too small.
     Careful,
     /// Goes only where it could still follow its own tail afterwards.
     Patient,
-    /// Follows a circuit through every cell, with short cuts while there is room.
+    /// Follows a circuit through every cell, with short cuts while there is
+    /// room.
     Circuit,
 }
 
@@ -37,7 +39,8 @@ impl Skill {
             Self::Chase => None,
             Self::Careful => careful(court),
             Self::Patient => patient(court),
-            // A short snake that keeps turning around gets on better without a circuit.
+            // A short snake that keeps turning around gets on better without a
+            // circuit.
             Self::Circuit if court.twisted && court.body.len() < court.area() / 5 => patient(court),
             Self::Circuit => circuit(court).or_else(|| patient(court)),
         };
@@ -172,8 +175,8 @@ fn leaves_a_way_out(court: &Court, to_food: &[u16; AREA], first: u16) -> bool {
     around_head.any(|cell| from_tail[usize::from(cell)] != FAR) || after.len() == court.area()
 }
 
-/// Where a cell comes in a circuit that passes through all of them: up the first
-/// column, and then to and fro through the rest of each row.
+/// Where a cell comes in a circuit that passes through all of them: up the
+/// first column, and then to and fro through the rest of each row.
 fn place(side: u16, cell: u16) -> u16 {
     let (x, y) = (cell % side, cell / side);
     match (x, y % 2) {
@@ -184,13 +187,13 @@ fn place(side: u16, cell: u16) -> u16 {
     }
 }
 
-/// Room kept between the head and the tail when taking a short cut, for food that
-/// turns up right then.
+/// Room kept between the head and the tail when taking a short cut, for food
+/// that turns up right then.
 const MARGIN: u16 = 3;
 
-/// The next move along the circuit, in the direction that the body lies in. `None` if
-/// it doesn't follow the circuit at all, which can happen when somebody else has
-/// steered.
+/// The next move along the circuit, in the direction that the body lies in.
+/// `None` if it doesn't follow the circuit at all, which can happen when
+/// somebody else has steered.
 fn circuit(court: &Court) -> Option<Direction> {
     round(court, false).or_else(|| round(court, true))
 }
@@ -240,8 +243,8 @@ impl Bot {
         }
     }
 
-    /// Makes one move and returns the charge it brings. The next run takes place
-    /// on a court with sides of `side` cells.
+    /// Makes one move and returns the charge it brings. The next run takes
+    /// place on a court with sides of `side` cells.
     pub fn step(&mut self, skill: Skill, side: u8, rng: &mut Rng) -> f64 {
         if self.pause > 0 {
             self.pause -= 1;

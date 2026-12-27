@@ -1,5 +1,5 @@
-//! Achievements. They look like stamps in an album: every stamp adds a little to all
-//! pay, and every full sheet brings a perk.
+//! Achievements. They look like stamps in an album: every stamp adds a little
+//! to all pay, and every full sheet brings a perk.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,16 +1,16 @@
 //! Snake.
 //!
-//! Unlike the other games, it moves by itself while the player steers, at a speed
-//! of the player's choice. [`Desk::crawl`] lets that time pass.
+//! Unlike the other games, it moves by itself while the player steers, at a
+//! speed of the player's choice. [`Desk::crawl`] lets that time pass.
 
 pub mod bot;
 pub mod court;
 
+use bot::Skill;
+use court::{Court, Food};
 use serde::{Deserialize, Serialize};
 
 use crate::{game::MoveError, grid::Direction, pay, rng::Rng};
-use bot::Skill;
-use court::{Court, Food};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
@@ -187,11 +187,13 @@ pub const COURTS: [u8; 5] = [10, 12, 14, 16, 20];
 const SMALLEST: u8 = COURTS[0];
 /// Turns remembered at once, so that quick turns in a row aren't lost.
 const FORESIGHT: usize = 3;
-/// Free cells that a snake needs ahead to go on by itself after it was turned around.
+/// Free cells that a snake needs ahead to go on by itself after it was turned
+/// around.
 const HEAD_START: u8 = 3;
 /// A run counts as won at every so many bites.
 const WIN: u32 = 25;
-/// Golden food turns up after every so many bites, and pays this many times over.
+/// Golden food turns up after every so many bites, and pays this many times
+/// over.
 const GOLDEN_EVERY: u32 = 5;
 const GOLDEN_PAY: f64 = 5.0;
 
@@ -329,8 +331,9 @@ impl Desk {
         self.status != SnakeStatus::Live && (next || !self.status.is_over())
     }
 
-    /// Makes one move for a player who isn't steering, or gets the next run ready
-    /// if the player owns that. Returns `None` if there was nothing to do.
+    /// Makes one move for a player who isn't steering, or gets the next run
+    /// ready if the player owns that. Returns `None` if there was nothing to
+    /// do.
     pub fn help(&mut self, skill: Skill, tools: &Tools, rng: &mut Rng) -> Option<Played> {
         match self.status {
             SnakeStatus::Live => None,
@@ -362,8 +365,8 @@ impl Desk {
             }
         }
         self.best = self.best.max(self.bites);
-        // Nobody can tell where the snake will turn up, so it stops if it would crash
-        // before the player finds it.
+        // Nobody can tell where the snake will turn up, so it stops if it would
+        // crash before the player finds it.
         if self.twisted && bites != court::Bites::default() {
             self.turns.clear();
             if !self.court.is_clear(HEAD_START) {
@@ -462,8 +465,9 @@ impl Desk {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use Direction::{Down, Left, Right, Up};
+
+    use super::*;
 
     const BARE: Tools = Tools {
         side: SMALLEST,

@@ -33,8 +33,9 @@ pub fn fewest_moves(disks: u8, pegs: u8, near: bool) -> u32 {
     (1..disks).map(split).fold(whole, u32::min)
 }
 
-/// The same if disks only move to a peg next to theirs: `3^disks − 1` with three pegs.
-/// With four there is no known formula, so these were found by trying every move.
+/// The same if disks only move to a peg next to theirs: `3^disks − 1` with
+/// three pegs. With four there is no known formula, so these were found by
+/// trying every move.
 fn fewest_near(disks: u8, pegs: u8) -> u32 {
     const FOUR: [u32; SEARCHABLE + 1] = [0, 3, 10, 19, 34, 57, 88, 123, 176];
     let four = FOUR.get(usize::from(disks)).filter(|_| pegs > 3);
@@ -44,7 +45,8 @@ fn fewest_near(disks: u8, pegs: u8) -> u32 {
 /// Every move for carrying a tower from the first peg to the last.
 ///
 /// With four pegs this is the Frame–Stewart method: set some upper disks aside
-/// using all the pegs, move the rest with three, then bring the upper disks over.
+/// using all the pegs, move the rest with three, then bring the upper disks
+/// over.
 pub fn quickest(disks: u8, pegs: u8) -> Vec<Carry> {
     let mut plan = Vec::with_capacity(fewest_moves(disks, pegs, false) as usize);
     let spare: Vec<u8> = (1..pegs - 1).collect();
@@ -81,13 +83,14 @@ fn carry(disks: u8, from: u8, to: u8, spare: &[u8], plan: &mut Vec<Carry>) {
     carry(upper, aside, to, &with(from), plan);
 }
 
-/// Every position of this many disks on four pegs can still be searched quickly.
+/// Every position of this many disks on four pegs can still be searched
+/// quickly.
 const SEARCHABLE: usize = 8;
 const PEGS: usize = 4;
 
 /// The next move that brings every disk to the last peg, from any position. The
-/// smallest disk comes first in `at`, which tells the peg each one is on. If `near`,
-/// disks only move to a peg next to theirs.
+/// smallest disk comes first in `at`, which tells the peg each one is on. If
+/// `near`, disks only move to a peg next to theirs.
 ///
 /// This is the quickest way, except with four pegs and more than eight disks,
 /// where it is only a good one.
@@ -99,8 +102,8 @@ pub fn next(at: &[u8], pegs: u8, near: bool) -> Option<Carry> {
     if usize::from(pegs) == PEGS && at.len() <= SEARCHABLE {
         return search(at, near);
     }
-    // To move the largest disk that isn't home yet, all smaller ones must wait on
-    // a third peg. The same goes for each of those in turn.
+    // To move the largest disk that isn't home yet, all smaller ones must wait
+    // on a third peg. The same goes for each of those in turn.
     let mut target = last;
     let mut step = None;
     for disk in (0..at.len()).rev() {
@@ -121,7 +124,8 @@ pub fn next(at: &[u8], pegs: u8, near: bool) -> Option<Carry> {
     step
 }
 
-/// The quickest move with four pegs, found by looking at what is left after each one.
+/// The quickest move with four pegs, found by looking at what is left after
+/// each one.
 fn search(at: &[u8], near: bool) -> Option<Carry> {
     let left = moves_left(at.len(), near);
     let here = code(at);
@@ -158,8 +162,8 @@ fn steps(at: &[u8], near: bool) -> impl Iterator<Item = Step> {
     })
 }
 
-/// The fewest moves from every position with four pegs to the finished tower. Each
-/// table is made only once.
+/// The fewest moves from every position with four pegs to the finished tower.
+/// Each table is made only once.
 fn moves_left(disks: usize, near: bool) -> &'static [u8] {
     type Table = OnceLock<Vec<u8>>;
     static TABLES: [[Table; SEARCHABLE + 1]; 2] =

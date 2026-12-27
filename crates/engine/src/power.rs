@@ -1,7 +1,7 @@
 //! What Charge is for: driving whatever is plugged in, and surges.
 //!
-//! Both are priced by what the snakes make, whatever the other games earn. Charge
-//! never adds to Charge. Otherwise it could pay for itself without end.
+//! Both are priced by what the snakes make, whatever the other games earn.
+//! Charge never adds to Charge. Otherwise it could pay for itself without end.
 
 use serde::{Deserialize, Serialize};
 
@@ -70,8 +70,8 @@ impl Length {
     }
 }
 
-/// The most seconds of surge that a game can hold. Otherwise it would pay to stock
-/// up on them while they are cheap.
+/// The most seconds of surge that a game can hold. Otherwise it would pay to
+/// stock up on them while they are cheap.
 pub const HOLDS: f64 = 600.0;
 
 /// What a surge multiplies pay by at each level of the tool.
@@ -92,8 +92,8 @@ const CHEAPEST: f64 = 1.0;
 
 /// The price of a surge for snakes that make this much Charge in a second.
 ///
-/// It doesn't depend on what the surge adds. The crews of the other games grow at
-/// their own pace, and soon earn a million times as much as the snakes.
+/// It doesn't depend on what the surge adds. The crews of the other games grow
+/// at their own pace, and soon earn a million times as much as the snakes.
 pub fn surge_price(length: Length, made: f64) -> f64 {
     round_up(length.seconds() * (WORK * made).max(CHEAPEST))
 }
@@ -124,8 +124,8 @@ pub struct Power {
 }
 
 impl Power {
-    /// Plugs something in. If every socket is taken, what has been in for longest
-    /// makes room.
+    /// Plugs something in. If every socket is taken, what has been in for
+    /// longest makes room.
     pub fn plug(&mut self, plug: Plug, sockets: u32) {
         self.unplug(plug);
         self.plugged.push(plug);

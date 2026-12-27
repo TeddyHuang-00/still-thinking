@@ -97,8 +97,9 @@ impl Knowledge {
         self.reason(skill, false)
     }
 
-    /// The same, but takes all steps at once that need only one number. That gets
-    /// to the end of a board much sooner. A cell may be listed more than once.
+    /// The same, but takes all steps at once that need only one number. That
+    /// gets to the end of a board much sooner. A cell may be listed more than
+    /// once.
     pub fn deduce_widely(&self, skill: Skill) -> Option<Deduction> {
         self.reason(skill, true)
     }
@@ -131,8 +132,8 @@ impl Knowledge {
             let pick = rng.below(unknown.cells.len() as u32) as usize;
             return Some(unknown.cells[pick]);
         }
-        // The most worrying number next to a cell sets its risk. Cells no number
-        // touches share the average.
+        // The most worrying number next to a cell sets its risk. Cells no
+        // number touches share the average.
         let mut risk = vec![None; self.grid.area()];
         for constraint in self.constraints() {
             let share = constraint.mines as f64 / constraint.cells.len() as f64;

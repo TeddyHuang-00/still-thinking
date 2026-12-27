@@ -1,9 +1,10 @@
 //! Versioned save files.
 //!
-//! A save is JSON: `{"version": 1, "game": {…}}`. The engine reads only the current
-//! version. When the shape of [`Game`] changes, raise [`VERSION`], teach
-//! `web/src/engine/older.ts` how to bring the last version up to date, and add a file
-//! to `tests/saves`. The page fetches those steps only for players who need them.
+//! A save is JSON: `{"version": 1, "game": {…}}`. The engine reads only the
+//! current version. When the shape of [`Game`] changes, raise [`VERSION`],
+//! teach `web/src/engine/older.ts` how to bring the last version up to date,
+//! and add a file to `tests/saves`. The page fetches those steps only for
+//! players who need them.
 
 use std::fmt;
 
@@ -18,7 +19,8 @@ pub const VERSION: u32 = 1;
 pub enum LoadError {
     /// Not a save, or damaged beyond use.
     Damaged(String),
-    /// Written by an older version of the game, so it has to be brought up to date.
+    /// Written by an older version of the game, so it has to be brought up to
+    /// date.
     TooOld(u32),
     /// Written by a newer version of the game.
     TooNew(u32),

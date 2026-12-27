@@ -88,7 +88,8 @@ pub enum Upgrade {
     MinesChord,
     /// Obvious mines get their flags by themselves.
     MinesFlags,
-    /// Solved boards form a chain that pays more and more, until a mine ends it.
+    /// Solved boards form a chain that pays more and more, until a mine ends
+    /// it.
     MinesChain,
     /// Survives a mine on each board.
     MinesFuse,
@@ -209,7 +210,8 @@ pub enum Upgrade {
     /// Writes a digit everywhere.
     SudokuStamp,
     SudokuNext,
-    /// Research: a technique for Sudoku bots, and better pay for all logic bots.
+    /// Research: a technique for Sudoku bots, and better pay for all logic
+    /// bots.
     StudyLines,
     StudyPairs,
     StudyWings,
@@ -291,7 +293,8 @@ pub struct Terms {
 
 #[derive(Clone, Copy, Debug)]
 enum Price {
-    /// The price of the first level, and what each further level multiplies it by.
+    /// The price of the first level, and what each further level multiplies it
+    /// by.
     Growing(Stock, f64),
     /// What each level costs in one currency.
     Listed(fn(f64) -> Stock, &'static [f64]),
@@ -720,8 +723,8 @@ impl Upgrade {
         self.terms().needs
     }
 
-    /// The price of the next level for someone who has `level` already. Levels of a
-    /// tool that an earlier edition reached, up to `known`, cost far less.
+    /// The price of the next level for someone who has `level` already. Levels
+    /// of a tool that an earlier edition reached, up to `known`, cost far less.
     pub fn price(self, level: u32, known: u32, room: u32) -> Option<Stock> {
         if self.highest(room).is_some_and(|highest| level >= highest) {
             return None;
@@ -753,8 +756,8 @@ fn crew(game: GameId) -> Upgrade {
 /// The share of its price that a tool costs once it has been owned before.
 const KNOWN: f64 = 0.04;
 
-/// Bots learn from how the player's tools work. Each level adds this much to what
-/// they earn.
+/// Bots learn from how the player's tools work. Each level adds this much to
+/// what they earn.
 const EXAMPLE: f64 = 0.3;
 
 /// The shortest tower on offer.
@@ -988,8 +991,8 @@ impl Owned {
         own * self.total(Upgrade::Calendar)
     }
 
-    /// Ore to lay out a 2048 board. Better moulds and larger tiles need more ore,
-    /// though less than they give back.
+    /// Ore to lay out a 2048 board. Better moulds and larger tiles need more
+    /// ore, though less than they give back.
     pub fn board_price(&self) -> f64 {
         crate::pay::board_price(self.side())
             * self.total(Upgrade::MergeYield).powf(0.75)

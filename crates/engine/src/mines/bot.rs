@@ -46,8 +46,8 @@ impl Bot {
         &self.board
     }
 
-    /// Makes one move. Returns the outcome when that move ends a board. The next
-    /// board is laid out in `size`.
+    /// Makes one move. Returns the outcome when that move ends a board. The
+    /// next board is laid out in `size`.
     pub fn step(&mut self, skill: Skill, size: MinesSize, rng: &mut Rng) -> Option<Outcome> {
         if self.pause > 0 {
             self.pause -= 1;

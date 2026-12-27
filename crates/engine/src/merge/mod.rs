@@ -4,9 +4,9 @@ pub mod bot;
 pub mod slide;
 
 use serde::{Deserialize, Serialize};
+use slide::{Merged, Tiles, WILD};
 
 use crate::{game::MoveError, grid::Direction, rng::Rng};
-use slide::{Merged, Tiles, WILD};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
@@ -270,7 +270,8 @@ impl Desk {
         });
     }
 
-    /// Takes back the last slide. Its alloy stays, but the next merges pay for it.
+    /// Takes back the last slide. Its alloy stays, but the next merges pay for
+    /// it.
     pub fn undo(&mut self) -> Result<(), MoveError> {
         let past = self.past.pop().ok_or(MoveError::NotNow)?;
         self.undos -= 1;
@@ -385,7 +386,8 @@ mod tests {
         wild: false,
     };
 
-    /// Plays until no move is left. Returns the slides and the sum of the merges.
+    /// Plays until no move is left. Returns the slides and the sum of the
+    /// merges.
     fn play_out(desk: &mut Desk, tools: Tools, rng: &mut Rng) -> (u32, u64) {
         let (mut slides, mut score) = (0, 0);
         while let Some(direction) = bot::Skill::Glance.choose(&desk.tiles(), rng) {

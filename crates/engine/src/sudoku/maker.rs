@@ -17,8 +17,8 @@ pub struct Puzzle {
 }
 
 impl Puzzle {
-    /// The same puzzle in disguise: digits, rows and columns trade places. This is far
-    /// quicker than making a new one, and just as hard to solve.
+    /// The same puzzle in disguise: digits, rows and columns trade places. This
+    /// is far quicker than making a new one, and just as hard to solve.
     #[must_use]
     pub fn shuffled(&self, size: SudokuSize, twisted: bool, rng: &mut Rng) -> Self {
         let side = usize::from(size.side());
@@ -59,7 +59,8 @@ fn shuffled_lines(side: usize, part: usize, rng: &mut Rng) -> Vec<usize> {
     parts.concat()
 }
 
-/// The same order or the opposite one, which are the only ones that keep diagonals.
+/// The same order or the opposite one, which are the only ones that keep
+/// diagonals.
 fn flipped_lines(side: usize, rng: &mut Rng) -> Vec<usize> {
     if rng.below(2) == 0 {
         (0..side).collect()
@@ -71,8 +72,8 @@ fn flipped_lines(side: usize, rng: &mut Rng) -> Vec<usize> {
 /// How many grids to try for one that is hard enough.
 const TRIES: u32 = 40;
 
-/// The most empty cells of a large grid that takes no technique. With fewer digits
-/// to start from, it would be long without being any harder.
+/// The most empty cells of a large grid that takes no technique. With fewer
+/// digits to start from, it would be long without being any harder.
 const EASY: usize = 42;
 
 /// Makes a grid that takes a technique, or else the hardest one found.
@@ -91,8 +92,9 @@ pub fn make(size: SudokuSize, twisted: bool, hardest: Technique, rng: &mut Rng) 
     best
 }
 
-/// Empties a full grid for as long as a technique can still solve it. Logic only
-/// ever finds what must be so, which means that there is no second solution.
+/// Empties a full grid for as long as a technique can still solve it. Logic
+/// only ever finds what must be so, which means that there is no second
+/// solution.
 fn dig(rules: &'static Rules, hardest: Technique, rng: &mut Rng) -> Puzzle {
     let solution = fill(rules, rng);
     let mut given = solution.clone();
@@ -136,8 +138,8 @@ fn fill(rules: &'static Rules, rng: &mut Rng) -> Vec<u8> {
     }
 }
 
-/// Fills the cell with the fewest choices, then the next, and goes back when one
-/// has none.
+/// Fills the cell with the fewest choices, then the next, and goes back when
+/// one has none.
 fn place(rules: &'static Rules, digits: &mut Vec<u8>, rng: &mut Rng, steps: &mut u32) -> bool {
     let open = Notes::new(rules, digits).open;
     let empty = (0..digits.len()).filter(|&cell| digits[cell] == 0);

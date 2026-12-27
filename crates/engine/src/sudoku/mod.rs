@@ -5,12 +5,12 @@ pub mod maker;
 pub mod rules;
 pub mod solver;
 
-use serde::{Deserialize, Serialize};
-
-use crate::{game::MoveError, pay, rng::Rng};
 use maker::Puzzle;
 use rules::{Digits, SudokuSize, just};
+use serde::{Deserialize, Serialize};
 use solver::{Find, Notes, Technique};
+
+use crate::{game::MoveError, pay, rng::Rng};
 
 /// The slip that ends a grid.
 pub const MOST_SLIPS: u8 = 3;
@@ -220,8 +220,8 @@ impl Desk {
         Ok(self.follow_up(full, tools))
     }
 
-    /// Writes one digit that follows from the grid, or lays out the next grid if the
-    /// player owns that. Returns `None` if there was nothing to do.
+    /// Writes one digit that follows from the grid, or lays out the next grid
+    /// if the player owns that. Returns `None` if there was nothing to do.
     pub fn help(&mut self, technique: Technique, tools: &Tools, rng: &mut Rng) -> Option<Played> {
         if self.status() == SudokuStatus::Playing {
             let Find { cell, digit } = self.notes().find(technique)?;
@@ -263,7 +263,8 @@ impl Desk {
         let Puzzle {
             given, solution, ..
         } = if alike && !self.number.is_multiple_of(REUSES) {
-            // Nobody recognises a grid in disguise, and hard ones take long to make.
+            // Nobody recognises a grid in disguise, and hard ones take long to
+            // make.
             let last = Puzzle {
                 given: self.given.clone(),
                 solution: self.solution.clone(),

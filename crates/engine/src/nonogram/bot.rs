@@ -11,12 +11,12 @@ use crate::{cells::Cells, pay, rng::Rng};
 /// Moves spent looking at a finished picture and laying out the next one.
 pub const PAUSE: u32 = 4;
 
-/// How often a bot asks for a clue less on a twisted board. There are many bots, and
-/// each answer takes a while.
+/// How often a bot asks for a clue less on a twisted board. There are many
+/// bots, and each answer takes a while.
 const TRIES: usize = 6;
 
-/// How a bot picks the next line to think about, from worst to best. Thinking in
-/// vain takes a move.
+/// How a bot picks the next line to think about, from worst to best. Thinking
+/// in vain takes a move.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Skill {
@@ -121,8 +121,8 @@ impl Bot {
             .collect()
     }
 
-    /// Makes one move. Returns what it brought when that ends a board. The next one
-    /// is the picture on the easel, or else one of `size`.
+    /// Makes one move. Returns what it brought when that ends a board. The next
+    /// one is the picture on the easel, or else one of `size`.
     pub fn step(
         &mut self,
         skill: Skill,

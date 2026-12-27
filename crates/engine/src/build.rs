@@ -15,7 +15,8 @@ pub enum Talent {
     Streak,
     /// Hand: time away makes the next session far stronger.
     Rested,
-    /// Hand: a mine costs only half the haul, and each win counts twice for the streak.
+    /// Hand: a mine costs only half the haul, and each win counts twice for the
+    /// streak.
     Nerve,
     /// Hand: every tool that runs out works once more on each board.
     SecondNature,
@@ -201,8 +202,8 @@ impl Build {
         }
     }
 
-    /// Lets time pass after the bots have stopped for the night. Only the player
-    /// rests.
+    /// Lets time pass after the bots have stopped for the night. Only the
+    /// player rests.
     pub fn pass_idle(&mut self, seconds: f64) {
         let momentum = self.form.momentum;
         self.pass(seconds);

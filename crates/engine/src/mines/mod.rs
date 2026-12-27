@@ -5,12 +5,12 @@ pub mod bot;
 pub mod layout;
 pub mod solver;
 
-use serde::{Deserialize, Serialize};
-
-use crate::{game::MoveError, grid::Grid, pay, rng::Rng};
 use board::{Board, MinesStatus};
 use bot::Outcome;
+use serde::{Deserialize, Serialize};
 use solver::Skill;
+
+use crate::{game::MoveError, grid::Grid, pay, rng::Rng};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
@@ -49,8 +49,8 @@ impl MinesSize {
         Self::Expert,
     ];
 
-    /// Boards are taller than wide so that they fit a phone. Wide pages may show
-    /// them on their side.
+    /// Boards are taller than wide so that they fit a phone. Wide pages may
+    /// show them on their side.
     pub fn board(self, density: Density, twisted: bool) -> Board {
         let (width, height, mines) = match self {
             Self::Small => (8, 8, [7, 10, 14]),
@@ -124,7 +124,8 @@ pub struct Tools {
 pub struct MinesView {
     pub size: MinesSize,
     pub density: Density,
-    /// What each density multiplies pay by. Missing until the player may choose.
+    /// What each density multiplies pay by. Missing until the player may
+    /// choose.
     pub densities: Option<[f64; 3]>,
     pub width: u8,
     pub height: u8,
@@ -213,8 +214,8 @@ impl Desk {
                 if size > tools.largest || !(usual || tools.density) {
                     return Err(MoveError::NotNow);
                 }
-                // Giving up on a board keeps the haul but ends the chain, so that a
-                // hard board can't simply be swapped for an easy one.
+                // Giving up on a board keeps the haul but ends the chain, so
+                // that a hard board can't simply be swapped for an easy one.
                 if self.board.status() == MinesStatus::Playing {
                     self.chain = 0;
                 }
@@ -268,8 +269,8 @@ impl Desk {
         Ok(self.follow_up(over, tools))
     }
 
-    /// Makes one move that needs no luck, or lays out the next board if the player
-    /// owns that. Returns `None` if there was nothing to do.
+    /// Makes one move that needs no luck, or lays out the next board if the
+    /// player owns that. Returns `None` if there was nothing to do.
     pub fn help(&mut self, skill: Skill, tools: &Tools, rng: &mut Rng) -> Option<Played> {
         match self.board.status() {
             MinesStatus::Fresh => {
@@ -311,8 +312,8 @@ impl Desk {
         self.follow_up(over, new)
     }
 
-    /// The first dig, which decides where the mines are. A flag from before that
-    /// can't mean anything, so it gives way.
+    /// The first dig, which decides where the mines are. A flag from before
+    /// that can't mean anything, so it gives way.
     fn begin(&mut self, cell: usize, tools: &Tools, rng: &mut Rng) {
         self.board.clear_flag(cell);
         self.board.dig(cell, &mut self.fuses, rng);
@@ -363,9 +364,9 @@ impl Desk {
         }
     }
 
-    /// Adds the ore from a finished board, and returns what is safe at once. With
-    /// `chain`, a solved board goes on the haul. A mine costs the haul, except the
-    /// part kept.
+    /// Adds the ore from a finished board, and returns what is safe at once.
+    /// With `chain`, a solved board goes on the haul. A mine costs the haul,
+    /// except the part kept.
     pub fn settle(&mut self, won: bool, ore: f64, chain: bool, kept: f64) -> f64 {
         if won && chain {
             self.haul += ore * self.bonus();
@@ -441,8 +442,9 @@ impl Desk {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use solver::Knowledge;
+
+    use super::*;
 
     const BARE: Tools = Tools {
         largest: MinesSize::Expert,

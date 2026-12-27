@@ -60,8 +60,8 @@ fn mirrored(line: Line, length: usize) -> Line {
     mirrored.fold(0, |all, at| all | 1 << (length - 1 - at))
 }
 
-/// Everything that follows from the clue and from what is known already. It holds
-/// in each way that the blocks can lie.
+/// Everything that follows from the clue and from what is known already. It
+/// holds in each way that the blocks can lie.
 pub fn follow(blocks: &[u8], length: u8, known: Known) -> Known {
     let length = usize::from(length);
     let before = fits(blocks, length, known);

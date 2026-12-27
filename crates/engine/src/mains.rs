@@ -10,7 +10,8 @@ use crate::{
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Main {
-    /// In the order of the water. May name more games than the pipe can reach now.
+    /// In the order of the water. May name more games than the pipe can reach
+    /// now.
     stops: Vec<GameId>,
 }
 
@@ -43,8 +44,8 @@ impl Main {
         Self { stops }
     }
 
-    /// Puts a game at some place along the pipe, or takes it off. Returns whether
-    /// there was room.
+    /// Puts a game at some place along the pipe, or takes it off. Returns
+    /// whether there was room.
     pub fn place(&mut self, game: GameId, at: Option<usize>, owned: &Owned) -> bool {
         let mut now: Vec<GameId> = self.stops(owned, 0).iter().map(|stop| stop.game).collect();
         self.stops
@@ -58,8 +59,8 @@ impl Main {
         fits || at.is_none()
     }
 
-    /// Where the water flows now. If the pipe is too short for every stop, the first
-    /// ones have to wait, because the last ones matter the most.
+    /// Where the water flows now. If the pipe is too short for every stop, the
+    /// first ones have to wait, because the last ones matter the most.
     /// `more` counts bots before the first stop that nobody hired.
     pub fn stops(&self, owned: &Owned, more: u32) -> Vec<Stop> {
         let stops = self.stops.iter().copied();
@@ -154,7 +155,8 @@ mod tests {
         let full = [GameId::Tower, GameId::Mines, GameId::Snake];
         assert_eq!(games(&main, &owned), full);
 
-        // A pipe that gets shorter loses its beginning until there is room again.
+        // A pipe that gets shorter loses its beginning until there is room
+        // again.
         owned.add(Upgrade::Main);
         assert!(main.place(GameId::Merge, Some(0), &owned) && main.is_valid());
         let mut shorter = Owned::default();

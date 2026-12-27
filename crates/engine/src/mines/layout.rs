@@ -48,8 +48,9 @@ pub fn random(grid: Grid, mines: usize, first: usize, rng: &mut Rng) -> Vec<bool
 
 /// A random layout that logic alone can finish from `first`, with no guessing.
 ///
-/// Trying whole layouts until one is fair takes hundreds of them on a large grid. So
-/// only the part that logic cannot finish is laid out anew, as long as that helps.
+/// Trying whole layouts until one is fair takes hundreds of them on a large
+/// grid. So only the part that logic cannot finish is laid out anew, as long as
+/// that helps.
 pub fn fair(grid: Grid, mines: usize, first: usize, rng: &mut Rng) -> Vec<bool> {
     let around = Around::new(grid);
     let start = |rng: &mut Rng| {
@@ -160,8 +161,8 @@ impl<'a> Trial<'a> {
         self.left == 0 || self.hidden == 0
     }
 
-    /// The same layout, but with the mines moved about where nothing is known, and
-    /// next to there. The surroundings of `first` stay clear.
+    /// The same layout, but with the mines moved about where nothing is known,
+    /// and next to there. The surroundings of `first` stay clear.
     fn reshuffled(&self, first: usize, rng: &mut Rng) -> Vec<bool> {
         let unknown = |cell: usize| self.known[cell] == Known::Nothing;
         let is_clear = |cell: usize| cell == first || self.around.of(cell).any(|c| c == first);
@@ -210,8 +211,8 @@ impl<'a> Trial<'a> {
         }
     }
 
-    /// Learns what a number tells together with one that sees only some of the same
-    /// unknown cells. Returns whether that was anything.
+    /// Learns what a number tells together with one that sees only some of the
+    /// same unknown cells. Returns whether that was anything.
     fn compare(&mut self, whole: usize) -> bool {
         if self.known[whole] != Known::Open || self.unknown[whole] == 0 {
             return false;
@@ -248,8 +249,10 @@ impl<'a> Trial<'a> {
 
 #[cfg(test)]
 mod tests {
-    use super::super::solver::{Knowledge, Skill};
-    use super::*;
+    use super::{
+        super::solver::{Knowledge, Skill},
+        *,
+    };
 
     #[test]
     fn the_first_cell_and_its_neighbours_are_never_mined() {

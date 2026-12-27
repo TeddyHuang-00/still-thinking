@@ -64,8 +64,8 @@ impl Bot {
         self.slips = 0;
     }
 
-    /// Makes one move and returns the insight it brought. The next grid is laid out
-    /// in `size`.
+    /// Makes one move and returns the insight it brought. The next grid is laid
+    /// out in `size`.
     pub fn step(&mut self, technique: Technique, size: SudokuSize, rng: &mut Rng) -> f64 {
         if self.pause > 0 {
             self.pause -= 1;
@@ -107,8 +107,8 @@ impl Bot {
         })
     }
 
-    /// For each cell the digit, 0 if it is empty, or 10 more if it was there from
-    /// the start.
+    /// For each cell the digit, 0 if it is empty, or 10 more if it was there
+    /// from the start.
     pub fn picture(&self) -> Vec<u8> {
         let cells = self.digits.iter().zip(&self.puzzle.given);
         cells

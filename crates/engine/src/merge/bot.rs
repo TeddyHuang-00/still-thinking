@@ -109,8 +109,8 @@ fn expected(tiles: &Tiles, depth: u32) -> f64 {
     total / count
 }
 
-/// How promising a board looks: room to move, pairs to merge, and rows that keep
-/// large tiles together in order. The weights are the well-known ones from
+/// How promising a board looks: room to move, pairs to merge, and rows that
+/// keep large tiles together in order. The weights are the well-known ones from
 /// nneonneo's 2048 solver, in whole numbers so every device agrees.
 fn outlook(tiles: &Tiles) -> i64 {
     let side = usize::from(tiles.side);

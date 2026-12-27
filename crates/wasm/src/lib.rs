@@ -30,8 +30,8 @@ impl Engine {
         Self(Game::new(seed))
     }
 
-    /// Continues a saved game. If that fails, the message is a word for the page to
-    /// explain.
+    /// Continues a saved game. If that fails, the message is a word for the
+    /// page to explain.
     pub fn load(save: &str) -> Result<Self, JsError> {
         let problem = |error| match error {
             LoadError::Damaged(_) => "damaged",
@@ -52,8 +52,8 @@ impl Engine {
         Ok(())
     }
 
-    /// Lets time pass until `now`, in milliseconds since 1970. After a long gap this
-    /// returns what the bots did in the meantime.
+    /// Lets time pass until `now`, in milliseconds since 1970. After a long gap
+    /// this returns what the bots did in the meantime.
     pub fn advance(&mut self, now: f64) -> Result<Option<Ts<Absence>>, JsError> {
         Ok(self
             .0

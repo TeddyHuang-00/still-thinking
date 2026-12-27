@@ -35,9 +35,9 @@ impl<Bot> Default for Crew<Bot> {
     }
 }
 
-/// The most moves that a bot really makes in a second. The page shows no more, and a
-/// phone couldn't keep up with a thousand. A faster bot makes moves that count for
-/// several.
+/// The most moves that a bot really makes in a second. The page shows no more,
+/// and a phone couldn't keep up with a thousand. A faster bot makes moves that
+/// count for several.
 const MOST_MOVES: f64 = 10.0;
 
 impl<Bot> Crew<Bot> {
@@ -81,7 +81,8 @@ impl Default for Orders {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Crews {
     pub orders: Orders,
-    /// Not saved: these boards are short, so bots start new ones after a reload.
+    /// Not saved: these boards are short, so bots start new ones after a
+    /// reload.
     #[serde(skip)]
     mines: Crew<mines::bot::Bot>,
     merge: Crew<merge::bot::Bot>,
@@ -146,9 +147,9 @@ impl Crews {
         });
     }
 
-    /// Plays real boards for some seconds. 2048 boards are paid for from `stock`,
-    /// and everything earned is added to it and returned. A picture on the easel comes
-    /// before all others.
+    /// Plays real boards for some seconds. 2048 boards are paid for from
+    /// `stock`, and everything earned is added to it and returned. A picture on
+    /// the easel comes before all others.
     pub fn work(
         &mut self,
         seconds: f64,
@@ -232,7 +233,8 @@ impl Crews {
         Worked { earned, hung }
     }
 
-    /// What the bots earn and spend in a second, on average, if ore never runs out.
+    /// What the bots earn and spend in a second, on average, if ore never runs
+    /// out.
     pub fn rates(&self, owned: &Owned, drive: Drive) -> Rates {
         let moves = |game: GameId| {
             let bots = f64::from(owned.crew(game)) * drive.speed[game];
@@ -352,8 +354,8 @@ pub struct Rates {
 }
 
 impl Rates {
-    /// The change over some seconds, given the ore at the start. Merging slows to
-    /// whatever the ore allows.
+    /// The change over some seconds, given the ore at the start. Merging slows
+    /// to whatever the ore allows.
     pub fn over(self, seconds: f64, ore: f64) -> Flow {
         let earned = self.earned * seconds;
         let wanted = self.ore_used * seconds;

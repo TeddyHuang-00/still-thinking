@@ -16,8 +16,8 @@ pub enum Technique {
     Lines,
     /// Two cells that share the same two digits keep them from all others.
     Pairs,
-    /// A digit with the same two columns left in two rows is nowhere else in them,
-    /// and three cells with two digits each that lean on one another.
+    /// A digit with the same two columns left in two rows is nowhere else in
+    /// them, and three cells with two digits each that lean on one another.
     Wings,
 }
 
@@ -72,8 +72,8 @@ impl Notes {
         }
     }
 
-    /// The next digit that follows from what is there, if a technique finds one.
-    /// Harder ones are used only when easier ones find nothing.
+    /// The next digit that follows from what is there, if a technique finds
+    /// one. Harder ones are used only when easier ones find nothing.
     pub fn find(&mut self, technique: Technique) -> Option<Find> {
         loop {
             if let Some(find) = self.single() {
@@ -174,8 +174,8 @@ impl Notes {
         changed
     }
 
-    /// Pairs of cells that hold only two digits, and pairs of digits that only have
-    /// two cells.
+    /// Pairs of cells that hold only two digits, and pairs of digits that only
+    /// have two cells.
     fn pairs(&mut self) -> bool {
         let rules = self.rules;
         let mut changed = false;
@@ -254,8 +254,8 @@ impl Notes {
         changed
     }
 
-    /// A cell with the digits A and B sees one with A and C and another with B and C.
-    /// One of those two holds C, so nothing that sees both can.
+    /// A cell with the digits A and B sees one with A and C and another with B
+    /// and C. One of those two holds C, so nothing that sees both can.
     fn bent_wings(&mut self) -> bool {
         let rules = self.rules;
         for (middle, peers) in rules.peers.iter().enumerate() {
