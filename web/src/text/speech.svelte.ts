@@ -3,6 +3,7 @@ import { setAlbum } from './album'
 import { en } from './en'
 import { setLanguage } from './format'
 import { setLater } from './later'
+import { setShellWords } from './shell'
 
 export type Language = 'en' | 'zh'
 
@@ -51,6 +52,20 @@ const parts = {
         ({ zh }) =>
           () =>
             setAlbum(zh),
+      ),
+  },
+  shell: {
+    en: () =>
+      import('./en-shell').then(
+        ({ en }) =>
+          () =>
+            setShellWords(en),
+      ),
+    zh: () =>
+      import('./zh-shell').then(
+        ({ zh }) =>
+          () =>
+            setShellWords(zh),
       ),
   },
 } satisfies Record<string, Record<Language, () => Promise<() => void>>>

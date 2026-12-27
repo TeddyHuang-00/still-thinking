@@ -1,0 +1,547 @@
+/** The commands that work everywhere. */
+import { engine } from '../engine/client.svelte'
+import { games, makes, plugs } from '../engine/games'
+import type { GameId, MinesSize, Offer, Plug, Stock, Upgrade } from '../engine/protocol'
+import { sound } from '../sound/sound.svelte'
+import { text } from '../text'
+import { later } from '../text/later'
+import { shellWords as say } from '../text/shell'
+import { languages, speech } from '../text/speech.svelte'
+import { appearance } from '../themes/appearance.svelte'
+import { previews, type Offered } from '../themes/previews'
+import type { PageLink, Tool } from '../themes/types'
+import type { PageId } from '../ui/Nav.svelte'
+import { costs, soldOn } from '../ui/shop'
+import { tips } from '../ui/tips.svelte'
+import { choose, find, plain } from './choose'
+import { line, refuse, rows, type Command, type Reply, type Row } from './reply'
+import type { Shell } from './shell.svelte'
+import { amber } from './tricks.svelte'
+
+/** What each page is called here, in every language. */
+export const folders: Record<PageId, string> = {
+  mines: 'mines',
+  merge: '2048',
+  tower: 'hanoi',
+  snake: 'snake',
+  sudoku: 'sudoku',
+  pipes: 'pipes',
+  nonogram: 'nonogram',
+  progress: 'training',
+}
+
+export const QUESTION = 'question.txt'
+export const README = 'readme.txt'
+
+export function pageOf(word: string, pages: PageLink[]): PageId | undefined {
+  const names = pages.map(({ id, name }) => [id, name])
+  const wanted = word.replace(/^~?\/|\/$/g, '')
+  const folder = pages.find(({ id }) => folders[id] === plain(wanted))
+  return folder?.id ?? find(wanted, Object.fromEntries(names) as Partial<Record<PageId, string>>)
+}
+
+/** Things that players know by another word */
+const called: Record<string, string> = { crew: 'agent', helper: 'copilot' }
+
+/** A short name for something on sale: what is left of `minesYield` on that page. */
+export function shortName(upgrade: Upgrade): string {
+  const opens = /^(merge|tower|snake)Desk$/.exec(upgrade)?.[1]
+  if (opens) return folders[opens as GameId]
+  const start = [...games, 'study'].find((game) => upgrade.startsWith(game))
+  const rest = ((start && upgrade.slice(start.length)) || upgrade).toLowerCase()
+  return called[rest] ?? rest
+}
+
+const onSale = (page: PageId): Offer[] =>
+  page === 'progress'
+    ? []
+    : (engine.offers ?? []).filter(({ upgrade, price }) => price && soldOn(upgrade) === page)
+
+const priceOf = (price: Stock) =>
+  costs(price)
+    .map((name) => `${text.price(price[name])} ${text.stock[name].toLowerCase()}`)
+    .join(' + ') || text.shop.free
+
+/** Finds something on sale by its short name, or by the one on its button. */
+function offerFor(words: string[], here: PageId, pages: PageLink[]): Offer {
+  const whole = words.join(' ')
+  const [folder, rest] = whole.includes('/') ? whole.split('/', 2) : [undefined, whole]
+  const page = folder === undefined ? here : pageOf(folder, pages)
+  if (!page) return refuse(say.noFolder(folder!))
+  const offers = onSale(page)
+  const names = Object.fromEntries(
+    offers.map(({ upgrade }) => [shortName(upgrade), text.shop.upgrades[upgrade].name]),
+  )
+  const name = find(rest!, names)
+  const offer = offers.find(({ upgrade }) => shortName(upgrade) === name)
+  return offer ?? refuse(say.notOnSale(whole))
+}
+
+const seconds = (word: string) => {
+  const [, digits, unit] = /^(\d+)\s*(s|m|min)?$/i.exec(word) ?? []
+  return digits ? Number(digits) * (unit && unit.toLowerCase() !== 's' ? 60 : 1) : undefined
+}
+const lengthName = (seconds: number) => (seconds < 60 ? `${seconds}s` : `${seconds / 60}m`)
+
+export function general(shell: Shell): Command[] {
+  const { pages, page, tools } = shell.around!
+  const game = page === 'progress' ? undefined : page
+  const saleNames = () => onSale(page).map(({ upgrade }) => shortName(upgrade))
+  const folderNames = () => pages.map(({ id }) => folders[id])
+  const surge = engine.power?.surge
+  const press = (id: Tool['id'], also: string[] = []): Command => ({
+    name: id,
+    also,
+    about: id in say.about ? say.about[id as keyof typeof say.about] : undefined,
+    known: () => tools.some((tool) => tool.id === id),
+    run: () => tools.find((tool) => tool.id === id)?.press(),
+  })
+
+  const pluggable = () => {
+    const crews = plugs.filter((plug) => plug === 'hand' || engine.level(`${plug}Crew`) > 0)
+    return Object.fromEntries(
+      crews.map((plug) => [
+        plug === 'hand' ? 'hand' : folders[plug],
+        plug === 'hand' ? text.power.plugHand : text.games[plug],
+      ]),
+    )
+  }
+  const plugged = (): Reply => [
+    rows(
+      Object.entries(pluggable()).map(([name, about]) => {
+        const plug = plugs.find((plug) => (plug === 'hand' ? plug : folders[plug]) === name)!
+        const on = engine.power!.plugged[plugs.indexOf(plug)]
+        return {
+          run: `${on ? 'unplug' : 'plug'} ${name}`,
+          name,
+          about,
+          note: on ? say.on : say.off,
+          soft: !on,
+        }
+      }),
+    ),
+  ]
+  const plug = (on: boolean) => (words: string[]) => {
+    if (!engine.power) return refuse(say.notYet)
+    if (words.length === 0) return plugged()
+    const name = choose(words[0]!, pluggable())
+    const plug = plugs.find((plug) => (plug === 'hand' ? plug : folders[plug]) === name) as Plug
+    engine.act({ plug: { plug, on } })
+  }
+
+  return [
+    {
+      name: 'help',
+      also: ['man', '?', 'commands', '帮助'],
+      about: say.about.help,
+      complete: () => shell.known.map(({ name }) => name),
+      run: ([word]) => {
+        if (word !== undefined) {
+          const command = shell.find(word)
+          if (!command?.about) return refuse(say.unknown(word))
+          return [rows([helpRow(command)])]
+        }
+        const all = shell.known.filter(({ about }) => about)
+        const here = all.findIndex(({ name }) => name === 'help')
+        return [
+          ...(here > 0
+            ? [line(`${say.here}:`, true), rows(shortened(all.slice(0, here).map(helpRow)))]
+            : []),
+          line(`${say.anywhere}:`, true),
+          rows(all.slice(here).map(helpRow)),
+          line(say.more, true),
+        ]
+      },
+    },
+    {
+      name: 'ls',
+      also: ['dir', 'll'],
+      about: say.about.ls,
+      run: () => [
+        rows([
+          ...pages.map(({ id, name, hint }) => ({
+            run: `cd ${folders[id]}`,
+            name: `${folders[id]}/`,
+            about: name,
+            note: hint ? '*' : '',
+          })),
+          { run: `cat ${README}`, name: README, about: say.files.readable },
+          { run: `cat ${QUESTION}`, name: QUESTION, about: say.files.locked, soft: true },
+        ]),
+      ],
+    },
+    {
+      name: 'cd',
+      also: ['open', 'go'],
+      takes: folderNames().at(-1),
+      about: say.about.cd,
+      known: () => pages.length > 1,
+      complete: folderNames,
+      run: ([word]) => {
+        if (word === undefined || word === '~' || word === '.') return
+        if (word === '..' || word === '/') refuse(say.outsideHere)
+        if (word === QUESTION || word === README) refuse(say.noFolder(word))
+        if (!shell.turn(word)) refuse(say.noFolder(word))
+      },
+    },
+    {
+      name: 'cat',
+      also: ['less', 'more', 'type', 'head', 'tail'],
+      takes: README,
+      about: say.about.cat,
+      complete: () => [README, QUESTION],
+      run: ([word]) => {
+        if (word === undefined) return refuse(say.needsMore(`cat ${README}`))
+        const file = word.replace(/^~?\/|^\.\//, '')
+        if (file === README) return say.files.readme
+        if (file === QUESTION) return refuse(say.denied(QUESTION))
+        return refuse(pageOf(file, pages) ? say.isFolder(file) : say.noFile(file))
+      },
+    },
+    {
+      name: 'stock',
+      also: ['df', 'free', 'status', 'du'],
+      about: say.about.stock,
+      known: () => engine.hasStarted,
+      run: () => {
+        const { stock, rates } = engine.view!
+        const known = games.filter((game) => engine.isOpen(game)).map((game) => makes[game])
+        return [
+          rows(
+            known.map((name) => ({
+              run: `cd ${folders[games.find((game) => makes[game] === name)!]}`,
+              name: text.stock[name].toLowerCase(),
+              about: text.amount(stock[name]),
+              note: text.rate(rates[name]),
+            })),
+          ),
+        ]
+      },
+    },
+    {
+      name: 'shop',
+      also: ['store', 'apt'],
+      about: say.about.shop,
+      known: () => engine.hasStarted,
+      complete: folderNames,
+      run: ([word]) => {
+        const there = word === undefined ? page : pageOf(word, pages)
+        if (!there) return refuse(say.noFolder(word!))
+        const offers = onSale(there)
+        if (offers.length === 0) return say.nothingOnSale
+        const before = there === page ? '' : `${folders[there]}/`
+        return [
+          rows(
+            offers.map(({ upgrade, price, now, next, affordable }) => {
+              const { name, effect } = text.shop.upgrades[upgrade]
+              return {
+                run: `buy ${before}${shortName(upgrade)}`,
+                name: before + shortName(upgrade),
+                about: `${text.lead(name)}${effect(now, next)}`,
+                note: priceOf(price!),
+                soft: !affordable,
+              }
+            }),
+          ),
+        ]
+      },
+    },
+    {
+      name: 'buy',
+      also: ['install'],
+      takes: saleNames()[0],
+      about: say.about.buy,
+      known: () => engine.hasStarted,
+      complete: saleNames,
+      run: (words) => {
+        if (words.length === 0) return refuse(say.needsMore(`buy ${saleNames()[0] ?? 'yield'}`))
+        const offer = offerFor(words, page, pages)
+        if (!offer.affordable) {
+          const { stock } = engine.view!
+          const short = costs(offer.price!).find((name) => stock[name] < offer.price![name])
+          if (!short) return refuse(say.tooDear)
+          return refuse(say.missing(offer.price![short] - stock[short], text.stock[short]))
+        }
+        engine.act({ buy: offer.upgrade })
+        tips.bought(offer.upgrade)
+      },
+    },
+    {
+      name: 'queue',
+      also: ['at', 'later'],
+      takes: undefined,
+      about: say.about.queue,
+      known: () => Boolean(engine.queue),
+      complete: saleNames,
+      run: (words) => {
+        const { queue } = engine
+        if (!queue) return refuse(say.notYet)
+        if (words.length === 0) {
+          if (queue.upgrades.length === 0) return [line(say.empty, true)]
+          return [
+            rows(
+              queue.upgrades.map((upgrade) => {
+                const name = `${folders[soldOn(upgrade)]}/${shortName(upgrade)}`
+                return { run: `queue ${name}`, name, about: text.shop.upgrades[upgrade].name }
+              }),
+            ),
+          ]
+        }
+        const { upgrade } = offerFor(words, page, pages)
+        const on = !queue.upgrades.includes(upgrade)
+        if (on && queue.upgrades.length >= queue.slots) refuse(say.queueFull)
+        engine.act({ queue: { upgrade, on } })
+        const { name } = text.shop.upgrades[upgrade]
+        return on ? say.queued(name) : say.unqueued(name)
+      },
+    },
+    {
+      name: 'turbo',
+      also: ['surge', 'boost'],
+      about: say.about.turbo,
+      known: () => Boolean(surge) && game !== undefined && game !== 'snake',
+      complete: () => surge?.choices.map((choice) => lengthName(choice.seconds)) ?? [],
+      run: ([word]) => {
+        if (!surge || !game || game === 'snake') return refuse(say.notYet)
+        const { left } = surge.running[games.indexOf(game)]!
+        if (word === undefined) {
+          return [
+            ...(left > 0 ? [line(text.power.left(left))] : []),
+            rows(
+              surge.choices.map((choice) => ({
+                run: `turbo ${lengthName(choice.seconds)}`,
+                name: lengthName(choice.seconds),
+                about: text.power.surge(surge.pay),
+                note: `${text.price(choice.price)}${text.power.charge}`,
+                soft: !choice.affordable,
+              })),
+            ),
+          ]
+        }
+        const choice = surge.choices.find((choice) => choice.seconds === seconds(word))
+        if (!choice) {
+          return refuse(say.oneOf(surge.choices.map((choice) => lengthName(choice.seconds))))
+        }
+        if (!choice.affordable) {
+          refuse(say.missing(choice.price - engine.view!.stock.charge, text.stock.charge))
+        }
+        if (left + choice.seconds > surge.holds) refuse(say.full)
+        engine.act({ surge: { game, length: choice.length } })
+      },
+    },
+    {
+      name: 'plug',
+      about: say.about.plug,
+      known: () => Boolean(engine.power),
+      complete: () => Object.keys(pluggable()),
+      run: plug(true),
+    },
+    {
+      name: 'unplug',
+      about: say.about.unplug,
+      known: () => Boolean(engine.power?.plugged.some(Boolean)),
+      complete: () => Object.keys(pluggable()),
+      run: plug(false),
+    },
+    {
+      name: 'copilot',
+      also: ['helper'],
+      about: say.about.copilot,
+      known: () => game !== undefined && engine.level(`${game}Helper`) > 0,
+      complete: () => ['on', 'off'],
+      run: ([word]) => {
+        if (!game || engine.level(`${game}Helper`) === 0) return refuse(say.notYet)
+        const on = word === undefined ? !engine.view!.helping[games.indexOf(game)]! : word === 'on'
+        engine.act({ help: { game, on } })
+        return on ? say.on : say.off
+      },
+    },
+    {
+      name: 'agents',
+      also: ['bots', 'crew'],
+      about: say.about.agents,
+      known: () => games.some((game) => engine.level(`${game}Crew`) > 0),
+      complete: () =>
+        game === 'mines'
+          ? Object.keys(text.mines.sizes).slice(0, engine.crews!.plots)
+          : game === 'merge'
+            ? ['on', 'off']
+            : [],
+      run: ([word]) => {
+        const { boards, orders, plots } = engine.crews!
+        if (word === undefined) {
+          const { rates } = engine.view!
+          const busy = games.filter((game) => boards[game].length > 0)
+          return [
+            rows(
+              busy.map((game) => ({
+                run: `cd ${folders[game]}`,
+                name: folders[game],
+                about: say.agents(boards[game].length),
+                note: text.rate(rates[makes[game]]),
+              })),
+            ),
+          ]
+        }
+        if (game === 'mines') {
+          const sizes = Object.fromEntries(Object.entries(text.mines.sizes).slice(0, plots))
+          engine.act({ order: { ...orders, plot: choose(word, sizes) as MinesSize } })
+        } else if (game === 'merge') {
+          engine.act({ order: { ...orders, merging: choose(word, { on: '', off: '' }) === 'on' } })
+        } else refuse(say.needsMore('agents'))
+      },
+    },
+    {
+      name: 'train',
+      also: ['publish', 'ship'],
+      about: say.about.train,
+      known: () => engine.knowsVersions,
+      run: () => {
+        const { pending } = engine.build!
+        if (pending === 0) refuse(say.notYet)
+        return { ask: later.progress.question(pending), yes: () => engine.act('publish') }
+      },
+    },
+    {
+      name: 'learn',
+      about: say.about.learn,
+      known: () => engine.knowsVersions,
+      complete: () => {
+        const open = engine.build!.talents.filter(({ canLearn }) => canLearn)
+        return open.map(({ talent }) => plain(talent))
+      },
+      run: (words) => {
+        const { talents, unspent } = engine.build!
+        if (words.length === 0) {
+          const row = ({ talent, price, known, canLearn }: (typeof talents)[number]): Row => ({
+            run: `learn ${plain(talent)}`,
+            name: plain(talent),
+            about: `${text.lead(later.progress.talent[talent].name)}${later.progress.talent[talent].about}`,
+            note: known ? later.progress.known : later.progress.price(price),
+            soft: !canLearn,
+          })
+          return [line(later.progress.unspent(unspent), true), rows(talents.map(row))]
+        }
+        const names = Object.fromEntries(
+          talents.map(({ talent }) => [plain(talent), later.progress.talent[talent].name]),
+        )
+        const wanted = choose(words.join(' '), names)
+        const { talent, known, canLearn } = talents.find(({ talent }) => plain(talent) === wanted)!
+        if (known) refuse(say.learnt)
+        if (!canLearn) refuse(say.tooDear)
+        engine.act({ learn: talent })
+      },
+    },
+    {
+      name: 'forget',
+      about: say.about.forget,
+      known: () => Boolean(engine.build?.canForget),
+      run: () => {
+        if (!engine.build!.canForget) refuse(say.notYet)
+        engine.act('forget')
+      },
+    },
+    {
+      name: 'generation',
+      about: say.about.generation,
+      known: () => Boolean(engine.volume),
+      run: () => {
+        if (!engine.volume) return refuse(say.notYet)
+        shell.turn('training')
+        return engine.volume.ready ? say.training : say.notYet
+      },
+    },
+    {
+      name: 'rules',
+      also: ['howto', 'tutorial'],
+      about: say.about.rules,
+      known: () => game !== undefined,
+      // The desk of the game listens for this key.
+      run: () => void dispatchEvent(new KeyboardEvent('keydown', { key: '?' })),
+    },
+    press('menu', ['settings', 'config', 'save']),
+    press('log', ['stats', 'album']),
+    {
+      name: 'theme',
+      takes: 'book',
+      about: say.about.theme,
+      complete: () => Object.keys(previews),
+      run: ([word]) => {
+        if (word === undefined) refuse(say.oneOf(Object.keys(previews)))
+        void appearance.wear(choose<Offered>(word!, text.menu.themes))
+      },
+    },
+    {
+      name: 'mode',
+      also: ['color', 'colour'],
+      about: say.about.mode,
+      known: () => Object.keys(looks()).length > 1,
+      complete: () => Object.keys(looks()),
+      run: ([word]) => {
+        if (word === undefined) refuse(say.oneOf(Object.keys(looks())))
+        if (plain(word!) === 'amber') return amber()
+        const mode = choose(word!, looks())
+        if (mode === 'dark') engine.achieve('darkRoom')
+        appearance.choose(mode)
+      },
+    },
+    {
+      name: 'lang',
+      also: ['language', 'locale'],
+      takes: speech.language === 'en' ? 'zh' : 'en',
+      about: say.about.lang,
+      complete: () => Object.keys(languages),
+      run: ([word]) => {
+        if (word === undefined) refuse(say.oneOf(Object.keys(languages)))
+        void speech.choose(choose(word!, languages))
+      },
+    },
+    { name: 'mute', also: ['unmute', 'sound'], about: say.about.mute, run: () => sound.toggle() },
+    {
+      name: 'history',
+      about: say.about.history,
+      run: () => [
+        rows(
+          shell.past
+            .slice(0, -1)
+            .slice(-12)
+            .map((past, at) => ({ run: past, name: `${at + 1}`, about: past })),
+        ),
+      ],
+    },
+    { name: 'clear', also: ['cls', 'reset'], about: say.about.clear, run: () => shell.clear() },
+    {
+      name: 'exit',
+      also: ['logout', 'quit', 'bye'],
+      about: say.about.exit,
+      run: () => ({ ask: say.leave, yes: () => void appearance.wear('book') }),
+    },
+  ]
+}
+
+/** The palettes that the player knows of. */
+export function looks(): Record<string, string> {
+  const { palettes } = appearance.theme!
+  const known = Object.entries(appearance.terms.palettes).filter(([id]) => {
+    const { secret } = palettes[id]!
+    return !secret || engine.feats?.got.includes(secret)
+  })
+  return Object.fromEntries(known)
+}
+
+const helpRow = ({ name, takes, about }: Command): Row => ({
+  run: name,
+  name: takes ? `${name} ${takes}` : name,
+  about: about!,
+})
+
+/** Says only once what several commands have in common, such as the four directions. */
+function shortened(all: Row[]): Row[] {
+  const seen = new Map<string, Row>()
+  for (const row of all) {
+    const before = seen.get(row.about)
+    if (before) before.name += `, ${row.name}`
+    else seen.set(row.about, { ...row })
+  }
+  return [...seen.values()]
+}

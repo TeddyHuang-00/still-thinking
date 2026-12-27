@@ -1,0 +1,536 @@
+/** The commands that play the board on the page. */
+import { engine } from '../engine/client.svelte'
+import { sight } from '../games/mines/sight.svelte'
+import type {
+  Density,
+  Direction,
+  GameId,
+  MinesSize,
+  NonogramSize,
+  PipesSize,
+  Speed,
+  SudokuSize,
+  Technique,
+} from '../engine/protocol'
+import { text } from '../text'
+import { later } from '../text/later'
+import { shellWords as say } from '../text/shell'
+import { cellAt, cellName, cellsAt, columnAt } from './cells'
+import { choose, find } from './choose'
+import { line, refuse, rows, type Command, type Reply } from './reply'
+
+const FORCE = '-f'
+
+/** Whether somebody means it, and the other words. */
+function forced(words: string[]): [force: boolean, rest: string[]] {
+  return [words.includes(FORCE), words.filter((word) => word !== FORCE)]
+}
+
+/** Starts another board, but asks first if that would waste one. */
+function another(begun: boolean, force: boolean, start: () => void): Reply {
+  if (!begun || force) return start()
+  return { ask: text.discard.question, yes: start }
+}
+
+/** The first few of the options in their order. */
+const first = <Id extends string>(options: Record<Id, string>, many: number) =>
+  Object.fromEntries(Object.entries(options).slice(0, many)) as Partial<Record<Id, string>>
+
+const names = (options: object) => () => Object.keys(options)
+
+const directions: Record<string, Direction> = {
+  left: 'left',
+  right: 'right',
+  up: 'up',
+  down: 'down',
+  l: 'left',
+  r: 'right',
+  u: 'up',
+  d: 'down',
+  '←': 'left',
+  '→': 'right',
+  '↑': 'up',
+  '↓': 'down',
+}
+
+/** `left`, `right`, `up` and `down`, of which several may follow each other. */
+const steering = (go: (direction: Direction) => void): Command[] =>
+  (['left', 'right', 'up', 'down'] as const).map((name) => ({
+    name,
+    also: Object.keys(directions).filter((other) => other !== name && directions[other] === name),
+    about: say.about.steer,
+    run: (words, called) => {
+      const way = [called, ...words].map((word) => directions[word] ?? refuse(say.noWay(word)))
+      way.forEach(go)
+    },
+  }))
+
+function mines(): Command[] {
+  const view = engine.mines!
+  // Names go by what the player sees, and a board may lie on its side.
+  const { turned } = sight
+  const grid = turned
+    ? { width: view.height, height: view.width }
+    : { width: view.width, height: view.height }
+  const real = (seen: number) =>
+    turned ? (seen % grid.width) * view.width + Math.floor(seen / grid.width) : seen
+  const over = view.status === 'won' || view.status === 'lost'
+  const { plots } = engine.crews!
+  const sizes = first<MinesSize>(text.mines.sizes, plots)
+  const densities = view.densities ? text.mines.densities : {}
+  const each = (words: string[], run: (cell: number, seen: number) => void) => {
+    if (over) refuse(say.over)
+    cellsAt(words, grid).forEach((seen) => run(real(seen), seen))
+  }
+  return [
+    {
+      name: 'dig',
+      takes: 'c4',
+      about: say.about.dig,
+      run: (words) =>
+        each(words, (cell, seen) => {
+          const face = view.cells[cell]
+          if (face === 'F') refuse(say.flagged(cellName(seen, grid.width)))
+          if (face === '0') return
+          engine.act({ mines: { dig: { cell } } })
+        }),
+    },
+    {
+      name: 'flag',
+      takes: 'c4',
+      about: say.about.flag,
+      run: (words) => each(words, (cell) => engine.act({ mines: { flag: { cell } } })),
+    },
+    {
+      name: 'blast',
+      takes: 'c4',
+      about: say.about.blast,
+      known: () => view.blasts > 0,
+      run: ([word]) => {
+        if (over) refuse(say.over)
+        if (view.blasts === 0) refuse(say.noneLeft)
+        engine.act({ mines: { blast: { cell: real(cellAt(word, grid)) } } })
+      },
+    },
+    {
+      name: 'bank',
+      about: say.about.bank,
+      known: () => view.haul > 0,
+      run: () => {
+        if (view.haul <= 0) refuse(say.nothingToBank)
+        if (view.status === 'playing') refuse(say.finishFirst)
+        engine.act({ mines: 'bank' })
+      },
+    },
+    {
+      name: 'new',
+      takes: plots > 1 ? 'small' : undefined,
+      about: say.about.new,
+      complete: names({ ...(plots > 1 ? sizes : {}), ...densities }),
+      run: (all) => {
+        const [force, words] = forced(all)
+        let size = view.size in sizes ? view.size : 'small'
+        let density: Density = view.densities ? view.density : 'usual'
+        for (const word of words) {
+          const other = find(word, densities)
+          if (other) density = other as Density
+          else size = choose(word, sizes)
+        }
+        return another(view.status === 'playing', force, () =>
+          engine.act({ mines: { new: { size, density } } }),
+        )
+      },
+    },
+  ]
+}
+
+function merge(): Command[] {
+  const { board, price } = engine.merge!
+  const empty = board.tiles.length === 0
+  return [
+    ...steering((direction) => {
+      if (empty || board.stuck) refuse(say.over)
+      engine.act({ merge: { slide: { direction } } })
+    }),
+    {
+      name: 'undo',
+      about: say.about.undo,
+      known: () => engine.level('mergeUndo') > 0,
+      run: () => {
+        if (board.undos === 0) refuse(say.noneLeft)
+        engine.act({ merge: 'undo' })
+      },
+    },
+    {
+      name: 'smash',
+      takes: 'c4',
+      about: say.about.smash,
+      known: () => engine.level('mergeHammer') > 0,
+      run: ([word]) => {
+        if (board.hammers === 0) refuse(say.noneLeft)
+        const cell = cellAt(word, { width: board.side, height: board.side })
+        if (!board.tiles.some((tile) => tile.cell === cell)) refuse(say.nothingThere)
+        engine.act({ merge: { smash: { cell } } })
+      },
+    },
+    {
+      name: 'new',
+      about: say.about.new,
+      run: (words) => {
+        const missing = price - engine.view!.stock.ore
+        if (missing > 0) refuse(say.missing(missing, text.stock.ore))
+        return another(!empty && !board.stuck, words.includes(FORCE), () =>
+          engine.act({ merge: 'new' }),
+        )
+      },
+    },
+  ]
+}
+
+function tower(): Command[] {
+  const { board, shortest, tallest } = engine.tower!
+  const peg = (word?: string) => {
+    const at = Number(word) - 1
+    return Number.isInteger(at) && at >= 0 && at < board.pegs.length
+      ? at
+      : refuse(say.needsPegs(board.pegs.length))
+  }
+  const top = (at: number) => board.pegs[at]!.at(-1)
+  return [
+    {
+      name: 'move',
+      also: ['mv'],
+      takes: '1 3',
+      about: say.about.move,
+      complete: () => board.pegs.map((_, at) => String(at + 1)),
+      run: (all) => {
+        const [force, words] = forced(all)
+        if (board.done) refuse(say.over)
+        const [from, to] = [peg(words[0]), peg(words[1])]
+        const [disk, under] = [top(from), top(to)]
+        if (from === to) return
+        if (disk === undefined) return refuse(say.nothingThere)
+        if (board.near && Math.abs(from - to) > 1) refuse(say.tooFar)
+        if (disk < (under ?? Infinity)) return engine.act({ tower: { carry: { from, to } } })
+        if (board.loose === 0) refuse(say.tooSmall)
+        if (!force) refuse(say.force(`move ${FORCE} ${from + 1} ${to + 1}`))
+        engine.act({ tower: { force: { from, to } } })
+      },
+    },
+    {
+      name: 'undo',
+      about: say.about.undo,
+      known: () => engine.level('towerUndo') > 0,
+      run: () => {
+        if (!board.canUndo) refuse(say.noneLeft)
+        engine.act({ tower: 'undo' })
+      },
+    },
+    {
+      name: 'new',
+      takes: tallest > shortest ? String(tallest) : undefined,
+      about: say.about.new,
+      run: (words) => {
+        const [, [word]] = forced(words)
+        const disks = word === undefined ? board.disks : Number(word)
+        if (!(disks >= shortest && disks <= tallest && Number.isInteger(disks))) {
+          refuse(say.between(shortest, tallest))
+        }
+        engine.act({ tower: { new: { disks } } })
+      },
+    },
+  ]
+}
+
+function snake(): Command[] {
+  const { board, speeds } = engine.snake!
+  const over = board.status === 'crashed' || board.status === 'full'
+  const options = Object.fromEntries(
+    speeds.map(({ speed }) => [speed, later.snake.speeds[speed]]),
+  ) as Partial<Record<Speed, string>>
+  return [
+    ...steering((direction) => {
+      if (over) refuse(say.over)
+      engine.act({ snake: { turn: { direction } } })
+    }),
+    {
+      name: 'pause',
+      also: ['stop', 'wait'],
+      about: say.about.pause,
+      run: () => {
+        if (board.status === 'live') engine.act({ snake: 'pause' })
+      },
+    },
+    {
+      name: 'speed',
+      takes: Object.keys(options)[0],
+      about: say.about.speed,
+      complete: names(options),
+      run: ([word]) =>
+        engine.act({ snake: { speed: { speed: choose<Speed>(word ?? '', options) } } }),
+    },
+    { name: 'new', about: say.about.new, run: () => engine.act({ snake: 'new' }) },
+  ]
+}
+
+function digitAt(word: string | undefined, side: number): number {
+  const digit = Number(word)
+  return Number.isInteger(digit) && digit >= 1 && digit <= side
+    ? digit
+    : refuse(say.between(1, side))
+}
+
+function sudoku(): Command[] {
+  const view = engine.sudoku!
+  const grid = { width: view.side, height: view.side }
+  const over = view.status !== 'playing'
+  const sizes = first<SudokuSize>(later.sudoku.sizes, engine.level('sudokuGrids') + 1)
+  const techniques = Object.fromEntries(
+    (['singles', 'lines', 'pairs', 'wings'] as Technique[])
+      .slice(0, view.grades?.length ?? 1)
+      .map((grade, at) => [grade, later.sudoku.grades[at]!]),
+  ) as Partial<Record<Technique, string>>
+  /** Writes in one cell, or in several with the same digit: `c4 7`, `c4=7`. */
+  const cells = (words: string[], run: (cell: number, digit: number) => void) => {
+    if (over) refuse(say.over)
+    const parts = words.flatMap((word) => word.split('=')).filter((word) => word !== '')
+    if (parts.length < 2) refuse(say.needsDigit)
+    const digit = digitAt(parts.at(-1), view.side)
+    for (const cell of cellsAt(parts.slice(0, -1), grid)) {
+      if (view.digits[cell]) refuse(say.taken(cellName(cell, view.side)))
+      run(cell, digit)
+    }
+  }
+  return [
+    {
+      name: 'write',
+      also: ['put', 'set'],
+      takes: 'c4 7',
+      about: say.about.write,
+      run: (words) =>
+        cells(words, (cell, digit) => engine.act({ sudoku: { write: { cell, digit } } })),
+    },
+    {
+      name: 'cross',
+      also: ['note'],
+      takes: 'c4 7',
+      about: say.about.crossDigit,
+      known: () => view.marks !== null,
+      run: (words) => {
+        if (!view.marks) refuse(say.notYet)
+        cells(words, (cell, digit) => engine.act({ sudoku: { cross: { cell, digit } } }))
+      },
+    },
+    {
+      name: 'stamp',
+      takes: '7',
+      about: say.about.stamp,
+      known: () => view.stamps > 0,
+      run: ([word]) => {
+        if (over) refuse(say.over)
+        if (view.stamps === 0) refuse(say.noneLeft)
+        engine.act({ sudoku: { stamp: { digit: digitAt(word, view.side) } } })
+      },
+    },
+    {
+      name: 'new',
+      takes: Object.keys(sizes).length > 1 ? 'small' : undefined,
+      about: say.about.new,
+      complete: names({
+        ...(Object.keys(sizes).length > 1 ? sizes : {}),
+        ...(view.grades ? techniques : {}),
+      }),
+      run: (all) => {
+        const [force, words] = forced(all)
+        let size = view.size in sizes ? view.size : ('small' as SudokuSize)
+        let grade: Technique = view.grade
+        for (const word of words) {
+          const other = find(word, techniques)
+          // Only the largest grids come in several grades.
+          if (other) [size, grade] = ['large', other]
+          else size = choose(word, sizes)
+        }
+        if (!(size in sizes)) refuse(say.notYet)
+        const fits = size === 'large' && grade in techniques
+        const begun = view.digits.some((digit, cell) => digit > 0 && !view.given[cell])
+        return another(!over && begun, force, () =>
+          engine.act({ sudoku: { new: { size, grade: fits ? grade : 'singles' } } }),
+        )
+      },
+    },
+  ]
+}
+
+function pipes(): Command[] {
+  const view = engine.pipes!
+  const grid = { width: view.width, height: view.height }
+  const sizes = first<PipesSize>(later.pipes.sizes, engine.level('pipesWorks') + 1)
+  const { main } = engine.view!
+  const connected = (game: GameId) => main?.stops.some((stop) => stop.game === game)
+  const open = () =>
+    Object.fromEntries(
+      Object.entries(text.games).filter(([game]) => engine.isOpen(game as GameId)),
+    ) as Partial<Record<GameId, string>>
+  return [
+    {
+      name: 'turn',
+      takes: 'c4',
+      about: say.about.turn,
+      complete: ([, ...more]) => (more.length > 0 && view.bothWays ? ['left', 'right'] : []),
+      run: (all) => {
+        if (view.done) refuse(say.over)
+        const left = all.some((word) => word === 'left' || word === 'l')
+        if (left && !view.bothWays) refuse(say.notYet)
+        const words = all.filter((word) => !(word in directions))
+        for (const cell of cellsAt(words, grid)) engine.act({ pipes: { turn: { cell, left } } })
+      },
+    },
+    {
+      name: 'loosen',
+      takes: 'c4',
+      about: say.about.loosen,
+      known: () => view.rubber > 0,
+      run: ([word]) => {
+        if (view.done) refuse(say.over)
+        if (view.rubber === 0) refuse(say.noneLeft)
+        engine.act({ pipes: { loosen: { cell: cellAt(word, grid) } } })
+      },
+    },
+    {
+      name: 'lay',
+      takes: 'mines 1',
+      about: say.about.lay,
+      known: () => main !== null,
+      complete: (words) => (words.length < 2 ? Object.keys(open()) : ['off']),
+      run: ([word, place]) => {
+        if (!main) return refuse(say.notYet)
+        if (word === undefined) {
+          return main.stops.length === 0
+            ? [line(say.empty, true)]
+            : [
+                rows(
+                  main.stops.map(({ game, pay }, at) => ({
+                    run: `lay ${game}`,
+                    name: `${at + 1}`,
+                    about: text.games[game],
+                    note: later.main.pay(pay),
+                  })),
+                ),
+              ]
+        }
+        const game = choose<GameId>(word, open())
+        if (place === 'off') return engine.act({ lay: { game, at: null } })
+        const free = main.stops.length < main.length || connected(game)
+        if (!free) refuse(say.full)
+        const last = connected(game) ? main.stops.length : main.stops.length + 1
+        const at = place === undefined ? last : Number(place)
+        if (!(at >= 1 && at <= last && Number.isInteger(at))) refuse(say.between(1, last))
+        engine.act({ lay: { game, at: at - 1 } })
+      },
+    },
+    {
+      name: 'new',
+      takes: Object.keys(sizes).length > 1 ? 'small' : undefined,
+      about: say.about.new,
+      complete: Object.keys(sizes).length > 1 ? names(sizes) : undefined,
+      run: (all) => {
+        const [force, [word]] = forced(all)
+        const size = word === undefined ? view.size : choose(word, sizes)
+        return another(!view.done && view.turns > 0, force, () =>
+          engine.act({ pipes: { new: { size } } }),
+        )
+      },
+    },
+  ]
+}
+
+function nonogram(): Command[] {
+  const view = engine.nonogram!
+  const grid = { width: view.side, height: view.side }
+  const over = view.status !== 'playing'
+  const sizes = first<NonogramSize>(later.nonogram.sizes, engine.level('nonogramSizes') + 1)
+  const gallery = engine.gallery!
+  const sets = Object.fromEntries(
+    gallery.sets.map(({ set }) => [set, later.gallery.sets[set].name]),
+  ) as Partial<Record<keyof typeof later.gallery.sets, string>>
+  const each = (words: string[], run: (cell: number) => void) => {
+    if (over) refuse(say.over)
+    cellsAt(words, grid).forEach(run)
+  }
+  return [
+    {
+      name: 'fill',
+      also: ['paint'],
+      takes: 'c4',
+      about: say.about.fill,
+      run: (words) => each(words, (cell) => engine.act({ nonogram: { fill: { cell } } })),
+    },
+    {
+      name: 'cross',
+      takes: 'c4',
+      about: say.about.crossSquare,
+      run: (words) => each(words, (cell) => engine.act({ nonogram: { cross: { cell } } })),
+    },
+    {
+      name: 'roll',
+      takes: 'c',
+      about: say.about.roll,
+      known: () => view.rollers > 0,
+      run: ([word]) => {
+        if (over) refuse(say.over)
+        if (view.rollers === 0) refuse(say.noneLeft)
+        const row = /^\d+$/.test(word ?? '')
+        const at = row ? Number(word) - 1 : /^[a-z]+$/i.test(word ?? '') ? columnAt(word!) : -1
+        if (at < 0 || at >= view.side) refuse(say.needsLine)
+        engine.act({ nonogram: { roll: { line: row ? at : view.side + at } } })
+      },
+    },
+    {
+      name: 'frame',
+      takes: 'odds',
+      about: say.about.frame,
+      known: () => gallery.price !== null,
+      complete: names(sets),
+      run: ([word]) => {
+        if (word === undefined) {
+          return [
+            rows(
+              gallery.sets.map(({ set, pictures, onOffer }) => ({
+                run: `frame ${set}`,
+                name: set,
+                about: later.gallery.sets[set].name,
+                note: `${pictures.length}/6`,
+                soft: !onOffer,
+              })),
+            ),
+          ]
+        }
+        const wanted = choose(word, sets)
+        const set = gallery.sets.find((each) => each.set === wanted)!
+        if (!set.onOffer) refuse(say.notYet)
+        if (!gallery.affordable) {
+          refuse(say.missing(gallery.price! - engine.view!.stock.plates, text.stock.plates))
+        }
+        engine.act({ frame: wanted })
+      },
+    },
+    {
+      name: 'new',
+      takes: Object.keys(sizes).length > 1 ? 'small' : undefined,
+      about: say.about.new,
+      complete: Object.keys(sizes).length > 1 ? names(sizes) : undefined,
+      run: (all) => {
+        const [force, [word]] = forced(all)
+        const size = word === undefined ? (view.size ?? 'small') : choose(word, sizes)
+        return another(!over && view.cells.includes('#'), force, () =>
+          engine.act({ nonogram: { new: { size } } }),
+        )
+      },
+    },
+  ]
+}
+
+const all: Record<GameId, () => Command[]> = { mines, merge, tower, snake, sudoku, pipes, nonogram }
+
+/** What the board of a game understands right now. */
+export const boardCommands = (game: GameId): Command[] => (engine.isOpen(game) ? all[game]() : [])

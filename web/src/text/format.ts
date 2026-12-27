@@ -8,6 +8,7 @@ interface Style {
   gap: string
   moment: Intl.DateTimeFormat
   clock: Intl.DateTimeFormat
+  day: Intl.DateTimeFormat
 }
 
 const compact = (language: string) =>
@@ -25,6 +26,9 @@ const moments = (language: string) =>
     minute: '2-digit',
   })
 
+const days = (language: string) =>
+  new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' })
+
 const clocks = (language: string) => new Intl.DateTimeFormat(language, { timeStyle: 'medium' })
 
 const styles: Record<'en' | 'zh', Style> = {
@@ -34,6 +38,7 @@ const styles: Record<'en' | 'zh', Style> = {
     gap: ' ',
     moment: moments('en'),
     clock: clocks('en'),
+    day: days('en'),
   },
   zh: {
     compact: compact('zh-CN'),
@@ -41,6 +46,7 @@ const styles: Record<'en' | 'zh', Style> = {
     gap: '',
     moment: moments('zh-CN'),
     clock: clocks('zh-CN'),
+    day: days('zh-CN'),
   },
 }
 
@@ -102,3 +108,6 @@ export function duration(seconds: number): string {
 export const moment = (at: number) => style.moment.format(at)
 
 export const clock = (at: number) => style.clock.format(at)
+
+/** A day such as `2027-01-31`. */
+export const day = (date: string) => style.day.format(new Date(date))

@@ -4,6 +4,7 @@
   import { text } from '../../text'
   import { appearance } from '../../themes/appearance.svelte'
   import { GLITTER, readCell, type Cell } from './cell'
+  import { sight } from './sight.svelte'
   import { isTurned } from './turn'
   import { EDGE, spread, type Look, type Wave } from './wave'
 
@@ -53,6 +54,9 @@
   let width = $state(0)
   let screen = $state(0)
   const turned = $derived(isTurned(view.width, view.height, { width, height: screen - AROUND }))
+  $effect.pre(() => {
+    sight.turned = turned
+  })
   const columns = $derived(turned ? view.height : view.width)
   const height = $derived(turned ? view.width : view.height)
   const at = (row: number, column: number) =>
@@ -269,7 +273,7 @@
     width: max-content;
     margin-inline: auto;
     padding: calc(var(--rim) * var(--step));
-    border: var(--frame-width) solid var(--text);
+    border: var(--frame-width) solid var(--outline);
     background: var(--line);
     touch-action: manipulation;
     user-select: none;
