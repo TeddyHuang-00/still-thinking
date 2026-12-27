@@ -229,7 +229,7 @@
         style:--row={row}
         style:--column={column}
         style:--reach={reach}
-        style:--edge={EDGE}
+        style:--width={EDGE}
         style:animation-duration="{duration}ms"
         onanimationend={() => (waves = waves.filter((wave) => wave.id !== id))}
       >
@@ -310,7 +310,7 @@
     cursor: pointer;
   }
 
-  @property --radius {
+  @property --spread {
     syntax: '<length>';
     inherits: false;
     initial-value: 0px;
@@ -363,8 +363,8 @@
     pointer-events: none;
     mask-image: radial-gradient(
       circle at calc((var(--column) + 0.5) * var(--step)) calc((var(--row) + 0.5) * var(--step)),
-      transparent calc(var(--radius) - var(--edge) * var(--step)),
-      black var(--radius)
+      transparent calc(var(--spread) - var(--width) * var(--step)),
+      black var(--spread)
     );
     /* A ripple travels at a constant speed. */
     animation: spread linear both;
@@ -376,7 +376,7 @@
 
   @keyframes spread {
     to {
-      --radius: calc(var(--reach) * var(--step));
+      --spread: calc(var(--reach) * var(--step));
     }
   }
 
