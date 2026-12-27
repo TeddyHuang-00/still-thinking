@@ -76,6 +76,8 @@ test('a snake can be steered by swiping, stopped with a tap and turned with butt
   await loadSave(page, busyGame({ owned: plainSnake }))
   await go(page, 'Snake')
   await page.getByRole('button', { name: 'New run' }).tap()
+  // The button may be further down than the court.
+  await page.evaluate(() => scrollTo(0, 0))
   const head = async () => Number(await page.locator('[data-head]').getAttribute('data-head'))
   await expect.poll(head).toBe(45)
   await swipe(page, '.court', [[0, 40]])
@@ -107,6 +109,8 @@ test('holding crosses out a square of a picture', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame({ owned: { nonogramCrew: 0 } }))
   await go(page, 'Nonogram')
+  // Minesweeper has a cell 6 as well.
+  await expect(page.getByRole('grid', { name: /^Nonogram/ })).toBeVisible()
   await hold(page, 6)
   await expect(cell(page, 6)).toHaveAccessibleName(/crossed out by you/)
   await cell(page, 6).tap()

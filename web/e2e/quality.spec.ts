@@ -91,12 +91,17 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
     charge: 99_999,
     insight: 1.23e14,
     flow: 9.87e20,
+    plates: 9.87e25,
   }
   // Without a head start, new boards are untouched and may be swapped freely.
   await loadSave(
     page,
     busyGame({ stock, owned: { minesOpening: 0, minesPlots: 4, plug: 1, surge: 1, ...study } }),
   )
+  const tooWide = await page
+    .locator('[data-stock]')
+    .evaluateAll((all) => all.filter((one) => one.scrollWidth > one.clientWidth).length)
+  expect(tooWide, 'amounts that run into the next').toBe(0)
   const sizes = page.getByRole('group', { name: 'Board size' })
   for (const size of ['Small', 'Medium', 'Large', 'Huge', 'Expert']) {
     await sizes.getByText(size).click()

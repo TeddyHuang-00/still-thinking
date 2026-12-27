@@ -14,7 +14,7 @@
   let { stock, rates, known }: Props = $props()
 </script>
 
-<dl class={{ many: known.length > 4 }} style:--count={known.length}>
+<dl class={{ many: known.length > 4, five: known.length === 5 }}>
   {#each known as name (name)}
     <div style:--accent="var(--{madeBy[name]}-accent)">
       <dt>{text.stock[name]}</dt>
@@ -65,7 +65,8 @@
     font-size: 0.8rem;
   }
 
-  /* On phones there is just enough room for the amounts. */
+  /* On phones there is just enough room for four amounts beside each other,
+     or five on all but the narrowest. */
   @media (max-width: 47.99rem) {
     .many {
       display: grid;
@@ -92,16 +93,12 @@
   }
 
   @media (min-width: 23rem) and (max-width: 47.99rem) {
-    .many {
-      grid-template-columns: repeat(var(--count), 1fr);
+    .five {
+      grid-template-columns: repeat(5, 1fr);
     }
 
-    .many strong {
-      font-size: min(1rem, 3.6vw, 22vw / var(--count));
-    }
-
-    .many dt {
-      font-size: min(0.72rem, 19vw / var(--count));
+    .five strong {
+      font-size: min(1rem, 3.4vw);
     }
   }
 
