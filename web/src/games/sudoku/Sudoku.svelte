@@ -229,7 +229,7 @@
     place-items: center;
     min-height: 3.2rem;
     padding: 0.2rem 0;
-    border: calc(var(--line-width) * 1.5) solid var(--text);
+    border: calc(var(--line-width) * 1.5) solid var(--outline);
     border-radius: var(--radius);
     background: var(--surface);
     cursor: pointer;

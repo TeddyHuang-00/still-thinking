@@ -88,7 +88,7 @@
     display: grid;
     gap: 0.75rem;
     padding: 0.9rem 1rem 1rem;
-    border: calc(var(--line-width) * 1.5) solid var(--text);
+    border: calc(var(--line-width) * 1.5) solid var(--outline);
     border-radius: var(--radius);
   }
 

@@ -142,7 +142,7 @@
     min-height: 2.75rem;
     margin: 0;
     padding: 0.4rem 1rem;
-    border: calc(var(--line-width) * 1.5) solid var(--text);
+    border: calc(var(--line-width) * 1.5) solid var(--outline);
     border-radius: var(--radius);
     line-height: 1.2;
     cursor: pointer;
@@ -157,7 +157,7 @@
   textarea {
     width: 100%;
     padding: 0.5rem 0.65rem;
-    border: calc(var(--line-width) * 1.5) solid var(--text);
+    border: calc(var(--line-width) * 1.5) solid var(--outline);
     border-radius: var(--radius);
     background: var(--surface);
     resize: vertical;

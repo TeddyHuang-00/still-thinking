@@ -18,7 +18,7 @@
   button {
     min-height: 2.75rem;
     padding: 0.4rem 1rem;
-    border: calc(var(--line-width) * 1.5) solid var(--text);
+    border: calc(var(--line-width) * 1.5) solid var(--outline);
     border-radius: var(--radius);
     background: transparent;
     font-weight: 600;

@@ -60,7 +60,7 @@
     padding: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border: var(--frame-width) solid var(--text);
+    border: var(--frame-width) solid var(--outline);
     border-radius: var(--radius);
     background: var(--background);
     color: var(--text);
@@ -93,7 +93,7 @@
   }
 
   dialog::backdrop {
-    background: color-mix(in srgb, var(--text) 45%, transparent);
+    background: color-mix(in srgb, var(--veil) 55%, transparent);
   }
 
   .content {

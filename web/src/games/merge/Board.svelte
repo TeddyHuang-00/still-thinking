@@ -112,7 +112,7 @@
     width: max-content;
     margin-inline: auto;
     padding: var(--gap);
-    border: var(--frame-width) solid var(--text);
+    border: var(--frame-width) solid var(--outline);
     background: var(--surface);
     touch-action: none;
     user-select: none;

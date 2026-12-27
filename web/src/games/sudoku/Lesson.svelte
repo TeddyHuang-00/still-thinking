@@ -38,7 +38,7 @@
     display: grid;
     grid-template-columns: repeat(4, var(--cell));
     gap: var(--line-width);
-    border: var(--frame-width) solid var(--text);
+    border: var(--frame-width) solid var(--outline);
     background: var(--line);
   }
 
@@ -55,7 +55,7 @@
   }
 
   span:nth-child(n + 5):nth-child(-n + 8) {
-    border-bottom: calc(var(--line-width) * 2) solid var(--text);
+    border-bottom: calc(var(--line-width) * 2) solid var(--outline);
   }
 
   .marked {

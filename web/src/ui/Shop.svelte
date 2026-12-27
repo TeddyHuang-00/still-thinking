@@ -91,7 +91,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     padding: 0;
-    border-block: calc(var(--line-width) * 1.5) solid var(--text);
+    border-block: calc(var(--line-width) * 1.5) solid var(--outline);
     list-style: none;
   }
 

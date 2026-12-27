@@ -235,7 +235,7 @@
     min-height: 5.6rem;
     margin: auto -1.25rem -1.25rem;
     padding: 0.75rem 1.25rem;
-    border-top: var(--frame-width) solid var(--text);
+    border-top: var(--frame-width) solid var(--outline);
     background: var(--background);
     line-height: 1.35;
   }

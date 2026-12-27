@@ -134,7 +134,7 @@
     left: 0.85rem;
     width: 0.9rem;
     height: calc(100% - 2.4rem);
-    border-inline: calc(var(--line-width) * 2) solid var(--text);
+    border-inline: calc(var(--line-width) * 2) solid var(--outline);
     background: repeating-linear-gradient(
       var(--accent) 0 0.35rem,
       color-mix(in srgb, var(--accent) 45%, var(--surface)) 0.35rem 0.7rem
@@ -176,7 +176,7 @@
     min-width: 2.4rem;
     min-height: 2.4rem;
     padding: 0.2rem;
-    border: calc(var(--line-width) * 1.5) solid var(--text);
+    border: calc(var(--line-width) * 1.5) solid var(--outline);
     border-radius: var(--radius);
     background: var(--background);
     cursor: pointer;

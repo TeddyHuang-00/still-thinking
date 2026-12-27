@@ -87,7 +87,7 @@
     gap: 0.75rem;
     width: min(23rem, 100vw - 1.5rem);
     padding: 0.9rem 1rem 1rem;
-    border: calc(var(--line-width) * 1.5) solid var(--text);
+    border: calc(var(--line-width) * 1.5) solid var(--outline);
     border-radius: var(--radius);
     background: var(--background);
     line-height: 1.35;

@@ -233,7 +233,7 @@
     width: min(100cqi, max(100dvh - var(--around-board, 12rem), 15rem), 34rem);
     aspect-ratio: 1;
     margin-inline: auto;
-    border: var(--frame-width) solid var(--text);
+    border: var(--frame-width) solid var(--outline);
     background: var(--surface);
     touch-action: none;
     user-select: none;

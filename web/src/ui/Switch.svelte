@@ -50,8 +50,9 @@
     width: 3.1rem;
     height: 1.75rem;
     padding: 3px;
-    border: var(--line-width) solid var(--text);
-    border-radius: 1rem;
+    border: var(--line-width) solid var(--outline);
+    /* Round, unless the theme has no round corners. */
+    border-radius: calc(var(--radius) * 99);
     background: var(--surface);
     transition: background-color 150ms ease;
   }
@@ -60,7 +61,7 @@
     display: block;
     width: 1.3rem;
     aspect-ratio: 1;
-    border-radius: 50%;
+    border-radius: calc(var(--radius) * 99);
     background: var(--text);
     transition: translate 150ms cubic-bezier(0.23, 1, 0.32, 1);
   }

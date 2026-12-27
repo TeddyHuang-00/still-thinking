@@ -247,7 +247,7 @@
     display: grid;
     width: max-content;
     margin-inline: auto;
-    border: var(--frame-width) solid var(--text);
+    border: var(--frame-width) solid var(--outline);
     background: var(--surface);
     touch-action: manipulation;
     user-select: none;

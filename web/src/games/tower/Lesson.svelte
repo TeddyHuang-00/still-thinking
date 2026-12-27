@@ -40,7 +40,7 @@
     position: relative;
     width: calc(3 * var(--column));
     height: 4.6rem;
-    border-bottom: 0.35rem solid var(--text);
+    border-bottom: 0.35rem solid var(--outline);
   }
 
   strong {

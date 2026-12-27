@@ -63,7 +63,7 @@
 
   h4 {
     padding-bottom: 0.25rem;
-    border-bottom: calc(var(--line-width) * 1.5) solid var(--text);
+    border-bottom: calc(var(--line-width) * 1.5) solid var(--outline);
     font: 700 0.95rem/1.3 var(--font-body);
   }
 

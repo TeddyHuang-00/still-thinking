@@ -52,7 +52,7 @@
 <style>
   dl {
     margin-block: 0.5rem;
-    border-block: calc(var(--line-width) * 1.5) solid var(--text);
+    border-block: calc(var(--line-width) * 1.5) solid var(--outline);
   }
 
   h3 {

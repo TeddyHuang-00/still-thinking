@@ -101,7 +101,7 @@
     align-content: start;
     gap: 0.35rem;
     padding-top: 0.5rem;
-    border-top: calc(var(--line-width) * 1.5) solid var(--text);
+    border-top: calc(var(--line-width) * 1.5) solid var(--outline);
   }
 
   ul {
@@ -123,7 +123,7 @@
 
   .hung {
     padding: 10%;
-    border: calc(var(--line-width) * 2) solid var(--text);
+    border: calc(var(--line-width) * 2) solid var(--outline);
     background: var(--surface);
   }
 

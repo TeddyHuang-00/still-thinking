@@ -137,14 +137,14 @@
   section {
     margin-top: 2rem;
     padding-top: 1.25rem;
-    border-top: calc(var(--frame-width) * 2) double var(--text);
+    border-top: calc(var(--frame-width) * 2) double var(--outline);
   }
 
   .ready {
     margin-top: 1.25rem;
     margin-bottom: 1rem;
     padding: 1.25rem;
-    border: var(--frame-width) solid var(--text);
+    border: var(--frame-width) solid var(--outline);
     border-radius: var(--radius);
   }
 

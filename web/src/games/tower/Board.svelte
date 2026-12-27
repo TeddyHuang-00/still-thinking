@@ -112,7 +112,7 @@
     max-width: 42rem;
     height: var(--tall);
     margin-inline: auto;
-    border: var(--frame-width) solid var(--text);
+    border: var(--frame-width) solid var(--outline);
     background: var(--surface);
     touch-action: manipulation;
     user-select: none;
@@ -125,7 +125,7 @@
     position: relative;
     padding: 0;
     border: 0;
-    border-bottom: 0.75rem solid var(--text);
+    border-bottom: 0.75rem solid var(--outline);
     background: linear-gradient(var(--line), var(--line)) bottom / 6px calc(100% - 3rem) no-repeat;
     cursor: pointer;
     touch-action: none;

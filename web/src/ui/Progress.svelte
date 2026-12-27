@@ -191,7 +191,7 @@
   progress {
     width: 100%;
     height: 1rem;
-    border: calc(var(--line-width) * 1.5) solid var(--text);
+    border: calc(var(--line-width) * 1.5) solid var(--outline);
     border-radius: var(--radius);
     appearance: none;
     background: var(--surface);
@@ -239,7 +239,7 @@
     grid-template-columns: 1fr auto;
     gap: 0.2rem 0.75rem;
     padding: 0.7rem 0.8rem;
-    border: calc(var(--line-width) * 1.5) solid var(--text);
+    border: calc(var(--line-width) * 1.5) solid var(--outline);
     border-radius: var(--radius);
     background: var(--surface);
     line-height: 1.35;

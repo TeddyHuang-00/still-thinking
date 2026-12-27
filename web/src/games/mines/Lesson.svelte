@@ -28,7 +28,7 @@
     display: grid;
     grid-template-columns: repeat(3, var(--cell));
     gap: var(--line-width);
-    border: var(--frame-width) solid var(--text);
+    border: var(--frame-width) solid var(--outline);
     background: var(--line);
   }
 

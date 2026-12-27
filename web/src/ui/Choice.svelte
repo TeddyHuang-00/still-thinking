@@ -57,9 +57,9 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--line-width);
-    border: calc(var(--line-width) * 1.5) solid var(--text);
+    border: calc(var(--line-width) * 1.5) solid var(--outline);
     border-radius: var(--radius);
-    background: var(--text);
+    background: var(--outline);
   }
 
   label {

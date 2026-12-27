@@ -66,7 +66,7 @@
     align-items: center;
     gap: 0.9rem;
     padding: 0.7rem 0.9rem 0.7rem 0.7rem;
-    border: calc(var(--line-width) * 1.5) solid var(--text);
+    border: calc(var(--line-width) * 1.5) solid var(--outline);
     border-radius: var(--radius);
     background: var(--background);
     line-height: 1.3;
