@@ -17,6 +17,7 @@ async function turn(page: Page, game: string) {
   await start.click()
   await expect(page.getByText('Only memories and what is inherited stay.')).toBeVisible()
   await start.click()
+  await page.getByRole('button', { name: 'Keep going' }).click()
   await expect(page.getByRole('heading', { name: 'Generation 2' })).toBeVisible()
 }
 
@@ -46,6 +47,12 @@ test('a finished generation passes on a trait and a bug', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Generation 1' })).toBeVisible()
   await start.click()
   await start.click()
+  const told = page.getByRole('dialog', { name: 'This is as far as it goes, for now' })
+  await expect(told.getByRole('button', { name: 'Open GitHub' })).toBeVisible()
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  await told.getByRole('button', { name: 'Keep going' }).click()
+  await expect(told).toBeHidden()
+  await expect(page.getByText('Slow on purpose')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Generation 2' })).toBeVisible()
   await expect(page.getByText('Twice as many parameters.').first()).toBeVisible()
   await expect(page.getByRole('navigation').getByRole('button')).toHaveText([

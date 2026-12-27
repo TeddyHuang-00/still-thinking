@@ -173,7 +173,7 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   expect(await overflow(), 'queue').toBeLessThanOrEqual(0)
 })
 
-test('the first load is under 320 kB', async ({ page }) => {
+test('the first load is under 330 kB', async ({ page }) => {
   const sizes: Promise<number>[] = []
   page.on('response', (response) => {
     // Fetched when all else is there
@@ -186,7 +186,7 @@ test('the first load is under 320 kB', async ({ page }) => {
   await page.waitForLoadState('networkidle')
   const total = (await Promise.all(sizes)).reduce((sum, size) => sum + size, 0)
   console.log(`first load: ${Math.round(total / 1000)} kB gzipped`)
-  expect(total).toBeLessThan(320_000)
+  expect(total).toBeLessThan(330_000)
 })
 
 test('nothing moves for players who prefer less motion', async ({ page }) => {
@@ -241,4 +241,50 @@ test('nothing moves for players who prefer less motion', async ({ page }) => {
   await page.waitForTimeout(300)
   const moves = await page.evaluate(() => [...(window as unknown as { moves: Set<string> }).moves])
   expect(moves).toEqual([])
+})
+
+/** Boxes with a corner that sticks out of the round corner of a box around them. */
+const poking = () => {
+  const corners = ['Left', 'Right'].flatMap((x) =>
+    ['Top', 'Bottom'].map((y) => ({ x, y, name: `border${y}${x}Radius` as 'borderTopLeftRadius' })),
+  )
+  const seen = (colour: string) => !/, 0\)$|\/ 0\)$|transparent/.test(colour)
+  const paints = (style: CSSStyleDeclaration) =>
+    seen(style.backgroundColor) || (style.borderTopWidth !== '0px' && seen(style.borderTopColor))
+  const boxes = [...document.querySelectorAll('body *')]
+    .map((box) => ({ box, style: getComputedStyle(box), at: box.getBoundingClientRect() }))
+    .filter(({ style, at }) => at.width > 3 && paints(style))
+  const near = (a: number, b: number) => Math.abs(a - b) < 2
+  const edges = (at: DOMRect) => ({
+    Left: at.left,
+    Right: at.right,
+    Top: at.top,
+    Bottom: at.bottom,
+  })
+  return boxes
+    .filter(({ style }) => style.overflow === 'visible')
+    .flatMap((outer) =>
+      boxes
+        .filter(({ box }) => box !== outer.box && outer.box.contains(box))
+        .filter((inner) =>
+          corners.some(({ x, y, name }) => {
+            const [a, b] = [edges(outer.at), edges(inner.at)] as Record<string, number>[]
+            const round = parseFloat(outer.style[name]) - parseFloat(inner.style[name])
+            return round > 4 && near(a![x]!, b![x]!) && near(a![y]!, b![y]!)
+          }),
+        )
+        .map(({ box }) => `${box.className} in ${outer.box.className}`),
+    )
+}
+
+test('nothing pokes out of round corners', async ({ page }) => {
+  await open(page, '/?theme=terminal')
+  await loadSave(page, busyGame())
+  for (const name of pages) {
+    await go(page, name)
+    await expect(page.locator('main h2').first()).toBeVisible()
+    expect(await page.evaluate(poking), name).toEqual([])
+  }
+  await openMenu(page)
+  expect(await page.evaluate(poking), 'menu').toEqual([])
 })

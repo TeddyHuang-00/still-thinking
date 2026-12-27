@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { almostSolved, busyGame, cell, go, loadSave, open, stock, test, upgrade } from './helpers'
 
 test('a solved board leads to a first upgrade', async ({ page }) => {
@@ -81,19 +81,63 @@ test('a new version asks first, starts afresh and pays for a skill', async ({ pa
   await expect(page.getByText('0 to spend')).toBeVisible()
 })
 
+const skilled = { number: 5, acclaim: 5e6, lifetime: 1e26, can_forget: true }
+const talent = (page: Page, id: string) => page.locator(`[data-talent="${id}"]`)
+
 test('nothing is left to spend once every skill is learnt', async ({ page }) => {
   await open(page)
-  const editions = { number: 5, acclaim: 1e6, lifetime: 1e26, can_forget: true }
-  await loadSave(page, busyGame({ editions }))
+  await loadSave(page, busyGame({ editions: skilled }))
   await go(page, 'Training')
-  const talents = page.locator('[data-talent]')
-  await talents.first().click()
+  await expect(talent(page, 'finish'), 'comes after the others').toBeHidden()
+  await talent(page, 'streak').click()
+  await expect(talent(page, 'streak')).toContainText('Learnt')
   await expect(page.getByRole('button', { name: 'Unlearn everything' })).toBeVisible()
-  for (const talent of (await talents.all()).slice(1)) {
-    await talent.click()
-    await expect(talent).toContainText('Learnt')
-  }
-  await expect(page.getByText('All learnt')).toBeVisible()
+  await page.getByRole('button', { name: 'Learn all of these' }).click()
+  await expect(page.getByText('All learnt', { exact: true })).toBeVisible()
+  await expect(page.locator('[data-talent]')).toHaveCount(27)
   await expect(page.getByText('to spend')).toBeHidden()
   await expect(page.getByRole('button', { name: 'Unlearn everything' })).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Learn all of these' })).toBeHidden()
+})
+
+test('boards grow by themselves, unless that is switched off', async ({ page }) => {
+  await open(page)
+  await loadSave(page, busyGame({ editions: skilled, owned: { minesPlots: 4, minesOpening: 0 } }))
+  const size = (name: string) =>
+    page.getByRole('group', { name: 'Board size' }).getByRole('radio', { name })
+  const next = () => page.keyboard.press('n')
+  await next()
+  await expect(size('Medium')).toBeChecked()
+
+  await go(page, 'Training')
+  await talent(page, 'growth').click()
+  await expect(talent(page, 'growth')).toHaveAttribute('aria-checked', 'true')
+  await go(page, 'Minesweeper')
+  await next()
+  await expect(size('Expert')).toBeChecked()
+  // Whoever wants another size keeps it.
+  await page.getByRole('group', { name: 'Board size' }).getByText('Small').click()
+  await expect(size('Small')).toBeChecked()
+  await next()
+  await expect(size('Small')).toBeChecked()
+
+  await go(page, 'Training')
+  await talent(page, 'growth').click()
+  await expect(talent(page, 'growth')).toHaveAttribute('aria-checked', 'false')
+  await expect(talent(page, 'growth')).toContainText('Off')
+})
+
+test('one press buys everything there is enough for', async ({ page }) => {
+  await open(page)
+  await loadSave(page, busyGame({ editions: skilled }))
+  await expect(page.getByRole('button', { name: /^Accept all/ })).toBeHidden()
+  await go(page, 'Training')
+  await talent(page, 'bulk').click()
+  await go(page, 'Minesweeper')
+  const all = page.getByRole('button', { name: /^Accept all/ })
+  await expect(all).toBeEnabled()
+  const before = await all.textContent()
+  await all.click()
+  // Numbers can be raised again and again, so there may soon be enough for another.
+  await expect(all).not.toHaveText(before!)
 })

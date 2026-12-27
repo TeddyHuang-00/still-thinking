@@ -108,6 +108,21 @@ test('things can be bought, queued and paid for', async ({ page }) => {
   await expect(output(page)).toContainText('isn’t on sale here')
 })
 
+test('skills are learnt, switched and used', async ({ page }) => {
+  const editions = { number: 5, acclaim: 5e6, lifetime: 1e26, can_forget: true }
+  await start(page, 'terminal', busyGame({ editions }))
+  await type(page, 'learn growth')
+  await type(page, 'learn growth')
+  await expect(output(page)).toContainText('off')
+  await type(page, 'learn all')
+  await type(page, 'learn')
+  await expect(output(page)).toContainText('3.00M to spend')
+  await type(page, 'buy all')
+  await expect(output(page)).toContainText(/Bought \d+ things/)
+  await type(page, 'plug hand')
+  await expect(output(page)).toContainText('Decided by the load balancer')
+})
+
 test('the line completes, remembers and forgives', async ({ page }) => {
   await start(page)
   await prompt(page).fill('cd han')

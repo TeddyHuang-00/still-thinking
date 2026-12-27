@@ -15,7 +15,8 @@ test('somebody who comes back is told once what is new', async ({ page }) => {
   await loadSave(page, old())
   await expect(page.getByRole('navigation').getByRole('button', { name: 'Snake' })).toBeVisible()
   await page.reload()
-  await expect(news(page)).toContainText('1 of 3')
+  await expect(news(page)).toContainText('1 of 4')
+  await news(page).getByRole('button', { name: 'Next' }).click()
   await news(page).getByRole('button', { name: 'Try it' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'terminal')
   await news(page).getByRole('button', { name: 'Change back' }).click()
@@ -43,4 +44,6 @@ test('the news can be read again', async ({ page }) => {
   await page.getByRole('button', { name: 'Menu', exact: true }).click()
   await page.getByRole('button', { name: 'What’s new' }).click()
   await expect(news(page).getByRole('heading', { name: 'A much older terminal' })).toBeVisible()
+  // Two versions may well go out on the same day.
+  await expect(news(page).getByRole('heading', { level: 3 })).toHaveCount(2)
 })
