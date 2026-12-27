@@ -46,7 +46,7 @@ impl Main {
     /// Puts a game at some place along the pipe, or takes it off. Returns whether
     /// there was room.
     pub fn place(&mut self, game: GameId, at: Option<usize>, owned: &Owned) -> bool {
-        let mut now: Vec<GameId> = self.stops(owned).iter().map(|stop| stop.game).collect();
+        let mut now: Vec<GameId> = self.stops(owned, 0).iter().map(|stop| stop.game).collect();
         self.stops
             .retain(|stop| !now.contains(stop) && *stop != game);
         now.retain(|&stop| stop != game);
@@ -60,11 +60,12 @@ impl Main {
 
     /// Where the water flows now. If the pipe is too short for every stop, the first
     /// ones have to wait, because the last ones matter the most.
-    pub fn stops(&self, owned: &Owned) -> Vec<Stop> {
+    /// `more` counts bots before the first stop that nobody hired.
+    pub fn stops(&self, owned: &Owned, more: u32) -> Vec<Stop> {
         let stops = self.stops.iter().copied();
         let open: Vec<GameId> = stops.filter(|&game| owned.is_open(game)).collect();
         let first = open.len().saturating_sub(owned.main_length() as usize);
-        let mut upstream = 0;
+        let mut upstream = more;
         let stops = open[first..].iter().map(|&game| {
             let pay = 1.0 + owned.main_strength() * f64::from(upstream);
             let stop = Stop {
@@ -79,17 +80,17 @@ impl Main {
     }
 
     /// What the pipe multiplies the pay of each game by.
-    pub fn pay(&self, owned: &Owned) -> Each<f64> {
+    pub fn pay(&self, owned: &Owned, more: u32) -> Each<f64> {
         let mut pay = Each::all(1.0);
-        for stop in self.stops(owned) {
+        for stop in self.stops(owned, more) {
             pay[stop.game] = stop.pay;
         }
         pay
     }
 
-    pub fn view(&self, owned: &Owned) -> Option<MainView> {
+    pub fn view(&self, owned: &Owned, more: u32) -> Option<MainView> {
         (owned.main_length() > 0).then(|| MainView {
-            stops: self.stops(owned),
+            stops: self.stops(owned, more),
             length: owned.main_length(),
             strength: owned.main_strength(),
         })
@@ -111,8 +112,8 @@ mod tests {
         let mut owned = Owned::default();
         let mut main = Main::through([GameId::Merge, GameId::Mines, GameId::Tower]);
         assert!(!Main::through([GameId::Mines, GameId::Mines]).is_valid());
-        assert_eq!(main.view(&owned), None);
-        assert_eq!(main.pay(&owned), Each::all(1.0));
+        assert_eq!(main.view(&owned, 0), None);
+        assert_eq!(main.pay(&owned, 0), Each::all(1.0));
 
         for (upgrade, level) in [
             (Upgrade::MergeDesk, 1),
@@ -126,7 +127,7 @@ mod tests {
             }
         }
         let each = owned.main_strength();
-        let pay = main.pay(&owned);
+        let pay = main.pay(&owned, 0);
         assert!((pay[GameId::Mines] - (1.0 + 3.0 * each)).abs() < 1e-12);
         assert!((pay[GameId::Tower] - (1.0 + 5.0 * each)).abs() < 1e-12);
         assert!(pay[GameId::Merge] < 1.0 + 1e-12);
@@ -135,7 +136,7 @@ mod tests {
         owned.add(Upgrade::SnakeDesk);
         assert_eq!(owned.main_length(), 3);
         let games = |main: &Main, owned: &Owned| -> Vec<GameId> {
-            let stops = main.stops(owned).into_iter();
+            let stops = main.stops(owned, 0).into_iter();
             stops.map(|stop| stop.game).collect()
         };
         let before = games(&main, &owned);

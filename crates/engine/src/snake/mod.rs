@@ -157,10 +157,9 @@ pub struct SnakeView {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Desk {
-    #[serde(default)]
     twisted: bool,
     court: Court,
-    status: SnakeStatus,
+    pub(crate) status: SnakeStatus,
     speed: Speed,
     /// Turns asked for but not yet made.
     turns: Vec<Direction>,
@@ -424,6 +423,16 @@ impl Desk {
             speed: self.speed.min(Speed::PLAIN),
             ..Self::default()
         };
+    }
+
+    /// Bites in this run.
+    pub fn bites(&self) -> u32 {
+        self.bites
+    }
+
+    /// The most bites in any run.
+    pub fn best(&self) -> u32 {
+        self.best
     }
 
     pub fn view(&self) -> SnakeView {

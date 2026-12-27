@@ -169,8 +169,8 @@ pub struct GalleryView {
 }
 
 impl Gallery {
-    pub fn view(&self, largest: NonogramSize, plates: f64) -> GalleryView {
-        let price = self.price();
+    /// `price` is what the next picture costs this player.
+    pub fn view(&self, largest: NonogramSize, price: Option<f64>, plates: f64) -> GalleryView {
         let sets = Set::ALL.into_iter().map(|set| {
             let count = self.count(set);
             let first = set as usize * SET;
@@ -224,7 +224,7 @@ mod tests {
         assert!(gallery.hang(6) && !gallery.hang(6));
         assert_eq!((gallery.count(Set::Garden), gallery.total()), (1, 1));
         assert_eq!(gallery.price(), Some(FIRST * GROWTH));
-        let view = gallery.view(NonogramSize::Medium, 0.0);
+        let view = gallery.view(NonogramSize::Medium, gallery.price(), 0.0);
         let pictures = |set: Set| view.sets[set as usize].pictures.len();
         assert_eq!((pictures(Set::Garden), pictures(Set::Odds)), (1, 0));
         assert!(!view.affordable && view.sets[2].on_offer && !view.sets[3].on_offer);

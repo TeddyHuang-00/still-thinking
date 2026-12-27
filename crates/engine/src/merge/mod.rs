@@ -100,16 +100,14 @@ struct Past {
 pub struct Desk {
     side: u8,
     /// Whether two new tiles come after every slide.
-    #[serde(default)]
     twisted: bool,
     tiles: Vec<Tile>,
     #[serde(skip)]
     gone: Vec<Tile>,
     next_id: u32,
     number: u32,
-    best: u8,
+    pub(crate) best: u8,
     /// The highest tile made on this board, even if it was taken back since.
-    #[serde(default)]
     top: u8,
     combo: u32,
     undos: u8,

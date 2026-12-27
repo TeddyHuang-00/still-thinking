@@ -10,7 +10,7 @@ impl Game {
     /// Puts something on the queue. Tools leave it when they are bought. What only
     /// raises a number stays, to be bought again and again.
     pub(super) fn enqueue(&mut self, upgrade: Upgrade) -> Result<(), MoveError> {
-        let room = self.queue.len() < self.owned.slots();
+        let room = self.queue.len() < self.slots();
         if !room || !self.is_for_sale(upgrade) || self.queue.contains(&upgrade) {
             return Err(MoveError::NotNow);
         }
@@ -35,7 +35,7 @@ impl Game {
 
     pub(super) fn is_queue_valid(&self) -> bool {
         let queue = &self.queue;
-        queue.len() <= self.owned.slots()
+        queue.len() <= self.slots()
             && queue.iter().all(|&upgrade| self.is_for_sale(upgrade))
             && (1..queue.len()).all(|at| !queue[..at].contains(&queue[at]))
     }

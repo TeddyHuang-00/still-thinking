@@ -107,13 +107,11 @@ pub struct NonogramView {
 /// The board being played, and the record so far.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Desk {
-    size: NonogramSize,
-    #[serde(default)]
+    pub(crate) size: NonogramSize,
     twisted: bool,
     easel: Option<u8>,
     picture: Picture,
     /// The rows and columns whose clues are missing.
-    #[serde(default)]
     hidden: Vec<usize>,
     painted: Cells,
     /// Squares that are surely empty.
@@ -122,7 +120,7 @@ pub struct Desk {
     wrong: Cells,
     /// The player's own crosses, which may be wrong.
     crossed: Cells,
-    slips: u8,
+    pub(crate) slips: u8,
     erasers: u8,
     rollers: u8,
     number: u32,

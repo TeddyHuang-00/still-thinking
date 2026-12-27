@@ -55,6 +55,10 @@ impl Board {
         self.status
     }
 
+    pub fn has_wrong_flag(&self) -> bool {
+        (0..self.grid.area()).any(|cell| self.flagged[cell] && !self.mined[cell])
+    }
+
     pub fn flags(&self) -> u16 {
         self.flagged.count() as u16
     }

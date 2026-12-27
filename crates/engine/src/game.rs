@@ -1,6 +1,7 @@
 //! The whole game: every desk, the bots, the shop and the editions.
 
 mod errands;
+mod feats;
 
 use std::{collections::BTreeMap, fmt};
 
@@ -10,13 +11,17 @@ use serde_json::Value;
 use crate::{
     build::{Build, Form, NOTES, Talent},
     crew::{CrewBoards, Crews, Drive, Orders, Rates},
-    each::{Each, on_by_default},
+    each::Each,
+    feats::{
+        BULK, EAGER, Feat, Feats, FeatsView, MORE_SLOTS, PATRON, POCKET_MONEY, PRESSURE, Sheet,
+    },
     gallery::{Gallery, GalleryView, Set},
     grid::Direction,
     lean,
     mains::{Main, MainView},
     merge, mines, nonogram, pay, pipes,
-    power::{self, Length, Plug, Power, Surge},
+    power::{self, Length, Plug, Power, SURGES, Surge},
+    records::{Bests, Records, RecordsView},
     rng::Rng,
     shop::{GameId, Owned, SHORTEST, Upgrade},
     snake,
@@ -78,6 +83,8 @@ pub enum Action {
         perk: Option<Perk>,
         twist: GameId,
     },
+    /// Notes an achievement that only the page could notice.
+    Achieve(Feat),
 }
 
 impl Action {
@@ -187,7 +194,6 @@ impl Editions {
 /// The helpers on the player's own boards. They work only while the game is open.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 struct Helpers {
-    #[serde(deserialize_with = "on_by_default")]
     on: Each<bool>,
     /// Moves earned but not yet made.
     due: Each<f64>,
@@ -212,32 +218,29 @@ pub struct Game {
     crews: Crews,
     build: Build,
     editions: Editions,
-    #[serde(default)]
     volumes: Volumes,
     mines: mines::Desk,
     merge: merge::Desk,
     tower: tower::Desk,
-    #[serde(default)]
     snake: snake::Desk,
-    #[serde(default)]
     sudoku: sudoku::Desk,
-    #[serde(default)]
     pipes: pipes::Desk,
-    #[serde(default)]
     main: Main,
-    #[serde(default)]
     nonogram: nonogram::Desk,
     /// Stays for good.
-    #[serde(default)]
     gallery: Gallery,
     helpers: Helpers,
-    #[serde(default)]
     power: Power,
     /// What to buy as soon as there is enough for it.
-    #[serde(default)]
     queue: Vec<Upgrade>,
+    records: Records,
+    /// Achievements. They stay as well.
+    feats: Feats,
     #[serde(skip)]
     paid: Paid,
+    /// Seconds of play without a break, or of watching if this is negative.
+    #[serde(skip)]
+    sitting: f64,
 }
 
 /// The tower that every edition starts with.
@@ -274,7 +277,10 @@ impl Game {
             },
             power: Power::default(),
             queue: vec![],
+            records: Records::default(),
+            feats: Feats::default(),
             paid: Paid::default(),
+            sitting: 0.0,
         }
     }
 
@@ -302,6 +308,7 @@ impl Game {
                 }
                 self.spend(Stock::charge(self.surge_price(length)))?;
                 self.power.start_surge(game, length);
+                self.feats.add(Feat::UnlimitedPower);
             }
             Action::Buy(upgrade) => self.buy(upgrade)?,
             Action::Queue { upgrade, on: true } => self.enqueue(upgrade)?,
@@ -331,7 +338,7 @@ impl Game {
                 }
             }
             Action::Forget => {
-                if !self.editions.can_forget {
+                if !self.can_forget() {
                     return Err(MoveError::NotNow);
                 }
                 self.editions.can_forget = false;
@@ -339,8 +346,25 @@ impl Game {
             }
             Action::Publish => self.publish()?,
             Action::Volume { perk, twist } => self.turn_volume(perk, twist)?,
+            Action::Achieve(feat) => {
+                if !feat.is_seen_by_page() {
+                    return Err(MoveError::NotNow);
+                }
+                self.feats.add(feat);
+            }
         }
+        self.take_stock();
         Ok(())
+    }
+
+    /// Notes a move by hand.
+    fn moved(&mut self) {
+        self.records.edition.moves += 1;
+        self.build.moved();
+    }
+
+    fn can_forget(&self) -> bool {
+        self.editions.can_forget || self.feats.is_full(Sheet::Shipping)
     }
 
     /// Adds one use to a tool that runs out, for players to whom it is second nature.
@@ -414,7 +438,7 @@ impl Game {
     fn play_mines(&mut self, action: mines::MinesMove) -> Result<(), MoveError> {
         let tools = self.mines_tools();
         let played = self.mines.play(action, &tools, &mut self.rng)?;
-        self.build.moved();
+        self.moved();
         self.settle_mines(played);
         Ok(())
     }
@@ -424,6 +448,7 @@ impl Game {
         let glitter = f64::from(played.veins) * self.mines.vein() * worth;
         let mut safe = played.banked + glitter;
         if let Some(outcome) = played.ended {
+            self.judge_mines(outcome);
             let chain = self.owned.has(Upgrade::MinesChain);
             let kept = self.build.haul_kept();
             let ore = pay::ore(outcome) * worth;
@@ -447,7 +472,7 @@ impl Game {
             merge::MergeMove::Undo => self.merge.undo()?,
             merge::MergeMove::Smash { cell } => self.merge.smash(cell)?,
         }
-        self.build.moved();
+        self.moved();
         Ok(())
     }
 
@@ -467,6 +492,8 @@ impl Game {
         if played.new_top.is_some_and(|top| top >= FIRST_WIN) {
             self.win(GameId::Merge);
         }
+        let stuck = !self.feats.has(Feat::MergeConflict) && self.merge.tiles().is_stuck();
+        self.achieve(Feat::MergeConflict, stuck);
         Ok(())
     }
 
@@ -490,7 +517,7 @@ impl Game {
                 self.tower.undo()?;
             }
         }
-        self.build.moved();
+        self.moved();
         Ok(())
     }
 
@@ -514,6 +541,7 @@ impl Game {
                 1.0
             };
             self.pay(Stock::hours(hours * bonus));
+            self.judge_tower();
             self.win(GameId::Tower);
         }
         Ok(())
@@ -527,7 +555,7 @@ impl Game {
         let played = self.snake.play(action, &tools, &mut self.rng)?;
         // Pausing often means that the player is about to do something else.
         if action != snake::SnakeMove::Pause {
-            self.build.moved();
+            self.moved();
         }
         self.settle_snake(played);
         Ok(())
@@ -538,6 +566,7 @@ impl Game {
         for _ in 0..played.wins {
             self.win(GameId::Snake);
         }
+        self.judge_snake();
     }
 
     fn play_sudoku(&mut self, action: sudoku::SudokuMove) -> Result<(), MoveError> {
@@ -546,7 +575,7 @@ impl Game {
         }
         let tools = self.sudoku_tools();
         let played = self.sudoku.play(action, &tools, &mut self.rng)?;
-        self.build.moved();
+        self.moved();
         self.settle_sudoku(played);
         Ok(())
     }
@@ -554,7 +583,10 @@ impl Game {
     fn settle_sudoku(&mut self, played: sudoku::Played) {
         self.pay(Stock::insight(played.insight * self.worth(GameId::Sudoku)));
         match played.won {
-            Some(true) => self.win(GameId::Sudoku),
+            Some(true) => {
+                self.judge_sudoku();
+                self.win(GameId::Sudoku);
+            }
             Some(false) => self.slip(),
             None => {}
         }
@@ -566,7 +598,7 @@ impl Game {
         }
         let tools = self.pipes_tools();
         let played = self.pipes.play(action, tools, &mut self.rng)?;
-        self.build.moved();
+        self.moved();
         self.settle_pipes(played);
         Ok(())
     }
@@ -574,6 +606,7 @@ impl Game {
     fn settle_pipes(&mut self, played: pipes::Played) {
         self.pay(Stock::flow(played.flow * self.worth(GameId::Pipes)));
         if played.won {
+            self.judge_pipes();
             self.win(GameId::Pipes);
         }
     }
@@ -584,7 +617,7 @@ impl Game {
         }
         let (easel, tools) = (self.gallery.easel(), self.nonogram_tools());
         let played = self.nonogram.play(action, &easel, tools, &mut self.rng)?;
-        self.build.moved();
+        self.moved();
         self.settle_nonogram(played);
         Ok(())
     }
@@ -592,7 +625,10 @@ impl Game {
     fn settle_nonogram(&mut self, played: nonogram::Played) {
         self.pay(Stock::plates(played.plates * self.worth(GameId::Nonogram)));
         match played.won {
-            Some(true) => self.win(GameId::Nonogram),
+            Some(true) => {
+                self.judge_nonogram();
+                self.win(GameId::Nonogram);
+            }
             Some(false) => self.slip(),
             None => {}
         }
@@ -607,10 +643,19 @@ impl Game {
         if !open || !self.gallery.is_on_offer(set, largest) {
             return Err(MoveError::NotNow);
         }
-        let price = self.gallery.price().ok_or(MoveError::NotNow)?;
+        let price = self.picture_price().ok_or(MoveError::NotNow)?;
         self.spend(Stock::plates(price))?;
         self.gallery.set_up(set);
         Ok(())
+    }
+
+    fn picture_price(&self) -> Option<f64> {
+        let share = if self.feats.is_full(Sheet::Painting) {
+            PATRON
+        } else {
+            1.0
+        };
+        self.gallery.price().map(|price| (price * share).ceil())
     }
 
     /// Hangs a picture that somebody has finished. What it does begins at once.
@@ -622,6 +667,7 @@ impl Game {
 
     /// A mistake that ended a board.
     fn slip(&mut self) {
+        self.records.edition.lost += 1;
         if !self.gallery.has_all(Set::Odds) {
             self.build.slipped();
         }
@@ -657,7 +703,12 @@ impl Game {
 
     /// Moves that the helper makes in a second.
     fn helper(&self, game: GameId) -> f64 {
-        self.owned.helper(game) * self.gallery.effect(Set::Animals)
+        let eager = if self.feats.is_full(Sheet::Learning) {
+            EAGER
+        } else {
+            1.0
+        };
+        self.owned.helper(game) * self.gallery.effect(Set::Animals) * eager
     }
 
     /// The same for the snake, unless the helper has to wait.
@@ -759,10 +810,15 @@ impl Game {
 
     fn win(&mut self, game: GameId) {
         if self.build.has(Talent::SharedNotes) {
-            let earned = self.rates().earned.made_in(game);
-            self.earn(Stock::from(game, earned * NOTES));
+            let earned = Stock::from(game, self.rates().earned.made_in(game) * NOTES);
+            self.records.edition.by_hand += earned;
+            self.earn(earned);
         }
         self.build.won(game);
+        self.records.edition.solved[game] += 1;
+        let streak = self.build.form.streak;
+        self.records.longest_streak = self.records.longest_streak.max(streak);
+        self.try_luck(game);
     }
 
     /// Earns something by hand.
@@ -775,6 +831,7 @@ impl Game {
         if earned.value() > 0.0 {
             self.paid.number += 1;
             self.paid.earned = earned;
+            self.records.edition.by_hand += earned;
             self.earn(earned);
         }
     }
@@ -810,6 +867,7 @@ impl Game {
         }
         let price = self.price(upgrade).ok_or(MoveError::NotNow)?;
         self.spend(price)?;
+        self.records.edition.bought += 1;
         self.refit(|game| {
             game.owned.add(upgrade);
             game.hire();
@@ -869,7 +927,12 @@ impl Game {
         let (level, known) = (self.owned.level(upgrade), self.known(upgrade));
         let price = upgrade.price(level, known, self.room())?;
         let free = level < known && self.gallery.has_all(Set::Town);
-        Some(if free { Stock::default() } else { price })
+        let bulk = !upgrade.terms().tool && self.feats.is_full(Sheet::Scaling);
+        Some(match (free, bulk) {
+            (true, _) => Stock::default(),
+            (_, true) => (price * BULK).map(f64::ceil),
+            _ => price,
+        })
     }
 
     /// Opens every game that the Acclaim so far brings by itself, and lays out a
@@ -970,6 +1033,8 @@ impl Game {
         if gained == 0 {
             return Err(MoveError::NotNow);
         }
+        self.judge_edition(gained);
+        self.records.finish_edition(self.editions.number, gained);
         self.editions.acclaim += gained;
         self.editions.number += 1;
         self.editions.can_forget = true;
@@ -1001,6 +1066,8 @@ impl Game {
         if !ready || !self.volumes.can_take(perk) || !self.volumes.can_twist(twist) {
             return Err(MoveError::NotNow);
         }
+        let acclaim = self.received();
+        self.records.finish_volume(self.volumes.number, acclaim);
         self.volumes.turn(perk, twist);
         self.editions = Editions::default();
         self.build = Build::default();
@@ -1041,6 +1108,9 @@ impl Game {
             game.open_games();
             game.call_veterans();
         });
+        if self.feats.is_full(Sheet::Basics) {
+            self.stock.ore += POCKET_MONEY;
+        }
         self.keep_in_form();
     }
 
@@ -1057,6 +1127,33 @@ impl Game {
     fn acclaim_pay(&self) -> f64 {
         let each = ACCLAIM_PAY * self.owned.reviews() * self.gallery.effect(Set::Sky);
         (1.0 + each * self.editions.acclaim as f64) * self.volumes.pay()
+    }
+
+    /// Multiplies everything that anybody earns.
+    fn all_pay(&self) -> f64 {
+        self.acclaim_pay() * self.feats.pay() * self.gallery.effect(Set::Town)
+    }
+
+    /// Bots that the main counts before its first stop.
+    fn pressure(&self) -> u32 {
+        if self.feats.is_full(Sheet::Plumbing) {
+            PRESSURE
+        } else {
+            0
+        }
+    }
+
+    /// Places on the shopping list.
+    fn slots(&self) -> usize {
+        let more = if self.feats.is_full(Sheet::Thinking) {
+            MORE_SLOTS
+        } else {
+            0
+        };
+        match self.owned.slots() {
+            0 => 0,
+            slots => slots + more,
+        }
     }
 
     /// Multiplies what a board on the player's desk pays right now, whether the
@@ -1080,16 +1177,17 @@ impl Game {
         let faster = self.owned.pace(game) / Owned::default().pace(game);
         let help = 1.0 + from_each_bot(game) * f64::from(self.owned.crew(game)) * faster;
         let build = self.build.hand(game) * self.surge(game) * self.owned.practice();
-        let main = self.main.pay(&self.owned)[game];
-        let pictures = self.gallery.effect(Set::Odds) * self.gallery.effect(Set::Town);
+        let main = self.main.pay(&self.owned, self.pressure())[game];
+        let pictures = self.gallery.effect(Set::Odds);
         let twist = self.volumes.twist_pay(game);
-        self.owned.pay(game) * self.acclaim_pay() * help * build * main * pictures * twist
+        self.owned.pay(game) * self.all_pay() * help * build * main * pictures * twist
     }
 
     /// What a surge multiplies the pay of a game by, if there is one now.
     fn surge(&self, game: GameId) -> f64 {
         if self.power.is_surging(game) {
-            self.owned.surge()
+            // Luck can start one before the player can.
+            self.owned.surge().max(SURGES[1])
         } else {
             1.0
         }
@@ -1101,16 +1199,16 @@ impl Game {
 
     /// How the bots do without any Charge.
     fn plain_drive(&self) -> Drive {
-        let main = self.main.pay(&self.owned);
-        let pictures = self.gallery.effect(Set::Garden) * self.gallery.effect(Set::Town);
+        let main = self.main.pay(&self.owned, self.pressure());
+        let pictures = self.gallery.effect(Set::Garden);
         Drive {
             pay: Each::new(|game| {
                 let learnt = self.owned.example(game) * self.owned.reasoning(game);
                 let twist = self.volumes.twist_pay(game);
-                self.acclaim_pay() * learnt * self.build.bots(game) * main[game] * pictures * twist
+                self.all_pay() * learnt * self.build.bots(game) * main[game] * pictures * twist
             }),
+            speed: Each::all(self.feats.hurry()),
             twist: self.volumes.twist,
-            ..Drive::default()
         }
     }
 
@@ -1136,7 +1234,7 @@ impl Game {
         let mut left = 1.0;
         for game in GameId::ALL {
             if Plug::crew(game).is_some_and(|plug| self.power.has(plug)) {
-                drive.speed[game] = self.owned.voltage();
+                drive.speed[game] *= self.owned.voltage();
                 left -= power::TAKE;
             }
             drive.pay[game] *= self.surge(game);
@@ -1156,9 +1254,7 @@ impl Game {
         // A clock that was set back must not take anything away.
         let seconds = ((now - before) / 1000.0).max(0.0);
         if seconds > AWAY {
-            // Nobody has been steering.
-            self.snake.pause();
-            return Some(self.rest(seconds));
+            return Some(self.leave(seconds));
         }
         let drive = self.drive();
         let easel = self.gallery.easel();
@@ -1166,6 +1262,7 @@ impl Game {
         let worked = self
             .crews
             .work(seconds, &self.owned, drive, &easel, stock, rng);
+        self.records.edition.by_bots += worked.earned;
         self.count(worked.earned);
         if let Some(number) = worked.hung {
             self.hang(number);
@@ -1173,9 +1270,33 @@ impl Game {
         self.power.pass(seconds);
         self.run_errands();
         self.play_on(seconds);
-        self.build.pass(seconds);
+        self.watch(seconds);
+        self.take_stock();
         self.keep_in_form();
         None
+    }
+
+    /// Lets time pass while nobody is there.
+    pub fn leave(&mut self, seconds: f64) -> Absence {
+        // Nobody has been steering.
+        self.snake.pause();
+        self.records.edition.away += seconds;
+        let absence = self.rest(seconds);
+        self.sitting = 0.0;
+        self.judge_absence(seconds, absence.worked);
+        self.feats.welcome(seconds);
+        self.take_stock();
+        absence
+    }
+
+    /// Lets some seconds count for the player who is there.
+    fn watch(&mut self, seconds: f64) {
+        let tally = &mut self.records.edition;
+        tally.open += seconds;
+        tally.played += seconds.min(self.build.form.playing);
+        self.sit(seconds);
+        self.build.pass(seconds);
+        self.feats.pass(seconds);
     }
 
     /// Sums up a long time in which the bots worked alone.
@@ -1191,6 +1312,7 @@ impl Game {
         self.power.pass(seconds);
         for _ in 0..slices as u32 {
             let flow = self.rates().over(slice, self.stock.ore);
+            self.records.edition.by_bots += flow.earned;
             self.earn(flow.earned);
             let used = Stock::ore(flow.ore_used);
             self.stock -= used;
@@ -1199,6 +1321,7 @@ impl Game {
             total += flow.earned;
             total -= used;
             self.build.pass(slice);
+            self.feats.pass(slice);
             bought.extend(self.run_errands());
         }
         self.build.pass_idle(seconds - worked);
@@ -1248,7 +1371,7 @@ impl Game {
             ore_used: flow.ore_used,
             power: self.power_view(),
             queue: self.owned.has(Upgrade::Queue).then(|| QueueView {
-                slots: self.owned.slots(),
+                slots: self.slots(),
                 upgrades: self.queue.clone(),
             }),
             offers: self.offers(),
@@ -1265,7 +1388,7 @@ impl Game {
                 unspent: self.unspent(),
                 pending: self.editions.pending(),
                 progress: self.progress(),
-                can_forget: self.editions.can_forget && !self.build.talents.is_empty(),
+                can_forget: self.can_forget() && !self.build.talents.is_empty(),
                 talents: Talent::ALL.map(|talent| TalentView {
                     talent,
                     price: talent.price(),
@@ -1305,7 +1428,7 @@ impl Game {
                 .owned
                 .is_open(GameId::Pipes)
                 .then(|| self.pipes.view(self.pipes_tools())),
-            main: self.main.view(&self.owned),
+            main: self.main.view(&self.owned, self.pressure()),
             nonogram: self
                 .owned
                 .is_open(GameId::Nonogram)
@@ -1317,13 +1440,25 @@ impl Game {
                 Some(Opening { game, at })
             }),
             helping: self.helpers.on,
+            feats: self.feats.view(),
             paid: self.paid,
         }
     }
 
+    pub fn records(&self) -> RecordsView {
+        self.records.view(Bests {
+            tile: self.merge.best,
+            bites: self.snake.best(),
+        })
+    }
+
     fn gallery_view(&self) -> Option<GalleryView> {
         let begun = self.owned.is_open(GameId::Nonogram) || self.gallery.total() > 0;
-        begun.then(|| self.gallery.view(self.owned.pictures(), self.stock.plates))
+        begun.then(|| {
+            let price = self.picture_price();
+            self.gallery
+                .view(self.owned.pictures(), price, self.stock.plates)
+        })
     }
 
     /// Nobody needs to know before the last game of the act is open.
@@ -1438,6 +1573,8 @@ impl Game {
             && self.gallery.is_valid()
             && self.power.is_valid(self.owned.sockets())
             && self.is_queue_valid()
+            && self.records.is_valid()
+            && self.feats.is_valid()
             && self.helpers.due.iter().all(|due| (0.0..1.0).contains(due))
     }
 
@@ -1454,16 +1591,8 @@ impl Game {
         };
     }
 
-    /// Fits an older game to how things are now. Call it before checking the game.
-    pub fn mend(&mut self) {
-        self.build.mend();
-        self.volumes.mend();
-    }
-
-    /// Restores what isn't saved, and opens games that didn't exist yet. Call it
-    /// once after loading.
+    /// Restores what isn't saved. Call it once after loading.
     pub fn wake(&mut self) {
-        self.open_games();
         self.hire();
     }
 }
@@ -1514,6 +1643,7 @@ pub struct View {
     pub power: Option<PowerView>,
     /// Missing until there is a queue.
     pub queue: Option<QueueView>,
+    pub feats: FeatsView,
     pub paid: Paid,
 }
 
@@ -1822,8 +1952,11 @@ mod tests {
         assert_eq!(game.act(surge(GameId::Tower)), Err(MoveError::TooExpensive));
         game.stock += Stock::charge(1e6);
         assert_eq!(game.act(surge(GameId::Snake)), Err(MoveError::NotNow));
+        let feats = game.feats.clone();
         let before = game.view();
         game.act(surge(GameId::Tower)).unwrap();
+        // It also earned some stamps.
+        game.feats = feats;
         let during = game.view();
         assert!((during.rates.hours / before.rates.hours - 3.0).abs() < 1e-9);
         assert_eq!(during.rates.alloy, before.rates.alloy);
@@ -2067,7 +2200,7 @@ mod tests {
         assert_eq!(view.stock, Stock::default());
         assert_eq!((view.merge, view.tower), (None, None));
         assert_eq!(view.snake, None);
-        assert_eq!(view.hand_pay, Each::all(1.2));
+        assert_eq!(view.hand_pay, Each::all(1.2 * view.feats.pay));
         assert_eq!(game.act(Action::Publish), Err(MoveError::NotNow));
         let price = |upgrade: Upgrade| {
             let offers = view.offers.iter();
@@ -2232,12 +2365,6 @@ mod tests {
                 .all(|offer| offer.upgrade != Upgrade::SudokuDesk)
         );
         assert!(game.is_valid());
-        // An older save with enough Acclaim gets it as well.
-        let mut old = game.clone();
-        old.owned = Owned::default();
-        old.sudoku = sudoku::Desk::default();
-        old.wake();
-        assert!(old.view().sudoku.is_some() && old.is_valid());
     }
 
     #[test]
@@ -2318,6 +2445,8 @@ mod tests {
         let before = game.view();
         assert_eq!(before.main, None);
         game.act(Action::Buy(Upgrade::Main)).unwrap();
+        // It also earned some stamps.
+        game.feats = Feats::default();
         let after = game.view();
         let stops = after.main.unwrap().stops;
         let games: Vec<GameId> = stops.iter().map(|stop| stop.game).collect();
@@ -2388,6 +2517,8 @@ mod tests {
             game.act(Action::Nonogram(nonogram::NonogramMove::Fill { cell }))
                 .unwrap();
         }
+        // It also earned some stamps.
+        game.feats = Feats::default();
         let after = game.view();
         assert_eq!(after.gallery.as_ref().unwrap().sets[0].pictures.len(), 1);
         let gain = |game: GameId| after.hand_pay[game] / before.hand_pay[game];

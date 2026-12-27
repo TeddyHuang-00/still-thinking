@@ -1,4 +1,4 @@
-//! Game rules for Back Page.
+//! Game rules for Still Thinking.
 //!
 //! The engine takes actions and returns state. It contains no browser code and
 //! no clock, and the same seed and actions always give the same result.
@@ -8,6 +8,7 @@ pub mod build;
 pub mod cells;
 pub mod crew;
 pub mod each;
+pub mod feats;
 pub mod gallery;
 pub mod game;
 pub mod grid;
@@ -19,6 +20,7 @@ pub mod nonogram;
 pub mod pay;
 pub mod pipes;
 pub mod power;
+pub mod records;
 pub mod rng;
 pub mod save;
 pub mod shop;

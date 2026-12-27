@@ -107,17 +107,16 @@ pub struct PipesPicture {
 /// The board being played, and the record so far.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Desk {
-    size: PipesSize,
-    #[serde(default)]
+    pub(crate) size: PipesSize,
     twisted: bool,
     network: Network,
     solution: Vec<Ends>,
     /// The tiles that water has reached at some point.
     reached: Vec<bool>,
-    loose: Vec<usize>,
+    pub(crate) loose: Vec<usize>,
     done: bool,
-    turns: u32,
-    fewest: u32,
+    pub(crate) turns: u32,
+    pub(crate) fewest: u32,
     rubber: u8,
     number: u32,
     solved: u32,

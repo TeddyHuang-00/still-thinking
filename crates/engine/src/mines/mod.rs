@@ -153,16 +153,14 @@ pub struct MinesView {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Desk {
     size: MinesSize,
-    #[serde(default)]
     density: Density,
-    #[serde(default)]
     twisted: bool,
     board: Board,
     number: u32,
     solved: u32,
     haul: f64,
-    chain: u32,
-    fuses: u8,
+    pub(crate) chain: u32,
+    pub(crate) fuses: u8,
     blasts: u8,
     /// Glittering squares that are still covered.
     veins: Vec<usize>,
@@ -288,6 +286,10 @@ impl Desk {
                 self.play(MinesMove::New { size, density }, tools, rng).ok()
             }
         }
+    }
+
+    pub fn has_wrong_flag(&self) -> bool {
+        self.board.has_wrong_flag()
     }
 
     /// Ore for a glittering square on this board.
