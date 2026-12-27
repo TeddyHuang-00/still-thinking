@@ -74,7 +74,9 @@
     {const has = $derived(feats.filter((feat) => got.includes(feat)).length)}
     <section class={{ full: has === feats.length }}>
       <h3>{name} <small>{album.got(has, feats.length)}</small></h3>
-      <p class="perk"><b>{album.perk}</b> {perk}</p>
+      <p class="perk">
+        {#if has === feats.length}<b>{album.perk}</b> {perk}{:else}{album.perkLater}{/if}
+      </p>
       {@render stamps(feats)}
     </section>
   {/each}

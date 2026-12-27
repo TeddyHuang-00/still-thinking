@@ -477,6 +477,7 @@ export const zh: Album = {
   moreSheets: '还会有新的一页。',
   pay: (pay) => `智能体收益 ×${times(pay)}`,
   perk: '集齐奖励',
+  perkLater: '集齐这一页，有惊喜。',
   secret: '隐藏贴纸',
   secretAbout: '它们不加收益，但每张都会送标题一个新词。点标题试试。',
   sheets: [

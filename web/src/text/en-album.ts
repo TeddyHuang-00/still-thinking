@@ -488,6 +488,7 @@ export const en = {
   moreSheets: 'More sheets will turn up.',
   pay: (pay: number) => `Agents earn ×${times(pay)}`,
   perk: 'Full sheet',
+  perkLater: 'There is a bonus for the full sheet.',
   secret: 'Secret stickers',
   secretAbout: 'They pay nothing, but each one lends the title a new word. Click the title.',
   sheets: [
