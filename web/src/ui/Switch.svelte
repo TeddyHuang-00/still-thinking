@@ -4,13 +4,21 @@
     /** A few more words, in small type. */
     note?: string
     on: boolean
+    /** Whether something else decides. */
+    fixed?: boolean
     onchange: (on: boolean) => void
   }
 
-  let { label, note, on, onchange }: Props = $props()
+  let { label, note, on, fixed = false, onchange }: Props = $props()
 </script>
 
-<button type="button" role="switch" aria-checked={on} onclick={() => onchange(!on)}>
+<button
+  type="button"
+  role="switch"
+  aria-checked={on}
+  aria-disabled={fixed}
+  onclick={() => !fixed && onchange(!on)}
+>
   <span>
     {label}
     {#if note}<small>{note}</small>{/if}
@@ -73,6 +81,14 @@
   [aria-checked='true'] .knob {
     background: var(--on-accent);
     translate: 1.35rem 0;
+  }
+
+  [aria-disabled='true'] {
+    cursor: default;
+  }
+
+  [aria-disabled='true'] .track {
+    opacity: 0.6;
   }
 
   @media (prefers-reduced-motion: reduce) {

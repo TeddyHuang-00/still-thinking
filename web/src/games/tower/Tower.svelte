@@ -22,9 +22,9 @@
   const board = $derived(desk.board)
 
   let lifted = $state<number>()
-  /** The height of the next tower. Follows the current one until it is changed. */
+  /** The height of the next tower, once the player has changed it. */
   let wanted = $state<number>()
-  const disks = $derived(wanted ?? board.disks)
+  const disks = $derived(wanted ?? engine.view!.next.disks)
 
   const canUndo = $derived(engine.level('towerUndo') > 0)
   const chips = $derived([

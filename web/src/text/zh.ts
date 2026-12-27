@@ -656,6 +656,7 @@ export const zh: Text = {
     level: (level, highest) =>
       highest === null || highest > 6 ? `${level} 级` : `${level} / ${highest}`,
     soon: (seconds) => `还要 ${duration(seconds)}`,
+    buyAll: (things) => `全部接受（${things}）`,
     queue: {
       heading: '队列',
       remove: (name, game) => `移出队列：${game}的${name}`,
@@ -804,6 +805,7 @@ export const zh: Text = {
     length: (seconds) => (seconds < 60 ? `${seconds} 秒` : `${seconds / 60} 分钟`),
     price,
     charge: ' 电量',
+    balanced: '由负载均衡决定',
   },
   gained: (name, value) => `+${amount(value)} ${name}`,
   chips: {
@@ -870,6 +872,7 @@ export const zh: Text = {
         ? `你离开了 ${duration(seconds)}，智能体干了其中的 ${duration(worked)}。`
         : `你离开了 ${duration(seconds)}，智能体一刻也没停。`,
     bought: '替你买了',
+    versions: (versions) => `期间自动开始了 ${versions} 个新版本。`,
     item: (name, times) => (times > 1 ? `${name} ×${times}` : name),
     close: '继续',
   },

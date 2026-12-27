@@ -43,9 +43,8 @@
       Object.entries(words.sizes).slice(0, engine.level('nonogramSizes') + 1),
     ) as Record<NonogramSize, string>,
   )
-  /** The largest size, unless the player picked another one. */
-  let size = $state<NonogramSize>()
-  const chosen = $derived(size && size in sizes ? size : (view.size ?? 'small'))
+  /** What is being painted has a size of its own if it belongs in the gallery. */
+  const chosen = $derived(view.size ?? engine.view!.next.nonogram)
   /** Whether the next board will be a picture for the gallery. */
   const waiting = $derived(
     engine.gallery!.sets.some((set) => set.onEasel) && (over || view.easel === null),
@@ -74,11 +73,10 @@
 
   function start(next: NonogramSize) {
     wanted = undefined
-    size = next
     play({ new: { size: next } })
   }
 
-  function ask(next = chosen) {
+  function ask(next = engine.view!.next.nonogram) {
     if (!over && view.cells.includes('#')) wanted = next
     else start(next)
   }

@@ -52,6 +52,12 @@ export function shortName(upgrade: Upgrade): string {
   return called[rest] ?? rest
 }
 
+const isAll = ([word]: string[]) => word !== undefined && ['all', '全部'].includes(plain(word))
+
+/** What is written next to a skill that somebody has. */
+const learnt = (on: boolean | null) =>
+  on === null ? later.progress.known : on ? later.progress.on : later.progress.off
+
 const onSale = (page: PageId): Offer[] =>
   page === 'progress'
     ? []
@@ -124,6 +130,7 @@ export function general(shell: Shell): Command[] {
   const plug = (on: boolean) => (words: string[]) => {
     if (!engine.power) return refuse(say.notYet)
     if (words.length === 0) return plugged()
+    if (engine.power.balanced) return refuse(`${text.power.balanced}.`)
     const name = choose(words[0]!, pluggable())
     const plug = plugs.find((plug) => (plug === 'hand' ? plug : folders[plug]) === name) as Plug
     engine.act({ plug: { plug, on } })
@@ -252,8 +259,14 @@ export function general(shell: Shell): Command[] {
       takes: saleNames()[0],
       about: say.about.buy,
       known: () => engine.hasStarted,
-      complete: saleNames,
+      complete: () => [...saleNames(), ...(engine.view!.bulk === null ? [] : ['all'])],
       run: (words) => {
+        const things = engine.view!.bulk
+        if (things !== null && isAll(words)) {
+          if (things === 0) refuse(say.tooDear)
+          engine.act('buyAll')
+          return say.bought(things)
+        }
         if (words.length === 0) return refuse(say.needsMore(`buy ${saleNames()[0] ?? 'yield'}`))
         const offer = offerFor(words, page, pages)
         if (!offer.affordable) {
@@ -407,26 +420,37 @@ export function general(shell: Shell): Command[] {
       about: say.about.learn,
       known: () => engine.knowsVersions,
       complete: () => {
-        const open = engine.build!.talents.filter(({ canLearn }) => canLearn)
-        return open.map(({ talent }) => plain(talent))
+        const { talents } = engine.build!
+        const open = talents.filter(({ canLearn, on }) => canLearn || on !== null)
+        const all = talents.filter(({ canLearn }) => canLearn).length > 1 ? ['all'] : []
+        return [...open.map(({ talent }) => plain(talent)), ...all]
       },
       run: (words) => {
         const { talents, unspent } = engine.build!
         if (words.length === 0) {
-          const row = ({ talent, price, known, canLearn }: (typeof talents)[number]): Row => ({
+          const row = ({ talent, price, known, canLearn, on }: (typeof talents)[number]): Row => ({
             run: `learn ${plain(talent)}`,
             name: plain(talent),
             about: `${text.lead(later.progress.talent[talent].name)}${later.progress.talent[talent].about}`,
-            note: known ? later.progress.known : later.progress.price(price),
-            soft: !canLearn,
+            note: known ? learnt(on) : later.progress.price(price),
+            soft: !canLearn && on === null,
           })
           return [line(later.progress.unspent(unspent), true), rows(talents.map(row))]
+        }
+        if (isAll(words)) {
+          if (!talents.some(({ canLearn }) => canLearn)) refuse(say.tooDear)
+          return void engine.act('learnAll')
         }
         const names = Object.fromEntries(
           talents.map(({ talent }) => [plain(talent), later.progress.talent[talent].name]),
         )
         const wanted = choose(words.join(' '), names)
-        const { talent, known, canLearn } = talents.find(({ talent }) => plain(talent) === wanted)!
+        const skill = talents.find(({ talent }) => plain(talent) === wanted)!
+        const { talent, known, canLearn, on } = skill
+        if (known && on !== null) {
+          engine.act({ use: { talent, on: !on } })
+          return on ? say.off : say.on
+        }
         if (known) refuse(say.learnt)
         if (!canLearn) refuse(say.tooDear)
         engine.act({ learn: talent })

@@ -732,6 +732,7 @@ export const en = {
     level: (level: number, highest: number | null) =>
       highest === null || highest > 6 ? `Level ${level}` : `${level} of ${highest}`,
     soon: (seconds: number) => `in ${duration(seconds)}`,
+    buyAll: (things: number) => `Accept all (${things})`,
     queue: {
       heading: 'Queue',
       remove: (name: string, game: string) => `Take out of the queue: ${name}, ${game}`,
@@ -883,6 +884,8 @@ export const en = {
     length: (seconds: number) => (seconds < 60 ? `${seconds} s` : `${seconds / 60} min`),
     price,
     charge: ' charge',
+    /** While a skill does the plugging. */
+    balanced: 'Decided by the load balancer',
   },
   gained: (name: string, value: number) => `+${amount(value)} ${name}`,
   /** Small notes on what is at work. Each opens a line that explains it. */
@@ -956,6 +959,10 @@ export const en = {
         ? `You were gone for ${duration(seconds)}. Your agents worked for ${duration(worked)} of it.`
         : `You were gone for ${duration(seconds)}, and your agents worked all the while.`,
     bought: 'Bought for you',
+    versions: (versions: number) =>
+      versions === 1
+        ? 'A new version has started meanwhile.'
+        : `${versions} new versions have started meanwhile.`,
     item: (name: string, times: number) => (times > 1 ? `${name} ×${times}` : name),
     close: 'Carry on',
   },

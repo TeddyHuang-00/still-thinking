@@ -112,9 +112,10 @@
     play({ new: { size: known, grade: fits ? grade : 'singles' } })
   }
 
-  /** Asks for another grid like this one, except for what is different. */
+  /** Asks for the next grid, except for what is different. */
   function ask(different: Partial<Grid> = {}) {
-    const grid = { size: view.size, grade: view.grade, ...different }
+    const { sudoku, grade } = engine.view!.next
+    const grid = { size: sudoku, grade, ...different }
     const begun = view.digits.some((digit, cell) => digit > 0 && !view.given[cell])
     if (view.status === 'playing' && begun) wanted = grid
     else start(grid)

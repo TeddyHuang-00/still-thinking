@@ -11,6 +11,7 @@
   const power = $derived(engine.power!)
   const on = $derived(power.plugged[plugs.indexOf(plug)]!)
   const note = $derived.by(() => {
+    if (power.balanced) return words.balanced
     const effect = plug === 'hand' ? words.hand : words.crew
     return effect(power.voltage, power.takes)
   })
@@ -22,6 +23,7 @@
     label={plug === 'hand' ? words.plugHand : words.plugCrew}
     {note}
     {on}
+    fixed={power.balanced}
     onchange={(on) => engine.act({ plug: { plug, on } })}
   />
 </div>

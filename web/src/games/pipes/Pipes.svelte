@@ -66,7 +66,7 @@
     play({ new: { size } })
   }
 
-  function ask(size = view.size) {
+  function ask(size = engine.view!.next.pipes) {
     if (!view.done && view.turns > 0) wanted = size
     else start(size)
   }

@@ -41,6 +41,36 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   openLessons: { name: 'Transfer learning', about: 'Your win trains the agents of every game.' },
   duet: { name: 'Look, no hands', about: 'Your copilots earn full pay when they play alone.' },
+  growth: {
+    name: 'Auto-update',
+    about: 'New boards take the best size there is. Pick another one, and it stays.',
+  },
+  bulk: { name: 'Accept all', about: 'One button buys everything you can afford.' },
+  routine: {
+    name: 'Settings sync',
+    about: 'Your sizes, plugs and queue come back in every new version.',
+  },
+  finish: { name: 'Autocomplete', about: 'The last fifth of your board solves itself.' },
+  reflex: {
+    name: 'Just in time',
+    about: 'A short turbo starts by itself where you play, while there is plenty of charge.',
+  },
+  opening: { name: 'Boilerplate', about: 'The first fifth of your board solves itself.' },
+  balance: { name: 'Load balancer', about: 'Charge goes wherever it earns the most.' },
+  printer: {
+    name: 'Nightly builds',
+    about: 'While you’re away, a new version starts once it doubles your parameters.',
+  },
+  curator: {
+    name: 'Photographic memory',
+    about: 'Memories come back by themselves, for up to half of your pixels.',
+  },
+  buyer: { name: 'Backlog', about: 'Buys every new tool as soon as you can afford it.' },
+  headStart: {
+    name: 'Ready for review',
+    about: 'After a break of 10 minutes, your boards are more than half solved.',
+  },
+  diploma: { name: 'Fine-tuning', about: 'What agents learn from your wins lasts twice as long.' },
 }
 
 /** The words for what comes much later, which are fetched with those pages. */
@@ -235,14 +265,29 @@ export const en = {
     unspent: (points: number) => `${count(points)} to spend`,
     price: (points: number) => (points === 1 ? '1 parameter' : `${count(points)} parameters`),
     known: 'Learnt',
+    on: 'On',
+    off: 'Off',
+    learnAll: 'Learn all of these',
     allKnown: 'All learnt',
     forget: 'Unlearn everything',
+    /** The first one is for everybody. */
     branches: [
+      { name: 'Tooling', about: 'Fewer clicks, however you play' },
       { name: 'Manual', about: 'For playing yourself' },
       { name: 'Autopilot', about: 'For letting it run' },
       { name: 'Pair programming', about: 'For a bit of both' },
     ],
     talent: talents,
+  },
+  /** Told once, after the first handover, and in one line from then on. */
+  edge: {
+    heading: 'This is as far as it goes, for now',
+    body: 'There is no new game after this one yet. Each generation takes longer than the last, on purpose, while more is being made. Take your time, nothing here runs out.',
+    how: 'To hear about it: on GitHub, choose Watch, Custom, Releases. A star helps others find the game.',
+    open: 'Open GitHub',
+    close: 'Keep going',
+    slow: 'Slow on purpose. More is on the way.',
+    more: 'Watch for updates',
   },
   volume: {
     about: 'It passes one trait on for good, and leaves one bug behind.',

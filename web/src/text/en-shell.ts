@@ -46,6 +46,8 @@ export const en = {
   unqueued: (name: string) => `${name} is out of the queue.`,
   queueFull: 'The queue is full.',
   learnt: 'You know that already.',
+  bought: (things: number) =>
+    things === 1 ? 'Bought 1 thing.' : `Bought ${count(things)} things.`,
   tooDear: 'Too expensive for now.',
   on: 'on',
   off: 'off',
@@ -109,7 +111,7 @@ export const en = {
     copilot: 'switch your copilot on or off',
     agents: 'who works for you',
     train: 'start the next version',
-    learn: 'learn a skill',
+    learn: 'learn a skill, or switch it on and off',
     forget: 'unlearn everything',
     generation: 'the long reset',
     rules: 'how to play this game',

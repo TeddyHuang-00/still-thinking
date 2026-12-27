@@ -129,8 +129,9 @@ function mines(): Command[] {
       complete: names({ ...(plots > 1 ? sizes : {}), ...densities }),
       run: (all) => {
         const [force, words] = forced(all)
-        let size = view.size in sizes ? view.size : 'small'
-        let density: Density = view.densities ? view.density : 'usual'
+        const { next } = engine.view!
+        let size = next.mines in sizes ? next.mines : 'small'
+        let density: Density = view.densities ? next.density : 'usual'
         for (const word of words) {
           const other = find(word, densities)
           if (other) density = other as Density
@@ -232,7 +233,7 @@ function tower(): Command[] {
       about: say.about.new,
       run: (words) => {
         const [, [word]] = forced(words)
-        const disks = word === undefined ? board.disks : Number(word)
+        const disks = word === undefined ? engine.view!.next.disks : Number(word)
         if (!(disks >= shortest && disks <= tallest && Number.isInteger(disks))) {
           refuse(say.between(shortest, tallest))
         }
@@ -342,8 +343,9 @@ function sudoku(): Command[] {
       }),
       run: (all) => {
         const [force, words] = forced(all)
-        let size = view.size in sizes ? view.size : ('small' as SudokuSize)
-        let grade: Technique = view.grade
+        const { next } = engine.view!
+        let size = next.sudoku in sizes ? next.sudoku : ('small' as SudokuSize)
+        let grade: Technique = next.grade
         for (const word of words) {
           const other = find(word, techniques)
           // Only the largest grids come in several grades.
@@ -435,7 +437,7 @@ function pipes(): Command[] {
       complete: Object.keys(sizes).length > 1 ? names(sizes) : undefined,
       run: (all) => {
         const [force, [word]] = forced(all)
-        const size = word === undefined ? view.size : choose(word, sizes)
+        const size = word === undefined ? engine.view!.next.pipes : choose(word, sizes)
         return another(!view.done && view.turns > 0, force, () =>
           engine.act({ pipes: { new: { size } } }),
         )
@@ -521,7 +523,7 @@ function nonogram(): Command[] {
       complete: Object.keys(sizes).length > 1 ? names(sizes) : undefined,
       run: (all) => {
         const [force, [word]] = forced(all)
-        const size = word === undefined ? (view.size ?? 'small') : choose(word, sizes)
+        const size = word === undefined ? engine.view!.next.nonogram : choose(word, sizes)
         return another(!over && view.cells.includes('#'), force, () =>
           engine.act({ nonogram: { new: { size } } }),
         )

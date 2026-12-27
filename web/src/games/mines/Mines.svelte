@@ -80,9 +80,10 @@
     })
   }
 
-  /** Asks for another board like this one, except for what is different. */
+  /** Asks for the next board, except for what is different. */
   function ask(different: Partial<Plot> = {}) {
-    const plot = { size: view.size, density: view.density, ...different }
+    const { mines, density } = engine.view!.next
+    const plot = { size: mines, density, ...different }
     if (view.status === 'playing') wanted = plot
     else start(plot)
   }

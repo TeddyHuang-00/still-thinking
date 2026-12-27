@@ -38,6 +38,7 @@ export type {
   SudokuView,
   Surge,
   Talent,
+  TalentView,
   Tally,
   Technique,
   Tile,

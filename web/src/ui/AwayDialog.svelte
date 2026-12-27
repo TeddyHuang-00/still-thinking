@@ -2,6 +2,7 @@
   import type { Absence, Stock, Upgrade } from '../engine/protocol'
   import { text } from '../text'
   import Button from './Button.svelte'
+  import BuyAll from './BuyAll.svelte'
   import Dialog from './Dialog.svelte'
   import Icon from './Icon.svelte'
   import { icons } from './icons'
@@ -23,6 +24,7 @@
 <Dialog heading={words.heading} {onclose}>
   {#snippet children(close)}
     <p>{words.about(absence.seconds, absence.worked)}</p>
+    {#if absence.editions > 0}<p>{words.versions(absence.editions)}</p>{/if}
     <dl>
       {#each changed as name (name)}
         <div>
@@ -45,7 +47,10 @@
         {/each}
       </ul>
     {/if}
-    <Button solid onclick={close}>{words.close}</Button>
+    <div class="next">
+      <Button solid onclick={close}>{words.close}</Button>
+      <BuyAll onbuy={close} />
+    </div>
   {/snippet}
 </Dialog>
 
@@ -88,15 +93,21 @@
     color: var(--accent);
   }
 
-  div {
+  dl > div {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     padding-block: 0.4rem;
   }
 
-  div + div {
+  dl > div + div {
     border-top: var(--line-width) solid var(--line);
+  }
+
+  .next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
   }
 
   dd {

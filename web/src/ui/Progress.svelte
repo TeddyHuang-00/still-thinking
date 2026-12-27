@@ -1,5 +1,6 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
+  import type { TalentView } from '../engine/protocol'
   import { text } from '../text'
   import { later } from '../text/later'
   import { appearance } from '../themes/appearance.svelte'
@@ -8,19 +9,30 @@
   import Gallery from './Gallery.svelte'
   import Icon from './Icon.svelte'
   import { icons } from './icons'
+  import PaneTitle from './PaneTitle.svelte'
   import Volume from './Volume.svelte'
 
   const build = $derived(engine.build!)
 
   const words = later.progress
   const terms = $derived(appearance.terms)
-  const branches = $derived.by(() => {
-    const length = build.talents.length / words.branches.length
-    return words.branches.map((branch, at) => ({
-      ...branch,
-      talents: build.talents.slice(at * length, (at + 1) * length),
-    }))
-  })
+  /** Skills in each branch that are shown from the start. The others come one at a time. */
+  const SHOWN = 5
+
+  const branches = $derived(
+    words.branches.map((branch, group) => {
+      const talents = build.talents.filter((talent) => talent.group === group)
+      const known = talents.filter(({ known }) => known).length
+      return { ...branch, talents: talents.slice(0, Math.max(SHOWN, known + 1)) }
+    }),
+  )
+  const open = $derived(build.talents.filter(({ canLearn }) => canLearn))
+  const total = $derived(open.reduce((sum, { price }) => sum + price, 0))
+
+  function press({ talent, canLearn, on }: TalentView) {
+    if (canLearn) engine.act({ learn: talent })
+    else if (on !== null) engine.act({ use: { talent, on: !on } })
+  }
 
   let asking = $state(false)
 
@@ -30,98 +42,124 @@
   }
 </script>
 
-{#if engine.volume?.ready}<Volume volume={engine.volume} />{/if}
+<div class="page">
+  {#if engine.volume?.ready}<Volume volume={engine.volume} />{/if}
 
-<section aria-labelledby="progress-heading">
-  <div class="edition">
-    <h2 id="progress-heading">{terms.edition(build.edition)}</h2>
-    <p><strong>{words.acclaim(build.acclaim, build.pay)}</strong></p>
-    <p class="soft">{words.about}</p>
-    <label>
-      <span>{words.next}</span>
-      <progress value={build.progress}></progress>
-    </label>
-    {#if engine.view!.opening}
-      {const { game, at } = $derived(engine.view!.opening)}
-      {const known = $derived((engine.volume?.number ?? 1) > 1)}
-      <p class="opening" style:--accent={known ? `var(--${game}-accent)` : undefined}>
-        {words.opening(known ? text.games[game] : undefined, at)}
-      </p>
-    {/if}
-    <Confirm
-      question={words.question(build.pending)}
-      confirm={terms.newEdition}
-      cancel={words.cancel}
-      {asking}
-      onconfirm={publish}
-      oncancel={() => (asking = false)}
-    >
-      <div class="publish">
-        <Button solid disabled={build.pending === 0} onclick={() => (asking = true)}>
-          {terms.newEdition}
-        </Button>
-        {#if build.pending > 0}<span>{words.gain(build.pending)}</span>{/if}
-      </div>
-    </Confirm>
-    {#if build.coming.length > 0}
-      <h3 class="coming">{words.coming}</h3>
-      <ul>
-        {#each build.coming as upgrade (upgrade)}
-          <li>
-            <Icon path={icons[upgrade]} />
-            <strong>{text.shop.upgrades[upgrade].name}</strong>
-            <span class="soft">{text.shop.upgrades[upgrade].effect(0, 1)}</span>
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  </div>
-
-  <div class="talents">
-    <div class="row">
-      <h3>{words.talents}</h3>
-      {#if build.talents.every(({ known }) => known)}
-        <span>{words.allKnown}</span>
-      {:else if build.acclaim > 0}
-        <span>{words.unspent(build.unspent)}</span>
+  <section aria-labelledby="progress-heading">
+    <div class="edition pane">
+      <PaneTitle name="training" />
+      <h2 id="progress-heading">{terms.edition(build.edition)}</h2>
+      <p><strong>{words.acclaim(build.acclaim, build.pay)}</strong></p>
+      <p class="soft">{words.about}</p>
+      <label>
+        <span>{words.next}</span>
+        <progress value={build.progress}></progress>
+      </label>
+      {#if engine.view!.opening}
+        {const { game, at } = $derived(engine.view!.opening)}
+        {const known = $derived((engine.volume?.number ?? 1) > 1)}
+        <p class="opening" style:--accent={known ? `var(--${game}-accent)` : undefined}>
+          {words.opening(known ? text.games[game] : undefined, at)}
+        </p>
       {/if}
-      {#if build.canForget && build.talents.some(({ known }) => !known)}
-        <Button onclick={() => engine.act('forget')}>{words.forget}</Button>
-      {/if}
-    </div>
-    <div class="tree">
-      {#each branches as branch (branch.name)}
-        <div class="branch">
-          <h4>{branch.name}</h4>
-          <p class="soft">{branch.about}</p>
-          {#each branch.talents as { talent, price, known, canLearn } (talent)}
-            <button
-              type="button"
-              data-talent={talent}
-              aria-disabled={!canLearn}
-              class={{ known }}
-              onclick={() => canLearn && engine.act({ learn: talent })}
-            >
-              <span class="name">{words.talent[talent].name}</span>
-              <span class="price">{known ? words.known : words.price(price)}</span>
-              <span class="about">{words.talent[talent].about}</span>
-            </button>
-          {/each}
+      <Confirm
+        question={words.question(build.pending)}
+        confirm={terms.newEdition}
+        cancel={words.cancel}
+        {asking}
+        onconfirm={publish}
+        oncancel={() => (asking = false)}
+      >
+        <div class="publish">
+          <Button solid disabled={build.pending === 0} onclick={() => (asking = true)}>
+            {terms.newEdition}
+          </Button>
+          {#if build.pending > 0}<span>{words.gain(build.pending)}</span>{/if}
         </div>
-      {/each}
+      </Confirm>
+      {#if build.coming.length > 0}
+        <h3 class="coming">{words.coming}</h3>
+        <ul>
+          {#each build.coming as upgrade (upgrade)}
+            <li>
+              <Icon path={icons[upgrade]} />
+              <strong>{text.shop.upgrades[upgrade].name}</strong>
+              <span class="soft">{text.shop.upgrades[upgrade].effect(0, 1)}</span>
+            </li>
+          {/each}
+        </ul>
+      {/if}
     </div>
-  </div>
-</section>
 
-{#if engine.volume && !engine.volume.ready}<Volume volume={engine.volume} />{/if}
-<!-- The pictures outlast the page they are painted on. -->
-{#if engine.gallery && !engine.nonogram}<Gallery />{/if}
+    <div class="talents pane">
+      <PaneTitle name="skills" />
+      <div class="row">
+        <h3>{words.talents}</h3>
+        {#if build.talents.every(({ known }) => known)}
+          <span>{words.allKnown}</span>
+        {:else if build.acclaim > 0}
+          <span>{words.unspent(build.unspent)}</span>
+        {/if}
+        {#if open.length > 1 && total <= build.unspent}
+          <Button solid onclick={() => engine.act('learnAll')}>{words.learnAll}</Button>
+        {/if}
+        {#if build.canForget && build.talents.some(({ known }) => !known)}
+          <Button onclick={() => engine.act('forget')}>{words.forget}</Button>
+        {/if}
+      </div>
+      <div class="tree">
+        {#each branches as branch (branch.name)}
+          <div class="branch">
+            <div class="about">
+              <h4>{branch.name}</h4>
+              <p>{branch.about}</p>
+            </div>
+            {#each branch.talents as skill (skill.talent)}
+              {const { talent, price, known, canLearn, on } = $derived(skill)}
+              <button
+                type="button"
+                data-talent={talent}
+                role={on === null ? undefined : 'switch'}
+                aria-checked={on ?? undefined}
+                aria-disabled={!canLearn && on === null}
+                class={{ known, resting: on === false }}
+                onclick={() => press(skill)}
+              >
+                <span class="name">{words.talent[talent].name}</span>
+                {#if on !== null}
+                  <span class="state">{on ? words.on : words.off}<i></i></span>
+                {:else}
+                  <span class="price">{known ? words.known : words.price(price)}</span>
+                {/if}
+                <span class="about">{words.talent[talent].about}</span>
+              </button>
+            {/each}
+          </div>
+        {/each}
+      </div>
+    </div>
+  </section>
+
+  {#if engine.volume && !engine.volume.ready}<Volume volume={engine.volume} />{/if}
+  <!-- The pictures outlast the page they are painted on. -->
+  {#if engine.gallery && !engine.nonogram}
+    <div class="pane"><PaneTitle name="memory" /><Gallery /></div>
+  {/if}
+</div>
 
 <style>
+  /* In themes with panes, these are as far from each other as all others. */
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap, 0);
+  }
+
   section {
     display: grid;
-    gap: 2rem;
-    padding-top: 1.25rem;
+    align-items: start;
+    gap: var(--gap, 2rem);
+    padding-top: var(--above, 1.25rem);
   }
 
   .edition,
@@ -143,6 +181,7 @@
 
   h4 {
     font: 700 1.1rem/1.2 var(--font-display);
+    color: var(--text);
   }
 
   .coming {
@@ -277,6 +316,46 @@
     box-shadow: inset 0.35rem 0 0 var(--text);
   }
 
+  .branch .resting {
+    border-color: var(--outline);
+    box-shadow: inset 0.35rem 0 0 var(--line);
+  }
+
+  /* A small switch, since the whole card is one. */
+  .state {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 600;
+  }
+
+  .state i {
+    display: flex;
+    width: 1.75rem;
+    height: 1rem;
+    padding: 2px;
+    border: calc(var(--line-width) * 1.5) solid var(--outline);
+    /* Round, unless the theme has no round corners. */
+    border-radius: calc(var(--radius) * 99);
+  }
+
+  .state i::after {
+    width: 50%;
+    border-radius: inherit;
+    background: var(--text-soft);
+    content: '';
+    transition: translate 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  [aria-checked='true'] .state i {
+    background: var(--text);
+  }
+
+  [aria-checked='true'] .state i::after {
+    background: var(--surface);
+    translate: 100%;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .branch [aria-disabled='false']:active {
       scale: 0.985;
@@ -293,12 +372,28 @@
     .tree {
       grid-template-columns: repeat(3, 1fr);
     }
+
+    /* What is for everybody lies across the three ways to play. */
+    .branch:first-child {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      column-gap: 1.5rem;
+      align-items: stretch;
+    }
+
+    .branch:first-child > .about {
+      grid-column: 1 / -1;
+    }
+
+    .branch:first-child button {
+      align-content: start;
+    }
   }
 
   @media (min-width: 72rem) {
     section {
       grid-template-columns: 20rem 1fr;
-      gap: 3rem;
+      gap: var(--gap, 3rem);
     }
   }
 </style>
