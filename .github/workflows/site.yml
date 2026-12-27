@@ -54,6 +54,8 @@ jobs:
       run:
         working-directory: web
     steps:
+      - run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
+        working-directory: .
       - uses: actions/checkout@v7.0.1
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -84,6 +86,9 @@ jobs:
           name: traces
           path: web/test-results
           retention-days: 7
+      # Whoever has the game open goes on with the files of an earlier release.
+      - run: node scripts/keep.mjs
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v5.0.1
         if: github.event_name != 'pull_request'
         with:
