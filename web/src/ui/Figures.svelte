@@ -52,6 +52,7 @@
     [words.streak, count(records.longestStreak)],
     ...(records.bests.tile > 0 ? [[words.tile, String(2 ** records.bests.tile)]] : []),
     ...(records.bests.bites > 0 ? [[words.bites, words.bitten(records.bests.bites)]] : []),
+    ...(records.bests.signal > 0 ? [[words.signal, words.passed(records.bests.signal)]] : []),
     ...(records.quickest === null ? [] : [[words.quickest, duration(records.quickest!)]]),
   ])
 </script>

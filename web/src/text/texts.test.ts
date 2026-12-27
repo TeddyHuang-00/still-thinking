@@ -1,7 +1,16 @@
 import { globSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
+import { sheets } from '../ui/feats'
+import * as en from './en'
+import * as enAlbum from './en-album'
+import * as enLater from './en-later'
+import * as enShell from './en-shell'
 import { duration, amount, setLanguage } from './format'
 import { best } from './speech.svelte'
+import * as zh from './zh'
+import * as zhAlbum from './zh-album'
+import * as zhLater from './zh-later'
+import * as zhShell from './zh-shell'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const words = ['./zh.ts', './zh-later.ts', './zh-album.ts'].map(read)
@@ -37,4 +46,25 @@ test.each([
 
 test('Chinese has none of the marks that the Latin fonts would draw too narrow', () => {
   for (const text of [...words, shell]) expect(text.match(/[“”‘’…]|——/g)).toBeNull()
+})
+
+/** Where every text stands, such as `sheets.3.name`. The compiler doesn't count lists. */
+const places = (part: unknown, path = ''): string[] =>
+  part !== null && typeof part === 'object'
+    ? Object.entries(part).flatMap(([key, inner]) => places(inner, `${path}.${key}`))
+    : [path]
+
+test.each([
+  ['the game', en.en, zh.zh],
+  ['later parts', enLater.en, zhLater.zh],
+  ['the album', enAlbum.en, zhAlbum.zh],
+  ['the command line', enShell.en, zhShell.zh],
+])('both languages have a text for everything: %s', (_, english, chinese) => {
+  // There may be more of some things, such as ways to say yes.
+  expect(places(chinese)).toEqual(expect.arrayContaining(places(english)))
+})
+
+test('every sheet of the album has a name', () => {
+  expect(enAlbum.en.sheets).toHaveLength(sheets.length)
+  expect(zhAlbum.zh.sheets).toHaveLength(sheets.length)
 })

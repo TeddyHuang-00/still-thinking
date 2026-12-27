@@ -69,6 +69,18 @@ export const sheets: Sheet[] = [
     feats: ['newGamePlus', 'deeper', 'allOfThem', 'allYourBase', 'contextWindow', 'balanced'],
   },
   {
+    colour: 'arrows',
+    from: 'arrows',
+    feats: [
+      'inTheKnee',
+      'forcePush',
+      'comingTogether',
+      'noScope',
+      'ifThisThenThat',
+      'rubeGoldberg',
+    ],
+  },
+  {
     colour: 'text',
     from: 'next',
     feats: ['avogadro', 'snap', 'monaLisa', 'groundhogDay', 'plotTwist', 'singularity'],

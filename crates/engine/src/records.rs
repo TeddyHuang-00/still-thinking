@@ -172,6 +172,8 @@ pub struct Bests {
     pub tile: u8,
     /// The most bites of a snake.
     pub bites: u32,
+    /// The most hooks that a signal has passed.
+    pub signal: u32,
 }
 
 /// What the player sees of it.

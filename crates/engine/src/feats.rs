@@ -116,24 +116,37 @@ pub enum Feat {
     NewGamePlus,
     /// Start a third.
     Deeper,
-    /// Solve boards of all seven games in one edition.
+    /// Solve boards of seven games in one edition.
     AllOfThem,
     /// Have 100 bots.
     AllYourBase,
     /// Make a 131072 tile.
     ContextWindow,
-    /// Have equally many bots in all seven crews, at least five each.
+    /// Have equally many bots in seven crews, at least five each.
     Balanced,
+
+    /// Send an arrow into another one.
+    InTheKnee,
+    /// Send one off by force.
+    ForcePush,
+    /// Free 25 arrows in a row, each with the one before.
+    ComingTogether,
+    /// Clear a huge board of Arrows without a mistake.
+    NoScope,
+    /// Write a hook.
+    IfThisThenThat,
+    /// Send a signal through five hooks.
+    RubeGoldberg,
 
     /// Have 6.02e23 of something.
     Avogadro,
-    /// Have all six perks.
+    /// Have all perks.
     Snap,
     /// Hang all 36 pictures.
     MonaLisa,
     /// Finish 100 editions.
     GroundhogDay,
-    /// Finish a volume with each of the seven twists.
+    /// Finish a volume with each of the twists.
     PlotTwist,
     /// Have a billion acclaim.
     Singularity,
@@ -205,11 +218,13 @@ pub enum Sheet {
     Living,
     /// Bots hurry for a while when the player comes back.
     Again,
+    /// Hooks need less rest.
+    Wiring,
     /// Everything pays far more.
     Beyond,
 }
 
-const SHEETS: usize = 10;
+const SHEETS: usize = 11;
 
 impl Feat {
     pub const ALL: [Self; SHEETS * SHEET + SECRETS] = [
@@ -267,6 +282,12 @@ impl Feat {
         Self::AllYourBase,
         Self::ContextWindow,
         Self::Balanced,
+        Self::InTheKnee,
+        Self::ForcePush,
+        Self::ComingTogether,
+        Self::NoScope,
+        Self::IfThisThenThat,
+        Self::RubeGoldberg,
         Self::Avogadro,
         Self::Snap,
         Self::MonaLisa,
@@ -345,6 +366,8 @@ pub const MISSED: f64 = 3600.0;
 /// How long they do, in seconds, and how much faster they are.
 const RUSH: f64 = 600.0;
 pub const HURRY: f64 = 2.0;
+/// The share of the rest that hooks still need with [`Sheet::Wiring`].
+pub const AWAKE: f64 = 0.5;
 
 /// The stamps that the player has.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -467,7 +490,8 @@ mod tests {
         for feat in Feat::ALL {
             feats.add(feat);
         }
-        assert_eq!((feats.bot_pay(), feats.pay()), (2.2, FAR));
+        assert!((feats.bot_pay() - 2.32).abs() < 1e-9);
+        assert_eq!(feats.pay(), FAR);
         assert!(feats.is_valid());
     }
 

@@ -2,6 +2,7 @@
 
 use super::Game;
 use crate::{
+    arrows::ArrowsSize,
     build::Talent,
     feats::{Feat, LUCKY, Sheet},
     gallery::Set,
@@ -18,6 +19,8 @@ use crate::{
 };
 
 const HOUR: f64 = 3600.0;
+/// How many games it takes to have been about everywhere.
+const SEVERAL: usize = 7;
 
 /// Research, all of it.
 const STUDIES: [Upgrade; 8] = [
@@ -80,7 +83,7 @@ impl Game {
                 .all(|study| study.highest(0) == Some(owned.level(study))),
             Feat::Agi => Talent::all().all(|talent| self.build.has(talent)),
             Feat::SeriesOfTubes => solved(GameId::Pipes) > 0,
-            Feat::DependencyHell => self.main.stops(owned, 0).len() == GameId::ALL.len(),
+            Feat::DependencyHell => self.main.stops(owned, 0).len() >= SEVERAL,
             Feat::RateLimited => {
                 let speed = self.drive().speed;
                 let mut games = GameId::ALL.into_iter();
@@ -91,12 +94,12 @@ impl Game {
             Feat::PixelPerfect => solved(GameId::Nonogram) >= 100,
             Feat::NewGamePlus => self.volumes.number >= 2,
             Feat::Deeper => self.volumes.number >= 3,
-            Feat::AllOfThem => records::solved_in(&self.records.edition) == GameId::ALL.len(),
+            Feat::AllOfThem => records::solved_in(&self.records.edition) >= SEVERAL,
             Feat::AllYourBase => bots() >= 100,
             Feat::ContextWindow => best() >= 17,
             Feat::Balanced => {
-                let first = owned.crew(GameId::Mines);
-                first >= 5 && crews().all(|crew| crew == first)
+                let alike = |size| crews().filter(|&crew| crew == size).count();
+                crews().any(|size| size >= 5 && alike(size) >= SEVERAL)
             }
             Feat::Avogadro => GameId::ALL
                 .into_iter()
@@ -168,6 +171,15 @@ impl Game {
         self.achieve(Feat::HappyAccident, slips > 0);
         self.achieve(Feat::BigPicture, huge);
         self.achieve(Feat::ZeroShot, huge && slips == 0);
+    }
+
+    /// Call it after a move of Arrows.
+    pub(super) fn judge_arrows(&mut self, won: bool) {
+        let desk = &self.arrows;
+        let (huge, bumps, longest) = (desk.size == ArrowsSize::Huge, desk.bumps, desk.longest);
+        self.achieve(Feat::InTheKnee, bumps > 0);
+        self.achieve(Feat::ComingTogether, longest >= 25);
+        self.achieve(Feat::NoScope, won && huge && bumps == 0);
     }
 
     pub(super) fn judge_absence(&mut self, seconds: f64, worked: f64) {

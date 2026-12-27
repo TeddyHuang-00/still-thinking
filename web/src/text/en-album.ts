@@ -219,7 +219,7 @@ const stamps: Record<Feat, Stamp> = {
   dependencyHell: {
     face: 'npm',
     name: 'Dependency hell',
-    how: 'Lead the pipeline through all seven games.',
+    how: 'Lead the pipeline through seven games.',
     quip: 'Touch one, and six of them break.',
   },
   measureTwice: {
@@ -324,7 +324,7 @@ const stamps: Record<Feat, Stamp> = {
   allOfThem: {
     face: '7/7',
     name: 'Gotta solve ’em all',
-    how: 'Solve all seven games in one version.',
+    how: 'Solve seven games in one version.',
     quip: 'Seven badges. The league will see you now.',
   },
   allYourBase: {
@@ -342,8 +342,45 @@ const stamps: Record<Feat, Stamp> = {
   balanced: {
     face: '1:1',
     name: 'Perfectly balanced',
-    how: 'Have equally many agents in all seven games, at least five each.',
+    how: 'Have equally many agents in seven games, at least five each.',
     quip: 'As all things should be.',
+  },
+
+  inTheKnee: {
+    face: '->|',
+    name: 'Took one to the knee',
+    how: 'Send an arrow into another one.',
+    quip: 'You used to be an adventurer, too.',
+  },
+  forcePush: {
+    face: '-f',
+    name: 'Force push',
+    how: 'Send an arrow off by force.',
+    quip: 'Somebody else’s work was in the way.',
+  },
+  comingTogether: {
+    face: '×25',
+    name: 'It’s all coming together',
+    how: 'Free 25 arrows in a row, each with the one before.',
+    quip: 'Oh yeah.',
+  },
+  noScope: {
+    face: '360°',
+    name: 'No scope',
+    how: 'Clear a huge board of Arrows without hitting anything.',
+    quip: 'Legolas stopped counting at 42.',
+  },
+  ifThisThenThat: {
+    face: 'if',
+    name: 'If this, then that',
+    how: 'Write a hook.',
+    quip: 'Cause, meet effect.',
+  },
+  rubeGoldberg: {
+    face: '>>>>>',
+    name: 'Rube Goldberg',
+    how: 'Send a signal through five hooks.',
+    quip: 'All that to buy an upgrade.',
   },
 
   avogadro: {
@@ -355,7 +392,7 @@ const stamps: Record<Feat, Stamp> = {
   snap: {
     face: '1/2',
     name: 'The snap',
-    how: 'Inherit all six traits.',
+    how: 'Inherit every trait.',
     quip: 'Half of your agents don’t feel so good.',
   },
   monaLisa: {
@@ -373,7 +410,7 @@ const stamps: Record<Feat, Stamp> = {
   plotTwist: {
     face: 'wontfix',
     name: 'It’s not a bug',
-    how: 'Finish seven generations with a bug.',
+    how: 'Finish a generation with every bug.',
     quip: 'It’s a feature. So are you.',
   },
   singularity: {
@@ -546,6 +583,7 @@ export const en = {
       name: 'Next of kin',
       perk: 'After an hour away, agents work twice as fast for ten minutes.',
     },
+    { name: 'Wired up', perk: 'Hooks need only half the rest.' },
     { name: 'Still here', perk: 'Everything pays ×7.' },
   ],
   earned: 'New sticker',
@@ -570,6 +608,8 @@ export const en = {
     tile: 'Highest 2048 tile',
     bites: 'Longest snake run',
     bitten: (bites: number) => (bites === 1 ? '1 bite' : `${count(bites)} bites`),
+    signal: 'Longest signal',
+    passed: (hooks: number) => (hooks === 1 ? '1 hook' : `${count(hooks)} hooks`),
     quickest: 'Quickest version',
     /** Until there is another generation. */
     first: 'Versions',

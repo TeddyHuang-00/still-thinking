@@ -210,7 +210,7 @@ const stamps: Record<Feat, Stamp> = {
   dependencyHell: {
     face: 'npm',
     name: '依赖地狱',
-    how: '让流水线串起全部七个游戏。',
+    how: '让流水线串起七个游戏。',
     quip: '动一个，坏六个。',
   },
   measureTwice: {
@@ -315,7 +315,7 @@ const stamps: Record<Feat, Stamp> = {
   allOfThem: {
     face: '7/7',
     name: '小孩子才做选择',
-    how: '同一个版本里，七个游戏各解开一盘。',
+    how: '同一个版本里，在七个游戏里各解开一盘。',
     quip: '我全都要。',
   },
   allYourBase: {
@@ -333,8 +333,45 @@ const stamps: Record<Feat, Stamp> = {
   balanced: {
     face: '1:1',
     name: '端水大师',
-    how: '七个游戏的智能体一样多，每个至少五个。',
+    how: '让七个游戏的智能体一样多，每个至少五个。',
     quip: '完美平衡，万物本该如此。',
+  },
+
+  inTheKnee: {
+    face: '->|',
+    name: '膝盖中了一箭',
+    how: '让一支箭头撞上别的箭头。',
+    quip: '你以前也是个冒险家。',
+  },
+  forcePush: {
+    face: '-f',
+    name: '强推',
+    how: '强行放走一支箭头。',
+    quip: '别人的提交，没了。',
+  },
+  comingTogether: {
+    face: '×25',
+    name: '一气呵成',
+    how: '连着放走 25 支箭头，每支都由上一支解开。',
+    quip: '如丝般顺滑。',
+  },
+  noScope: {
+    face: '360°',
+    name: '盲狙',
+    how: '清空一盘 12 × 15 的箭头，一次也没撞上。',
+    quip: '百步穿杨，说的就是你。',
+  },
+  ifThisThenThat: {
+    face: 'if',
+    name: '如果，那么',
+    how: '写一个钩子。',
+    quip: '因，这位是果。',
+  },
+  rubeGoldberg: {
+    face: '>>>>>',
+    name: '多米诺骨牌',
+    how: '让一个信号穿过五个钩子。',
+    quip: '费这么大劲，就为了买个升级。',
   },
 
   avogadro: {
@@ -346,7 +383,7 @@ const stamps: Record<Feat, Stamp> = {
   snap: {
     face: '1/2',
     name: '响指',
-    how: '集齐六项传承。',
+    how: '集齐所有传承。',
     quip: '六颗宝石齐了，一半智能体感觉不太舒服。',
   },
   monaLisa: {
@@ -364,7 +401,7 @@ const stamps: Record<Feat, Stamp> = {
   plotTwist: {
     face: '不修',
     name: '这不是 bug',
-    how: '带着 bug 完成七代。',
+    how: '每一种 bug，都带着它完成一代。',
     quip: '这是特性。你也是。',
   },
   singularity: {
@@ -532,6 +569,7 @@ export const zh: Album = {
     { name: '电子羊', perk: '记忆半价。' },
     { name: '未定义行为', perk: '每赢七盘，来一次短超频。' },
     { name: '薪火相传', perk: '离开一小时后回来，智能体十分钟内速度翻倍。' },
+    { name: '连锁反应', perk: '钩子只用歇一半时间。' },
     { name: '还在', perk: '一切收益 ×7。' },
   ],
   earned: '新贴纸',
@@ -556,6 +594,8 @@ export const zh: Album = {
     tile: '2048 最大方块',
     bites: '贪吃蛇最长一局',
     bitten: (bites) => `${count(bites)} 口`,
+    signal: '最长的信号',
+    passed: (hooks) => `${count(hooks)} 个钩子`,
     quickest: '最快的版本',
     first: '历次版本',
     editions: '这一代的各个版本',
