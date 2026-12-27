@@ -1,4 +1,4 @@
-# Back Page
+# Still Thinking
 
 An incremental game about a puzzle page that learns to solve itself. You solve puzzles by hand, hire bots to solve them for you, and connect the puzzles into a network where each one feeds the others.
 

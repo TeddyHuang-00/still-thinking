@@ -136,7 +136,7 @@ const ALONE: f64 = 0.25;
 /// What each point of acclaim adds to all pay.
 const ACCLAIM_PAY: f64 = 0.05;
 /// Lifetime earnings, in ore, for the first point of acclaim.
-const FIRST_ACCLAIM: f64 = 2.5e7;
+const FIRST_ACCLAIM: f64 = 4e7;
 /// The most that JavaScript can count exactly.
 pub const MOST_ACCLAIM: f64 = 9e15;
 
@@ -306,7 +306,8 @@ impl Game {
                 if !self.owned.has(Upgrade::Surge) || !self.power.can_surge(game, length) {
                     return Err(MoveError::NotNow);
                 }
-                self.spend(Stock::charge(self.surge_price(length)))?;
+                let price = power::surge_price(length, self.made());
+                self.spend(Stock::charge(price))?;
                 self.power.start_surge(game, length);
                 self.feats.add(Feat::UnlimitedPower);
             }
@@ -702,7 +703,7 @@ impl Game {
     }
 
     /// Moves that the helper makes in a second.
-    fn helper(&self, game: GameId) -> f64 {
+    pub fn helper(&self, game: GameId) -> f64 {
         let eager = if self.feats.is_full(Sheet::Learning) {
             EAGER
         } else {
@@ -720,48 +721,66 @@ impl Game {
         (pace > 0.0 && helps).then_some(pace)
     }
 
+    /// Moving tiles or disks at the same time as the player would only get in the way,
+    /// so helpers wait. Minesweeper is the exception.
+    pub fn waits(&self, game: GameId) -> bool {
+        game != GameId::Mines && self.build.is_busy()
+    }
+
     fn help(&mut self, seconds: f64) {
         for game in GameId::ALL {
             let rate = self.helper(game);
-            // Moving tiles or disks at the same time as the player would only get
-            // in the way.
-            let waits = game != GameId::Mines && self.build.is_busy();
-            if rate == 0.0 || !self.helpers.on[game] || waits {
+            if rate == 0.0 || !self.helpers.on[game] || self.waits(game) {
                 continue;
             }
             self.helpers.due[game] += seconds * rate;
             while self.helpers.due[game] >= 1.0 {
                 self.helpers.due[game] -= 1.0;
-                match game {
-                    GameId::Mines => self.help_mines(),
-                    GameId::Merge => self.help_merge(),
-                    GameId::Tower => self.help_tower(),
-                    GameId::Snake => self.help_snake(),
-                    GameId::Sudoku => self.help_sudoku(),
-                    GameId::Pipes => self.help_pipes(),
-                    GameId::Nonogram => self.help_nonogram(),
-                }
+                self.help_once(game);
             }
+        }
+    }
+
+    /// Lets the helper of a game make one move.
+    pub fn help_once(&mut self, game: GameId) {
+        match game {
+            GameId::Mines => self.help_mines(),
+            GameId::Merge => self.help_merge(),
+            GameId::Tower => self.help_tower(),
+            GameId::Snake => self.help_snake(),
+            GameId::Sudoku => self.help_sudoku(),
+            GameId::Pipes => self.help_pipes(),
+            GameId::Nonogram => self.help_nonogram(),
         }
     }
 
     /// Helpers know what the bots know, but never less than the basics and never
     /// how to guess.
-    fn help_mines(&mut self) {
+    fn mines_helper(&self) -> mines::solver::Skill {
         use mines::solver::Skill;
-        let skill = self.owned.mines_skill().clamp(Skill::Single, Skill::Pairs);
-        let tools = self.mines_tools();
+        self.owned.mines_skill().clamp(Skill::Single, Skill::Pairs)
+    }
+
+    fn merge_helper(&self) -> merge::bot::Skill {
+        use merge::bot::Skill;
+        self.owned.merge_skill().clamp(Skill::Corner, Skill::Search)
+    }
+
+    fn snake_helper(&self) -> snake::bot::Skill {
+        self.owned.snake_skill().max(snake::bot::Skill::Careful)
+    }
+
+    fn help_mines(&mut self) {
+        let (skill, tools) = (self.mines_helper(), self.mines_tools());
         if let Some(played) = self.mines.help(skill, &tools, &mut self.rng) {
             self.settle_mines(played);
         }
     }
 
     fn help_merge(&mut self) {
-        use merge::bot::Skill;
-        let skill = self.owned.merge_skill().clamp(Skill::Corner, Skill::Search);
         let tiles = self.merge.tiles();
         // Neither can fail in a way that matters: the helper simply waits.
-        if let Some(direction) = skill.choose(&tiles, &mut self.rng) {
+        if let Some(direction) = self.merge_helper().choose(&tiles, &mut self.rng) {
             let _ = self.slide(direction);
         } else if self.owned.has(Upgrade::MergeNext) && self.crews.orders.merging {
             let _ = self.deal();
@@ -777,9 +796,7 @@ impl Game {
     }
 
     fn help_snake(&mut self) {
-        use snake::bot::Skill;
-        let skill = self.owned.snake_skill().max(Skill::Careful);
-        let tools = self.snake_tools();
+        let (skill, tools) = (self.snake_helper(), self.snake_tools());
         if let Some(played) = self.snake.help(skill, &tools, &mut self.rng) {
             self.settle_snake(played);
         }
@@ -1084,6 +1101,15 @@ impl Game {
 
     /// Puts away everything that doesn't outlast an edition.
     fn clear(&mut self) {
+        self.clear_desks();
+        self.stock = Stock::default();
+        self.owned = Owned::default();
+        self.queue.clear();
+        self.crews = Crews::default();
+        self.power = Power::default();
+    }
+
+    fn clear_desks(&mut self) {
         let twisted = |game| self.volumes.is_twisted(game);
         self.mines.clear(twisted(GameId::Mines));
         self.merge.clear(twisted(GameId::Merge));
@@ -1095,11 +1121,6 @@ impl Game {
         self.sudoku.clear(twisted(GameId::Sudoku));
         self.pipes.clear(twisted(GameId::Pipes));
         self.nonogram.clear(twisted(GameId::Nonogram));
-        self.stock = Stock::default();
-        self.owned = Owned::default();
-        self.queue.clear();
-        self.crews = Crews::default();
-        self.power = Power::default();
     }
 
     /// Opens a new edition with whatever the player has earned the right to.
@@ -1193,19 +1214,16 @@ impl Game {
         }
     }
 
-    fn surge_price(&self, length: Length) -> f64 {
-        power::surge_price(length, self.made())
-    }
-
     /// How the bots do without any Charge.
     fn plain_drive(&self) -> Drive {
         let main = self.main.pay(&self.owned, self.pressure());
         let pictures = self.gallery.effect(Set::Garden);
+        let all = self.all_pay() * self.feats.bot_pay();
         Drive {
             pay: Each::new(|game| {
                 let learnt = self.owned.example(game) * self.owned.reasoning(game);
                 let twist = self.volumes.twist_pay(game);
-                self.all_pay() * learnt * self.build.bots(game) * main[game] * pictures * twist
+                all * learnt * self.build.bots(game) * main[game] * pictures * twist
             }),
             speed: Each::all(self.feats.hurry()),
             twist: self.volumes.twist,
@@ -1404,35 +1422,14 @@ impl Game {
                     .collect(),
             },
             night: self.night(),
-            mines: self.mines.view(&self.mines_tools()),
-            merge: self.owned.is_open(GameId::Merge).then(|| MergeDesk {
-                board: self.merge.view(self.owned.seeds()),
-                price: self.owned.board_price(),
-            }),
-            tower: self.owned.is_open(GameId::Tower).then(|| TowerDesk {
-                board: self.tower.view(),
-                shortest: SHORTEST,
-                tallest: self.owned.tallest(),
-                hint: self
-                    .owned
-                    .has(Upgrade::TowerGuide)
-                    .then(|| self.tower.tower.next())
-                    .flatten(),
-            }),
+            mines: self.mines_desk(),
+            merge: self.merge_desk(),
+            tower: self.tower_desk(),
             snake: self.snake_desk(),
-            sudoku: self
-                .owned
-                .is_open(GameId::Sudoku)
-                .then(|| self.sudoku.view(&self.sudoku_tools())),
-            pipes: self
-                .owned
-                .is_open(GameId::Pipes)
-                .then(|| self.pipes.view(self.pipes_tools())),
+            sudoku: self.sudoku_desk(),
+            pipes: self.pipes_desk(),
             main: self.main.view(&self.owned, self.pressure()),
-            nonogram: self
-                .owned
-                .is_open(GameId::Nonogram)
-                .then(|| self.nonogram.view()),
+            nonogram: self.nonogram_desk(),
             gallery: self.gallery_view(),
             volume: self.volume_view(),
             opening: GameId::ALL.into_iter().find_map(|game| {
@@ -1471,6 +1468,7 @@ impl Game {
         if !self.owned.has(Upgrade::Plug) {
             return None;
         }
+        let made = self.made();
         Some(PowerView {
             sockets: self.owned.sockets(),
             voltage: self.owned.voltage(),
@@ -1479,7 +1477,7 @@ impl Game {
             surge: self.owned.has(Upgrade::Surge).then(|| SurgeView {
                 pay: self.owned.surge(),
                 choices: Length::ALL.map(|length| {
-                    let price = self.surge_price(length);
+                    let price = power::surge_price(length, made);
                     SurgeChoice {
                         length,
                         seconds: length.seconds(),
@@ -1495,6 +1493,42 @@ impl Game {
                 }),
             }),
         })
+    }
+
+    pub fn mines_desk(&self) -> mines::MinesView {
+        self.mines.view(&self.mines_tools())
+    }
+
+    pub fn merge_desk(&self) -> Option<MergeDesk> {
+        self.owned.is_open(GameId::Merge).then(|| MergeDesk {
+            board: self.merge.view(self.owned.seeds()),
+            price: self.owned.board_price(),
+        })
+    }
+
+    pub fn tower_desk(&self) -> Option<TowerDesk> {
+        let guide = self.owned.has(Upgrade::TowerGuide);
+        self.owned.is_open(GameId::Tower).then(|| TowerDesk {
+            board: self.tower.view(),
+            shortest: SHORTEST,
+            tallest: self.owned.tallest(),
+            hint: guide.then(|| self.tower.tower.next()).flatten(),
+        })
+    }
+
+    pub fn sudoku_desk(&self) -> Option<sudoku::SudokuView> {
+        let open = self.owned.is_open(GameId::Sudoku);
+        open.then(|| self.sudoku.view(&self.sudoku_tools()))
+    }
+
+    pub fn pipes_desk(&self) -> Option<pipes::PipesView> {
+        let open = self.owned.is_open(GameId::Pipes);
+        open.then(|| self.pipes.view(self.pipes_tools()))
+    }
+
+    pub fn nonogram_desk(&self) -> Option<nonogram::NonogramView> {
+        let open = self.owned.is_open(GameId::Nonogram);
+        open.then(|| self.nonogram.view())
     }
 
     pub fn snake_desk(&self) -> Option<SnakeDesk> {
@@ -1518,6 +1552,18 @@ impl Game {
 
     pub fn paid(&self) -> Paid {
         self.paid
+    }
+
+    pub fn feats(&self) -> &Feats {
+        &self.feats
+    }
+
+    pub fn has(&self, upgrade: Upgrade) -> bool {
+        self.owned.has(upgrade)
+    }
+
+    pub fn is_twisted(&self, game: GameId) -> bool {
+        self.volumes.is_twisted(game)
     }
 
     pub fn offers(&self) -> Vec<Offer> {
@@ -2200,7 +2246,7 @@ mod tests {
         assert_eq!(view.stock, Stock::default());
         assert_eq!((view.merge, view.tower), (None, None));
         assert_eq!(view.snake, None);
-        assert_eq!(view.hand_pay, Each::all(1.2 * view.feats.pay));
+        assert_eq!(view.hand_pay, Each::all(1.2));
         assert_eq!(game.act(Action::Publish), Err(MoveError::NotNow));
         let price = |upgrade: Upgrade| {
             let offers = view.offers.iter();
