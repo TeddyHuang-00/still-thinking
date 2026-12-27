@@ -1,0 +1,506 @@
+<script lang="ts">
+  import { MediaQuery } from 'svelte/reactivity'
+  import { engine } from '../../engine/client.svelte'
+  import Console from '../../shell/Console.svelte'
+  import Palette from '../../shell/Palette.svelte'
+  import Stock from '../../shell/Stock.svelte'
+  import { stage } from '../../shell/tricks.svelte'
+  import { text } from '../../text'
+  import { shellWords as say } from '../../text/shell'
+  import Drain from '../../ui/Drain.svelte'
+  import Icon from '../../ui/Icon.svelte'
+  import { pageIcons } from '../../ui/icons'
+  import Title from '../../ui/Title.svelte'
+  import type { FrameProps } from '../types'
+
+  let { pages, page, onturn, tools, known, playing, children }: FrameProps = $props()
+
+  const SEARCH = 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L21 21'
+  const LOG = 'M5 4h14v16H5zM8.5 8.5h7M8.5 12h7M8.5 15.5h4'
+  const MENU = 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5'
+  /** Where the amounts are at the bottom, like all there is to know about a window. */
+  const wide = new MediaQuery('(min-width: 72rem)')
+  const KEYS = navigator.platform.startsWith('Mac') ? '⌘ K' : 'Ctrl K'
+  const icons: Partial<Record<string, string>> = { log: LOG, menu: MENU }
+
+  let console = $state<ReturnType<typeof Console>>()
+  let searching = $state(false)
+
+  function onkeydown(event: KeyboardEvent) {
+    if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k' || !playing) return
+    event.preventDefault()
+    if (!document.querySelector('dialog[open]')) searching = true
+  }
+</script>
+
+<svelte:window {onkeydown} />
+
+<div class={['window', { gone: stage.gone }]}>
+  <header>
+    <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+    <Title />
+    {#if playing && pages.length > 1}
+      <nav aria-label={text.pages}>
+        {#each pages as { id, name, hint, surge } (id)}
+          <button
+            type="button"
+            aria-current={id === page ? 'page' : undefined}
+            style:--accent={id === 'progress' ? 'var(--text)' : `var(--${id}-accent)`}
+            onclick={() => onturn(id)}
+          >
+            <span class={['icon', { hint: hint && id !== page }]}>
+              <Icon path={pageIcons[id]} />
+            </span>
+            <span class="name">{name}</span>
+            {#if surge && surge.left > 0}<span class="surge"><Drain {...surge} /></span>{/if}
+          </button>
+        {/each}
+      </nav>
+    {/if}
+    <div class="tools">
+      {#if playing}
+        <button type="button" title={say.palette} onclick={() => (searching = true)}>
+          <Icon path={SEARCH} />
+          <span class="visually-hidden">{say.palette}</span><kbd>{KEYS}</kbd>
+        </button>
+      {/if}
+      {#each tools as { id, name, icon, hint, press } (id)}
+        <button type="button" aria-label={name} title={name} class={{ hint }} onclick={press}>
+          <Icon path={icon ?? icons[id]!} />
+        </button>
+      {/each}
+    </div>
+  </header>
+
+  {#if !engine.saving}
+    <p class="warning" role="alert">{text.notSaving}</p>
+  {/if}
+
+  {#if playing && !wide.current}<section class="stock" aria-label={say.about.stock}>
+      <Stock {known} />
+    </section>{/if}
+
+  <main>{@render children()}</main>
+
+  {#if playing}
+    <footer>
+      <Console bind:this={console} {pages} {page} {onturn} {tools}>
+        {#snippet mark(folder, ok)}
+          <span class="path">~/{folder}</span> <span class={['sign', { bad: !ok }]}>❯</span>
+        {/snippet}
+      </Console>
+      {#if wide.current}<section class="stock" aria-label={say.about.stock}>
+          <Stock {known} />
+        </section>{/if}
+    </footer>
+  {/if}
+</div>
+
+{#if searching}
+  <Palette onclose={() => (searching = false)} ontype={() => console?.focus()} />
+{/if}
+
+<style>
+  .window {
+    --gap: 0.6rem;
+
+    display: grid;
+    grid-template: auto auto auto 1fr auto / minmax(0, 1fr);
+    min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    font-size: 0.9375rem;
+  }
+
+  header {
+    position: sticky;
+    z-index: 3;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+    min-width: 0;
+    padding: 0.5rem 0.9rem;
+    background: var(--background);
+  }
+
+  header :global(h1) {
+    flex: none;
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  /* The lights think instead. */
+  header :global(h1 i) {
+    display: none;
+  }
+
+  .lights {
+    display: flex;
+    flex: none;
+    gap: 0.5rem;
+  }
+
+  .lights i {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: #ff5f57;
+    animation: think 1.4s ease-in-out 3;
+  }
+
+  .lights i:nth-child(2) {
+    background: #febc2e;
+    animation-delay: 160ms;
+  }
+
+  .lights i:nth-child(3) {
+    background: #28c840;
+    animation-delay: 320ms;
+  }
+
+  @keyframes think {
+    40% {
+      opacity: 0.25;
+    }
+  }
+
+  nav {
+    display: flex;
+    flex: 1;
+    gap: 0.15rem;
+    min-width: 0;
+    padding: 0.2rem;
+    border-radius: 99rem;
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+  }
+
+  nav button {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-width: 2.6rem;
+    height: 2rem;
+    padding: 0 0.6rem;
+    overflow: hidden;
+    border: 0;
+    border-radius: 99rem;
+    background: none;
+    color: var(--text-soft);
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  [aria-current] {
+    background: color-mix(in srgb, var(--text) 14%, transparent);
+    color: var(--text);
+  }
+
+  .icon {
+    position: relative;
+    flex: none;
+    color: var(--accent);
+  }
+
+  .icon :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .surge {
+    position: absolute;
+    inset: auto 0.9rem 0.1rem;
+    display: grid;
+    height: 2px;
+  }
+
+  .surge > :global(span) {
+    background: var(--snake-accent);
+  }
+
+  .hint::after {
+    position: absolute;
+    top: -0.15rem;
+    right: -0.2rem;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--accent, var(--danger));
+    box-shadow: 0 0 0 2px var(--background);
+    content: '';
+  }
+
+  .tools {
+    display: flex;
+    flex: none;
+    gap: 0.1rem;
+    margin-left: auto;
+  }
+
+  .tools button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 2.1rem;
+    padding: 0 0.5rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    color: var(--text-soft);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .tools :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .tools .hint::after {
+    top: 0.35rem;
+    right: 0.3rem;
+  }
+
+  kbd {
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 0.8rem;
+    font-weight: 400;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tools button:hover,
+    nav button:hover {
+      color: var(--text);
+    }
+
+    .tools button:hover {
+      background: color-mix(in srgb, var(--text) 9%, transparent);
+    }
+  }
+
+  .warning {
+    padding: 0.5rem 0.9rem;
+    color: var(--danger);
+  }
+
+  .stock {
+    padding: 0.3rem 0.9rem;
+  }
+
+  /* Takes whatever is left, even if parts above it are missing. */
+  main {
+    grid-row: 4;
+    min-width: 0;
+    padding: 0.3rem 0.6rem 0.6rem;
+  }
+
+  footer {
+    grid-row: 5;
+    position: sticky;
+    z-index: 2;
+    bottom: 0;
+    padding: 0 0.6rem 0.6rem;
+    background: var(--background);
+  }
+
+  footer > :global(.console) {
+    padding: 0.35rem 0.4rem 0.35rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: calc(var(--radius) * 1.5);
+    background: var(--surface);
+  }
+
+  footer > :global(.console:focus-within) {
+    border-color: var(--outline);
+  }
+
+  /* Grows out of the line that it answers. */
+  footer :global(.console.open:not(.docked)) {
+    border-top-color: var(--surface);
+    border-radius: 0 0 calc(var(--radius) * 1.5) calc(var(--radius) * 1.5);
+  }
+
+  footer :global(.open:not(.docked) > .output) {
+    inset-inline: -1px;
+    border-width: 1px 1px 0;
+    border-color: var(--line);
+    border-radius: calc(var(--radius) * 1.5) calc(var(--radius) * 1.5) 0 0;
+  }
+
+  footer :global(.open:not(.docked):focus-within > .output) {
+    border-color: var(--outline);
+  }
+
+  .path {
+    color: var(--text-soft);
+  }
+
+  .sign {
+    color: var(--mines-accent);
+  }
+
+  .bad {
+    color: var(--danger);
+  }
+
+  .window :global(.pane) {
+    padding: 0.5rem 0.8rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: calc(var(--radius) * 1.5);
+    background: var(--surface);
+  }
+
+  .window :global(.pane > .title) {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 1.6rem;
+    margin-bottom: 0.35rem;
+    color: var(--text-soft);
+    font-size: 0.875rem;
+  }
+
+  .window :global(.pane h2) {
+    color: var(--text);
+    font-size: 0.9375rem;
+  }
+
+  .window :global(.pane h2::before) {
+    display: inline-block;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-right: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    content: '';
+  }
+
+  /* One pane after another is gone, and comes back. */
+  @media (prefers-reduced-motion: no-preference) {
+    .gone :global(.pane) {
+      animation: go 2.6s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    .gone :global(.pane:nth-child(2n)) {
+      animation-delay: 120ms;
+    }
+
+    .gone :global(.shop) {
+      animation-delay: 220ms;
+    }
+  }
+
+  @keyframes go {
+    20%,
+    75% {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+
+  @media (max-width: 71.99rem) {
+    header {
+      flex-wrap: wrap;
+    }
+
+    nav {
+      order: 1;
+      flex-basis: 100%;
+    }
+
+    kbd {
+      display: none;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .window {
+      --gap: 0.5rem;
+    }
+
+    header {
+      gap: 0.4rem 0.6rem;
+      padding: 0.4rem 0.6rem;
+    }
+
+    .lights {
+      gap: 0.35rem;
+    }
+
+    .lights i {
+      width: 0.6rem;
+      height: 0.6rem;
+    }
+
+    .stock {
+      padding-inline: 0.75rem;
+    }
+
+    main {
+      padding-inline: 0.4rem;
+    }
+
+    footer {
+      padding: 0 0.4rem 0.4rem;
+    }
+
+    /* Only the current tab has room for its name. */
+    nav button:not([aria-current]) .name {
+      position: absolute;
+      opacity: 0;
+    }
+
+    [aria-current] {
+      flex-grow: 3;
+    }
+
+    nav button {
+      min-width: 0;
+      height: 2.5rem;
+      padding-inline: 0.2rem;
+    }
+
+    .tools {
+      gap: 0;
+    }
+
+    .tools button {
+      height: 2.5rem;
+      padding-inline: 0.5rem;
+    }
+
+    .window :global(.pane) {
+      padding-inline: 0.6rem;
+    }
+  }
+
+  @media (min-width: 72rem) {
+    /* A window has nothing beside it. */
+    .window {
+      margin-inline: -1.5rem;
+    }
+
+    .stock {
+      padding: 0.35rem 0.3rem 0;
+      font-size: 0.875rem;
+    }
+
+    footer {
+      padding-bottom: 0.4rem;
+    }
+  }
+</style>
