@@ -14,21 +14,11 @@ import type { PageId } from '../ui/Nav.svelte'
 import { costs, soldOn } from '../ui/shop'
 import { tips } from '../ui/tips.svelte'
 import { choose, find, plain } from './choose'
+import { folders } from './folders'
+import { hookCommands } from './hooks'
 import { line, refuse, rows, type Command, type Reply, type Row } from './reply'
 import type { Shell } from './shell.svelte'
 import { amber } from './tricks.svelte'
-
-/** What each page is called here, in every language. */
-export const folders: Record<PageId, string> = {
-  mines: 'mines',
-  merge: '2048',
-  tower: 'hanoi',
-  snake: 'snake',
-  sudoku: 'sudoku',
-  pipes: 'pipes',
-  nonogram: 'nonogram',
-  progress: 'training',
-}
 
 export const QUESTION = 'question.txt'
 export const README = 'readme.txt'
@@ -465,6 +455,7 @@ export function general(shell: Shell): Command[] {
         engine.act('forget')
       },
     },
+    ...hookCommands(),
     {
       name: 'generation',
       about: say.about.generation,

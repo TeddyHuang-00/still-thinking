@@ -1,7 +1,9 @@
 /** The commands that play the board on the page. */
 import { engine } from '../engine/client.svelte'
+import { obstacle } from '../games/arrows/way'
 import { sight } from '../games/mines/sight.svelte'
 import type {
+  ArrowsSize,
   Density,
   Direction,
   GameId,
@@ -532,7 +534,67 @@ function nonogram(): Command[] {
   ]
 }
 
-const all: Record<GameId, () => Command[]> = { mines, merge, tower, snake, sudoku, pipes, nonogram }
+function arrows(): Command[] {
+  const view = engine.arrows!
+  const sizes = first<ArrowsSize>(later.arrows.sizes, engine.level('arrowsSizes') + 1)
+  const owner = (cell: number) =>
+    view.arrows.findIndex(({ cells, gone }) => !gone && cells.includes(cell))
+  return [
+    {
+      name: 'send',
+      also: ['launch', 'tap', 'go'],
+      takes: 'c4',
+      about: say.about.send,
+      run: (words) => {
+        if (view.done) refuse(say.over)
+        const cells = cellsAt(words, view)
+        const at = owner(cells[0]!)
+        if (at < 0) refuse(say.nothingThere)
+        const blocked = cells.length === 1 && obstacle(at, view)
+        for (const cell of cells) engine.act({ arrows: { launch: { cell } } })
+        // It counts, as it would with a tap.
+        if (blocked) return later.arrows.bumped
+      },
+    },
+    {
+      name: 'override',
+      also: ['force'],
+      takes: 'c4',
+      about: say.about.override,
+      known: () => view.force > 0,
+      run: ([word]) => {
+        if (view.done) refuse(say.over)
+        const cell = cellAt(word, view)
+        if (view.force === 0) refuse(say.noneLeft)
+        if (owner(cell) < 0) refuse(say.nothingThere)
+        engine.act({ arrows: { force: { cell } } })
+      },
+    },
+    {
+      name: 'new',
+      takes: Object.keys(sizes).length > 1 ? 'small' : undefined,
+      about: say.about.new,
+      complete: Object.keys(sizes).length > 1 ? names(sizes) : undefined,
+      run: (all) => {
+        const [force, [word]] = forced(all)
+        const size = word === undefined ? engine.view!.next.arrows : choose(word, sizes)
+        const begun = !view.done && view.arrows.some(({ gone }) => gone)
+        return another(begun, force, () => engine.act({ arrows: { new: { size } } }))
+      },
+    },
+  ]
+}
+
+const all: Record<GameId, () => Command[]> = {
+  mines,
+  merge,
+  tower,
+  snake,
+  sudoku,
+  pipes,
+  nonogram,
+  arrows,
+}
 
 /** What the board of a game understands right now. */
 export const boardCommands = (game: GameId): Command[] => (engine.isOpen(game) ? all[game]() : [])

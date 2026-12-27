@@ -34,6 +34,8 @@
         return { width: engine.pipes!.width, number: engine.pipes!.number }
       case 'nonogram':
         return { width: engine.nonogram!.side, number: engine.nonogram!.number }
+      case 'arrows':
+        return { width: engine.arrows!.width, number: engine.arrows!.number }
       default:
         return undefined
     }
@@ -41,7 +43,7 @@
   const width = $derived(board?.width ?? 0)
   const number = $derived(board?.number)
 
-  const grid = () => around?.querySelector('[role="grid"], .grid, .tower')
+  const grid = () => around?.querySelector('[role="grid"], .grid, .tower, [data-lattice]')
 
   /** Where columns or rows are, one after the other, given both edges of all cells. */
   const middles = (edges: [from: number, length: number][]) => {
@@ -49,12 +51,25 @@
     return [...all].sort(([a], [b]) => a - b).map(([from, length]) => from + length / 2)
   }
 
+  /** The first row and the first column of a board that is a single drawing. */
+  const squares = ({ left, top, width, height }: DOMRect, columns: number): DOMRect[] => {
+    const side = width / columns
+    const row = Array.from({ length: columns }, (_, x) => [x, 0] as const)
+    const column = Array.from({ length: Math.round(height / side) }, (_, y) => [0, y] as const)
+    return [...row, ...column].map(
+      ([x, y]) => new DOMRect(left + x * side, top + y * side, side, side),
+    )
+  }
+
   function measure() {
     if (!around || width === 0) return
     const { left, top, right } = around.getBoundingClientRect()
-    const boxes = Array.from(around.querySelectorAll('[data-cell], [data-peg], .hole'), (cell) =>
-      cell.getBoundingClientRect(),
-    )
+    const boxes =
+      game === 'arrows'
+        ? squares(grid()!.getBoundingClientRect(), width)
+        : Array.from(around.querySelectorAll('[data-cell], [data-peg], .hole'), (cell) =>
+            cell.getBoundingClientRect(),
+          )
     const pegs = game === 'tower'
     columns = middles(boxes.map((box) => [box.left - left, box.width]))
       .map((at, x) => ({ name: pegs ? String(x + 1) : column(x), at }))

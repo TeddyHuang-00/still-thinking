@@ -4,7 +4,8 @@
   import { shellWords as say } from '../text/shell'
   import { soldOn } from '../ui/shop'
   import { plain } from './choose'
-  import { folders, shortName } from './general'
+  import { folders } from './folders'
+  import { shortName } from './general'
   import type { Row } from './reply'
   import { shell } from './shell.svelte'
 

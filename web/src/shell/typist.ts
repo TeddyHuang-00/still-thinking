@@ -19,6 +19,8 @@ function solved(view: View, game: GameId): boolean {
       return view.tower?.board.done ?? false
     case 'pipes':
       return view.pipes?.done ?? false
+    case 'arrows':
+      return view.arrows?.done ?? false
     default:
       return false
   }
