@@ -22,8 +22,8 @@ declare global {
 async function openWithEars(page: Page) {
   await page.addInitScript(() => {
     window.tones = 0
-    const make = BaseAudioContext.prototype.createOscillator
-    BaseAudioContext.prototype.createOscillator = function () {
+    const make = BaseAudioContext.prototype.createBufferSource
+    BaseAudioContext.prototype.createBufferSource = function () {
       window.tones++
       window.chip = this
       return make.call(this)

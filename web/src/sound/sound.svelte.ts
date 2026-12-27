@@ -12,6 +12,8 @@ const STORAGE_KEY = 'still-thinking:sound'
 const CALM_AFTER_MS = 90_000
 const FADE_MS = 400
 const FETCH_AFTER_MS = 1000
+/** Long enough for everything to fade before the clock stops. */
+const LEAVE_MS = 120
 /** What didn't arrive is asked for again, but not with every touch. */
 const RETRY_AFTER_MS = 30_000
 /** A clock that stood still for this long has stopped. */
@@ -59,6 +61,7 @@ class Sound {
   #movedAt = 0
   #rest?: ReturnType<typeof setTimeout>
   #sleep?: ReturnType<typeof setTimeout>
+  #leave?: ReturnType<typeof setTimeout>
 
   /** Listens for the first touch, and for whatever happens in the game. */
   start() {
@@ -111,7 +114,8 @@ class Sound {
 
   #wake() {
     if (this.muted) return
-    this.#context ??= new AudioContext({ latencyHint: 'interactive' })
+    // The shortest delay leaves no time to spare, and a busy phone would crackle.
+    this.#context ??= new AudioContext({ latencyHint: 'balanced' })
     this.#fetch(this.#context)
     this.#revive(this.#context)
     this.#rouse()
@@ -161,9 +165,14 @@ class Sound {
 
   /** Sounds only while there is something to hear, and somebody to hear it. */
   #rouse() {
-    const wanted = !this.muted && !document.hidden && this.#scene
-    const change = wanted ? this.#context?.resume() : this.#context?.suspend()
-    change?.catch(() => {})
+    const wanted = Boolean(!this.muted && !document.hidden && this.#scene)
+    clearTimeout(this.#leave)
+    this.#band?.fade(!wanted)
+    if (wanted) this.#context?.resume().catch(() => {})
+    else {
+      const stop = () => this.#context?.suspend().catch(() => {})
+      this.#leave = setTimeout(stop, LEAVE_MS)
+    }
   }
 
   /** Somebody is there. */

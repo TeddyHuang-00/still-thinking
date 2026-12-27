@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { bits, pulse, rounded, staircase } from './chip'
+import { bits, pulse, rounded, sampled, staircase, type Wave } from './chip'
 import { effects, inKey, type Effect } from './effects'
 
 const names = Object.keys(effects) as Effect[]
@@ -70,5 +70,33 @@ test('nothing gets louder than a loudspeaker can play', () => {
   // Quiet sounds pass as they are.
   const middle = (curve.length - 1) / 2
   expect(curve[middle]).toBeCloseTo(0)
-  expect(curve[middle + 100]! / (100 / middle)).toBeCloseTo(3, 1)
+  expect(curve[middle + 100]! / (100 / middle)).toBeCloseTo(2, 1)
+})
+
+test('a sound begins and ends in silence', () => {
+  const loudest = (samples: Float32Array) => Math.max(...samples.map(Math.abs))
+  for (const wave of ['thin', 'quarter', 'square', 'triangle', 'noise'] as Wave[]) {
+    for (const [pitch, to] of [
+      [40, 40],
+      [72, 60],
+      [84, 96],
+    ] as const) {
+      for (const lasts of [0.01, 0.1, 0.8]) {
+        const samples = sampled({ wave, lasts, pitch, to, loud: 1, trembles: true }, 48000)
+        expect(samples.every(Number.isFinite)).toBe(true)
+        expect(loudest(samples)).toBeLessThan(1.25)
+        expect(loudest(samples.subarray(0, 10))).toBeLessThan(0.06)
+        expect(loudest(samples.subarray(-10))).toBeLessThan(0.01)
+      }
+    }
+  }
+})
+
+test('a note is as high as it says, at any sampling rate', () => {
+  for (const rate of [44100, 48000, 96000]) {
+    const samples = sampled({ wave: 'triangle', lasts: 1, pitch: 69, loud: 1 }, rate)
+    const whole = Array.from(samples.subarray(0, rate))
+    const ups = whole.filter((sample, at) => at > 0 && whole[at - 1]! < 0 && sample >= 0)
+    expect(Math.abs(ups.length - 440)).toBeLessThanOrEqual(1)
+  }
 })
