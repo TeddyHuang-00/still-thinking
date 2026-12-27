@@ -137,6 +137,16 @@ impl Power {
         self.plugged.retain(|&other| other != plug);
     }
 
+    /// The newest comes last.
+    pub fn plugged(&self) -> &[Plug] {
+        &self.plugged
+    }
+
+    /// Pulls every other plug.
+    pub fn plug_only(&mut self, plugs: Vec<Plug>) {
+        self.plugged = plugs;
+    }
+
     pub fn has(&self, plug: Plug) -> bool {
         self.plugged.contains(&plug)
     }

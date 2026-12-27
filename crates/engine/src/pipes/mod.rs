@@ -131,6 +131,12 @@ pub struct Played {
     pub won: bool,
 }
 
+/// The part of some things that is true, from 0 to 1.
+fn share(things: impl ExactSizeIterator<Item = bool>) -> f64 {
+    let all = things.len() as f64;
+    things.filter(|&thing| thing).count() as f64 / all
+}
+
 /// The most that saved turns multiply pay by.
 const MOST_THRIFT: f64 = 2.0;
 
@@ -201,9 +207,16 @@ impl Desk {
 
     /// Makes one turn that needs no luck, or lays out the next board if the
     /// player owns that. Returns `None` if there was nothing to do.
-    pub fn help(&mut self, skill: Skill, tools: Tools, rng: &mut Rng) -> Option<Played> {
+    /// The next board has the size `next`.
+    pub fn help(
+        &mut self,
+        skill: Skill,
+        next: PipesSize,
+        tools: Tools,
+        rng: &mut Rng,
+    ) -> Option<Played> {
         if self.done {
-            let size = self.size.min(tools.largest);
+            let size = next;
             let new = PipesMove::New { size };
             return tools
                 .next
@@ -233,6 +246,13 @@ impl Desk {
     /// How a tile would lie after a turn to the left.
     fn back(&self, cell: usize) -> Ends {
         turned(turned(turned(self.network.tiles[cell])))
+    }
+
+    /// How much of the board is solved, from 0 to 1, unless it is over.
+    pub fn done(&self) -> Option<f64> {
+        let wet = || self.network.wet(&self.loose);
+        let playing = !self.is_blank() && !self.done;
+        playing.then(|| share(wet().into_iter()))
     }
 
     /// Whether there has been no board yet.
@@ -527,11 +547,18 @@ mod tests {
         };
         let (mut desk, mut rng) = desk(PipesSize::Large, tools);
         for _ in 0..2_000 {
-            assert!(desk.help(Skill::Planner, tools, &mut rng).is_some());
+            assert!(
+                desk.help(Skill::Planner, desk.size, tools, &mut rng)
+                    .is_some()
+            );
         }
         assert!(desk.solved > 10);
         assert!(desk.turns <= desk.fewest);
-        while desk.help(Skill::Fitter, tools, &mut rng).is_some() && desk.solved < 100 {}
+        while desk
+            .help(Skill::Fitter, desk.size, tools, &mut rng)
+            .is_some()
+            && desk.solved < 100
+        {}
         assert!(!desk.done && desk.turns > 0, "some tiles need a trial");
     }
 
@@ -554,7 +581,7 @@ mod tests {
                 let _ = desk.play(PipesMove::Turn { cell, left: false }, tools, &mut rng);
             }
             let before = desk.turns;
-            while !desk.done && desk.help(skill, tools, &mut rng).is_some() {}
+            while !desk.done && desk.help(skill, desk.size, tools, &mut rng).is_some() {}
             assert!(desk.turns - before <= 3 * size.grid().area() as u32);
             assert!(desk.done || skill < Skill::Planner);
         }

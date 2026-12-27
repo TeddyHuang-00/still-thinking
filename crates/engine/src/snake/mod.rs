@@ -428,6 +428,10 @@ impl Desk {
         };
     }
 
+    pub const fn speed(&self) -> Speed {
+        self.speed
+    }
+
     /// Bites in this run.
     pub const fn bites(&self) -> u32 {
         self.bites

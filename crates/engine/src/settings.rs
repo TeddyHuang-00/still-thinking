@@ -1,0 +1,89 @@
+//! What the player has chosen, so that it can come back or make way for
+//! something better.
+
+use serde::{Deserialize, Serialize};
+
+use crate::{
+    mines::{Density, MinesSize},
+    nonogram::NonogramSize,
+    pipes::PipesSize,
+    power::Plug,
+    shop::{SHORTEST, Upgrade},
+    snake::Speed,
+    sudoku::{rules::SudokuSize, solver::Technique},
+    tower::plan::TALLEST,
+};
+
+/// The next board of each game.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+pub struct NextBoards {
+    pub mines: MinesSize,
+    pub density: Density,
+    pub disks: u8,
+    pub sudoku: SudokuSize,
+    pub grade: Technique,
+    pub pipes: PipesSize,
+    pub nonogram: NonogramSize,
+}
+
+/// Boards that the player asked for. Whatever is missing may grow.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Picks {
+    pub mines: Option<MinesSize>,
+    pub density: Option<Density>,
+    pub disks: Option<u8>,
+    pub sudoku: Option<SudokuSize>,
+    pub grade: Option<Technique>,
+    pub pipes: Option<PipesSize>,
+    pub nonogram: Option<NonogramSize>,
+    /// The board that Minesweeper bots work on.
+    pub plot: Option<MinesSize>,
+}
+
+impl Picks {
+    /// Lets everything grow again. How many mines there are is a matter of
+    /// taste.
+    pub fn let_grow(&mut self) {
+        *self = Self {
+            density: self.density,
+            ..Self::default()
+        };
+    }
+}
+
+/// What an earlier edition had, and this one hasn't yet.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Wishes {
+    pub plugs: Vec<Plug>,
+    pub queue: Vec<Upgrade>,
+    pub speed: Option<Speed>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Settings {
+    pub picks: Picks,
+    pub wishes: Wishes,
+}
+
+impl Settings {
+    /// Whether a saved game can have these. Loading checks this.
+    pub fn is_valid(&self) -> bool {
+        let Wishes { plugs, queue, .. } = &self.wishes;
+        plugs.len() <= Plug::ALL.len()
+            && queue.len() <= Upgrade::ALL.len()
+            && self
+                .picks
+                .disks
+                .is_none_or(|disks| (SHORTEST..=TALLEST).contains(&disks))
+    }
+}
+
+/// Adds what isn't there yet.
+pub fn join<T: Copy + PartialEq>(list: &mut Vec<T>, more: &[T]) {
+    for &one in more {
+        if !list.contains(&one) {
+            list.push(one);
+        }
+    }
+}

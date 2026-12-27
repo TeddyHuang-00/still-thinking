@@ -222,20 +222,35 @@ impl Desk {
 
     /// Writes one digit that follows from the grid, or lays out the next grid
     /// if the player owns that. Returns `None` if there was nothing to do.
-    pub fn help(&mut self, technique: Technique, tools: &Tools, rng: &mut Rng) -> Option<Played> {
+    /// The next grid is `next`.
+    pub fn help(
+        &mut self,
+        technique: Technique,
+        next: (SudokuSize, Technique),
+        tools: &Tools,
+        rng: &mut Rng,
+    ) -> Option<Played> {
         if self.status() == SudokuStatus::Playing {
             let Find { cell, digit } = self.notes().find(technique)?;
             return self
                 .play(SudokuMove::Write { cell, digit }, tools, rng)
                 .ok();
         }
-        let size = self.size.min(tools.largest);
-        let grade = self.grade.min(tools.hardest);
+        let (size, grade) = next;
         let new = SudokuMove::New { size, grade };
         tools
             .next
             .then(|| self.play(new, tools, rng).ok())
             .flatten()
+    }
+
+    /// How much of the grid is solved, from 0 to 1, unless it is over.
+    pub fn done(&self) -> Option<f64> {
+        let count = |digits: &[u8]| digits.iter().filter(|&&digit| digit > 0).count();
+        let given = count(&self.given);
+        let written = (count(&self.digits) - given) as f64;
+        let playing = !self.is_blank() && self.status() == SudokuStatus::Playing;
+        playing.then(|| written / (self.given.len() - given) as f64)
     }
 
     /// Whether there has been no board yet.
@@ -593,17 +608,36 @@ mod tests {
         let tools = Tools { next: true, ..BARE };
         let (mut desk, mut rng) = desk(SudokuSize::Large, &tools);
         while desk.solved < 2 {
-            assert!(desk.help(Technique::Singles, &tools, &mut rng).is_some());
+            assert!(
+                desk.help(
+                    Technique::Singles,
+                    (desk.size, desk.grade),
+                    &tools,
+                    &mut rng
+                )
+                .is_some()
+            );
         }
         let new = SudokuMove::New {
             size: SudokuSize::Large,
             grade: Technique::Wings,
         };
         desk.play(new, &tools, &mut rng).unwrap();
-        while desk.help(Technique::Singles, &tools, &mut rng).is_some() {}
+        while desk
+            .help(
+                Technique::Singles,
+                (desk.size, desk.grade),
+                &tools,
+                &mut rng,
+            )
+            .is_some()
+        {}
         assert_eq!(desk.status(), SudokuStatus::Playing);
         while desk.solved < 3 {
-            assert!(desk.help(Technique::Wings, &tools, &mut rng).is_some());
+            assert!(
+                desk.help(Technique::Wings, (desk.size, desk.grade), &tools, &mut rng)
+                    .is_some()
+            );
         }
         assert_eq!(desk.slips, 0);
     }

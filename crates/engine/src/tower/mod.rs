@@ -151,6 +151,17 @@ impl Tower {
         plan::next(&at, self.pegs.len() as u8, self.near)
     }
 
+    /// Whether so many moves are enough to finish the tower.
+    fn is_within(&self, moves: u32) -> bool {
+        let mut tower = self.clone();
+        (0..moves).any(|_| {
+            if let Some(step) = tower.next() {
+                tower.shift(step);
+            }
+            tower.is_done()
+        })
+    }
+
     /// Whether a loaded tower could have come from real play.
     pub fn is_valid(&self) -> bool {
         let mut disks: Vec<u8> = self.pegs.concat();
@@ -270,6 +281,17 @@ impl Desk {
         let peg = |place: u8| self.places.iter().position(|&at| at == place);
         let (from, to) = (peg(from)? as u8, peg(to)? as u8);
         Some(Carry { from, to })
+    }
+
+    /// How far the tower is, from 0 to 1, unless it is done. The last fifth
+    /// only begins once it is in sight, however many moves there were.
+    pub fn done(&self) -> Option<f64> {
+        /// Looking ahead takes time.
+        const FURTHEST: u32 = 30;
+        let fewest = self.tower.fewest_moves();
+        let share = f64::from(self.tower.moves) / f64::from(fewest);
+        let near = || self.tower.is_within((fewest / 5).clamp(1, FURTHEST));
+        (!self.tower.is_done()).then(|| if near() { 0.9 } else { share.min(0.79) })
     }
 
     /// The best next move, as the player sees it.

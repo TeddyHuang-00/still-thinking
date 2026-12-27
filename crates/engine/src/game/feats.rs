@@ -78,7 +78,7 @@ impl Game {
             Feat::Cogito => STUDIES
                 .into_iter()
                 .all(|study| study.highest(0) == Some(owned.level(study))),
-            Feat::Agi => Talent::ALL.into_iter().all(|talent| self.build.has(talent)),
+            Feat::Agi => Talent::all().all(|talent| self.build.has(talent)),
             Feat::SeriesOfTubes => solved(GameId::Pipes) > 0,
             Feat::DependencyHell => self.main.stops(owned, 0).len() == GameId::ALL.len(),
             Feat::RateLimited => {
@@ -264,7 +264,7 @@ mod tests {
                 g.leave(HOUR);
             }),
             (Feat::OneMoreTurn, |g| {
-                g.moved();
+                g.moved(GameId::Mines);
                 g.sitting = 3.0 * HOUR - 1.0;
                 g.watch(1.0);
             }),
@@ -345,7 +345,7 @@ mod tests {
     #[test]
     fn every_seventh_win_is_lucky() {
         let mut game = with_sheet(&rich(), Sheet::Living);
-        game.moved();
+        game.moved(GameId::Sudoku);
         for win in 1..=14 {
             assert!(!game.power.is_surging(GameId::Sudoku));
             game.win(GameId::Sudoku);

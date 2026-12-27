@@ -240,10 +240,12 @@ impl Desk {
     }
 
     /// Fills one square that follows from the clues, or lays out the next board
-    /// if the player owns that. Returns `None` if there was nothing to do.
+    /// of some `size` if the player owns that. Returns `None` if there was
+    /// nothing to do.
     pub fn help(
         &mut self,
         skill: Skill,
+        size: NonogramSize,
         easel: &Easel,
         tools: Tools,
         rng: &mut Rng,
@@ -277,12 +279,18 @@ impl Desk {
             }
             return None;
         }
-        let size = self.size.min(tools.largest);
         let new = NonogramMove::New { size };
         tools
             .next
             .then(|| self.play(new, easel, tools, rng).ok())
             .flatten()
+    }
+
+    /// How much of the picture is painted, from 0 to 1, unless it is over.
+    pub fn done(&self) -> Option<f64> {
+        let painted = || self.painted.count() as f64 / self.picture.cells.count() as f64;
+        let playing = !self.is_blank() && self.status() == NonogramStatus::Playing;
+        playing.then(painted)
     }
 
     /// Whether there has been no board yet.
@@ -659,7 +667,8 @@ mod tests {
         assert!(view.finished.iter().filter(|&&line| line).count() >= 2);
         let mut hung = None;
         while hung.is_none() {
-            let played = desk.help(Skill::Crossing, &easel, tools, &mut rng);
+            let size = desk.size;
+            let played = desk.help(Skill::Crossing, size, &easel, tools, &mut rng);
             hung = played.expect("the picture is fair").hung;
         }
         assert_eq!(hung, Some(7));
@@ -674,9 +683,15 @@ mod tests {
                 size: NonogramSize::Huge,
             };
             desk.play(new, &None, BARE, &mut rng).unwrap();
-            while desk.help(Skill::Glance, &None, BARE, &mut rng).is_some() {}
+            while desk
+                .help(Skill::Glance, desk.size, &None, BARE, &mut rng)
+                .is_some()
+            {}
             waited += u32::from(desk.status() == NonogramStatus::Playing);
-            while desk.help(Skill::Crossing, &None, BARE, &mut rng).is_some() {}
+            while desk
+                .help(Skill::Crossing, desk.size, &None, BARE, &mut rng)
+                .is_some()
+            {}
             assert_eq!((desk.status(), desk.slips), (NonogramStatus::Won, 0));
         }
         assert!(waited > 0);

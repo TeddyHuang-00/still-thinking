@@ -2,6 +2,7 @@
 
 mod errands;
 mod feats;
+mod routine;
 
 use std::{collections::BTreeMap, fmt};
 
@@ -24,6 +25,7 @@ use crate::{
     records::{Bests, Records, RecordsView},
     rng::Rng,
     save,
+    settings::{NextBoards, Settings},
     shop::{GameId, Owned, SHORTEST, Upgrade},
     snake,
     stock::Stock,
@@ -61,6 +63,8 @@ pub enum Action {
         length: Length,
     },
     Buy(Upgrade),
+    /// Buys whatever there is enough for, for players who may.
+    BuyAll,
     /// Buys something as soon as there is enough for it, or no longer does.
     Queue {
         upgrade: Upgrade,
@@ -74,6 +78,13 @@ pub enum Action {
         on: bool,
     },
     Learn(Talent),
+    /// Learns whatever there is enough for, the cheapest first.
+    LearnAll,
+    /// Switches a talent that works by itself on or off.
+    Use {
+        talent: Talent,
+        on: bool,
+    },
     /// Unlearns every talent. Possible once in each edition.
     Forget,
     /// Starts a new edition: trades this one's stock and upgrades for acclaim.
@@ -157,6 +168,8 @@ pub struct Absence {
     pub earned: Stock,
     /// Every level that was bought in that time.
     pub bought: Vec<Upgrade>,
+    /// How many editions began by themselves.
+    pub editions: u32,
 }
 
 /// The first edition and those after it.
@@ -238,6 +251,8 @@ pub struct Game {
     pub power: Power,
     /// What to buy as soon as there is enough for it.
     pub queue: Vec<Upgrade>,
+    #[serde(default)]
+    pub settings: Settings,
     pub records: Records,
     /// Achievements. They stay as well.
     pub feats: Feats,
@@ -248,6 +263,12 @@ pub struct Game {
     /// Seconds of play without a break, or of watching if this is negative.
     #[serde(skip)]
     sitting: f64,
+    /// The game in which the player made the last move.
+    #[serde(skip)]
+    hand: Option<GameId>,
+    /// Seconds until plugs are looked at again.
+    #[serde(skip)]
+    settled: f64,
 }
 
 /// The tower that every edition starts with.
@@ -284,26 +305,30 @@ impl Game {
             },
             power: Power::default(),
             queue: vec![],
+            settings: Settings::default(),
             records: Records::default(),
             feats: Feats::default(),
             // Everything is new to a new player.
             news: save::VERSION,
             paid: Paid::default(),
             sitting: 0.0,
+            hand: None,
+            settled: 0.0,
         }
     }
 
     pub fn act(&mut self, action: Action) -> Result<(), MoveError> {
         match action {
-            Action::Mines(action) => self.play_mines(action)?,
+            Action::Mines(action) => self.play_mines(action, true)?,
             Action::Merge(action) => self.play_merge(action)?,
             Action::Tower(action) => self.play_tower(action)?,
             Action::Snake(action) => self.play_snake(action)?,
-            Action::Sudoku(action) => self.play_sudoku(action)?,
-            Action::Pipes(action) => self.play_pipes(action)?,
-            Action::Nonogram(action) => self.play_nonogram(action)?,
+            Action::Sudoku(action) => self.play_sudoku(action, true)?,
+            Action::Pipes(action) => self.play_pipes(action, true)?,
+            Action::Nonogram(action) => self.play_nonogram(action, true)?,
             Action::Frame(set) => self.frame(set)?,
             Action::Lay { game, at } => self.lay(game, at)?,
+            Action::Plug { .. } if self.is_balanced() => return Err(MoveError::NotNow),
             Action::Plug { plug, on: true } => {
                 if self.owned.sockets() == 0 {
                     return Err(MoveError::NotNow);
@@ -321,6 +346,7 @@ impl Game {
                 self.feats.add(Feat::UnlimitedPower);
             }
             Action::Buy(upgrade) => self.buy(upgrade)?,
+            Action::BuyAll => self.buy_all()?,
             Action::Queue { upgrade, on: true } => self.enqueue(upgrade)?,
             Action::Queue { upgrade, on: false } => self.dequeue(upgrade),
             Action::Order(orders) => {
@@ -333,18 +359,24 @@ impl Game {
                 self.helpers.on[game] = on;
                 self.helpers.due[game] = 0.0;
             }
-            Action::Learn(talent) => {
-                if !self.build.can_learn(talent) {
+            Action::Learn(talent) => self.learn(talent)?,
+            Action::LearnAll => {
+                let next = |game: &Self| {
+                    let open = Talent::all().filter(|&talent| game.build.can_learn(talent));
+                    open.min_by_key(|talent| talent.price())
+                };
+                // The others still have to wait.
+                while let Some(talent) = next(self)
+                    && self.learn(talent).is_ok()
+                {}
+            }
+            Action::Use { talent, on } => {
+                if !self.build.switch(talent, on) {
                     return Err(MoveError::NotNow);
                 }
-                if talent.price() > self.unspent() {
-                    return Err(MoveError::TooExpensive);
-                }
-                self.refit(|game| {
-                    game.build.talents.insert(talent);
-                });
-                if talent == Talent::Veterans {
-                    self.set_up_desks(Self::call_veterans);
+                self.settled = 0.0;
+                if talent == Talent::Growth && on {
+                    self.grow();
                 }
             }
             Action::Forget => {
@@ -364,12 +396,34 @@ impl Game {
             }
             Action::Read(version) => self.news = version.clamp(self.news, save::VERSION),
         }
+        self.note(action);
+        self.adjust();
         self.take_stock();
         Ok(())
     }
 
+    fn learn(&mut self, talent: Talent) -> Result<(), MoveError> {
+        if !self.build.can_learn(talent) {
+            return Err(MoveError::NotNow);
+        }
+        if talent.price() > self.unspent() {
+            return Err(MoveError::TooExpensive);
+        }
+        self.refit(|game| {
+            game.build.talents.insert(talent);
+        });
+        match talent {
+            Talent::Veterans => self.set_up_desks(Self::call_veterans),
+            Talent::Growth => self.grow(),
+            Talent::Balance => self.settled = 0.0,
+            _ => {}
+        }
+        Ok(())
+    }
+
     /// Notes a move by hand.
-    pub const fn moved(&mut self) {
+    pub const fn moved(&mut self, game: GameId) {
+        self.hand = Some(game);
         self.records.edition.moves += 1;
         self.build.moved();
     }
@@ -447,10 +501,13 @@ impl Game {
         self.with_practice(self.owned.level(Upgrade::TowerLoose) as u8)
     }
 
-    fn play_mines(&mut self, action: mines::MinesMove) -> Result<(), MoveError> {
+    /// Makes a move, whether the player made it or something else did.
+    fn play_mines(&mut self, action: mines::MinesMove, by_hand: bool) -> Result<(), MoveError> {
         let tools = self.mines_tools();
         let played = self.mines.play(action, &tools, &mut self.rng)?;
-        self.moved();
+        if by_hand {
+            self.moved(GameId::Mines);
+        }
         self.settle_mines(played);
         Ok(())
     }
@@ -484,7 +541,7 @@ impl Game {
             merge::MergeMove::Undo => self.merge.undo()?,
             merge::MergeMove::Smash { cell } => self.merge.smash(cell)?,
         }
-        self.moved();
+        self.moved(GameId::Merge);
         Ok(())
     }
 
@@ -535,7 +592,7 @@ impl Game {
                 self.tower.undo()?;
             }
         }
-        self.moved();
+        self.moved(GameId::Tower);
         Ok(())
     }
 
@@ -573,7 +630,7 @@ impl Game {
         let played = self.snake.play(action, &tools, &mut self.rng)?;
         // Pausing often means that the player is about to do something else.
         if action != snake::SnakeMove::Pause {
-            self.moved();
+            self.moved(GameId::Snake);
         }
         self.settle_snake(played);
         Ok(())
@@ -587,13 +644,15 @@ impl Game {
         self.judge_snake();
     }
 
-    fn play_sudoku(&mut self, action: sudoku::SudokuMove) -> Result<(), MoveError> {
+    fn play_sudoku(&mut self, action: sudoku::SudokuMove, by_hand: bool) -> Result<(), MoveError> {
         if !self.owned.is_open(GameId::Sudoku) {
             return Err(MoveError::NotNow);
         }
         let tools = self.sudoku_tools();
         let played = self.sudoku.play(action, &tools, &mut self.rng)?;
-        self.moved();
+        if by_hand {
+            self.moved(GameId::Sudoku);
+        }
         self.settle_sudoku(played);
         Ok(())
     }
@@ -610,13 +669,15 @@ impl Game {
         }
     }
 
-    fn play_pipes(&mut self, action: pipes::PipesMove) -> Result<(), MoveError> {
+    fn play_pipes(&mut self, action: pipes::PipesMove, by_hand: bool) -> Result<(), MoveError> {
         if !self.owned.is_open(GameId::Pipes) {
             return Err(MoveError::NotNow);
         }
         let tools = self.pipes_tools();
         let played = self.pipes.play(action, tools, &mut self.rng)?;
-        self.moved();
+        if by_hand {
+            self.moved(GameId::Pipes);
+        }
         self.settle_pipes(played);
         Ok(())
     }
@@ -629,13 +690,19 @@ impl Game {
         }
     }
 
-    fn play_nonogram(&mut self, action: nonogram::NonogramMove) -> Result<(), MoveError> {
+    fn play_nonogram(
+        &mut self,
+        action: nonogram::NonogramMove,
+        by_hand: bool,
+    ) -> Result<(), MoveError> {
         if !self.owned.is_open(GameId::Nonogram) {
             return Err(MoveError::NotNow);
         }
         let (easel, tools) = (self.gallery.easel(), self.nonogram_tools());
         let played = self.nonogram.play(action, &easel, tools, &mut self.rng)?;
-        self.moved();
+        if by_hand {
+            self.moved(GameId::Nonogram);
+        }
         self.settle_nonogram(played);
         Ok(())
     }
@@ -747,6 +814,9 @@ impl Game {
 
     fn help(&mut self, seconds: f64) {
         for game in GameId::ALL {
+            if self.hurry(game, seconds) {
+                continue;
+            }
             let rate = self.helper(game);
             if rate == 0.0 || !self.helpers.on[game] || self.waits(game) {
                 continue;
@@ -759,16 +829,16 @@ impl Game {
         }
     }
 
-    /// Lets the helper of a game make one move.
-    pub fn help_once(&mut self, game: GameId) {
+    /// Lets the helper of a game make one move. Returns whether there was one.
+    pub fn help_once(&mut self, game: GameId) -> bool {
         match game {
-            GameId::Mines => self.help_mines(),
+            GameId::Mines => self.help_mines(self.mines_helper()),
             GameId::Merge => self.help_merge(),
             GameId::Tower => self.help_tower(),
             GameId::Snake => self.help_snake(),
-            GameId::Sudoku => self.help_sudoku(),
-            GameId::Pipes => self.help_pipes(),
-            GameId::Nonogram => self.help_nonogram(),
+            GameId::Sudoku => self.help_sudoku(self.owned.sudoku_skill()),
+            GameId::Pipes => self.help_pipes(self.owned.pipes_skill()),
+            GameId::Nonogram => self.help_nonogram(self.owned.nonogram_skill()),
         }
     }
 
@@ -788,59 +858,60 @@ impl Game {
         self.owned.snake_skill().max(snake::bot::Skill::Careful)
     }
 
-    fn help_mines(&mut self) {
-        let (skill, tools) = (self.mines_helper(), self.mines_tools());
-        if let Some(played) = self.mines.help(skill, &tools, &mut self.rng) {
-            self.settle_mines(played);
-        }
+    fn help_mines(&mut self, skill: mines::solver::Skill) -> bool {
+        let (next, tools) = (self.next_boards(), self.mines_tools());
+        let next = (next.mines, next.density);
+        let played = self.mines.help(skill, next, &tools, &mut self.rng);
+        played.map(|played| self.settle_mines(played)).is_some()
     }
 
-    fn help_merge(&mut self) {
+    fn help_merge(&mut self) -> bool {
         let tiles = self.merge.tiles();
         // Neither can fail in a way that matters: the helper simply waits.
         if let Some(direction) = self.merge_helper().choose(&tiles, &mut self.rng) {
-            let _ = self.slide(direction);
-        } else if self.owned.has(Upgrade::MergeNext) && self.crews.orders.merging {
-            let _ = self.deal();
+            self.slide(direction).is_ok()
+        } else {
+            let may = self.owned.has(Upgrade::MergeNext) && self.crews.orders.merging;
+            may && self.deal().is_ok()
         }
     }
 
-    fn help_tower(&mut self) {
+    fn help_tower(&mut self) -> bool {
         if let Some(step) = self.tower.tower.next() {
-            let _ = self.carry(step, false);
-        } else if self.owned.has(Upgrade::TowerNext) {
-            self.set_up(self.tower.tower.disks);
+            return self.carry(step, false).is_ok();
         }
+        let next = self.owned.has(Upgrade::TowerNext);
+        if next {
+            self.set_up(self.next_boards().disks);
+        }
+        next
     }
 
-    fn help_snake(&mut self) {
+    fn help_snake(&mut self) -> bool {
         let (skill, tools) = (self.snake_helper(), self.snake_tools());
-        if let Some(played) = self.snake.help(skill, &tools, &mut self.rng) {
-            self.settle_snake(played);
-        }
+        let played = self.snake.help(skill, &tools, &mut self.rng);
+        played.map(|played| self.settle_snake(played)).is_some()
     }
 
-    fn help_sudoku(&mut self) {
-        let tools = self.sudoku_tools();
-        let technique = self.owned.sudoku_skill();
-        if let Some(played) = self.sudoku.help(technique, &tools, &mut self.rng) {
-            self.settle_sudoku(played);
-        }
+    fn help_sudoku(&mut self, technique: sudoku::solver::Technique) -> bool {
+        let (next, tools) = (self.next_boards(), self.sudoku_tools());
+        let next = (next.sudoku, next.grade);
+        let played = self.sudoku.help(technique, next, &tools, &mut self.rng);
+        played.map(|played| self.settle_sudoku(played)).is_some()
     }
 
-    fn help_pipes(&mut self) {
-        let (skill, tools) = (self.owned.pipes_skill(), self.pipes_tools());
-        if let Some(played) = self.pipes.help(skill, tools, &mut self.rng) {
-            self.settle_pipes(played);
-        }
+    fn help_pipes(&mut self, skill: pipes::bot::Skill) -> bool {
+        let (next, tools) = (self.next_boards().pipes, self.pipes_tools());
+        let played = self.pipes.help(skill, next, tools, &mut self.rng);
+        played.map(|played| self.settle_pipes(played)).is_some()
     }
 
-    fn help_nonogram(&mut self) {
-        let (skill, easel) = (self.owned.nonogram_skill(), self.gallery.easel());
+    fn help_nonogram(&mut self, skill: nonogram::bot::Skill) -> bool {
+        let (size, easel) = (self.next_boards().nonogram, self.gallery.easel());
         let tools = self.nonogram_tools();
-        if let Some(played) = self.nonogram.help(skill, &easel, tools, &mut self.rng) {
-            self.settle_nonogram(played);
-        }
+        let rng = &mut self.rng;
+        let played = self.nonogram.help(skill, size, &easel, tools, rng);
+        played.map(|played| self.settle_nonogram(played)).is_some()
     }
 
     pub fn win(&mut self, game: GameId) {
@@ -1080,8 +1151,13 @@ impl Game {
             }
         }
         let habits = self.owned.has(Upgrade::Habits);
+        let kept = self.remember();
         self.build.turn_page();
         self.clear();
+        if let Some((settings, merging)) = kept {
+            self.settings = settings;
+            self.crews.orders.merging = merging;
+        }
         if habits {
             self.owned.add(Upgrade::Habits);
         }
@@ -1105,7 +1181,7 @@ impl Game {
         self.records.finish_volume(self.volumes.number, acclaim);
         self.volumes.turn(perk, twist);
         self.editions = Editions::default();
-        self.build = Build::default();
+        self.build.forget();
         self.main = Main::default();
         self.clear();
         self.begin();
@@ -1123,8 +1199,10 @@ impl Game {
         self.stock = Stock::default();
         self.owned = Owned::default();
         self.queue.clear();
+        self.settings = Settings::default();
         self.crews = Crews::default();
         self.power = Power::default();
+        self.settled = 0.0;
     }
 
     pub fn clear_desks(&mut self) {
@@ -1305,9 +1383,11 @@ impl Game {
             self.hang(number);
         }
         self.power.pass(seconds);
-        self.run_errands();
+        self.do_chores(seconds);
+        self.react();
         self.play_on(seconds);
         self.watch(seconds);
+        self.print_unseen();
         self.take_stock();
         self.keep_in_form();
         None
@@ -1322,6 +1402,7 @@ impl Game {
         self.sitting = 0.0;
         self.judge_absence(seconds, absence.worked);
         self.feats.welcome(seconds);
+        self.lay_the_table(seconds);
         self.take_stock();
         absence
     }
@@ -1345,6 +1426,7 @@ impl Game {
         let slice = worked / slices.max(1.0);
         let mut total = Stock::default();
         let mut bought = vec![];
+        let first = self.editions.number;
         // Nobody is there to make use of it.
         self.power.pass(seconds);
         for _ in 0..slices as u32 {
@@ -1359,7 +1441,8 @@ impl Game {
             total -= used;
             self.build.pass(slice);
             self.feats.pass(slice);
-            bought.extend(self.run_errands());
+            bought.extend(self.do_chores(slice));
+            self.print();
         }
         self.build.pass_idle(seconds - worked);
         self.keep_in_form();
@@ -1369,6 +1452,7 @@ impl Game {
             worked,
             earned: total,
             bought,
+            editions: self.editions.number - first,
         }
     }
 
@@ -1426,12 +1510,22 @@ impl Game {
                 pending: self.editions.pending(),
                 progress: self.progress(),
                 can_forget: self.can_forget() && !self.build.talents.is_empty(),
-                talents: Talent::ALL.map(|talent| TalentView {
-                    talent,
-                    price: talent.price(),
-                    known: self.build.has(talent),
-                    can_learn: self.build.can_learn(talent) && talent.price() <= self.unspent(),
-                }),
+                talents: Talent::all()
+                    .map(|talent| {
+                        let known = self.build.has(talent);
+                        let (price, group) = (talent.price(), talent.group());
+                        let can_learn = self.build.can_learn(talent) && price <= self.unspent();
+                        let switch = known && talent.can_rest();
+                        TalentView {
+                            talent,
+                            group,
+                            price,
+                            known,
+                            can_learn,
+                            on: switch.then(|| self.build.uses(talent)),
+                        }
+                    })
+                    .collect(),
                 pay: self.acclaim_pay(),
                 momentum: self.build.momentum(),
                 form: self.build.form,
@@ -1456,6 +1550,8 @@ impl Game {
                 Some(Opening { game, at })
             }),
             helping: self.helpers.on,
+            next: self.next_boards(),
+            bulk: self.bulk(),
             feats: self.feats.view(),
             news: self.news,
             paid: self.paid,
@@ -1493,6 +1589,7 @@ impl Game {
             sockets: self.owned.sockets(),
             voltage: self.owned.voltage(),
             plugged: Plug::ALL.map(|plug| self.power.has(plug)),
+            balanced: self.is_balanced(),
             takes: power::TAKE,
             surge: self.owned.has(Upgrade::Surge).then(|| SurgeView {
                 pay: self.owned.surge(),
@@ -1639,6 +1736,7 @@ impl Game {
             && self.gallery.is_valid()
             && self.power.is_valid(self.owned.sockets())
             && self.is_queue_valid()
+            && self.settings.is_valid()
             && self.records.is_valid()
             && self.feats.is_valid()
             && (1..=save::VERSION).contains(&self.news)
@@ -1706,6 +1804,11 @@ pub struct View {
     pub opening: Option<Opening>,
     /// Whether each helper is switched on, in the order of [`GameId`].
     pub helping: Each<bool>,
+    /// What the next board of each game is like.
+    pub next: NextBoards,
+    /// How many things on sale one press would buy. Missing until that is
+    /// possible.
+    pub bulk: Option<u32>,
     /// Missing until something can be plugged in.
     pub power: Option<PowerView>,
     /// Missing until there is a queue.
@@ -1744,6 +1847,8 @@ pub struct PowerView {
     pub voltage: f64,
     /// Whether each [`Plug`] is in, in their order.
     pub plugged: [bool; Plug::ALL.len()],
+    /// Whether that is out of the player's hands.
+    pub balanced: bool,
     /// The part of what the snakes make that each plug takes.
     pub takes: f64,
     /// Missing until surges are possible.
@@ -1817,7 +1922,7 @@ pub struct BuildView {
     /// How far along the next point is, from 0 to 1.
     pub progress: f64,
     pub can_forget: bool,
-    pub talents: [TalentView; Talent::ALL.len()],
+    pub talents: Vec<TalentView>,
     /// Multiplies everything, thanks to acclaim.
     pub pay: f64,
     /// Multiplies what bots earn, thanks to running for long.
@@ -1832,9 +1937,13 @@ pub struct BuildView {
 #[serde(rename_all = "camelCase")]
 pub struct TalentView {
     pub talent: Talent,
+    /// Which part of the tree it is in. The first one is for everybody.
+    pub group: usize,
     pub price: u64,
     pub known: bool,
     pub can_learn: bool,
+    /// Whether it is switched on. Missing if there is no switch.
+    pub on: Option<bool>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -2687,8 +2796,13 @@ mod tests {
         let before = uses(&game);
         assert!(before.iter().all(|&uses| uses > 0), "{before:?}");
         game.editions.acclaim = 2000;
-        for talent in &Talent::ALL[..4] {
-            game.act(Action::Learn(*talent)).unwrap();
+        for talent in [
+            Talent::Streak,
+            Talent::Rested,
+            Talent::Nerve,
+            Talent::SecondNature,
+        ] {
+            game.act(Action::Learn(talent)).unwrap();
         }
         assert_eq!(uses(&game), before.map(|uses| uses + 1));
         assert!(game.is_valid());

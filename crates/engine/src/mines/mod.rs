@@ -271,7 +271,14 @@ impl Desk {
 
     /// Makes one move that needs no luck, or lays out the next board if the
     /// player owns that. Returns `None` if there was nothing to do.
-    pub fn help(&mut self, skill: Skill, tools: &Tools, rng: &mut Rng) -> Option<Played> {
+    /// The next board is `next`.
+    pub fn help(
+        &mut self,
+        skill: Skill,
+        next: (MinesSize, Density),
+        tools: &Tools,
+        rng: &mut Rng,
+    ) -> Option<Played> {
         match self.board.status() {
             MinesStatus::Fresh => {
                 self.begin(self.board.middle(), tools, rng);
@@ -282,11 +289,16 @@ impl Desk {
             // Banks a full chain, because it can't grow any more.
             _ if self.chain >= LONGEST_CHAIN => self.play(MinesMove::Bank, tools, rng).ok(),
             _ => {
-                let size = self.size.min(tools.largest);
-                let density = self.density;
+                let (size, density) = next;
                 self.play(MinesMove::New { size, density }, tools, rng).ok()
             }
         }
+    }
+
+    /// How much of the board is solved, from 0 to 1, unless it is over.
+    pub fn done(&self) -> Option<f64> {
+        let safe = self.board.grid().area() - usize::from(self.board.mines());
+        (!self.board.is_over()).then(|| self.board.dug() as f64 / safe as f64)
     }
 
     pub fn has_wrong_flag(&self) -> bool {
@@ -682,7 +694,9 @@ mod tests {
             MinesStatus::Fresh,
             "it stops the player"
         );
-        desk.help(Skill::Single, &tools, &mut Rng::new(3)).unwrap();
+        let next = (MinesSize::Small, Density::Usual);
+        desk.help(Skill::Single, next, &tools, &mut Rng::new(3))
+            .unwrap();
         assert_eq!(desk.view(&BARE).status, MinesStatus::Playing);
 
         let mut desk = flagged();
@@ -731,8 +745,9 @@ mod tests {
         };
         let (mut desk, mut rng) = (Desk::default(), Rng::new(7));
         let (mut solved, mut banked, mut veins) = (0, 0, 0);
+        let next = (MinesSize::Small, Density::Usual);
         while solved < 60 {
-            let played = desk.help(Skill::Pairs, &tools, &mut rng).unwrap();
+            let played = desk.help(Skill::Pairs, next, &tools, &mut rng).unwrap();
             if let Some(outcome) = played.ended {
                 assert!(outcome.won);
                 desk.settle(true, 1.0, true, 0.0);

@@ -223,6 +223,7 @@ fn damaged_saves_are_refused_without_crashing() {
         ),
         swap(r#""due":[0"#, r#""due":[7"#),
         swap(r#""news":2"#, r#""news":3"#),
+        swap(r#""disks":null"#, r#""disks":200"#),
     ];
     for text in bad {
         assert_ne!(text, good, "the edit must change something");

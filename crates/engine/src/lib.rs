@@ -23,6 +23,7 @@ pub mod power;
 pub mod records;
 pub mod rng;
 pub mod save;
+pub mod settings;
 pub mod shop;
 pub mod snake;
 pub mod stock;

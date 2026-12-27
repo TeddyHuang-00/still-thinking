@@ -1,10 +1,18 @@
 //! Purchases that happen by themselves: old tools, the queue and the foreman.
 
 use super::{Game, MoveError};
-use crate::{build::Talent, shop::Upgrade, stock::Stock};
+use crate::{
+    build::Talent,
+    shop::{GameId, Upgrade},
+    stock::Stock,
+};
 
 /// The foreman may spend this share of what is in stock on one thing.
 const PETTY: f64 = 0.1;
+/// Seconds between two looks at the plugs.
+const LOOK: f64 = 30.0;
+/// The most things that one press buys. Prices rise too fast for more.
+const MOST: usize = 1000;
 
 impl Game {
     /// Puts something on the queue. Tools leave it when they are bought. What
@@ -40,12 +48,25 @@ impl Game {
             && (1..queue.len()).all(|at| !queue[..at].contains(&queue[at]))
     }
 
-    /// Buys all that needs no player, and returns it.
-    pub(super) fn run_errands(&mut self) -> Vec<Upgrade> {
+    /// Does all that needs no player, and returns what it has bought.
+    pub(super) fn do_chores(&mut self, seconds: f64) -> Vec<Upgrade> {
+        let bought = self.run_errands();
+        self.curate();
+        self.settled -= seconds;
+        if self.settled <= 0.0 {
+            self.settled = LOOK;
+            self.balance();
+        }
+        bought
+    }
+
+    fn run_errands(&mut self) -> Vec<Upgrade> {
+        self.adjust();
         let mut bought = vec![];
         while let Some(upgrade) = self
             .old_habit()
             .or_else(|| self.next_queued())
+            .or_else(|| self.next_tool())
             .or_else(|| self.petty())
         {
             if self.buy(upgrade).is_err() {
@@ -53,7 +74,71 @@ impl Game {
             }
             bought.push(upgrade);
         }
+        if !bought.is_empty() {
+            self.adjust();
+        }
         bought
+    }
+
+    /// Buys whatever there is enough for: tools first, then the cheapest.
+    pub(super) fn buy_all(&mut self) -> Result<(), MoveError> {
+        if !self.build.has(Talent::Bulk) {
+            return Err(MoveError::NotNow);
+        }
+        for _ in 0..MOST {
+            let next = self.cheapest(true).or_else(|| self.cheapest(false));
+            let Some(upgrade) = next else { break };
+            self.buy(upgrade)?;
+        }
+        Ok(())
+    }
+
+    /// How many things that would buy, without counting further levels.
+    pub(super) fn bulk(&self) -> Option<u32> {
+        let known = self.build.has(Talent::Bulk);
+        known.then(|| self.within_reach().count() as u32)
+    }
+
+    /// Everything on sale for which there is enough, unless a tool on the queue
+    /// needs the same.
+    fn within_reach(&self) -> impl Iterator<Item = Upgrade> {
+        let all = Upgrade::ALL.into_iter();
+        all.filter(|&upgrade| self.is_for_sale(upgrade) && self.can_afford(upgrade, 1.0))
+            .filter(|&upgrade| !self.is_saved_for(upgrade))
+    }
+
+    fn cheapest(&self, tool: bool) -> Option<Upgrade> {
+        self.within_reach()
+            .filter(|upgrade| upgrade.terms().tool == tool)
+            .min_by(|&a, &b| self.value(a).total_cmp(&self.value(b)))
+    }
+
+    /// What the next level costs, to compare it with others.
+    fn value(&self, upgrade: Upgrade) -> f64 {
+        self.price(upgrade).map_or(0.0, Stock::value)
+    }
+
+    /// Whether something would take what a tool on the queue is waiting for.
+    fn is_saved_for(&self, upgrade: Upgrade) -> bool {
+        let Some(price) = self.price(upgrade) else {
+            return false;
+        };
+        let tools = self.queue.iter().filter(|queued| queued.terms().tool);
+        let mut prices = tools.filter_map(|&queued| self.price(queued));
+        prices.any(|queued| {
+            GameId::ALL.into_iter().any(|game| {
+                let left = self.stock.made_in(game) - price.made_in(game);
+                price.made_in(game) > 0.0 && queued.made_in(game) > left
+            })
+        })
+    }
+
+    /// The next tool for somebody who has all of them bought.
+    fn next_tool(&self) -> Option<Upgrade> {
+        self.build
+            .uses(Talent::Buyer)
+            .then(|| self.cheapest(true))
+            .flatten()
     }
 
     /// A tool from an earlier edition that can come back.
@@ -73,13 +158,12 @@ impl Game {
     fn next_queued(&self) -> Option<Upgrade> {
         let affordable = self.queue.iter().copied();
         let affordable = affordable.filter(|&upgrade| self.can_afford(upgrade, 1.0));
-        let price = |upgrade| self.price(upgrade).map_or(0.0, Stock::value);
-        affordable.min_by(|&a, &b| price(a).total_cmp(&price(b)))
+        affordable.min_by(|&a, &b| self.value(a).total_cmp(&self.value(b)))
     }
 
     /// Whatever only raises a number and costs little.
     fn petty(&self) -> Option<Upgrade> {
-        if !self.build.has(Talent::Foreman) {
+        if !self.build.uses(Talent::Foreman) {
             return None;
         }
         Upgrade::ALL.into_iter().find(|&upgrade| {
@@ -185,13 +269,50 @@ mod tests {
     }
 
     #[test]
+    fn one_press_buys_all_but_what_the_queue_is_waiting_for() {
+        let mut game = queueing(1);
+        game.stock = Stock::ore(1e9);
+        assert_eq!(game.act(Action::BuyAll), Err(MoveError::NotNow));
+        game.build.talents.insert(Talent::Bulk);
+        game.editions.acclaim = 1000;
+        let mut saving = game.clone();
+        assert_eq!(game.bulk(), Some(game.within_reach().count() as u32));
+        game.act(Action::BuyAll).unwrap();
+        assert_eq!(game.bulk(), Some(0));
+        assert!(game.owned.has(Upgrade::MinesPlots) && game.owned.level(Upgrade::MinesYield) > 9);
+        assert!(!game.offers().iter().any(|offer| offer.affordable));
+        assert!(game.is_valid());
+
+        saving.stock = Stock::ore(1e5);
+        for upgrade in [Upgrade::MinesFlags, Upgrade::MinesChain] {
+            saving.act(Action::Buy(upgrade)).unwrap();
+        }
+        queue(&mut saving, Upgrade::MinesPlots).unwrap();
+        let before = saving.stock;
+        saving.act(Action::BuyAll).unwrap();
+        assert_eq!(saving.stock, before, "there isn't enough for both");
+    }
+
+    #[test]
+    fn a_buyer_gets_every_tool() {
+        let mut game = queueing(1);
+        game.stock = Stock::ore(1e6);
+        assert_eq!(game.run_errands(), []);
+        game.build.talents.insert(Talent::Buyer);
+        let bought = game.run_errands();
+        assert!(bought.contains(&Upgrade::MinesFlags) && bought.contains(&Upgrade::MinesChain));
+        assert!(bought.iter().all(|upgrade| upgrade.terms().tool));
+    }
+
+    #[test]
     fn the_foreman_buys_numbers_but_never_tools_or_dear_things() {
         let mut game = Game::new(1);
         game.cheat(1e5);
         for upgrade in [Upgrade::MinesChord, Upgrade::MinesCrew] {
             game.act(Action::Buy(upgrade)).unwrap();
         }
-        game.build.talents.extend(&Talent::ALL[5..8]);
+        let branch = [Talent::Momentum, Talent::Veterans, Talent::Foreman];
+        game.build.talents.extend(branch);
         game.editions.acclaim = 2000;
         assert!(game.is_valid());
         game.stock = Stock::ore(1e5);

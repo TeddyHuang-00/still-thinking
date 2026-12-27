@@ -6,7 +6,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::{each::Each, shop::GameId};
 
-/// Three branches of five. Each talent needs the one before it in its branch.
+/// One group for everybody, and three branches in which each talent needs the
+/// one before it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
@@ -42,41 +43,122 @@ pub enum Talent {
     OpenLessons,
     /// Binding: helpers earn full pay when nobody plays along.
     Duet,
+    /// Everybody: new boards are as large as they can be.
+    Growth,
+    /// Everybody: one press buys all there is enough for.
+    Bulk,
+    /// Everybody: the next edition starts with the choices made in this one.
+    Routine,
+    /// Hand: the end of a board solves itself.
+    Finish,
+    /// Hand: surges start by themselves.
+    Reflex,
+    /// Hand: so does the start of a board.
+    Opening,
+    /// Machine: plugs go where they earn the most.
+    Balance,
+    /// Machine: new editions start by themselves while nobody is there.
+    Printer,
+    /// Machine: so do the pictures of the gallery.
+    Curator,
+    /// Binding: tools are bought as soon as there is enough for them.
+    Buyer,
+    /// Binding: boards are half solved after a break.
+    HeadStart,
+    /// Binding: what a win teaches lasts for twice as long.
+    Diploma,
 }
 
-/// How many talents a branch has.
-const BRANCH: usize = 5;
+type Group = &'static [(Talent, u64)];
+
+/// Every talent with the Acclaim to learn it. Only those of the first group can
+/// be learnt in any order.
+static GROUPS: [Group; 4] = [
+    &[
+        (Talent::Growth, 5),
+        (Talent::Bulk, 30),
+        (Talent::Routine, 150),
+    ],
+    &[
+        (Talent::Streak, 3),
+        (Talent::Rested, 15),
+        (Talent::Nerve, 75),
+        (Talent::SecondNature, 300),
+        (Talent::Virtuoso, 1000),
+        (Talent::Finish, 6000),
+        (Talent::Reflex, 60_000),
+        (Talent::Opening, 600_000),
+    ],
+    &[
+        (Talent::Momentum, 3),
+        (Talent::Veterans, 15),
+        (Talent::Foreman, 75),
+        (Talent::NightShift, 300),
+        (Talent::LongHaul, 1000),
+        (Talent::Balance, 6000),
+        (Talent::Printer, 60_000),
+        (Talent::Curator, 600_000),
+    ],
+    &[
+        (Talent::Apprentices, 3),
+        (Talent::SharedNotes, 15),
+        (Talent::Rounds, 75),
+        (Talent::OpenLessons, 300),
+        (Talent::Duet, 1000),
+        (Talent::Buyer, 6000),
+        (Talent::HeadStart, 60_000),
+        (Talent::Diploma, 600_000),
+    ],
+];
 
 impl Talent {
-    pub const ALL: [Self; 3 * BRANCH] = [
-        Self::Streak,
-        Self::Rested,
-        Self::Nerve,
-        Self::SecondNature,
-        Self::Virtuoso,
-        Self::Momentum,
-        Self::Veterans,
-        Self::Foreman,
-        Self::NightShift,
-        Self::LongHaul,
-        Self::Apprentices,
-        Self::SharedNotes,
-        Self::Rounds,
-        Self::OpenLessons,
-        Self::Duet,
-    ];
+    /// Group by group, from the cheapest to the dearest.
+    pub fn all() -> impl Iterator<Item = Self> {
+        let groups = GROUPS.iter().copied().flatten();
+        groups.map(|&(talent, _)| talent)
+    }
 
-    const fn tier(self) -> usize {
-        self as usize % BRANCH
+    /// The group that it belongs to, and its place there.
+    fn place(self) -> (usize, usize) {
+        let places = GROUPS.iter().enumerate().find_map(|(group, talents)| {
+            let at = talents.iter().position(|&(talent, _)| talent == self)?;
+            Some((group, at))
+        });
+        places.unwrap_or_default()
+    }
+
+    /// The first group is for everybody.
+    pub fn group(self) -> usize {
+        self.place().0
     }
 
     /// Acclaim to learn it.
-    pub const fn price(self) -> u64 {
-        [3, 15, 75, 300, 1000][self.tier()]
+    pub fn price(self) -> u64 {
+        let (group, at) = self.place();
+        GROUPS[group][at].1
     }
 
     pub fn needs(self) -> Option<Self> {
-        (self.tier() > 0).then(|| Self::ALL[self as usize - 1])
+        let (group, at) = self.place();
+        (group > 0 && at > 0).then(|| GROUPS[group][at - 1].0)
+    }
+
+    /// Whether it does something in the player's place, and can be told not to.
+    pub const fn can_rest(self) -> bool {
+        matches!(
+            self,
+            Self::Foreman
+                | Self::Growth
+                | Self::Routine
+                | Self::Finish
+                | Self::Reflex
+                | Self::Opening
+                | Self::Balance
+                | Self::Printer
+                | Self::Curator
+                | Self::Buyer
+                | Self::HeadStart
+        )
     }
 }
 
@@ -112,6 +194,9 @@ const STILL_PLAYING: f64 = 60.0;
 #[serde(rename_all = "camelCase")]
 pub struct Build {
     pub talents: BTreeSet<Talent>,
+    /// Those that the player has switched off.
+    #[serde(default)]
+    resting: BTreeSet<Talent>,
     pub form: Form,
 }
 
@@ -138,6 +223,22 @@ impl Build {
         self.talents.contains(&talent)
     }
 
+    /// Whether a talent that does something by itself should do it now.
+    pub fn uses(&self, talent: Talent) -> bool {
+        self.has(talent) && !self.resting.contains(&talent)
+    }
+
+    /// Switches a talent on or off. Returns whether that is possible.
+    pub fn switch(&mut self, talent: Talent, on: bool) -> bool {
+        let possible = self.has(talent) && talent.can_rest();
+        if on {
+            self.resting.remove(&talent);
+        } else if possible {
+            self.resting.insert(talent);
+        }
+        possible
+    }
+
     pub fn spent(&self) -> u64 {
         self.talents.iter().map(|talent| talent.price()).sum()
     }
@@ -157,7 +258,9 @@ impl Build {
         let within = |time: f64, most: f64| (0.0..=most).contains(&time);
         within(focus, MOST_FOCUS)
             && within(momentum, self.longest_run())
-            && training.iter().all(|&time| within(time, MOST_TRAINING))
+            && training
+                .iter()
+                .all(|&time| within(time, 2.0 * MOST_TRAINING))
             && within(playing, STILL_PLAYING)
             && self.form.streak <= self.longest_streak()
             && self
@@ -228,10 +331,15 @@ impl Build {
         }
         if self.talents.contains(&Talent::Apprentices) {
             let everyone = self.talents.contains(&Talent::OpenLessons);
+            let longer = if self.talents.contains(&Talent::Diploma) {
+                2.0
+            } else {
+                1.0
+            };
             for other in GameId::ALL {
                 if everyone || other == game {
                     let left = &mut form.training[other];
-                    *left = (*left + TRAINING).min(MOST_TRAINING);
+                    *left = (*left + longer * TRAINING).min(longer * MOST_TRAINING);
                 }
             }
         }
@@ -310,9 +418,11 @@ impl Build {
         self.form.training = Each::default();
     }
 
-    /// Unlearns everything, and with it whatever had built up.
+    /// Unlearns everything, and with it whatever had built up. What was
+    /// switched off stays so once it is learnt again.
     pub fn forget(&mut self) {
-        *self = Self::default();
+        self.talents.clear();
+        self.form = Form::default();
     }
 }
 
@@ -323,7 +433,7 @@ mod tests {
     fn knowing(talents: &[Talent]) -> Build {
         Build {
             talents: talents.iter().copied().collect(),
-            form: Form::default(),
+            ..Build::default()
         }
     }
 
@@ -394,11 +504,41 @@ mod tests {
     }
 
     #[test]
-    fn each_talent_needs_the_one_before_it() {
-        for (at, talent) in Talent::ALL.into_iter().enumerate() {
-            assert_eq!(talent as usize, at);
-            let needed = (at % BRANCH > 0).then(|| Talent::ALL[at - 1]);
+    fn each_talent_needs_the_one_before_it_in_its_branch() {
+        let all: Vec<Talent> = Talent::all().collect();
+        assert_eq!(all.len(), 27);
+        for (at, &talent) in all.iter().enumerate() {
+            assert!(!all[..at].contains(&talent));
+            let before = at.checked_sub(1).map(|before| all[before]);
+            let needed = before.filter(|before| before.group() == talent.group());
+            let cheaper = needed.is_none_or(|needed| needed.price() < talent.price());
+            assert!(cheaper, "{talent:?} should cost more");
+            let needed = needed.filter(|_| talent.group() > 0);
             assert_eq!(talent.needs(), needed);
+        }
+    }
+
+    #[test]
+    fn what_works_by_itself_can_be_switched_off() {
+        let mut build = knowing(&[Talent::Streak, Talent::Growth]);
+        assert!(build.uses(Talent::Growth) && !build.uses(Talent::Foreman));
+        assert!(!build.switch(Talent::Streak, false) && build.uses(Talent::Streak));
+        assert!(!build.switch(Talent::Foreman, false));
+        assert!(build.switch(Talent::Growth, false) && !build.uses(Talent::Growth));
+        build.forget();
+        build.talents.insert(Talent::Growth);
+        assert!(!build.uses(Talent::Growth), "that was a choice");
+        assert!(build.switch(Talent::Growth, true) && build.uses(Talent::Growth));
+    }
+
+    #[test]
+    fn a_diploma_makes_lessons_last_longer() {
+        let mut build = knowing(&[Talent::Apprentices, Talent::Diploma]);
+        for (wins, hours) in [(1, 2.0), (20, 16.0)] {
+            for _ in 0..wins {
+                build.won(GameId::Merge);
+            }
+            assert_eq!(build.form.training[GameId::Merge], hours * 3600.0);
         }
     }
 
