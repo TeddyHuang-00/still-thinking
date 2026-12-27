@@ -61,17 +61,22 @@ fn played() -> Game {
     game
 }
 
-/// The same in the second volume, with every game open and something going on in
-/// each of them.
-fn played_long() -> Game {
+/// The start of the second volume, with every game open.
+fn opened(twist: GameId) -> Game {
     let mut save: Value = serde_json::from_str(&save::write(&played())).unwrap();
     save["game"]["editions"]["acclaim"] = json!(u64::from(u32::MAX));
     let mut game = save::read(&save.to_string()).unwrap();
-    let volume = |perk, twist| Action::Volume {
-        perk: Some(perk),
+    game.act(Action::Volume {
+        perk: Some(Perk::OpenDoors),
         twist,
-    };
-    game.act(volume(Perk::OpenDoors, GameId::Sudoku)).unwrap();
+    })
+    .unwrap();
+    game
+}
+
+/// The same with something going on in each game.
+fn played_long() -> Game {
+    let mut game = opened(GameId::Sudoku);
     game.cheat(1e30);
     for upgrade in Upgrade::ALL.repeat(3) {
         // Some have to wait for others.
@@ -171,7 +176,7 @@ fn are_alike(a: &Game, b: &Game) -> bool {
 /// [`save`] says what to do about it. Never edit or replace the files.
 #[test]
 fn saves_of_this_version_still_load_and_lose_nothing() {
-    for name in ["", "-second-volume"] {
+    for name in ["-new", "", "-opened", "-second-volume"] {
         let path = format!("tests/saves/v{}{name}.json", save::VERSION);
         let old = std::fs::read_to_string(&path).unwrap();
         let game = save::read(&old).unwrap_or_else(|error| panic!("{path}: {error}"));
@@ -234,6 +239,8 @@ fn write_sample() {
         let path = format!("tests/saves/v{}{name}.json", save::VERSION);
         std::fs::write(path, save::write(game) + "\n").unwrap();
     };
+    write("-new", &Game::new(2026));
     write("", &played());
+    write("-opened", &opened(GameId::Mines));
     write("-second-volume", &played_long());
 }
