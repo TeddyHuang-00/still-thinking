@@ -1,8 +1,10 @@
 # Still Thinking
 
+English | [简体中文](README.zh-CN.md)
+
 [![Still Thinking, with small boards of Minesweeper, 2048 and the Tower of Hanoi](web/public/preview.png)](https://teddyhuang.is-a.dev/still-thinking/)
 
-**Play it at [teddyhuang.is-a.dev/still-thinking](https://teddyhuang.is-a.dev/still-thinking/).** 中文版在这里：[思考中](https://teddyhuang.is-a.dev/still-thinking/zh/)。
+**Play it at [teddyhuang.is-a.dev/still-thinking](https://teddyhuang.is-a.dev/still-thinking/).**
 
 Small puzzles for while your AI is still thinking. It starts with Minesweeper and a handful of sand. What comes of it, and which puzzles follow, is for you to find out. Solve them by hand, or deploy agents that do. It is an idle, incremental game, so there is always something to come back to.
 
@@ -30,6 +32,7 @@ After changing Rust code, run `pnpm wasm` and the open page updates.
 ```sh
 cargo test                 # game rules
 cargo clippy --all-targets --all-features
+cargo +nightly fmt --all   # lays out the Rust code
 
 cd web
 pnpm check                 # types and formatting
