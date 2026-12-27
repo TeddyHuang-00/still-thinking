@@ -1,0 +1,428 @@
+<script lang="ts">
+  import { engine } from '../../engine/client.svelte'
+  import Console from '../../shell/Console.svelte'
+  import { shell } from '../../shell/shell.svelte'
+  import Stock from '../../shell/Stock.svelte'
+  import { stage } from '../../shell/tricks.svelte'
+  import { text } from '../../text'
+  import { shellWords as say } from '../../text/shell'
+  import Drain from '../../ui/Drain.svelte'
+  import Icon from '../../ui/Icon.svelte'
+  import Title from '../../ui/Title.svelte'
+  import type { FrameProps } from '../types'
+
+  let { pages, page, onturn, tools, known, playing, children }: FrameProps = $props()
+
+  const LOG = 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5'
+  const MENU = 'M4 6h16M4 12h16M4 18h16'
+  const icons: Partial<Record<string, string>> = { log: LOG, menu: MENU }
+
+  /** Which key leads to each page. F5 loads the page again, as everybody expects. */
+  const KEYS = [2, 3, 4, 6, 7, 8, 9, 10]
+
+  function onkeydown(event: KeyboardEvent) {
+    const { key, ctrlKey, metaKey, altKey, shiftKey } = event
+    if (!playing || ctrlKey || metaKey || altKey || shiftKey) return
+    if (!/^F\d+$/.test(key) || document.querySelector('dialog[open]')) return
+    const number = Number(key.slice(1))
+    const target = pages[KEYS.indexOf(number)]
+    if (number !== 1 && !target) return
+    event.preventDefault()
+    if (target) onturn(target.id)
+    else void shell.run('help')
+  }
+</script>
+
+<svelte:window {onkeydown} />
+
+<div class={['screen', { gone: stage.gone }]}>
+  <header>
+    <Title />
+    <div class="tools">
+      {#each tools as { id, name, icon, hint, press } (id)}
+        <button type="button" aria-label={name} title={name} class={{ hint }} onclick={press}>
+          <Icon path={icon ?? icons[id]!} />
+        </button>
+      {/each}
+    </div>
+  </header>
+
+  {#if !engine.saving}
+    <p class="warning" role="alert">{text.notSaving}</p>
+  {/if}
+
+  {#if playing}<section class="stock" aria-label={say.about.stock}><Stock {known} /></section>{/if}
+
+  <main>{@render children()}</main>
+
+  {#if playing}
+    <footer>
+      <Console {pages} {page} {onturn} {tools}>
+        {#snippet mark(folder)}<span class="mark">{folder.toUpperCase()}&gt;</span>{/snippet}
+      </Console>
+      <nav aria-label={text.pages} class={{ many: pages.length > 4 }}>
+        <button type="button" class="help" onclick={() => shell.run('help')}>
+          <i>1</i><span>{say.helpKey}</span>
+        </button>
+        {#if pages.length > 1}
+          {#each pages as { id, name, hint, surge }, at (id)}
+            <button
+              type="button"
+              aria-current={id === page ? 'page' : undefined}
+              onclick={() => onturn(id)}
+            >
+              <i aria-hidden="true">{KEYS[at]}</i>
+              <span>
+                {name}{#if hint && id !== page}<b aria-hidden="true">*</b>{/if}
+              </span>
+              {#if surge && surge.left > 0}<span class="surge"><Drain {...surge} /></span>{/if}
+            </button>
+          {/each}
+        {/if}
+      </nav>
+    </footer>
+  {/if}
+</div>
+<div class="glass" aria-hidden="true"></div>
+
+<style>
+  .screen {
+    --gap: 1.1rem 0.9rem;
+
+    display: grid;
+    grid-template: auto auto auto 1fr auto / minmax(0, 1fr);
+    min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    line-height: 1.3;
+    text-shadow: 0 0 0.45em color-mix(in srgb, currentcolor 45%, transparent);
+  }
+
+  /* The lines of the tube, and its corners, which are darker. Nothing here moves. */
+  .glass {
+    position: fixed;
+    z-index: 9;
+    inset: 0;
+    background:
+      repeating-linear-gradient(#0000 0 2px, #00000038 2px 3px),
+      radial-gradient(ellipse at center, #0000 62%, #00000073);
+    pointer-events: none;
+  }
+
+  /* Warms up once, and lights up from the middle. */
+  @media (prefers-reduced-motion: no-preference) {
+    .screen {
+      animation: on 420ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+  }
+
+  @keyframes on {
+    from {
+      clip-path: inset(49.8% 0);
+      filter: brightness(3);
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  header {
+    position: sticky;
+    z-index: 3;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0 0.75rem;
+    background: var(--text);
+    color: var(--background);
+    text-shadow: none;
+  }
+
+  header :global(h1) {
+    margin: 0 auto 0 0;
+    font-size: 1.15rem;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .tools {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .tools button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.1rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .tools :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+    stroke-linecap: butt;
+    stroke-linejoin: miter;
+    stroke-width: 2.4;
+  }
+
+  .tools .hint::after {
+    position: absolute;
+    top: 0.05rem;
+    right: 0.2rem;
+    line-height: 1;
+    content: '*';
+  }
+
+  .tools :focus-visible,
+  header :global(:focus-visible) {
+    outline-color: var(--background);
+    outline-offset: -3px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tools button:hover {
+      background: var(--background);
+      color: var(--text);
+    }
+  }
+
+  .warning {
+    padding: 0.4rem 0.75rem;
+    background: var(--danger);
+    color: var(--background);
+    text-shadow: none;
+  }
+
+  .stock {
+    padding: 0.4rem 0.75rem;
+  }
+
+  /* Takes whatever is left, even if parts above it are missing. */
+  main {
+    grid-row: 4;
+    min-width: 0;
+    padding: 0.7rem 0.75rem 1rem;
+  }
+
+  footer {
+    grid-row: 5;
+    position: sticky;
+    z-index: 2;
+    bottom: 0;
+    display: grid;
+    gap: 0.35rem;
+    background: var(--background);
+  }
+
+  footer > :global(.console) {
+    padding: 0.35rem 0.75rem 0;
+    border-top: 1px solid var(--outline);
+  }
+
+  .mark {
+    color: var(--mines-accent);
+  }
+
+  nav {
+    display: flex;
+  }
+
+  /* The number of the key, and what it does today. */
+  nav button {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    gap: 0.5ch;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  nav i {
+    padding-left: 0.75ch;
+    font-style: normal;
+  }
+
+  nav button > span:not(.surge) {
+    flex: 1;
+    min-width: 0;
+    padding: 0.15rem 0.5ch;
+    overflow: hidden;
+    background: var(--text-soft);
+    color: var(--background);
+    text-shadow: none;
+    white-space: nowrap;
+  }
+
+  nav button:lang(en) > span {
+    text-transform: uppercase;
+  }
+
+  nav [aria-current] > span:not(.surge) {
+    background: var(--mines-accent);
+  }
+
+  nav b {
+    font-weight: inherit;
+  }
+
+  .surge {
+    position: absolute;
+    inset: auto 0 0 2ch;
+    display: grid;
+    height: 3px;
+  }
+
+  .surge > :global(span) {
+    background: var(--danger);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    nav button:hover > span:not(.surge) {
+      background: var(--text);
+    }
+  }
+
+  .screen :global(.pane) {
+    padding: 1rem 0.8rem 0.8rem;
+    border: 3px double var(--outline);
+    background: var(--background);
+  }
+
+  /* Stands in the line around the pane. */
+  .screen :global(.pane > .title) {
+    position: absolute;
+    top: -0.75em;
+    left: 0.6rem;
+    max-width: calc(100% - 1.2rem);
+    padding: 0 0.5ch;
+    background: var(--background);
+    color: var(--mines-accent);
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .screen :global(.pane > div.title) {
+    right: 0.6rem;
+    display: flex;
+    padding: 0;
+    background: none;
+  }
+
+  .screen :global(.pane h2) {
+    padding: 0 0.5ch;
+    background: var(--background);
+    font-size: 1em;
+    font-weight: 400;
+  }
+
+  .screen :global(.pane .help) {
+    width: 3ch;
+    background: var(--background);
+    color: var(--mines-accent);
+  }
+
+  .screen :global(.pane .help > span)::before {
+    content: '[';
+  }
+
+  .screen :global(.pane .help > span)::after {
+    content: ']';
+  }
+
+  .screen :global(.pane .surface) {
+    text-shadow: none;
+  }
+
+  /* Whole lines go, one after the other, and are written again. */
+  @media (prefers-reduced-motion: no-preference) {
+    .gone :global(.pane) {
+      animation: go 2.6s steps(12);
+    }
+
+    .gone :global(.pane:nth-child(2n)) {
+      animation-delay: 160ms;
+    }
+  }
+
+  @keyframes go {
+    0%,
+    100% {
+      clip-path: inset(-1rem 0 0);
+    }
+
+    25%,
+    70% {
+      clip-path: inset(-1rem 0 calc(100% + 1rem));
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    header {
+      padding-inline: 0.6rem 0.2rem;
+    }
+
+    .tools button {
+      height: 2.6rem;
+    }
+
+    .stock,
+    main {
+      padding-inline: 0.5rem;
+    }
+
+    .screen :global(.pane) {
+      padding-inline: 0.5rem;
+    }
+
+    /* Whoever has no such keys can still reach what is behind them. */
+    nav button > span:not(.surge) {
+      padding-block: 0.4rem;
+      text-align: center;
+    }
+
+    nav i,
+    .many .help {
+      display: none;
+    }
+
+    .many {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    nav {
+      gap: 2px;
+    }
+
+    /* A long name leaves no room beside it. */
+    nav b {
+      position: absolute;
+      top: 0;
+      right: 0.2ch;
+      line-height: 1;
+    }
+
+    .surge {
+      inset-inline: 0;
+    }
+  }
+
+  @media (min-width: 72rem) {
+    .screen {
+      margin-inline: -1.5rem;
+    }
+  }
+</style>

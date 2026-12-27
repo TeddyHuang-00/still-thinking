@@ -1,12 +1,25 @@
+import { speech } from '../text/speech.svelte'
 import type { Theme } from './types'
 
-/**
- * Every theme, loaded only when used. To add one, copy the `book` folder and
- * list it here.
- */
-export const themes: Record<string, () => Promise<Theme>> = {
-  book: () => import('./book').then((module) => module.default),
-  plain: () => import('./plain').then((module) => module.default),
-}
+/** A theme with a command line, which has to know its words. */
+const withShell = <Module extends { default: Theme }>(theme: Promise<Module>) =>
+  Promise.all([theme, speech.need('shell'), speech.need('later')]).then(
+    ([module]) => module.default,
+  )
 
-export const defaultTheme = 'book'
+/**
+ * Every theme, loaded only when used. To add one, copy the `book` folder, list it here,
+ * and give it a name in the texts.
+ */
+export const themes = {
+  book: () => import('./book').then((module) => module.default),
+  terminal: () => withShell(import('./terminal')),
+  crt: () => withShell(import('./crt')),
+  plain: () => import('./plain').then((module) => module.default),
+} satisfies Record<string, () => Promise<Theme>>
+
+export type ThemeId = keyof typeof themes
+
+export const defaultTheme: ThemeId = 'book'
+
+export const isTheme = (id: string | null): id is ThemeId => id !== null && id in themes
