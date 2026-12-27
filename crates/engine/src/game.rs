@@ -193,10 +193,10 @@ impl Editions {
 
 /// The helpers on the player's own boards. They work only while the game is open.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-struct Helpers {
-    on: Each<bool>,
+pub struct Helpers {
+    pub on: Each<bool>,
     /// Moves earned but not yet made.
-    due: Each<f64>,
+    pub due: Each<f64>,
 }
 
 /// What hand play earned last, for showing.
@@ -210,32 +210,32 @@ pub struct Paid {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Game {
-    rng: Rng,
+    pub rng: Rng,
     /// The time of the last update, in milliseconds since 1970.
-    clock: Option<f64>,
-    stock: Stock,
-    owned: Owned,
-    crews: Crews,
-    build: Build,
+    pub clock: Option<f64>,
+    pub stock: Stock,
+    pub owned: Owned,
+    pub crews: Crews,
+    pub build: Build,
     editions: Editions,
-    volumes: Volumes,
-    mines: mines::Desk,
-    merge: merge::Desk,
-    tower: tower::Desk,
-    snake: snake::Desk,
-    sudoku: sudoku::Desk,
-    pipes: pipes::Desk,
-    main: Main,
-    nonogram: nonogram::Desk,
+    pub volumes: Volumes,
+    pub mines: mines::Desk,
+    pub merge: merge::Desk,
+    pub tower: tower::Desk,
+    pub snake: snake::Desk,
+    pub sudoku: sudoku::Desk,
+    pub pipes: pipes::Desk,
+    pub main: Main,
+    pub nonogram: nonogram::Desk,
     /// Stays for good.
-    gallery: Gallery,
-    helpers: Helpers,
-    power: Power,
+    pub gallery: Gallery,
+    pub helpers: Helpers,
+    pub power: Power,
     /// What to buy as soon as there is enough for it.
-    queue: Vec<Upgrade>,
-    records: Records,
+    pub queue: Vec<Upgrade>,
+    pub records: Records,
     /// Achievements. They stay as well.
-    feats: Feats,
+    pub feats: Feats,
     #[serde(skip)]
     paid: Paid,
     /// Seconds of play without a break, or of watching if this is negative.
@@ -359,7 +359,7 @@ impl Game {
     }
 
     /// Notes a move by hand.
-    fn moved(&mut self) {
+    pub fn moved(&mut self) {
         self.records.edition.moves += 1;
         self.build.moved();
     }
@@ -377,7 +377,7 @@ impl Game {
         uses + more.into_iter().filter(|&more| uses > 0 && more).count() as u8
     }
 
-    fn mines_tools(&self) -> mines::Tools {
+    pub fn mines_tools(&self) -> mines::Tools {
         let tools = self.owned.mines_tools();
         mines::Tools {
             fuses: self.with_practice(tools.fuses),
@@ -386,7 +386,7 @@ impl Game {
         }
     }
 
-    fn merge_tools(&self) -> merge::Tools {
+    pub fn merge_tools(&self) -> merge::Tools {
         let tools = self.owned.merge_tools();
         merge::Tools {
             undos: self.with_practice(tools.undos),
@@ -396,7 +396,7 @@ impl Game {
         }
     }
 
-    fn snake_tools(&self) -> snake::Tools {
+    pub fn snake_tools(&self) -> snake::Tools {
         let tools = self.owned.snake_tools();
         snake::Tools {
             brakes: self.with_practice(tools.brakes),
@@ -405,7 +405,7 @@ impl Game {
         }
     }
 
-    fn sudoku_tools(&self) -> sudoku::Tools {
+    pub fn sudoku_tools(&self) -> sudoku::Tools {
         let tools = self.owned.sudoku_tools();
         sudoku::Tools {
             erasers: self.with_practice(tools.erasers),
@@ -414,7 +414,7 @@ impl Game {
         }
     }
 
-    fn pipes_tools(&self) -> pipes::Tools {
+    pub fn pipes_tools(&self) -> pipes::Tools {
         let tools = self.owned.pipes_tools();
         pipes::Tools {
             rubber: self.with_practice(tools.rubber),
@@ -422,7 +422,7 @@ impl Game {
         }
     }
 
-    fn nonogram_tools(&self) -> nonogram::Tools {
+    pub fn nonogram_tools(&self) -> nonogram::Tools {
         let tools = self.owned.nonogram_tools();
         nonogram::Tools {
             erasers: self.with_practice(tools.erasers),
@@ -528,7 +528,7 @@ impl Game {
         Ok(())
     }
 
-    fn set_up(&mut self, disks: u8) {
+    pub fn set_up(&mut self, disks: u8) {
         let shape = tower::Shape {
             disks,
             ..self
@@ -666,14 +666,14 @@ impl Game {
     }
 
     /// Hangs a picture that somebody has finished. What it does begins at once.
-    fn hang(&mut self, number: u8) {
+    pub fn hang(&mut self, number: u8) {
         self.refit(|game| {
             game.gallery.hang(number);
         });
     }
 
     /// A mistake that ended a board.
-    fn slip(&mut self) {
+    pub fn slip(&mut self) {
         self.records.edition.lost += 1;
         if !self.gallery.has_all(Set::Odds) {
             self.build.slipped();
@@ -762,17 +762,17 @@ impl Game {
 
     /// Helpers know what the bots know, but never less than the basics and never
     /// how to guess.
-    fn mines_helper(&self) -> mines::solver::Skill {
+    pub fn mines_helper(&self) -> mines::solver::Skill {
         use mines::solver::Skill;
         self.owned.mines_skill().clamp(Skill::Single, Skill::Pairs)
     }
 
-    fn merge_helper(&self) -> merge::bot::Skill {
+    pub fn merge_helper(&self) -> merge::bot::Skill {
         use merge::bot::Skill;
         self.owned.merge_skill().clamp(Skill::Corner, Skill::Search)
     }
 
-    fn snake_helper(&self) -> snake::bot::Skill {
+    pub fn snake_helper(&self) -> snake::bot::Skill {
         self.owned.snake_skill().max(snake::bot::Skill::Careful)
     }
 
@@ -831,7 +831,7 @@ impl Game {
         }
     }
 
-    fn win(&mut self, game: GameId) {
+    pub fn win(&mut self, game: GameId) {
         if self.build.has(Talent::SharedNotes) {
             let earned = Stock::from(game, self.rates().earned.made_in(game) * NOTES);
             self.records.edition.by_hand += earned;
@@ -845,7 +845,7 @@ impl Game {
     }
 
     /// Earns something by hand.
-    fn pay(&mut self, mut earned: Stock) {
+    pub fn pay(&mut self, mut earned: Stock) {
         if self.power.has(Plug::Hand) {
             let charge = earned.charge;
             earned = earned * self.owned.voltage();
@@ -876,7 +876,7 @@ impl Game {
         self.editions.lifetime += earned.value() * (1.0 + twice) * renown;
     }
 
-    fn spend(&mut self, price: Stock) -> Result<(), MoveError> {
+    pub fn spend(&mut self, price: Stock) -> Result<(), MoveError> {
         if !self.stock.covers(price) {
             return Err(MoveError::TooExpensive);
         }
@@ -1115,7 +1115,7 @@ impl Game {
         self.power = Power::default();
     }
 
-    fn clear_desks(&mut self) {
+    pub fn clear_desks(&mut self) {
         let twisted = |game| self.volumes.is_twisted(game);
         self.mines.clear(twisted(GameId::Mines));
         self.merge.clear(twisted(GameId::Merge));
@@ -1186,7 +1186,7 @@ impl Game {
 
     /// Multiplies what a board on the player's desk pays right now, whether the
     /// player or a helper finishes it.
-    fn worth(&self, game: GameId) -> f64 {
+    pub fn worth(&self, game: GameId) -> f64 {
         if self.build.is_playing() {
             self.hand_pay(game)
         } else {

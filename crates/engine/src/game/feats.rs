@@ -46,7 +46,7 @@ impl Game {
         }
     }
 
-    pub(super) fn deserves(&self, feat: Feat) -> bool {
+    pub fn deserves(&self, feat: Feat) -> bool {
         let owned = &self.owned;
         let crews = || GameId::ALL.into_iter().map(|game| owned.crew(game));
         let bots = || crews().sum::<u32>();

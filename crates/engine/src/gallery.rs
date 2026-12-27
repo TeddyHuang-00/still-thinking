@@ -78,7 +78,7 @@ pub struct Gallery {
     /// How many pictures of each set hang.
     hung: [u8; Set::ALL.len()],
     /// The set whose next picture is on the easel.
-    easel: Option<Set>,
+    pub easel: Option<Set>,
 }
 
 impl Gallery {

@@ -107,7 +107,7 @@ pub struct PipesPicture {
 /// The board being played, and the record so far.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Desk {
-    pub(crate) size: PipesSize,
+    pub size: PipesSize,
     twisted: bool,
     network: Network,
     solution: Vec<Ends>,

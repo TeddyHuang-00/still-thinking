@@ -101,9 +101,9 @@ pub struct SudokuView {
 /// The grid being played, and the record so far.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Desk {
-    pub(crate) size: SudokuSize,
+    pub size: SudokuSize,
     twisted: bool,
-    pub(crate) grade: Technique,
+    pub grade: Technique,
     given: Vec<u8>,
     digits: Vec<u8>,
     solution: Vec<u8>,

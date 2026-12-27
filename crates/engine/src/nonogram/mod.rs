@@ -107,7 +107,7 @@ pub struct NonogramView {
 /// The board being played, and the record so far.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Desk {
-    pub(crate) size: NonogramSize,
+    pub size: NonogramSize,
     twisted: bool,
     easel: Option<u8>,
     picture: Picture,

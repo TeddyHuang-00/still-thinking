@@ -152,8 +152,8 @@ pub struct MinesView {
 /// The board being played, and the record so far.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Desk {
-    pub(crate) size: MinesSize,
-    pub(crate) density: Density,
+    pub size: MinesSize,
+    pub density: Density,
     twisted: bool,
     board: Board,
     number: u32,

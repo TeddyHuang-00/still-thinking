@@ -4,14 +4,13 @@
 //! They come from the same bots, first for the plain games and then for their twists.
 
 use crate::{
-    merge::{self, bot::Step},
+    merge,
     mines::{self, MinesSize},
     nonogram::{self, NonogramSize},
     pay,
     pipes::{self, PipesSize},
-    rng::Rng,
     snake::{self, COURTS},
-    sudoku::{self, rules::SudokuSize, solver::Technique},
+    sudoku::{rules::SudokuSize, solver::Technique},
     tower::{self, Shape},
 };
 

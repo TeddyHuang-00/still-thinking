@@ -46,7 +46,7 @@ pub struct Court {
     pub body: VecDeque<u16>,
     pub food: Vec<Food>,
     /// Moves for which the tail stays where it is, because the snake has eaten.
-    growing: u16,
+    pub growing: u16,
     /// Moves since the last bite.
     pub hunger: u16,
 }

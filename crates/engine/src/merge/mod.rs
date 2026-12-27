@@ -106,7 +106,7 @@ pub struct Desk {
     gone: Vec<Tile>,
     next_id: u32,
     number: u32,
-    pub(crate) best: u8,
+    pub best: u8,
     /// The highest tile made on this board, even if it was taken back since.
     top: u8,
     combo: u32,
