@@ -73,10 +73,15 @@ class Speech {
   language = $state<Language>('en')
   readonly #needed = new Set<Part>(['text'])
 
-  /** Speaks the language that the player chose, or that of the device. */
+  /**
+   * Speaks the language that the player chose, or that of the device. The page under
+   * `zh/` is Chinese for everyone who hasn't chosen.
+   */
   async start() {
     const chosen = localStorage.getItem(STORAGE_KEY)
-    const language = best(chosen ? [chosen] : navigator.languages)
+    const page = document.documentElement.lang
+    const wanted = page === 'en' ? navigator.languages : [page]
+    const language = best(chosen ? [chosen] : wanted)
     // Without a connection, English has to do.
     await this.#speak(language).catch(() => {})
   }

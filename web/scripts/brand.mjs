@@ -1,59 +1,135 @@
-// Draws the pictures that other sites and home screens show for the game, from the
-// icon, the fonts and the icons of the pages. Run `pnpm brand` after changing those.
+// Draws the pictures that other sites and home screens show for the game, from the icon,
+// the fonts and the pieces of the book theme. Run `pnpm brand` after changing those.
 import { readFile } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
+import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { createServer } from 'vite'
 
 const file = (path) => new URL(`../${path}`, import.meta.url)
+const font = (name) => readFile(file(`src/themes/book/fonts/${name}.woff2`), 'base64')
 const icon = await readFile(file('public/icon.svg'), 'utf8')
-const font = await readFile(file('src/themes/book/fonts/besley.woff2'), 'base64')
 
-const server = await createServer({ server: { middlewareMode: true }, logLevel: 'error' })
-const { pageIcons } = await server.ssrLoadModule('/src/ui/icons.ts')
+const server = await createServer({
+  configFile: false,
+  root: file('.').pathname,
+  server: { middlewareMode: true },
+  logLevel: 'error',
+  // Styles come along with each piece, because there is no page to collect them.
+  plugins: [svelte({ configFile: false, compilerOptions: { css: 'injected' } })],
+})
+const { render } = await server.ssrLoadModule('svelte/server')
 const { default: book } = await server.ssrLoadModule('/src/themes/book/index.ts')
-await server.close()
-const { background, text, textSoft, line, games } = book.palettes.light
+const { cssVariables } = await server.ssrLoadModule('/src/themes/variables.ts')
+const { readCell } = await server.ssrLoadModule('/src/games/mines/cell.ts')
+const { en } = await server.ssrLoadModule('/src/text/en.ts')
+const { zh } = await server.ssrLoadModule('/src/text/zh.ts')
+
+const styles = new Set()
+function piece(component, props) {
+  const { head, body } = render(component, { props })
+  styles.add(head)
+  return body
+}
 
 const browser = await chromium.launch()
 const page = await browser.newPage()
 
 async function draw(path, width, height, html) {
   await page.setViewportSize({ width, height })
-  await page.setContent(`<style>
-    @font-face { font-family: Besley; font-weight: 400 900; src: url(data:font/woff2;base64,${font}) }
-    body { margin: 0; font-family: Besley; background: ${background}; color: ${text} }
-  </style>${html}`)
+  await page.setContent(html)
   await page.evaluate(() => document.fonts.ready)
   await page.screenshot({ path: file(`public/${path}`).pathname })
 }
 
 // Phones round the corners themselves.
 const square = icon.replace('rx="6"', '')
-await draw('touch-icon.png', 180, 180, `<div style="width:180px">${square}</div>`)
-
-// Only the first few: the rest is for the player to find.
-const known = ['mines', 'merge', 'tower']
-const tile = 'width:58px;height:58px;padding:26px;'
-const tiles = known
-  .map((game) => [game, games[game]])
-  .map(
-    ([game, { accent, onAccent }]) => `<svg viewBox="0 0 24 24" style="${tile}
-    background:${accent};fill:none;stroke:${onAccent};stroke-width:1.8;stroke-linecap:round;
-    stroke-linejoin:round"><path d="${pageIcons[game]}"/></svg>`,
-  )
 await draw(
-  'preview.png',
-  1200,
-  630,
-  `<div style="box-sizing:border-box;height:630px;padding:84px 80px 80px;display:flex;
-    flex-direction:column;border:14px solid ${text}">
-    <div style="font-weight:900;font-size:112px;line-height:1;letter-spacing:-.02em;
-      white-space:nowrap">Still Thinking<span style="display:inline-flex;gap:14px;margin-left:20px">
-      ${'<i style="width:18px;height:18px;background:currentColor"></i>'.repeat(3)}</span></div>
-    <div style="margin-top:34px;font-size:38px;color:${textSoft}">Small puzzles for while the AI thinks.<br>
-      Or let the agents solve them.</div>
-    <div style="margin-top:auto;display:flex;gap:42px">${tiles.join('')}
-      ${`<div style="${tile}border:3px dashed ${line};margin:-3px"></div>`.repeat(3)}</div>
-  </div>`,
+  'touch-icon.png',
+  180,
+  180,
+  `<style>body { margin: 0 }</style><div style="width:180px">${square}</div>`,
 )
+
+// Only the first few games: the rest is for the player to find.
+const { minesCell, mergeTile, towerDisk } = book.skins
+// Everything here follows the rules, because somebody will check.
+const MINES = ['F1000', '22100', '.F111', '..22F', '....G']
+const TILES = [
+  [1, 3, 0, 0],
+  [2, 4, 1, 0],
+  [5, 6, 3, 2],
+  [10, 8, 7, 4],
+]
+const DISKS = 6
+
+const grid = (name, rows, cell) =>
+  `<div class="board ${name}" style="--count:${rows.length}">${rows
+    .flatMap((row) => Array.from(row, (item) => `<div class="square">${cell(item)}</div>`))
+    .join('')}</div>`
+const boards = [
+  grid('mines', MINES, (letter) => piece(minesCell, { cell: readCell(letter) })),
+  grid('merge', TILES, (power) => (power ? piece(mergeTile, { power }) : '')),
+  `<div class="board tower"><i></i>${Array.from({ length: DISKS }, (_, at) => {
+    const disk = at + 1
+    const width = 30 + (disk / DISKS) * 58
+    return `<div class="disk" style="width:${width}%">${piece(towerDisk, { disk, tallest: DISKS })}</div>`
+  }).join('')}<b></b></div>`,
+  `<div class="board icon">${icon.replace('rx="6"', '')}</div>`,
+]
+
+const variables = Object.entries(cssVariables(book, 'light')).map(
+  ([name, value]) => `${name}:${value}`,
+)
+const faces = [
+  ['Besley Variable', await font('besley')],
+  ['Libre Franklin Variable', await font('libre-franklin')],
+  ['Still Thinking Song', await font('song')],
+].map(
+  ([name, data]) => `@font-face { font-family: '${name}'; font-weight: 100 900;
+    src: url(data:font/woff2;base64,${data}) }`,
+)
+const style = `${faces.join('\n')}
+  :root { ${variables.join(';')} }
+  * { box-sizing: border-box; margin: 0 }
+  body { height: 630px; padding: 50px 76px 54px; display: flex; flex-direction: column;
+    color: var(--text); font-family: var(--font-body);
+    background: var(--edge) left 14px top 0 / 34px 34px repeat-y,
+      var(--edge) right 14px top 0 / 34px 34px repeat-y, var(--background) }
+  h1 { display: flex; align-items: baseline; font: 900 112px/1.1 var(--font-display);
+    letter-spacing: -.02em; white-space: nowrap }
+  h1:lang(zh) { letter-spacing: .02em }
+  h1 i { flex: none; width: 17px; height: 17px; margin-left: 13px; background: currentColor }
+  h1 i:nth-of-type(1) { margin-left: 20px; opacity: .35 }
+  h1 i:nth-of-type(2) { opacity: .65 }
+  p { margin-top: 14px; font-size: 38px; line-height: 1.35; color: var(--text-soft) }
+  main { margin-top: auto; display: flex; justify-content: space-between }
+  .board { position: relative; width: 250px; height: 250px; border: 4px solid var(--text);
+    background: var(--line); display: grid; gap: 1px; overflow: hidden;
+    grid-template-columns: repeat(var(--count), 1fr); --cell: calc(242px / var(--count)) }
+  .square { position: relative; background: var(--surface) }
+  .merge { gap: 6px; padding: 6px; background: var(--background) }
+  .merge .square { background: color-mix(in srgb, var(--line) 35%, transparent) }
+  .tower { display: flex; flex-direction: column; align-items: center; justify-content: end;
+    background: var(--surface); --disk-height: 29px }
+  .tower > i { position: absolute; bottom: 0; width: 9px; height: 212px; border-radius: 5px 5px 0 0;
+    background: var(--text) }
+  .disk { position: relative; height: var(--disk-height) }
+  .tower > b { width: 100%; height: 14px; background: var(--text); z-index: 1 }
+  .icon { display: block; background: none }
+  .icon svg { display: block; width: 100% }`
+
+for (const [path, text, lang] of [
+  ['preview.png', en, 'en'],
+  ['preview-zh.png', zh, 'zh-CN'],
+]) {
+  await draw(
+    path,
+    1200,
+    630,
+    `<!doctype html><html lang="${lang}"><head><style>${style}</style>${[...styles].join('')}</head>
+    <body><h1>${text.title}<i></i><i></i><i></i></h1><p>${text.about.join('<br>')}</p>
+    <main>${boards.join('')}</main></body></html>`,
+  )
+}
 await browser.close()
+await server.close()

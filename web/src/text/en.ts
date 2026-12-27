@@ -576,6 +576,10 @@ interface HowTo {
 /** All wording outside themes. Another language is another file of this shape. */
 export const en = {
   title: 'Still Thinking',
+  /** What it is, for tabs and search results. */
+  kind: 'idle puzzle game',
+  /** Two lines for the picture that other sites show. */
+  about: ['Small puzzles for while the AI thinks.', 'Or let your agents solve them.'],
   records: 'Log',
   pages: 'Pages',
   loading: 'Thinking…',
