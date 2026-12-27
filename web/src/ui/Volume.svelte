@@ -6,8 +6,11 @@
   import { appearance } from '../themes/appearance.svelte'
   import Button from './Button.svelte'
   import Confirm from './Confirm.svelte'
+  import { edge } from './edge.svelte'
   import Icon from './Icon.svelte'
   import { pageIcons } from './icons'
+  import PaneTitle from './PaneTitle.svelte'
+  import { SOURCE } from './report'
 
   let { volume }: { volume: VolumeView } = $props()
 
@@ -25,6 +28,7 @@
 
   function turn() {
     asking = false
+    edge.reached = volume.number === 1
     engine.act({ volume: { perk: perk ?? null, twist: twist! } })
     perk = twist = undefined
   }
@@ -83,7 +87,8 @@
   <p>{words.next(volume.nextPay)}</p>
 {/snippet}
 
-<section aria-labelledby={id} class={{ ready: volume.ready }}>
+<section aria-labelledby={id} class={['pane', { ready: volume.ready }]}>
+  <PaneTitle name="handover" />
   <div class="top">
     <h2 {id}>{terms.volume(volume.number)}</h2>
     <p class="acclaim">{words.acclaim(acclaim, volume.needs)}</p>
@@ -120,6 +125,12 @@
     </Confirm>
   {:else}
     <p>{words.about}</p>
+    {#if volume.number > 1}
+      <p class="slow">
+        {later.edge.slow}
+        <a href={SOURCE} target="_blank" rel="noopener">{later.edge.more}</a>
+      </p>
+    {/if}
     <details>
       <summary>{words.preview}</summary>
       <div class="preview">{@render choices()}</div>
@@ -135,14 +146,13 @@
   }
 
   section {
-    margin-top: 2rem;
+    margin-top: var(--above, 2rem);
     padding-top: 1.25rem;
     border-top: calc(var(--frame-width) * 2) double var(--outline);
   }
 
   .ready {
-    margin-top: 1.25rem;
-    margin-bottom: 1rem;
+    margin-block: var(--above, 1.25rem) var(--above, 1rem);
     padding: 1.25rem;
     border: var(--frame-width) solid var(--outline);
     border-radius: var(--radius);
@@ -158,6 +168,10 @@
 
   h2 {
     font-size: 1.9rem;
+  }
+
+  .slow {
+    color: var(--text-soft);
   }
 
   .acclaim {

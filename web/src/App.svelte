@@ -21,9 +21,9 @@
   import { speech } from './text/speech.svelte'
   import { appearance } from './themes/appearance.svelte'
   import type { Tool } from './themes/types'
-  import AwayDialog from './ui/AwayDialog.svelte'
   import Button from './ui/Button.svelte'
   import CopyButton from './ui/CopyButton.svelte'
+  import { edge } from './ui/edge.svelte'
   import { news } from './ui/news.svelte'
   import Notice from './ui/Notice.svelte'
   import UsualFrame from './ui/UsualFrame.svelte'
@@ -229,13 +229,20 @@
     {#await withAlbum(import('./ui/Records.svelte')) then { default: Records }}
       <Records onclose={() => (dialog = undefined)} />
     {/await}
+  {:else if edge.reached}
+    {#await import('./ui/Edge.svelte') then { default: Edge }}
+      <Edge onclose={() => (edge.reached = false)} />
+    {/await}
   {:else if engine.file.is === 'differs' && !undecided}
     {const file = $derived(engine.file)}
     {#await import('./ui/Versus.svelte') then { default: Versus }}
       <Versus state={file} onclose={() => (undecided = true)} />
     {/await}
   {:else if engine.absence && engine.absence.seconds > REPORT_AFTER && earned}
-    <AwayDialog absence={engine.absence} onclose={() => (engine.absence = undefined)} />
+    {const absence = $derived(engine.absence)}
+    {#await import('./ui/AwayDialog.svelte') then { default: AwayDialog }}
+      <AwayDialog {absence} onclose={() => (engine.absence = undefined)} />
+    {/await}
   {:else if phase.name === 'playing' && engine.view && engine.view.news < latest}
     {#await import('./ui/WhatsNew.svelte') then { default: WhatsNew }}
       <WhatsNew since={engine.view.news} onclose={() => engine.act({ read: latest })} />
