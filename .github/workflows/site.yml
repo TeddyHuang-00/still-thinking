@@ -16,16 +16,36 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      # Some of the options in rustfmt.toml are only in nightly.
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: rustfmt
+      - run: cargo +nightly fmt --all --check
+
+  # Publishing doesn't wait for this, because it can fail without any change here.
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: EmbarkStudios/cargo-deny-action@v2.1.5
+
   engine:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7.0.1
-      - run: rustup update stable --no-self-update && rustup default stable && rustup component add clippy rustfmt
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
       - uses: Swatinem/rust-cache@v2.9.3
-      - run: cargo fmt --check
-      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
-      - run: cargo test --workspace
+      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - run: cargo test --workspace --locked
 
   web:
     runs-on: ubuntu-latest
@@ -35,7 +55,9 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v7.0.1
-      - run: rustup update stable --no-self-update && rustup default stable && rustup target add wasm32-unknown-unknown
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2.9.3
       - uses: pnpm/action-setup@v6.1.1
         with:
@@ -68,7 +90,7 @@ jobs:
           path: web/dist
 
   publish:
-    needs: [engine, web]
+    needs: [format, engine, web]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
