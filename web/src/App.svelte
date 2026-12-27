@@ -5,7 +5,7 @@
 
   // Kept here, so that another language opens in the same place.
   let chosen = $state((sessionStorage.getItem(PLACE_KEY) ?? 'mines') as PageId)
-  let dialog = $state<'menu' | 'records' | 'report'>()
+  let dialog = $state<'menu' | 'records' | 'report' | 'changes'>()
 </script>
 
 <script lang="ts">
@@ -14,20 +14,19 @@
   import type { GameId } from './engine/protocol'
   import Mines from './games/mines/Mines.svelte'
   import { load } from './pages'
+  import { latest } from './releases/news'
   import { renew } from './renew'
   import { sound } from './sound/sound.svelte'
   import { text } from './text'
   import { speech } from './text/speech.svelte'
   import { appearance } from './themes/appearance.svelte'
+  import type { Tool } from './themes/types'
   import AwayDialog from './ui/AwayDialog.svelte'
   import Button from './ui/Button.svelte'
   import CopyButton from './ui/CopyButton.svelte'
-  import Nav from './ui/Nav.svelte'
   import { news } from './ui/news.svelte'
   import Notice from './ui/Notice.svelte'
-  import StockBar from './ui/StockBar.svelte'
-  import Title from './ui/Title.svelte'
-  import Icon from './ui/Icon.svelte'
+  import UsualFrame from './ui/UsualFrame.svelte'
   import { shortcut } from './ui/keys'
   import { met } from './ui/memory'
   import { listen } from './ui/secrets'
@@ -104,6 +103,31 @@
 
   $effect(() => appearance.apply())
 
+  const tools = $derived.by((): Tool[] => {
+    const { menu, report, records } = text
+    const hasLog = phase.name === 'playing' && engine.feats && engine.feats.got.length > 0
+    return [
+      {
+        id: 'sound',
+        name: sound.muted ? menu.unmute : menu.mute,
+        icon: sound.muted ? SILENT : SOUNDING,
+        press: () => sound.toggle(),
+      },
+      { id: 'report', name: report.open, icon: PROBLEM, press: () => (dialog = 'report') },
+      ...(hasLog
+        ? [
+            {
+              id: 'log' as const,
+              name: records,
+              hint: news.unseen.length > 0,
+              press: () => (dialog = 'records'),
+            },
+          ]
+        : []),
+      { id: 'menu', name: menu.open, hint: fileNeedsHelp, press: () => (dialog = 'menu') },
+    ]
+  })
+
   const withAlbum = <Module,>(fetched: Promise<Module>) =>
     Promise.all([fetched, speech.need('album')]).then(([module]) => module)
 
@@ -133,194 +157,105 @@
 <svelte:window {onkeydown} />
 
 {#if appearance.theme}
-  <div class="page">
-    <header>
-      <Title />
-      <div class="actions">
-        <Button
-          aria-label={sound.muted ? text.menu.unmute : text.menu.mute}
-          onclick={() => sound.toggle()}
-        >
-          <Icon path={sound.muted ? SILENT : SOUNDING} />
-        </Button>
-        <Button aria-label={text.report.open} onclick={() => (dialog = 'report')}>
-          <Icon path={PROBLEM} />
-        </Button>
-        {#if phase.name === 'playing' && engine.feats && engine.feats.got.length > 0}
-          <Button onclick={() => (dialog = 'records')}>
-            <span class={{ hint: news.unseen.length > 0 }}>{text.records}</span>
-          </Button>
-        {/if}
-        <Button onclick={() => (dialog = 'menu')}>
-          <span class={{ hint: fileNeedsHelp }}>{text.menu.open}</span>
-        </Button>
-      </div>
-    </header>
-
-    {#if !engine.saving}
-      <p class="warning" role="alert">{text.notSaving}</p>
-    {/if}
-
-    <main>
-      {#if phase.name === 'loading'}
-        <p class="loading">{text.loading}</p>
-      {:else if phase.name === 'elsewhere'}
-        <Notice heading={text.elsewhere.heading} body={text.elsewhere.body}>
-          {#snippet actions()}
-            <Button solid onclick={() => engine.takeOver()}>{text.elsewhere.action}</Button>
-          {/snippet}
-        </Notice>
-      {:else if phase.name === 'unreadable'}
-        <Notice heading={text.unreadable.heading} body={text.unreadable.body(phase.problem)}>
-          {#snippet actions()}
-            <CopyButton label={text.unreadable.copy} value={() => phase.text} />
-            <Button onclick={() => engine.startOver()}>{text.unreadable.startOver}</Button>
-          {/snippet}
-        </Notice>
-      {:else if phase.name === 'crashed'}
-        <Notice heading={text.crashed.heading} body={text.crashed.body}>
-          {#snippet actions()}
-            <Button solid onclick={() => renew(true)}>{text.crashed.action}</Button>
-          {/snippet}
-        </Notice>
-      {:else if engine.mines && engine.build}
-        <div class="bar">
-          {#if pages.length > 1}
-            <Nav {pages} current={page} label={text.pages} onchoose={turnTo} />
-          {/if}
-          <StockBar stock={engine.view!.stock} rates={engine.view!.rates} {known} />
-        </div>
-        {#if page === 'mines'}
-          <Mines />
-        {:else}
-          {#await load(page)}
-            <p class="loading">{text.loading}</p>
-          {:then Page}
-            <Page />
-          {:catch}
-            <Notice heading={text.missing.heading} body={text.missing.body}>
-              {#snippet actions()}
-                <Button solid onclick={() => renew(true)}>{text.missing.action}</Button>
-              {/snippet}
-            </Notice>
-          {/await}
-        {/if}
+  {const Frame = $derived(appearance.theme.layout?.frame ?? UsualFrame)}
+  <Frame
+    {pages}
+    {page}
+    onturn={turnTo}
+    {tools}
+    {known}
+    playing={phase.name === 'playing' && Boolean(engine.build)}
+  >
+    {#if phase.name === 'loading'}
+      <p class="loading">{text.loading}</p>
+    {:else if phase.name === 'elsewhere'}
+      <Notice heading={text.elsewhere.heading} body={text.elsewhere.body}>
+        {#snippet actions()}
+          <Button solid onclick={() => engine.takeOver()}>{text.elsewhere.action}</Button>
+        {/snippet}
+      </Notice>
+    {:else if phase.name === 'unreadable'}
+      <Notice heading={text.unreadable.heading} body={text.unreadable.body(phase.problem)}>
+        {#snippet actions()}
+          <CopyButton label={text.unreadable.copy} value={() => phase.text} />
+          <Button onclick={() => engine.startOver()}>{text.unreadable.startOver}</Button>
+        {/snippet}
+      </Notice>
+    {:else if phase.name === 'crashed'}
+      <Notice heading={text.crashed.heading} body={text.crashed.body}>
+        {#snippet actions()}
+          <Button solid onclick={() => renew(true)}>{text.crashed.action}</Button>
+        {/snippet}
+      </Notice>
+    {:else if engine.mines && engine.build}
+      {#if page === 'mines'}
+        <Mines />
+      {:else}
+        {#await load(page)}
+          <p class="loading">{text.loading}</p>
+        {:then Page}
+          <Page />
+        {:catch}
+          <Notice heading={text.missing.heading} body={text.missing.body}>
+            {#snippet actions()}
+              <Button solid onclick={() => renew(true)}>{text.missing.action}</Button>
+            {/snippet}
+          </Notice>
+        {/await}
       {/if}
-    </main>
-
-    {#if dialog === 'menu'}
-      {#await import('./ui/Menu.svelte') then { default: Menu }}
-        <Menu onclose={() => (dialog = undefined)} oncompare={() => (undecided = false)} />
-      {/await}
-    {:else if dialog === 'report'}
-      {#await import('./ui/Report.svelte') then { default: Report }}
-        <Report
-          page={pages.find(({ id }) => id === page)?.name ?? text.title}
-          onclose={() => (dialog = undefined)}
-        />
-      {/await}
-    {:else if dialog === 'records' && engine.feats}
-      {#await withAlbum(import('./ui/Records.svelte')) then { default: Records }}
-        <Records onclose={() => (dialog = undefined)} />
-      {/await}
-    {:else if engine.file.is === 'differs' && !undecided}
-      {const file = $derived(engine.file)}
-      {#await import('./ui/Versus.svelte') then { default: Versus }}
-        <Versus state={file} onclose={() => (undecided = true)} />
-      {/await}
-    {:else if engine.absence && engine.absence.seconds > REPORT_AFTER && earned}
-      <AwayDialog absence={engine.absence} onclose={() => (engine.absence = undefined)} />
     {/if}
+  </Frame>
 
-    {#if phase.name === 'playing' && engine.build}
-      {#await import('./ui/Reminder.svelte') then { default: Reminder }}
-        <Reminder />
-      {/await}
-    {/if}
+  {#if dialog === 'menu'}
+    {#await import('./ui/Menu.svelte') then { default: Menu }}
+      <Menu
+        onclose={() => dialog === 'menu' && (dialog = undefined)}
+        oncompare={() => (undecided = false)}
+        onnews={() => (dialog = 'changes')}
+      />
+    {/await}
+  {:else if dialog === 'report'}
+    {#await import('./ui/Report.svelte') then { default: Report }}
+      <Report
+        page={pages.find(({ id }) => id === page)?.name ?? text.title}
+        onclose={() => (dialog = undefined)}
+      />
+    {/await}
+  {:else if dialog === 'changes'}
+    {#await import('./ui/WhatsNew.svelte') then { default: WhatsNew }}
+      <WhatsNew since={0} list onclose={() => (dialog = undefined)} />
+    {/await}
+  {:else if dialog === 'records' && engine.feats}
+    {#await withAlbum(import('./ui/Records.svelte')) then { default: Records }}
+      <Records onclose={() => (dialog = undefined)} />
+    {/await}
+  {:else if engine.file.is === 'differs' && !undecided}
+    {const file = $derived(engine.file)}
+    {#await import('./ui/Versus.svelte') then { default: Versus }}
+      <Versus state={file} onclose={() => (undecided = true)} />
+    {/await}
+  {:else if engine.absence && engine.absence.seconds > REPORT_AFTER && earned}
+    <AwayDialog absence={engine.absence} onclose={() => (engine.absence = undefined)} />
+  {:else if phase.name === 'playing' && engine.view && engine.view.news < latest}
+    {#await import('./ui/WhatsNew.svelte') then { default: WhatsNew }}
+      <WhatsNew since={engine.view.news} onclose={() => engine.act({ read: latest })} />
+    {/await}
+  {/if}
 
-    {#if news.waiting.length > 0 || announced}
-      {#await withAlbum(import('./ui/News.svelte')) then { default: News }}
-        <News onopen={() => (dialog = 'records')} />
-      {/await}
-    {/if}
-  </div>
+  {#if phase.name === 'playing' && engine.build}
+    {#await import('./ui/Reminder.svelte') then { default: Reminder }}
+      <Reminder />
+    {/await}
+  {/if}
+
+  {#if news.waiting.length > 0 || announced}
+    {#await withAlbum(import('./ui/News.svelte')) then { default: News }}
+      <News onopen={() => (dialog = 'records')} />
+    {/await}
+  {/if}
 {/if}
 
 <style>
-  .page {
-    max-width: 100rem;
-    margin-inline: auto;
-    padding: 0.75rem 1rem 2rem;
-  }
-
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 0.75rem;
-    padding-bottom: 0.75rem;
-    border-bottom: calc(var(--frame-width) * 2) double var(--text);
-  }
-
-  .actions {
-    display: flex;
-    gap: 0.5rem;
-  }
-
-  /* There are stamps that the player hasn't looked at. */
-  .hint {
-    position: relative;
-  }
-
-  .hint::after {
-    position: absolute;
-    top: -0.2rem;
-    left: calc(100% + 0.1rem);
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--danger);
-    content: '';
-  }
-
-  .bar {
-    position: sticky;
-    z-index: 1;
-    top: 0;
-    padding-block: 0.5rem;
-    border-bottom: var(--line-width) solid var(--line);
-    background: var(--background);
-  }
-
-  @media (max-width: 47.99rem) {
-    .page {
-      /* Leaves room for the navigation at the bottom. */
-      padding-bottom: 6rem;
-    }
-  }
-
-  @media (min-width: 48rem) {
-    .bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem 2rem;
-    }
-  }
-
-  @media (max-width: 30rem) {
-    .actions > :global(button) {
-      padding-inline: 0.65rem;
-    }
-  }
-
-  .warning {
-    padding-block: 0.75rem;
-    color: var(--danger);
-    font-weight: 600;
-  }
-
   /* Loading normally takes no time, so only mention it when it does. */
   .loading {
     padding-block: 2rem;

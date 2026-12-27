@@ -12,6 +12,6 @@ addEventListener('vite:preloadError', () => renew().catch(() => {}))
 
 engine.start()
 sound.start()
-// `?theme=` lets the tests run the game in a theme that isn't offered.
-appearance.load(new URLSearchParams(location.search).get('theme'))
+// `?theme=` lets the tests run the game in any theme, even in one that isn't offered.
+appearance.start(new URLSearchParams(location.search).get('theme'))
 speech.start().then(() => mount(Root, { target: document.getElementById('app')! }))

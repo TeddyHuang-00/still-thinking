@@ -18,7 +18,7 @@
   let { boards, paint, notes, children }: Props = $props()
 
   const id = $props.id()
-  const look = $derived(appearance.theme!.palettes[appearance.mode])
+  const look = $derived(appearance.palette!)
 
   function drawn(at: number) {
     return (canvas: HTMLCanvasElement) => {

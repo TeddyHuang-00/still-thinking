@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import type { GameId, Surge } from '../engine/protocol'
+  import type { GameId } from '../engine/protocol'
 
   export type PageId = GameId | 'progress'
 </script>
@@ -9,9 +9,10 @@
   import Icon from './Icon.svelte'
   import { pageIcons } from './icons'
   import { arrive } from './motion'
+  import type { PageLink } from '../themes/types'
 
   interface Props {
-    pages: { id: PageId; name: string; hint: boolean; surge?: Surge }[]
+    pages: PageLink[]
     current: PageId
     label: string
     onchoose: (page: PageId) => void

@@ -1,14 +1,15 @@
-import type { Component } from 'svelte'
-import type { GameId } from '../engine/protocol'
+import type { Component, Snippet } from 'svelte'
+import type { Feat, GameId, Stock, Surge } from '../engine/protocol'
 import type { Cell } from '../games/mines/cell'
 import type { Face } from '../games/nonogram/squares'
 import type { Language } from '../text/speech.svelte'
+import type { PageId } from '../ui/Nav.svelte'
 
 /**
  * A theme is everything that may differ between looks. Code outside
  * `src/themes` must not assume paper, ink or any particular colour: it uses the
  * CSS variables made from these tokens (see `cssVariables`), the skins and the
- * terms.
+ * terms. A theme may also arrange the page in a way of its own.
  */
 export interface Theme {
   id: string
@@ -26,29 +27,96 @@ export interface Theme {
     /** The outer edge of a board */
     frame: string
   }
-  /**
-   * What runs down both sides of the page where there is room, as the image and size
-   * of a CSS background that repeats downwards.
-   */
-  edge?: Record<Mode, string>
-  palettes: Record<Mode, Palette>
+  palettes: Record<string, Palette>
+  /** The palette for players who haven't picked one. */
+  usual: (device: Scheme) => string
+  /** How the page is arranged, if not in the usual way. */
+  layout?: Layout
   skins: Skins
   /** In every language */
   terms: Record<Language, Terms>
 }
 
-export type Mode = 'light' | 'dark'
+export type Scheme = 'light' | 'dark'
 
 export interface Palette {
+  /** What the browser should make of its own parts, such as scroll bars. */
+  scheme: Scheme
+  /** Offered only to players with this achievement. */
+  secret?: Feat
+  /**
+   * What runs down both sides of the page where there is room, as the image and size
+   * of a CSS background that repeats downwards.
+   */
+  edge?: string
   background: string
   /** Open cells, fields and dialogs */
   surface: string
   text: string
   textSoft: string
   line: string
+  /** Around boards, buttons and dialogs, if not in the colour of the text. */
+  outline?: string
   danger: string
   /** Each game has its own colour, and one that is readable on top of it. */
   games: Record<GameId, { accent: string; onAccent: string }>
+}
+
+export interface Layout {
+  /** Everything around a page: the title, the navigation, what is in stock. */
+  frame: Component<FrameProps>
+  /** The page of a game. */
+  desk: Component<DeskProps>
+}
+
+export interface PageLink {
+  id: PageId
+  name: string
+  /** Something can be bought there, or it is new. */
+  hint: boolean
+  surge?: Surge
+}
+
+/** One of the buttons that are always there. */
+export interface Tool {
+  id: 'sound' | 'report' | 'log' | 'menu'
+  name: string
+  /** For those that are shown as a picture. */
+  icon?: string
+  hint?: boolean
+  press: () => void
+}
+
+export interface FrameProps {
+  pages: PageLink[]
+  page: PageId
+  onturn: (page: PageId) => void
+  tools: Tool[]
+  /** What the player has met so far. Nothing before the game has started. */
+  known: (keyof Stock)[]
+  /** Whether there is a game to be played, rather than something to be told. */
+  playing: boolean
+  children: Snippet
+}
+
+export interface DeskProps {
+  game: GameId
+  /** The id for the heading. */
+  id: string
+  name: string
+  /** Where the game stands in the works, with the number of the board. */
+  place: string
+  status: string
+  bad: boolean
+  /** Whether the bots of this game are plugged in. */
+  plugged: boolean
+  /** Opens the picture cards. */
+  onlearn: () => void
+  board: Snippet
+  controls: Snippet
+  notes: Snippet
+  bots: Snippet
+  shop: Snippet
 }
 
 export interface Skins {
@@ -99,8 +167,8 @@ export interface Skins {
 
 /** Wording that belongs to the theme's fiction. */
 export interface Terms {
-  light: string
-  dark: string
+  /** The names of its palettes */
+  palettes: Record<string, string>
   /** The page about acclaim and talents */
   progress: string
   /** One playthrough between two resets */

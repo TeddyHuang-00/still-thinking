@@ -18,9 +18,10 @@ import TowerDisk from './TowerDisk.svelte'
 const plain: Theme = {
   id: 'plain',
   fonts: { display: 'monospace', body: 'monospace' },
-  shape: { radius: '0', line: '2px', frame: '6px' },
+  shape: { radius: '0px', line: '2px', frame: '6px' },
   palettes: {
     light: {
+      scheme: 'light',
       background: '#ffffff',
       surface: '#ffffff',
       text: '#000000',
@@ -38,6 +39,7 @@ const plain: Theme = {
       },
     },
     dark: {
+      scheme: 'dark',
       background: '#000000',
       surface: '#000000',
       text: '#ffffff',
@@ -55,6 +57,7 @@ const plain: Theme = {
       },
     },
   },
+  usual: (device) => device,
   skins: {
     minesCell: MinesCell,
     mergeTile: MergeTile,
@@ -68,8 +71,7 @@ const plain: Theme = {
   },
   terms: {
     en: {
-      light: 'Light',
-      dark: 'Dark',
+      palettes: { light: 'Light', dark: 'Dark' },
       progress: 'Progress',
       edition: (number) => `Run ${number}`,
       newEdition: 'Start a new run',
@@ -77,8 +79,7 @@ const plain: Theme = {
       newVolume: (number) => `Start round ${number}`,
     },
     zh: {
-      light: '浅色',
-      dark: '深色',
+      palettes: { light: '浅色', dark: '深色' },
       progress: '进度',
       edition: (number) => `第\u00a0${number}\u00a0局`,
       newEdition: '开始新的一局',
