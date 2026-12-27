@@ -260,7 +260,7 @@
 
   .grid {
     --cell: max(
-      16px,
+      12px,
       round(
         down,
         min(

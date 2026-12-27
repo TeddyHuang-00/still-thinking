@@ -258,7 +258,7 @@
     /* Fits the screen if that leaves squares big enough to hit, and otherwise
        scrolls. Whole pixels keep the lines sharp. */
     --cell: max(
-      18px,
+      14px,
       round(down, min(var(--across), max(var(--down), var(--comfortable)), 46px), 1px)
     );
     --comfortable: 30px;
