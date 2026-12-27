@@ -1,29 +1,42 @@
 import type { Feat, GameId } from '../engine/protocol'
+import type { Part } from './reached'
 
-/** The album: six stamps on each sheet, in the order of the engine. */
-export const sheets: { feats: Feat[]; colour: GameId | 'danger' | 'text' }[] = [
+interface Sheet {
+  feats: Feat[]
+  colour: GameId | 'danger' | 'text'
+  /** What the player has to know of before it turns up. */
+  from?: Part
+}
+
+/** The album: six achievements on each sheet, in the order of the engine. */
+export const sheets: Sheet[] = [
   {
     colour: 'mines',
     feats: ['helloWorld', 'myMachine', 'skillIssue', 'over9000', 'mergeConflict', 'backup'],
   },
   {
     colour: 'merge',
+    from: 'merge',
     feats: ['flawless', 'thatsTheGame', 'snaaake', 'nokia', 'chainOfThought', 'theAnswer'],
   },
   {
     colour: 'snake',
+    from: 'tower',
     feats: ['shipIt', 'takeThis', 'takeMyMoney', 'compiling', 'letThemCook', 'unlimitedPower'],
   },
   {
     colour: 'tower',
+    from: 'versions',
     feats: ['overlords', 'scalingLaws', 'tenTimes', 'neverGiveUp', 'tenThousandHours', 'trueFans'],
   },
   {
     colour: 'sudoku',
+    from: 'sudoku',
     feats: ['sudo', 'tenthDigit', 'galaxyBrain', 'deepResearch', 'cogito', 'agi'],
   },
   {
     colour: 'pipes',
+    from: 'pipes',
     feats: [
       'seriesOfTubes',
       'waterEverywhere',
@@ -35,6 +48,7 @@ export const sheets: { feats: Feat[]; colour: GameId | 'danger' | 'text' }[] = [
   },
   {
     colour: 'nonogram',
+    from: 'nonogram',
     feats: [
       'soulPainter',
       'happyAccident',
@@ -46,14 +60,17 @@ export const sheets: { feats: Feat[]; colour: GameId | 'danger' | 'text' }[] = [
   },
   {
     colour: 'danger',
+    from: 'versions',
     feats: ['pressF', 'taskFailed', 'leeroy', 'hallucination', 'ouroboros', 'speedrun'],
   },
   {
     colour: 'mines',
+    from: 'generations',
     feats: ['newGamePlus', 'deeper', 'allOfThem', 'allYourBase', 'contextWindow', 'balanced'],
   },
   {
     colour: 'text',
+    from: 'next',
     feats: ['avogadro', 'snap', 'monaLisa', 'groundhogDay', 'plotTwist', 'singularity'],
   },
 ]

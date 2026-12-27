@@ -33,6 +33,9 @@ function merged(old: View | undefined, next: View): View {
   return Object.fromEntries(parts) as View
 }
 
+/** The page about versions appears once this much of the first one is done. */
+const IN_SIGHT = 0.1
+
 /** The interface's side of the engine. */
 class EngineClient {
   phase = $state.raw<Phase>({ name: 'loading' })
@@ -63,6 +66,13 @@ class EngineClient {
     const { stock, mines, build, offers } = this.view
     const bought = offers.some((offer) => offer.level > 0)
     return stock.ore > 0 || mines.haul > 0 || build.edition > 1 || bought
+  })
+  /** Whether the first reset is within sight, or has been before. */
+  knowsVersions = $derived.by(() => {
+    const { build, volume } = this
+    if (!build) return false
+    const inSight = build.pending > 0 || build.progress > IN_SIGHT
+    return inSight || build.edition > 1 || (volume?.number ?? 1) > 1
   })
   /** The level of every upgrade that is on offer. */
   #levels = $derived(new Map(this.offers?.map((offer) => [offer.upgrade, offer.level])))

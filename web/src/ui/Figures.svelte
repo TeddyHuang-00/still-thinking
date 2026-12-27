@@ -1,62 +1,59 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
-  import { engine } from '../engine/client.svelte'
   import { games, makes } from '../engine/games'
-  import type { Finished } from '../engine/protocol'
+  import type { Finished, RecordsView } from '../engine/protocol'
   import { text } from '../text'
   import { album } from '../text/album'
   import { count } from '../text/format'
   import Choice from './Choice.svelte'
   import Icon from './Icon.svelte'
   import { pageIcons } from './icons'
+  import { reached } from './reached'
 
   const words = album.figures
   const { duration } = words
 
-  onMount(() => {
-    engine.count(true)
-    return () => engine.count(false)
+  let { records }: { records: RecordsView } = $props()
+
+  /** Shorter times than all of it, as soon as there has been more than one of them. */
+  const spans = $derived({
+    ...(records.finished > 0 && { edition: words.spans.edition }),
+    ...(records.volumes.length > 0 && { volume: words.spans.volume }),
+    all: words.spans.all,
   })
-
   let span = $state<'edition' | 'volume' | 'all'>('all')
-  const records = $derived(engine.records)
-  const tally = $derived(records?.[span])
-  const known = $derived(games.filter((game) => engine.isOpen(game) || solved(game) > 0))
-  const solved = (game: (typeof games)[number]) => tally?.solved[games.indexOf(game)] ?? 0
+  const tally = $derived(records[span])
+  const parts = $derived(reached(records))
+  const known = $derived(games.filter((game) => parts.has(game)))
+  const solved = (game: (typeof games)[number]) => tally.solved[games.indexOf(game)] ?? 0
 
-  const figures = $derived(
-    tally && [
-      [words.open, duration(tally.open)],
-      [words.played, duration(tally.played)],
-      [words.away, duration(tally.away)],
-      [words.moves, count(tally.moves)],
-      [words.bought, count(tally.bought)],
-      [words.lost, count(tally.lost)],
-    ],
-  )
+  const figures = $derived([
+    [words.open, duration(tally.open)],
+    [words.played, duration(tally.played)],
+    [words.away, duration(tally.away)],
+    [words.moves, count(tally.moves)],
+    [words.bought, count(tally.bought)],
+    [words.lost, count(tally.lost)],
+  ])
 
   /** What each game has paid, and the part of it that came from the player. */
   const earned = $derived(
-    tally &&
-      known.map((game) => {
-        const [hand, bots] = [tally.byHand[makes[game]], tally.byBots[makes[game]]]
-        const sum = hand + bots
-        const share = sum > 0 ? (100 * hand) / sum : 0
-        // Never says that there is nothing, or nothing else, when there is.
-        const percent =
-          share > 0 && share < 1 ? 1 : share < 100 && share > 99 ? 99 : Math.round(share)
-        return { game, sum, percent }
-      }),
+    known.map((game) => {
+      const [hand, bots] = [tally.byHand[makes[game]], tally.byBots[makes[game]]]
+      const sum = hand + bots
+      const share = sum > 0 ? (100 * hand) / sum : 0
+      // Never says that there is nothing, or nothing else, when there is.
+      const percent =
+        share > 0 && share < 1 ? 1 : share < 100 && share > 99 ? 99 : Math.round(share)
+      return { game, sum, percent }
+    }),
   )
 
-  const bests = $derived(
-    records && [
-      [words.streak, count(records.longestStreak)],
-      [words.tile, records.bests.tile > 0 ? String(2 ** records.bests.tile) : '–'],
-      [words.bites, words.bitten(records.bests.bites)],
-      [words.quickest, records.quickest === null ? '–' : duration(records.quickest!)],
-    ],
-  )
+  const bests = $derived([
+    [words.streak, count(records.longestStreak)],
+    ...(records.bests.tile > 0 ? [[words.tile, String(2 ** records.bests.tile)]] : []),
+    ...(records.bests.bites > 0 ? [[words.bites, words.bitten(records.bests.bites)]] : []),
+    ...(records.quickest === null ? [] : [[words.quickest, duration(records.quickest!)]]),
+  ])
 </script>
 
 {#snippet list(rows: string[][])}
@@ -90,76 +87,71 @@
   </section>
 {/snippet}
 
-{#if records && figures && earned && bests}
-  <Choice
-    legend={words.span}
-    options={words.spans}
-    value={span}
-    onchoose={(next) => (span = next)}
-  />
-  <div class="columns">
-    <div class="column">
-      {@render list(figures)}
-
-      <section>
-        <h3>{words.bests}</h3>
-        {@render list(bests)}
-      </section>
-    </div>
-
-    <div class="column">
-      <section>
-        <h3>{words.earned}</h3>
-        <p class="legend" aria-hidden="true">
-          <span class="key hand"></span>{words.hand}
-          <span class="key"></span>{words.bots}
-        </p>
-        <ul class="earned">
-          {#each earned as { game, sum, percent } (game)}
-            <li style:--accent="var(--{game}-accent)">
-              <span>{text.stock[makes[game]]}</span>
-              <strong>{text.amount(sum)}</strong>
-              <small>{sum > 0 ? words.share(percent) : ''}</small>
-              <span class="bar" aria-hidden="true">
-                {#if sum > 0}
-                  {#if percent > 0}<span class="hand" style:flex-grow={percent}></span>{/if}
-                  {#if percent < 100}<span style:flex-grow={100 - percent}></span>{/if}
-                {/if}
-              </span>
-            </li>
-          {/each}
-        </ul>
-      </section>
-
-      <section>
-        <h3>{words.solved}</h3>
-        <ul class="solved">
-          {#each known as game (game)}
-            <li style:--accent="var(--{game}-accent)" title={text.games[game]}>
-              <Icon path={pageIcons[game]} />
-              <span class="visually-hidden">{text.games[game]}</span>
-              <strong>{count(solved(game))}</strong>
-            </li>
-          {/each}
-        </ul>
-      </section>
-    </div>
-
-    {#if records.finished > 0}
-      <div class="column wide">
-        <p>{words.finished(records.finished)}</p>
-        <div class="columns">
-          {#if records.editions.length > 0}
-            {@render log(words.editions, records.editions)}
-          {/if}
-          {#if records.volumes.length > 0}
-            {@render log(words.volumes, records.volumes)}
-          {/if}
-        </div>
-      </div>
-    {/if}
-  </div>
+{#if Object.keys(spans).length > 1}
+  <Choice legend={words.span} options={spans} value={span} onchoose={(next) => (span = next)} />
 {/if}
+<div class="columns">
+  <div class="column">
+    {@render list(figures)}
+
+    <section>
+      <h3>{words.bests}</h3>
+      {@render list(bests)}
+    </section>
+  </div>
+
+  <div class="column">
+    <section>
+      <h3>{words.earned}</h3>
+      <p class="legend" aria-hidden="true">
+        <span class="key hand"></span>{words.hand}
+        <span class="key"></span>{words.bots}
+      </p>
+      <ul class="earned">
+        {#each earned as { game, sum, percent } (game)}
+          <li style:--accent="var(--{game}-accent)">
+            <span>{text.stock[makes[game]]}</span>
+            <strong>{text.amount(sum)}</strong>
+            <small>{sum > 0 ? words.share(percent) : ''}</small>
+            <span class="bar" aria-hidden="true">
+              {#if sum > 0}
+                {#if percent > 0}<span class="hand" style:flex-grow={percent}></span>{/if}
+                {#if percent < 100}<span style:flex-grow={100 - percent}></span>{/if}
+              {/if}
+            </span>
+          </li>
+        {/each}
+      </ul>
+    </section>
+
+    <section>
+      <h3>{words.solved}</h3>
+      <ul class="solved">
+        {#each known as game (game)}
+          <li style:--accent="var(--{game}-accent)" title={text.games[game]}>
+            <Icon path={pageIcons[game]} />
+            <span class="visually-hidden">{text.games[game]}</span>
+            <strong>{count(solved(game))}</strong>
+          </li>
+        {/each}
+      </ul>
+    </section>
+  </div>
+
+  {#if records.finished > 0}
+    <div class="column wide">
+      <p>{words.finished(records.finished)}</p>
+      <div class="columns">
+        {#if records.editions.length > 0}
+          {@render log(records.volumes.length > 0 ? words.editions : words.first, records.editions)}
+        {/if}
+        {#if records.volumes.length > 0}
+          {@render log(words.volumes, records.volumes)}
+        {/if}
+      </div>
+    </div>
+  {/if}
+</div>
 
 <style>
   .columns {

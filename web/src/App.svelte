@@ -30,18 +30,13 @@
 
   /** Shorter absences aren't worth a report. */
   const REPORT_AFTER = 120
-  /** The page about acclaim appears once it is within sight. */
-  const IN_SIGHT = 0.1
 
   const phase = $derived(engine.phase)
 
   const pages = $derived.by(() => {
     const { build, offers, volume } = engine
     const open: PageId[] = games.filter((game) => engine.isOpen(game))
-    const inSight = build && (build.pending > 0 || build.progress > IN_SIGHT)
-    if (inSight || build!.edition > 1 || (volume && volume.number > 1)) {
-      open.push('progress')
-    }
+    if (engine.knowsVersions) open.push('progress')
     const affordable = (page: PageId) =>
       page === 'progress'
         ? volume?.ready || build!.talents.some((talent) => talent.canLearn)

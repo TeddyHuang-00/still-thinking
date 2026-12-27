@@ -1,12 +1,18 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
-  import type { Feat } from '../engine/protocol'
+  import type { Feat, RecordsView } from '../engine/protocol'
   import { album } from '../text/album'
   import { appearance } from '../themes/appearance.svelte'
-  import { inkOf, isSecret, secrets, sheets } from './feats'
+  import { inkOf, isSecret, secrets } from './feats'
+  import { isKnown, reached, sheetsOf } from './reached'
 
-  /** Stamps that the player hasn't seen here before. */
-  let { fresh }: { fresh: Feat[] } = $props()
+  interface Props {
+    /** Achievements that the player hasn't seen here before. */
+    fresh: Feat[]
+    records: RecordsView
+  }
+
+  let { fresh, records }: Props = $props()
 
   /** What a stamp on a sheet adds, in percent. */
   const EACH = 2
@@ -14,7 +20,8 @@
   const got = $derived(engine.feats!.got)
   const Award = $derived(appearance.theme!.skins.award)
   const open = $derived(got.filter((feat) => !isSecret(feat)).length)
-  const all = sheets.flatMap(({ feats }) => feats).length
+  const parts = $derived(reached(records))
+  const sheets = $derived(sheetsOf(got, parts))
 
   /** Begins with the latest, which is what most come to see. */
   let chosen = $state<Feat>(engine.feats!.got.at(-1) ?? 'helloWorld')
@@ -22,9 +29,10 @@
   function about(feat: Feat): { name: string; lines: string[] } {
     const { name, how, quip } = album.stamps[feat]
     if (got.includes(feat)) return { name, lines: [how, quip] }
-    return isSecret(feat)
-      ? { name: '???', lines: [album.secrets[feat].hint] }
-      : { name, lines: [how] }
+    if (isSecret(feat)) return { name: '???', lines: [album.secrets[feat].hint] }
+    return isKnown(feat, got, parts)
+      ? { name, lines: [how] }
+      : { name: '???', lines: [album.unknown] }
   }
 
   const shown = $derived(about(chosen))
@@ -34,7 +42,7 @@
   <ul>
     {#each feats as feat (feat)}
       {const has = $derived(got.includes(feat))}
-      {const hidden = $derived(!has && isSecret(feat))}
+      {const hidden = $derived(!has && (isSecret(feat) || !isKnown(feat, got, parts)))}
       <li>
         <button
           type="button"
@@ -55,14 +63,14 @@
 {/snippet}
 
 <p class="about">
-  <strong>{album.got(open, all)}</strong>
+  <strong>{album.found(open)}</strong>
   <strong>{album.pay(engine.feats!.pay)}</strong>
   <span>{album.about(EACH)}</span>
 </p>
 
 <div class="sheets">
-  {#each sheets as { feats }, at (at)}
-    {const { name, perk } = album.sheets[at]!}
+  {#each sheets as { feats, at } (at)}
+    {const { name, perk } = $derived(album.sheets[at]!)}
     {const has = $derived(feats.filter((feat) => got.includes(feat)).length)}
     <section class={{ full: has === feats.length }}>
       <h3>{name} <small>{album.got(has, feats.length)}</small></h3>
@@ -70,6 +78,7 @@
       {@render stamps(feats)}
     </section>
   {/each}
+  {#if sheets.length < album.sheets.length}<p class="more">{album.moreSheets}</p>{/if}
   <section class="secrets">
     <h3>
       {album.secret}
@@ -123,6 +132,15 @@
   small {
     margin-left: 0.35rem;
     font: 600 0.9rem/1 var(--font-body);
+  }
+
+  .more {
+    grid-column: 1 / -1;
+    padding: 0.9rem 1rem;
+    margin-bottom: 1.4rem;
+    border: var(--line-width) dashed var(--line);
+    border-radius: var(--radius);
+    color: var(--text-soft);
   }
 
   .perk {

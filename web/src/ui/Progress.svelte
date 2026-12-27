@@ -43,8 +43,9 @@
     </label>
     {#if engine.view!.opening}
       {const { game, at } = $derived(engine.view!.opening)}
-      <p class="opening" style:--accent="var(--{game}-accent)">
-        {words.opening(text.games[game], at)}
+      {const known = $derived((engine.volume?.number ?? 1) > 1)}
+      <p class="opening" style:--accent={known ? `var(--${game}-accent)` : undefined}>
+        {words.opening(known ? text.games[game] : undefined, at)}
       </p>
     {/if}
     <Confirm
@@ -183,7 +184,7 @@
   /* The next game to look forward to. */
   .opening {
     padding-left: 0.7rem;
-    border-left: 4px solid var(--accent);
+    border-left: 4px solid var(--accent, var(--text));
     font-weight: 600;
   }
 

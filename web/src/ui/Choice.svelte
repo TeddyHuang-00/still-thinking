@@ -3,7 +3,7 @@
 
   interface Props {
     legend: string
-    options: Record<Value, string>
+    options: Partial<Record<Value, string>>
     value: Value
     onchoose: (value: Value) => void
   }

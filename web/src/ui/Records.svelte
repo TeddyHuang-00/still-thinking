@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { album } from '../text/album'
+  import { engine } from '../engine/client.svelte'
   import { text } from '../text'
   import Album from './Album.svelte'
   import Dialog from './Dialog.svelte'
@@ -14,7 +15,11 @@
   /** Those that the player finds in the album for the first time. */
   const fresh = [...news.unseen]
 
-  onMount(() => news.read())
+  onMount(() => {
+    news.read()
+    engine.count(true)
+    return () => engine.count(false)
+  })
 </script>
 
 <Dialog heading={text.records} {onclose} size="page" long>
@@ -27,7 +32,13 @@
       {/each}
     </div>
   {/snippet}
-  {#if tab === 'stamps'}<Album {fresh} />{:else}<Figures />{/if}
+  {#if engine.records}
+    {#if tab === 'stamps'}
+      <Album {fresh} records={engine.records} />
+    {:else}
+      <Figures records={engine.records} />
+    {/if}
+  {/if}
 </Dialog>
 
 <style>
