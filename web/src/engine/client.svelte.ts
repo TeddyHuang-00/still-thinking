@@ -53,6 +53,8 @@ class EngineClient {
   sudoku = $derived(this.view?.sudoku)
   pipes = $derived(this.view?.pipes)
   nonogram = $derived(this.view?.nonogram)
+  arrows = $derived(this.view?.arrows)
+  hooks = $derived(this.view?.hooks)
   gallery = $derived(this.view?.gallery)
   volume = $derived(this.view?.volume)
   crews = $derived(this.view?.crews)

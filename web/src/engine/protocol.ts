@@ -2,6 +2,11 @@ import type { Absence, Action, RecordsView, SnakeDesk, View } from './pkg/engine
 
 export type { Absence, Action, RecordsView, SnakeDesk, View }
 export type {
+  ArrowsMove,
+  ArrowsPicture,
+  ArrowsSize,
+  ArrowsView,
+  ArrowView,
   BuildView,
   Carry,
   Density,
@@ -10,6 +15,10 @@ export type {
   FeatsView,
   Finished,
   GameId,
+  Hook,
+  HookEffect,
+  HookEvent,
+  HooksView,
   MergeDesk,
   MergeMove,
   MinesMove,

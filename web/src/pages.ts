@@ -10,6 +10,7 @@ const later = {
   sudoku: () => import('./games/sudoku/Sudoku.svelte'),
   pipes: () => import('./games/pipes/Pipes.svelte'),
   nonogram: () => import('./games/nonogram/Nonogram.svelte'),
+  arrows: () => import('./games/arrows/Arrows.svelte'),
   progress: () => import('./ui/Progress.svelte'),
 } satisfies Record<Exclude<PageId, 'mines'>, () => Promise<{ default: Component }>>
 

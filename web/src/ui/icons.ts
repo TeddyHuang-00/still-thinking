@@ -24,6 +24,7 @@ export const pageIcons: Record<PageId, string> = {
   sudoku: 'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',
   pipes: 'M3 6h8a7 7 0 0 1 7 7v5M3 11h7a3 3 0 0 1 3 3v4M11 18h9v3h-9zM3 4v9',
   nonogram: 'M8 8h13v13H8zM12 3v2M17 3v2M3 12h2M3 17h2M11 11h3.5v3.5H11zM14.5 14.5H18V18h-3.5z',
+  arrows: 'M4 20V9h9M10 5.5L13.5 9 10 12.5M20 4v11h-8M15 11.5L11.5 15l3.5 3.5',
   progress:
     'M5 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6.6 7.4l3.8 3.3M6.6 16.6l3.8-3.3M17.4 7.4l-3.8 3.3M17.4 16.6l-3.8-3.3',
 }
@@ -168,6 +169,28 @@ export const icons: Record<Upgrade, string> = {
   nonogramHelper: copilot,
   nonogramNext: again,
   nonogramLogic: learn,
+  arrowsDesk: pageIcons.arrows,
+  arrowsYield: more,
+  arrowsCrew: bot,
+  arrowsPace: quicker,
+  arrowsLogic: learn,
+  arrowsTrace:
+    'M2.5 12c3-5 6-7 9.5-7s6.5 2 9.5 7c-3 5-6 7-9.5 7s-6.5-2-9.5-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  arrowsSizes: larger,
+  arrowsFlush: 'M3 7h11M11 3.5L14.5 7 11 10.5M3 17h11M11 13.5l3.5 3.5-3.5 3.5M19 4v16',
+  arrowsGrace:
+    'M12 21C6 17 3 13.5 3 9.5A4.700 4.700 0 0 1 12 7.5 4.700 4.700 0 0 1 21 9.5c0 4-3 7.5-9 11.5zM8 12h8',
+  arrowsChain:
+    'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
+  arrowsBuffer: 'M4 5h16v14H4zM8 9v6M12 9v6M16 9v6',
+  arrowsForce: 'M3 12h13M12 7.5L16.5 12 12 16.5M16.5 4v4.5M16.5 15.5V20M20 9v6',
+  arrowsHelper: copilot,
+  arrowsNext: again,
+  hooks: 'M16 7v7.5a5.5 5.5 0 0 1-11 0V11l3.5 3.5M16 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+  hookEffects: 'M14.5 6.5a4 4 0 0 0-5 5L3.5 17.5l3 3 6-6a4 4 0 0 0 5-5l-2.5 2.5-3-3z',
+  hookEvents: 'M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9zM10 19.5a2 2 0 0 0 4 0',
+  hookGain: 'M4 9v6h4l6 5V4L8 9zM17.5 9a4 4 0 0 1 0 6M20 6.5a8 8 0 0 1 0 11',
+  hookRelay: 'M3 12h4M17 12h4M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM10.5 9.5l3 2.5-3 2.5',
   studyReviews:
     'M9 3h6M10 3v6L4.6 18.4A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.4-2.6L14 9V3M7.5 14h9',
 }
