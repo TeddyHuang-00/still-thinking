@@ -1,0 +1,83 @@
+import { expect, type Page } from '@playwright/test'
+import { almostSolved, busyGame, cell, go, loadSave, open, openMenu, test } from './helpers'
+
+declare global {
+  interface Window {
+    tones: number
+    chip?: BaseAudioContext
+  }
+}
+
+/** Nobody listens here, so count the tones instead. */
+async function openWithEars(page: Page) {
+  await page.addInitScript(() => {
+    window.tones = 0
+    const make = BaseAudioContext.prototype.createOscillator
+    BaseAudioContext.prototype.createOscillator = function () {
+      window.tones++
+      window.chip = this
+      return make.call(this)
+    }
+  })
+  await open(page)
+}
+
+const tones = (page: Page) => page.evaluate(() => window.tones)
+const state = (page: Page) => page.evaluate(() => window.chip?.state)
+const mute = (page: Page) => page.getByRole('button', { name: 'Turn sound off' })
+const unmute = (page: Page) => page.getByRole('button', { name: 'Turn sound on' })
+
+test('music starts with the first click, and can be switched off for good', async ({ page }) => {
+  await openWithEars(page)
+  expect(await tones(page), 'silent until then').toBe(0)
+  await cell(page, 27).click()
+  await expect.poll(() => tones(page)).toBeGreaterThan(5)
+  expect(await state(page)).toBe('running')
+
+  await mute(page).click()
+  await expect.poll(() => state(page)).toBe('suspended')
+  const last = await tones(page)
+  await page.keyboard.press('ArrowRight')
+  await page.waitForTimeout(400)
+  expect(await tones(page)).toBe(last)
+
+  await page.reload()
+  await expect(unmute(page)).toBeVisible()
+  await cell(page, 27).click()
+  await page.waitForTimeout(400)
+  expect(await tones(page)).toBe(0)
+  await page.keyboard.press('m')
+  await expect(mute(page)).toBeVisible()
+  await expect.poll(() => tones(page)).toBeGreaterThan(5)
+})
+
+test('effects are heard without music as well', async ({ page }) => {
+  await openWithEars(page)
+  await loadSave(page, almostSolved())
+  await openMenu(page)
+  await page.getByRole('slider', { name: 'Music' }).fill('0')
+  await page.getByRole('button', { name: 'Close' }).click()
+  // Whatever still sounds from before.
+  await page.waitForTimeout(1200)
+  const before = await tones(page)
+  await page.waitForTimeout(500)
+  expect(await tones(page)).toBe(before)
+  await cell(page, 63).click()
+  await expect.poll(() => tones(page)).toBeGreaterThan(before + 3)
+
+  await page.reload()
+  await openMenu(page)
+  await expect(page.getByRole('slider', { name: 'Music' })).toHaveValue('0')
+  await expect(page.getByRole('slider', { name: 'Effects' })).toHaveValue('0.7')
+})
+
+test('every page has music', async ({ page }) => {
+  await openWithEars(page)
+  await loadSave(page, busyGame())
+  for (const name of ['2048', 'Hanoi', 'Snake', 'Sudoku', 'Pipes', 'Nonogram', 'Training']) {
+    await go(page, name)
+    await expect(page.locator('main h2').first()).toBeVisible()
+    const before = await tones(page)
+    await expect.poll(() => tones(page), name).toBeGreaterThan(before + 4)
+  }
+})
