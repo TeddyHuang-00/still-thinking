@@ -26,6 +26,11 @@ export interface Theme {
     /** The outer edge of a board */
     frame: string
   }
+  /**
+   * What runs down both sides of the page where there is room, as the image and size
+   * of a CSS background that repeats downwards.
+   */
+  edge?: Record<Mode, string>
   palettes: Record<Mode, Palette>
   skins: Skins
   /** In every language */

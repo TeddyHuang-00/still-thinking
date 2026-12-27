@@ -1,64 +1,54 @@
 <script lang="ts">
+  import { appearance } from '../appearance.svelte'
+
   let { face, got }: { face: string; got: boolean } = $props()
+
+  const length = $derived(Math.max(2, [...face].length))
+  // Vinyl is as dark at night as by day.
+  const ink = $derived(appearance.mode === 'dark' ? '48%' : '82%')
 </script>
 
-<!-- A postage stamp, or the outline of its place in the album -->
-<span class={{ got }} style:--length={Math.max(2, [...face].length)}>
-  <span><b>{face}</b></span>
+<!-- A sticker as on the lid of a laptop, or the outline that it left on its sheet -->
+<span
+  class={{ got }}
+  style:--length={length}
+  style:--tilt="{((length * 7) % 5) - 2}deg"
+  style:--print="color-mix(in srgb, var(--ink) {ink}, black)"
+>
+  <b>{face}</b>
 </span>
 
 <style>
   span {
-    display: block;
+    display: grid;
+    box-sizing: border-box;
     width: 5.5rem;
     height: 6.5rem;
+    padding: 0.55rem 0.25rem;
   }
 
   .got {
-    filter: drop-shadow(0 1px 1px color-mix(in srgb, black 45%, transparent));
-  }
-
-  span > span {
-    --hole: 0.5rem;
-
-    display: grid;
-    padding: 0.55rem;
-  }
-
-  /* Paper with holes along its edges, where it was torn from the sheet */
-  .got > span {
-    background: white;
-    mask:
-      linear-gradient(black 0 0) center / calc(100% - var(--hole)) calc(100% - var(--hole))
-        no-repeat,
-      radial-gradient(circle at center, transparent 0.15rem, black 0.17rem) calc(var(--hole) / -2)
-        calc(var(--hole) / -2) / var(--hole) var(--hole);
+    rotate: var(--tilt);
+    filter: drop-shadow(0 1px 1.5px color-mix(in srgb, black 45%, transparent));
   }
 
   b {
     display: grid;
     place-items: center;
     overflow: hidden;
-    border: 1px dashed var(--line);
+    border: 1.5px dashed var(--line);
+    border-radius: 0.95rem;
     color: var(--text-soft);
-    font: 900 min(2rem, 5rem / var(--length)) / 1 var(--font-display);
+    font: 900 min(2rem, 5.2rem / var(--length)) / 1 var(--font-display);
     letter-spacing: -0.02em;
     white-space: nowrap;
   }
 
   .got b {
-    /* Ink is as dark at night as by day. */
-    --print: light-dark(
-      color-mix(in srgb, var(--ink) 78%, black),
-      color-mix(in srgb, var(--ink) 45%, black)
-    );
-    --shade: color-mix(in srgb, white 12%, transparent);
+    --shine: color-mix(in srgb, white 14%, transparent);
 
-    border: 0;
-    outline: 1px solid color-mix(in srgb, white 65%, transparent);
-    outline-offset: -4px;
-    background:
-      repeating-linear-gradient(135deg, transparent 0 3px, var(--shade) 3px 4px), var(--print);
+    border: 0.25rem solid white;
+    background: linear-gradient(118deg, var(--shine) 38%, transparent 38.5%), var(--print);
     color: white;
   }
 </style>

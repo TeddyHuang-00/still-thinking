@@ -36,6 +36,16 @@ body {
     env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
 
+/* Beside the page, where nothing else is. */
+@media (min-width: 72rem) {
+  body {
+    padding-inline: 1.5rem;
+    background:
+      var(--edge) left 0 top 0 / 1.5rem 1.5rem repeat-y,
+      var(--edge) right 0 top 0 / 1.5rem 1.5rem repeat-y;
+  }
+}
+
 h1,
 h2 {
   font-family: var(--font-display);

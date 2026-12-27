@@ -9,6 +9,7 @@ export function cssVariables(theme: Theme, mode: Mode): Record<string, string> {
     '--radius': theme.shape.radius,
     '--line-width': theme.shape.line,
     '--frame-width': theme.shape.frame,
+    '--edge': theme.edge?.[mode] ?? 'none',
     '--background': palette.background,
     '--surface': palette.surface,
     '--text': palette.text,

@@ -34,6 +34,15 @@ describe.each(cases)('$id theme, $mode', ({ id, mode }) => {
   })
 })
 
+test('dark mode is the one that the player chose', () => {
+  const root = join(import.meta.dirname, '..')
+  for (const file of readdirSync(root, { recursive: true, encoding: 'utf8' })) {
+    if (!/\.(svelte|css)$/.test(file)) continue
+    // The build can only make this follow the device.
+    expect(readFileSync(join(root, file), 'utf8'), file).not.toContain('light-dark(')
+  }
+})
+
 test('colours and fonts are set only by themes', () => {
   const root = join(import.meta.dirname, '..')
   const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter(
