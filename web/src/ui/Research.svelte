@@ -49,7 +49,7 @@
   section {
     display: grid;
     gap: 0.5rem;
-    margin-top: 0.75rem;
+    margin-top: 1.1rem;
   }
 
   h3 {
@@ -110,11 +110,5 @@
   small {
     margin-left: auto;
     color: var(--text-soft);
-  }
-
-  @media (min-width: 48rem) {
-    .tree {
-      grid-template-columns: 1fr 1fr;
-    }
   }
 </style>

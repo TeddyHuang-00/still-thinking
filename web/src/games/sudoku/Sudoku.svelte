@@ -205,7 +205,7 @@
     <Bots boards={engine.crews!.boards.sudoku} {paint} notes={botNotes('sudoku')} />
   {/snippet}
 
-  {#snippet system()}<Research />{/snippet}
+  {#snippet stall()}<Research />{/snippet}
 </Desk>
 
 <style>
