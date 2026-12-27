@@ -33,6 +33,9 @@ pub enum SudokuMove {
     Stamp { digit: u8 },
 }
 
+/// How many grids come out of one by shuffling it.
+const REUSES: u32 = 4;
+
 /// What the player owns that changes the rules of the desk.
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -256,9 +259,20 @@ impl Desk {
     }
 
     fn lay_out(&mut self, size: SudokuSize, grade: Technique, tools: &Tools, rng: &mut Rng) {
+        let alike = (self.size, self.grade) == (size, grade) && !self.is_blank();
         let Puzzle {
             given, solution, ..
-        } = maker::make(size, self.twisted, grade, rng);
+        } = if alike && !self.number.is_multiple_of(REUSES) {
+            // Nobody recognises a grid in disguise, and hard ones take long to make.
+            let last = Puzzle {
+                given: self.given.clone(),
+                solution: self.solution.clone(),
+                grade,
+            };
+            last.shuffled(size, self.twisted, rng)
+        } else {
+            maker::make(size, self.twisted, grade, rng)
+        };
         *self = Self {
             size,
             twisted: self.twisted,

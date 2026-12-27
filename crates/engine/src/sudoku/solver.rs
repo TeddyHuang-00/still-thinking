@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::rules::{Digits, Rules, each, first, just};
+use super::rules::{CellSet, Digits, Rules, each, first, just};
 
 /// Each technique includes those before it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -124,6 +124,17 @@ impl Notes {
         })
     }
 
+    /// Whether an empty cell can be filled at once, without any other.
+    pub fn is_plain(&self, cell: usize) -> bool {
+        let open = self.open[cell];
+        let alone = |&unit: &usize| {
+            let others = self.rules.units[unit].iter();
+            let others = others.filter(|&&other| other != cell);
+            open & !others.fold(0, |all, &other| all | self.open[other]) != 0
+        };
+        open.is_power_of_two() || self.rules.around[cell].iter().any(alone)
+    }
+
     /// Takes digits from cells, and tells whether that changed anything.
     fn strike(&mut self, cells: impl Iterator<Item = usize>, digits: Digits) -> bool {
         let mut changed = false;
@@ -137,25 +148,25 @@ impl Notes {
     fn lines(&mut self) -> bool {
         let rules = self.rules;
         let mut changed = false;
-        for (at, unit) in rules.units.iter().enumerate() {
-            for digit in each(rules.all_digits()) {
-                let left = unit
-                    .iter()
-                    .filter(|&&cell| self.open[cell] & just(digit) != 0);
-                let left: Vec<usize> = left.copied().collect();
-                let Some((&one, others)) = left.split_first() else {
+        for digit in 1..=rules.side {
+            let cells = self.open.iter().enumerate();
+            let cells = cells.filter(|(_, open)| *open & just(digit) != 0);
+            let mut places = cells.fold(0, |set: CellSet, (cell, _)| set | 1 << cell);
+            for (at, unit) in rules.sets.iter().enumerate() {
+                let left = places & unit;
+                if left.count_ones() < 2 {
                     continue;
-                };
-                for &other in &rules.around[one] {
-                    let crosses = other != at
-                        && !others.is_empty()
-                        && others
-                            .iter()
-                            .all(|&cell| rules.around[cell].contains(&other));
-                    if crosses {
-                        let rest = rules.units[other].iter().copied();
-                        let rest = rest.filter(|cell| !left.contains(cell));
-                        changed |= self.strike(rest, just(digit));
+                }
+                for &other in &rules.around[left.trailing_zeros() as usize] {
+                    let mut rest = places & rules.sets[other] & !left;
+                    if other == at || left & !rules.sets[other] != 0 || rest == 0 {
+                        continue;
+                    }
+                    changed = true;
+                    places &= !rest;
+                    while rest != 0 {
+                        self.open[rest.trailing_zeros() as usize] &= !just(digit);
+                        rest &= rest - 1;
                     }
                 }
             }

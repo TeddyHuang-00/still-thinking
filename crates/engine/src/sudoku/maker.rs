@@ -108,7 +108,9 @@ fn dig(rules: &'static Rules, hardest: Technique, rng: &mut Rng) -> Puzzle {
             break;
         }
         let digit = std::mem::take(&mut given[cell]);
-        if solve(rules, &given, hardest).is_some() {
+        // If its digit follows at once, the grid is as good as before.
+        let plain = Notes::new(rules, &given).is_plain(cell);
+        if plain || solve(rules, &given, hardest).is_some() {
             room -= 1;
         } else {
             given[cell] = digit;

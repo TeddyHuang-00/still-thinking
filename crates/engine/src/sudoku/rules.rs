@@ -69,7 +69,12 @@ pub struct Rules {
     pub around: Vec<Vec<usize>>,
     /// The other cells that share a unit with each cell.
     pub peers: Vec<Vec<usize>>,
+    /// The cells of each unit as a set.
+    pub sets: Vec<CellSet>,
 }
+
+/// A set of cells, with the first one in the lowest bit.
+pub type CellSet = u128;
 
 impl Rules {
     fn new(size: SudokuSize, twisted: bool) -> Self {
@@ -106,8 +111,10 @@ impl Rules {
                 (0..side * side).filter(shared).collect()
             })
             .collect();
+        let set = |unit: &Vec<usize>| unit.iter().fold(0, |set, cell| set | 1 << cell);
         Self {
             side: size.side(),
+            sets: units.iter().map(set).collect(),
             units,
             around,
             peers,
