@@ -110,6 +110,24 @@ test('sudoku and nonogram', () => {
   expect(heard('nonogram', { ...picture, easel: 3 }, { status: 'won' })).toEqual(['memory'])
 })
 
+test('arrows', () => {
+  const arrow = (gone: boolean) => ({ gone })
+  const board = {
+    number: 1,
+    arrows: [arrow(false), arrow(false)],
+    chain: 1,
+    longest: 1,
+    bumps: 0,
+    done: false,
+  } as unknown as Desk<'arrows'>
+  const sent = { arrows: [arrow(true), arrow(false)], chain: 2 }
+  expect(heard('arrows', board, sent)).toEqual(['launch 2'])
+  expect(heard('arrows', board, { bumps: 1 })).toEqual(['bump'])
+  expect(heard('arrows', board, { bumps: 1, chain: 0 })).toEqual(['snap'])
+  expect(heard('arrows', board, { ...sent, done: true, longest: 9 })).toEqual(['win 5'])
+  expect(heard('arrows', board, { number: 2 })).toEqual(['deal'])
+})
+
 test('of all that happens at once, the greatest is heard', () => {
   const view = (change: object) =>
     ({
@@ -119,12 +137,14 @@ test('of all that happens at once, the greatest is heard', () => {
       power: null,
       volume: null,
       mines: {},
+      hooks: { number: 0, path: [] },
       ...change,
     }) as unknown as View
   const now = (change: object) => around(view({}), view(change)).map(({ effect }) => effect)
   const offers = [{ upgrade: 'minesYield', level: 1, tool: false }]
   expect(now({})).toEqual([])
   expect(now({ offers })).toEqual(['buy'])
+  expect(now({ hooks: { number: 1, path: [0, 2] } })).toEqual(['signal'])
   expect(now({ offers: [{ upgrade: 'minesChord', level: 1, tool: true }] })).toEqual(['tool'])
   expect(now({ offers, feats: { got: ['myMachine'] } })).toEqual(['sticker'])
   expect(now({ offers, merge: {} })).toEqual(['arrival'])

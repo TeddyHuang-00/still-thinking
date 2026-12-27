@@ -116,6 +116,14 @@ const listeners: { [Game in GameId]: Listen<NonNullable<View[Game]>> } = {
     }
     if (after.cells !== before.cells) hear('cross')
   },
+
+  arrows(before, after, hear) {
+    if (after.number !== before.number) return hear('deal')
+    if (after.done && !before.done) return hear('win', Math.min(5, after.longest))
+    const gone = ({ arrows }: typeof after) => arrows.filter((arrow) => arrow.gone).length
+    if (gone(after) > gone(before)) return hear('launch', after.chain)
+    if (after.bumps > before.bumps) hear(after.chain < before.chain ? 'snap' : 'bump')
+  },
 }
 
 const gather = (listen: (hear: Hear) => void): Cue[] => {
@@ -150,5 +158,8 @@ export const around = (before: View, after: View): Cue[] =>
     if (bought.length > 0) return hear(bought.some((offer) => offer.tool) ? 'tool' : 'buy')
     const plugged = ({ power }: View) => power?.plugged.filter(Boolean).length ?? 0
     const more = plugged(after) - plugged(before)
-    if (more !== 0) hear(more > 0 ? 'plug' : 'unplug')
+    if (more !== 0) return hear(more > 0 ? 'plug' : 'unplug')
+    if (after.hooks && before.hooks && after.hooks.number !== before.hooks.number) {
+      hear('signal', after.hooks.path.length)
+    }
   })

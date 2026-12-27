@@ -300,6 +300,32 @@ export const pieces: Record<Page, Piece> = {
     figure: [0, 2, 1, 3],
   },
 
+  // Calls that are answered from afar, always a little further on.
+  arrows: {
+    tempo: 104,
+    verse: section(
+      'quarter',
+      'Dm | Dm | Bb | C | Dm | F | Gm | A',
+      `d5 d5 d5 -  a5 .  .  -  | f5 f5 f5 -  c5 .  .  -  |
+       d5 d5 d5 -  g5 .  .  f5 | e5 .  .  g5 .  .  -  -  |
+       d5 d5 d5 -  a5 .  .  -  | c6 .  a5 .  f5 .  .  -  |
+       bb4 . d5 .  g5 .  f5 .  | e5 .  c#5 . a4 a4 a4 -`,
+    ),
+    chorus: section(
+      'square',
+      'Bb | C | F | Dm | Bb | C | Dm | A',
+      `f5 .  d5 .  bb4 . d5 f5 | g5 .  e5 .  c5 .  e5 g5 |
+       a5 .  .  g5 f5 .  c5 .  | f5 .  .  e5 d5 .  .  -  |
+       d5 .  f5 .  bb5 . .  a5 | g5 .  e5 .  g5 .  c6 .  |
+       a5 .  .  f5 .  .  d5 .  | e5 .  .  -  a4 a4 a4 -`,
+    ),
+    bass: 'r...r...5...r.>.',
+    kick: 'x.......x..x....',
+    snare: '....x.......x...',
+    chords: '..x...x...x...x.',
+    figure: [0, 1, 3, 2],
+  },
+
   // The same idea as in the quarry, with all the time in the world.
   progress: {
     tempo: 72,

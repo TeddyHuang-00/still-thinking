@@ -222,6 +222,27 @@ const all = {
   ],
   cross: () => run('thin', [five(3)], 0.025, 0.28),
   line: (size) => run('thin', up(7, Math.min(6, 2 + size)), 0.045, 0.36),
+
+  // Arrows, where every link of a chain is a step higher
+  launch: (size) => [
+    noise(100, 0.05, 0.24, 118),
+    {
+      wave: 'quarter',
+      at: 0,
+      lasts: 0.09,
+      pitch: five(2 + Math.min(12, size)),
+      to: five(4 + Math.min(12, size)),
+      loud: 0.46,
+    },
+  ],
+  bump: () => [{ wave: 'triangle', at: 0, lasts: 0.09, pitch: 50, to: 43, loud: 0.6 }],
+  snap: () => [
+    { wave: 'triangle', at: 0, lasts: 0.09, pitch: 50, to: 43, loud: 0.6 },
+    ...run('thin', down(4, 3), 0.06, 0.3),
+  ],
+
+  // Hooks that set each other off
+  signal: (size) => run('thin', up(9, Math.min(5, size + 1)), 0.05, 0.2),
 } satisfies Record<string, (size: number) => Blip[]>
 
 export type Effect = keyof typeof all
