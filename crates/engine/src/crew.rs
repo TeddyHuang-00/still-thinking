@@ -35,6 +35,11 @@ impl<Bot> Default for Crew<Bot> {
     }
 }
 
+/// The most moves that a bot really makes in a second. The page shows no more, and a
+/// phone couldn't keep up with a thousand. A faster bot makes moves that count for
+/// several.
+const MOST_MOVES: f64 = 10.0;
+
 impl<Bot> Crew<Bot> {
     /// Makes every move that falls within some seconds.
     fn work(&mut self, moves: f64, mut step: impl FnMut(&mut Bot)) {
@@ -154,11 +159,14 @@ impl Crews {
         stock: &mut Stock,
         rng: &mut Rng,
     ) -> Worked {
+        let pace = |game: GameId| owned.pace(game) * drive.speed[game];
         let moves = |game: GameId| {
-            let bots = f64::from(owned.crew(game)) * drive.speed[game];
-            seconds * owned.pace(game) * bots
+            let bots = f64::from(owned.crew(game));
+            seconds * bots * pace(game).min(MOST_MOVES)
         };
-        let worth = |game: GameId| owned.pay(game) * drive.pay[game];
+        // How many moves each one stands for.
+        let weight = |game: GameId| (pace(game) / MOST_MOVES).max(1.0);
+        let worth = |game: GameId| owned.pay(game) * drive.pay[game] * weight(game);
         let mut earned = Stock::default();
 
         let (skill, plot) = (owned.mines_skill(), self.orders.plot);
@@ -169,7 +177,8 @@ impl Crews {
         });
         stock.ore += earned.ore;
 
-        let (skill, price) = (owned.merge_skill(), owned.board_price());
+        let skill = owned.merge_skill();
+        let price = owned.board_price() * weight(GameId::Merge);
         self.merge
             .work(moves(GameId::Merge), |bot| match bot.step(skill, rng) {
                 Step::Merged(merged) => {
@@ -477,6 +486,32 @@ mod tests {
             (used, expected_used),
         ] {
             assert!((lived / expected - 1.0).abs() < 0.05, "{lived} {expected}");
+        }
+    }
+
+    #[test]
+    fn faster_bots_make_no_more_moves_but_each_counts_for_more() {
+        let owned = busy();
+        let live = |times: f64| {
+            let mut drive = Drive::default();
+            for game in GameId::ALL {
+                drive.speed[game] = times * MOST_MOVES / owned.pace(game);
+            }
+            let mut crews = Crews::default();
+            crews.hire(&owned, None);
+            let (mut stock, mut rng) = (Stock::ore(1e12), Rng::new(3));
+            let mut earned = Stock::default();
+            for _ in 0..600 {
+                let worked = crews.work(1.0, &owned, drive, &None, &mut stock, &mut rng);
+                earned += worked.earned;
+            }
+            (crews.boards(0), earned)
+        };
+        let ((slow, once), (fast, often)) = (live(1.0), live(8.0));
+        assert!(slow == fast, "they play the same boards");
+        for game in GameId::ALL {
+            let (once, often) = (once.made_in(game), often.made_in(game));
+            assert!(once > 0.0 && (often / once - 8.0).abs() < 1e-6, "{game:?}");
         }
     }
 
