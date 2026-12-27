@@ -3,7 +3,7 @@
  * music leaves room for, so nothing clashes with it.
  */
 import type { Blip, Wave } from './chip'
-import { five } from './scale'
+import { five, fitted } from './scale'
 
 /** Some notes, `apart` seconds from each other. */
 const run = (wave: Wave, pitches: number[], apart: number, loud: number, lasts = apart): Blip[] =>
@@ -228,14 +228,14 @@ export type Effect = keyof typeof all
 
 export const effects: Record<Effect, (size: number) => Blip[]> = all
 
-/** How far a sound is moved to another key. Noise has none. */
-export const inKey = (blips: Blip[], key: number): Blip[] =>
+/** Moves a sound to another key, and into the chord that is heard now. Noise has neither. */
+export const inKey = (blips: Blip[], key: number, chord: readonly number[] = []): Blip[] =>
   blips.map((blip) =>
     blip.wave === 'noise'
       ? blip
       : {
           ...blip,
-          pitch: blip.pitch + key,
+          pitch: fitted(blip.pitch + key, chord),
           ...(blip.to !== undefined && { to: blip.to + key }),
         },
   )

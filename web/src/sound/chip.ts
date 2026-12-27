@@ -21,6 +21,8 @@ export interface Blip {
   holds?: number
   /** Trembles once it has lasted for a while. */
   trembles?: boolean
+  /** Halftones that take turns, too fast to be told apart. */
+  above?: number[]
 }
 
 export const hertz = (pitch: number) => 440 * 2 ** ((pitch - 69) / 12)
@@ -41,6 +43,8 @@ const LEVEL: Record<Wave, number> = {
 const ATTACK = 0.004
 const PLUCK = 0.09
 const RELEASE = 0.03
+/** How long each note of a chord lasts before the next has its turn. */
+const TURN = 1 / 45
 /** The loudest that sounds may add up to before they are bent back. */
 const WIDEST = 3
 
@@ -146,7 +150,8 @@ export class Chip {
     this.#mellow.frequency.setTargetAtTime(on ? DIM : BRIGHT, this.context.currentTime, 1.5)
   }
 
-  play({ wave, at, lasts, pitch, to, loud, holds = 0.6, trembles }: Blip, into: AudioNode) {
+  play(blip: Blip, into: AudioNode) {
+    const { wave, at, lasts, pitch, to, loud, holds = 0.6, trembles, above } = blip
     const { context } = this
     const start = Math.max(at, context.currentTime)
     const end = start + lasts
@@ -163,6 +168,12 @@ export class Chip {
     if (source instanceof OscillatorNode) {
       source.frequency.setValueAtTime(hertz(pitch), start)
       if (to !== undefined) source.frequency.exponentialRampToValueAtTime(hertz(to), end)
+      if (above) {
+        for (let turn = 1; start + turn * TURN < end; turn++) {
+          const next = pitch + above[turn % above.length]!
+          source.frequency.setValueAtTime(hertz(next), start + turn * TURN)
+        }
+      }
       if (trembles && lasts > TREMBLES_AFTER) this.#tremble(source, start + TREMBLES_AFTER, end)
     }
     source.connect(volume)

@@ -4,9 +4,10 @@ import type { View } from '../engine/protocol'
 import { Chip, type Blip, type Wave } from './chip'
 import { around, onBoard, type Cue } from './cues'
 import { effects, inKey, type Effect } from './effects'
-import { compose, PIECE, STEPS, styles, swing, tempo } from './music'
-import type { Note, Page, Scene, Voice } from './music'
+import { bridge, BRIDGE, compose, harmonyAt, partOf, swing, tempo } from './music'
+import type { Note, Scene, Voice } from './music'
 import { keyOf } from './scale'
+import { PART, STEPS, type Page } from './score'
 
 /** How often to look for notes that are due, and how far ahead. Timers come late. */
 const LOOK_EVERY_MS = 60
@@ -21,6 +22,8 @@ const ALONE = 0.4
 const BY_HAND_MS = 250
 /** A snake goes on for a while before its copilot steers. */
 const BY_HAND_SNAKE_MS = 2000
+/** How much of the way to another tempo the music goes with every sixteenth. */
+const GLIDE = 0.25
 /** The music stops for the greatest moments, and begins afresh. */
 const HUSH: Partial<Record<Effect, number>> = { retrain: 2.2, handover: 3.7 }
 
@@ -33,7 +36,9 @@ const drums: Partial<Record<Voice, Omit<Blip, 'at' | 'loud'>[]>> = {
     { wave: 'noise', lasts: 0.09, pitch: 102, to: 92, holds: 0.2 },
     { wave: 'triangle', lasts: 0.05, pitch: 56, to: 48, holds: 0.2 },
   ],
+  tom: [{ wave: 'triangle', lasts: 0.11, pitch: 57, to: 45, holds: 0.4 }],
   hat: [{ wave: 'noise', lasts: 0.018, pitch: 121, holds: 0.2 }],
+  crash: [{ wave: 'noise', lasts: 0.55, pitch: 112, to: 104, holds: 0.15 }],
 }
 
 const waves: Partial<Record<Voice, Wave>> = {
@@ -46,32 +51,45 @@ const waves: Partial<Record<Voice, Wave>> = {
 }
 
 /** Turns a note into sounds for the chip. A sixteenth takes `sixteenth` seconds. */
-export function perform(note: Note, scene: Scene, at: number, sixteenth: number): Blip[] {
-  const { voice, loud, pitch, steps } = note
+export function perform(note: Note, at: number, sixteenth: number): Blip[] {
+  const { voice, loud, pitch, steps, above } = note
   const kit = drums[voice]
+  if (voice === 'tom') return kit!.map((blip) => ({ ...blip, at, loud, pitch, to: pitch - 12 }))
   if (kit) return kit.map((blip) => ({ ...blip, at, loud }))
+  const wave = note.wave ?? waves[voice] ?? 'quarter'
   return [
     {
-      wave: waves[voice] ?? styles[scene.page].wave,
+      wave,
       at,
       // Short notes are plucked, long ones sung.
       lasts: steps * sixteenth * (steps <= 1 ? 0.7 : 0.9),
       pitch,
-      loud: loud * (voice === 'lead' && styles[scene.page].wave === 'triangle' ? 0.6 : 1),
-      holds: voice === 'bass' ? 0.8 : steps >= 4 ? 0.55 : 0.4,
+      loud: loud * (voice === 'lead' && wave === 'triangle' ? 0.62 : 1),
+      holds: voice === 'bass' ? 0.75 : voice === 'chord' ? 0.5 : steps >= 4 ? 0.5 : 0.4,
       trembles: voice === 'lead' || voice === 'harmony',
+      above,
     },
   ]
 }
+
+/** Seconds that a sixteenth takes. */
+const paceOf = (scene: Scene) => 60 / tempo(scene) / 4
 
 export class Band {
   readonly #chip: Chip
   readonly #seed = Math.floor(Math.random() * 2 ** 32)
   #scene: Scene
+  /** How many games the band plays for. New voices wait for the next part. */
+  #games = 0
   #bar = 0
   /** Where to go on with the music of each page. */
   readonly #left = new Map<Page, number>()
+  /** The sixteenth of the bar. Below zero, it is one of the bridge that leads there. */
   #step = 0
+  /** Whether another page waits for its tune. */
+  #turning = false
+  /** Seconds that a sixteenth takes. Changes little by little. */
+  #pace: number
   /** When the next sixteenth begins. */
   #nextAt = 0
   /** What is still to come, counted in sixteenths from now. */
@@ -85,6 +103,7 @@ export class Band {
   constructor(context: AudioContext, scene: Scene) {
     this.#chip = new Chip(context)
     this.#scene = scene
+    this.#pace = paceOf(scene)
     this.#chip.soften(scene.calm)
   }
 
@@ -104,10 +123,9 @@ export class Band {
     const { page, calm } = this.#scene
     this.#scene = scene
     if (scene.calm !== calm) this.#chip.soften(scene.calm)
-    // Another page begins its own tune with the next beat.
     if (scene.page !== page) {
-      if (this.#bar >= 0) this.#left.set(page, this.#bar)
-      this.#bar = -1
+      this.#left.set(page, this.#bar)
+      this.#turning = true
     }
   }
 
@@ -142,7 +160,9 @@ export class Band {
     this.#sounding = this.#sounding.filter((end) => end > at)
     if (this.#sounding.length >= MOST) return
     this.#heard.set(effect, at)
-    const blips = inKey(effects[effect](size), keyOf(this.#scene.generation))
+    const plays = this.#timer && !this.#turning && this.#step >= 0
+    const chord = plays ? harmonyAt(this.#scene, this.#bar, this.#step, this.#seed) : []
+    const blips = inKey(effects[effect](size), keyOf(this.#scene.generation), chord)
     this.#sounding.push(at + Math.max(...blips.map(({ at, lasts }) => at + lasts)))
     for (const blip of blips) {
       this.#chip.play({ ...blip, at: at + blip.at, loud: blip.loud * loud }, this.#chip.effects)
@@ -152,27 +172,21 @@ export class Band {
   /** A copilot plays along, in time with the music and once in a beat at most. */
   #join({ effect, size }: Cue) {
     if (!this.#timer) return this.#alone(effect, size, this.#now)
-    const left = (2 - (this.#step % 2)) % 2
-    this.#alone(effect, size, Math.max(this.#now, this.#nextAt + left * this.#sixteenth))
+    const left = this.#step & 1
+    this.#alone(effect, size, Math.max(this.#now, this.#nextAt + left * this.#pace))
   }
 
   #lastAlone = 0
 
   #alone(effect: Effect, size: number, at: number) {
-    if (at - this.#lastAlone < this.#sixteenth * 1.9) return
+    if (at - this.#lastAlone < this.#pace * 1.9) return
     this.#lastAlone = at
     this.play(effect, size, ALONE, at)
   }
 
-  get #sixteenth() {
-    return 60 / tempo(this.#scene) / 4
-  }
-
   #start() {
     if (this.#timer) return
-    this.#bar = -1
-    this.#step = 0
-    this.#due = []
+    this.#begin()
     this.#nextAt = this.#now + 0.1
     this.#timer = setInterval(() => this.#look(), LOOK_EVERY_MS)
   }
@@ -188,36 +202,51 @@ export class Band {
     while (this.#nextAt < this.#now + AHEAD) this.#sixteenthOf()
   }
 
+  /** Goes to where the tune of the page was left, but always to the start of a part. */
+  #begin() {
+    const { page } = this.#scene
+    let part = Math.round((this.#left.get(page) ?? 0) / PART)
+    // Whoever comes in wants to hear the tune.
+    while (partOf(page, this.#seed, part).part === 'rest') part++
+    this.#bar = part * PART
+    this.#step = 0
+    this.#due = []
+    this.#games = this.#scene.games
+    this.#turning = false
+  }
+
   #sixteenthOf() {
-    if (this.#bar < 0 && this.#step % 4 === 0) {
-      // A piece that was hardly begun is heard from its start.
-      const left = this.#left.get(this.#scene.page) ?? 0
-      this.#bar = PIECE * Math.round(left / PIECE)
-      this.#step = 0
-      this.#due = []
-    }
     if (this.#nextAt < this.#hushed) {
       this.#nextAt = this.#hushed
-      this.#bar = -1
-      this.#step = 0
+      this.#begin()
       return
     }
-    const scene = this.#scene
-    if (this.#step === 0) this.#due.push(...compose(scene, this.#bar, this.#seed))
+    // A bridge begins with the next beat, and carries the rhythm over to the other tune.
+    if (this.#turning && this.#step % 4 === 0) {
+      this.#begin()
+      this.#step = -BRIDGE
+      this.#due = bridge(this.#scene, this.#bar, this.#seed)
+    }
+    if (this.#step === 0) {
+      if (this.#bar % PART === 0) this.#games = this.#scene.games
+      const scene = { ...this.#scene, games: this.#games }
+      this.#due.push(...compose(scene, this.#bar, this.#seed))
+    }
 
-    const length = this.#sixteenth
-    const late = this.#step % 2 === 1 ? swing(scene) * length : 0
+    this.#pace += (paceOf(this.#scene) - this.#pace) * GLIDE
+    const late = this.#step & 1 ? swing(this.#scene) * this.#pace : 0
     for (const note of this.#due) {
       if (note.step !== 0) continue
-      for (const blip of perform(note, scene, this.#nextAt + late, length)) {
+      for (const blip of perform(note, this.#nextAt + late, this.#pace)) {
         this.#chip.play(blip, this.#chip.music)
       }
     }
     this.#due = this.#due.flatMap((note) =>
       note.step === 0 ? [] : [{ ...note, step: note.step - 1 }],
     )
-    this.#nextAt += length
-    this.#step = (this.#step + 1) % STEPS
-    if (this.#step === 0 && this.#bar >= 0) this.#bar++
+    this.#nextAt += this.#pace
+    if (++this.#step < STEPS) return
+    this.#step = 0
+    this.#bar++
   }
 }

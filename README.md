@@ -4,7 +4,7 @@
 
 Small puzzles for while your AI is still thinking. It starts with Minesweeper and a handful of sand. What comes of it, and which puzzles follow, is for you to find out. Solve them by hand, or deploy agents that do. It is an incremental game, so there is always something to come back to.
 
-It runs entirely in the browser, on a computer or a phone, in English and Chinese, with chiptunes that are composed while you play. There are no ads, no tracking and no account. More puzzles and an ending are on their way.
+It runs entirely in the browser, on a computer or a phone, in English and Chinese, with chiptunes that grow along with the game. There are no ads, no tracking and no account. More puzzles and an ending are on their way.
 
 ## Run it
 
@@ -43,7 +43,7 @@ pnpm e2e                   # the whole game in real browsers
 | `web/src/engine` | Worker that runs the engine and owns the save    |
 | `web/src/games`  | One folder per puzzle                            |
 | `web/src/themes` | Everything that differs between looks            |
-| `web/src/sound`  | The synthesiser, the effects and the composer    |
+| `web/src/sound`  | The synthesiser, the effects and the music       |
 | `web/src/text`   | All wording, in each language                    |
 
 `pnpm fonts` makes the small copies of the fonts again, which is needed after changing Chinese text. `pnpm brand` draws the pictures that other sites show for the game.

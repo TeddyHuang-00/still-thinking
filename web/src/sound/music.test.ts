@@ -1,20 +1,10 @@
 import { describe, expect, test } from 'vitest'
-import {
-  compose,
-  crowd,
-  disk,
-  fit,
-  PIECE,
-  spread,
-  STEPS,
-  styles,
-  tempo,
-  type Page,
-  type Scene,
-} from './music'
-import { keyOf } from './scale'
+import { bridge, BRIDGE, compose, crowd, harmonyAt, partOf, tempo, vary } from './music'
+import type { Scene, Voice } from './music'
+import { fitted, keyOf } from './scale'
+import { PART, pieces, STEPS, type Chord, type Page } from './score'
 
-const pages = Object.keys(styles) as Page[]
+const pages = Object.keys(pieces) as Page[]
 const scene = (change: Partial<Scene> = {}): Scene => ({
   page: 'mines',
   games: 7,
@@ -24,50 +14,113 @@ const scene = (change: Partial<Scene> = {}): Scene => ({
   calm: false,
   ...change,
 })
-const bars = Array.from({ length: PIECE * 2 }, (_, bar) => bar)
+const bars = Array.from({ length: PART * 18 }, (_, bar) => bar)
+const drums: Voice[] = ['kick', 'snare', 'tom', 'hat', 'crash']
 const voices = (scene: Scene) =>
   new Set(bars.flatMap((bar) => compose(scene, bar, 1).map(({ voice }) => voice)))
+const lead = (scene: Scene, bar: number) =>
+  compose(scene, bar, 1).filter(({ voice }) => voice === 'lead')
 
-describe.each(pages)('the music for %s', (page) => {
-  test('stays in its key and within what small speakers can play', () => {
-    for (const generation of [1, 2, 5]) {
-      const white = [0, 2, 4, 5, 7, 9, 11].map((note) => (note + keyOf(generation) + 12) % 12)
+const inChord = (pitch: number, { root, above }: Chord) =>
+  [0, ...above].includes((pitch - root + 120) % 12)
+const chordAt = (chords: Chord[], step: number) => chords.findLast((chord) => chord.step <= step)!
+
+describe.each(pages)('the piece for %s', (page) => {
+  const piece = pieces[page]
+
+  test.each(['verse', 'chorus'] as const)('has a %s that can be sung', (part) => {
+    const section = piece[part]
+    expect(section.bars).toHaveLength(PART)
+    const tones = section.bars.flatMap(({ tones, chords }, bar) =>
+      tones.map((tone) => ({
+        ...tone,
+        at: bar * STEPS + tone.step,
+        chord: chordAt(chords, tone.step),
+      })),
+    )
+    for (const [index, { pitch }] of tones.entries()) {
+      expect(pitch).toBeGreaterThanOrEqual(64)
+      expect(pitch).toBeLessThanOrEqual(84)
+      const next = tones[index + 1]
+      if (next) expect(Math.abs(next.pitch - pitch), 'a leap').toBeLessThanOrEqual(12)
+    }
+    // Where the bar leans, the tune belongs to the chord, but for a few notes that pull.
+    const heavy = tones.filter(({ step }) => step === 0)
+    const right = heavy.filter(({ pitch, chord }) => inChord(pitch, chord))
+    expect(right.length / heavy.length).toBeGreaterThanOrEqual(0.75)
+    // Nothing sounds beyond the end, where another part may come.
+    const last = tones.at(-1)!
+    expect(last.at + last.steps).toBeLessThanOrEqual(PART * STEPS)
+  })
+
+  test('has three equal notes that lead back to the start', () => {
+    const last = piece.verse.bars.at(-1)!.tones.slice(-3)
+    expect(last.map(({ step }) => step)).toEqual([8, 10, 12])
+    expect(new Set(last.map(({ pitch }) => pitch)).size).toBe(1)
+  })
+
+  test('stays within what small speakers can play', () => {
+    for (const change of [{ generation: 1 }, { generation: 2 }, { generation: 5 }]) {
       for (const bar of bars) {
-        for (const { voice, pitch, step, steps, loud } of compose(
-          scene({ page, generation }),
-          bar,
-          bar % 3,
-        )) {
-          expect(step).toBeGreaterThanOrEqual(0)
-          expect(step).toBeLessThan(STEPS + 3)
-          expect(steps).toBeGreaterThan(0)
-          expect(loud).toBeGreaterThan(0)
-          expect(loud).toBeLessThanOrEqual(1)
-          if (['kick', 'snare', 'hat'].includes(voice)) continue
-          expect(white).toContain(pitch % 12)
-          expect(pitch).toBeGreaterThan(36)
-          expect(pitch).toBeLessThan(108)
+        for (const note of [
+          ...compose(scene({ page, ...change }), bar, bar % 3),
+          ...bridge(scene({ page, ...change }), bar, 1),
+        ]) {
+          expect(Number.isInteger(note.step) && note.step >= 0).toBe(true)
+          expect(note.step).toBeLessThan(STEPS + 3)
+          expect(note.steps).toBeGreaterThan(0)
+          expect(note.loud).toBeGreaterThan(0)
+          expect(note.loud).toBeLessThanOrEqual(1)
+          if (drums.includes(note.voice)) continue
+          expect(note.pitch).toBeGreaterThanOrEqual(36)
+          expect(note.pitch).toBeLessThan(108)
         }
       }
     }
   })
 
-  test('has a tune that comes back, and then another one', () => {
-    const tune = (bar: number) =>
-      compose(scene({ page }), bar, 1).filter(({ voice }) => voice === 'lead')
-    expect(tune(8)).toEqual(tune(0))
-    expect([0, 1, 2, 3].flatMap((bar) => tune(PIECE + bar))).not.toEqual([0, 1, 2, 3].flatMap(tune))
-    // The band plays the last quarter without it.
-    expect(tune(PIECE - 4)).toEqual([])
+  test('keeps every voice behind the tune in its chord', () => {
+    for (const bar of bars) {
+      for (const { voice, step, pitch, above = [0] } of compose(scene({ page }), bar, 1)) {
+        if (!['harmony', 'pattern', 'chord', 'answer'].includes(voice)) continue
+        // An answer repeats the tune, which may pass through other notes.
+        if (voice === 'answer' && partOf(page, 1, Math.floor(bar / PART)).part === 'rest') continue
+        const chord = harmonyAt(scene({ page }), bar, step, 1)
+        for (const halftones of above) expect(chord).toContain((pitch + halftones) % 12)
+      }
+    }
   })
+})
 
-  test('ends with three equal notes', () => {
-    const last = compose(scene({ page, games: 1 }), 7, 1).filter(
-      ({ voice, step }) => voice === 'lead' && step >= 8,
-    )
-    expect(last).toHaveLength(3)
-    expect(new Set(last.map(({ pitch }) => pitch)).size).toBe(1)
-  })
+test('newcomers hear the tune twice, and later it comes back in another order', () => {
+  const form = (page: Page, round: number) =>
+    Array.from({ length: 6 }, (_, at) => partOf(page, 1, round * 6 + at).part)
+  expect(form('mines', 0).slice(0, 3)).toEqual(['verse', 'verse', 'chorus'])
+  const later = new Set([1, 2, 3, 4, 5, 6].map((round) => form('mines', round).join()))
+  expect(later.size).toBeGreaterThan(1)
+  for (let at = 0; at < 200; at++) {
+    // The tune never rests twice in a row.
+    const rests = [at, at + 1].filter((at) => partOf('snake', 1, at).part === 'rest')
+    expect(rests.length).toBeLessThan(2)
+  }
+})
+
+test('a tune that comes back is varied, but its first bar never is', () => {
+  const sung = (bar: number) => lead(scene({ games: 1 }), bar).map(({ pitch }) => pitch)
+  expect(sung(PART)).toEqual(sung(0))
+  const all = (from: number) => Array.from({ length: PART }, (_, at) => sung(from + at))
+  expect(all(PART)).not.toEqual(all(0))
+})
+
+test('variations fill a bar just like what they vary', () => {
+  for (const page of pages) {
+    for (const { tones, chords } of pieces[page].chorus.bars) {
+      const played = vary(tones, chords, () => 0)
+      const time = (all: typeof tones) => all.reduce((sum, { steps }) => sum + steps, 0)
+      expect(time(played)).toBe(time(tones))
+      expect(played.every(({ steps }) => steps > 0)).toBe(true)
+    }
+  }
 })
 
 test('the band grows with every game', () => {
@@ -77,17 +130,20 @@ test('the band grows with every game', () => {
     expect(now).toBeGreaterThanOrEqual(last)
     last = now
   }
-  expect(voices(scene({ games: 1, agents: 0 }))).toEqual(new Set(['lead', 'bass']))
-  expect(last).toBe(10)
+  expect(voices(scene({ games: 1, agents: 0 }))).toEqual(new Set(['lead', 'echo', 'bass']))
+  expect(last).toBe(12)
 })
 
-test('every agent plays a note, up to a full bar', () => {
+test('every agent adds a note, and leaves those of the others where they are', () => {
   const played = (agents: number) =>
-    compose(scene({ agents }), 0, 1).filter(({ voice }) => voice === 'pattern').length
-  expect([0, 1, 5, 8].map(played)).toEqual([0, 1, 5, 8])
-  expect(played(9)).toBeGreaterThanOrEqual(8)
+    compose(scene({ agents }), 0, 1)
+      .filter(({ voice }) => voice === 'pattern')
+      .map(({ step }) => step)
+  expect([0, 1, 5, 8].map((agents) => played(agents).length)).toEqual([0, 1, 5, 8])
+  for (let agents = 1; agents < 12; agents++) {
+    expect(played(agents + 1)).toEqual(expect.arrayContaining(played(agents)))
+  }
   expect(crowd(1000)).toBe(STEPS)
-  expect(spread(4)).toEqual([0, 4, 8, 12])
 })
 
 test('a turbo is faster and fuller, and a pause is calm', () => {
@@ -97,14 +153,21 @@ test('a turbo is faster and fuller, and a pause is calm', () => {
   expect(notes({ calm: true })).toBeLessThan(notes({}))
 })
 
-test('disks move in the order that solves a tower', () => {
-  expect([1, 2, 3, 4, 5, 6, 7, 8].map(disk)).toEqual([1, 2, 1, 3, 1, 2, 1, 4])
+test('a bridge climbs up to the tune that it leads to', () => {
+  for (const page of pages) {
+    const notes = bridge(scene({ page }), 0, 1)
+    const run = notes.filter(({ voice }) => voice === 'answer').map(({ pitch }) => pitch)
+    expect(run).toEqual(run.toSorted((a, b) => a - b))
+    const goal = lead(scene({ page }), 0)[0]!.pitch
+    expect(goal - run.at(-1)!).toBeLessThanOrEqual(2)
+    expect(notes.every(({ step }) => step < BRIDGE)).toBe(true)
+  }
 })
 
-test('any note has a neighbour in any chord', () => {
-  for (let chord = 0; chord < 7; chord++) {
-    for (let at = -9; at < 9; at++) {
-      expect(Math.abs(fit(at, chord) - at)).toBeLessThanOrEqual(1)
-    }
-  }
+test('effects make way for the chord', () => {
+  const chord = harmonyAt(scene({ generation: 2 }), 6, 8, 1)
+  expect(chord).toEqual([7, 11, 2].map((name) => (name + keyOf(2)) % 12))
+  const flat = [8, 0, 3]
+  expect([64, 67, 69, 62, 74].map((pitch) => fitted(pitch, flat))).toEqual([63, 68, 68, 63, 75])
+  expect(fitted(64, [])).toBe(64)
 })
