@@ -1,11 +1,26 @@
 import Crt from '../../themes/previews/Crt.svelte'
 import Terminal from '../../themes/previews/Terminal.svelte'
 import type { News } from '../news'
+import Skills from './Skills.svelte'
 import Typing from './Typing.svelte'
 
 const news: News = {
-  date: '2026-12-28',
+  date: '2026-12-27',
   items: [
+    {
+      about: 'versions',
+      Picture: Skills,
+      words: {
+        en: {
+          heading: 'Twelve new skills',
+          body: 'Some for every way to play. They do the clicking that nobody will miss, and most of them can be switched off again.',
+        },
+        zh: {
+          heading: '十二项新技能',
+          body: '怎么玩都用得上。那些谁也不会想念的点击，就交给它们吧。大多数还能随时关掉。',
+        },
+      },
+    },
     {
       Picture: Terminal,
       theme: 'terminal',
