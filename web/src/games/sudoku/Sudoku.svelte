@@ -134,13 +134,7 @@
 
 <svelte:window {onkeydown} />
 
-<Desk
-  game="sudoku"
-  heading={words.heading(view.number)}
-  {status}
-  bad={view.status === 'lost'}
-  {chips}
->
+<Desk game="sudoku" number={view.number} {status} bad={view.status === 'lost'} {chips}>
   {#snippet surface()}
     <Board {view} diagonals={engine.isTwisted('sudoku')} {chosen} {lit} onchoose={choose} />
     {#if view.status === 'won'}

@@ -83,7 +83,7 @@
 
 <Desk
   game="tower"
-  heading={words.heading(board.number)}
+  number={board.number}
   status={(board.done ? words.done : words.playing)(board.moves, board.fewest)}
   {chips}
 >

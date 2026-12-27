@@ -80,7 +80,7 @@
 
 <svelte:window {onkeydown} />
 
-<Desk game="pipes" heading={words.heading(view.number)} {status} {chips}>
+<Desk game="pipes" number={view.number} {status} {chips}>
   {#snippet surface()}
     <Board
       {view}

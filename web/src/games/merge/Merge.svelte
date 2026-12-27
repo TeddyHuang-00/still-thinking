@@ -85,7 +85,7 @@
 
 <Desk
   game="merge"
-  heading={words.heading(board.number)}
+  number={board.number}
   status={smashing ? words.smash : board.stuck ? words.stuck : words.highest(2 ** top)}
   {chips}
 >

@@ -12,38 +12,43 @@ const gains =
 
 const talents: Record<Talent, { name: string; about: string }> = {
   streak: { name: 'Streak', about: 'Each win in a row adds 5% for you, up to ×2.' },
-  rested: { name: 'Rested focus', about: 'A night off charges an hour of ×4 for your boards.' },
+  rested: { name: 'Fresh context', about: 'A night off charges an hour of ×4 for your boards.' },
   nerve: {
-    name: 'Nerve',
+    name: 'try / catch',
     about: 'A mine takes only half the haul. Wins count twice for the streak.',
   },
   secondNature: {
-    name: 'Second nature',
-    about: 'Fuses, hammers, brakes and the like work once more on each board.',
+    name: 'Retry',
+    about: 'Fuses, hammers, breakpoints and the like work once more on each board.',
   },
-  virtuoso: { name: 'Virtuoso', about: 'Your streak goes on up to ×3.' },
-  momentum: { name: 'Momentum', about: 'Left alone, bots work up to ×9 within 4 hours.' },
-  nightShift: { name: 'Night shift', about: 'Bots work twice as long while you’re away.' },
-  veterans: { name: 'Veterans', about: 'Start with every game open and two bots in each.' },
-  foreman: { name: 'Foreman', about: 'Buys upgrades by itself while they cost little.' },
-  longHaul: { name: 'Long haul', about: 'Momentum goes on up to ×13 within a day.' },
+  virtuoso: { name: 'Flow state', about: 'Your streak goes on up to ×3.' },
+  momentum: { name: 'Warm cache', about: 'Left alone, agents work up to ×9 within 4 hours.' },
+  nightShift: { name: 'Daemon', about: 'Agents work twice as long while you’re away.' },
+  veterans: { name: 'Starter kit', about: 'Start with every game open and two agents in each.' },
+  foreman: { name: 'Auto-accept', about: 'Buys upgrades by itself while they cost little.' },
+  longHaul: { name: 'Overnight run', about: 'The cache goes on warming up to ×13 within a day.' },
   apprentices: {
-    name: 'Apprentices',
-    about: 'Your win makes that game’s bots earn ×2.5 for an hour.',
+    name: 'Few-shot',
+    about: 'Your win makes that game’s agents earn ×2.5 for an hour.',
   },
-  sharedNotes: { name: 'Shared notes', about: 'Your win also pays a minute of that game’s bots.' },
-  rounds: { name: 'Rounds', about: 'Switch games, and your boards pay ×2 until you win.' },
-  openLessons: { name: 'Open lessons', about: 'Your win trains the bots of every game.' },
-  duet: { name: 'Duet', about: 'Your helpers earn full pay when they play alone.' },
+  sharedNotes: {
+    name: 'Shared context',
+    about: 'Your win also pays a minute of that game’s agents.',
+  },
+  rounds: {
+    name: 'Context switch',
+    about: 'Switch games, and your boards pay ×2 until you win.',
+  },
+  openLessons: { name: 'Transfer learning', about: 'Your win trains the agents of every game.' },
+  duet: { name: 'Look, no hands', about: 'Your copilots earn full pay when they play alone.' },
 }
 
 /** The words for what comes much later, which are fetched with those pages. */
 export const en = {
   merge: {
-    heading: (number: number) => `2048 No. ${number}`,
     highest: (tile: number) => `Highest tile: ${tile}`,
     stuck: 'No moves left.',
-    newBoard: (ore: number) => `New board for ${price(ore)} ore`,
+    newBoard: (ore: number) => `New board for ${price(ore)} sand`,
     undo: (left: number) => `Undo (${left})`,
     hammer: (left: number) => `Hammer (${left})`,
     smash: 'Pick a tile to smash.',
@@ -55,7 +60,6 @@ export const en = {
     empty: 'empty',
   },
   tower: {
-    heading: (number: number) => `Tower of Hanoi No. ${number}`,
     playing: (moves: number, fewest: number) => `${count(moves)} of ${count(fewest)} moves`,
     done: (moves: number, fewest: number) =>
       moves < fewest
@@ -63,20 +67,19 @@ export const en = {
         : moves === fewest
           ? `Perfect: done in ${moves} moves`
           : `Done in ${moves} moves. Perfect is ${fewest}.`,
-    stamp: 'Moved',
+    stamp: 'Stacked',
     newTower: 'New tower',
     disks: (height: number) => `${height} disks`,
     fewer: 'Fewer disks',
     more: 'More disks',
     undo: 'Undo',
-    loose: (left: number) => (left === 1 ? '1 rule to bend' : `${left} rules to bend`),
+    loose: (left: number) => (left === 1 ? '1 force push' : `${left} force pushes`),
     board: 'Tower of Hanoi',
     peg: (number: number, disks: number[], lifted: boolean, goal: boolean) =>
       `Peg ${number}${goal ? ', the goal' : ''}, ${disks.length === 0 ? 'empty' : `disks ${disks.join(', ')} from the bottom`}${lifted ? ', top disk lifted' : ''}`,
     hint: { from: ', lift here next', to: ', drop here next' },
   },
   snake: {
-    heading: (number: number) => `Snake No. ${number}`,
     fresh: 'Pick a direction to set off.',
     bites: (bites: number) => (bites === 1 ? '1 bite' : `${count(bites)} bites`),
     paused: 'Paused. Any turn goes on.',
@@ -104,7 +107,6 @@ export const en = {
       `Head at ${head}, going ${heading}. Food at ${food.join(' and at ')}.`,
   },
   sudoku: {
-    heading: (number: number) => `Sudoku No. ${number}`,
     playing: (empty: number) => (empty === 1 ? '1 cell left' : `${empty} cells left`),
     slips: (slips: number, most: number) => `${slips} of ${most} mistakes`,
     won: 'Solved!',
@@ -121,7 +123,7 @@ export const en = {
     modes: {
       write: 'Write',
       cross: 'Cross out',
-      stamp: (left: number) => `Stamp (${left})`,
+      stamp: (left: number) => `All (${left})`,
     },
     digit: (digit: number, left: number) =>
       left === 0 ? `${digit}, all done` : `${digit}, ${left} left`,
@@ -137,7 +139,6 @@ export const en = {
     },
   },
   pipes: {
-    heading: (number: number) => `Pipes No. ${number}`,
     playing: (dry: number, turns: number, fewest: number) =>
       `${dry} to go · ${count(turns)} of ${count(fewest)} turns`,
     done: (turns: number, fewest: number) =>
@@ -146,32 +147,31 @@ export const en = {
         : turns === fewest
           ? `Perfect: done in ${turns} turns`
           : `Done in ${turns} turns. Perfect is ${fewest}.`,
-    stamp: 'Flowing',
+    stamp: 'Online',
     newBoard: 'New board',
     size: 'Board size',
     sizes: { small: '5 × 5', medium: '7 × 9', large: '9 × 11', huge: '11 × 15' },
     tool: 'Tool',
-    tools: { right: 'Right', left: 'Left', rubber: (left: number) => `Rubber (${left})` },
+    tools: { right: 'Right', left: 'Left', rubber: (left: number) => `Adapter (${left})` },
     board: (width: number, height: number) => `Pipes, ${width} by ${height}`,
     sides: ['up', 'right', 'down', 'left'],
     leads: (sides: string[]) => `leads ${sides.join(', ')}`,
-    rubber: 'rubber piece',
+    rubber: 'adapter',
     dry: 'dry',
     wet: 'has water',
     cell: (row: number, column: number, pipe: string, state: string) =>
       `Row ${row}, column ${column}, ${pipe}, ${state}`,
   },
   nonogram: {
-    heading: (number: number) => `Nonogram No. ${number}`,
     playing: (left: number) => `${left} to paint`,
     unsure: 'Some clues are missing',
     slips: (slips: number, most: number) => `${slips} of ${most} mistakes`,
     won: 'Painted!',
     lost: 'Three mistakes. What you painted still pays a little.',
-    stamp: 'Printed',
-    hung: 'Hung',
+    stamp: 'Developed',
+    hung: 'Remembered',
     newBoard: 'New picture',
-    newPicture: 'Paint for the gallery',
+    newPicture: 'Paint the memory',
     size: 'Picture size',
     // With thin spaces, all of them fit in one row.
     sizes: { small: '5 × 5', medium: '8 × 8', large: '10 × 10', huge: '15 × 15' },
@@ -194,23 +194,23 @@ export const en = {
     },
   },
   main: {
-    heading: 'The main',
+    heading: 'Pipeline',
     about: (strength: number) =>
-      `Each bot upstream adds ${times(strength * 100)}% to the games after it.`,
+      `Each agent upstream adds ${times(strength * 100)}% to the games after it.`,
     pay: (pay: number) => `Pay ×${times(pay)}`,
-    upstream: (bots: number) => (bots === 1 ? '1 bot upstream' : `${bots} bots upstream`),
+    upstream: (bots: number) => (bots === 1 ? '1 agent upstream' : `${bots} agents upstream`),
     up: (game: string) => `Move ${game} upstream`,
     down: (game: string) => `Move ${game} downstream`,
-    off: (game: string) => `Take ${game} off the main`,
+    off: (game: string) => `Take ${game} out of the pipeline`,
     connect: 'Connect',
   },
   research: {
     heading: 'Research',
-    about: 'Insight spent here helps every game.',
+    about: 'Tokens spent here help every game.',
     branches: [
-      { name: 'Techniques', upgrades: ['studyLines', 'studyPairs', 'studyWings'] },
-      { name: 'Hands', upgrades: ['studyPractice', 'studyTempo'] },
-      { name: 'Works', upgrades: ['studyOffices', 'studyShifts'] },
+      { name: 'Reasoning', upgrades: ['studyLines', 'studyPairs', 'studyWings'] },
+      { name: 'Interface', upgrades: ['studyPractice', 'studyTempo'] },
+      { name: 'Scale', upgrades: ['studyOffices', 'studyShifts'] },
       { name: 'Theory', upgrades: ['studyReviews'] },
     ] as { name: string; upgrades: Upgrade[] }[],
     done: 'Done',
@@ -219,61 +219,62 @@ export const en = {
   progress: {
     acclaim: (points: number, pay: number) =>
       points === 0
-        ? 'You have no acclaim yet.'
-        : `Acclaim: ${count(points)}. Everything pays ×${times(pay)}.`,
-    about: 'Start afresh to turn all you have earned into acclaim, and spend it on talents.',
-    next: 'Progress to the next point',
-    opening: (game: string, at: number) => `${game} opens at ${count(at)} acclaim.`,
-    gain: (points: number) => (points === 1 ? '1 point ready' : `${count(points)} points ready`),
+        ? 'No parameters yet.'
+        : `Parameters: ${count(points)}. Everything pays ×${times(pay)}.`,
+    about: 'Start afresh to turn all you have earned into parameters, and spend them on skills.',
+    next: 'Progress to the next one',
+    /** Without the name of a game that the player hasn't met. */
+    opening: (game: string | undefined, at: number) =>
+      `${game ?? 'Something new'} opens at ${count(at)} parameters.`,
+    gain: (points: number) => `${count(points)} ready`,
     question: (points: number) =>
-      `Start afresh for ${count(points)} acclaim? Your stock, upgrades and bots go. Tools you had come back for a fraction of the price.`,
+      `Start afresh for ${points === 1 ? '1 parameter' : `${count(points)} parameters`}? Your stock, upgrades and agents go. Tools you had come back for a fraction of the price.`,
     coming: 'New next time',
     cancel: 'Not yet',
-    talents: 'Talents',
-    unspent: (points: number) =>
-      points === 1 ? '1 point to spend' : `${count(points)} points to spend`,
-    price: (points: number) => `${count(points)} acclaim`,
+    talents: 'Skills',
+    unspent: (points: number) => `${count(points)} to spend`,
+    price: (points: number) => (points === 1 ? '1 parameter' : `${count(points)} parameters`),
     known: 'Learnt',
     allKnown: 'All learnt',
     forget: 'Unlearn everything',
     branches: [
-      { name: 'Hand', about: 'For playing yourself' },
-      { name: 'Machine', about: 'For letting it run' },
-      { name: 'Binding', about: 'For a bit of both' },
+      { name: 'Manual', about: 'For playing yourself' },
+      { name: 'Autopilot', about: 'For letting it run' },
+      { name: 'Pair programming', about: 'For a bit of both' },
     ],
     talent: talents,
   },
   volume: {
-    about: 'Finish it to keep a perk for good, and play on with a twist.',
-    acclaim: (have: number, needs: number) => `${count(have)} of ${count(needs)} acclaim`,
-    pay: (pay: number) => `Everything pays ×${times(pay)}, thanks to earlier volumes.`,
-    preview: 'What will I get?',
-    done: 'You have finished this volume!',
-    perk: 'Choose a perk. It stays for good.',
-    noPerk: 'You have every perk there is.',
-    twist: (pay: number) => `Choose a twist. That game pays ×${times(pay)}.`,
-    current: 'Twist',
-    yours: 'Perk',
+    about: 'It passes one trait on for good, and leaves one bug behind.',
+    acclaim: (have: number, needs: number) => `${count(have)} of ${count(needs)} parameters`,
+    pay: (pay: number) => `Everything pays ×${times(pay)}, thanks to earlier generations.`,
+    preview: 'What will be passed on?',
+    done: 'This generation has done its part.',
+    perk: 'Choose what the next one inherits. It stays for good.',
+    noPerk: 'There is nothing left to inherit.',
+    twist: (pay: number) => `Choose a bug to leave in. That game pays ×${times(pay)}.`,
+    current: 'Bug',
+    yours: 'Inherits',
     next: (pay: number) => `Everything pays ×${times(pay)} from then on.`,
-    question: 'Start over? Only your pictures and perks stay.',
+    question: 'Hand everything over? Only memories and what is inherited stay.',
     cancel: 'Not yet',
     perks: {
-      keepsakes: { name: 'Keepsakes', about: 'Tools stay at a new edition.' },
-      openDoors: { name: 'Open doors', about: 'Every game is open from the start.' },
-      masters: { name: 'Masters', about: 'Bots know every trick from day one.' },
-      guild: { name: 'Guild', about: 'Room for four more bots in every crew.' },
-      inForm: { name: 'In form', about: 'Focus never fades. Momentum is always full.' },
-      renown: { name: 'Renown', about: 'Twice as much acclaim.' },
+      keepsakes: { name: 'Checkpoint', about: 'Tools stay with every new version.' },
+      openDoors: { name: 'Root access', about: 'Every game is open from the start.' },
+      masters: { name: 'Pretrained', about: 'Agents know every trick from day one.' },
+      guild: { name: 'Scale out', about: 'Room for four more agents in every game.' },
+      inForm: { name: 'Always on', about: 'Context stays fresh, and the cache stays warm.' },
+      renown: { name: 'Overparameterized', about: 'Twice as many parameters.' },
     } satisfies Record<Perk, { name: string; about: string }>,
   },
   gallery: {
-    heading: 'Gallery',
-    about: 'Buy a picture, then paint it or leave it to a bot. It hangs for good.',
-    next: 'Next picture',
-    price: (plates: number) => `${price(plates)} plates`,
+    heading: 'Memory',
+    about: 'Recall a picture, then paint it or leave it to an agent. It stays for good.',
+    next: 'Next memory',
+    price: (plates: number) => `${price(plates)} pixels`,
     of: (set: string) => `of ${set}`,
-    easel: 'On the easel',
-    empty: 'Empty frame',
+    easel: 'Coming back',
+    empty: 'Forgotten',
     needs: (size: string) => `Needs pictures of ${size}`,
     all: (rule: string) => `All six: ${rule}`,
     sets: {
@@ -285,13 +286,13 @@ export const en = {
       },
       garden: {
         name: 'Garden',
-        effect: gains('from all bots'),
-        all: 'two more bots in every crew.',
+        effect: gains('from all agents'),
+        all: 'two more agents in every game.',
         pictures: ['Apple', 'Fir', 'Tulip', 'Butterfly', 'Cactus', 'Acorn'],
       },
       animals: {
         name: 'Animals',
-        effect: gains('speed for helping hands'),
+        effect: gains('speed for copilots'),
         all: 'tools that run out work once more on each board.',
         pictures: ['Cat', 'Rabbit', 'Duck', 'Owl', 'Frog', 'Elephant'],
       },
@@ -299,15 +300,15 @@ export const en = {
         name: 'Sea',
         effect: (now, next) =>
           now === 0
-            ? `Bots go on for ${duration(next)} longer while you’re away`
-            : `Bots go on for ${duration(now)}${now === next ? '' : ` → ${duration(next)}`} longer while you’re away`,
-        all: 'your bots never stop.',
+            ? `Agents go on for ${duration(next)} longer while you’re away`
+            : `Agents go on for ${duration(now)}${now === next ? '' : ` → ${duration(next)}`} longer while you’re away`,
+        all: 'your agents never stop.',
         pictures: ['Fish', 'Whale', 'Crab', 'Octopus', 'Anchor', 'Sailing boat'],
       },
       sky: {
         name: 'Sky',
-        effect: gains('from every acclaim'),
-        all: 'what you earn counts twice for acclaim.',
+        effect: gains('from every parameter'),
+        all: 'what you earn counts twice for parameters.',
         pictures: ['Moon', 'Sun', 'Rocket', 'Balloon', 'Rain', 'Aeroplane'],
       },
       town: {

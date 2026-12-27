@@ -112,13 +112,7 @@
 <svelte:window {onkeydown} onblur={pause} />
 <svelte:document onvisibilitychange={look} />
 
-<Desk
-  game="snake"
-  heading={words.heading(board.number)}
-  {status}
-  bad={board.status === 'crashed'}
-  {chips}
->
+<Desk game="snake" number={board.number} {status} bad={board.status === 'crashed'} {chips}>
   {#snippet surface()}
     <Board {board} helped={desk.helped} paid={desk.paid} onturn={turn} ontap={rest} />
     {#if desk.board.status === 'full'}

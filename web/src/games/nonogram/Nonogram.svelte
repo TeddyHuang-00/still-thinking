@@ -92,13 +92,7 @@
 
 <svelte:window {onkeydown} />
 
-<Desk
-  game="nonogram"
-  heading={words.heading(view.number)}
-  {status}
-  bad={view.status === 'lost'}
-  {chips}
->
+<Desk game="nonogram" number={view.number} {status} bad={view.status === 'lost'} {chips}>
   {#snippet surface()}
     <Board
       {view}

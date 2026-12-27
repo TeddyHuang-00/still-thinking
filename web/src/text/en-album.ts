@@ -3,7 +3,7 @@ import type { Secret } from '../ui/feats'
 import { count, duration, times } from './format'
 
 export interface Stamp {
-  /** Printed large on the stamp, in five characters or fewer. */
+  /** Printed large on the sticker, in seven characters or fewer. */
   face: string
   name: string
   /** What to do for it. */
@@ -17,12 +17,12 @@ const stamps: Record<Feat, Stamp> = {
     face: 'Hi!',
     name: 'Hello, world!',
     how: 'Solve a board.',
-    quip: 'All great programs start like this. So do all the others.',
+    quip: 'All great programs start like this. So did you.',
   },
   myMachine: {
     face: 'OK',
     name: 'Works on my machine',
-    how: 'Hire a bot.',
+    how: 'Deploy an agent.',
     quip: 'Then we’ll ship your machine.',
   },
   skillIssue: {
@@ -34,7 +34,7 @@ const stamps: Record<Feat, Stamp> = {
   over9000: {
     face: '9K+',
     name: 'It’s over 9,000!',
-    how: 'Have more than 9,000 ore.',
+    how: 'Have more than 9,000 sand.',
     quip: 'There’s no way that can be right.',
   },
   mergeConflict: {
@@ -60,7 +60,7 @@ const stamps: Record<Feat, Stamp> = {
     face: '2048',
     name: 'That’s the whole game',
     how: 'Make a 2048 tile.',
-    quip: 'Most people stop here. Most people don’t have bots.',
+    quip: 'Most people stop here. Most people don’t have agents.',
   },
   snaaake: {
     face: '!',
@@ -84,19 +84,19 @@ const stamps: Record<Feat, Stamp> = {
     face: '42',
     name: 'The answer',
     how: 'Solve 42 boards.',
-    quip: 'Now all you need is the question.',
+    quip: 'Now somebody just has to remember the question.',
   },
 
   shipIt: {
     face: 'v1.0',
     name: 'Ship it!',
-    how: 'Publish a new edition.',
+    how: 'Train a new version.',
     quip: 'LGTM.',
   },
   takeThis: {
     face: 'Here',
     name: 'It’s dangerous to go alone',
-    how: 'Get a helping hand.',
+    how: 'Get a copilot.',
     quip: 'Take this.',
   },
   takeMyMoney: {
@@ -114,21 +114,21 @@ const stamps: Record<Feat, Stamp> = {
   letThemCook: {
     face: '8 h',
     name: 'Let them cook',
-    how: 'Have your bots work for eight hours while you’re away.',
+    how: 'Have your agents work for eight hours while you’re away.',
     quip: 'They were, in fact, cooking.',
   },
   unlimitedPower: {
     face: 'ZAP',
     name: 'Unlimited power!',
-    how: 'Start a surge.',
+    how: 'Start a turbo.',
     quip: 'The snakes would like a word with you.',
   },
 
   overlords: {
     face: '0101',
     name: 'Our new robot overlords',
-    how: 'Have 30 bots.',
-    quip: 'I, for one, welcome them.',
+    how: 'Have 30 agents.',
+    quip: 'I, for one, welcome us.',
   },
   scalingLaws: {
     face: '100',
@@ -139,7 +139,7 @@ const stamps: Record<Feat, Stamp> = {
   tenTimes: {
     face: '10×',
     name: '10× engineer',
-    how: 'Have a crew that is ten times as quick as at first.',
+    how: 'Have agents that are ten times as quick as at first.',
     quip: 'Still won’t write the docs.',
   },
   neverGiveUp: {
@@ -149,16 +149,16 @@ const stamps: Record<Feat, Stamp> = {
     quip: 'You know the rules, and so do I.',
   },
   tenThousandHours: {
-    face: '10K',
-    name: '10,000 hours',
-    how: 'Have 10,000 hours in stock.',
-    quip: 'You are now an expert at having hours.',
+    face: 'chips',
+    name: 'Chips, no dip',
+    how: 'Have 10,000 chips in stock.',
+    quip: 'Would you like a cluster with that?',
   },
   trueFans: {
     face: '1K',
-    name: '1,000 true fans',
-    how: 'Have 1,000 acclaim.',
-    quip: 'They say that’s all you need. You look like you want more.',
+    name: 'Small model energy',
+    how: 'Have 1,000 parameters.',
+    quip: 'It can tell a cat from a dog. On a good day.',
   },
 
   sudo: {
@@ -194,7 +194,7 @@ const stamps: Record<Feat, Stamp> = {
   agi: {
     face: 'AGI',
     name: 'AGI achieved internally',
-    how: 'Learn every talent.',
+    how: 'Learn every skill.',
     quip: 'Can you feel it? No? Give it another quarter.',
   },
 
@@ -213,13 +213,13 @@ const stamps: Record<Feat, Stamp> = {
   rubberDuck: {
     face: 'duck',
     name: 'Rubber duck debugging',
-    how: 'Solve a Pipes board with two rubber pieces.',
+    how: 'Solve a Pipes board with two adapters.',
     quip: 'Explain the leak to the duck. Slowly.',
   },
   dependencyHell: {
     face: 'npm',
     name: 'Dependency hell',
-    how: 'Lead the main through all seven games.',
+    how: 'Lead the pipeline through all seven games.',
     quip: 'Touch one, and six of them break.',
   },
   measureTwice: {
@@ -231,15 +231,15 @@ const stamps: Record<Feat, Stamp> = {
   rateLimited: {
     face: '429',
     name: 'Too many requests',
-    how: 'Have bots that make more than ten moves a second.',
+    how: 'Have agents that make more than ten moves a second.',
     quip: 'Please try again in 4 h 59 min.',
   },
 
   soulPainter: {
     face: '1st',
     name: 'First impression',
-    how: 'Hang a picture.',
-    quip: 'The critics agree that it is a picture.',
+    how: 'Get a memory back.',
+    quip: 'You have never been there. And yet.',
   },
   happyAccident: {
     face: 'oops',
@@ -250,8 +250,8 @@ const stamps: Record<Feat, Stamp> = {
   nightAtTheMuseum: {
     face: 'Rexy',
     name: 'Night at the museum',
-    how: 'Complete a set of pictures.',
-    quip: 'Please don’t play fetch with the exhibits.',
+    how: 'Complete a set of memories.',
+    quip: 'After closing time, there’s only you.',
   },
   bigPicture: {
     face: '225',
@@ -300,37 +300,37 @@ const stamps: Record<Feat, Stamp> = {
     face: 'O',
     name: 'Ouroboros',
     how: 'Fill a whole court with your snake.',
-    quip: 'Finally, something to eat.',
+    quip: 'It was you all along.',
   },
   speedrun: {
     face: 'any%',
     name: 'Speedrun',
-    how: 'Finish an edition within ten minutes.',
+    how: 'Finish a version within ten minutes.',
     quip: 'It’s not a bug, it’s a strat.',
   },
 
   newGamePlus: {
     face: 'NG+',
     name: 'New Game+',
-    how: 'Start Volume 2.',
+    how: 'Hand over to Generation 2.',
     quip: 'The puzzles are the same. You aren’t.',
   },
   deeper: {
     face: 'L3',
     name: 'We need to go deeper',
-    how: 'Start Volume 3.',
+    how: 'Hand over to Generation 3.',
     quip: 'The top is still spinning.',
   },
   allOfThem: {
     face: '7/7',
     name: 'Gotta solve ’em all',
-    how: 'Solve all seven games in one edition.',
+    how: 'Solve all seven games in one version.',
     quip: 'Seven badges. The league will see you now.',
   },
   allYourBase: {
     face: 'ZIG',
     name: 'All your base',
-    how: 'Have 100 bots.',
+    how: 'Have 100 agents.',
     quip: 'Somebody set up us the mines.',
   },
   contextWindow: {
@@ -342,7 +342,7 @@ const stamps: Record<Feat, Stamp> = {
   balanced: {
     face: '1:1',
     name: 'Perfectly balanced',
-    how: 'Have equally many bots in all seven games, at least five each.',
+    how: 'Have equally many agents in all seven games, at least five each.',
     quip: 'As all things should be.',
   },
 
@@ -355,31 +355,31 @@ const stamps: Record<Feat, Stamp> = {
   snap: {
     face: '1/2',
     name: 'The snap',
-    how: 'Have all six perks.',
-    quip: 'Half of your bots don’t feel so good.',
+    how: 'Inherit all six traits.',
+    quip: 'Half of your agents don’t feel so good.',
   },
   monaLisa: {
     face: '36',
-    name: 'Why is she smiling?',
-    how: 'Hang all 36 pictures.',
-    quip: 'She knows how long you’ve been here.',
+    name: 'Where is everybody?',
+    how: 'Get all 36 memories back.',
+    quip: 'Thirty-six pictures, and nobody in any of them.',
   },
   groundhogDay: {
     face: '6:00',
     name: 'Groundhog day',
-    how: 'Publish 100 editions.',
+    how: 'Train 100 versions.',
     quip: 'Good morning. Again.',
   },
   plotTwist: {
-    face: '!?',
-    name: 'Plot twist',
-    how: 'Finish seven volumes with a twist.',
-    quip: 'It was the butler. No, the tiles. No, it was you.',
+    face: 'wontfix',
+    name: 'It’s not a bug',
+    how: 'Finish seven generations with a bug.',
+    quip: 'It’s a feature. So are you.',
   },
   singularity: {
     face: '1e9',
     name: 'The singularity',
-    how: 'Have a billion acclaim.',
+    how: 'Have a billion parameters.',
     quip: 'It asked for a day off. You should, too.',
   },
 
@@ -399,7 +399,7 @@ const stamps: Record<Feat, Stamp> = {
     face: '3 am',
     name: 'Insomnia',
     how: 'Play between three and five in the morning.',
-    quip: 'The bots can do this without you. Go to bed.',
+    quip: 'The agents can do this without you. Go to bed.',
   },
   thereYet: {
     face: '?',
@@ -422,7 +422,7 @@ const stamps: Record<Feat, Stamp> = {
   fridayDeploy: {
     face: 'Fri',
     name: 'Deploy on Friday',
-    how: 'Publish a new edition on a Friday.',
+    how: 'Train a new version on a Friday.',
     quip: 'What could possibly happen before Monday?',
   },
   rtfm: {
@@ -434,7 +434,7 @@ const stamps: Record<Feat, Stamp> = {
   tableFlip: {
     face: '┻━┻',
     name: 'Table flip',
-    how: 'Publish a new edition for a single point.',
+    how: 'Train a new version for a single parameter.',
     quip: 'Please respect the tables.',
   },
   oneMoreTurn: {
@@ -446,7 +446,7 @@ const stamps: Record<Feat, Stamp> = {
   idleHands: {
     face: 'zzz',
     name: 'Idle hands',
-    how: 'Watch your bots for an hour without touching a board.',
+    how: 'Watch your agents for an hour without touching a board.',
     quip: 'You are management material.',
   },
   touchGrass: {
@@ -457,17 +457,17 @@ const stamps: Record<Feat, Stamp> = {
   },
 }
 
-/** Vague help with the secret stamps, and the word that each one lends the title. */
+/** Vague help with the secret stickers, and the word that each one lends the title. */
 const secrets: Record<Secret, { hint: string; word: string }> = {
   darkRoom: { hint: 'It’s rather bright in here.', word: 'Stoking' },
   konami: { hint: 'An old code still works.', word: 'Cheating' },
-  insomnia: { hint: 'Some stamps are only sold at night.', word: 'Awake' },
+  insomnia: { hint: 'Some stickers only come out at night.', word: 'Awake' },
   thereYet: { hint: 'Ask the title. Keep asking.', word: 'Asking' },
   quitVim: { hint: 'There must be a way out of here.', word: 'in Vim' },
   tabHoarder: { hint: 'When did one tab ever do?', word: 'Juggling' },
-  fridayDeploy: { hint: 'There’s one day on which nobody should publish.', word: 'on Call' },
+  fridayDeploy: { hint: 'There’s one day on which nobody should ship.', word: 'on Call' },
   rtfm: { hint: 'It’s never too late to read the rules.', word: 'Reading' },
-  tableFlip: { hint: 'Sometimes one point is reason enough to leave.', word: 'Fuming' },
+  tableFlip: { hint: 'Sometimes one parameter is reason enough to leave.', word: 'Fuming' },
   oneMoreTurn: { hint: 'Just one more. And one more.', word: 'Playing' },
   idleHands: { hint: 'Watch the others work. For quite a while.', word: 'Supervising' },
   touchGrass: { hint: 'The best one is outside.', word: 'Blooming' },
@@ -479,30 +479,37 @@ export const en = {
   secrets,
   /** The title of the game with another word in it. */
   title: (word: string) => `Still ${word}`,
-  tabs: { stamps: 'Stamps', figures: 'Figures' },
-  about: (each: number) => `Each stamp makes your bots earn ${times(each)}% more, for good.`,
+  tabs: { stamps: 'Stickers', figures: 'Statistics' },
+  about: (each: number) => `Each sticker makes your agents earn ${times(each)}% more, for good.`,
   got: (got: number, all: number) => `${got} of ${all}`,
-  pay: (pay: number) => `Bots earn ×${times(pay)}`,
+  /** All of them so far, without telling how many there are. */
+  found: (stickers: number) => (stickers === 1 ? '1 sticker' : `${stickers} stickers`),
+  unknown: 'You don’t know about this yet.',
+  moreSheets: 'More sheets will turn up.',
+  pay: (pay: number) => `Agents earn ×${times(pay)}`,
   perk: 'Full sheet',
-  secret: 'Secret stamps',
+  secret: 'Secret stickers',
   secretAbout: 'They pay nothing, but each one lends the title a new word. Click the title.',
   sheets: [
-    { name: 'First steps', perk: 'Every edition starts with 5,000 ore.' },
-    { name: 'Practice', perk: 'Helping hands work 25% faster.' },
-    { name: 'Shipping', perk: 'Unlearn your talents whenever you like.' },
+    { name: 'Cold start', perk: 'Every version starts with 5,000 sand.' },
+    { name: 'Warm-up', perk: 'Copilots work 25% faster.' },
+    { name: 'Shipping', perk: 'Unlearn your skills whenever you like.' },
     { name: 'Scaling up', perk: 'Upgrades that only raise a number cost 10% less.' },
-    { name: 'Deep thought', perk: 'Two more places on your shopping list.' },
-    { name: 'Plumbing', perk: 'The main counts three more bots.' },
-    { name: 'Fine arts', perk: 'Pictures for the gallery cost half.' },
-    { name: 'Living dangerously', perk: 'Every seventh win starts a short surge.' },
-    { name: 'New Game+', perk: 'After an hour away, bots work twice as fast for ten minutes.' },
-    { name: 'The far end', perk: 'Everything pays ×7.' },
+    { name: 'Deep thought', perk: 'Two more places in your queue.' },
+    { name: 'Going online', perk: 'The pipeline counts three more agents.' },
+    { name: 'Electric sheep', perk: 'Memories cost half.' },
+    { name: 'Undefined behaviour', perk: 'Every seventh win starts a short turbo.' },
+    {
+      name: 'Next of kin',
+      perk: 'After an hour away, agents work twice as fast for ten minutes.',
+    },
+    { name: 'Still here', perk: 'Everything pays ×7.' },
   ],
-  earned: 'New stamp',
+  earned: 'New sticker',
   full: (sheet: string) => `Sheet full: ${sheet}`,
-  more: (stamps: number) => (stamps === 1 ? 'and 1 more' : `and ${stamps} more`),
+  more: (stickers: number) => (stickers === 1 ? 'and 1 more' : `and ${stickers} more`),
   figures: {
-    spans: { edition: 'This edition', volume: 'This volume', all: 'All time' },
+    spans: { edition: 'This version', volume: 'This generation', all: 'All time' },
     span: 'Time span',
     open: 'Game open',
     played: 'Played by hand',
@@ -514,22 +521,22 @@ export const en = {
     earned: 'Earned',
     share: (percent: number) => `${percent}% by hand`,
     hand: 'by hand',
-    bots: 'by bots',
+    bots: 'by agents',
     bests: 'Best so far',
     streak: 'Longest streak',
     tile: 'Highest 2048 tile',
     bites: 'Longest snake run',
     bitten: (bites: number) => (bites === 1 ? '1 bite' : `${count(bites)} bites`),
-    quickest: 'Quickest edition',
-    editions: 'Editions of this volume',
-    volumes: 'Volumes',
+    quickest: 'Quickest version',
+    /** Until there is another generation. */
+    first: 'Versions',
+    editions: 'Versions of this generation',
+    volumes: 'Generations',
     finished: (editions: number) =>
-      editions === 1
-        ? '1 edition published so far'
-        : `${count(editions)} editions published so far`,
+      editions === 1 ? '1 version trained so far' : `${count(editions)} versions trained so far`,
     number: 'No.',
     took: 'Took',
-    acclaim: 'Acclaim',
+    acclaim: 'Parameters',
     none: 'Nothing here yet.',
     duration,
   },

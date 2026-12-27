@@ -19,7 +19,7 @@ export const multiplies =
   (now, next) =>
     `×${times(now)} → ×${times(next)} ${what}`
 const crew: Effect = (now, next) =>
-  now === 0 ? 'Plays on its own, day and night' : `${now} → ${next} bots`
+  now === 0 ? 'Plays on its own, day and night' : `${now} → ${next} agents`
 const pace: Effect = (now, next) => `${times(now)} → ${times(next)} moves a second`
 /** For upgrades whose every level is different. */
 const levels =
@@ -31,17 +31,17 @@ const every = (moves: number) =>
   moves < 1 ? `one every ${times(1 / moves)} s` : `${times(moves)} a second`
 
 const upgrades: Record<Upgrade, Sold> = {
-  minesYield: { name: 'Richer ground', effect: multiplies('ore') },
-  minesCrew: { name: 'Hire a bot', effect: crew },
-  minesPace: { name: 'Quicker bots', effect: pace },
+  minesYield: { name: 'Purer quartz', effect: multiplies('sand') },
+  minesCrew: { name: 'Deploy an agent', effect: crew },
+  minesPace: { name: 'Faster agents', effect: pace },
   minesLogic: {
     name: 'Teach logic',
     effect: levels(
-      'Bots read one number at a time',
-      'Bots compare two numbers',
-      'Bots guess where it is safest',
+      'Agents read one number at a time',
+      'Agents compare two numbers',
+      'Agents guess where it is safest',
     ),
-    tip: 'Your bots just got smarter. A helping hand on your own board learns the same.',
+    tip: 'Your agents just got smarter. Your copilot learns the same.',
   },
   minesChord: {
     name: 'Quick dig',
@@ -61,12 +61,12 @@ const upgrades: Record<Upgrade, Sold> = {
   minesPlots: {
     name: 'Larger boards',
     effect: levels(
-      'Medium boards, for you and your bots',
-      'Large boards, for you and your bots',
-      'Huge boards, for you and your bots',
+      'Medium boards, for you and your agents',
+      'Large boards, for you and your agents',
+      'Huge boards, for you and your agents',
       'Expert boards: 16 by 30, with 99 mines',
     ),
-    tip: 'Pick the size below your board. Your bots have their own choice further down.',
+    tip: 'Pick the size below your board. Your agents have their own choice further down.',
   },
   minesFuse: {
     name: 'Spare fuse',
@@ -84,14 +84,15 @@ const upgrades: Record<Upgrade, Sold> = {
     tip: 'Whatever one number proves now happens alone. The tricky spots are yours.',
   },
   minesHelper: {
-    name: 'Helping hand',
+    name: 'Copilot',
     effect: (_, next) => `Makes sure moves for you, ${every(next)}`,
-    tip: 'It plays your board while this page is open, and knows what your bots know.',
+    tip: 'It plays your board while this page is open, and knows what your agents know.',
   },
   minesVeins: {
-    name: 'Glitter',
-    effect: (_, next) => `${next === 1 ? 'A square' : `${next} squares`} a board pays at once`,
-    tip: 'Glittering squares are safe and pay as soon as you dig them.',
+    name: 'Crystals',
+    effect: (_, next) =>
+      `${next === 1 ? 'A crystal' : `${next} crystals`} on every board pays at once`,
+    tip: 'Crystals glitter. They are safe, and pay as soon as you dig them.',
   },
   minesBlast: {
     name: 'Dynamite',
@@ -101,35 +102,35 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   minesDensity: {
     name: 'Pick your mines',
-    effect: () => 'Choose few, or many for more ore',
+    effect: () => 'Choose few, or many for more sand',
     tip: 'Few mines make quick boards, many pay more. You still never have to guess.',
   },
   minesNext: {
-    name: 'Endless boards',
-    effect: () => 'Your helper starts the next board',
-    tip: 'Your helper now goes from board to board, and banks a full chain.',
+    name: 'while (true)',
+    effect: () => 'Your copilot starts the next board',
+    tip: 'Your copilot now goes from board to board, and banks a full chain.',
   },
   mergeDesk: {
     name: 'Open 2048',
-    effect: () => 'A new game, which pays alloy',
+    effect: () => 'A new game, which pays silicon',
   },
-  mergeYield: { name: 'Better moulds', effect: multiplies('alloy') },
-  mergeCrew: { name: 'Hire a bot', effect: crew },
-  mergePace: { name: 'Quicker bots', effect: pace },
+  mergeYield: { name: 'Hotter furnace', effect: multiplies('silicon') },
+  mergeCrew: { name: 'Deploy an agent', effect: crew },
+  mergePace: { name: 'Faster agents', effect: pace },
   mergeLogic: {
     name: 'Teach strategy',
     effect: levels(
-      'Bots push tiles into a corner',
-      'Bots try each move first',
-      'Bots plan for the next tile',
-      'Bots look further when it’s crowded',
+      'Agents push tiles into a corner',
+      'Agents try each move first',
+      'Agents plan for the next tile',
+      'Agents look further when it’s crowded',
     ),
-    tip: 'Your bots just got smarter. A helping hand on your own board learns the same.',
+    tip: 'Your agents just got smarter. Your copilot learns the same.',
   },
   mergeGrid: {
     name: '5 × 5 board',
     effect: () => 'Room for far higher tiles',
-    tip: 'Your next board has 25 cells. Bots switch too, as they start new boards.',
+    tip: 'Your next board has 25 cells. Agents switch too, as they start new boards.',
   },
   mergeUndo: {
     name: 'Undo',
@@ -154,28 +155,28 @@ const upgrades: Record<Upgrade, Sold> = {
     tip: 'Every tile just doubled, and new ones start higher from now on.',
   },
   mergeRescue: {
-    name: 'Second wind',
+    name: 'Garbage collection',
     effect: (_, next) => `Stuck boards go on, ${repeats(next)}`,
     tip: 'When you are stuck, the smaller half of the tiles vanishes and you play on.',
   },
   mergeHelper: {
-    name: 'Helping hand',
+    name: 'Copilot',
     effect: (_, next) => `Slides while you pause, ${every(next)}`,
     tip: 'Stop for two seconds and it takes over. Any slide of yours takes back control.',
   },
   mergeWild: {
-    name: 'Wild tiles',
+    name: 'Wildcards',
     effect: () => 'Some new tiles merge with any other',
     tip: 'A star merges with any tile but the very highest. Save it for a big one.',
   },
   mergeNext: {
-    name: 'Endless boards',
-    effect: () => 'Your helper buys the next board',
-    tip: 'Your helper now goes from board to board, as long as there is ore.',
+    name: 'while (true)',
+    effect: () => 'Your copilot buys the next board',
+    tip: 'Your copilot now goes from board to board, as long as there is sand.',
   },
-  towerDesk: { name: 'Open Hanoi', effect: () => 'A new game, which pays hours' },
-  towerCrew: { name: 'Hire a bot', effect: crew },
-  towerPace: { name: 'Quicker bots', effect: pace },
+  towerDesk: { name: 'Open Hanoi', effect: () => 'A new game, which pays chips' },
+  towerCrew: { name: 'Deploy an agent', effect: crew },
+  towerPace: { name: 'Faster agents', effect: pace },
   towerDisks: { name: 'Taller towers', effect: (now, next) => `${now} → ${next} disks` },
   towerPeg: {
     name: 'Fourth peg',
@@ -199,37 +200,37 @@ const upgrades: Record<Upgrade, Sold> = {
     tip: 'Finish in the fewest moves to raise the bonus. One wasted move resets it.',
   },
   towerGrip: {
-    name: 'Firm grip',
-    effect: (_, next) => `Carry ${next} disks at once`,
-    tip: 'From the next tower on, disks travel in blocks. Bots carry them too.',
+    name: 'Batching',
+    effect: (_, next) => `Move ${next} disks at once`,
+    tip: 'From the next tower on, disks travel in blocks. Your agents do the same.',
   },
   towerHelper: {
-    name: 'Helping hand',
+    name: 'Copilot',
     effect: (_, next) => `Moves while you pause, ${every(next)}`,
     tip: 'Stop for two seconds and it takes over, always with the best move.',
   },
   towerLoose: {
-    name: 'Bend the rule',
+    name: 'Force push',
     effect: (_, next) => `Put a disk on a smaller one, ${repeats(next)}`,
     tip: 'Just try it: drop a disk on a smaller one. Fewer moves than the fewest pay extra.',
   },
   towerNext: {
-    name: 'Endless towers',
-    effect: () => 'Your helper sets up the next tower',
-    tip: 'Your helper now goes from tower to tower.',
+    name: 'while (true)',
+    effect: () => 'Your copilot sets up the next tower',
+    tip: 'Your copilot now goes from tower to tower.',
   },
   snakeDesk: { name: 'Open Snake', effect: () => 'A new game, which pays charge' },
-  snakeYield: { name: 'Juicier food', effect: multiplies('charge') },
-  snakeCrew: { name: 'Hire a bot', effect: crew },
-  snakePace: { name: 'Quicker bots', effect: pace },
+  snakeYield: { name: 'Fast charging', effect: multiplies('charge') },
+  snakeCrew: { name: 'Deploy an agent', effect: crew },
+  snakePace: { name: 'Faster agents', effect: pace },
   snakeLogic: {
-    name: 'Teach foresight',
+    name: 'Teach lookahead',
     effect: levels(
-      'Bots keep out of tight corners',
-      'Bots always leave a way out',
-      'Bots fill the whole court',
+      'Agents keep out of tight corners',
+      'Agents always leave a way out',
+      'Agents fill the whole court',
     ),
-    tip: 'Your bots just got smarter. A helping hand on your own court learns the same.',
+    tip: 'Your agents just got smarter. Your copilot learns the same.',
   },
   snakeCourt: {
     name: 'Larger courts',
@@ -252,40 +253,40 @@ const upgrades: Record<Upgrade, Sold> = {
     tip: 'Stars pay five bites at once, but don’t stay for long.',
   },
   snakeBrake: {
-    name: 'Cold feet',
+    name: 'Breakpoint',
     effect: (_, next) => `Stop just before a crash, ${repeats(next)} a run`,
     tip: 'Your snake now stops at the last moment. Take your time and pick a way out.',
   },
   snakeSkin: {
-    name: 'Shed skin',
+    name: 'Crash recovery',
     effect: (_, next) => `A crash costs half your tail, ${repeats(next)} a run`,
     tip: 'You lose half the tail but go on, and bites keep paying as much as before.',
   },
   snakeHelper: {
-    name: 'Helping hand',
+    name: 'Copilot',
     effect: (_, next) => `Steers while you pause, ${every(next)}`,
     tip: 'Pause for two seconds and it takes over. Any turn of yours takes back control.',
   },
   snakeOpen: {
-    name: 'Open walls',
+    name: 'Overflow',
     effect: () => 'Leave on one side, come in on the other',
     tip: 'Walls are open now. Only your own tail can stop you.',
   },
   snakeReach: {
-    name: 'Long tongue',
+    name: 'Prefetch',
     effect: (_, next) => `Catch food ${next === 1 ? 'a square' : `${next} squares`} ahead`,
     tip: 'Food straight ahead is yours before you reach it.',
   },
   snakeNext: {
-    name: 'Endless runs',
-    effect: () => 'Your helper starts the next run',
-    tip: 'Your helper now goes from run to run.',
+    name: 'while (true)',
+    effect: () => 'Your copilot starts the next run',
+    tip: 'Your copilot now goes from run to run.',
   },
   plug: {
     name: 'Plug',
     effect: (_, next) =>
-      next === 1 ? 'Run bots or boards on charge' : `${next} things on charge at once`,
-    tip: 'Now other games have a switch beside their bots and their board. Try one.',
+      next === 1 ? 'Run agents or boards on charge' : `${next} things on charge at once`,
+    tip: 'Now other games have a switch beside their agents and their board. Try one.',
   },
   voltage: {
     name: 'Voltage',
@@ -293,32 +294,32 @@ const upgrades: Record<Upgrade, Sold> = {
     tip: 'Whatever is plugged in works harder, for the same charge.',
   },
   surge: {
-    name: 'Surge',
+    name: 'Turbo',
     effect: (_, next) => `One game pays ×${times(next)} for a while`,
-    tip: 'Beside every other board, pick how long. That game’s boards and bots pay more.',
+    tip: 'Beside every other board, pick how long. That game’s boards and agents pay more.',
     key: 'C',
   },
   nights: {
-    name: 'Longer nights',
-    effect: (now, next) => `${now} → ${next} h of bots while you’re away`,
+    name: 'Uptime',
+    effect: (now, next) => `Agents run on without you: ${now} → ${next} h`,
   },
-  overtime: { name: 'Overtime', effect: multiplies('speed for all bots') },
-  calendar: { name: 'Calendar', effect: multiplies('for everything') },
+  overtime: { name: 'More cores', effect: multiplies('speed for all agents') },
+  calendar: { name: 'Moore’s law', effect: multiplies('for everything') },
   queue: {
-    name: 'Shopping list',
+    name: 'Queue',
     effect: (now, next) =>
       now === 0 ? 'Buys things once there is enough' : `${now} → ${next} things`,
-    tip: 'Tap what you can’t afford yet. It is bought as soon as you can, even while you’re away. Upgrades stay on the list for their next level.',
+    tip: 'Tap what you can’t afford yet. It is bought as soon as you can, even while you’re away. Upgrades stay in the queue for their next level.',
   },
   habits: {
-    name: 'Old habits',
+    name: 'Dotfiles',
     effect: () => 'Tools you had before come back by themselves',
-    tip: 'Each edition now returns your tools as soon as there is enough. This one stays for good.',
+    tip: 'Each version now gets your tools back as soon as there is enough. This one stays for good.',
   },
-  sudokuDesk: { name: 'Sudoku', effect: () => 'Pays insight' },
-  sudokuYield: { name: 'Deeper insight', effect: multiplies('insight') },
-  sudokuCrew: { name: 'Hire a bot', effect: crew },
-  sudokuPace: { name: 'Quicker bots', effect: pace },
+  sudokuDesk: { name: 'Sudoku', effect: () => 'Pays tokens' },
+  sudokuYield: { name: 'Better tokenizer', effect: multiplies('tokens') },
+  sudokuCrew: { name: 'Deploy an agent', effect: crew },
+  sudokuPace: { name: 'Faster agents', effect: pace },
   sudokuMarks: {
     name: 'Pencil marks',
     effect: () => 'Every cell shows what it may still hold',
@@ -326,13 +327,13 @@ const upgrades: Record<Upgrade, Sold> = {
     key: 'X',
   },
   sudokuLast: {
-    name: 'Last one',
+    name: 'Autocomplete',
     effect: () => 'The last gap of a row, column or box fills itself',
     tip: 'Once a single gap is left in a row, column or box, it closes by itself.',
   },
   sudokuGrids: {
     name: 'Larger grids',
-    effect: levels('6 × 6, for you and your bots', '9 × 9, for you and your bots'),
+    effect: levels('6 × 6, for you and your agents', '9 × 9, for you and your agents'),
     tip: 'Pick the size below the grid. Large grids pay far more.',
   },
   sudokuEraser: {
@@ -351,80 +352,83 @@ const upgrades: Record<Upgrade, Sold> = {
     tip: 'Pick the grade of 9 × 9 grids below. You still never have to guess.',
   },
   sudokuHelper: {
-    name: 'Helping hand',
+    name: 'Copilot',
     effect: (_, next) => `Writes digits for you, ${every(next)}`,
     tip: 'It works on your grid while this page is open, with the techniques you have studied.',
   },
   sudokuDominoes: {
-    name: 'Dominoes',
+    name: 'Tab, tab, tab',
     effect: () => 'Cells with one choice left fill themselves',
     tip: 'One good digit can now set off a whole row of others.',
   },
   sudokuStamp: {
-    name: 'Rubber stamp',
+    name: 'Replace all',
     effect: (_, next) => `Writes one digit everywhere, ${repeats(next)} a grid`,
-    tip: 'Pick Stamp, then a digit. All of its cells are filled at once.',
+    tip: 'Pick All, then a digit. Every cell of it is filled at once.',
     key: 'S',
   },
   sudokuNext: {
-    name: 'Endless grids',
-    effect: () => 'Your helper starts the next grid',
-    tip: 'Your helper now goes from grid to grid.',
+    name: 'while (true)',
+    effect: () => 'Your copilot starts the next grid',
+    tip: 'Your copilot now goes from grid to grid.',
   },
   studyLines: {
-    name: 'Lines',
-    effect: () => 'Logic bots pay ×2, Sudoku bots get better',
+    name: 'Attention',
+    effect: () => 'Logic agents pay ×2, Sudoku agents get better',
   },
-  studyPairs: { name: 'Pairs', effect: () => 'Logic bots pay ×2, Sudoku bots get better' },
-  studyWings: { name: 'Wings', effect: () => 'Logic bots pay ×2, Sudoku bots get better' },
-  studyPractice: { name: 'Practice', effect: multiplies('for boards by hand') },
-  studyTempo: { name: 'Tempo', effect: multiplies('speed for helping hands') },
+  studyPairs: { name: 'Reflection', effect: () => 'Logic agents pay ×2, Sudoku agents get better' },
+  studyWings: {
+    name: 'Tree search',
+    effect: () => 'Logic agents pay ×2, Sudoku agents get better',
+  },
+  studyPractice: { name: 'Mechanical keyboard', effect: multiplies('for boards by hand') },
+  studyTempo: { name: 'Low latency', effect: multiplies('speed for copilots') },
   studyOffices: {
-    name: 'Offices',
-    effect: (now, next) => `${next - now} more bots in every crew`,
+    name: 'Subagents',
+    effect: (now, next) => `${next - now} more agents for every game`,
   },
-  studyShifts: { name: 'Shifts', effect: multiplies('speed for all bots') },
-  studyReviews: { name: 'Reviews', effect: multiplies('from every acclaim') },
-  pipesDesk: { name: 'Pipes', effect: () => 'Pays flow' },
-  pipesYield: { name: 'Wider pipes', effect: multiplies('flow') },
-  pipesCrew: { name: 'Hire a bot', effect: crew },
-  pipesPace: { name: 'Quicker bots', effect: pace },
+  studyShifts: { name: 'Parallelism', effect: multiplies('speed for all agents') },
+  studyReviews: { name: 'Distillation', effect: multiplies('from every parameter') },
+  pipesDesk: { name: 'Pipes', effect: () => 'Pays bandwidth' },
+  pipesYield: { name: 'Wider pipes', effect: multiplies('bandwidth') },
+  pipesCrew: { name: 'Deploy an agent', effect: crew },
+  pipesPace: { name: 'Faster agents', effect: pace },
   pipesLogic: {
-    name: 'Teach plumbing',
+    name: 'Teach routing',
     effect: levels(
-      'Bots work their way in from the edges',
-      'Bots turn only what fits one way',
-      'Bots see the whole board at once',
+      'Agents work their way in from the edges',
+      'Agents turn only what fits one way',
+      'Agents see the whole board at once',
     ),
-    tip: 'Your bots waste fewer turns now.',
+    tip: 'Your agents waste fewer turns now.',
   },
   pipesTurn: {
-    name: 'Both ways',
+    name: 'Full duplex',
     effect: () => 'Tiles turn left as well',
     tip: 'Right-click or hold a tile to turn it left.',
     key: 'Q',
   },
   pipesSnug: {
-    name: 'Snug fit',
+    name: 'Plug and play',
     effect: () => 'Tiles beside water turn themselves if they fit one way',
     tip: 'Bring water to a tile. If it fits only one way, it turns by itself, and so may the next.',
   },
   pipesWorks: {
-    name: 'Larger works',
+    name: 'Larger networks',
     effect: levels(
-      '7 × 9, for you and your bots',
-      '9 × 11, for you and your bots',
-      '11 × 15, for you and your bots',
+      '7 × 9, for you and your agents',
+      '9 × 11, for you and your agents',
+      '11 × 15, for you and your agents',
     ),
-    tip: 'Pick the size below the board. Large works pay far more.',
+    tip: 'Pick the size below the board. Large networks pay far more.',
   },
   pipesThrift: {
-    name: 'Thrift',
+    name: 'Code golf',
     effect: () => 'Fewer turns than needed pay up to ×2',
     tip: 'Turns that a tool makes for you don’t count. Save as many as you can.',
   },
   pipesPressure: {
-    name: 'Pressure',
+    name: 'Burst',
     effect: () => 'Water that rushes into many tiles pays at once',
     tip: 'Get everything ready behind one tile, then turn it last.',
   },
@@ -434,44 +438,46 @@ const upgrades: Record<Upgrade, Sold> = {
     tip: 'A board is done although a tile or two are still dry.',
   },
   pipesRubber: {
-    name: 'Rubber piece',
+    name: 'Adapter',
     effect: (_, next) => `Fits anywhere, ${repeats(next)} a board`,
-    tip: 'Pick Rubber, then a tile. It takes in water from every side.',
+    tip: 'Pick Adapter, then a tile. It takes in water from every side.',
     key: 'R',
   },
   pipesHelper: {
-    name: 'Helping hand',
+    name: 'Copilot',
     effect: (_, next) => `Turns tiles for you, ${every(next)}`,
     tip: 'It works on your board while this page is open, wherever a tile fits one way.',
   },
   pipesNext: {
-    name: 'Endless works',
-    effect: () => 'Your helper starts the next board',
-    tip: 'Your helper now goes from board to board.',
+    name: 'while (true)',
+    effect: () => 'Your copilot starts the next board',
+    tip: 'Your copilot now goes from board to board.',
   },
   main: {
-    name: 'The main',
+    name: 'Pipeline',
     effect: (now, next) =>
-      now === 0 ? 'A pipe through three games, so bots help each other' : `${now} → ${next} games`,
-    tip: 'Every bot upstream raises the pay of the games after it. Put what you need most last.',
+      now === 0
+        ? 'A line through three games, so agents help each other'
+        : `${now} → ${next} games`,
+    tip: 'Every agent upstream raises the pay of the games after it. Put what you need most last.',
   },
-  nonogramDesk: { name: 'Nonogram', effect: () => 'Pays plates' },
-  nonogramYield: { name: 'Finer print', effect: multiplies('plates') },
-  nonogramCrew: { name: 'Hire a bot', effect: crew },
-  nonogramPace: { name: 'Quicker bots', effect: pace },
+  nonogramDesk: { name: 'Nonogram', effect: () => 'Pays pixels' },
+  nonogramYield: { name: 'Higher resolution', effect: multiplies('pixels') },
+  nonogramCrew: { name: 'Deploy an agent', effect: crew },
+  nonogramPace: { name: 'Faster agents', effect: pace },
   nonogramLogic: {
     name: 'Teach drawing',
     effect: levels(
-      'Bots go where something has changed',
-      'Bots start where clues tell the most',
-      'Bots paint two squares with each stroke',
+      'Agents go where something has changed',
+      'Agents start where clues tell the most',
+      'Agents paint two squares with each stroke',
     ),
-    tip: 'Your bots just got smarter. A helping hand on your own board learns the same.',
+    tip: 'Your agents just got smarter. Your copilot learns the same.',
   },
   nonogramCrosses: {
     name: 'Crosses',
     effect: () => 'Finished rows and columns cross out what is left',
-    tip: 'Once all ink of a row or column is there, the rest of it gets its crosses.',
+    tip: 'Once a row or column has all its paint, the rest of it gets its crosses.',
   },
   nonogramSizes: {
     name: 'Larger pictures',
@@ -488,17 +494,17 @@ const upgrades: Record<Upgrade, Sold> = {
     tip: 'Your first mistakes on every picture don’t count.',
   },
   nonogramLines: {
-    name: 'Fine lines',
+    name: 'Scan lines',
     effect: () => 'Every finished row and column pays at once',
     tip: 'Finish several with one square. That pays far more than one by one.',
   },
   nonogramRunning: {
-    name: 'Running ink',
-    effect: () => 'Ink runs on to whatever follows from it',
+    name: 'Flood fill',
+    effect: () => 'Paint runs on to whatever follows from it',
     tip: 'A square now paints whatever is certain in its row and column.',
   },
   nonogramStart: {
-    name: 'Head start',
+    name: 'Seed',
     effect: (_, next) =>
       next === 1
         ? 'One line is painted from the start'
@@ -506,24 +512,24 @@ const upgrades: Record<Upgrade, Sold> = {
     tip: 'Each picture begins with some rows or columns done.',
   },
   nonogramRoller: {
-    name: 'Ink roller',
+    name: 'Roller',
     effect: (_, next) => `Paints a whole line, ${repeats(next)} a picture`,
     tip: 'Pick Roller, then the clue of a row or column.',
     key: 'R',
   },
   nonogramHelper: {
-    name: 'Helping hand',
+    name: 'Copilot',
     effect: (_, next) => `Paints squares for you, ${every(next)}`,
     tip: 'It works on your picture while this page is open, wherever the clues allow it.',
   },
   nonogramNext: {
-    name: 'Endless pictures',
-    effect: () => 'Your helper starts the next picture',
-    tip: 'Your helper now goes from picture to picture.',
+    name: 'while (true)',
+    effect: () => 'Your copilot starts the next picture',
+    tip: 'Your copilot now goes from picture to picture.',
   },
   mainStrength: {
-    name: 'Water power',
-    effect: (now, next) => `+${times(now * 100)}% → +${times(next * 100)}% for each bot upstream`,
+    name: 'Throughput',
+    effect: (now, next) => `+${times(now * 100)}% → +${times(next * 100)}% for each agent upstream`,
   },
 }
 
@@ -535,6 +541,17 @@ const games: Record<GameId, string> = {
   sudoku: 'Sudoku',
   pipes: 'Pipes',
   nonogram: 'Nonogram',
+}
+
+/** Where each game is played, as far as anybody can tell. */
+const places: Record<GameId, string> = {
+  mines: 'Quarry',
+  merge: 'Refinery',
+  tower: 'Fab',
+  snake: 'Power plant',
+  sudoku: 'Library',
+  pipes: 'Switchboard',
+  nonogram: 'Darkroom',
 }
 
 /** Why a save can't be opened. */
@@ -559,7 +576,7 @@ interface HowTo {
 /** All wording outside themes. Another language is another file of this shape. */
 export const en = {
   title: 'Still Thinking',
-  records: 'Records',
+  records: 'Log',
   pages: 'Pages',
   loading: 'Thinking…',
   notSaving:
@@ -600,7 +617,7 @@ export const en = {
     ] as Control[],
     about: 'About',
     story:
-      'For everyone who is waiting for an answer: solve a few puzzles while your AI is still thinking. Or let the bots do it.',
+      'For everyone who is waiting for an answer: solve a few puzzles while your AI is still thinking. Or let the agents do it.',
     privacy: 'No ads, no tracking, no account. Your game stays in this browser.',
     source: 'Free and open source, under the MIT licence.',
     code: 'Source code',
@@ -617,6 +634,7 @@ export const en = {
     confirm: 'Erase everything and start over',
   },
   games,
+  place: (game: GameId, number: number) => `${places[game]} #${number}`,
   /** Leads up to a sentence about something. */
   lead: (name: string) => `${name}. `,
   discard: {
@@ -625,13 +643,13 @@ export const en = {
     cancel: 'Keep playing',
   },
   stock: {
-    ore: 'Ore',
-    alloy: 'Alloy',
-    hours: 'Hours',
+    ore: 'Sand',
+    alloy: 'Silicon',
+    hours: 'Chips',
     charge: 'Charge',
-    insight: 'Insight',
-    flow: 'Flow',
-    plates: 'Plates',
+    insight: 'Tokens',
+    flow: 'Bandwidth',
+    plates: 'Pixels',
   },
   rate: (each: number) => (each === 0 ? '' : `${each > 0 ? '+' : '−'}${amount(Math.abs(each))}/s`),
   amount,
@@ -641,29 +659,29 @@ export const en = {
     numbers: 'Upgrades',
     owned: 'In use',
     more: (tools: number) => `Show ${tools} more`,
-    /** Marks a tool that an earlier edition had, and which is cheap now. */
-    again: 'Bring back',
+    /** Marks a tool that an earlier version had, and which is cheap now. */
+    again: 'Restore',
     free: 'Free',
     upgrades,
     level: (level: number, highest: number | null) =>
       highest === null || highest > 6 ? `Level ${level}` : `${level} of ${highest}`,
     soon: (seconds: number) => `in ${duration(seconds)}`,
     queue: {
-      heading: 'Shopping list',
-      remove: (name: string, game: string) => `Take off the list: ${name}, ${game}`,
+      heading: 'Queue',
+      remove: (name: string, game: string) => `Take out of the queue: ${name}, ${game}`,
       /** Tools are bought once, numbers again and again. */
-      listed: (tool: boolean): string => (tool ? 'Listed' : 'Keeps buying'),
+      listed: (tool: boolean): string => (tool ? 'Queued' : 'Keeps buying'),
     },
   },
   bots: {
-    heading: (bots: number) => (bots === 1 ? 'Your bot' : `Your ${bots} bots`),
-    waiting: 'Waiting for ore',
-    plots: 'Boards for bots',
-    merging: 'Ore for new boards',
-    mergingOptions: { yes: 'Bots may use it', no: 'Save it' },
-    momentum: (multiplier: number) => `Momentum ×${times(multiplier)}`,
+    heading: (bots: number) => (bots === 1 ? 'Your agent' : `Your ${bots} agents`),
+    waiting: 'Waiting for sand',
+    plots: 'Boards for agents',
+    merging: 'Sand for new boards',
+    mergingOptions: { yes: 'Agents may use it', no: 'Save it' },
+    momentum: (multiplier: number) => `Warm cache ×${times(multiplier)}`,
     example: (multiplier: number) => `Learnt from your tools ×${times(multiplier)}`,
-    main: (multiplier: number) => `The main ×${times(multiplier)}`,
+    main: (multiplier: number) => `Pipeline ×${times(multiplier)}`,
     trained: (seconds: number) => `Trained by you for ${duration(seconds)}`,
   },
   howTo: {
@@ -695,7 +713,7 @@ export const en = {
       cards: [
         'Slide all the tiles at once.',
         'Two equal tiles merge into one.',
-        'Every merge pays alloy. High tiles pay far more.',
+        'Every merge pays silicon. High tiles pay far more.',
       ],
       mouse: [],
       keys: [
@@ -764,7 +782,7 @@ export const en = {
     },
     nonogram: {
       cards: [
-        'The numbers are the blocks of ink in each row and column, in order.',
+        'The numbers are the painted blocks in each row and column, in order.',
         'Between two blocks there is at least one gap.',
         'Three wrong squares end the picture. You never have to guess.',
       ],
@@ -785,15 +803,15 @@ export const en = {
     },
   } satisfies { open: string; close: string; tools: string } & Record<GameId, HowTo>,
   tip: { close: 'Got it' },
-  helper: 'Helping hand',
+  helper: 'Copilot',
   power: {
     plugHand: 'Plug in my boards',
-    plugCrew: 'Plug in these bots',
+    plugCrew: 'Plug in these agents',
     hand: (voltage: number, takes: number) =>
       `Pay ×${times(voltage)}, for ${takes * 100}% of your snakes’ charge`,
     crew: (voltage: number, takes: number) =>
       `Speed ×${times(voltage)}, for ${takes * 100}% of your snakes’ charge`,
-    surge: (pay: number) => `Surge ×${times(pay)}`,
+    surge: (pay: number) => `Turbo ×${times(pay)}`,
     forCharge: 'for charge',
     left: (seconds: number) => `${duration(seconds)} left`,
     length: (seconds: number) => (seconds < 60 ? `${seconds} s` : `${seconds / 60} min`),
@@ -805,14 +823,14 @@ export const en = {
   chips: {
     pay: (by: number) => ({
       label: `Pay ×${times(by)}`,
-      about: 'What your own boards pay. It grows with your upgrades and with your bots.',
+      about: 'What your own boards pay. It grows with your upgrades and with your agents.',
     }),
     streak: (wins: number) => ({
       label: `Streak ${wins}`,
       about: 'Wins in a row. Each adds 5% to your boards. A mine halves it.',
     }),
     focus: (seconds: number) => ({
-      label: `Focus ${duration(seconds)}`,
+      label: `Fresh context ${duration(seconds)}`,
       about: 'You are well rested. Your boards pay ×4 for this long.',
     }),
     eraser: (erasers: number) => ({
@@ -828,17 +846,17 @@ export const en = {
       about: 'Slides that merge raise it, up to ×3. A slide without a merge halves it.',
     }),
     rescue: (rescues: number) => ({
-      label: rescues === 1 ? '1 second wind' : `${rescues} second winds`,
+      label: rescues === 1 ? '1 clean-up' : `${rescues} clean-ups`,
       about: 'When this board is stuck, its smaller tiles vanish and you play on.',
     }),
     flawless: (by: number) => ({
       label: `Flawless ×${times(by)}`,
       about: 'Perfect towers in a row pay more, up to ×3. A wasted move resets it.',
     }),
-    twist: (name: string, about: string) => ({ label: `Twist: ${name}`, about }),
+    twist: (name: string, about: string) => ({ label: `Bug: ${name}`, about }),
     easel: {
-      label: 'For the gallery',
-      about: 'Finish this picture, and it hangs in the gallery for good.',
+      label: 'A memory',
+      about: 'Finish this picture, and you will remember it for good.',
     },
     patches: (tiles: number) => ({
       label: tiles === 1 ? '1 patch' : `${tiles} patches`,
@@ -846,7 +864,7 @@ export const en = {
     }),
     solved: (boards: number) => ({
       label: `${count(boards)} solved`,
-      about: 'Boards you have finished yourself, in all editions.',
+      about: 'Boards you have finished yourself, in all versions.',
     }),
     best: (tile: number) => ({
       label: `Best ${tile}`,
@@ -857,11 +875,11 @@ export const en = {
       about: 'The most bites you have ever had in one run.',
     }),
     brakes: (stops: number) => ({
-      label: stops === 1 ? '1 stop' : `${stops} stops`,
+      label: stops === 1 ? '1 breakpoint' : `${stops} breakpoints`,
       about: 'Your snake stops just before a crash, as often as this in this run.',
     }),
     skins: (skins: number) => ({
-      label: skins === 1 ? '1 spare skin' : `${skins} spare skins`,
+      label: skins === 1 ? '1 recovery' : `${skins} recoveries`,
       about: 'A crash costs half the tail instead of the run.',
     }),
   },
@@ -869,16 +887,15 @@ export const en = {
     heading: 'While you were away',
     about: (seconds: number, worked: number) =>
       worked < seconds
-        ? `You were gone for ${duration(seconds)}. Your bots worked for ${duration(worked)} of it.`
-        : `You were gone for ${duration(seconds)}, and your bots worked all the while.`,
+        ? `You were gone for ${duration(seconds)}. Your agents worked for ${duration(worked)} of it.`
+        : `You were gone for ${duration(seconds)}, and your agents worked all the while.`,
     bought: 'Bought for you',
     item: (name: string, times: number) => (times > 1 ? `${name} ×${times}` : name),
     close: 'Carry on',
   },
   mines: {
-    heading: (number: number) => `Minesweeper No. ${number}`,
-    haul: (ore: number) => `Haul: ${amount(ore)} ore`,
-    bank: (ore: number) => `Bank ${amount(ore)} ore`,
+    haul: (ore: number) => `Haul: ${amount(ore)} sand`,
+    bank: (ore: number) => `Bank ${amount(ore)} sand`,
     next: (bonus: number) => `Next board pays ×${times(bonus)}`,
     fresh: 'Dig anywhere. The first dig is safe.',
     playing: (left: number) =>
@@ -910,7 +927,7 @@ export const en = {
       `Row ${row}, column ${column}, ${contents}`,
     contents: {
       covered: 'covered',
-      glitter: 'covered and glittering',
+      glitter: 'covered crystal',
       flag: 'flagged',
       mine: 'mine',
       exploded: 'the mine you dug',
@@ -920,13 +937,16 @@ export const en = {
   },
   /** Another rule for each game. */
   twists: {
-    mines: { name: 'No edges', about: 'Opposite edges touch, and numbers count across them.' },
-    merge: { name: 'Double deal', about: 'Every slide brings two new tiles.' },
-    tower: { name: 'Next door', about: 'Disks only move to a peg next to theirs.' },
-    snake: { name: 'About turn', about: 'With every bite, the tail becomes the head.' },
-    sudoku: { name: 'Diagonals', about: 'Both diagonals hold every digit once, too.' },
-    pipes: { name: 'Round trip', about: 'Pipes leave on the left and come back on the right.' },
-    nonogram: { name: 'Lost clues', about: 'Some rows and columns don’t tell their clue.' },
+    mines: {
+      name: 'No bounds check',
+      about: 'Opposite edges touch, and numbers count across them.',
+    },
+    merge: { name: 'Double click', about: 'Every slide brings two new tiles.' },
+    tower: { name: 'Short cable', about: 'Disks only move to a peg next to theirs.' },
+    snake: { name: 'Sign error', about: 'With every bite, the tail becomes the head.' },
+    sudoku: { name: 'Scope creep', about: 'Both diagonals hold every digit once, too.' },
+    pipes: { name: 'Loopback', about: 'Pipes leave on the left and come back on the right.' },
+    nonogram: { name: 'Missing data', about: 'Some rows and columns don’t tell their clue.' },
   } satisfies Record<GameId, { name: string; about: string }>,
   copied: 'Copied',
   copyFailed: 'The browser blocked copying',

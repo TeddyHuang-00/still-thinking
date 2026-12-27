@@ -12,7 +12,10 @@ import Stamp from './Stamp.svelte'
 import SudokuDigit from './SudokuDigit.svelte'
 import TowerDisk from './TowerDisk.svelte'
 
-/** A printed puzzle book: newsprint, black ink and one spot colour per game. */
+/**
+ * Puzzles from a printer that fills endless paper: black ink and one spot colour per
+ * game. At night, the same on a screen.
+ */
 const book: Theme = {
   id: 'book',
   fonts: {
@@ -21,6 +24,11 @@ const book: Theme = {
     body: "'Libre Franklin Variable', 'Franklin Gothic Book', 'Arial', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif",
   },
   shape: { radius: '3px', line: '1px', frame: '3px' },
+  // Holes for the wheels that pull the paper along.
+  edge: {
+    light: 'radial-gradient(circle, #c9cfcb 0.24rem, #b9c0bb 0.27rem, transparent 0.3rem)',
+    dark: 'none',
+  },
   palettes: {
     light: {
       background: '#e9ece8',
@@ -70,22 +78,22 @@ const book: Theme = {
   },
   terms: {
     en: {
-      light: 'Day edition',
-      dark: 'Night edition',
-      progress: 'Editions',
-      edition: (number) => `Edition No. ${number}`,
-      newEdition: 'Publish a new edition',
-      volume: (number) => `Volume ${number}`,
-      newVolume: (number) => `Start Volume ${number}`,
+      light: 'Paper',
+      dark: 'Screen',
+      progress: 'Training',
+      edition: (number) => `Version ${number}`,
+      newEdition: 'Train a new version',
+      volume: (number) => `Generation ${number}`,
+      newVolume: (number) => `Hand over to Generation ${number}`,
     },
     zh: {
-      light: '日报',
-      dark: '晚报',
-      progress: '发行',
-      edition: (number) => `第\u00a0${number}\u00a0版`,
-      newEdition: '发行新版',
-      volume: (number) => `第\u00a0${number}\u00a0辑`,
-      newVolume: (number) => `开启第\u00a0${number}\u00a0辑`,
+      light: '打印纸',
+      dark: '屏幕',
+      progress: '训练',
+      edition: (number) => `版本\u00a0${number}`,
+      newEdition: '训练新版本',
+      volume: (number) => `第\u00a0${number}\u00a0代`,
+      newVolume: (number) => `交给第\u00a0${number}\u00a0代`,
     },
   },
 }

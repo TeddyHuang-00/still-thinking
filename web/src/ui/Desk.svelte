@@ -18,7 +18,8 @@
 
   interface Props {
     game: GameId
-    heading: string
+    /** Of the board, counted from the first one ever. */
+    number: number
     status: string
     bad?: boolean
     /** The board itself. */
@@ -37,7 +38,7 @@
 
   let {
     game,
-    heading,
+    number,
     status,
     bad = false,
     surface,
@@ -104,7 +105,7 @@
 >
   <div class="top">
     <div class="title">
-      <h2 {id}>{heading}</h2>
+      <h2 {id}>{text.games[game]} <small>{text.place(game, number)}</small></h2>
       <button
         type="button"
         class="help"
@@ -149,7 +150,7 @@
       <Plug plug="hand" />
       {#if engine.power.surge}<Surge {game} surge={engine.power.surge} />{/if}
     {/if}
-    <Chips chips={notes} label={heading} />
+    <Chips chips={notes} label={text.games[game]} />
   </div>
   <div class="shop">
     {#if started}
@@ -192,6 +193,14 @@
   h2 {
     font-size: 1.35rem;
     font-weight: 700;
+  }
+
+  small {
+    margin-left: 0.25rem;
+    color: var(--text-soft);
+    font: 600 0.95rem/1.3 var(--font-body);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .title {
@@ -345,6 +354,11 @@
 
     h2 {
       font-size: 1.9rem;
+    }
+
+    small {
+      display: block;
+      margin: 0.15rem 0 0;
     }
 
     .middle {

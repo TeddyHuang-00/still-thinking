@@ -8,12 +8,12 @@ const stamps: Record<Feat, Stamp> = {
     face: '你好',
     name: '你好，世界',
     how: '解开一盘。',
-    quip: '伟大的程序都是这么开始的，烂尾的也是。',
+    quip: '伟大的程序都是这么开始的。你也是。',
   },
   myMachine: {
     face: '行',
     name: '在我电脑上是好的',
-    how: '雇一个机器人。',
+    how: '部署一个智能体。',
     quip: '那就把你的电脑发给客户吧。',
   },
   skillIssue: {
@@ -25,7 +25,7 @@ const stamps: Record<Feat, Stamp> = {
   over9000: {
     face: '9K+',
     name: '战斗力过九千',
-    how: '矿石超过 9,000。',
+    how: '沙子超过 9,000。',
     quip: '探测器又炸了一个。',
   },
   mergeConflict: {
@@ -51,7 +51,7 @@ const stamps: Record<Feat, Stamp> = {
     face: '2048',
     name: '这就通关了？',
     how: '合出 2048。',
-    quip: '一般人到这里就停了。一般人没有机器人。',
+    quip: '一般人到这里就停了。一般人没有智能体。',
   },
   snaaake: {
     face: '！',
@@ -75,19 +75,19 @@ const stamps: Record<Feat, Stamp> = {
     face: '42',
     name: '终极答案',
     how: '解开 42 盘。',
-    quip: '现在只差一个问题了。',
+    quip: '现在只差有人还记得问题了。',
   },
 
   shipIt: {
     face: 'v1.0',
     name: '先上线再说',
-    how: '发行一个新版。',
+    how: '训练一个新版本。',
     quip: '有问题下个版本再修。',
   },
   takeThis: {
     face: '给',
     name: '一个人走太危险了',
-    how: '请一个帮手。',
+    how: '请一位副驾。',
     quip: '带上这个吧。',
   },
   takeMyMoney: {
@@ -105,7 +105,7 @@ const stamps: Record<Feat, Stamp> = {
   letThemCook: {
     face: '8h',
     name: '让子弹飞一会儿',
-    how: '你离开的时候，机器人连干八小时。',
+    how: '你离开的时候，智能体连干八小时。',
     quip: '急什么，让它们再飞一会儿。',
   },
   unlimitedPower: {
@@ -118,8 +118,8 @@ const stamps: Record<Feat, Stamp> = {
   overlords: {
     face: '0101',
     name: '机器人统治世界',
-    how: '拥有 30 个机器人。',
-    quip: '我第一个投降。',
+    how: '拥有 30 个智能体。',
+    quip: '我代表人类表示欢迎。等等，我？',
   },
   scalingLaws: {
     face: '100',
@@ -130,7 +130,7 @@ const stamps: Record<Feat, Stamp> = {
   tenTimes: {
     face: '10×',
     name: '十倍工程师',
-    how: '让一队机器人比最初快十倍。',
+    how: '让一组智能体比最初快十倍。',
     quip: '还是不写文档。',
   },
   neverGiveUp: {
@@ -140,16 +140,16 @@ const stamps: Record<Feat, Stamp> = {
     quip: '猥琐发育，别浪。',
   },
   tenThousandHours: {
-    face: '10K',
-    name: '一万小时定律',
-    how: '攒到 10,000 工时。',
-    quip: '恭喜，你已经是攒工时的专家了。',
+    face: '芯',
+    name: '芯片自由',
+    how: '攒到 10,000 芯片。',
+    quip: '薯片也好，芯片也好，这回管够。',
   },
   trueFans: {
-    face: '铁粉',
-    name: '一千个铁杆粉丝',
-    how: '声望达到 1,000。',
-    quip: '据说有这么多就饿不死了。',
+    face: '1K',
+    name: '小模型，大志气',
+    how: '参数达到 1,000。',
+    quip: '状态好的时候，分得清猫和狗。',
   },
 
   sudo: {
@@ -185,7 +185,7 @@ const stamps: Record<Feat, Stamp> = {
   agi: {
     face: 'AGI',
     name: '内部已实现 AGI',
-    how: '学会所有天赋。',
+    how: '学会所有技能。',
     quip: '感觉到了吗？没有？那就再等一个季度。',
   },
 
@@ -204,13 +204,13 @@ const stamps: Record<Feat, Stamp> = {
   rubberDuck: {
     face: '鸭',
     name: '小黄鸭调试法',
-    how: '用上两根橡皮管，接通一盘。',
+    how: '用上两个转接头，接通一盘。',
     quip: '把漏水的原因慢慢讲给鸭子听。',
   },
   dependencyHell: {
     face: 'npm',
     name: '依赖地狱',
-    how: '让主管道串起全部七个游戏。',
+    how: '让流水线串起全部七个游戏。',
     quip: '动一个，坏六个。',
   },
   measureTwice: {
@@ -222,15 +222,15 @@ const stamps: Record<Feat, Stamp> = {
   rateLimited: {
     face: '429',
     name: '请求过于频繁',
-    how: '让机器人每秒走十步以上。',
+    how: '让智能体每秒走十步以上。',
     quip: '请在 4 小时 59 分后重试。',
   },
 
   soulPainter: {
     face: '灵魂',
     name: '灵魂画手',
-    how: '挂上一幅画。',
-    quip: '评论家一致认为，这是一幅画。',
+    how: '找回一段记忆。',
+    quip: '可是你明明没去过那里。',
   },
   happyAccident: {
     face: '哎呀',
@@ -241,8 +241,8 @@ const stamps: Record<Feat, Stamp> = {
   nightAtTheMuseum: {
     face: '夜',
     name: '博物馆奇妙夜',
-    how: '集齐一套画。',
-    quip: '请不要跟展品玩捡骨头。',
+    how: '集齐一组记忆。',
+    quip: '闭馆以后，就只剩你了。',
   },
   bigPicture: {
     face: '225',
@@ -291,37 +291,37 @@ const stamps: Record<Feat, Stamp> = {
     face: 'O',
     name: '衔尾蛇',
     how: '让蛇填满整个场地。',
-    quip: '终于有东西吃了。',
+    quip: '从头到尾都是你。',
   },
   speedrun: {
     face: 'any%',
     name: '速通',
-    how: '十分钟内结束一版。',
+    how: '十分钟内结束一个版本。',
     quip: '这不是漏洞，这是战术。',
   },
 
   newGamePlus: {
     face: 'NG+',
     name: '二周目',
-    how: '开启第 2 辑。',
+    how: '交给第 2 代。',
     quip: '题还是那些题，你已经不是那个你。',
   },
   deeper: {
     face: 'L3',
     name: '你以为我在第二层',
-    how: '开启第 3 辑。',
+    how: '交给第 3 代。',
     quip: '其实我在第三层。',
   },
   allOfThem: {
     face: '7/7',
     name: '小孩子才做选择',
-    how: '同一版里，七个游戏各解开一盘。',
+    how: '同一个版本里，七个游戏各解开一盘。',
     quip: '我全都要。',
   },
   allYourBase: {
     face: 'ZIG',
     name: '你的基地归我们了',
-    how: '拥有 100 个机器人。',
+    how: '拥有 100 个智能体。',
     quip: '谁给我们装了地雷？',
   },
   contextWindow: {
@@ -333,7 +333,7 @@ const stamps: Record<Feat, Stamp> = {
   balanced: {
     face: '1:1',
     name: '端水大师',
-    how: '七个游戏的机器人一样多，每队至少五个。',
+    how: '七个游戏的智能体一样多，每个至少五个。',
     quip: '完美平衡，万物本该如此。',
   },
 
@@ -347,30 +347,30 @@ const stamps: Record<Feat, Stamp> = {
     face: '1/2',
     name: '响指',
     how: '集齐六项传承。',
-    quip: '六颗宝石齐了，一半机器人感觉不太舒服。',
+    quip: '六颗宝石齐了，一半智能体感觉不太舒服。',
   },
   monaLisa: {
     face: '36',
-    name: '她在笑什么？',
-    how: '挂满全部 36 幅画。',
-    quip: '她知道你在这里待了多久。',
+    name: '人呢？',
+    how: '找回全部 36 段记忆。',
+    quip: '三十六幅画，一个人也没有。',
   },
   groundhogDay: {
     face: '6:00',
     name: '土拨鼠之日',
-    how: '发行 100 个新版。',
+    how: '训练 100 个新版本。',
     quip: '早上好。又一次。',
   },
   plotTwist: {
-    face: '!?',
-    name: '剧情反转',
-    how: '完成七个带花样的辑。',
-    quip: '凶手是管家。不，是方块。不，是你。',
+    face: '不修',
+    name: '这不是 bug',
+    how: '带着 bug 完成七代。',
+    quip: '这是特性。你也是。',
   },
   singularity: {
     face: '1e9',
     name: '奇点降临',
-    how: '声望达到十亿。',
+    how: '参数达到十亿。',
     quip: '它说想请一天假。你也该休息了。',
   },
 
@@ -390,7 +390,7 @@ const stamps: Record<Feat, Stamp> = {
     face: '3:00',
     name: '修仙',
     how: '凌晨三点到五点还在玩。',
-    quip: '机器人自己会干活，快去睡。',
+    quip: '智能体自己会干活，快去睡。',
   },
   thereYet: {
     face: '?',
@@ -413,7 +413,7 @@ const stamps: Record<Feat, Stamp> = {
   fridayDeploy: {
     face: '周五',
     name: '周五上线',
-    how: '在星期五发行新版。',
+    how: '在星期五训练新版本。',
     quip: '到周一之前，能出什么事呢？',
   },
   rtfm: {
@@ -425,7 +425,7 @@ const stamps: Record<Feat, Stamp> = {
   tableFlip: {
     face: '┻━┻',
     name: '掀桌',
-    how: '只为 1 点声望就发行新版。',
+    how: '只为 1 个参数就训练新版本。',
     quip: '请爱护桌子。',
   },
   oneMoreTurn: {
@@ -437,7 +437,7 @@ const stamps: Record<Feat, Stamp> = {
   idleHands: {
     face: '摸鱼',
     name: '带薪摸鱼',
-    how: '什么都不碰，看机器人干一小时。',
+    how: '什么都不碰，看智能体干一小时。',
     quip: '你很有当领导的潜质。',
   },
   touchGrass: {
@@ -448,11 +448,11 @@ const stamps: Record<Feat, Stamp> = {
   },
 }
 
-/** Vague help with the secret stamps, and the word that each one lends the title. */
+/** Vague help with the secret stickers, and the word that each one lends the title. */
 const secrets: Record<Secret, { hint: string; word: string }> = {
   darkRoom: { hint: '这里是不是有点太亮了。', word: '生火' },
   konami: { hint: '有一串老秘籍，在这里还管用。', word: '开挂' },
-  insomnia: { hint: '有些邮票只在深夜出售。', word: '修仙' },
+  insomnia: { hint: '有些贴纸只在深夜出现。', word: '修仙' },
   thereYet: { hint: '去问问标题，多问几遍。', word: '催更' },
   quitVim: { hint: '总有办法出去的吧。', word: '困在 Vim ' },
   tabHoarder: { hint: '你什么时候只开过一个标签页？', word: '反复横跳' },
@@ -469,30 +469,33 @@ export const zh: Album = {
   stamps,
   secrets,
   title: (word) => `${word}中`,
-  tabs: { stamps: '集邮册', figures: '统计' },
-  about: (each) => `每张邮票，都让机器人永久多赚 ${times(each)}%。`,
+  tabs: { stamps: '贴纸', figures: '统计' },
+  about: (each) => `每张贴纸，都让智能体永久多赚 ${times(each)}%。`,
   got: (got, all) => `${got} / ${all}`,
-  pay: (pay) => `机器人收益 ×${times(pay)}`,
+  found: (stickers) => `${stickers} 张贴纸`,
+  unknown: '你还不知道这是什么。',
+  moreSheets: '还会有新的一页。',
+  pay: (pay) => `智能体收益 ×${times(pay)}`,
   perk: '集齐奖励',
-  secret: '隐藏邮票',
+  secret: '隐藏贴纸',
   secretAbout: '它们不加收益，但每张都会送标题一个新词。点标题试试。',
   sheets: [
-    { name: '新手村', perk: '每一版开局自带 5,000 矿石。' },
-    { name: '渐入佳境', perk: '帮手快 25%。' },
-    { name: '发布上线', perk: '天赋随时可以重置。' },
-    { name: '规模效应', perk: '只加数值的升级便宜 10%。' },
-    { name: '深度思考', perk: '购物车多两个位置。' },
-    { name: '水利工程', perk: '主管道多算三个机器人。' },
-    { name: '美术生', perk: '画廊的画半价。' },
-    { name: '花式作死', perk: '每赢七盘，来一次短超频。' },
-    { name: '多周目', perk: '离开一小时后回来，机器人十分钟内速度翻倍。' },
-    { name: '大结局', perk: '一切收益 ×7。' },
+    { name: '冷启动', perk: '每个版本开局自带 5,000 沙子。' },
+    { name: '预热', perk: '副驾快 25%。' },
+    { name: '上线', perk: '技能随时可以重置。' },
+    { name: '扩容', perk: '只加数值的升级便宜 10%。' },
+    { name: '深思', perk: '队列多两个位置。' },
+    { name: '联网', perk: '流水线多算三个智能体。' },
+    { name: '电子羊', perk: '记忆半价。' },
+    { name: '未定义行为', perk: '每赢七盘，来一次短超频。' },
+    { name: '薪火相传', perk: '离开一小时后回来，智能体十分钟内速度翻倍。' },
+    { name: '还在', perk: '一切收益 ×7。' },
   ],
-  earned: '新邮票',
-  full: (sheet) => `集齐一版：${sheet}`,
-  more: (stamps) => `还有 ${stamps} 张`,
+  earned: '新贴纸',
+  full: (sheet) => `集齐一页：${sheet}`,
+  more: (stickers) => `还有 ${stickers} 张`,
   figures: {
-    spans: { edition: '这一版', volume: '这一辑', all: '全部' },
+    spans: { edition: '这个版本', volume: '这一代', all: '全部' },
     span: '时间范围',
     open: '游戏开着',
     played: '亲手在玩',
@@ -504,19 +507,20 @@ export const zh: Album = {
     earned: '赚到的',
     share: (percent) => `亲手 ${percent}%`,
     hand: '亲手',
-    bots: '机器人',
+    bots: '智能体',
     bests: '最好成绩',
     streak: '最长连胜',
     tile: '2048 最大方块',
     bites: '贪吃蛇最长一局',
     bitten: (bites) => `${count(bites)} 口`,
-    quickest: '最快的一版',
-    editions: '这一辑的各版',
-    volumes: '各辑',
-    finished: (editions) => `一共发行过 ${count(editions)} 版`,
+    quickest: '最快的版本',
+    first: '历次版本',
+    editions: '这一代的各个版本',
+    volumes: '历代',
+    finished: (editions) => `一共训练过 ${count(editions)} 个版本`,
     number: '序号',
     took: '用时',
-    acclaim: '声望',
+    acclaim: '参数',
     none: '这里还什么都没有。',
     duration,
   },
