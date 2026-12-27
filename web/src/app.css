@@ -18,6 +18,18 @@ html {
   overscroll-behavior: none;
 }
 
+/* Puts a little room between Chinese and Latin letters. */
+html:lang(zh) {
+  text-autospace: normal;
+  line-break: strict;
+}
+
+/* Headings break between words only, which are the ones with a space between them. */
+:is(h1, h2, h3):lang(zh) {
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
 body {
   min-height: 100dvh;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)

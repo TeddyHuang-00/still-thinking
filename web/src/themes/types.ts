@@ -2,6 +2,7 @@ import type { Component } from 'svelte'
 import type { GameId } from '../engine/protocol'
 import type { Cell } from '../games/mines/cell'
 import type { Face } from '../games/nonogram/squares'
+import type { Language } from '../text/speech.svelte'
 
 /**
  * A theme is everything that may differ between looks. Code outside
@@ -27,7 +28,8 @@ export interface Theme {
   }
   palettes: Record<Mode, Palette>
   skins: Skins
-  terms: Terms
+  /** In every language */
+  terms: Record<Language, Terms>
 }
 
 export type Mode = 'light' | 'dark'
@@ -81,6 +83,11 @@ export interface Skins {
   pipesTile: Component<{ ends: number; wet: boolean; source: boolean; loose: boolean }>
   /** Fills one square of a Nonogram, whose board may be `done` and only a picture. */
   nonogramSquare: Component<{ face: Face; done: boolean }>
+  /**
+   * Draws an achievement, 5.5 by 6.5 rem large and in the colour of `--ink`. Its `face`
+   * is a very short text. Those still to come should look like empty places.
+   */
+  award: Component<{ face: string; got: boolean }>
   /** Marks a finished board. It may wait for `--stamp-delay` to let a last move end. */
   stamp: Component<{ text: string }>
 }

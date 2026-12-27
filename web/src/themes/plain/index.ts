@@ -1,4 +1,5 @@
 import type { Theme } from '../types'
+import Award from './Award.svelte'
 import MergeTile from './MergeTile.svelte'
 import MinesCell from './MinesCell.svelte'
 import NonogramSquare from './NonogramSquare.svelte'
@@ -62,16 +63,28 @@ const plain: Theme = {
     sudokuDigit: SudokuDigit,
     pipesTile: PipesTile,
     nonogramSquare: NonogramSquare,
+    award: Award,
     stamp: Stamp,
   },
   terms: {
-    light: 'Light',
-    dark: 'Dark',
-    progress: 'Progress',
-    edition: (number) => `Run ${number}`,
-    newEdition: 'Start a new run',
-    volume: (number) => `Round ${number}`,
-    newVolume: (number) => `Start round ${number}`,
+    en: {
+      light: 'Light',
+      dark: 'Dark',
+      progress: 'Progress',
+      edition: (number) => `Run ${number}`,
+      newEdition: 'Start a new run',
+      volume: (number) => `Round ${number}`,
+      newVolume: (number) => `Start round ${number}`,
+    },
+    zh: {
+      light: '浅色',
+      dark: '深色',
+      progress: '进度',
+      edition: (number) => `第\u00a0${number}\u00a0局`,
+      newEdition: '开始新的一局',
+      volume: (number) => `第 ${number} 轮`,
+      newVolume: (number) => `开始第 ${number} 轮`,
+    },
   },
 }
 

@@ -1,10 +1,10 @@
-import type { GameId, Upgrade } from '../engine/protocol'
+import type { GameId, SaveProblem, Upgrade } from '../engine/protocol'
 import { amount, count, duration, price, times } from './format'
 
 /** What the next level does, given what the upgrade is worth now and then. */
 export type Effect = (now: number, next: number) => string
 
-interface Sold {
+export interface Sold {
   name: string
   /** A few words for the shop. */
   effect: Effect
@@ -537,6 +537,14 @@ const games: Record<GameId, string> = {
   nonogram: 'Nonogram',
 }
 
+/** Why a save can't be opened. */
+const problems: Record<SaveProblem, string> = {
+  notASave: 'this text isn’t a save',
+  damaged: 'the save is damaged',
+  tooOld: 'the save is too old for this version of the game',
+  tooNew: 'the save comes from a newer version of the game',
+}
+
 /** What to press, and what it does. */
 type Control = [press: string, does: string]
 
@@ -550,9 +558,10 @@ interface HowTo {
 
 /** All wording outside themes. Another language is another file of this shape. */
 export const en = {
-  title: 'Back Page',
+  title: 'Still Thinking',
+  records: 'Records',
   pages: 'Pages',
-  loading: 'Opening your puzzles…',
+  loading: 'Thinking…',
   notSaving:
     'This browser window isn’t letting the game save. Your progress will be lost when you close it.',
   elsewhere: {
@@ -562,8 +571,8 @@ export const en = {
   },
   unreadable: {
     heading: 'Your save couldn’t be opened',
-    body: (reason: string) =>
-      `The game reports: ${reason}. Nothing has been changed. Copy the save if you want to keep it, because a new game will replace it.`,
+    body: (problem: SaveProblem) =>
+      `It seems that ${problems[problem]}. Nothing has been changed. Copy the save if you want to keep it, because a new game will replace it.`,
     copy: 'Copy the save',
     startOver: 'Start a new game',
   },
@@ -577,20 +586,39 @@ export const en = {
     body: 'Your progress is saved. Check your connection, then reload.',
     action: 'Reload',
   },
+  menu: {
+    open: 'Menu',
+    close: 'Close',
+    language: 'Language',
+    look: 'Look',
+    keys: 'Keys',
+    keysAbout: 'The rules of each game list its tools as well.',
+    anywhere: 'Everywhere',
+    global: [
+      ['?', 'how to play'],
+      ['[ ]', 'last or next page'],
+    ] as Control[],
+    about: 'About',
+    story:
+      'For everyone who is waiting for an answer: solve a few puzzles while your AI is still thinking. Or let the bots do it.',
+    privacy: 'No ads, no tracking, no account. Your game stays in this browser.',
+    source: 'Free and open source, under the MIT licence.',
+    code: 'Source code',
+  },
   save: {
-    open: 'Backup',
     heading: 'Your save',
     about:
       'The game saves itself in this browser after every move. Copy the save to keep a backup or to carry on in another browser.',
     copy: 'Copy save',
     paste: 'Paste a save here',
     load: 'Replace my game with this',
-    refused: (reason: string) => `Nothing was replaced: ${reason}.`,
+    refused: (problem: SaveProblem) => `Nothing was replaced: ${problems[problem]}.`,
     startOver: 'Start over…',
     confirm: 'Erase everything and start over',
-    close: 'Close',
   },
   games,
+  /** Leads up to a sentence about something. */
+  lead: (name: string) => `${name}. `,
   discard: {
     question: 'Discard this unfinished board?',
     confirm: 'Discard it',
@@ -624,7 +652,7 @@ export const en = {
       heading: 'Shopping list',
       remove: (name: string, game: string) => `Take off the list: ${name}, ${game}`,
       /** Tools are bought once, numbers again and again. */
-      listed: (tool: boolean) => (tool ? 'Listed' : 'Keeps buying'),
+      listed: (tool: boolean): string => (tool ? 'Listed' : 'Keeps buying'),
     },
   },
   bots: {
@@ -641,6 +669,7 @@ export const en = {
   howTo: {
     open: 'How to play',
     close: 'Let’s play',
+    tools: 'Your tools',
     mines: {
       cards: [
         'Dig every square that hides no mine.',
@@ -683,7 +712,7 @@ export const en = {
       ],
       mouse: [['Click', 'lift, then drop']],
       keys: [
-        ['1 2 3', 'the same, by peg'],
+        ['1 2 3', 'lift or drop, by peg'],
         ['N', 'new tower'],
       ],
       touch: [['Tap', 'lift, then drop']],
@@ -754,7 +783,7 @@ export const en = {
         ['Hold', 'cross out'],
       ],
     },
-  } satisfies { open: string; close: string } & Record<GameId, HowTo>,
+  } satisfies { open: string; close: string; tools: string } & Record<GameId, HowTo>,
   tip: { close: 'Got it' },
   helper: 'Helping hand',
   power: {

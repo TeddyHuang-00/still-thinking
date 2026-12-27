@@ -13,7 +13,7 @@
 
   const words = later.volume
   const id = $props.id()
-  const terms = $derived(appearance.theme!.terms)
+  const terms = $derived(appearance.terms)
   const all = Object.keys(words.perks) as Perk[]
   const left = $derived(all.filter((perk) => !volume.perks.includes(perk)))
   const acclaim = $derived(engine.build!.acclaim + engine.build!.pending)

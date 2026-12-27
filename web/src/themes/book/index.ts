@@ -1,5 +1,6 @@
 import './fonts.css'
 import type { Theme } from '../types'
+import Award from './Award.svelte'
 import MergeTile from './MergeTile.svelte'
 import MinesCell from './MinesCell.svelte'
 import NonogramSquare from './NonogramSquare.svelte'
@@ -16,8 +17,8 @@ const book: Theme = {
   id: 'book',
   fonts: {
     // Don't use tabular digits with Besley: its tabular zero is always thin.
-    display: "'Besley Variable', 'Rockwell', 'Georgia', serif",
-    body: "'Libre Franklin Variable', 'Franklin Gothic Book', 'Arial', sans-serif",
+    display: "'Besley Variable', 'Still Thinking Song', 'Rockwell', 'Georgia', serif",
+    body: "'Libre Franklin Variable', 'Franklin Gothic Book', 'Arial', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif",
   },
   shape: { radius: '3px', line: '1px', frame: '3px' },
   palettes: {
@@ -64,16 +65,28 @@ const book: Theme = {
     sudokuDigit: SudokuDigit,
     pipesTile: PipesTile,
     nonogramSquare: NonogramSquare,
+    award: Award,
     stamp: Stamp,
   },
   terms: {
-    light: 'Day edition',
-    dark: 'Night edition',
-    progress: 'Editions',
-    edition: (number) => `Edition No. ${number}`,
-    newEdition: 'Publish a new edition',
-    volume: (number) => `Volume ${number}`,
-    newVolume: (number) => `Start Volume ${number}`,
+    en: {
+      light: 'Day edition',
+      dark: 'Night edition',
+      progress: 'Editions',
+      edition: (number) => `Edition No. ${number}`,
+      newEdition: 'Publish a new edition',
+      volume: (number) => `Volume ${number}`,
+      newVolume: (number) => `Start Volume ${number}`,
+    },
+    zh: {
+      light: '日报',
+      dark: '晚报',
+      progress: '发行',
+      edition: (number) => `第\u00a0${number}\u00a0版`,
+      newEdition: '发行新版',
+      volume: (number) => `第\u00a0${number}\u00a0辑`,
+      newVolume: (number) => `开启第\u00a0${number}\u00a0辑`,
+    },
   },
 }
 

@@ -1,8 +1,9 @@
 import { defaultTheme, themes } from '.'
+import { speech } from '../text/speech.svelte'
 import type { Mode, Theme } from './types'
 import { cssVariables } from './variables'
 
-const STORAGE_KEY = 'back-page:mode'
+const STORAGE_KEY = 'still-thinking:mode'
 
 /** The theme in use, and whether it is light or dark. */
 class Appearance {
@@ -12,6 +13,8 @@ class Appearance {
 
   /** Follows the device until the player picks one. */
   mode = $derived(this.#chosen ?? this.#system)
+  /** The wording of the theme in the language in use. */
+  terms = $derived(this.theme!.terms[speech.language])
 
   async load(id: string | null) {
     const dark = matchMedia('(prefers-color-scheme: dark)')

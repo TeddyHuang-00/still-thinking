@@ -13,7 +13,7 @@
   const build = $derived(engine.build!)
 
   const words = later.progress
-  const terms = $derived(appearance.theme!.terms)
+  const terms = $derived(appearance.terms)
   const branches = $derived.by(() => {
     const length = build.talents.length / words.branches.length
     return words.branches.map((branch, at) => ({

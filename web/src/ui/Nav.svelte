@@ -166,6 +166,12 @@
       translate: 0;
     }
 
+    /* Short enough to stay in the middle. */
+    .many button:is(:first-child, :last-child) .name:lang(zh) {
+      inset-inline: 50% auto;
+      translate: -50% 0;
+    }
+
     .many :has(.hint) .icon::after {
       position: absolute;
       top: 0.2rem;
