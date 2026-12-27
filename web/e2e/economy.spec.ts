@@ -80,3 +80,20 @@ test('a new edition asks first, starts afresh and pays for a talent', async ({ p
   await expect(page.getByRole('button', { name: /^Momentum/ })).toContainText('Learnt')
   await expect(page.getByText('0 points to spend')).toBeVisible()
 })
+
+test('nothing is left to spend once every talent is learnt', async ({ page }) => {
+  await open(page)
+  const editions = { number: 5, acclaim: 1e6, lifetime: 1e26, can_forget: true }
+  await loadSave(page, busyGame({ editions }))
+  await go(page, 'Editions')
+  const talents = page.locator('[data-talent]')
+  await talents.first().click()
+  await expect(page.getByRole('button', { name: 'Unlearn everything' })).toBeVisible()
+  for (const talent of (await talents.all()).slice(1)) {
+    await talent.click()
+    await expect(talent).toContainText('Learnt')
+  }
+  await expect(page.getByText('All learnt')).toBeVisible()
+  await expect(page.getByText('to spend')).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Unlearn everything' })).toBeHidden()
+})

@@ -234,6 +234,7 @@ export const en = {
       points === 1 ? '1 point to spend' : `${count(points)} points to spend`,
     price: (points: number) => `${count(points)} acclaim`,
     known: 'Learnt',
+    allKnown: 'All learnt',
     forget: 'Unlearn everything',
     branches: [
       { name: 'Hand', about: 'For playing yourself' },

@@ -79,8 +79,12 @@
   <div class="talents">
     <div class="row">
       <h3>{words.talents}</h3>
-      {#if build.acclaim > 0}<span>{words.unspent(build.unspent)}</span>{/if}
-      {#if build.canForget}
+      {#if build.talents.every(({ known }) => known)}
+        <span>{words.allKnown}</span>
+      {:else if build.acclaim > 0}
+        <span>{words.unspent(build.unspent)}</span>
+      {/if}
+      {#if build.canForget && build.talents.some(({ known }) => !known)}
         <Button onclick={() => engine.act('forget')}>{words.forget}</Button>
       {/if}
     </div>
