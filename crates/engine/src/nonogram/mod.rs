@@ -39,7 +39,8 @@ pub enum NonogramMove {
     /// Puts away the current board and starts another. A picture that waits for
     /// the gallery comes first, whatever its size.
     New { size: NonogramSize },
-    /// Fills a square with ink. A wrong one is crossed out.
+    /// Fills a square with ink. A wrong one is crossed out, and one that the
+    /// player has crossed out stays as it is.
     Fill { cell: usize },
     /// Crosses out a square, or takes the cross away.
     Cross { cell: usize },
@@ -208,7 +209,7 @@ impl Desk {
             }
             NonogramMove::Fill { cell } => {
                 self.check(cell)?;
-                if self.painted[cell] || self.empty[cell] {
+                if self.painted[cell] || self.empty[cell] || self.crossed[cell] {
                     return Err(MoveError::NotNow);
                 }
                 if self.picture.cells[cell] {
@@ -591,6 +592,22 @@ mod tests {
             assert!(done.into_iter().all(|line| desk.is_known(line)));
         }
         assert!(paid > 1.3 * 64.0 * 1.5);
+    }
+
+    #[test]
+    fn a_crossed_square_stays_as_it_is() {
+        let (mut desk, mut rng) = desk(NonogramSize::Small, BARE);
+        let cell = open(&desk, false)[0];
+        let cross = |desk: &mut Desk, rng: &mut Rng| {
+            let cross = NonogramMove::Cross { cell };
+            desk.play(cross, &None, BARE, rng).unwrap();
+        };
+        cross(&mut desk, &mut rng);
+        assert_eq!(fill(&mut desk, cell, BARE), Err(MoveError::NotNow));
+        assert_eq!(desk.slips, 0);
+        cross(&mut desk, &mut rng);
+        fill(&mut desk, cell, BARE).unwrap();
+        assert_eq!(desk.slips, 1);
     }
 
     #[test]

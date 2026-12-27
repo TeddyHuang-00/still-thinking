@@ -18,6 +18,8 @@ test('tapping digs and holding flags', async ({ page }) => {
   await hold(page, 0)
   await expect(cell(page, 0)).toHaveAccessibleName(/flagged/)
   await cell(page, 0).tap()
+  // A dig would show by then.
+  await page.waitForTimeout(200)
   await expect(cell(page, 0), 'a flag protects against taps').toHaveAccessibleName(/flagged/)
   await cell(page, 36).tap()
   await expect(cell(page, 36)).toHaveAccessibleName(/clear/)
@@ -114,5 +116,8 @@ test('holding crosses out a square of a picture', async ({ page }) => {
   await hold(page, 6)
   await expect(cell(page, 6)).toHaveAccessibleName(/crossed out by you/)
   await cell(page, 6).tap()
+  // By the time that another square has changed, this one would have, too.
+  await cell(page, 7).tap()
+  await expect(cell(page, 7)).not.toHaveAccessibleName(/open/)
   await expect(cell(page, 6), 'a cross protects against taps').toHaveAccessibleName(/crossed out/)
 })
