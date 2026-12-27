@@ -130,6 +130,11 @@
       padding-bottom: 0.4rem;
     }
 
+    /* A long heading makes room for the way out. */
+    header h2 {
+      flex: 1;
+    }
+
     .top {
       order: 1;
       flex-basis: 100%;

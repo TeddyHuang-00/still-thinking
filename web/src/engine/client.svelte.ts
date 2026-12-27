@@ -3,6 +3,7 @@ import type {
   Action,
   ExportReply,
   Feat,
+  FileState,
   GameId,
   ImportReply,
   RecordsView,
@@ -18,7 +19,7 @@ export type Phase =
   | { name: 'playing' }
   | { name: 'elsewhere' }
   | { name: 'unreadable'; problem: SaveProblem; text: string }
-  | { name: 'crashed' }
+  | { name: 'crashed'; reason: string }
 
 /**
  * Keeps each part of the old view that hasn't changed. Views arrive ten times a
@@ -77,6 +78,8 @@ class EngineClient {
   /** The level of every upgrade that is on offer. */
   #levels = $derived(new Map(this.offers?.map((offer) => [offer.upgrade, offer.level])))
   saving = $state(true)
+  /** The copy of the save in a file of the player's. */
+  file = $state.raw<FileState>({ is: 'none' })
   /** Those who hear of every action, before the engine has carried it out. */
   readonly onact: ((action: Action) => void)[] = []
   /** Hears of what the queue has bought. */
@@ -92,7 +95,11 @@ class EngineClient {
   start() {
     this.#worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
     this.#worker.onmessage = ({ data }: MessageEvent<Update>) => this.#receive(data)
-    this.#worker.onerror = () => this.#crash()
+    this.#worker.onerror = ({ message }) => this.#crash(message)
+    // This may be the last that the page hears before it is closed.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.#send({ type: 'copy' })
+    })
   }
 
   act(action: Action) {
@@ -155,6 +162,20 @@ class EngineClient {
     return problem
   }
 
+  /** Copies the save to a file from now on. */
+  link(handle: FileSystemFileHandle) {
+    this.#send({ type: 'link', handle })
+  }
+
+  unlink() {
+    this.#send({ type: 'unlink' })
+  }
+
+  /** Decides between the game in this browser and the one in the file. */
+  settle(keep: 'here' | 'there') {
+    this.#send({ type: 'settle', keep })
+  }
+
   #receive(update: Update) {
     switch (update.type) {
       case 'view':
@@ -179,11 +200,14 @@ class EngineClient {
       case 'unreadable':
         this.phase = { name: 'unreadable', problem: update.problem, text: update.text }
         break
+      case 'file':
+        this.file = update.state
+        break
       case 'notSaving':
         this.saving = false
         break
       case 'crashed':
-        this.#crash()
+        this.#crash(update.reason)
         break
     }
   }
@@ -205,9 +229,9 @@ class EngineClient {
     }
   }
 
-  #crash() {
+  #crash(reason: string) {
     this.#worker?.terminate()
-    this.phase = { name: 'crashed' }
+    this.phase = { name: 'crashed', reason }
   }
 
   #send(request: Request, transfer: Transferable[] = []) {

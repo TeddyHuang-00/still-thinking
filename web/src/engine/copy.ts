@@ -1,0 +1,154 @@
+/**
+ * Copies the save to a file of the player's, so that it outlives this browser. The file
+ * may come back changed, for example by the same game on another computer. Then the
+ * player decides which of the two goes on.
+ */
+import { pack, unpack } from './pack'
+import type { FileState, Progress, SaveProblem } from './protocol'
+import type { Storage } from './storage'
+
+/** What the copy needs to know of the game that is open. */
+export interface Owner {
+  /** Nothing if there is no game, because the browser has lost it. */
+  save: () => string | undefined
+  progress: () => Progress | undefined
+  /** Reads a save without playing it. Throws a {@link SaveProblem}. */
+  look: (save: string) => Promise<Progress>
+  /** Goes on with another save. */
+  use: (save: string) => Promise<void>
+  tell: (state: FileState) => void
+}
+
+/** Browsers without a way to ask have asked already. */
+async function isAllowed(handle: FileSystemFileHandle): Promise<boolean> {
+  return ((await handle.queryPermission?.({ mode: 'readwrite' })) ?? 'granted') === 'granted'
+}
+
+export class Copy {
+  readonly #storage: Storage
+  readonly #owner: Owner
+  #handle?: FileSystemFileHandle
+  /** What the file may hold without anybody else having touched it. */
+  #written: string[] = []
+  /** What the file holds instead, until the player has decided. */
+  #other?: string
+  /** One thing after the other. */
+  #busy: Promise<void> = Promise.resolve()
+
+  constructor(storage: Storage, owner: Owner) {
+    this.#storage = storage
+    this.#owner = owner
+  }
+
+  /** Finds the file of last time. */
+  open = () =>
+    this.#after(async () => {
+      this.#handle = await this.#storage.read('file')
+      this.#written = (await this.#storage.read('written')) ?? []
+      await this.#visit()
+    })
+
+  /** Begins with a file that the player has picked, or has allowed again. */
+  link = (handle: FileSystemFileHandle) =>
+    this.#after(async () => {
+      const known = this.#handle && (await this.#handle.isSameEntry(handle))
+      if (!known) this.#written = []
+      this.#other = undefined
+      this.#handle = handle
+      const problem = await this.#meet().catch((): 'unusable' => 'unusable')
+      if (known || !problem) return this.#storage.keep('file', handle)
+      // Never touches a file that is something else.
+      this.#handle = undefined
+      await this.#storage.forget('file')
+      this.#owner.tell({ is: 'none', problem })
+    })
+
+  /** Leaves the file as it is from now on. */
+  unlink = () =>
+    this.#after(async () => {
+      this.#handle = undefined
+      this.#other = undefined
+      this.#written = []
+      await this.#storage.forget('file')
+      await this.#storage.forget('written')
+      this.#owner.tell({ is: 'none' })
+    })
+
+  /** Brings the file up to date. */
+  refresh = () =>
+    this.#after(async () => {
+      if (!this.#other) await this.#visit()
+    })
+
+  /** Another game has replaced the one that the file belongs to. */
+  doubt() {
+    this.#written = []
+    this.#other = undefined
+    return this.refresh()
+  }
+
+  settle = (keep: 'here' | 'there') =>
+    this.#after(async () => {
+      const other = this.#other
+      if (!this.#handle || !other) return
+      this.#other = undefined
+      if (keep === 'there') await this.#owner.use(await unpack(other))
+      await this.#write(other)
+    })
+
+  #after(next: () => Promise<void>): Promise<void> {
+    this.#busy = this.#busy.then(next).catch((error) => {
+      console.warn(error)
+      if (this.#handle) this.#owner.tell({ is: 'lost', file: this.#handle.name })
+    })
+    return this.#busy
+  }
+
+  async #visit() {
+    const handle = this.#handle
+    if (!handle) return
+    if (await isAllowed(handle)) await this.#meet()
+    else this.#owner.tell({ is: 'asleep', file: handle.name, handle })
+  }
+
+  /** Compares the file with the game, and writes only if nobody could lose anything. */
+  async #meet(): Promise<SaveProblem | undefined> {
+    const handle = this.#handle!
+    const save = this.#owner.save()
+    const found = (await (await handle.getFile()).text()).trim()
+    if (found === '') return this.#write(found)
+    if (save !== undefined && this.#written.includes(found)) return this.#write(found)
+    let there: Progress
+    try {
+      const other = await unpack(found)
+      if (other === save) return this.#write(found)
+      there = await this.#owner.look(other)
+    } catch (error) {
+      const problem = (error as Error).message as SaveProblem
+      this.#owner.tell({ is: 'lost', file: handle.name, problem })
+      return problem
+    }
+    const here = this.#owner.progress()
+    // Nobody misses a game that hasn't begun.
+    if (!here || (here.moves === 0 && there.moves > 0)) {
+      await this.#owner.use(await unpack(found))
+      return this.#write(found)
+    }
+    this.#other = found
+    this.#owner.tell({ is: 'differs', file: handle.name, here, there })
+  }
+
+  async #write(found: string): Promise<undefined> {
+    const handle = this.#handle!
+    const save = this.#owner.save()
+    if (save === undefined) return
+    const code = await pack(save)
+    // The browser may close at any moment, before or after the file has changed.
+    await this.#storage.keep('written', [found, code])
+    this.#written = [found, code]
+    const file = await handle.createWritable()
+    await file.write(code)
+    await file.close()
+    this.#owner.tell({ is: 'kept', file: handle.name, at: Date.now() })
+  }
+}

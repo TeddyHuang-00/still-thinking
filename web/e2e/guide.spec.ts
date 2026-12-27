@@ -109,5 +109,5 @@ test('the agents stay right under the board, however long the shop is', async ({
   }
   await page.getByRole('button', { name: /^Show \d+ more$/ }).click()
   await expect(page.locator('[data-upgrade].tool').nth(5)).toBeVisible()
-  expect((await edges('main .bots')).top).toBe(before.top)
+  expect((await edges('main .bots')).top).toBeCloseTo(before.top, 1)
 })

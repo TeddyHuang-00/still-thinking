@@ -9,12 +9,11 @@
   import Choice from './Choice.svelte'
   import Dialog from './Dialog.svelte'
   import { keysOf } from './keys'
+  import { SOURCE } from './report'
   import Save from './Save.svelte'
   import Slider from './Slider.svelte'
 
-  let { onclose }: { onclose: () => void } = $props()
-
-  const SOURCE = 'https://github.com/TeddyHuang-00/still-thinking'
+  let { onclose, oncompare }: { onclose: () => void; oncompare: () => void } = $props()
 
   const words = text.menu
   const looks = $derived({ light: appearance.terms.light, dark: appearance.terms.dark })
@@ -84,7 +83,13 @@
 
     <section aria-labelledby="menu-save">
       <h3 id="menu-save">{text.save.heading}</h3>
-      <Save ondone={close} />
+      <Save
+        ondone={close}
+        oncompare={() => {
+          close()
+          oncompare()
+        }}
+      />
     </section>
 
     <section aria-labelledby="menu-about">

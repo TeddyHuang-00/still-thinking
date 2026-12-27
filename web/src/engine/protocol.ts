@@ -50,6 +50,31 @@ export type {
 /** Why a save can't be opened. The engine uses the same words. */
 export type SaveProblem = 'notASave' | 'damaged' | 'tooOld' | 'tooNew'
 
+/** What tells two saves apart. */
+export interface Progress {
+  generation: number
+  version: number
+  parameters: number
+  /** Seconds with the game open, and seconds of play by hand. */
+  open: number
+  played: number
+  moves: number
+  /** When it was played last, in milliseconds since 1970. */
+  at: number
+}
+
+/** How the copy of the save in a file of the player's is doing. */
+export type FileState =
+  /** `problem` if the player has picked one that holds something else, or can't be used. */
+  | { is: 'none'; problem?: SaveProblem | 'unusable' }
+  /** The browser wants the player to allow it again. */
+  | { is: 'asleep'; file: string; handle: FileSystemFileHandle }
+  | { is: 'kept'; file: string; at: number }
+  /** Somebody else has written there. Nothing is copied until the player decides. */
+  | { is: 'differs'; file: string; here: Progress; there: Progress }
+  /** It is gone, or can't be read or written. */
+  | { is: 'lost'; file: string; problem?: SaveProblem }
+
 /** Sent to the worker. Requests with an answer carry a port to reply on. */
 export type Request =
   | { type: 'act'; action: Action }
@@ -63,6 +88,13 @@ export type Request =
   | { type: 'startOver' }
   | { type: 'export' }
   | { type: 'import'; text: string }
+  /** Copy the save to this file from now on. */
+  | { type: 'link'; handle: FileSystemFileHandle }
+  | { type: 'unlink' }
+  /** Bring the file up to date, because the page may be about to close. */
+  | { type: 'copy' }
+  /** Go on with the game in this browser, or with the one in the file. */
+  | { type: 'settle'; keep: 'here' | 'there' }
 
 export type Update =
   /** `anew` if another game has begun, rather than the same one gone on. */
@@ -77,10 +109,11 @@ export type Update =
   | { type: 'elsewhere' }
   /** There is a save but it can't be opened. It is left untouched. */
   | { type: 'unreadable'; problem: SaveProblem; text: string }
+  | { type: 'file'; state: FileState }
   /** The browser refuses to store anything, so progress won't be kept. */
   | { type: 'notSaving' }
   /** The engine failed. The last save predates the failure, so it is still good. */
-  | { type: 'crashed' }
+  | { type: 'crashed'; reason: string }
 
 export type ExportReply = { text: string }
 export type ImportReply = { problem?: SaveProblem }

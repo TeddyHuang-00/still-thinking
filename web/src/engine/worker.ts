@@ -4,8 +4,18 @@
  * Only one tab may play at a time, or two copies of the game would overwrite each
  * other's progress. A Web Lock decides which.
  */
+import { Copy } from './copy'
+import { pack, unpack } from './pack'
+import type {
+  Action,
+  ExportReply,
+  ImportReply,
+  Progress,
+  Request,
+  SaveProblem,
+  Update,
+} from './protocol'
 import init, { Engine, saveVersion } from './pkg/engine'
-import type { Action, ExportReply, ImportReply, Request, SaveProblem, Update } from './protocol'
 import { Storage } from './storage'
 import { upToDate } from './upToDate'
 
@@ -14,12 +24,16 @@ const LOCK_PATIENCE_MS = 1500
 const TICK_MS = 100
 /** Every move is saved at once. This is for what the bots do in between. */
 const SAVE_EVERY_MS = 10_000
+/** Files are for when the browser forgets everything, which doesn't happen often. */
+const COPY_EVERY_MS = 30_000
 /** Statistics are long, and nobody reads them faster. */
 const COUNT_EVERY_MS = 1000
 
 let engine: Engine | undefined
 let storage: Storage | undefined
+let copy: Copy | undefined
 let savedAt = 0
+let copiedAt = 0
 /** Wakes up for the next move of a snake that is being watched. */
 let step: ReturnType<typeof setTimeout> | undefined
 let watched = false
@@ -102,27 +116,65 @@ function tick() {
   pass()
   show()
   if (Date.now() - savedAt > SAVE_EVERY_MS) save()
+  if (Date.now() - copiedAt > COPY_EVERY_MS) refresh()
   if (countedAt !== undefined && Date.now() - countedAt > COUNT_EVERY_MS) count()
+}
+
+function refresh() {
+  copiedAt = Date.now()
+  copy?.refresh()
+}
+
+/** Compares well with another save. */
+function progressOf(game: Engine): Progress {
+  const { build, volume } = game.view()
+  const { open, played, moves } = game.records().all
+  const { clock } = JSON.parse(game.save()).game
+  return {
+    generation: volume?.number ?? 1,
+    version: build.edition,
+    parameters: build.acclaim,
+    open,
+    played,
+    moves,
+    at: clock ?? Date.now(),
+  }
+}
+
+async function look(save: string): Promise<Progress> {
+  const other = await load(save)
+  const progress = progressOf(other)
+  other.free()
+  return progress
+}
+
+function watchFile(storage: Storage) {
+  copy = new Copy(storage, {
+    save: () => engine?.save(),
+    progress: () => engine && progressOf(engine),
+    look,
+    use: async (save) => use(await load(save)),
+    tell: (state) => post({ type: 'file', state }),
+  })
+  copiedAt = Date.now()
+  copy.open()
 }
 
 async function open() {
   let text: string | undefined
   try {
     storage = await Storage.open()
-    text = await storage.read()
+    text = await storage.read('current')
   } catch {
     storage = undefined
     post({ type: 'notSaving' })
   }
-  if (text === undefined) {
-    use(new Engine(randomSeed()))
-    return
-  }
   try {
-    use(await load(text))
+    use(text === undefined ? new Engine(randomSeed()) : await load(text))
   } catch (error) {
-    post({ type: 'unreadable', problem: problemOf(error), text: btoa(text) })
+    post({ type: 'unreadable', problem: problemOf(error), text: await pack(text!) })
   }
+  if (storage) watchFile(storage)
 }
 
 function claim(options: LockOptions) {
@@ -136,19 +188,15 @@ function claim(options: LockOptions) {
     engine?.free()
     engine = undefined
     storage = undefined
+    copy = undefined
     post({ type: 'elsewhere' })
   })
 }
 
 async function importSave(text: string): Promise<ImportReply> {
-  let save: string
   try {
-    save = atob(text.trim())
-  } catch {
-    return { problem: 'notASave' }
-  }
-  try {
-    use(await load(save))
+    use(await load(await unpack(text)))
+    copy?.doubt()
     return {}
   } catch (error) {
     return { problem: problemOf(error) }
@@ -187,18 +235,34 @@ function handle({ data, ports }: MessageEvent<Request>) {
       break
     case 'startOver':
       use(new Engine(randomSeed()))
+      // What the file holds stays for those who change their mind.
+      copy?.unlink()
       break
     case 'export':
-      ports[0]?.postMessage({ text: btoa(engine?.save() ?? '') } satisfies ExportReply)
+      pack(engine?.save() ?? '').then((text) =>
+        ports[0]?.postMessage({ text } satisfies ExportReply),
+      )
       break
     case 'import':
       importSave(data.text).then((reply) => ports[0]?.postMessage(reply))
+      break
+    case 'link':
+      copy?.link(data.handle)
+      break
+    case 'unlink':
+      copy?.unlink()
+      break
+    case 'copy':
+      refresh()
+      break
+    case 'settle':
+      copy?.settle(data.keep)
       break
   }
 }
 
 // Errors in promises don't reach the page by themselves.
-self.onunhandledrejection = () => post({ type: 'crashed' })
+self.onunhandledrejection = ({ reason }) => post({ type: 'crashed', reason: messageOf(reason) })
 setInterval(tick, TICK_MS)
 
 const ready = init()

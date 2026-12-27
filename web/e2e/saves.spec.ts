@@ -1,5 +1,17 @@
 import { expect, type Page } from '@playwright/test'
-import { almostSolved, board, cell, loadSave, open, openMenu, test } from './helpers'
+import {
+  almostSolved,
+  board,
+  busyGame,
+  cell,
+  go,
+  loadSave,
+  open,
+  openMenu,
+  pack,
+  test,
+  unpack,
+} from './helpers'
 
 /** Reads the stored save, or replaces it if `value` is given. */
 const stored = (page: Page, value?: string) =>
@@ -48,7 +60,7 @@ test('a bad save is refused and the game is kept', async ({ page }) => {
   await open(page)
   await loadSave(page, almostSolved())
   const before = await board(page)
-  for (const bad of ['not a save!', btoa('{}'), almostSolved().slice(0, 200)]) {
+  for (const bad of ['not a save!', pack({}), almostSolved().slice(0, 200)]) {
     await loadSave(page, bad)
     await expect(page.getByRole('alert')).toContainText('Nothing was replaced')
     await page.getByRole('button', { name: 'Close' }).click()
@@ -90,4 +102,102 @@ test('only one tab plays at a time, and progress moves with it', async ({ contex
   await expect(cell(second, 27)).toBeVisible()
   expect(await board(second)).toEqual(expected)
   await expect(first.getByText('Already open in another tab')).toBeVisible()
+})
+
+test.describe('a copy in a file', () => {
+  /** Hands out files of the browser itself, since nobody is there to pick one. */
+  const withFiles = (page: Page) =>
+    page.addInitScript(() => {
+      const pick = async () =>
+        (await navigator.storage.getDirectory()).getFileHandle('mine.txt', { create: true })
+      Object.assign(window, {
+        showSaveFilePicker: pick,
+        showOpenFilePicker: async () => [await pick()],
+      })
+    })
+  const inFile = (page: Page, text?: string) =>
+    page.evaluate(async (text) => {
+      const folder = await navigator.storage.getDirectory()
+      const file = await folder.getFileHandle('mine.txt', { create: true })
+      if (text !== undefined) {
+        const writable = await file.createWritable()
+        await writable.write(text)
+        await writable.close()
+      }
+      return (await file.getFile()).text()
+    }, text)
+
+  test('the game is copied, and still is after a reload', async ({ page }) => {
+    await withFiles(page)
+    await open(page)
+    await loadSave(page, almostSolved())
+    await openMenu(page)
+    await page.getByRole('button', { name: 'Keep a copy in a file' }).click()
+    await expect(page.getByText('Copied to mine.txt every 30 seconds')).toBeVisible()
+    expect(unpack(await inFile(page)).game.mines.number).toBe(5)
+    await page.getByRole('button', { name: 'Close' }).click()
+    await cell(page, 63).click()
+    await page.reload()
+    await expect(cell(page, 0)).toBeVisible()
+    await expect.poll(async () => unpack(await inFile(page)).game.mines.solved).toBe(4)
+    await expect(page.getByRole('dialog')).toBeHidden()
+  })
+
+  test('the player chooses between two games by what is in them', async ({ page }) => {
+    await withFiles(page)
+    await open(page)
+    await loadSave(page, almostSolved())
+    await cell(page, 63).click()
+    const other = busyGame({ clock: Date.now() - 86_400_000 })
+    await inFile(page, other)
+    await openMenu(page)
+    await page.getByRole('button', { name: 'Use a file I have' }).click()
+    await page.getByRole('button', { name: 'Close' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Which game goes on?' })
+    const file = dialog.getByRole('region', { name: 'In the file' })
+    await expect(file).toContainText('Parameters 7')
+    await expect(file).toContainText('Version 5')
+    await expect(dialog.getByRole('region', { name: 'In this browser' })).toContainText('Version 1')
+
+    // Whoever is not sure yet loses nothing.
+    await dialog.getByRole('button', { name: 'Close' }).click()
+    expect(await inFile(page)).toBe(other)
+    await openMenu(page)
+    await page.getByRole('button', { name: 'Choose' }).click()
+    await file.getByRole('button', { name: 'Go on with this one' }).click()
+    await expect(page.getByRole('navigation').getByText('Nonogram')).toBeVisible()
+    await expect.poll(async () => unpack(await inFile(page)).game.editions.number).toBe(5)
+  })
+
+  test('is offered once there is something to lose', async ({ page }) => {
+    await withFiles(page)
+    await open(page, '/', { asksForFile: true })
+    const offer = page.getByRole('complementary', { name: 'Your save' })
+    await loadSave(page, almostSolved())
+    await expect(page.getByText('3 solved')).toBeVisible()
+    await expect(offer).toBeHidden()
+    await loadSave(page, busyGame())
+    await offer.getByRole('button', { name: 'Not now' }).click()
+    await expect(offer).toBeHidden()
+    await page.reload()
+    await expect(cell(page, 0)).toBeVisible()
+    await expect(offer).toBeHidden()
+  })
+})
+
+test('a report comes with the page and the save', async ({ page, context }) => {
+  await context.route('https://github.com/**', (route) => route.fulfill({ body: 'a form' }))
+  await open(page)
+  await loadSave(page, busyGame())
+  await go(page, 'Hanoi')
+  await page.getByRole('button', { name: 'Report a problem' }).click()
+  const [form] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: 'Go to GitHub' }).click(),
+  ])
+  await form.waitForURL('https://github.com/**')
+  const fields = new URL(form.url()).searchParams
+  expect(fields.get('page')).toBe('Hanoi')
+  expect(unpack(fields.get('save')!).game.editions.number).toBe(5)
+  await expect(page.getByRole('dialog')).toBeHidden()
 })

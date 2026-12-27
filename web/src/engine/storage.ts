@@ -1,7 +1,15 @@
 /** Keeps the save in IndexedDB, the only durable storage a worker can use. */
 
 const STORE = 'saves'
-const KEY = 'current'
+
+/** Everything that is kept. */
+interface Kept {
+  current: string
+  /** A file of the player's that gets a copy of every save. */
+  file: FileSystemFileHandle
+  /** What this browser has written there, or was about to write. */
+  written: string[]
+}
 
 function settled<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -25,8 +33,18 @@ export class Storage {
     return new Storage(await settled(request))
   }
 
-  read(): Promise<string | undefined> {
-    return settled(this.#database.transaction(STORE).objectStore(STORE).get(KEY))
+  read<Key extends keyof Kept>(key: Key): Promise<Kept[Key] | undefined> {
+    return settled(this.#database.transaction(STORE).objectStore(STORE).get(key))
+  }
+
+  async keep<Key extends keyof Kept>(key: Key, value: Kept[Key]): Promise<void> {
+    const store = this.#database.transaction(STORE, 'readwrite').objectStore(STORE)
+    await settled(store.put(value, key))
+  }
+
+  async forget(key: keyof Kept): Promise<void> {
+    const store = this.#database.transaction(STORE, 'readwrite').objectStore(STORE)
+    await settled(store.delete(key))
   }
 
   /**
@@ -41,8 +59,7 @@ export class Storage {
       while (this.#waiting !== undefined) {
         const next = this.#waiting
         this.#waiting = undefined
-        const store = this.#database.transaction(STORE, 'readwrite').objectStore(STORE)
-        await settled(store.put(next, KEY))
+        await this.keep('current', next)
       }
     } finally {
       this.#writing = false

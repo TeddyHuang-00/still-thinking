@@ -6,6 +6,8 @@ interface Style {
   units: [string, string, string, string]
   /** Goes between two units. */
   gap: string
+  moment: Intl.DateTimeFormat
+  clock: Intl.DateTimeFormat
 }
 
 const compact = (language: string) =>
@@ -15,9 +17,31 @@ const compact = (language: string) =>
     maximumSignificantDigits: 3,
   })
 
+const moments = (language: string) =>
+  new Intl.DateTimeFormat(language, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+
+const clocks = (language: string) => new Intl.DateTimeFormat(language, { timeStyle: 'medium' })
+
 const styles: Record<'en' | 'zh', Style> = {
-  en: { compact: compact('en'), units: ['d', 'h', 'm', 's'], gap: ' ' },
-  zh: { compact: compact('zh-CN'), units: ['天', '小时', '分', '秒'], gap: '' },
+  en: {
+    compact: compact('en'),
+    units: ['d', 'h', 'm', 's'],
+    gap: ' ',
+    moment: moments('en'),
+    clock: clocks('en'),
+  },
+  zh: {
+    compact: compact('zh-CN'),
+    units: ['天', '小时', '分', '秒'],
+    gap: '',
+    moment: moments('zh-CN'),
+    clock: clocks('zh-CN'),
+  },
 }
 
 let style = styles.en
@@ -73,3 +97,8 @@ export function duration(seconds: number): string {
   })
   return parts.filter(Boolean).join(style.gap) || `0${style.units[3]}`
 }
+
+/** A day and a time, given in milliseconds since 1970. */
+export const moment = (at: number) => style.moment.format(at)
+
+export const clock = (at: number) => style.clock.format(at)

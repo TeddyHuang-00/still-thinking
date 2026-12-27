@@ -3,7 +3,7 @@
 
   // Kept here, so that another language opens in the same place.
   let chosen = $state<PageId>('mines')
-  let dialog = $state<'menu' | 'records'>()
+  let dialog = $state<'menu' | 'records' | 'report'>()
 </script>
 
 <script lang="ts">
@@ -33,6 +33,7 @@
   const SPEAKER = 'M4 9.5h3.5L12 5.5v13l-4.5-4H4z'
   const SOUNDING = `${SPEAKER}M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11`
   const SILENT = `${SPEAKER}M16 9.5l5 5M21 9.5l-5 5`
+  const PROBLEM = 'M4 4.5h16v11.5h-8.5L7 20v-4H4zM12 7.5v3.5M12 13.3v.01'
 
   /** Shorter absences aren't worth a report. */
   const REPORT_AFTER = 120
@@ -84,6 +85,13 @@
     chosen = id
   }
 
+  /** Whether the player would rather decide later which of two games goes on. */
+  let undecided = $state(false)
+  $effect(() => {
+    if (engine.file.is !== 'differs') undecided = false
+  })
+  const fileNeedsHelp = $derived(!['none', 'kept'].includes(engine.file.is))
+
   const earned = $derived(Object.values(engine.absence?.earned ?? {}).some((amount) => amount > 0))
 
   $effect(() => appearance.apply())
@@ -127,12 +135,17 @@
         >
           <Icon path={sound.muted ? SILENT : SOUNDING} />
         </Button>
+        <Button aria-label={text.report.open} onclick={() => (dialog = 'report')}>
+          <Icon path={PROBLEM} />
+        </Button>
         {#if phase.name === 'playing' && engine.feats && engine.feats.got.length > 0}
           <Button onclick={() => (dialog = 'records')}>
             <span class={{ hint: news.unseen.length > 0 }}>{text.records}</span>
           </Button>
         {/if}
-        <Button onclick={() => (dialog = 'menu')}>{text.menu.open}</Button>
+        <Button onclick={() => (dialog = 'menu')}>
+          <span class={{ hint: fileNeedsHelp }}>{text.menu.open}</span>
+        </Button>
       </div>
     </header>
 
@@ -189,14 +202,32 @@
 
     {#if dialog === 'menu'}
       {#await import('./ui/Menu.svelte') then { default: Menu }}
-        <Menu onclose={() => (dialog = undefined)} />
+        <Menu onclose={() => (dialog = undefined)} oncompare={() => (undecided = false)} />
+      {/await}
+    {:else if dialog === 'report'}
+      {#await import('./ui/Report.svelte') then { default: Report }}
+        <Report
+          page={pages.find(({ id }) => id === page)?.name ?? text.title}
+          onclose={() => (dialog = undefined)}
+        />
       {/await}
     {:else if dialog === 'records' && engine.feats}
       {#await withAlbum(import('./ui/Records.svelte')) then { default: Records }}
         <Records onclose={() => (dialog = undefined)} />
       {/await}
+    {:else if engine.file.is === 'differs' && !undecided}
+      {const file = $derived(engine.file)}
+      {#await import('./ui/Versus.svelte') then { default: Versus }}
+        <Versus state={file} onclose={() => (undecided = true)} />
+      {/await}
     {:else if engine.absence && engine.absence.seconds > REPORT_AFTER && earned}
       <AwayDialog absence={engine.absence} onclose={() => (engine.absence = undefined)} />
+    {/if}
+
+    {#if phase.name === 'playing' && engine.build}
+      {#await import('./ui/Reminder.svelte') then { default: Reminder }}
+        <Reminder />
+      {/await}
     {/if}
 
     {#if news.waiting.length > 0 || announced}
