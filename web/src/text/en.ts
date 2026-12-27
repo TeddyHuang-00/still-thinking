@@ -625,6 +625,7 @@ export const en = {
     unmute: 'Turn sound on',
     music: 'Music',
     effects: 'Effects',
+    silent: 'Silent mode mutes the game as well.',
     about: 'About',
     story:
       'For everyone who is waiting for an answer: solve a few puzzles while your AI is still thinking. Or let the agents do it.',

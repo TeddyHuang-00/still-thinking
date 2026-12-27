@@ -16,6 +16,8 @@
   let { onclose, oncompare }: { onclose: () => void; oncompare: () => void } = $props()
 
   const words = text.menu
+  /** Phones whose silent mode goes for pages as well. */
+  const hushes = 'audioSession' in navigator && matchMedia('(pointer: coarse)').matches
   const looks = $derived({ light: appearance.terms.light, dark: appearance.terms.dark })
   const known = $derived(games.filter((game) => engine.isOpen(game)))
 
@@ -69,6 +71,7 @@
         onchange={(effects) => loud({ effects })}
         onrelease={() => sound.play('buy')}
       />
+      {#if hushes}<p class="silent">{words.silent}</p>{/if}
     </div>
 
     <section class="shortcuts" aria-labelledby="menu-keys">
@@ -112,6 +115,11 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
     gap: 0.75rem 2rem;
+  }
+
+  .silent {
+    grid-column: 1 / -1;
+    font-size: 0.875rem;
   }
 
   section {
