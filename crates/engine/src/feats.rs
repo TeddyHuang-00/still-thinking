@@ -163,10 +163,26 @@ pub enum Feat {
     IdleHands,
     /// Stay away for a whole day.
     TouchGrass,
+
+    // More secret ones, for those who type.
+    /// Ask politely for a sandwich, and then with more authority.
+    Sandwich,
+    /// Try to delete everything.
+    RmRf,
+    /// Find the other colour of an old screen.
+    Amber,
+    /// Learn from a very old computer not to play.
+    WarGames,
+    /// Solve a board with nothing but commands.
+    Typist,
+    /// Try to read what nobody may read.
+    Unanswered,
 }
 
 /// Stamps on a sheet.
 const SHEET: usize = 6;
+/// Those that are on no sheet.
+const SECRETS: usize = 18;
 
 /// A row of stamps and what it brings once it is full.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -196,7 +212,7 @@ pub enum Sheet {
 const SHEETS: usize = 10;
 
 impl Feat {
-    pub const ALL: [Self; SHEETS * SHEET + 12] = [
+    pub const ALL: [Self; SHEETS * SHEET + SECRETS] = [
         Self::HelloWorld,
         Self::MyMachine,
         Self::SkillIssue,
@@ -269,6 +285,12 @@ impl Feat {
         Self::OneMoreTurn,
         Self::IdleHands,
         Self::TouchGrass,
+        Self::Sandwich,
+        Self::RmRf,
+        Self::Amber,
+        Self::WarGames,
+        Self::Typist,
+        Self::Unanswered,
     ];
 
     /// Its bit in a set.
@@ -289,6 +311,12 @@ impl Feat {
                 | Self::TabHoarder
                 | Self::FridayDeploy
                 | Self::Rtfm
+                | Self::Sandwich
+                | Self::RmRf
+                | Self::Amber
+                | Self::WarGames
+                | Self::Typist
+                | Self::Unanswered
         )
     }
 }

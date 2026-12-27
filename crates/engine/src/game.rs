@@ -23,6 +23,7 @@ use crate::{
     power::{self, Length, Plug, Power, SURGES, Surge},
     records::{Bests, Records, RecordsView},
     rng::Rng,
+    save,
     shop::{GameId, Owned, SHORTEST, Upgrade},
     snake,
     stock::Stock,
@@ -85,6 +86,8 @@ pub enum Action {
     },
     /// Notes an achievement that only the page could notice.
     Achieve(Feat),
+    /// Notes that the player has read all news up to this version.
+    Read(u32),
 }
 
 impl Action {
@@ -238,6 +241,8 @@ pub struct Game {
     pub records: Records,
     /// Achievements. They stay as well.
     pub feats: Feats,
+    /// The version of the game whose news the player has read.
+    news: u32,
     #[serde(skip)]
     paid: Paid,
     /// Seconds of play without a break, or of watching if this is negative.
@@ -281,6 +286,8 @@ impl Game {
             queue: vec![],
             records: Records::default(),
             feats: Feats::default(),
+            // Everything is new to a new player.
+            news: save::VERSION,
             paid: Paid::default(),
             sitting: 0.0,
         }
@@ -355,6 +362,7 @@ impl Game {
                 }
                 self.feats.add(feat);
             }
+            Action::Read(version) => self.news = version.clamp(self.news, save::VERSION),
         }
         self.take_stock();
         Ok(())
@@ -1449,6 +1457,7 @@ impl Game {
             }),
             helping: self.helpers.on,
             feats: self.feats.view(),
+            news: self.news,
             paid: self.paid,
         }
     }
@@ -1632,6 +1641,7 @@ impl Game {
             && self.is_queue_valid()
             && self.records.is_valid()
             && self.feats.is_valid()
+            && (1..=save::VERSION).contains(&self.news)
             && self.helpers.due.iter().all(|due| (0.0..1.0).contains(due))
     }
 
@@ -1701,6 +1711,8 @@ pub struct View {
     /// Missing until there is a queue.
     pub queue: Option<QueueView>,
     pub feats: FeatsView,
+    /// The version of the game whose news the player has read.
+    pub news: u32,
     pub paid: Paid,
 }
 

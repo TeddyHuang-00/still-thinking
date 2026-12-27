@@ -200,7 +200,7 @@ fn damaged_saves_are_refused_without_crashing() {
         String::new(),
         "{}".into(),
         good[..good.len() / 2].into(),
-        swap(r#""version":1"#, r#""version":0"#),
+        swap(r#""version":2"#, r#""version":0"#),
         swap(r#""width":10"#, r#""width":0"#),
         swap(r#""width":10"#, r#""width":200"#),
         swap(r#""size":"medium""#, r#""size":"small""#),
@@ -222,6 +222,7 @@ fn damaged_saves_are_refused_without_crashing() {
             r#""past":[{"tiles":[],"combo":99,"paid":0.0},{"#,
         ),
         swap(r#""due":[0"#, r#""due":[7"#),
+        swap(r#""news":2"#, r#""news":3"#),
     ];
     for text in bad {
         assert_ne!(text, good, "the edit must change something");
@@ -233,10 +234,24 @@ fn damaged_saves_are_refused_without_crashing() {
 }
 
 #[test]
+fn news_are_read_once() {
+    let mut game = Game::new(2026);
+    assert_eq!(game.view().news, save::VERSION, "a new player has none");
+    let mut save: Value = serde_json::from_str(&save::write(&game).unwrap()).unwrap();
+    save["game"]["news"] = json!(1);
+    game = save::read(&save.to_string()).unwrap();
+    assert_eq!(game.view().news, 1);
+    for (read, news) in [(0, 1), (2, 2), (1, 2), (99, save::VERSION)] {
+        game.act(Action::Read(read)).unwrap();
+        assert_eq!(game.view().news, news);
+    }
+}
+
+#[test]
 fn saves_from_a_newer_game_are_recognised() {
     let text = save::write(&played())
         .unwrap()
-        .replace(r#""version":1"#, r#""version":99"#);
+        .replace(r#""version":2"#, r#""version":99"#);
     assert_eq!(save::read(&text), Err(LoadError::TooNew(99)));
 }
 

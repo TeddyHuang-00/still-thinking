@@ -1,10 +1,11 @@
 //! Versioned save files.
 //!
-//! A save is JSON: `{"version": 1, "game": {…}}`. The engine reads only the
-//! current version. When the shape of [`Game`] changes, raise [`VERSION`],
-//! teach `web/src/engine/older.ts` how to bring the last version up to date,
-//! and add a file to `tests/saves`. The page fetches those steps only for
-//! players who need them.
+//! A save is JSON: `{"version": 2, "game": {…}}`. The engine reads only the
+//! current version. When the shape of [`Game`] changes, or when there is
+//! something new to tell the player, raise [`VERSION`] and add a folder to
+//! `web/src/releases`, which brings older saves up to date and holds the news.
+//! Then write new files to `tests/saves`. The page fetches only what a player
+//! needs.
 
 use std::fmt;
 
@@ -13,7 +14,7 @@ use serde_json::Value;
 
 use crate::{game::Game, lean};
 
-pub const VERSION: u32 = 1;
+pub const VERSION: u32 = 2;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum LoadError {
