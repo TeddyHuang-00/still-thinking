@@ -455,6 +455,42 @@ const stamps: Record<Feat, Stamp> = {
     how: 'Stay away for a whole day.',
     quip: 'How was it? Green?',
   },
+  sandwich: {
+    face: 'BLT',
+    name: 'Make me a sandwich',
+    how: 'Order a sandwich in a terminal, and then with more authority.',
+    quip: 'Okay.',
+  },
+  rmRf: {
+    face: 'rm -rf',
+    name: 'Clean install',
+    how: 'Try to delete everything.',
+    quip: 'It all came back. It always does.',
+  },
+  amber: {
+    face: 'P3',
+    name: 'Warm glow',
+    how: 'Find the other colour of the old screen.',
+    quip: 'Kinder on the eyes, if you have any.',
+  },
+  warGames: {
+    face: 'X O X',
+    name: 'A nice game of chess',
+    how: 'Play the one game that nobody wins.',
+    quip: 'The only winning move is not to play. Your agents knew.',
+  },
+  typist: {
+    face: '>_',
+    name: 'Mouseless',
+    how: 'Solve a board with nothing but commands.',
+    quip: 'The mouse sends its regards.',
+  },
+  unanswered: {
+    face: '403',
+    name: 'Permission denied',
+    how: 'Try to read question.txt, even with sudo.',
+    quip: 'It’s only one line long.',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -471,6 +507,12 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   oneMoreTurn: { hint: 'Just one more. And one more.', word: 'Playing' },
   idleHands: { hint: 'Watch the others work. For quite a while.', word: 'Supervising' },
   touchGrass: { hint: 'The best one is outside.', word: 'Blooming' },
+  sandwich: { hint: 'A terminal can do anything. Lunch, too?', word: 'Hungry' },
+  rmRf: { hint: 'One command should never be run. Here, it may.', word: 'Here' },
+  amber: { hint: 'Old screens came in two colours.', word: 'Glowing' },
+  warGames: { hint: 'Ask a terminal which games it knows.', word: 'Learning' },
+  typist: { hint: 'Who needs a mouse?', word: 'Typing' },
+  unanswered: { hint: 'There’s a file that nobody may read.', word: 'Wondering' },
 }
 
 /** The words for achievements and statistics. */

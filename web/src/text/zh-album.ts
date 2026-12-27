@@ -446,6 +446,42 @@ const stamps: Record<Feat, Stamp> = {
     how: '离开一整天。',
     quip: '外面怎么样？绿吗？',
   },
+  sandwich: {
+    face: '三明治',
+    name: '给我做个三明治',
+    how: '在终端里点一份三明治，再用更大的权限点一次。',
+    quip: '好的。',
+  },
+  rmRf: {
+    face: 'rm -rf',
+    name: '删库跑路',
+    how: '试着删掉一切。',
+    quip: '它们全都回来了。每次都是。',
+  },
+  amber: {
+    face: 'P3',
+    name: '暖光',
+    how: '找到老显示器的另一种颜色。',
+    quip: '更护眼。如果你有眼睛的话。',
+  },
+  warGames: {
+    face: 'X O X',
+    name: '不如下盘棋',
+    how: '玩那个没有人能赢的游戏。',
+    quip: '唯一的赢法就是不玩。你的智能体早就知道了。',
+  },
+  typist: {
+    face: '>_',
+    name: '键盘侠',
+    how: '只用命令解开一盘。',
+    quip: '鼠标托我向你问好。',
+  },
+  unanswered: {
+    face: '403',
+    name: '权限不够',
+    how: '试着读 question.txt，用 sudo 也算。',
+    quip: '里面只有一行字。',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -462,6 +498,12 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   oneMoreTurn: { hint: '再来一把就睡。再来一把。', word: '再来一把' },
   idleHands: { hint: '看别人干活，看上很久。', word: '摸鱼' },
   touchGrass: { hint: '最好的那张在户外。', word: '晒太阳' },
+  sandwich: { hint: '终端什么都会，做饭会吗？', word: '等外卖' },
+  rmRf: { hint: '有一条命令千万别运行。在这里可以。', word: '重装' },
+  amber: { hint: '老显示器有两种颜色。', word: '发光' },
+  warGames: { hint: '问问终端，它会玩哪些游戏。', word: '推演' },
+  typist: { hint: '谁还用鼠标？', word: '打字' },
+  unanswered: { hint: '有一个文件，谁也不能读。', word: '纳闷' },
 }
 
 /** The words for achievements and statistics. */
