@@ -39,7 +39,7 @@ test('can be played with only a keyboard', async ({ page }) => {
   await page.keyboard.press('n')
   await expect(page.getByRole('button', { name: 'Keep playing' })).toBeFocused()
   await page.getByRole('button', { name: 'Discard it' }).press('Enter')
-  await expect(page.getByRole('heading', { name: 'Minesweeper No. 2' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Quarry #2' })).toBeVisible()
 })
 
 test('solving a board stamps and counts it', async ({ page }) => {
@@ -63,7 +63,7 @@ test('digging a mine shows where the others were', async ({ page }) => {
   await expect(cell(page, 63)).toHaveAccessibleName(/flagged by mistake/)
   // Nothing is lost by starting again now, so it doesn't ask.
   await page.getByRole('button', { name: 'New board' }).click()
-  await expect(page.getByRole('heading', { name: 'Minesweeper No. 6' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Quarry #6' })).toBeVisible()
 })
 
 test('keeping an unfinished board also keeps its size', async ({ page }) => {
@@ -74,7 +74,7 @@ test('keeping an unfinished board also keeps its size', async ({ page }) => {
   const size = page.getByRole('group', { name: 'Board size' })
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /^Next board/ }).click()
-  await expect(page.getByRole('heading', { name: 'Minesweeper No. 3' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Quarry #3' })).toBeVisible()
   await size.getByText('Large').click()
   await page.getByRole('button', { name: 'Keep playing' }).click()
   await expect(size.getByRole('radio', { name: 'Medium' })).toBeChecked()
@@ -98,7 +98,7 @@ test('the player picks how many mines there are', async ({ page }) => {
   const discard = page.getByRole('button', { name: 'Discard it' })
   await page.keyboard.press('n')
   await discard.click()
-  await expect(page.getByRole('heading', { name: 'Minesweeper No. 4' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Quarry #4' })).toBeVisible()
   await expect.poll(mines).toBe(28)
   await choice.getByText('Few ×').click()
   await discard.click()
@@ -112,7 +112,7 @@ test('dynamite clears nine squares, mines and all', async ({ page }) => {
   const without = { minesOpening: 0, minesSweep: 0, minesHelper: 0 }
   await loadSave(page, busyGame({ owned: { minesVeins: 5, minesBlast: 1, ...without } }))
   await page.getByRole('button', { name: /^Next board/ }).click()
-  await expect(page.getByRole('heading', { name: 'Minesweeper No. 3' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Quarry #3' })).toBeVisible()
   const blast = page.getByRole('radio', { name: 'Blast (1)' })
   const clears = async (center: number) => {
     for (const index of [-11, -10, -9, -1, 0, 1, 9, 10, 11].map((step) => center + step)) {
@@ -134,7 +134,7 @@ test('dynamite clears nine squares, mines and all', async ({ page }) => {
   await clears(target)
   await expect(page.getByRole('radio', { name: 'Dig' })).toBeChecked()
   await expect(page.getByRole('radio', { name: /Blast/ })).toHaveCount(0)
-  await expect(page.locator('[aria-label$="covered and glittering"]').first()).toBeVisible()
+  await expect(page.locator('[aria-label$="covered crystal"]').first()).toBeVisible()
 })
 
 test('the largest board lies on its side where the page is wide', async ({ page }) => {

@@ -73,7 +73,7 @@ test('starting over asks first', async ({ page }) => {
   await openMenu(page)
   await page.getByRole('button', { name: 'Start over…' }).click()
   await page.getByRole('button', { name: 'Erase everything and start over' }).click()
-  await expect(page.getByRole('heading', { name: 'Minesweeper No. 1' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Quarry #1' })).toBeVisible()
   await expect(page.getByText(/\d solved/)).toBeHidden()
 })
 

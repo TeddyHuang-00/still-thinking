@@ -10,32 +10,32 @@ const twist = (page: Page, id: string) => page.locator(`[data-twist="${id}"]`)
 async function turn(page: Page, game: string) {
   await open(page)
   await loadSave(page, busyGame({ editions: finished }))
-  await go(page, 'Editions')
+  await go(page, 'Training')
   await perk(page, 'openDoors').click()
   await twist(page, game).click()
-  const start = page.getByRole('button', { name: 'Start Volume 2' })
+  const start = page.getByRole('button', { name: 'Hand over to Generation 2' })
   await start.click()
-  await expect(page.getByText('Only your pictures and perks stay.')).toBeVisible()
+  await expect(page.getByText('Only memories and what is inherited stay.')).toBeVisible()
   await start.click()
-  await expect(page.getByRole('heading', { name: 'Volume 2' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Generation 2' })).toBeVisible()
 }
 
-test('a volume can be looked at before it is finished', async ({ page }) => {
+test('a generation can be looked at before it is finished', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame())
-  await go(page, 'Editions')
-  await expect(page.getByRole('heading', { name: 'Volume 1' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Start Volume 2' })).toBeHidden()
-  await page.getByText('What will I get?').click()
+  await go(page, 'Training')
+  await expect(page.getByRole('heading', { name: 'Generation 1' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Hand over to Generation 2' })).toBeHidden()
+  await page.getByText('What will be passed on?').click()
   await expect(perk(page, 'guild')).toBeVisible()
   await expect(perk(page, 'guild').getByRole('radio')).toBeDisabled()
 })
 
-test('a finished volume is traded for a perk and a twist', async ({ page }) => {
+test('a finished generation passes on a trait and a bug', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame({ editions: finished }))
-  await go(page, 'Editions')
-  const start = page.getByRole('button', { name: 'Start Volume 2' })
+  await go(page, 'Training')
+  const start = page.getByRole('button', { name: 'Hand over to Generation 2' })
   await expect(start).toBeDisabled()
   await perk(page, 'renown').click()
   await expect(start).toBeDisabled()
@@ -43,19 +43,19 @@ test('a finished volume is traded for a perk and a twist', async ({ page }) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   await start.click()
   await page.getByRole('button', { name: 'Not yet' }).click()
-  await expect(page.getByRole('heading', { name: 'Volume 1' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Generation 1' })).toBeVisible()
   await start.click()
   await start.click()
-  await expect(page.getByRole('heading', { name: 'Volume 2' })).toBeVisible()
-  await expect(page.getByText('Twice as much acclaim.').first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Generation 2' })).toBeVisible()
+  await expect(page.getByText('Twice as many parameters.').first()).toBeVisible()
   await expect(page.getByRole('navigation').getByRole('button')).toHaveText([
     'Minesweeper',
-    'Editions',
+    'Training',
   ])
   await expect(stock(page, 'ore')).toHaveText('0')
 
   await go(page, 'Minesweeper')
-  await page.getByRole('button', { name: 'Twist: No edges' }).click()
+  await page.getByRole('button', { name: 'Bug: No bounds check' }).click()
   await expect(page.getByText('Opposite edges touch')).toBeVisible()
   // The square beyond the bottom edge is the first one again.
   await expect(page.locator('[data-beyond="0"]')).toHaveCount(3)
@@ -76,9 +76,11 @@ test('disks stay next door', async ({ page }) => {
   await turn(page, 'tower')
   await go(page, 'Hanoi')
   const peg = (number: number) => page.locator(`[data-peg="${number - 1}"]`)
-  await peg(1).click()
-  await peg(3).click()
-  await expect(peg(1)).toHaveAttribute('aria-pressed', 'true')
+  // Every tower goes from one end to the other, but either may come first.
+  const from = (await peg(1).getAttribute('aria-label'))!.includes('empty') ? 3 : 1
+  await peg(from).click()
+  await peg(4 - from).click()
+  await expect(peg(from)).toHaveAttribute('aria-pressed', 'true')
   await peg(2).click()
   await expect(peg(2)).toHaveAccessibleName(/^Peg 2, disks 1 from the bottom/)
 })
@@ -125,7 +127,7 @@ test('a snake turns around with every bite', async ({ page }) => {
 test('grids show their diagonals, and pictures lose clues', async ({ page }) => {
   await turn(page, 'sudoku')
   await go(page, 'Sudoku')
-  await expect(page.getByRole('button', { name: 'Twist: Diagonals' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Bug: Scope creep' })).toBeVisible()
   await expect(page.locator('.slants')).toBeVisible()
   await turn(page, 'nonogram')
   await go(page, 'Nonogram')

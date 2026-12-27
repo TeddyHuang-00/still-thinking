@@ -53,7 +53,7 @@ test('a picture can be painted by touch or mouse', async ({ page }) => {
   await expect(status(page)).toHaveText('Painted!')
   await expect(stock(page, 'plates')).not.toHaveText('0')
   await page.keyboard.press('n')
-  await expect(page.getByRole('heading', { name: 'Nonogram No. 2' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Darkroom #2' })).toBeVisible()
 })
 
 test('a picture can be painted with the keyboard', async ({ page }) => {
@@ -84,13 +84,13 @@ test('three wrong squares end a picture', async ({ page }) => {
   await expect(status(page)).toHaveText(/^Three mistakes/)
 })
 
-test('a picture for the gallery hangs for good', async ({ page }) => {
+test('a memory stays for good', async ({ page }) => {
   await openNonogram(page, {}, 1e14)
   const odds = page.locator('[data-set="odds"]')
-  await odds.getByRole('button', { name: /Next picture of Odds and ends/ }).click()
-  await expect(odds.getByText('On the easel')).toBeVisible()
-  await page.getByRole('button', { name: 'Paint for the gallery' }).click()
-  await expect(page.getByRole('button', { name: 'For the gallery' })).toBeVisible()
+  await odds.getByRole('button', { name: /Next memory of Odds and ends/ }).click()
+  await expect(odds.getByText('Coming back')).toBeVisible()
+  await page.getByRole('button', { name: 'Paint the memory' }).click()
+  await expect(page.getByRole('button', { name: 'A memory' })).toBeVisible()
   const picture = solve(await clues(page))
   for (const [at, ink] of picture.entries()) if (ink) await cell(page, at).click()
   await expect(odds.getByRole('img', { name: 'Heart' })).toBeVisible()

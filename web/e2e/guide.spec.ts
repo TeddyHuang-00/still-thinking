@@ -63,13 +63,13 @@ test('chips explain themselves', async ({ page }) => {
 test('a helper plays the board on its own, until it is switched off', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame({ owned: { minesHelper: 4, minesLogic: 3, minesNext: 1 } }))
-  await expect(page.getByRole('heading', { name: 'Minesweeper No. 2' })).toBeVisible()
-  const helper = page.getByRole('switch', { name: 'Helping hand' })
+  await expect(page.getByRole('heading', { name: 'Quarry #2' })).toBeVisible()
+  const helper = page.getByRole('switch', { name: 'Copilot' })
   await expect(helper).not.toBeChecked()
   await helper.click()
   await expect(helper).toBeChecked()
   // It may finish board 3 before anyone looks.
-  await expect(page.getByRole('heading', { name: /Minesweeper No. ([3-9]|\d\d)/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Quarry #([3-9]|\d\d)/ })).toBeVisible()
   await expect(page.locator('[aria-label*="clear"]').first()).toBeAttached()
   await helper.click()
   await expect(helper).not.toBeChecked()
@@ -79,7 +79,7 @@ test('the shop shows the nearest tools, and says what a win has paid', async ({ 
   await open(page)
   await loadSave(page, almostSolved())
   await cell(page, 63).click()
-  await expect(page.locator('[data-gain="ore"]')).toHaveText(/^\+\d+ ore$/)
+  await expect(page.locator('[data-gain="ore"]')).toHaveText(/^\+\d+ sand$/)
   await expect(stock(page, 'ore')).not.toHaveText('0')
   await loadSave(page, busyGame())
   const tools = page.locator('[data-upgrade].tool')
@@ -88,7 +88,7 @@ test('the shop shows the nearest tools, and says what a win has paid', async ({ 
   expect(await tools.count()).toBeGreaterThan(4)
 })
 
-test('the bots stay right under the board, however long the shop is', async ({ page }) => {
+test('the agents stay right under the board, however long the shop is', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame())
   // Measured on the page, because a click may scroll it.

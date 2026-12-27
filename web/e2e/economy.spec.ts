@@ -16,7 +16,7 @@ test('a solved board leads to a first upgrade', async ({ page }) => {
   await expect(stock(page, 'ore')).toHaveText('216')
 
   await upgrade(page, 'minesYield').click()
-  await expect(upgrade(page, 'minesYield')).toContainText('×1.5 → ×2 ore')
+  await expect(upgrade(page, 'minesYield')).toContainText('×1.5 → ×2 sand')
   await expect(page.getByText('Pay ×1.5')).toBeVisible()
 })
 
@@ -24,15 +24,15 @@ test('a chain of wins can be banked', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame({ stock: { ore: 0, alloy: 0, hours: 0, charge: 0 } }))
   await expect(page.getByRole('button', { name: 'Next board pays ×1.5' })).toBeVisible()
-  await page.getByRole('button', { name: 'Bank 5,531 ore' }).click()
+  await page.getByRole('button', { name: 'Bank 5,531 sand' }).click()
   await expect(stock(page, 'ore')).toHaveText(/^5,\d+$/)
   await expect(page.getByRole('button', { name: /^Bank/ })).toBeHidden()
 })
 
-test('bots play real boards and earn while you watch', async ({ page }) => {
+test('agents play real boards and earn while you watch', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame({ stock: { ore: 0, alloy: 0, hours: 0, charge: 0 } }))
-  await expect(page.getByRole('heading', { name: 'Your 2 bots' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your 2 agents' })).toBeVisible()
   await expect(upgrade(page, 'minesYield')).toContainText(/in \d+/)
   const bot = page.locator('canvas').first()
   const picture = () => bot.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())
@@ -47,8 +47,8 @@ test('time away is worked and reported', async ({ page }) => {
   const hours = 3600 * 1000
   await loadSave(page, busyGame({ clock: Date.now() - 30 * hours }))
   const report = page.getByRole('dialog', { name: 'While you were away' })
-  await expect(report).toContainText('You were gone for 1d 6h. Your bots worked for 12h of it.')
-  await expect(report).toContainText('Alloy')
+  await expect(report).toContainText('You were gone for 1d 6h. Your agents worked for 12h of it.')
+  await expect(report).toContainText('Silicon')
   await report.getByRole('button', { name: 'Carry on' }).click()
   await expect(report).toBeHidden()
 })
@@ -60,32 +60,32 @@ test('a short absence is not reported', async ({ page }) => {
   await expect(page.getByRole('dialog')).toBeHidden()
 })
 
-test('a new edition asks first, starts afresh and pays for a talent', async ({ page }) => {
+test('a new version asks first, starts afresh and pays for a skill', async ({ page }) => {
   await open(page)
   const editions = { number: 1, acclaim: 0, lifetime: 1.5e9, can_forget: false }
   await loadSave(page, busyGame({ editions }))
-  await go(page, 'Editions')
-  await page.getByRole('button', { name: 'Publish a new edition' }).click()
-  await expect(page.getByText('Start afresh for 3 acclaim?')).toBeVisible()
+  await go(page, 'Training')
+  await page.getByRole('button', { name: 'Train a new version' }).click()
+  await expect(page.getByText('Start afresh for 3 parameters?')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Not yet' })).toBeFocused()
-  await page.getByRole('button', { name: 'Publish a new edition' }).click()
+  await page.getByRole('button', { name: 'Train a new version' }).click()
 
-  await expect(page.getByRole('heading', { name: 'Edition No. 2' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Version 2' })).toBeVisible()
   await expect(page.getByText('Everything pays ×1.15')).toBeVisible()
   await expect(page.getByRole('navigation').getByRole('button')).toHaveText([
     'Minesweeper',
-    'Editions',
+    'Training',
   ])
-  await page.getByRole('button', { name: /^Momentum/ }).click()
-  await expect(page.getByRole('button', { name: /^Momentum/ })).toContainText('Learnt')
-  await expect(page.getByText('0 points to spend')).toBeVisible()
+  await page.getByRole('button', { name: /^Warm cache/ }).click()
+  await expect(page.getByRole('button', { name: /^Warm cache/ })).toContainText('Learnt')
+  await expect(page.getByText('0 to spend')).toBeVisible()
 })
 
-test('nothing is left to spend once every talent is learnt', async ({ page }) => {
+test('nothing is left to spend once every skill is learnt', async ({ page }) => {
   await open(page)
   const editions = { number: 5, acclaim: 1e6, lifetime: 1e26, can_forget: true }
   await loadSave(page, busyGame({ editions }))
-  await go(page, 'Editions')
+  await go(page, 'Training')
   const talents = page.locator('[data-talent]')
   await talents.first().click()
   await expect(page.getByRole('button', { name: 'Unlearn everything' })).toBeVisible()

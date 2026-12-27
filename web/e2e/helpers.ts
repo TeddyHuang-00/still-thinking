@@ -109,6 +109,7 @@ export function busyGame({
     { number: 5, acclaim: 7, lifetime: 2e10, can_forget: true },
     editions,
   )
+  save.game.records.finished = save.game.editions.number - 1
   Object.assign(save.game, { clock: Date.now() }, changes)
   Object.assign(save.game.stock, stock)
   save.game.helpers.on.fill(helping)

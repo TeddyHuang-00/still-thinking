@@ -68,7 +68,7 @@ test('a board can be solved by touch or mouse', async ({ page }) => {
   await expect(status(page)).toHaveText(/^(Perfect: d|D)one in \d+ turns/)
   await expect(stock(page, 'flow')).not.toHaveText('0')
   await page.keyboard.press('n')
-  await expect(page.getByRole('heading', { name: 'Pipes No. 2' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Switchboard #2' })).toBeVisible()
 })
 
 test('a board can be solved with the keyboard', async ({ page }) => {
@@ -83,7 +83,7 @@ test('a board can be solved with the keyboard', async ({ page }) => {
   await expect(status(page)).toHaveText(/^(Perfect: d|D)one in \d+ turns/)
 })
 
-test('tiles turn left, and rubber fits anywhere', async ({ page }) => {
+test('tiles turn left, and an adapter fits anywhere', async ({ page }) => {
   await openPipes(page, {
     pipesTurn: 1,
     pipesSnug: 1,
@@ -99,25 +99,25 @@ test('tiles turn left, and rubber fits anywhere', async ({ page }) => {
   await expect.poll(lies).toBe(turned(before[corner]!))
   await page.keyboard.press('q')
   await expect.poll(lies).toBe(before[corner])
-  await expect(page.getByText('Rubber (1)')).toBeVisible()
+  await expect(page.getByText('Adapter (1)')).toBeVisible()
   await page.keyboard.press('r')
   await cell(page, corner).click()
-  await expect(cell(page, corner)).toHaveAccessibleName(/rubber piece/)
-  await expect(page.getByText('Rubber (')).toBeHidden()
+  await expect(cell(page, corner)).toHaveAccessibleName(/adapter/)
+  await expect(page.getByText('Adapter (')).toBeHidden()
 })
 
-test('the main can be laid through any games', async ({ page }) => {
+test('the pipeline can be laid through any games', async ({ page }) => {
   await openPipes(page, { pipesTurn: 1, pipesSnug: 1, pipesWorks: 1, pipesCrew: 2 }, 1e11)
   await upgrade(page, 'main').click()
-  const main = page.getByRole('region', { name: 'The main' })
+  const main = page.getByRole('region', { name: 'Pipeline' })
   const stops = main.getByRole('listitem')
-  await expect(stops).toHaveText([/Sudoku/, /Minesweeper/, /2048.*4 bots upstream/])
+  await expect(stops).toHaveText([/Sudoku/, /Minesweeper/, /2048.*4 agents upstream/])
   await main.getByRole('button', { name: 'Move 2048 upstream' }).click()
   await expect(stops).toHaveText([/Sudoku/, /2048/, /Minesweeper/])
   await expect(main.getByRole('button', { name: 'Move 2048 upstream' })).toBeFocused()
-  await main.getByRole('button', { name: 'Take Sudoku off the main' }).click()
+  await main.getByRole('button', { name: 'Take Sudoku out of the pipeline' }).click()
   await main.getByRole('button', { name: 'Pipes' }).click()
   await expect(stops).toHaveText([/2048/, /Minesweeper/, /Pipes/])
   await go(page, 'Minesweeper')
-  await expect(page.getByText(/The main ×/)).toBeVisible()
+  await expect(page.getByText(/Pipeline ×/)).toBeVisible()
 })

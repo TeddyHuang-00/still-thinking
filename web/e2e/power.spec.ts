@@ -13,9 +13,9 @@ async function openPowered(page: Page, owned: Record<string, number>, charge = 1
   await go(page, 'Hanoi')
 }
 
-test('bots that are plugged in work faster for charge', async ({ page }) => {
+test('agents that are plugged in work faster for charge', async ({ page }) => {
   await openPowered(page, { plug: 1 })
-  const bots = page.getByRole('switch', { name: /^Plug in these bots/ })
+  const bots = page.getByRole('switch', { name: /^Plug in these agents/ })
   const [hours, charge] = [await rate(page, 'hours'), await rate(page, 'charge')]
   await bots.click()
   await expect(bots).toBeChecked()
@@ -34,11 +34,11 @@ test('bots that are plugged in work faster for charge', async ({ page }) => {
 test('a plug works at full power however little charge there is', async ({ page }) => {
   await openPowered(page, { plug: 1 }, 0)
   const hours = await rate(page, 'hours')
-  await page.getByRole('switch', { name: /^Plug in these bots/ }).click()
+  await page.getByRole('switch', { name: /^Plug in these agents/ }).click()
   await expect.poll(async () => (await rate(page, 'hours')) / hours).toBeCloseTo(1.5, 1)
 })
 
-const surge = (page: Page) => page.getByRole('group', { name: /^Surge ×3/ })
+const surge = (page: Page) => page.getByRole('group', { name: /^Turbo ×3/ })
 const choice = (page: Page, length: string) =>
   surge(page).getByRole('button', { name: new RegExp(`^${length} [\\d.,]+[KM]? charge$`) })
 
@@ -48,7 +48,8 @@ test('a surge makes one game pay three times as much for a while', async ({ page
   await expect(surge(page)).toContainText('for charge')
   await choice(page, '1 min').click()
   await expect(surge(page)).toContainText(/5\ds left/)
-  await expect.poll(async () => (await rate(page, 'hours')) / hours).toBeCloseTo(3, 1)
+  // The first one also brings a sticker, which pays a little.
+  await expect.poll(async () => (await rate(page, 'hours')) / hours).toBeCloseTo(3, 0)
   // The key adds a little more.
   await page.keyboard.press('c')
   await expect(surge(page)).toContainText(/1m \ds left/)

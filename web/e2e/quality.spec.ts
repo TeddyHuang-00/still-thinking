@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 import { busyGame, cell, go, loadSave, open, openMenu, plainTower, test } from './helpers'
 
-const pages = ['Minesweeper', '2048', 'Hanoi', 'Snake', 'Sudoku', 'Pipes', 'Nonogram', 'Editions']
+const pages = ['Minesweeper', '2048', 'Hanoi', 'Snake', 'Sudoku', 'Pipes', 'Nonogram', 'Training']
 
 /** Shows the research and the pencil marks as well. */
 const study = {
@@ -49,10 +49,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(page.getByRole('dialog')).toBeVisible()
     expect(await faults(page), 'menu').toEqual([])
     await page.getByRole('button', { name: 'Close' }).click()
-    await page.getByRole('button', { name: 'Records' }).click()
-    await expect(page.getByRole('heading', { name: 'First steps' })).toBeVisible()
-    expect(await faults(page), 'stamps').toEqual([])
-    await page.getByRole('button', { name: 'Figures' }).click()
+    await page.getByRole('button', { name: 'Log', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Cold start' })).toBeVisible()
+    expect(await faults(page), 'stickers').toEqual([])
+    await page.getByRole('button', { name: 'Statistics' }).click()
     await expect(page.getByText('Upgrades bought')).toBeVisible()
     expect(await faults(page), 'figures').toEqual([])
   })
@@ -67,26 +67,26 @@ test('works in a theme that has nothing to do with paper', async ({ page }) => {
   await page.getByRole('button', { name: 'Close' }).click()
   await loadSave(page, busyGame())
   await go(page, '2048')
-  await expect(page.getByRole('heading', { name: '2048 No. 1' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Refinery #1' })).toBeVisible()
   await go(page, 'Hanoi')
-  await expect(page.getByRole('heading', { name: 'Tower of Hanoi No. 1' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Fab #1' })).toBeVisible()
   await go(page, 'Snake')
-  await expect(page.getByRole('heading', { name: 'Snake No. 1' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Power plant #1' })).toBeVisible()
   await go(page, 'Sudoku')
-  await expect(page.getByRole('heading', { name: 'Sudoku No. 1' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Library #1' })).toBeVisible()
   await go(page, 'Pipes')
-  await expect(page.getByRole('heading', { name: 'Pipes No. 1' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Switchboard #1' })).toBeVisible()
   await go(page, 'Nonogram')
-  await expect(page.getByRole('heading', { name: 'Nonogram No. 1' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Darkroom #1' })).toBeVisible()
 })
 
-test('the chosen edition is remembered', async ({ page }) => {
+test('the chosen look is remembered', async ({ page }) => {
   await open(page)
   await openMenu(page)
-  await page.getByRole('dialog').getByText('Night edition').click()
+  await page.getByRole('dialog').getByText('Screen').click()
   await page.reload()
   await openMenu(page)
-  await expect(page.getByRole('radio', { name: 'Night edition' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Screen' })).toBeChecked()
 })
 
 test('never scrolls sideways, even on the narrowest phone', async ({ page }) => {

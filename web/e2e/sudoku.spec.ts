@@ -53,7 +53,7 @@ test('a grid can be solved with the keyboard', async ({ page }) => {
   await expect(status(page)).toHaveText('Solved!')
   await expect(stock(page, 'insight')).not.toHaveText('0')
   await page.keyboard.press('n')
-  await expect(page.getByRole('heading', { name: 'Sudoku No. 2' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Library #2' })).toBeVisible()
 })
 
 test('a grid can be solved by touch or mouse', async ({ page }) => {

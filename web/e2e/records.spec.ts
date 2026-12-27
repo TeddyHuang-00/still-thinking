@@ -1,13 +1,13 @@
 import { expect } from '@playwright/test'
 import { almostSolved, busyGame, cell, go, loadSave, open, openMenu, test } from './helpers'
 
-test('a new stamp is announced, and kept in the album', async ({ page }) => {
+test('a new sticker is announced, and kept in the album', async ({ page }) => {
   await open(page)
   await loadSave(page, almostSolved())
   await cell(page, 63).click()
-  await page.getByRole('button', { name: /New stamp/ }).click()
+  await page.getByRole('button', { name: /New sticker/ }).click()
 
-  const records = page.getByRole('dialog', { name: 'Records' })
+  const records = page.getByRole('dialog', { name: 'Log' })
   const stamp = records.locator('[data-feat="helloWorld"]')
   await expect(stamp).toHaveClass(/has/)
   await stamp.click()
@@ -15,15 +15,35 @@ test('a new stamp is announced, and kept in the album', async ({ page }) => {
   await expect(records.locator('[data-feat="konami"]')).toContainText('???')
 })
 
+test('nothing is given away before its time', async ({ page }) => {
+  await open(page)
+  await loadSave(page, almostSolved())
+  await cell(page, 63).click()
+  await page.getByRole('button', { name: 'Log', exact: true }).click()
+  const log = page.getByRole('dialog', { name: 'Log' })
+  await expect(log.getByRole('heading', { level: 3 })).toHaveText([/Cold start/, /Secret/])
+  // This one is about a game that the player hasn't met.
+  const conflict = log.locator('[data-feat="mergeConflict"]')
+  await expect(conflict).toHaveText(/^\s*\?\s*\?\?\?\s*$/)
+  await conflict.click()
+  await expect(log.getByRole('status')).not.toContainText('2048')
+
+  await log.getByRole('button', { name: 'Statistics' }).click()
+  await expect(log.getByText('Sand')).toBeVisible()
+  for (const later of ['Silicon', 'Chips', 'Tokens', '2048', 'version', 'generation']) {
+    await expect(log.getByText(later), later).toHaveCount(0)
+  }
+})
+
 test('statistics follow the game', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame())
-  await page.getByRole('button', { name: 'Records' }).click()
-  await page.getByRole('button', { name: 'Figures' }).click()
+  await page.getByRole('button', { name: 'Log', exact: true }).click()
+  await page.getByRole('button', { name: 'Statistics' }).click()
   const opened = page.getByText('Game open').locator('..')
   await expect(opened).toContainText(/[1-9]\d*s/)
-  await page.getByText('This edition').click()
-  await expect(page.getByRole('radio', { name: 'This edition' })).toBeChecked()
+  await page.getByText('This version').click()
+  await expect(page.getByRole('radio', { name: 'This version' })).toBeChecked()
   await expect(opened).toContainText(/[1-9]\d*s/)
 })
 
@@ -57,15 +77,15 @@ test('every key can be looked up again', async ({ page }) => {
   await loadSave(page, busyGame())
   await expect(page.getByRole('dialog')).toBeHidden()
   await page.keyboard.press(']')
-  await expect(page.getByRole('heading', { name: '2048 No.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Refinery #' })).toBeVisible()
   await page.keyboard.press('?')
   const rules = page.getByRole('dialog', { name: '2048' })
   const tools = rules.getByRole('list').last()
   await expect(tools.getByText('Undo.')).toBeVisible()
-  await expect(tools.getByText('Wild tiles.')).toBeHidden()
+  await expect(tools.getByText('Wildcards.')).toBeHidden()
   await page.keyboard.press('Escape')
   await page.keyboard.press('[')
-  await expect(page.getByRole('heading', { name: 'Minesweeper No.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Quarry #' })).toBeVisible()
 
   await openMenu(page)
   const keys = page.getByRole('dialog', { name: 'Menu' })

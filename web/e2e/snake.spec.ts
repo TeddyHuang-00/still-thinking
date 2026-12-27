@@ -97,9 +97,9 @@ test('a bite pays, and shows how much', async ({ page }) => {
   await expect(stock(page, 'charge')).not.toHaveText(before!)
 })
 
-test('cold feet stop just before a crash', async ({ page }) => {
+test('a breakpoint stops just before a crash', async ({ page }) => {
   await openSnake(page, { snakeBrake: 1 })
-  await expect(page.getByText('1 stop')).toBeVisible()
+  await expect(page.getByText('1 breakpoint')).toBeVisible()
   await page.keyboard.press('ArrowUp')
   await expect(status(page)).toHaveText('Phew! Pick a way out.')
   await page.keyboard.press('ArrowLeft')
