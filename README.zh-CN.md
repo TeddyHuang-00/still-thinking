@@ -43,15 +43,17 @@ pnpm e2e                   # 在真实的浏览器里测试整个游戏
 
 ## 目录
 
-| 目录             | 内容                         |
-| ---------------- | ---------------------------- |
-| `crates/engine`  | 全部游戏规则，不含浏览器代码 |
-| `crates/wasm`    | 引擎和浏览器之间薄薄的一层   |
-| `web/src/engine` | 运行引擎、管理存档的 Worker  |
-| `web/src/games`  | 每种谜题一个目录             |
-| `web/src/themes` | 不同外观之间的一切差别       |
-| `web/src/sound`  | 合成器、音效和音乐           |
-| `web/src/text`   | 各种语言的全部文字           |
+| 目录               | 内容                                 |
+| ------------------ | ------------------------------------ |
+| `crates/engine`    | 全部游戏规则，不含浏览器代码         |
+| `crates/wasm`      | 引擎和浏览器之间薄薄的一层           |
+| `web/src/engine`   | 运行引擎、管理存档的 Worker          |
+| `web/src/games`    | 每种谜题一个目录                     |
+| `web/src/themes`   | 不同外观之间的一切差别               |
+| `web/src/shell`    | 终端主题的命令行                     |
+| `web/src/releases` | 每个版本的更新内容和旧存档的升级步骤 |
+| `web/src/sound`    | 合成器、音效和音乐                   |
+| `web/src/text`     | 各种语言的全部文字                   |
 
 改了中文文字之后，要用 `pnpm fonts` 重新生成精简字体。`pnpm brand` 绘制其他网站展示这款游戏时用的图片。
 
@@ -59,4 +61,4 @@ pnpm e2e                   # 在真实的浏览器里测试整个游戏
 
 ## 许可证
 
-[MIT](LICENSE)。附带的字体 Besley、Libre Franklin 和 Noto Serif SC 使用 SIL Open Font License。
+[MIT](LICENSE)。附带的字体 Besley、Libre Franklin、Noto Serif SC、JetBrains Mono、VT323 和 Fusion Pixel 使用 SIL Open Font License。

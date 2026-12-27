@@ -43,15 +43,17 @@ pnpm e2e                   # the whole game in real browsers
 
 ## Where things are
 
-| Folder           | Contents                                         |
-| ---------------- | ------------------------------------------------ |
-| `crates/engine`  | All game rules, with no browser code             |
-| `crates/wasm`    | Thin bindings between the engine and the browser |
-| `web/src/engine` | Worker that runs the engine and owns the save    |
-| `web/src/games`  | One folder per puzzle                            |
-| `web/src/themes` | Everything that differs between looks            |
-| `web/src/sound`  | The synthesiser, the effects and the music       |
-| `web/src/text`   | All wording, in each language                    |
+| Folder             | Contents                                         |
+| ------------------ | ------------------------------------------------ |
+| `crates/engine`    | All game rules, with no browser code             |
+| `crates/wasm`      | Thin bindings between the engine and the browser |
+| `web/src/engine`   | Worker that runs the engine and owns the save    |
+| `web/src/games`    | One folder per puzzle                            |
+| `web/src/themes`   | Everything that differs between looks            |
+| `web/src/shell`    | The command line of the terminal themes          |
+| `web/src/releases` | News of each version, and its step for old saves |
+| `web/src/sound`    | The synthesiser, the effects and the music       |
+| `web/src/text`     | All wording, in each language                    |
 
 `pnpm fonts` makes the small copies of the fonts again, which is needed after changing Chinese text. `pnpm brand` draws the pictures that other sites show for the game.
 
@@ -59,4 +61,4 @@ Whatever lands on `main` is checked and then published by [a workflow](.github/w
 
 ## License
 
-[MIT](LICENSE). The bundled fonts, Besley, Libre Franklin and Noto Serif SC, are under the SIL Open Font License.
+[MIT](LICENSE). The bundled fonts, Besley, Libre Franklin, Noto Serif SC, JetBrains Mono, VT323 and Fusion Pixel, are under the SIL Open Font License.
