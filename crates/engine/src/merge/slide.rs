@@ -56,7 +56,7 @@ impl Merged {
 
 /// The power to show for a tile when all tiles start this many seeds higher.
 /// The rules never need it, since every tile is lifted alike.
-pub fn shown(power: u8, seeds: u8) -> u8 {
+pub const fn shown(power: u8, seeds: u8) -> u8 {
     match power {
         0 | WILD => power,
         _ => power + seeds,
@@ -75,7 +75,7 @@ fn merged(power: u8, open: u8) -> Option<u8> {
 }
 
 impl Tiles {
-    pub fn empty(side: u8) -> Self {
+    pub const fn empty(side: u8) -> Self {
         Self {
             side,
             cells: [0; AREA],

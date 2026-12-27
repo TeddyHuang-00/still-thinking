@@ -27,7 +27,7 @@ pub enum NonogramSize {
 impl NonogramSize {
     pub const ALL: [Self; 4] = [Self::Small, Self::Medium, Self::Large, Self::Huge];
 
-    pub fn side(self) -> u8 {
+    pub const fn side(self) -> u8 {
         [5, 8, 10, 15][self as usize]
     }
 }
@@ -78,7 +78,7 @@ pub enum NonogramStatus {
 }
 
 /// What the player may see.
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct NonogramView {
@@ -105,7 +105,7 @@ pub struct NonogramView {
 }
 
 /// The board being played, and the record so far.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Desk {
     pub size: NonogramSize,
     twisted: bool,
@@ -285,7 +285,7 @@ impl Desk {
     }
 
     /// Whether there has been no board yet.
-    pub fn is_blank(&self) -> bool {
+    pub const fn is_blank(&self) -> bool {
         self.picture.side == 0
     }
 
@@ -373,7 +373,7 @@ impl Desk {
     fn cross_out(&mut self) {
         let finished = self.finished();
         let lines = (0..finished.len()).filter(|&line| finished[line]);
-        for line in lines.collect::<Vec<_>>() {
+        for line in lines {
             self.paint(line);
         }
     }

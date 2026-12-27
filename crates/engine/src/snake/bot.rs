@@ -156,10 +156,11 @@ fn leaves_a_way_out(court: &Court, to_food: &[u16; AREA], first: u16) -> bool {
     let mut cell = first;
     while to_food[usize::from(cell)] > 0 {
         let closer = to_food[usize::from(cell)] - 1;
-        cell = court
-            .beside(cell)
-            .find(|&beside| to_food[usize::from(beside)] == closer)
-            .expect("the way to the food has no gaps");
+        let mut around = court.beside(cell);
+        let Some(next) = around.find(|&beside| to_food[usize::from(beside)] == closer) else {
+            return false;
+        };
+        cell = next;
         path.push(cell);
     }
     // Whatever was eaten on the way has let the snake grow by then.
@@ -177,7 +178,7 @@ fn leaves_a_way_out(court: &Court, to_food: &[u16; AREA], first: u16) -> bool {
 
 /// Where a cell comes in a circuit that passes through all of them: up the
 /// first column, and then to and fro through the rest of each row.
-fn place(side: u16, cell: u16) -> u16 {
+const fn place(side: u16, cell: u16) -> u16 {
     let (x, y) = (cell % side, cell / side);
     match (x, y % 2) {
         (0, _) if y == 0 => 0,

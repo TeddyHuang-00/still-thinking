@@ -39,6 +39,9 @@ naive_bytecount = "allow"
 # Contradicts rustc's unreachable_pub, which this workspace uses.
 redundant_pub_crate = "allow"
 similar_names = "allow"
+# Slow in WebAssembly, which has no instruction for it.
+suboptimal_flops = "allow"
+while_float = "allow"
 
 # The tests solve hundreds of boards, which is slow without optimisation.
 [profile.dev]

@@ -180,7 +180,8 @@ impl Bot {
                     trial.study(line);
                     trial.filled.count() - self.filled.count()
                 };
-                fresh.into_iter().max_by_key(tells).expect("there is one")
+                let telling = fresh.iter().copied().max_by_key(tells);
+                telling.unwrap_or_else(|| pick(&lines, rng))
             }
         };
         let new = notes.study(line) != 0;

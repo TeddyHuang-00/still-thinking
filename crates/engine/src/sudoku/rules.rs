@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 /// A set of digits, with the digit 1 in the lowest bit.
 pub type Digits = u16;
 
-pub fn just(digit: u8) -> Digits {
+pub const fn just(digit: u8) -> Digits {
     1 << (digit - 1)
 }
 
@@ -37,12 +37,12 @@ impl SudokuSize {
     pub const ALL: [Self; 3] = [Self::Small, Self::Medium, Self::Large];
 
     /// How many cells a row has, and how many digits there are.
-    pub fn side(self) -> u8 {
+    pub const fn side(self) -> u8 {
         [4, 6, 9][self as usize]
     }
 
     /// The width and height of a box.
-    pub fn part(self) -> (u8, u8) {
+    pub const fn part(self) -> (u8, u8) {
         [(2, 2), (3, 2), (3, 3)][self as usize]
     }
 
@@ -121,7 +121,7 @@ impl Rules {
         }
     }
 
-    pub fn all_digits(&self) -> Digits {
+    pub const fn all_digits(&self) -> Digits {
         (1 << self.side) - 1
     }
 }

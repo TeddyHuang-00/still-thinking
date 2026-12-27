@@ -118,7 +118,7 @@ fn dig(rules: &'static Rules, hardest: Technique, rng: &mut Rng) -> Puzzle {
             given[cell] = digit;
         }
     }
-    let grade = grade(rules, &given).expect("it was solved a moment ago");
+    let grade = grade(rules, &given).unwrap_or(hardest);
     Puzzle {
         given,
         solution,

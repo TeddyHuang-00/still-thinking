@@ -38,7 +38,7 @@ pub fn ore(outcome: Outcome) -> f64 {
 
 /// The more mines there are, the more thought each square takes. Once tools dig
 /// whatever is obvious, boards with few mines take next to none.
-pub fn thought(density: Density) -> f64 {
+pub const fn thought(density: Density) -> f64 {
     match density {
         Density::Few => 0.4,
         Density::Usual => 1.0,
@@ -64,7 +64,7 @@ pub fn alloy(power: u8) -> f64 {
 }
 
 /// Ore needed to lay out a 2048 board.
-pub fn board_price(side: u8) -> f64 {
+pub const fn board_price(side: u8) -> f64 {
     if side > 4 { 1500.0 } else { 100.0 }
 }
 
@@ -101,7 +101,7 @@ pub fn insight(size: SudokuSize, grade: Technique, cells: usize, written: usize,
 }
 
 /// Harder techniques take more time to spot.
-pub fn reasoning(grade: Technique) -> f64 {
+pub const fn reasoning(grade: Technique) -> f64 {
     [1.0, 1.5, 2.2, 3.5][grade as usize]
 }
 

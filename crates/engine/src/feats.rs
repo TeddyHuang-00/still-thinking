@@ -272,12 +272,12 @@ impl Feat {
     ];
 
     /// Its bit in a set.
-    fn bit(self) -> u128 {
+    const fn bit(self) -> u128 {
         1 << self as u32
     }
 
     /// Whether only the page can tell. It is asked to be honest.
-    pub fn is_seen_by_page(self) -> bool {
+    pub const fn is_seen_by_page(self) -> bool {
         matches!(
             self,
             Self::Backup

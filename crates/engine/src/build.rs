@@ -66,12 +66,12 @@ impl Talent {
         Self::Duet,
     ];
 
-    fn tier(self) -> usize {
+    const fn tier(self) -> usize {
         self as usize % BRANCH
     }
 
     /// Acclaim to learn it.
-    pub fn price(self) -> u64 {
+    pub const fn price(self) -> u64 {
         [3, 15, 75, 300, 1000][self.tier()]
     }
 
@@ -211,7 +211,7 @@ impl Build {
     }
 
     /// Notes that the player made a move by hand.
-    pub fn moved(&mut self) {
+    pub const fn moved(&mut self) {
         self.form.playing = STILL_PLAYING;
     }
 
@@ -238,7 +238,7 @@ impl Build {
         form.last_won = Some(game);
     }
 
-    pub fn slipped(&mut self) {
+    pub const fn slipped(&mut self) {
         self.form.streak /= 2;
     }
 

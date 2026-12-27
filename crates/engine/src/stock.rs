@@ -65,7 +65,7 @@ impl Stock {
     }
 
     /// An amount of what a game makes.
-    pub fn from(game: GameId, amount: f64) -> Self {
+    pub const fn from(game: GameId, amount: f64) -> Self {
         let mut stock = NOTHING;
         *match game {
             GameId::Mines => &mut stock.ore,
@@ -80,7 +80,7 @@ impl Stock {
     }
 
     /// How much there is of what a game makes.
-    pub fn made_in(self, game: GameId) -> f64 {
+    pub const fn made_in(self, game: GameId) -> f64 {
         match game {
             GameId::Mines => self.ore,
             GameId::Merge => self.alloy,

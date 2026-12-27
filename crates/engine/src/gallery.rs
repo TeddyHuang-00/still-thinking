@@ -40,7 +40,7 @@ impl Set {
     ];
 
     /// The size of its pictures.
-    pub fn size(self) -> NonogramSize {
+    pub const fn size(self) -> NonogramSize {
         match self {
             Self::Odds => NonogramSize::Small,
             Self::Garden | Self::Animals => NonogramSize::Medium,
@@ -113,7 +113,7 @@ impl Gallery {
         self.easel.is_none() && !self.has_all(set) && set.size() <= largest
     }
 
-    pub fn set_up(&mut self, set: Set) {
+    pub const fn set_up(&mut self, set: Set) {
         self.easel = Some(set);
     }
 

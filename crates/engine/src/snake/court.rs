@@ -73,11 +73,11 @@ impl Court {
         Self { twisted, ..self }
     }
 
-    pub fn grid(&self) -> Grid {
+    pub const fn grid(&self) -> Grid {
         Grid::new(self.side, self.side)
     }
 
-    pub fn area(&self) -> usize {
+    pub const fn area(&self) -> usize {
         self.grid().area()
     }
 
@@ -96,7 +96,7 @@ impl Court {
         Direction::ALL
             .into_iter()
             .find(towards)
-            .expect("the first two cells of a snake touch")
+            .unwrap_or(Direction::Right)
     }
 
     /// The cell beside another one, unless there is a wall between them.
@@ -260,23 +260,23 @@ impl Court {
     /// is the head, and `<`, `>`, `^` and `v` are parts of the body, pointing
     /// towards the head.
     pub fn picture(&self) -> String {
-        let mut cells = vec![b'.'; self.area()];
+        let mut cells = vec!['.'; self.area()];
         for food in &self.food {
-            cells[usize::from(food.cell)] = b'o';
+            cells[usize::from(food.cell)] = 'o';
         }
         for (&ahead, &cell) in self.body.iter().zip(self.body.iter().skip(1)) {
             let direction = Direction::ALL
                 .into_iter()
                 .find(|&direction| self.next(cell, direction) == Some(ahead));
             cells[usize::from(cell)] = match direction {
-                Some(Direction::Left) => b'<',
-                Some(Direction::Right) => b'>',
-                Some(Direction::Up) => b'^',
-                _ => b'v',
+                Some(Direction::Left) => '<',
+                Some(Direction::Right) => '>',
+                Some(Direction::Up) => '^',
+                _ => 'v',
             };
         }
-        cells[usize::from(self.head())] = b'H';
-        String::from_utf8(cells).expect("every character is ASCII")
+        cells[usize::from(self.head())] = 'H';
+        cells.into_iter().collect()
     }
 
     /// Whether a loaded court could have come from real play.

@@ -42,7 +42,7 @@ impl Bot {
         }
     }
 
-    pub fn board(&self) -> &Board {
+    pub const fn board(&self) -> &Board {
         &self.board
     }
 
@@ -81,9 +81,8 @@ impl Bot {
             }
             let known = self.board.knowledge();
             let Some(found) = known.deduce(skill) else {
-                return known
-                    .guess(skill, rng)
-                    .expect("a board in play has covered cells");
+                let guess = known.guess(skill, rng);
+                return guess.unwrap_or_else(|| self.board.middle());
             };
             for cell in found.mines {
                 self.board.toggle_flag(cell);

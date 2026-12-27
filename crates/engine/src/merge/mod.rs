@@ -44,7 +44,7 @@ pub struct Tools {
 }
 
 /// How many tiles come after every slide.
-fn new_tiles(twisted: bool) -> u8 {
+const fn new_tiles(twisted: bool) -> u8 {
     if twisted { 2 } else { 1 }
 }
 
@@ -152,7 +152,7 @@ impl Default for Desk {
 }
 
 impl Desk {
-    pub fn deal(&mut self, tools: &Tools, rng: &mut Rng) {
+    pub fn deal(&mut self, tools: Tools, rng: &mut Rng) {
         self.clear(self.twisted);
         self.side = tools.side;
         self.undos = tools.undos;
@@ -169,7 +169,7 @@ impl Desk {
     }
 
     /// Lets newly bought tools work on the board that is on the desk.
-    pub fn equip(&mut self, old: &Tools, new: &Tools) {
+    pub fn equip(&mut self, old: Tools, new: Tools) {
         self.undos += new.undos - old.undos;
         self.hammers += new.hammers - old.hammers;
         self.rescues += new.rescues - old.rescues;
@@ -198,7 +198,7 @@ impl Desk {
     pub fn slide(
         &mut self,
         direction: Direction,
-        tools: &Tools,
+        tools: Tools,
         rng: &mut Rng,
     ) -> Result<Played, MoveError> {
         let before = self.tiles();
@@ -284,7 +284,7 @@ impl Desk {
 
     pub fn smash(&mut self, cell: u8) -> Result<(), MoveError> {
         let found = self.tiles.iter().position(|tile| tile.cell == cell);
-        let at = found.ok_or(MoveError::NoSuchCell(cell.into()))?;
+        let at = found.ok_or_else(|| MoveError::NoSuchCell(cell.into()))?;
         // The last tile has to stay, or nothing could slide.
         if self.hammers == 0 || self.tiles.len() == 1 {
             return Err(MoveError::NotNow);
@@ -391,7 +391,7 @@ mod tests {
     fn play_out(desk: &mut Desk, tools: Tools, rng: &mut Rng) -> (u32, u64) {
         let (mut slides, mut score) = (0, 0);
         while let Some(direction) = bot::Skill::Glance.choose(&desk.tiles(), rng) {
-            let played = desk.slide(direction, &tools, rng).unwrap();
+            let played = desk.slide(direction, tools, rng).unwrap();
             assert!(desk.is_valid());
             slides += 1;
             score += played.merged.iter().map(|power| 1 << power).sum::<u64>();
@@ -403,11 +403,11 @@ mod tests {
     fn tiles_keep_their_identity_while_the_rules_stay_the_same() {
         let mut rng = Rng::new(8);
         let mut desk = Desk::default();
-        desk.deal(&BARE, &mut rng);
+        desk.deal(BARE, &mut rng);
         while let Some(direction) = bot::Skill::Glance.choose(&desk.tiles(), &mut rng) {
             let before = desk.clone();
             let expected = before.tiles().slide(direction).unwrap();
-            let played = desk.slide(direction, &BARE, &mut rng).unwrap();
+            let played = desk.slide(direction, BARE, &mut rng).unwrap();
 
             let (spawned, stayed) = desk.tiles.split_last().unwrap();
             assert_eq!(spawned.id, before.next_id);
@@ -424,7 +424,7 @@ mod tests {
         }
         assert!(desk.view(0).stuck);
         assert_eq!(
-            desk.slide(Direction::Up, &BARE, &mut rng),
+            desk.slide(Direction::Up, BARE, &mut rng),
             Err(MoveError::NotNow)
         );
     }
@@ -437,23 +437,23 @@ mod tests {
             ..BARE
         };
         let (mut desk, mut rng) = (Desk::default(), Rng::new(8));
-        desk.deal(&tools, &mut rng);
+        desk.deal(tools, &mut rng);
         assert_eq!(desk.undo(), Err(MoveError::NotNow));
         for _ in 0..20 {
             let direction = bot::Skill::Glance.choose(&desk.tiles(), &mut rng).unwrap();
-            desk.slide(direction, &tools, &mut rng).unwrap();
+            desk.slide(direction, tools, &mut rng).unwrap();
             desk.paid(1.0);
         }
         let before = desk.view(0);
         let direction = bot::Skill::Glance.choose(&desk.tiles(), &mut rng).unwrap();
-        desk.slide(direction, &tools, &mut rng).unwrap();
+        desk.slide(direction, tools, &mut rng).unwrap();
         assert_eq!(desk.paid(5.0), 5.0);
         desk.undo().unwrap();
         assert_eq!(
             (&desk.view(0).tiles, desk.view(0).combo),
             (&before.tiles, before.combo)
         );
-        desk.slide(direction, &tools, &mut rng).unwrap();
+        desk.slide(direction, tools, &mut rng).unwrap();
         assert_eq!(desk.paid(5.0), 0.0, "already paid once");
         assert_eq!(desk.paid(5.0), 5.0);
         desk.undo().unwrap();
@@ -465,14 +465,14 @@ mod tests {
     fn making_the_highest_tile_again_is_nothing_new() {
         let tools = Tools { undos: 1, ..BARE };
         let (mut desk, mut rng) = (Desk::default(), Rng::new(8));
-        desk.deal(&tools, &mut rng);
+        desk.deal(tools, &mut rng);
         loop {
             let direction = bot::Skill::Glance.choose(&desk.tiles(), &mut rng).unwrap();
-            let played = desk.slide(direction, &tools, &mut rng).unwrap();
+            let played = desk.slide(direction, tools, &mut rng).unwrap();
             if let Some(top) = played.new_top {
                 assert_eq!(desk.tiles().top(), top);
                 desk.undo().unwrap();
-                let again = desk.slide(direction, &tools, &mut rng).unwrap();
+                let again = desk.slide(direction, tools, &mut rng).unwrap();
                 assert_eq!((again.merged, again.new_top), (played.merged, None));
                 return;
             }
@@ -483,7 +483,7 @@ mod tests {
     fn a_hammer_removes_one_tile() {
         let tools = Tools { hammers: 1, ..BARE };
         let (mut desk, mut rng) = (Desk::default(), Rng::new(8));
-        desk.deal(&tools, &mut rng);
+        desk.deal(tools, &mut rng);
         let cell = desk.tiles[0].cell;
         desk.smash(cell).unwrap();
         assert_eq!(desk.tiles.len(), 1);
@@ -497,7 +497,7 @@ mod tests {
             let mut rng = Rng::new(5);
             let boards = (0..150).map(|_| {
                 let mut desk = Desk::default();
-                desk.deal(&tools, &mut rng);
+                desk.deal(tools, &mut rng);
                 play_out(&mut desk, tools, &mut rng)
             });
             boards.fold((0, 0), |sum, board| (sum.0 + board.0, sum.1 + board.1))
@@ -510,7 +510,7 @@ mod tests {
     #[test]
     fn seeds_lift_every_tile_that_the_player_sees() {
         let (mut desk, mut rng) = (Desk::default(), Rng::new(8));
-        desk.deal(&BARE, &mut rng);
+        desk.deal(BARE, &mut rng);
         let powers = |seeds| desk.view(seeds).tiles.into_iter().map(|tile| tile.power);
         let lifted: Vec<u8> = powers(0).map(|power| power + 2).collect();
         assert!(powers(2).eq(lifted));

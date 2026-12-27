@@ -11,7 +11,7 @@ use crate::{grid::Grid, rng::Rng};
 pub type Ends = u8;
 
 /// The same tile after a quarter turn clockwise.
-pub fn turned(ends: Ends) -> Ends {
+pub const fn turned(ends: Ends) -> Ends {
     (ends << 1 | ends >> 3) & 0b1111
 }
 
@@ -41,7 +41,7 @@ pub struct Network {
 }
 
 impl Network {
-    pub fn grid(&self) -> Grid {
+    pub const fn grid(&self) -> Grid {
         self.grid
     }
 
@@ -91,18 +91,17 @@ impl Network {
                 ends.len() - 1
             };
             let cell = ends[at];
-            let free = |side: &usize| {
-                let beside = network.beside(cell, *side);
-                beside.is_some_and(|beside| network.tiles[beside] == 0 && beside != middle)
+            let free = |side: usize| {
+                let beside = network.beside(cell, side)?;
+                (network.tiles[beside] == 0 && beside != middle).then_some((side, beside))
             };
-            let sides: Vec<usize> = (0..4).filter(free).collect();
+            let sides: Vec<(usize, usize)> = (0..4).filter_map(free).collect();
             // A crossing with four ends never needs a turn, so there are none.
             if sides.is_empty() || network.tiles[cell].count_ones() == 3 {
                 ends.swap_remove(at);
                 continue;
             }
-            let side = sides[rng.below(sides.len() as u32) as usize];
-            let next = network.beside(cell, side).expect("it was free");
+            let (side, next) = sides[rng.below(sides.len() as u32) as usize];
             network.tiles[cell] |= 1 << side;
             network.tiles[next] |= 1 << back(side);
             ends.push(next);
@@ -266,11 +265,10 @@ impl<'a> Plan<'a> {
     /// Rules out whatever doesn't fit the neighbours of a cell. Returns whether
     /// that changed anything.
     fn narrow(&mut self, cell: usize) -> bool {
-        let sides: [Option<bool>; 4] =
-            std::array::from_fn(|side| match self.network.beside(cell, side) {
-                Some(beside) => self.side(beside, back(side)),
-                None => Some(false),
-            });
+        let sides: [Option<bool>; 4] = std::array::from_fn(|side| {
+            let beside = self.network.beside(cell, side);
+            beside.map_or(Some(false), |beside| self.side(beside, back(side)))
+        });
         let before = self.ways[cell].len();
         self.ways[cell].retain(|ends| {
             let mut sides = sides.iter().enumerate();

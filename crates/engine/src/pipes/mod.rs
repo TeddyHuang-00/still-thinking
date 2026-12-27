@@ -24,7 +24,7 @@ impl PipesSize {
     pub const ALL: [Self; 4] = [Self::Small, Self::Medium, Self::Large, Self::Huge];
 
     /// Boards are taller than wide so that they fit a phone.
-    pub fn grid(self) -> Grid {
+    pub const fn grid(self) -> Grid {
         let (width, height) = [(5, 5), (7, 9), (9, 11), (11, 15)][self as usize];
         Grid::new(width, height)
     }
@@ -68,7 +68,7 @@ pub struct Tools {
 }
 
 /// What the player may see.
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct PipesView {
@@ -105,7 +105,7 @@ pub struct PipesPicture {
 }
 
 /// The board being played, and the record so far.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Desk {
     pub size: PipesSize,
     twisted: bool,
@@ -236,7 +236,7 @@ impl Desk {
     }
 
     /// Whether there has been no board yet.
-    pub fn is_blank(&self) -> bool {
+    pub const fn is_blank(&self) -> bool {
         self.solution.is_empty()
     }
 

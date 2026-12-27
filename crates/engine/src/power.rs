@@ -35,7 +35,7 @@ impl Plug {
     ];
 
     /// The plug on the bots of a game, if they have one.
-    pub fn crew(game: GameId) -> Option<Self> {
+    pub const fn crew(game: GameId) -> Option<Self> {
         match game {
             GameId::Mines => Some(Self::Mines),
             GameId::Merge => Some(Self::Merge),
@@ -61,7 +61,7 @@ pub enum Length {
 impl Length {
     pub const ALL: [Self; 3] = [Self::Short, Self::Medium, Self::Long];
 
-    pub fn seconds(self) -> f64 {
+    pub const fn seconds(self) -> f64 {
         match self {
             Self::Short => 10.0,
             Self::Medium => 60.0,

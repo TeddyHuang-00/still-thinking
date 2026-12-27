@@ -192,7 +192,7 @@ pub enum Step {
 }
 
 impl Bot {
-    pub fn new(twisted: bool) -> Self {
+    pub const fn new(twisted: bool) -> Self {
         Self {
             twisted,
             tiles: Tiles::empty(4),
@@ -225,8 +225,11 @@ impl Bot {
         }
         let slide = skill
             .choose(&self.tiles, rng)
-            .and_then(|direction| self.tiles.slide(direction))
-            .expect("a stuck board is put away at once");
+            .and_then(|direction| self.tiles.slide(direction));
+        let Some(slide) = slide else {
+            self.pause = PAUSE;
+            return Step::Pausing;
+        };
         self.tiles = slide.after;
         for _ in 0..new_tiles(self.twisted) {
             self.tiles.spawn(rng);

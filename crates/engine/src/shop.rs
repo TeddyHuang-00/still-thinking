@@ -41,7 +41,7 @@ impl GameId {
     ];
 
     /// The Acclaim that opens a game by itself. The others have to be bought.
-    pub fn opens_at(self) -> Option<u64> {
+    pub const fn opens_at(self) -> Option<u64> {
         match self {
             Self::Mines | Self::Merge | Self::Tower | Self::Snake => None,
             Self::Sudoku => Some(500),
@@ -50,7 +50,7 @@ impl GameId {
         }
     }
 
-    pub fn desk(self) -> Option<Upgrade> {
+    pub const fn desk(self) -> Option<Upgrade> {
         match self {
             Self::Mines => None,
             Self::Merge => Some(Upgrade::MergeDesk),
@@ -63,7 +63,7 @@ impl GameId {
     }
 
     /// Whether its boards are solved by reasoning alone.
-    pub fn is_logic(self) -> bool {
+    pub const fn is_logic(self) -> bool {
         matches!(
             self,
             Self::Mines | Self::Sudoku | Self::Pipes | Self::Nonogram
@@ -303,7 +303,7 @@ enum Price {
 }
 
 /// Something that raises a number.
-fn number(needs: Upgrade, highest: Option<u32>, base: Stock, growth: f64) -> Terms {
+const fn number(needs: Upgrade, highest: Option<u32>, base: Stock, growth: f64) -> Terms {
     Terms {
         needs: Some(needs),
         edition: 1,
@@ -325,7 +325,7 @@ fn tool(needs: Upgrade, currency: fn(f64) -> Stock, prices: &'static [f64]) -> T
 }
 
 /// Something that comes by itself.
-fn given() -> Terms {
+const fn given() -> Terms {
     Terms {
         needs: None,
         edition: 1,
@@ -336,16 +336,16 @@ fn given() -> Terms {
 }
 
 impl Terms {
-    pub fn is_given(self) -> bool {
+    pub const fn is_given(self) -> bool {
         matches!(self.price, Price::Given)
     }
 
-    fn since_edition(self, edition: u32) -> Self {
+    const fn since_edition(self, edition: u32) -> Self {
         Self { edition, ..self }
     }
 
     /// For what the shop sells from the very start.
-    fn at_once(self) -> Self {
+    const fn at_once(self) -> Self {
         Self {
             needs: None,
             ..self
@@ -636,7 +636,7 @@ impl Upgrade {
     }
 
     /// The game that a tool changes. Some change none in particular.
-    pub fn game(self) -> Option<GameId> {
+    pub const fn game(self) -> Option<GameId> {
         match self {
             Self::MinesLogic
             | Self::MinesChord
@@ -741,7 +741,7 @@ impl Upgrade {
 }
 
 /// The upgrade that hires bots for a game.
-fn crew(game: GameId) -> Upgrade {
+const fn crew(game: GameId) -> Upgrade {
     match game {
         GameId::Mines => Upgrade::MinesCrew,
         GameId::Merge => Upgrade::MergeCrew,
@@ -774,7 +774,7 @@ const SLOTS: [u8; 5] = [0, 2, 3, 4, 6];
 pub struct Owned(BTreeMap<Upgrade, u32>);
 
 /// What the bots of a game can learn.
-fn logic(game: GameId) -> &'static [Upgrade] {
+const fn logic(game: GameId) -> &'static [Upgrade] {
     match game {
         GameId::Mines => &[Upgrade::MinesLogic],
         GameId::Merge => &[Upgrade::MergeLogic],

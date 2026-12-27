@@ -14,6 +14,7 @@ pub fn start() {
 }
 
 /// The version of the saves that [`Engine::load`] can read.
+#[allow(clippy::missing_const_for_fn, reason = "wasm-bindgen can't export one")]
 #[wasm_bindgen(js_name = saveVersion)]
 pub fn save_version() -> u32 {
     save::VERSION
@@ -42,8 +43,8 @@ impl Engine {
         Ok(Self(game))
     }
 
-    pub fn save(&self) -> String {
-        save::write(&self.0)
+    pub fn save(&self) -> Result<String, JsError> {
+        Ok(save::write(&self.0)?)
     }
 
     /// Takes an [`Action`] as JSON.

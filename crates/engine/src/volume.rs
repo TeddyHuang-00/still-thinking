@@ -83,10 +83,7 @@ impl Volumes {
     /// Whether this is something to choose now. Once all perks are taken there
     /// is nothing left.
     pub fn can_take(&self, perk: Option<Perk>) -> bool {
-        match perk {
-            Some(perk) => !self.has(perk),
-            None => self.perks.len() == Perk::ALL.len(),
-        }
+        perk.map_or(self.perks.len() == Perk::ALL.len(), |perk| !self.has(perk))
     }
 
     /// Whether this game may be the next one with another rule. None has a

@@ -44,12 +44,12 @@ struct Written<'a> {
     game: &'a Game,
 }
 
-pub fn write(game: &Game) -> String {
+pub fn write(game: &Game) -> serde_json::Result<String> {
     let save = Written {
         version: VERSION,
         game,
     };
-    serde_json::to_string(&save).expect("the game contains only plain data")
+    serde_json::to_string(&save)
 }
 
 pub fn read(text: &str) -> Result<Game, LoadError> {

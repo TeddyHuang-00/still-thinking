@@ -50,7 +50,7 @@ fn fits(blocks: &[u8], length: usize, known: Known) -> Vec<Vec<bool>> {
 }
 
 /// Whether no square of a stretch is known to be empty.
-fn is_free(start: usize, end: usize, known: Known) -> bool {
+const fn is_free(start: usize, end: usize, known: Known) -> bool {
     let stretch = ((1_u32 << end) - (1_u32 << start)) as Line;
     known.empty & stretch == 0
 }

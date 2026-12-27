@@ -157,7 +157,7 @@ impl<'a> Trial<'a> {
     }
 
     /// Without a mine left, everything else is safe.
-    fn is_done(&self) -> bool {
+    const fn is_done(&self) -> bool {
         self.left == 0 || self.hidden == 0
     }
 
@@ -283,7 +283,7 @@ mod tests {
         };
         let mut safe = vec![first];
         loop {
-            for cell in safe.drain(..) {
+            for cell in safe {
                 for opened in flood(grid, |cell| clues[cell], &mut open, cell) {
                     known.clues[opened] = Some(clues[opened]);
                 }

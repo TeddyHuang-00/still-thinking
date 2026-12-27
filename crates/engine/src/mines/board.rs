@@ -43,15 +43,15 @@ impl Board {
         }
     }
 
-    pub fn grid(&self) -> Grid {
+    pub const fn grid(&self) -> Grid {
         self.grid
     }
 
-    pub fn mines(&self) -> u16 {
+    pub const fn mines(&self) -> u16 {
         self.mines
     }
 
-    pub fn status(&self) -> MinesStatus {
+    pub const fn status(&self) -> MinesStatus {
         self.status
     }
 
@@ -63,7 +63,7 @@ impl Board {
         self.flagged.count() as u16
     }
 
-    pub fn is_over(&self) -> bool {
+    pub const fn is_over(&self) -> bool {
         matches!(self.status, MinesStatus::Won | MinesStatus::Lost)
     }
 

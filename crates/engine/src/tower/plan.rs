@@ -62,7 +62,10 @@ fn carry(disks: u8, from: u8, to: u8, spare: &[u8], plan: &mut Vec<Carry>) {
         plan.push(Carry { from, to });
         return;
     }
-    let (&aside, rest) = spare.split_first().expect("a tower needs three pegs");
+    // There are always at least three pegs.
+    let Some((&aside, rest)) = spare.split_first() else {
+        return;
+    };
     let upper = if rest.is_empty() {
         disks - 1
     } else {
@@ -70,7 +73,7 @@ fn carry(disks: u8, from: u8, to: u8, spare: &[u8], plan: &mut Vec<Carry>) {
             .min_by_key(|&upper| {
                 2 * fewest_moves(upper, 4, false) + fewest_moves(disks - upper, 3, false)
             })
-            .expect("there are at least two disks")
+            .unwrap_or(1)
     };
     let with = |peg: u8| -> Vec<u8> { rest.iter().copied().chain([peg]).collect() };
     carry(upper, from, aside, &with(to), plan);
@@ -115,10 +118,7 @@ pub fn next(at: &[u8], pegs: u8, near: bool) -> Option<Carry> {
                 false => target,
             };
             step = Some(Carry { from, to });
-            target = (0..pegs)
-                .rev()
-                .find(|&peg| peg != from && peg != to)
-                .expect("there are at least three pegs");
+            target = (0..pegs).rev().find(|&peg| peg != from && peg != to)?;
         }
     }
     step

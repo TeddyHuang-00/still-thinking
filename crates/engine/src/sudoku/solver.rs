@@ -207,8 +207,8 @@ impl Notes {
                 if let Some(two) = (one + 1..=rules.side).find(|&two| places(self, two) == here) {
                     let cells = unit.iter().enumerate();
                     let cells = cells.filter(|(at, _)| here & 1 << at != 0);
-                    let cells: Vec<usize> = cells.map(|(_, &cell)| cell).collect();
-                    changed |= self.strike(cells.into_iter(), !(just(one) | just(two)));
+                    let cells = cells.map(|(_, &cell)| cell);
+                    changed |= self.strike(cells, !(just(one) | just(two)));
                 }
             }
         }
@@ -244,10 +244,8 @@ impl Notes {
                     };
                     let rest = (0..side).filter(|&line| line != one && line != two);
                     let across = (0..side).filter(|at| here & 1 << at != 0);
-                    let cells: Vec<usize> = across
-                        .flat_map(|at| rest.clone().map(move |line| cell(line, at)))
-                        .collect();
-                    changed |= self.strike(cells.into_iter(), just(digit));
+                    let cells = across.flat_map(|at| rest.clone().map(move |line| cell(line, at)));
+                    changed |= self.strike(cells, just(digit));
                 }
             }
         }

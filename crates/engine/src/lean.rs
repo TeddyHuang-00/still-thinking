@@ -106,17 +106,13 @@ impl<'de> Deserializer<'de> for Lean {
     }
 
     fn deserialize_u64<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Error> {
-        match self.0.as_u64() {
-            Some(value) => visitor.visit_u64(value),
-            None => Err(Error("a whole number is missing")),
-        }
+        let value = self.0.as_u64();
+        visitor.visit_u64(value.ok_or(Error("a whole number is missing"))?)
     }
 
     fn deserialize_f64<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Error> {
-        match self.0.as_f64() {
-            Some(value) => visitor.visit_f64(value),
-            None => Err(Error("a number is missing")),
-        }
+        let value = self.0.as_f64();
+        visitor.visit_f64(value.ok_or(Error("a number is missing"))?)
     }
 
     fn deserialize_str<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Error> {

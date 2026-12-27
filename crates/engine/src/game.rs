@@ -120,7 +120,7 @@ impl std::error::Error for MoveError {}
 
 /// How much each bot adds to what boards solved by hand pay, compared with a
 /// bot that has no upgrades.
-fn from_each_bot(game: GameId) -> f64 {
+const fn from_each_bot(game: GameId) -> f64 {
     match game {
         GameId::Mines => 0.5,
         GameId::Merge => 0.2,
@@ -361,7 +361,7 @@ impl Game {
     }
 
     /// Notes a move by hand.
-    pub fn moved(&mut self) {
+    pub const fn moved(&mut self) {
         self.records.edition.moves += 1;
         self.build.moved();
     }
@@ -482,13 +482,13 @@ impl Game {
 
     fn deal(&mut self) -> Result<(), MoveError> {
         self.spend(Stock::ore(self.owned.board_price()))?;
-        self.merge.deal(&self.merge_tools(), &mut self.rng);
+        self.merge.deal(self.merge_tools(), &mut self.rng);
         Ok(())
     }
 
     fn slide(&mut self, direction: Direction) -> Result<(), MoveError> {
         let tools = self.merge_tools();
-        let played = self.merge.slide(direction, &tools, &mut self.rng)?;
+        let played = self.merge.slide(direction, tools, &mut self.rng)?;
         let alloy: f64 = played.merged.iter().map(pay::alloy).sum();
         let alloy = alloy * played.combo * self.worth(GameId::Merge);
         let alloy = self.merge.paid(alloy);
@@ -899,7 +899,7 @@ impl Game {
             game.owned.add(upgrade);
             game.hire();
             if upgrade == Upgrade::MergeDesk {
-                game.merge.deal(&game.merge_tools(), &mut game.rng);
+                game.merge.deal(game.merge_tools(), &mut game.rng);
             }
         });
         self.cross_off(upgrade);
@@ -922,7 +922,7 @@ impl Game {
         let (sudoku, pipes) = (self.sudoku_tools(), self.pipes_tools());
         let nonogram = self.nonogram_tools();
         change(self);
-        self.merge.equip(&merge, &self.merge_tools());
+        self.merge.equip(merge, self.merge_tools());
         self.tower.loosen(self.loose() - loose);
         let tools = self.snake_tools();
         if tools != snake {
@@ -1048,7 +1048,7 @@ impl Game {
         self.hire();
         let now = [GameId::Merge, GameId::Snake].map(|game| self.owned.is_open(game));
         if now[0] && !was_open[0] {
-            self.merge.deal(&self.merge_tools(), &mut self.rng);
+            self.merge.deal(self.merge_tools(), &mut self.rng);
         }
         if now[1] && !was_open[1] {
             self.snake.get_ready(&self.snake_tools(), &mut self.rng);
@@ -1561,11 +1561,11 @@ impl Game {
         })
     }
 
-    pub fn paid(&self) -> Paid {
+    pub const fn paid(&self) -> Paid {
         self.paid
     }
 
-    pub fn feats(&self) -> &Feats {
+    pub const fn feats(&self) -> &Feats {
         &self.feats
     }
 
@@ -1713,7 +1713,7 @@ pub struct Opening {
 }
 
 /// What is bought as soon as there is enough for it.
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 pub struct QueueView {
     /// How many things can wait at once.
@@ -1782,7 +1782,7 @@ pub struct Offer {
     pub next: f64,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct CrewView {

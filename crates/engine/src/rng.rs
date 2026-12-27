@@ -14,13 +14,13 @@ pub struct Rng {
 }
 
 impl Rng {
-    pub fn new(seed: u64) -> Self {
+    pub const fn new(seed: u64) -> Self {
         Self::with_stream(seed, 54)
     }
 
     /// Generators with different streams are independent, even with equal
     /// seeds.
-    pub fn with_stream(seed: u64, stream: u64) -> Self {
+    pub const fn with_stream(seed: u64, stream: u64) -> Self {
         let mut rng = Self {
             state: 0,
             stream: (stream << 1) | 1,
@@ -31,7 +31,7 @@ impl Rng {
         rng
     }
 
-    pub fn next_u32(&mut self) -> u32 {
+    pub const fn next_u32(&mut self) -> u32 {
         let old = self.state;
         self.state = old.wrapping_mul(MULTIPLIER).wrapping_add(self.stream);
         let xorshifted = (((old >> 18) ^ old) >> 27) as u32;

@@ -1,0 +1,6 @@
+avoid-breaking-exported-api = false
+msrv = "1.98"
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+# Names that clippy's doc_markdown lint would otherwise want in backticks.
+doc-valid-idents = ["JavaScript", "TypeScript", ".."]

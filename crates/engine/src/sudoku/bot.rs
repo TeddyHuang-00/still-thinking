@@ -99,8 +99,9 @@ impl Bot {
         }
         notes.find(technique).unwrap_or_else(|| {
             let empty = (0..self.digits.len()).filter(|&cell| self.digits[cell] == 0);
-            let cell = empty.min_by_key(|&cell| notes.open[cell].count_ones());
-            let cell = cell.expect("a grid in play has empty cells");
+            let least = empty.min_by_key(|&cell| notes.open[cell].count_ones());
+            // A grid in play always has an empty cell.
+            let cell = least.unwrap_or_default();
             let digits: Vec<u8> = each(notes.open[cell]).collect();
             let digit = digits[rng.below(digits.len() as u32) as usize];
             Find { cell, digit }

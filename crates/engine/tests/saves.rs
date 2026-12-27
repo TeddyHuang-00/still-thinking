@@ -1,3 +1,6 @@
+// clippy.toml allows this in tests, but not in what they share.
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
 use engine::{
     gallery::Set,
     game::{Action, Game},
@@ -63,7 +66,7 @@ fn played() -> Game {
 
 /// The start of the second volume, with every game open.
 fn opened(twist: GameId) -> Game {
-    let mut save: Value = serde_json::from_str(&save::write(&played())).unwrap();
+    let mut save: Value = serde_json::from_str(&save::write(&played()).unwrap()).unwrap();
     save["game"]["editions"]["acclaim"] = json!(u64::from(u32::MAX));
     let mut game = save::read(&save.to_string()).unwrap();
     game.act(Action::Volume {
@@ -126,8 +129,8 @@ fn played_long() -> Game {
 #[test]
 fn a_loaded_game_is_the_same_and_goes_on_the_same_way() {
     for played in [played(), played_long()] {
-        let mut original = save::read(&save::write(&played)).unwrap();
-        let mut loaded = save::read(&save::write(&original)).unwrap();
+        let mut original = save::read(&save::write(&played).unwrap()).unwrap();
+        let mut loaded = save::read(&save::write(&original).unwrap()).unwrap();
         assert!(are_alike(&loaded, &original));
         for game in [&mut original, &mut loaded] {
             let size = MinesSize::Medium;
@@ -168,7 +171,10 @@ fn keeps(new: &Value, old: &Value) -> bool {
 }
 
 fn are_alike(a: &Game, b: &Game) -> bool {
-    let (a, b) = (content(&save::write(a)), content(&save::write(b)));
+    let (a, b) = (
+        content(&save::write(a).unwrap()),
+        content(&save::write(b).unwrap()),
+    );
     keeps(&a, &b) && keeps(&b, &a)
 }
 
@@ -180,7 +186,7 @@ fn saves_of_this_version_still_load_and_lose_nothing() {
         let path = format!("tests/saves/v{}{name}.json", save::VERSION);
         let old = std::fs::read_to_string(&path).unwrap();
         let game = save::read(&old).unwrap_or_else(|error| panic!("{path}: {error}"));
-        let new = content(&save::write(&game));
+        let new = content(&save::write(&game).unwrap());
         let old = content(&old);
         assert!(keeps(&new, &old) && keeps(&old, &new), "{path}");
     }
@@ -188,7 +194,7 @@ fn saves_of_this_version_still_load_and_lose_nothing() {
 
 #[test]
 fn damaged_saves_are_refused_without_crashing() {
-    let good = save::write(&played());
+    let good = save::write(&played()).unwrap();
     let swap = |from: &str, to: &str| good.replacen(from, to, 1);
     let bad = [
         String::new(),
@@ -228,7 +234,9 @@ fn damaged_saves_are_refused_without_crashing() {
 
 #[test]
 fn saves_from_a_newer_game_are_recognised() {
-    let text = save::write(&played()).replace(r#""version":1"#, r#""version":99"#);
+    let text = save::write(&played())
+        .unwrap()
+        .replace(r#""version":1"#, r#""version":99"#);
     assert_eq!(save::read(&text), Err(LoadError::TooNew(99)));
 }
 
@@ -237,7 +245,7 @@ fn saves_from_a_newer_game_are_recognised() {
 fn write_sample() {
     let write = |name: &str, game: &Game| {
         let path = format!("tests/saves/v{}{name}.json", save::VERSION);
-        std::fs::write(path, save::write(game) + "\n").unwrap();
+        std::fs::write(path, save::write(game).unwrap() + "\n").unwrap();
     };
     write("-new", &Game::new(2026));
     write("", &played());

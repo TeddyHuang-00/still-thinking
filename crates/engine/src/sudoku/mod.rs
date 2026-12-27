@@ -99,7 +99,7 @@ pub struct SudokuView {
 }
 
 /// The grid being played, and the record so far.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Desk {
     pub size: SudokuSize,
     twisted: bool,
@@ -239,7 +239,7 @@ impl Desk {
     }
 
     /// Whether there has been no board yet.
-    pub fn is_blank(&self) -> bool {
+    pub const fn is_blank(&self) -> bool {
         self.digits.is_empty()
     }
 

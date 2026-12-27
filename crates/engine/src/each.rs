@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::shop::GameId;
 
 /// Saved as a list in the order of [`GameId`].
-#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(transparent)]
 pub struct Each<T>([T; GameId::ALL.len()]);
@@ -27,7 +27,7 @@ impl<T> Each<T> {
 }
 
 impl<T: Copy> Each<T> {
-    pub fn all(value: T) -> Self {
+    pub const fn all(value: T) -> Self {
         Self([value; GameId::ALL.len()])
     }
 

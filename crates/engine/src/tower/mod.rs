@@ -24,7 +24,7 @@ pub struct Shape {
 impl Shape {
     /// Disks are always carried in the same blocks, so a tower is as hard to
     /// move as one with a disk for each block.
-    pub fn blocks(self) -> u8 {
+    pub const fn blocks(self) -> u8 {
         self.disks.div_ceil(self.grip)
     }
 
@@ -69,7 +69,7 @@ impl Tower {
         tower
     }
 
-    pub fn shape(&self) -> Shape {
+    pub const fn shape(&self) -> Shape {
         Shape {
             disks: self.disks,
             pegs: self.pegs.len() as u8,
@@ -79,7 +79,7 @@ impl Tower {
     }
 
     /// The block that a disk belongs to, counting from the smallest.
-    fn block(&self, disk: u8) -> u8 {
+    const fn block(&self, disk: u8) -> u8 {
         (disk - 1) / self.grip
     }
 
@@ -261,7 +261,7 @@ impl Desk {
     }
 
     /// Allows one more broken rule on this tower.
-    pub fn loosen(&mut self, more: u8) {
+    pub const fn loosen(&mut self, more: u8) {
         self.loose += more;
     }
 

@@ -37,7 +37,7 @@ impl Speed {
     pub const PLAIN: Self = Self::Normal;
 
     /// Moves in a second.
-    pub fn pace(self) -> f64 {
+    pub const fn pace(self) -> f64 {
         match self {
             Self::Own => 0.0,
             Self::Slow => 4.0,
@@ -48,7 +48,7 @@ impl Speed {
     }
 
     /// Multiplies what every bite pays. Quick hands earn more bites as well.
-    pub fn pay(self) -> f64 {
+    pub const fn pay(self) -> f64 {
         match self {
             Self::Own => 0.6,
             Self::Slow => 0.8,
@@ -118,7 +118,7 @@ pub enum SnakeStatus {
 }
 
 impl SnakeStatus {
-    pub fn is_over(self) -> bool {
+    pub const fn is_over(self) -> bool {
         matches!(self, Self::Crashed | Self::Full)
     }
 }
@@ -429,12 +429,12 @@ impl Desk {
     }
 
     /// Bites in this run.
-    pub fn bites(&self) -> u32 {
+    pub const fn bites(&self) -> u32 {
         self.bites
     }
 
     /// The most bites in any run.
-    pub fn best(&self) -> u32 {
+    pub const fn best(&self) -> u32 {
         self.best
     }
 
