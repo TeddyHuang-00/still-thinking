@@ -1,7 +1,19 @@
 import { gzipSync } from 'node:zlib'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
-import { busyGame, cell, go, loadSave, open, openMenu, plainTower, test } from './helpers'
+import {
+  busyGame,
+  cell,
+  go,
+  loadSave,
+  open,
+  openMenu,
+  pack,
+  plainTower,
+  test,
+  unpack,
+} from './helpers'
+import { sheets } from '../src/ui/feats'
 
 const pages = ['Minesweeper', '2048', 'Hanoi', 'Snake', 'Sudoku', 'Pipes', 'Nonogram', 'Training']
 
@@ -126,6 +138,14 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
     await expect(page.locator('main h2').first()).toBeVisible()
     expect(await overflow(), name).toBeLessThanOrEqual(0)
   }
+
+  // The longest queue there is, with two more places from the album.
+  const full = unpack(busyGame({ owned: { queue: 4 } }))
+  full.game.feats.got = sheets.flatMap(({ feats }) => feats)
+  await loadSave(page, pack(full))
+  await go(page, 'Minesweeper')
+  await expect(page.locator('main ol > li')).toHaveCount(8)
+  expect(await overflow(), 'queue').toBeLessThanOrEqual(0)
 })
 
 test('the first load is under 320 kB', async ({ page }) => {
