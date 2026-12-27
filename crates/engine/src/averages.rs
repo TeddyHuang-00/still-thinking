@@ -5,6 +5,7 @@
 //! twists.
 
 use crate::{
+    arrows::{self, ArrowsSize},
     merge,
     mines::{self, MinesSize},
     nonogram::{self, NonogramSize},
@@ -124,6 +125,22 @@ const NONOGRAM: [[[f64; 4]; 4]; 2] = [
     ],
 ];
 
+/// Signals for each move, by skill and then by size.
+const ARROWS: [[[f64; 4]; 4]; 2] = [
+    [
+        [1.204, 1.463, 2.073, 2.686],
+        [2.554, 5.025, 9.363, 16.435],
+        [2.845, 6.160, 12.367, 23.737],
+        [2.953, 6.578, 13.458, 26.390],
+    ],
+    [
+        [1.474, 1.695, 2.354, 2.996],
+        [3.327, 6.641, 12.449, 21.899],
+        [3.558, 7.696, 15.181, 28.312],
+        [3.657, 8.196, 16.448, 31.318],
+    ],
+];
+
 pub fn ore(skill: mines::solver::Skill, size: MinesSize, twisted: bool) -> f64 {
     MINES[usize::from(twisted)][skill as usize][size as usize]
 }
@@ -147,6 +164,10 @@ pub fn flow(skill: pipes::bot::Skill, size: PipesSize, twisted: bool) -> f64 {
 
 pub fn plates(skill: nonogram::bot::Skill, size: NonogramSize, twisted: bool) -> f64 {
     NONOGRAM[usize::from(twisted)][skill as usize][size as usize]
+}
+
+pub fn signals(skill: arrows::bot::Skill, size: ArrowsSize, twisted: bool) -> f64 {
+    ARROWS[usize::from(twisted)][skill as usize][size as usize]
 }
 
 /// Hours for each move of a tower bot. Bots waste no moves, so this is exact.

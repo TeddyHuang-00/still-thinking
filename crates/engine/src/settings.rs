@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
+    arrows::ArrowsSize,
     mines::{Density, MinesSize},
     nonogram::NonogramSize,
     pipes::PipesSize,
@@ -25,6 +26,7 @@ pub struct NextBoards {
     pub grade: Technique,
     pub pipes: PipesSize,
     pub nonogram: NonogramSize,
+    pub arrows: ArrowsSize,
 }
 
 /// Boards that the player asked for. Whatever is missing may grow.
@@ -37,6 +39,7 @@ pub struct Picks {
     pub grade: Option<Technique>,
     pub pipes: Option<PipesSize>,
     pub nonogram: Option<NonogramSize>,
+    pub arrows: Option<ArrowsSize>,
     /// The board that Minesweeper bots work on.
     pub plot: Option<MinesSize>,
 }

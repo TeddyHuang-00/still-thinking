@@ -406,6 +406,11 @@ impl Build {
         }
     }
 
+    /// Adds seconds of rested focus.
+    pub const fn add_focus(&mut self, seconds: f64) {
+        self.form.focus = (self.form.focus + seconds).min(MOST_FOCUS);
+    }
+
     /// Brings focus and momentum to their most.
     pub fn fill_up(&mut self) {
         self.form.focus = MOST_FOCUS;

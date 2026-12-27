@@ -3,6 +3,7 @@
 //! Boards solved by hand and by bots follow the same rules.
 
 use crate::{
+    arrows::ArrowsSize,
     mines::{Density, MinesSize, bot::Outcome},
     nonogram,
     pipes::PipesSize,
@@ -146,6 +147,30 @@ pub fn plates(side: u8, painted: f64, slips: u8) -> f64 {
 /// some part of its rows and columns.
 pub fn fine_lines(part: f64) -> f64 {
     0.3 * part + 2.0 * part * part
+}
+
+/// The share of a board that is paid once it is empty.
+const AT_THE_END: f64 = 0.4;
+
+/// What each arrow of a chain adds to the pay of the next one.
+pub const LINK: f64 = 1.0;
+
+/// Signals for a board of Arrows without any chain.
+const fn signals(size: ArrowsSize) -> f64 {
+    let cell = [1.0, 1.5, 2.2, 3.2][size as usize];
+    cell * size.grid().area() as f64
+}
+
+/// Signals for some arrows that leave together, on a board that had `count` of
+/// them. The later in a chain, the more they pay.
+pub fn launch(size: ArrowsSize, count: usize, arrows: u32, chain: u32, link: f64) -> f64 {
+    let each = (1.0 - AT_THE_END) * signals(size) / count as f64;
+    each * f64::from(arrows) * link.mul_add(f64::from(chain.max(1) - 1), 1.0)
+}
+
+/// Signals for a board without any arrow left.
+pub const fn cleared(size: ArrowsSize) -> f64 {
+    AT_THE_END * signals(size)
 }
 
 #[cfg(test)]

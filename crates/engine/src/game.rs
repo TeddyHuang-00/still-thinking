@@ -3,6 +3,7 @@
 mod errands;
 mod feats;
 mod routine;
+mod signals;
 
 use std::{collections::BTreeMap, fmt};
 
@@ -10,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::{
+    arrows,
     build::{Build, Form, NOTES, Talent},
     crew::{CrewBoards, Crews, Drive, Orders, Rates},
     each::Each,
@@ -18,6 +20,7 @@ use crate::{
     },
     gallery::{Gallery, GalleryView, Set},
     grid::Direction,
+    hooks::{Hook, HookEvent, Hooks, HooksView},
     lean,
     mains::{Main, MainView},
     merge, mines, nonogram, pay, pipes,
@@ -45,6 +48,12 @@ pub enum Action {
     Sudoku(sudoku::SudokuMove),
     Pipes(pipes::PipesMove),
     Nonogram(nonogram::NonogramMove),
+    Arrows(arrows::ArrowsMove),
+    /// Writes a rule for what happens, or removes it.
+    Hook {
+        at: usize,
+        hook: Option<Hook>,
+    },
     /// Buys the next picture of a set and puts it on the easel.
     Frame(Set),
     /// Puts a game at some place along the main, or takes it off.
@@ -138,7 +147,12 @@ const fn from_each_bot(game: GameId) -> f64 {
     match game {
         GameId::Mines => 0.5,
         GameId::Merge => 0.2,
-        GameId::Tower | GameId::Snake | GameId::Sudoku | GameId::Pipes | GameId::Nonogram => 0.25,
+        GameId::Tower
+        | GameId::Snake
+        | GameId::Sudoku
+        | GameId::Pipes
+        | GameId::Nonogram
+        | GameId::Arrows => 0.25,
     }
 }
 
@@ -245,6 +259,9 @@ pub struct Game {
     pub pipes: pipes::Desk,
     pub main: Main,
     pub nonogram: nonogram::Desk,
+    pub arrows: arrows::Desk,
+    /// They stay as they were written.
+    pub hooks: Hooks,
     /// Stays for good.
     pub gallery: Gallery,
     pub helpers: Helpers,
@@ -269,6 +286,9 @@ pub struct Game {
     /// Seconds until plugs are looked at again.
     #[serde(skip)]
     settled: f64,
+    /// Whether time is passing without anybody.
+    #[serde(skip)]
+    away: bool,
 }
 
 /// The tower that every edition starts with.
@@ -298,6 +318,8 @@ impl Game {
             pipes: pipes::Desk::default(),
             main: Main::default(),
             nonogram: nonogram::Desk::default(),
+            arrows: arrows::Desk::default(),
+            hooks: Hooks::default(),
             gallery: Gallery::default(),
             helpers: Helpers {
                 on: Each::all(true),
@@ -314,6 +336,7 @@ impl Game {
             sitting: 0.0,
             hand: None,
             settled: 0.0,
+            away: false,
         }
     }
 
@@ -326,6 +349,8 @@ impl Game {
             Action::Sudoku(action) => self.play_sudoku(action, true)?,
             Action::Pipes(action) => self.play_pipes(action, true)?,
             Action::Nonogram(action) => self.play_nonogram(action, true)?,
+            Action::Arrows(action) => self.play_arrows(action, true)?,
+            Action::Hook { at, hook } => self.hook(at, hook)?,
             Action::Frame(set) => self.frame(set)?,
             Action::Lay { game, at } => self.lay(game, at)?,
             Action::Plug { .. } if self.is_balanced() => return Err(MoveError::NotNow),
@@ -343,6 +368,7 @@ impl Game {
                 let price = power::surge_price(length, self.made());
                 self.spend(Stock::charge(price))?;
                 self.power.start_surge(game, length);
+                self.hooks.note(HookEvent::Surge, game, 1.0);
                 self.feats.add(Feat::UnlimitedPower);
             }
             Action::Buy(upgrade) => self.buy(upgrade)?,
@@ -397,6 +423,7 @@ impl Game {
             Action::Read(version) => self.news = version.clamp(self.news, save::VERSION),
         }
         self.note(action);
+        self.send_signals();
         self.adjust();
         self.take_stock();
         Ok(())
@@ -483,6 +510,15 @@ impl Game {
         let tools = self.owned.pipes_tools();
         pipes::Tools {
             rubber: self.with_practice(tools.rubber),
+            ..tools
+        }
+    }
+
+    pub fn arrows_tools(&self) -> arrows::Tools {
+        let tools = self.owned.arrows_tools();
+        arrows::Tools {
+            grace: self.with_practice(tools.grace),
+            force: self.with_practice(tools.force),
             ..tools
         }
     }
@@ -722,6 +758,29 @@ impl Game {
         }
     }
 
+    fn play_arrows(&mut self, action: arrows::ArrowsMove, by_hand: bool) -> Result<(), MoveError> {
+        if !self.owned.is_open(GameId::Arrows) {
+            return Err(MoveError::NotNow);
+        }
+        let tools = self.arrows_tools();
+        let played = self.arrows.play(action, tools, &mut self.rng)?;
+        let forced = matches!(action, arrows::ArrowsMove::Force { .. });
+        self.achieve(Feat::ForcePush, forced);
+        if by_hand {
+            self.moved(GameId::Arrows);
+        }
+        self.settle_arrows(played);
+        Ok(())
+    }
+
+    fn settle_arrows(&mut self, played: arrows::Played) {
+        self.pay(Stock::signals(played.signals * self.worth(GameId::Arrows)));
+        self.judge_arrows(played.won);
+        if played.won {
+            self.win(GameId::Arrows);
+        }
+    }
+
     fn frame(&mut self, set: Set) -> Result<(), MoveError> {
         let largest = self.owned.pictures();
         let open = self.owned.is_open(GameId::Nonogram);
@@ -755,6 +814,7 @@ impl Game {
         self.records.edition.lost += 1;
         if !self.gallery.has_all(Set::Odds) {
             self.build.slipped();
+            self.hooks.slipped();
         }
     }
 
@@ -839,6 +899,9 @@ impl Game {
             GameId::Sudoku => self.help_sudoku(self.owned.sudoku_skill()),
             GameId::Pipes => self.help_pipes(self.owned.pipes_skill()),
             GameId::Nonogram => self.help_nonogram(self.owned.nonogram_skill()),
+            GameId::Arrows => {
+                self.help_arrows(self.owned.arrows_skill().max(arrows::bot::Skill::Looker))
+            }
         }
     }
 
@@ -906,6 +969,12 @@ impl Game {
         played.map(|played| self.settle_pipes(played)).is_some()
     }
 
+    fn help_arrows(&mut self, skill: arrows::bot::Skill) -> bool {
+        let (next, tools) = (self.next_boards().arrows, self.arrows_tools());
+        let played = self.arrows.help(skill, next, tools, &mut self.rng);
+        played.map(|played| self.settle_arrows(played)).is_some()
+    }
+
     fn help_nonogram(&mut self, skill: nonogram::bot::Skill) -> bool {
         let (size, easel) = (self.next_boards().nonogram, self.gallery.easel());
         let tools = self.nonogram_tools();
@@ -915,6 +984,9 @@ impl Game {
     }
 
     pub fn win(&mut self, game: GameId) {
+        if self.build.is_playing() {
+            self.hooks.won(game);
+        }
         if self.build.has(Talent::SharedNotes) {
             let earned = Stock::from(game, self.rates().earned.made_in(game) * NOTES);
             self.records.edition.by_hand += earned;
@@ -982,6 +1054,7 @@ impl Game {
             }
         });
         self.cross_off(upgrade);
+        self.hooks.note(HookEvent::Bought, GameId::Mines, 1.0);
         if upgrade == Upgrade::Main && self.main == Main::default() {
             // The richest come last. Alloy is worth the most by far.
             self.main = Main::through([GameId::Sudoku, GameId::Mines, GameId::Merge]);
@@ -999,7 +1072,7 @@ impl Game {
         let (mines, merge) = (self.mines_tools(), self.merge_tools());
         let (snake, loose) = (self.snake_tools(), self.loose());
         let (sudoku, pipes) = (self.sudoku_tools(), self.pipes_tools());
-        let nonogram = self.nonogram_tools();
+        let (nonogram, arrows) = (self.nonogram_tools(), self.arrows_tools());
         change(self);
         self.merge.equip(merge, self.merge_tools());
         self.tower.loosen(self.loose() - loose);
@@ -1021,6 +1094,10 @@ impl Game {
         if tools != nonogram && self.owned.is_open(GameId::Nonogram) {
             let played = self.nonogram.equip(nonogram, tools, &mut self.rng);
             self.settle_nonogram(played);
+        }
+        let tools = self.arrows_tools();
+        if tools != arrows && self.owned.is_open(GameId::Arrows) {
+            self.arrows.equip(arrows, tools, &mut self.rng);
         }
         let tools = self.mines_tools();
         if tools != mines {
@@ -1046,6 +1123,7 @@ impl Game {
     fn open_games(&mut self) {
         for game in GameId::ALL {
             let opens = self.volumes.has(Perk::OpenDoors)
+                || (game == GameId::Arrows && self.volumes.number > 1)
                 || game
                     .opens_at()
                     .is_some_and(|at| self.editions.acclaim >= at);
@@ -1067,6 +1145,10 @@ impl Game {
             let tools = self.nonogram_tools();
             let played = self.nonogram.equip(tools, tools, &mut self.rng);
             self.settle_nonogram(played);
+        }
+        if self.owned.is_open(GameId::Arrows) && self.arrows.is_blank() {
+            let tools = self.arrows_tools();
+            self.arrows.equip(tools, tools, &mut self.rng);
         }
     }
 
@@ -1090,6 +1172,7 @@ impl Game {
             (GameId::Sudoku, Upgrade::SudokuCrew),
             (GameId::Pipes, Upgrade::PipesCrew),
             (GameId::Nonogram, Upgrade::NonogramCrew),
+            (GameId::Arrows, Upgrade::ArrowsCrew),
         ] {
             while self.owned.is_open(game) && self.owned.level(crew) < 2 {
                 self.owned.add(crew);
@@ -1169,6 +1252,7 @@ impl Game {
             });
         }
         self.begin();
+        self.hooks.note(HookEvent::Edition, GameId::Mines, 1.0);
         Ok(())
     }
 
@@ -1218,6 +1302,7 @@ impl Game {
         self.sudoku.clear(twisted(GameId::Sudoku));
         self.pipes.clear(twisted(GameId::Pipes));
         self.nonogram.clear(twisted(GameId::Nonogram));
+        self.arrows.clear(twisted(GameId::Arrows));
     }
 
     /// Opens a new edition with whatever the player has earned the right to.
@@ -1277,6 +1362,10 @@ impl Game {
     /// Multiplies what a board on the player's desk pays right now, whether the
     /// player or a helper finishes it.
     pub fn worth(&self, game: GameId) -> f64 {
+        self.worth_now(game) * (1.0 + self.hooks.bonus)
+    }
+
+    fn worth_now(&self, game: GameId) -> f64 {
         if self.build.is_playing() {
             self.hand_pay(game)
         } else {
@@ -1388,6 +1477,7 @@ impl Game {
         self.play_on(seconds);
         self.watch(seconds);
         self.print_unseen();
+        self.watch_hooks(seconds);
         self.take_stock();
         self.keep_in_form();
         None
@@ -1403,6 +1493,7 @@ impl Game {
         self.judge_absence(seconds, absence.worked);
         self.feats.welcome(seconds);
         self.lay_the_table(seconds);
+        self.welcome(seconds);
         self.take_stock();
         absence
     }
@@ -1429,6 +1520,8 @@ impl Game {
         let first = self.editions.number;
         // Nobody is there to make use of it.
         self.power.pass(seconds);
+        self.away = true;
+        self.hooks.brought = Stock::default();
         for _ in 0..slices as u32 {
             let flow = self.rates().over(slice, self.stock.ore);
             self.records.edition.by_bots += flow.earned;
@@ -1443,7 +1536,10 @@ impl Game {
             self.feats.pass(slice);
             bought.extend(self.do_chores(slice));
             self.print();
+            self.watch_hooks(slice);
         }
+        self.away = false;
+        total += self.hooks.brought;
         self.build.pass_idle(seconds - worked);
         self.keep_in_form();
         self.paint_alone(worked);
@@ -1543,6 +1639,8 @@ impl Game {
             pipes: self.pipes_desk(),
             main: self.main.view(&self.owned, self.pressure()),
             nonogram: self.nonogram_desk(),
+            arrows: self.arrows_desk(),
+            hooks: self.hooks.view(&self.reach()),
             gallery: self.gallery_view(),
             volume: self.volume_view(),
             opening: GameId::ALL.into_iter().find_map(|game| {
@@ -1562,6 +1660,7 @@ impl Game {
         self.records.view(Bests {
             tile: self.merge.best,
             bites: self.snake.best(),
+            signal: self.hooks.longest,
         })
     }
 
@@ -1641,6 +1740,11 @@ impl Game {
     pub fn pipes_desk(&self) -> Option<pipes::PipesView> {
         let open = self.owned.is_open(GameId::Pipes);
         open.then(|| self.pipes.view(self.pipes_tools()))
+    }
+
+    pub fn arrows_desk(&self) -> Option<arrows::ArrowsView> {
+        let open = self.owned.is_open(GameId::Arrows);
+        open.then(|| self.arrows.view(self.arrows_tools()))
     }
 
     pub fn nonogram_desk(&self) -> Option<nonogram::NonogramView> {
@@ -1733,6 +1837,8 @@ impl Game {
             && self.pipes.is_valid()
             && self.main.is_valid()
             && self.nonogram.is_valid()
+            && self.arrows.is_valid()
+            && self.hooks.is_valid()
             && self.gallery.is_valid()
             && self.power.is_valid(self.owned.sockets())
             && self.is_queue_valid()
@@ -1753,12 +1859,15 @@ impl Game {
             insight: amount,
             flow: amount,
             plates: amount,
+            signals: amount,
         };
     }
 
     /// Restores what isn't saved. Call it once after loading.
     pub fn wake(&mut self) {
         self.hire();
+        // A new version of the game may have brought another one.
+        self.open_games();
     }
 }
 
@@ -1796,6 +1905,10 @@ pub struct View {
     pub main: Option<MainView>,
     /// Missing until Nonogram is open.
     pub nonogram: Option<nonogram::NonogramView>,
+    /// Missing until Arrows is open.
+    pub arrows: Option<arrows::ArrowsView>,
+    /// Missing until there is a hook to write.
+    pub hooks: Option<HooksView>,
     /// Missing until a picture hangs or could.
     pub gallery: Option<GalleryView>,
     /// Missing until a new volume is in sight.
@@ -2453,7 +2566,8 @@ mod tests {
     fn each_twist_reaches_the_board_and_the_bots() {
         for twist in GameId::ALL {
             let mut game = Game::new(5);
-            turn(&mut game, &[Perk::OpenDoors], twist);
+            // Arrows isn't there yet the first time.
+            turn(&mut game, &[Perk::OpenDoors, Perk::Guild], twist);
             while let Some(offer) = game.offers().iter().find(|offer| offer.level == 0) {
                 game.cheat(1e24);
                 game.act(Action::Buy(offer.upgrade)).unwrap();
@@ -2466,6 +2580,9 @@ mod tests {
             assert_eq!(view.tower.unwrap().board.near, twist == GameId::Tower);
             let missing = view.nonogram.unwrap().clues.contains(&None);
             assert_eq!(missing, twist == GameId::Nonogram);
+            let tied = |arrow: &arrows::ArrowView| arrow.tied.is_some();
+            let tied = view.arrows.unwrap().arrows.iter().any(tied);
+            assert_eq!(tied, twist == GameId::Arrows);
             let text = serde_json::to_string(&game).unwrap();
             let again: Game = serde_json::from_str(&text).unwrap();
             assert!(again.is_valid(), "{twist:?}");

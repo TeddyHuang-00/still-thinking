@@ -2,6 +2,7 @@
 
 use super::{Action, Game};
 use crate::{
+    arrows::{self, ArrowsMove},
     averages,
     build::Talent,
     crew::Orders,
@@ -81,6 +82,7 @@ impl Game {
             grade,
             pipes: self.choose_size(picks.pipes, self.owned.works(), self.pipes.size),
             nonogram: self.choose_size(picks.nonogram, self.owned.pictures(), self.nonogram.size),
+            arrows: self.choose_size(picks.arrows, self.owned.arrows(), self.arrows.size),
         }
     }
 
@@ -139,6 +141,9 @@ impl Game {
             }
             Action::Nonogram(nonogram::NonogramMove::New { size }) => {
                 picks.nonogram = (!grows || size != next.nonogram).then_some(size);
+            }
+            Action::Arrows(ArrowsMove::New { size }) => {
+                picks.arrows = (!grows || size != next.arrows).then_some(size);
             }
             Action::Order(Orders { plot: pick, .. }) => {
                 picks.plot = (!grows || pick != plot).then_some(pick);
@@ -278,6 +283,7 @@ impl Game {
             GameId::Sudoku => self.sudoku.done(),
             GameId::Pipes => self.pipes.done(),
             GameId::Nonogram => self.nonogram.done(),
+            GameId::Arrows => self.arrows.done(),
             GameId::Merge | GameId::Snake => None,
         }
     }
@@ -314,13 +320,14 @@ impl Game {
 
     /// Makes one move as well as anybody could without guessing. Returns
     /// whether there was one.
-    fn solve_on(&mut self, game: GameId) -> bool {
+    pub(super) fn solve_on(&mut self, game: GameId) -> bool {
         match game {
             GameId::Mines => self.help_mines(mines::solver::Skill::Pairs),
             GameId::Tower => self.help_tower(),
             GameId::Sudoku => self.help_sudoku(Technique::Wings),
             GameId::Pipes => self.help_pipes(pipes::bot::Skill::Planner),
             GameId::Nonogram => self.help_nonogram(nonogram::bot::Skill::Crossing),
+            GameId::Arrows => self.help_arrows(arrows::bot::Skill::Planner),
             GameId::Merge | GameId::Snake => false,
         }
     }
@@ -348,7 +355,7 @@ impl Game {
     }
 
     /// Lays out the next board of a game whose last one is over.
-    fn start_over(&mut self, game: GameId) {
+    pub(super) fn start_over(&mut self, game: GameId) {
         let next = self.next_boards();
         // Nobody is here yet, so none of this counts as a move by hand.
         let tried = match game {
@@ -370,6 +377,7 @@ impl Game {
                 let size = next.nonogram;
                 self.play_nonogram(nonogram::NonogramMove::New { size }, false)
             }
+            GameId::Arrows => self.play_arrows(ArrowsMove::New { size: next.arrows }, false),
             GameId::Merge | GameId::Snake => Ok(()),
         };
         debug_assert_eq!(tried, Ok(()), "the next board is one that may be played");
@@ -378,9 +386,13 @@ impl Game {
     /// Starts a new edition once it is worth it. The next volume is up to the
     /// player.
     pub(super) fn print(&mut self) -> bool {
+        self.build.uses(Talent::Printer) && self.start_edition()
+    }
+
+    /// Starts a new edition if that at least doubles the Acclaim.
+    pub(super) fn start_edition(&mut self) -> bool {
         let pending = self.editions.pending();
-        self.build.uses(Talent::Printer)
-            && pending >= self.editions.acclaim.max(1)
+        pending >= self.editions.acclaim.max(1)
             && self.received() < self.volumes.needs()
             && self.publish().is_ok()
     }

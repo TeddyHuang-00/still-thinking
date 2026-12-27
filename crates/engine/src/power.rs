@@ -21,10 +21,11 @@ pub enum Plug {
     Sudoku,
     Pipes,
     Nonogram,
+    Arrows,
 }
 
 impl Plug {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::Mines,
         Self::Merge,
         Self::Tower,
@@ -32,6 +33,7 @@ impl Plug {
         Self::Sudoku,
         Self::Pipes,
         Self::Nonogram,
+        Self::Arrows,
     ];
 
     /// The plug on the bots of a game, if they have one.
@@ -44,6 +46,7 @@ impl Plug {
             GameId::Sudoku => Some(Self::Sudoku),
             GameId::Pipes => Some(Self::Pipes),
             GameId::Nonogram => Some(Self::Nonogram),
+            GameId::Arrows => Some(Self::Arrows),
         }
     }
 }
@@ -162,6 +165,13 @@ impl Power {
     /// Whether a game has room for so much more. Nothing adds to Charge.
     pub fn can_surge(&self, game: GameId, length: Length) -> bool {
         game != GameId::Snake && self.surge(game).left + length.seconds() <= HOLDS
+    }
+
+    /// Adds seconds to a surge, as far as a game can hold them.
+    pub fn add_surge(&mut self, game: GameId, seconds: f64) {
+        let surge = &mut self.surges[game];
+        surge.left = (surge.left + seconds).min(HOLDS);
+        surge.lasts = surge.left;
     }
 
     pub fn start_surge(&mut self, game: GameId, length: Length) {

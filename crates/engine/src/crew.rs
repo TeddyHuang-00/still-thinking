@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    averages,
+    arrows, averages,
     each::Each,
     merge::{self, bot::Step, slide},
     mines::{self, MinesSize},
@@ -95,6 +95,8 @@ pub struct Crews {
     pipes: Crew<pipes::bot::Bot>,
     #[serde(skip)]
     nonogram: Crew<nonogram::bot::Bot>,
+    #[serde(skip)]
+    arrows: Crew<arrows::bot::Bot>,
 }
 
 /// What makes the bots of each game better than their upgrades alone would.
@@ -144,6 +146,9 @@ impl Crews {
         });
         self.nonogram.bots.resize_with(count(GameId::Nonogram), || {
             nonogram::bot::Bot::new(owned.pictures(), twisted(GameId::Nonogram))
+        });
+        self.arrows.bots.resize_with(count(GameId::Arrows), || {
+            arrows::bot::Bot::new(owned.arrows(), twisted(GameId::Arrows))
         });
     }
 
@@ -230,6 +235,12 @@ impl Crews {
             }
         });
         stock.plates += earned.plates;
+
+        let (skill, size) = (owned.arrows_skill(), owned.arrows());
+        self.arrows.work(moves(GameId::Arrows), |bot| {
+            earned.signals += bot.step(skill, size, rng) * worth(GameId::Arrows);
+        });
+        stock.signals += earned.signals;
         Worked { earned, hung }
     }
 
@@ -272,6 +283,11 @@ impl Crews {
                     owned.pictures(),
                     twisted(GameId::Nonogram),
                 ) * worth(GameId::Nonogram),
+                signals: averages::signals(
+                    owned.arrows_skill(),
+                    owned.arrows(),
+                    twisted(GameId::Arrows),
+                ) * worth(GameId::Arrows),
             },
             ore_used: merging.boards * moves(GameId::Merge) * owned.board_price() * working,
         }
@@ -332,6 +348,12 @@ impl Crews {
                 .bots
                 .iter()
                 .map(nonogram::bot::Bot::picture)
+                .collect(),
+            arrows: self
+                .arrows
+                .bots
+                .iter()
+                .map(arrows::bot::Bot::picture)
                 .collect(),
         }
     }
@@ -410,6 +432,7 @@ pub struct CrewBoards {
     pub pipes: Vec<pipes::PipesPicture>,
     /// One character for each square: `#` for ink and `.` for paper.
     pub nonogram: Vec<String>,
+    pub arrows: Vec<arrows::ArrowsPicture>,
 }
 
 #[cfg(test)]
@@ -456,6 +479,11 @@ mod tests {
             (Upgrade::NonogramPace, 6),
             (Upgrade::NonogramSizes, 2),
             (Upgrade::NonogramLogic, 2),
+            (Upgrade::ArrowsDesk, 1),
+            (Upgrade::ArrowsCrew, 4),
+            (Upgrade::ArrowsPace, 6),
+            (Upgrade::ArrowsSizes, 2),
+            (Upgrade::ArrowsLogic, 2),
         ])
     }
 

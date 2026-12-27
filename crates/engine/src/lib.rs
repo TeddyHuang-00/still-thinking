@@ -3,6 +3,7 @@
 //! The engine takes actions and returns state. It contains no browser code and
 //! no clock, and the same seed and actions always give the same result.
 
+pub mod arrows;
 pub mod averages;
 pub mod build;
 pub mod cells;
@@ -12,6 +13,7 @@ pub mod feats;
 pub mod gallery;
 pub mod game;
 pub mod grid;
+pub mod hooks;
 pub mod lean;
 pub mod mains;
 pub mod merge;

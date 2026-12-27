@@ -23,6 +23,8 @@ pub struct Stock {
     pub flow: f64,
     /// Printed in Nonogram.
     pub plates: f64,
+    /// Sent by Arrows.
+    pub signals: f64,
 }
 
 const NOTHING: Stock = Stock {
@@ -33,6 +35,7 @@ const NOTHING: Stock = Stock {
     insight: 0.0,
     flow: 0.0,
     plates: 0.0,
+    signals: 0.0,
 };
 
 impl Stock {
@@ -64,6 +67,10 @@ impl Stock {
         Self { plates, ..NOTHING }
     }
 
+    pub const fn signals(signals: f64) -> Self {
+        Self { signals, ..NOTHING }
+    }
+
     /// An amount of what a game makes.
     pub const fn from(game: GameId, amount: f64) -> Self {
         let mut stock = NOTHING;
@@ -75,6 +82,7 @@ impl Stock {
             GameId::Sudoku => &mut stock.insight,
             GameId::Pipes => &mut stock.flow,
             GameId::Nonogram => &mut stock.plates,
+            GameId::Arrows => &mut stock.signals,
         } = amount;
         stock
     }
@@ -89,6 +97,7 @@ impl Stock {
             GameId::Sudoku => self.insight,
             GameId::Pipes => self.flow,
             GameId::Nonogram => self.plates,
+            GameId::Arrows => self.signals,
         }
     }
 
@@ -108,6 +117,7 @@ impl Stock {
             insight: change(self.insight),
             flow: change(self.flow),
             plates: change(self.plates),
+            signals: change(self.signals),
         }
     }
 
@@ -120,6 +130,7 @@ impl Stock {
             + 20.0 * self.insight
             + 50.0 * self.flow
             + 100.0 * self.plates
+            + 3.0 * self.signals
     }
 
     /// Whether a loaded stock could have come from real play.
@@ -141,6 +152,7 @@ impl Add for Stock {
             insight: self.insight + other.insight,
             flow: self.flow + other.flow,
             plates: self.plates + other.plates,
+            signals: self.signals + other.signals,
         }
     }
 }

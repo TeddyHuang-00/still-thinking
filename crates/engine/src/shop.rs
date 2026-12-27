@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::{
+    arrows::{self, ArrowsSize},
     merge,
     mines::{self, MinesSize},
     nonogram::{self, NonogramSize},
@@ -27,10 +28,11 @@ pub enum GameId {
     Sudoku,
     Pipes,
     Nonogram,
+    Arrows,
 }
 
 impl GameId {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::Mines,
         Self::Merge,
         Self::Tower,
@@ -38,12 +40,14 @@ impl GameId {
         Self::Sudoku,
         Self::Pipes,
         Self::Nonogram,
+        Self::Arrows,
     ];
 
-    /// The Acclaim that opens a game by itself. The others have to be bought.
+    /// The Acclaim that opens a game by itself. The others have to be bought,
+    /// except for Arrows, which comes with the second volume.
     pub const fn opens_at(self) -> Option<u64> {
         match self {
-            Self::Mines | Self::Merge | Self::Tower | Self::Snake => None,
+            Self::Mines | Self::Merge | Self::Tower | Self::Snake | Self::Arrows => None,
             Self::Sudoku => Some(500),
             Self::Pipes => Some(75_000),
             Self::Nonogram => Some(450_000),
@@ -59,6 +63,7 @@ impl GameId {
             Self::Sudoku => Some(Upgrade::SudokuDesk),
             Self::Pipes => Some(Upgrade::PipesDesk),
             Self::Nonogram => Some(Upgrade::NonogramDesk),
+            Self::Arrows => Some(Upgrade::ArrowsDesk),
         }
     }
 
@@ -66,7 +71,7 @@ impl GameId {
     pub const fn is_logic(self) -> bool {
         matches!(
             self,
-            Self::Mines | Self::Sudoku | Self::Pipes | Self::Nonogram
+            Self::Mines | Self::Sudoku | Self::Pipes | Self::Nonogram | Self::Arrows
         )
     }
 }
@@ -272,6 +277,38 @@ pub enum Upgrade {
     NonogramHelper,
     NonogramNext,
     NonogramLogic,
+    /// Arrows. Comes by itself with the second volume.
+    ArrowsDesk,
+    ArrowsYield,
+    ArrowsCrew,
+    ArrowsPace,
+    /// Marks the arrows that may leave.
+    ArrowsTrace,
+    /// Larger boards, for the player and the bots.
+    ArrowsSizes,
+    /// Once nothing is in the way any more, the rest leaves by itself.
+    ArrowsFlush,
+    /// Taps on arrows that can't leave that don't end the chain.
+    ArrowsGrace,
+    /// Chains grow faster.
+    ArrowsChain,
+    /// Arrows that were freed some launches ago carry on the chain as well.
+    ArrowsBuffer,
+    /// An arrow leaves whatever is in its way.
+    ArrowsForce,
+    ArrowsHelper,
+    ArrowsNext,
+    ArrowsLogic,
+    /// Rules that do something whenever something else happens.
+    Hooks,
+    /// More to happen.
+    HookEvents,
+    /// More to do about it.
+    HookEffects,
+    /// Every signal is stronger.
+    HookGain,
+    /// It grows more each time it is passed on.
+    HookRelay,
 }
 
 /// Most bots a game can have before there is room for more.
@@ -354,7 +391,7 @@ impl Terms {
 }
 
 impl Upgrade {
-    pub const ALL: [Self; 117] = [
+    pub const ALL: [Self; 136] = [
         Self::MinesChord,
         Self::MinesFlags,
         Self::MinesChain,
@@ -472,6 +509,25 @@ impl Upgrade {
         Self::NonogramCrew,
         Self::NonogramPace,
         Self::NonogramLogic,
+        Self::ArrowsDesk,
+        Self::ArrowsYield,
+        Self::ArrowsCrew,
+        Self::ArrowsPace,
+        Self::ArrowsTrace,
+        Self::ArrowsSizes,
+        Self::ArrowsFlush,
+        Self::ArrowsGrace,
+        Self::ArrowsChain,
+        Self::ArrowsBuffer,
+        Self::ArrowsForce,
+        Self::ArrowsHelper,
+        Self::ArrowsNext,
+        Self::ArrowsLogic,
+        Self::Hooks,
+        Self::HookEvents,
+        Self::HookEffects,
+        Self::HookGain,
+        Self::HookRelay,
     ];
 
     /// What it takes to buy it, and from when on it is for sale.
@@ -631,7 +687,42 @@ impl Upgrade {
                 tool(Self::NonogramRunning, plates, &[200e15, 30e18, 2e21, 60e21])
             }
             Self::NonogramNext => tool(Self::NonogramHelper, plates, &[700e18]),
-            _ => unreachable!("{self:?} belongs to the first act"),
+            _ => self.terms_of_arrows(),
+        }
+    }
+
+    fn terms_of_arrows(self) -> Terms {
+        let signals = Stock::signals;
+        match self {
+            Self::ArrowsDesk => given(),
+            Self::ArrowsYield => number(Self::ArrowsDesk, None, signals(100.0), 1.6),
+            Self::ArrowsCrew => number(Self::ArrowsDesk, Some(CREW), Stock::ore(3000.0), 8.0),
+            Self::ArrowsPace => number(Self::ArrowsCrew, Some(PACES), signals(900.0), 4.0),
+            Self::ArrowsLogic => tool(Self::ArrowsCrew, signals, &[2500.0, 400e3, 200e6]),
+
+            Self::ArrowsTrace => tool(Self::ArrowsDesk, signals, &[150.0]),
+            Self::ArrowsSizes => tool(Self::ArrowsTrace, signals, &[1200.0, 250e3, 100e6]),
+            Self::ArrowsFlush => tool(Self::ArrowsSizes, signals, &[5000.0]),
+            Self::ArrowsGrace => tool(Self::ArrowsSizes, signals, &[9000.0, 1.5e6, 2e9]),
+            Self::ArrowsChain => tool(Self::ArrowsFlush, signals, &[30e3, 15e6, 10e9]),
+            Self::ArrowsBuffer => tool(Self::ArrowsChain, signals, &[120e3, 1e9]),
+            Self::ArrowsForce => tool(Self::ArrowsBuffer, signals, &[800e3, 50e9]),
+            Self::ArrowsHelper => tool(Self::ArrowsFlush, signals, &[60e3, 6e6, 4e9, 1e12]),
+            Self::ArrowsNext => tool(Self::ArrowsHelper, signals, &[40e6]),
+
+            Self::Hooks => tool(
+                Self::ArrowsTrace,
+                signals,
+                &[400.0, 90e3, 30e6, 20e9, 20e12],
+            ),
+            Self::HookEffects => tool(Self::Hooks, signals, &[2000.0, 180e3, 5e6, 400e6, 200e9]),
+            Self::HookEvents => {
+                let prices = &[15e3, 600e3, 20e6, 1.5e9, 80e9, 5e12];
+                tool(Self::HookEffects, signals, prices)
+            }
+            Self::HookGain => tool(Self::HookEvents, signals, &[300e3, 60e6, 8e9, 2e12]),
+            Self::HookRelay => tool(Self::HookEvents, signals, &[3e6, 5e9, 50e12]),
+            _ => unreachable!("{self:?} belongs to an earlier act"),
         }
     }
 
@@ -708,6 +799,15 @@ impl Upgrade {
             | Self::NonogramRoller
             | Self::NonogramHelper
             | Self::NonogramNext => Some(GameId::Nonogram),
+            Self::ArrowsTrace
+            | Self::ArrowsSizes
+            | Self::ArrowsFlush
+            | Self::ArrowsGrace
+            | Self::ArrowsChain
+            | Self::ArrowsBuffer
+            | Self::ArrowsForce
+            | Self::ArrowsHelper
+            | Self::ArrowsNext => Some(GameId::Arrows),
             _ => None,
         }
     }
@@ -750,6 +850,7 @@ const fn crew(game: GameId) -> Upgrade {
         GameId::Sudoku => Upgrade::SudokuCrew,
         GameId::Pipes => Upgrade::PipesCrew,
         GameId::Nonogram => Upgrade::NonogramCrew,
+        GameId::Arrows => Upgrade::ArrowsCrew,
     }
 }
 
@@ -787,6 +888,7 @@ const fn logic(game: GameId) -> &'static [Upgrade] {
         ],
         GameId::Pipes => &[Upgrade::PipesLogic],
         GameId::Nonogram => &[Upgrade::NonogramLogic],
+        GameId::Arrows => &[Upgrade::ArrowsLogic],
     }
 }
 
@@ -872,14 +974,16 @@ impl Owned {
             | Upgrade::SnakeYield
             | Upgrade::SudokuYield
             | Upgrade::PipesYield
-            | Upgrade::NonogramYield => doubling(10),
+            | Upgrade::NonogramYield
+            | Upgrade::ArrowsYield => doubling(10),
             Upgrade::MinesPace
             | Upgrade::MergePace
             | Upgrade::TowerPace
             | Upgrade::SnakePace
             | Upgrade::SudokuPace
             | Upgrade::PipesPace
-            | Upgrade::NonogramPace => 0.5 * 1.2_f64.powi(level as i32),
+            | Upgrade::NonogramPace
+            | Upgrade::ArrowsPace => 0.5 * 1.2_f64.powi(level as i32),
             Upgrade::TowerDisks => f64::from(SHORTEST) + steps,
             Upgrade::Nights => NIGHTS[(level as usize).min(NIGHTS.len() - 1)],
             Upgrade::Overtime | Upgrade::Calendar => 1.0 + 0.1 * steps,
@@ -889,7 +993,8 @@ impl Owned {
             | Upgrade::TowerHelper
             | Upgrade::SudokuHelper
             | Upgrade::PipesHelper
-            | Upgrade::NonogramHelper => 0.125 * 2_f64.powi(level as i32),
+            | Upgrade::NonogramHelper
+            | Upgrade::ArrowsHelper => 0.125 * 2_f64.powi(level as i32),
             // A snake needs far more of them.
             Upgrade::SnakeHelper => 0.5 * 2_f64.powi(level as i32),
             Upgrade::SnakeCourt => f64::from(COURTS[(level as usize).min(COURTS.len() - 1)]),
@@ -903,13 +1008,15 @@ impl Owned {
             | Upgrade::StudyWings => 1.0 + steps,
             Upgrade::PipesPatch => [0.0, 1.0, 2.0, 4.0][(level as usize).min(3)],
             // A pipe with a single stop would do nothing.
-            Upgrade::Main => [0.0, 3.0, 4.0, 5.0, 7.0][(level as usize).min(4)],
+            Upgrade::Main => [0.0, 3.0, 4.0, 5.0, 8.0][(level as usize).min(4)],
             Upgrade::MainStrength => [0.05, 0.08, 0.12, 0.18, 0.25][(level as usize).min(4)],
             Upgrade::StudyPractice => [1.0, 2.0, 3.5, 6.0][(level as usize).min(3)],
             Upgrade::StudyTempo => 1.5_f64.powi(level as i32),
             Upgrade::StudyOffices => 2.0 * steps,
             Upgrade::StudyShifts => 1.25_f64.powi(level as i32),
             Upgrade::StudyReviews => 1.0 + 0.5 * steps,
+            Upgrade::HookGain => [1.0, 1.2, 1.4, 1.7, 2.0][(level as usize).min(4)],
+            Upgrade::HookRelay => 0.1f64.mul_add(steps, 0.2),
             Upgrade::Queue => f64::from(SLOTS[(level as usize).min(SLOTS.len() - 1)]),
             _ => steps,
         }
@@ -970,6 +1077,7 @@ impl Owned {
             GameId::Sudoku => Upgrade::SudokuPace,
             GameId::Pipes => Upgrade::PipesPace,
             GameId::Nonogram => Upgrade::NonogramPace,
+            GameId::Arrows => Upgrade::ArrowsPace,
         });
         own * self.total(Upgrade::Overtime) * self.total(Upgrade::StudyShifts)
     }
@@ -987,6 +1095,7 @@ impl Owned {
             GameId::Sudoku => self.total(Upgrade::SudokuYield),
             GameId::Pipes => self.total(Upgrade::PipesYield),
             GameId::Nonogram => self.total(Upgrade::NonogramYield),
+            GameId::Arrows => self.total(Upgrade::ArrowsYield),
         };
         own * self.total(Upgrade::Calendar)
     }
@@ -1019,6 +1128,7 @@ impl Owned {
             GameId::Sudoku => Upgrade::SudokuHelper,
             GameId::Pipes => Upgrade::PipesHelper,
             GameId::Nonogram => Upgrade::NonogramHelper,
+            GameId::Arrows => Upgrade::ArrowsHelper,
         };
         if self.has(upgrade) {
             self.total(upgrade) * self.total(Upgrade::StudyTempo)
@@ -1125,6 +1235,36 @@ impl Owned {
         sizes[(self.level(Upgrade::NonogramSizes) as usize).min(sizes.len() - 1)]
     }
 
+    pub fn arrows_tools(&self) -> arrows::Tools {
+        let count = |upgrade| self.level(upgrade) as u8;
+        arrows::Tools {
+            largest: self.arrows(),
+            trace: self.has(Upgrade::ArrowsTrace),
+            flush: self.has(Upgrade::ArrowsFlush),
+            grace: count(Upgrade::ArrowsGrace),
+            strength: count(Upgrade::ArrowsChain),
+            buffer: count(Upgrade::ArrowsBuffer),
+            force: count(Upgrade::ArrowsForce),
+            next: self.has(Upgrade::ArrowsNext),
+        }
+    }
+
+    /// The largest boards of Arrows.
+    pub fn arrows(&self) -> ArrowsSize {
+        let sizes = ArrowsSize::ALL;
+        sizes[(self.level(Upgrade::ArrowsSizes) as usize).min(sizes.len() - 1)]
+    }
+
+    /// Multiplies every signal.
+    pub fn gain(&self) -> f64 {
+        self.total(Upgrade::HookGain)
+    }
+
+    /// What each further hook adds to a signal.
+    pub fn relay(&self) -> f64 {
+        self.total(Upgrade::HookRelay)
+    }
+
     /// How many games the main can reach.
     pub fn main_length(&self) -> u32 {
         self.total(Upgrade::Main) as u32
@@ -1206,6 +1346,10 @@ impl Owned {
 
     pub fn nonogram_skill(&self) -> nonogram::bot::Skill {
         nonogram::bot::Skill::at(self.level(Upgrade::NonogramLogic))
+    }
+
+    pub fn arrows_skill(&self) -> arrows::bot::Skill {
+        arrows::bot::Skill::at(self.level(Upgrade::ArrowsLogic))
     }
 
     pub fn pipes_skill(&self) -> pipes::bot::Skill {

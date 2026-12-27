@@ -85,6 +85,10 @@ impl Game {
         if !self.build.has(Talent::Bulk) {
             return Err(MoveError::NotNow);
         }
+        self.buy_everything()
+    }
+
+    pub(super) fn buy_everything(&mut self) -> Result<(), MoveError> {
         for _ in 0..MOST {
             let next = self.cheapest(true).or_else(|| self.cheapest(false));
             let Some(upgrade) = next else { break };
