@@ -17,8 +17,7 @@
   const words = later.volume
   const id = $props.id()
   const terms = $derived(appearance.terms)
-  const all = Object.keys(words.perks) as Perk[]
-  const left = $derived(all.filter((perk) => !volume.perks.includes(perk)))
+  const left = $derived(volume.choices)
   const acclaim = $derived(engine.build!.acclaim + engine.build!.pending)
 
   let perk = $state<Perk>()
@@ -28,7 +27,7 @@
 
   function turn() {
     asking = false
-    edge.reached = volume.number === 1
+    edge.reached = volume.number === 4
     engine.act({ volume: { perk: perk ?? null, twist: twist! } })
     perk = twist = undefined
   }
@@ -125,7 +124,7 @@
     </Confirm>
   {:else}
     <p>{words.about}</p>
-    {#if volume.number > 1}
+    {#if volume.number > 4}
       <p class="slow">
         {later.edge.slow}
         <a href={SOURCE} target="_blank" rel="noopener">{later.edge.more}</a>
