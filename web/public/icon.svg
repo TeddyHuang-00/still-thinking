@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="4" fill="#1d2430"/>
-  <path fill="#eceeea" d="M5 5h10v10H5zM17 17h10v10H17z"/>
-  <path fill="#eceeea" opacity=".35" d="M17 5h10v10H17zM5 17h10v10H5z"/>
+  <!-- Still thinking: three squares of a puzzle, waiting like the dots of a chat -->
+  <rect width="32" height="32" rx="6" fill="#1b2130"/>
+  <rect x="4" y="14" width="7" height="7" fill="#5cc7ae"/>
+  <rect x="12.5" y="9" width="7" height="7" fill="#e5a662"/>
+  <rect x="21" y="14" width="7" height="7" fill="#a3b0f5"/>
 </svg>
