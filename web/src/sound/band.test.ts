@@ -1,0 +1,97 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { Band, MOST_MUSIC, perform } from './band'
+import { sampled } from './chip'
+import { compose, tempo, type Scene } from './music'
+import { pieces, STEPS, type Page } from './score'
+
+const scene = (page: Page, change: Partial<Scene> = {}): Scene => ({
+  page,
+  games: 7,
+  agents: 24,
+  generation: 1,
+  turbo: false,
+  calm: false,
+  ...change,
+})
+
+/** A context that only notes what is played, and when. */
+class Listener {
+  readonly sampleRate = 48000
+  readonly played: { from: number; to: number }[] = []
+  readonly destination = {}
+  get currentTime() {
+    return Date.now() / 1000
+  }
+  #node() {
+    const param = () => ({ value: 0, setTargetAtTime() {} })
+    const names = ['gain', 'frequency', 'threshold', 'knee', 'ratio', 'attack', 'release']
+    const node = Object.fromEntries(names.map((name) => [name, param()]))
+    return { ...node, connect: (next: unknown) => next, disconnect() {} }
+  }
+  createGain = () => this.#node()
+  createDynamicsCompressor = () => this.#node()
+  createWaveShaper = () => this.#node()
+  createBiquadFilter = () => this.#node()
+  createBuffer = (_: number, length: number) => ({ length, copyToChannel() {} })
+  createBufferSource = () => {
+    const { played, sampleRate } = this
+    return {
+      ...this.#node(),
+      buffer: { length: 0 },
+      start(at: number) {
+        played.push({ from: at, to: at + this.buffer.length / sampleRate })
+      },
+    }
+  }
+}
+
+let listener: Listener
+let band: Band
+beforeEach(() => {
+  vi.useFakeTimers({ now: 1e6 })
+  vi.spyOn(Math, 'random').mockReturnValue(0.4)
+  listener = new Listener()
+  band = new Band(listener as unknown as AudioContext, scene('mines'))
+  band.volume(1, 1)
+})
+afterEach(() => {
+  band.volume(0, 0)
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
+
+/** The longest time in which nothing at all began. */
+function longestPause() {
+  const starts = listener.played.map(({ from }) => from).sort((a, b) => a - b)
+  return Math.max(...starts.slice(1).map((from, at) => from - starts[at]!))
+}
+
+test('the music goes on from one page to the next without a pause', () => {
+  for (const page of Object.keys(pieces) as Page[]) {
+    vi.advanceTimersByTime(7000)
+    band.follow(scene(page))
+  }
+  vi.advanceTimersByTime(7000)
+  expect(longestPause()).toBeLessThan(0.45)
+})
+
+test('the whole band fits in without being held back', () => {
+  const RATE = 12000
+  for (const page of Object.keys(pieces) as Page[]) {
+    const now = scene(page, { turbo: true })
+    const sixteenth = 60 / tempo(now) / 4
+    const all = new Float32Array(Math.ceil((9 * STEPS + 8) * sixteenth * RATE))
+    for (let bar = 0; bar < 8; bar++) {
+      for (const note of compose(now, bar + 8, 1)) {
+        for (const blip of perform(note, (bar * STEPS + note.step) * sixteenth, sixteenth)) {
+          const from = Math.round(blip.at * RATE)
+          for (const [at, sample] of sampled(blip, RATE).entries()) {
+            if (from + at < all.length) all[from + at] = all[from + at]! + sample
+          }
+        }
+      }
+    }
+    const peak = all.reduce((most, sample) => Math.max(most, Math.abs(sample)), 0)
+    expect(MOST_MUSIC * peak, page).toBeLessThan(1)
+  }
+})

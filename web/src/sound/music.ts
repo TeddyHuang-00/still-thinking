@@ -46,7 +46,7 @@ export interface Note {
   loud: number
   /** Something else than the usual wave of the voice. */
   wave?: Wave
-  /** Halftones above the pitch that take turns so fast that they sound like a chord. */
+  /** Halftones above the pitch, for a chord. */
   above?: number[]
 }
 
@@ -299,7 +299,7 @@ export function compose(scene: Scene, bar: number, seed: number): Note[] {
     const end = played[index + 1]?.step ?? STEPS
     // Short notes give the rhythm its edge.
     const steps = drums ? Math.min(3, end - step) : end - step
-    add('bass', step, steps, pitch, step === 0 ? 0.85 : sign === '>' ? 0.6 : 0.7)
+    add('bass', step, steps, pitch, step === 0 ? 0.6 : sign === '>' ? 0.45 : 0.52)
   }
 
   // Drums
@@ -307,11 +307,11 @@ export function compose(scene: Scene, bar: number, seed: number): Note[] {
     const fill = last ? pick(FILLS, random) : undefined
     const quiet = fill ? 8 : STEPS
     const kick = turbo ? 'x...x...x...x...' : piece.kick
-    for (const { step } of hits(kick, bar)) if (step < quiet) beat('kick', step, 0.8)
+    for (const { step } of hits(kick, bar)) if (step < quiet) beat('kick', step, 0.5)
     if (part !== 'rest' || at >= 4) {
       const soft = piece.snare.length > STEPS || piece.tempo < 90
       for (const { step } of hits(piece.snare, bar)) {
-        if (step < quiet) beat('snare', step, soft ? 0.32 : 0.5)
+        if (step < quiet) beat('snare', step, soft ? 0.28 : 0.42)
       }
     }
     if (fill) {

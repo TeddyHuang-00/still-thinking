@@ -11,11 +11,15 @@ import { PART, STEPS, type Page } from './score'
 
 /** How often to look for notes that are due, and how far ahead. Timers come late. */
 const LOOK_EVERY_MS = 60
-const AHEAD = 0.18
+const AHEAD = 0.3
 /** The same sound isn't heard again sooner than this. */
 const APART = 0.035
 /** More of these at once would only be noise. */
 const MOST = 10
+/** How loud both are at most. The whole band together fits in without being held back. */
+export const MOST_MUSIC = 0.45
+export const MOST_EFFECTS = 0.75
+const CURVE = 1.25
 /** What happens by itself stays in the background. */
 const ALONE = 0.4
 /** What happens this soon after a move of the player is their doing. */
@@ -52,24 +56,21 @@ const waves: Partial<Record<Voice, Wave>> = {
 
 /** Turns a note into sounds for the chip. A sixteenth takes `sixteenth` seconds. */
 export function perform(note: Note, at: number, sixteenth: number): Blip[] {
-  const { voice, loud, pitch, steps, above } = note
+  const { voice, loud, pitch, steps, above = [0] } = note
   const kit = drums[voice]
   if (voice === 'tom') return kit!.map((blip) => ({ ...blip, at, loud, pitch, to: pitch - 12 }))
   if (kit) return kit.map((blip) => ({ ...blip, at, loud }))
   const wave = note.wave ?? waves[voice] ?? 'quarter'
-  return [
-    {
-      wave,
-      at,
-      // Short notes are plucked, long ones sung.
-      lasts: steps * sixteenth * (steps <= 1 ? 0.7 : 0.9),
-      pitch,
-      loud: loud * (voice === 'lead' && wave === 'triangle' ? 0.62 : 1),
-      holds: voice === 'bass' ? 0.75 : voice === 'chord' ? 0.5 : steps >= 4 ? 0.5 : 0.4,
-      trembles: voice === 'lead' || voice === 'harmony',
-      above,
-    },
-  ]
+  return above.map((halftones) => ({
+    wave,
+    at,
+    // Short notes are plucked, long ones sung.
+    lasts: steps * sixteenth * (steps <= 1 ? 0.7 : 0.9),
+    pitch: pitch + halftones,
+    loud: (loud * (voice === 'lead' && wave === 'triangle' ? 0.62 : 1)) / Math.sqrt(above.length),
+    holds: voice === 'bass' ? 0.75 : voice === 'chord' ? 0.5 : steps >= 4 ? 0.5 : 0.4,
+    trembles: voice === 'lead' || voice === 'harmony',
+  }))
 }
 
 /** Seconds that a sixteenth takes. */
@@ -113,10 +114,15 @@ export class Band {
 
   volume(music: number, effects: number) {
     // Ears hear steps of the same size when each one multiplies.
-    this.#chip.music.gain.setTargetAtTime(music ** 2, this.#now, 0.05)
-    this.#chip.effects.gain.setTargetAtTime(effects ** 2, this.#now, 0.02)
+    this.#chip.music.gain.setTargetAtTime(MOST_MUSIC * music ** CURVE, this.#now, 0.05)
+    this.#chip.effects.gain.setTargetAtTime(MOST_EFFECTS * effects ** CURVE, this.#now, 0.02)
     if (music > 0) this.#start()
     else this.#stop()
+  }
+
+  /** Fades everything out before the clock stops, or in again. */
+  fade(out: boolean) {
+    this.#chip.fade(out)
   }
 
   follow(scene: Scene) {
