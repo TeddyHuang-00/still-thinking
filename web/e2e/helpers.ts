@@ -42,6 +42,11 @@ export async function open(page: Page, path = '/', { asksForFile = false } = {})
       JSON.stringify(['mines', 'merge', 'tower', 'snake', 'sudoku', 'pipes', 'nonogram']),
     )
   })
+  // A tab that has been here before would go on where it was.
+  if (page.url().startsWith('http')) {
+    await page.goto('/icon.svg')
+    await page.evaluate(() => sessionStorage.clear())
+  }
   await page.goto(path)
   await expect(cell(page, 0)).toBeVisible()
 }
@@ -163,3 +168,14 @@ export const go = (page: Page, name: string) =>
 
 /** What the page says is in stock, such as "1.33M". */
 export const stock = (page: Page, name: Resource) => page.locator(`[data-stock="${name}"]`)
+
+/** From now on there is another release, which has all of its files again. */
+export async function release(page: Page, whole: () => Promise<void>) {
+  await page.route(/\/$/, async (route) => {
+    const response = await route.fetch()
+    // Another name for the same file.
+    const body = (await response.text()).replace('assets/main-', 'assets/../assets/main-')
+    await whole()
+    await route.fulfill({ response, body })
+  })
+}

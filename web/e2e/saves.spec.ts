@@ -9,6 +9,7 @@ import {
   open,
   openMenu,
   pack,
+  release,
   test,
   unpack,
 } from './helpers'
@@ -200,4 +201,22 @@ test('a report comes with the page and the save', async ({ page, context }) => {
   expect(fields.get('page')).toBe('Hanoi')
   expect(unpack(fields.get('save')!).game.editions.number).toBe(5)
   await expect(page.getByRole('dialog')).toBeHidden()
+})
+
+test('a page that is gone since a new release comes with that release', async ({ page }) => {
+  await page.route(/assets\/Pipes-.*\.js/, (route) => route.fulfill({ status: 404 }))
+  await open(page)
+  await loadSave(page, busyGame())
+  await go(page, 'Pipes')
+  // There is no other release yet, so nothing can be done about it.
+  await expect(page.getByRole('heading', { name: 'This page didn’t arrive' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'This page didn’t arrive' })).toBeVisible()
+
+  await page.unroute(/assets\/Pipes-.*\.js/)
+  await page.route(/assets\/Pipes-.*\.js$/, (route) => route.fulfill({ status: 404 }))
+  await release(page, () => page.unroute(/assets\/Pipes-.*\.js$/))
+  await go(page, 'Minesweeper')
+  await go(page, 'Pipes')
+  await expect(page.getByRole('heading', { name: 'Switchboard #1' })).toBeVisible()
 })

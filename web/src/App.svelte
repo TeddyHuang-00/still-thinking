@@ -1,8 +1,10 @@
 <script lang="ts" module>
   import type { PageId } from './ui/Nav.svelte'
 
+  const PLACE_KEY = 'still-thinking:page'
+
   // Kept here, so that another language opens in the same place.
-  let chosen = $state<PageId>('mines')
+  let chosen = $state((sessionStorage.getItem(PLACE_KEY) ?? 'mines') as PageId)
   let dialog = $state<'menu' | 'records' | 'report'>()
 </script>
 
@@ -12,6 +14,7 @@
   import type { GameId } from './engine/protocol'
   import Mines from './games/mines/Mines.svelte'
   import { load } from './pages'
+  import { renew } from './renew'
   import { sound } from './sound/sound.svelte'
   import { text } from './text'
   import { speech } from './text/speech.svelte'
@@ -60,6 +63,11 @@
 
   /** A new edition closes pages, perhaps even the one being read. */
   const page = $derived(pages.some(({ id }) => id === chosen) ? chosen : 'mines')
+
+  // The game comes back to the same page after a reload.
+  $effect(() => {
+    if (phase.name === 'playing' && appearance.theme) sessionStorage.setItem(PLACE_KEY, page)
+  })
 
   const agents = $derived.by(() => {
     const boards = engine.crews?.boards
@@ -172,7 +180,7 @@
       {:else if phase.name === 'crashed'}
         <Notice heading={text.crashed.heading} body={text.crashed.body}>
           {#snippet actions()}
-            <Button solid onclick={() => location.reload()}>{text.crashed.action}</Button>
+            <Button solid onclick={() => renew(true)}>{text.crashed.action}</Button>
           {/snippet}
         </Notice>
       {:else if engine.mines && engine.build}
@@ -192,7 +200,7 @@
           {:catch}
             <Notice heading={text.missing.heading} body={text.missing.body}>
               {#snippet actions()}
-                <Button solid onclick={() => location.reload()}>{text.missing.action}</Button>
+                <Button solid onclick={() => renew(true)}>{text.missing.action}</Button>
               {/snippet}
             </Notice>
           {/await}
