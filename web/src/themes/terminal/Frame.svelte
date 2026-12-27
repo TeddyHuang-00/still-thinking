@@ -103,6 +103,7 @@
 <style>
   .window {
     --gap: 0.6rem;
+    --above: 0rem;
 
     display: grid;
     grid-template: auto auto auto 1fr auto / minmax(0, 1fr);
@@ -374,12 +375,21 @@
     font-size: 0.875rem;
   }
 
+  /* Those that aren't boxes of their own already keep their distance. */
+  .window :global(.page .pane > .title) {
+    margin-bottom: -0.5rem;
+  }
+
   .window :global(.pane h2) {
     color: var(--text);
+    font-size: 1.25rem;
+  }
+
+  .window :global(.pane > .title h2) {
     font-size: 0.9375rem;
   }
 
-  .window :global(.pane h2::before) {
+  .window :global(.pane > .title h2::before) {
     display: inline-block;
     width: 0.55rem;
     height: 0.55rem;

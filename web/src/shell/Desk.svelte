@@ -134,6 +134,11 @@
     gap: 0.75rem;
   }
 
+  /* What has nothing to say takes no place either. */
+  .in > :global(:empty) {
+    position: absolute;
+  }
+
   .help {
     position: relative;
     flex: none;

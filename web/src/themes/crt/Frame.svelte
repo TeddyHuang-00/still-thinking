@@ -88,6 +88,7 @@
 <style>
   .screen {
     --gap: 1.1rem 0.9rem;
+    --above: 0rem;
 
     display: grid;
     grid-template: auto auto auto 1fr auto / minmax(0, 1fr);
@@ -296,6 +297,7 @@
   }
 
   .screen :global(.pane) {
+    position: relative;
     padding: 1rem 0.8rem 0.8rem;
     border: 3px double var(--outline);
     background: var(--background);
@@ -321,7 +323,7 @@
     background: none;
   }
 
-  .screen :global(.pane h2) {
+  .screen :global(.pane > .title h2) {
     padding: 0 0.5ch;
     background: var(--background);
     font-size: 1em;
@@ -405,6 +407,11 @@
 
     nav {
       gap: 2px;
+    }
+
+    /* Four next to each other, and the longest name still fits. */
+    .many button:lang(en) > span:not(.surge) {
+      font-size: min(1em, 4.1vw);
     }
 
     /* A long name leaves no room beside it. */

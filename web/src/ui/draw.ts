@@ -20,7 +20,7 @@ export function lattice(
   const [width, height] = [square * columns, square * rows]
   const left = Math.floor((size - width) / 2)
   const top = Math.floor((size - height) / 2)
-  context.fillStyle = look.text
+  context.fillStyle = look.outline ?? look.text
   context.fillRect(left - frame, top - frame, width + 2 * frame, height + 2 * frame)
   context.fillStyle = look.line
   context.fillRect(left, top, width, height)

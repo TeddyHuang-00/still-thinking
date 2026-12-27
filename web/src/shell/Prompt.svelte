@@ -72,7 +72,9 @@
     {@render mark()}
     <span class="field">
       <!-- The letters again, unseen, to know where the block after them belongs. -->
-      <span class="mirror" aria-hidden="true">{shell.draft}<i></i></span>
+      <span class="mirror" aria-hidden="true">
+        {shell.draft}<i class={{ first: shell.draft === '' }}></i>
+      </span>
       <input
         bind:this={field}
         bind:value={shell.draft}
@@ -161,6 +163,11 @@
     outline-offset: -1px;
     vertical-align: text-bottom;
     visibility: visible;
+  }
+
+  /* The first letter of the hint may be a wide one. */
+  .first:lang(zh) {
+    width: 2ch;
   }
 
   .field:focus-within i {

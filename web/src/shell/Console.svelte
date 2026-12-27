@@ -43,7 +43,13 @@
     if (engine.view) typist.look(engine.view)
   })
 
-  // The output lies over the page, so it goes as soon as there is nothing to read.
+  // The output lies over the page, so it makes room for another one.
+  $effect(() => {
+    void page
+    untrack(() => (says = false))
+  })
+
+  // It goes as soon as there is nothing to read, too.
   let seen = untrack(() => shell.entries)
   $effect(() => {
     const { entries } = shell

@@ -65,6 +65,7 @@
     background: var(--text);
   }
 
+  /* The knob is round, unless the theme has no round corners. */
   input::-webkit-slider-thumb {
     box-sizing: border-box;
     width: var(--knob);
@@ -72,7 +73,7 @@
     margin-top: calc((0.5rem - var(--knob)) / 2 - var(--line-width) * 1.5);
     appearance: none;
     border: calc(var(--line-width) * 1.5) solid var(--text);
-    border-radius: var(--radius);
+    border-radius: calc(var(--radius) * 99);
     background: var(--background);
   }
 
@@ -81,7 +82,7 @@
     width: var(--knob);
     height: var(--knob);
     border: calc(var(--line-width) * 1.5) solid var(--text);
-    border-radius: var(--radius);
+    border-radius: calc(var(--radius) * 99);
     background: var(--background);
   }
 </style>

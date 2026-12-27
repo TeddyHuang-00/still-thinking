@@ -91,6 +91,7 @@
   @media (min-width: 48rem) {
     h3,
     p {
+      justify-self: center;
       text-align: center;
     }
 

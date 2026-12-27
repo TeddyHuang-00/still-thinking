@@ -378,7 +378,7 @@
   .rules {
     position: absolute;
     inset: var(--top) 0 0 var(--left);
-    outline: var(--frame-width) solid var(--text);
+    outline: var(--frame-width) solid var(--outline);
     pointer-events: none;
   }
 

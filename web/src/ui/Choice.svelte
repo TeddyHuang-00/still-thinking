@@ -52,7 +52,7 @@
   }
 
   /* The gaps show the colour behind, which draws lines between the options even
-     where they need a second row. */
+     where they need a second row. The options leave the corners alone. */
   div {
     display: flex;
     flex-wrap: wrap;
@@ -60,6 +60,12 @@
     border: calc(var(--line-width) * 1.5) solid var(--outline);
     border-radius: var(--radius);
     background: var(--outline);
+    overflow: hidden;
+  }
+
+  div:has(:focus-visible) {
+    outline: 3px solid var(--text);
+    outline-offset: 2px;
   }
 
   label {
@@ -81,12 +87,6 @@
   label:has(:checked) {
     background: var(--text);
     color: var(--background);
-  }
-
-  label:has(:focus-visible) {
-    z-index: 1;
-    outline: 3px solid var(--text);
-    outline-offset: 2px;
   }
 
   @media (hover: hover) and (pointer: fine) {

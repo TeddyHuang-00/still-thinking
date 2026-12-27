@@ -113,6 +113,8 @@
     margin-inline: auto;
     padding: var(--gap);
     border: var(--frame-width) solid var(--outline);
+    /* As round as the tiles, unless the frame is as heavy as in print. */
+    border-radius: max(0px, calc(2 * (var(--radius) - var(--frame-width))));
     background: var(--surface);
     touch-action: none;
     user-select: none;

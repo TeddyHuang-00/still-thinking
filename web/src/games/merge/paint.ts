@@ -12,6 +12,7 @@ export function paint(
   const side = Math.sqrt(cells.length)
   const grid = lattice(context, size, side, side, look)
   const { accent, onAccent } = look.games.merge
+  const letters = getComputedStyle(context.canvas).fontFamily
   context.textAlign = 'center'
   context.textBaseline = 'middle'
   cells.forEach((power, index) => {
@@ -21,7 +22,7 @@ export function paint(
     const ink = Math.min(power / 11, 1)
     fill(context, grid, column, row, accent, ink)
     const label = face(power)
-    context.font = `700 ${(grid.square * Math.min(0.5, 1.5 / label.length)).toFixed(1)}px sans-serif`
+    context.font = `700 ${(grid.square * Math.min(0.5, 1.5 / label.length)).toFixed(1)}px ${letters}`
     context.fillStyle = ink > 0.6 ? onAccent : look.text
     context.fillText(
       label,
