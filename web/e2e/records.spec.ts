@@ -102,17 +102,34 @@ test('everything can be read in Chinese, and stays that way', async ({ page }) =
   await open(page)
   await loadSave(page, busyGame())
   await go(page, 'Hanoi')
-  await openMenu(page, 'Look')
-  await page.getByText('简体中文').click()
-  // In the same place as before
-  await expect(page.getByRole('dialog', { name: '菜单' })).toBeVisible()
-  await page.getByRole('button', { name: '关闭', exact: true }).click()
+  await page.getByRole('button', { name: 'Language', exact: true }).click()
+  await page.getByRole('button', { name: '简体中文' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page.getByRole('heading', { name: '汉诺塔' })).toBeVisible()
   await expect(page).toHaveTitle('思考中 - 放置解谜游戏')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
   await expect(page.getByRole('button', { name: '菜单' })).toBeVisible()
 })
+
+for (const theme of ['book', 'terminal', 'crt']) {
+  test(`the way back from an unknown language is in sight (${theme})`, async ({ page }) => {
+    await open(page, `/zh/?theme=${theme}`)
+    // In both, for those who can't read the first.
+    const button = page.getByRole('button', { name: '语言 / Language' })
+    await expect(button).toBeInViewport()
+    await button.click()
+    const dialog = page.getByRole('dialog', { name: '语言' })
+    await expect(dialog.getByRole('button', { name: '简体中文' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    await dialog.getByRole('button', { name: 'English' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.getByRole('button', { name: 'Language', exact: true })).toBeVisible()
+  })
+}
 
 test('nothing is missing in Chinese', async ({ page }) => {
   await open(page, '/zh/')

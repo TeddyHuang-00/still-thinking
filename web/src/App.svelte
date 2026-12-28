@@ -5,7 +5,7 @@
 
   // Kept here, so that another language opens in the same place.
   let chosen = $state((sessionStorage.getItem(PLACE_KEY) ?? 'mines') as PageId)
-  let dialog = $state<'menu' | 'records' | 'report' | 'changes'>()
+  let dialog = $state<'menu' | 'records' | 'report' | 'changes' | 'languages'>()
 </script>
 
 <script lang="ts">
@@ -18,7 +18,7 @@
   import { restart } from './renew'
   import { sound } from './sound/sound.svelte'
   import { text } from './text'
-  import { withAlbum } from './text/speech.svelte'
+  import { speech, withAlbum } from './text/speech.svelte'
   import { appearance } from './themes/appearance.svelte'
   import type { Tool } from './themes/types'
   import Button from './ui/Button.svelte'
@@ -36,6 +36,9 @@
   const SPEAKER = 'M4 9.5h3.5L12 5.5v13l-4.5-4H4z'
   const SOUNDING = `${SPEAKER}M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11`
   const SILENT = `${SPEAKER}M16 9.5l5 5M21 9.5l-5 5`
+  /** A letter of two alphabets, for those who can read only one. */
+  const LANGUAGES =
+    'M3 5.5h10.5M8.2 3v2.5M11.6 5.5c-.7 4-3.6 7.2-8.1 8.8M5.2 8.5c1 2.4 3 4.4 5.6 5.5M12 21l4.5-10.5L21 21M13.6 17.4h5.8'
   const PROBLEM = 'M4 4.5h16v11.5h-8.5L7 20v-4H4zM12 7.5v3.5M12 13.3v.01'
 
   /** Shorter absences aren't worth a report. */
@@ -113,6 +116,13 @@
         name: sound.muted ? menu.unmute : menu.mute,
         icon: sound.muted ? SILENT : SOUNDING,
         press: () => sound.toggle(),
+      },
+      {
+        id: 'language',
+        // Also in a language that more people know.
+        name: menu.language + (speech.language === 'en' ? '' : ' / Language'),
+        icon: LANGUAGES,
+        press: () => (dialog = 'languages'),
       },
       { id: 'report', name: report.open, icon: PROBLEM, press: () => (dialog = 'report') },
       ...(hasLog
@@ -223,6 +233,10 @@
         page={pages.find(({ id }) => id === page)?.name ?? text.title}
         onclose={() => (dialog = undefined)}
       />
+    {/await}
+  {:else if dialog === 'languages'}
+    {#await import('./ui/Languages.svelte') then { default: Languages }}
+      <Languages onclose={() => (dialog = undefined)} />
     {/await}
   {:else if dialog === 'changes'}
     {#await import('./ui/WhatsNew.svelte') then { default: WhatsNew }}

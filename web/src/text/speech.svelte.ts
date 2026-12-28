@@ -10,6 +10,9 @@ export type Language = 'en' | 'zh'
 /** Every language by its own name. */
 export const languages: Record<Language, string> = { en: 'English', zh: '简体中文' }
 
+/** What browsers call them. */
+export const tags: Record<Language, string> = { en: 'en', zh: 'zh-CN' }
+
 /**
  * All words by part. A part is fetched only when it is needed, and only in the
  * language of the player. To add a language, add its files here, and its terms to the
@@ -120,7 +123,7 @@ class Speech {
     const fetched = [...this.#needed].map((part) => parts[part][language]())
     for (const put of await Promise.all(fetched)) put()
     setLanguage(language)
-    document.documentElement.lang = language === 'zh' ? 'zh-CN' : language
+    document.documentElement.lang = tags[language]
     this.language = language
   }
 }

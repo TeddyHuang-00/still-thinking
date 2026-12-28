@@ -412,7 +412,12 @@
 
   @media (max-width: 47.99rem) {
     header {
+      gap: 0.5rem;
       padding-inline: 0.6rem 0.2rem;
+    }
+
+    .tools {
+      gap: 0;
     }
 
     .tools button {
@@ -464,6 +469,27 @@
 
     .surge {
       inset-inline: 0;
+    }
+  }
+
+  @media (max-width: 24rem) {
+    .tools button {
+      width: 2.2rem;
+    }
+  }
+
+  /* In two lines, with the dots right behind the second. */
+  @media (max-width: 21rem) {
+    header :global(h1) {
+      line-height: 1.1;
+    }
+
+    header :global(h1:not(:lang(zh)) button) {
+      align-items: last baseline;
+    }
+
+    header :global(h1:not(:lang(zh)) span) {
+      width: min-content;
     }
   }
 

@@ -3,7 +3,7 @@
   import { games } from '../engine/games'
   import { text } from '../text'
   import { sound } from '../sound/sound.svelte'
-  import { languages, speech, withAlbum } from '../text/speech.svelte'
+  import { withAlbum } from '../text/speech.svelte'
   import { appearance } from '../themes/appearance.svelte'
   import { previews, type Offered } from '../themes/previews'
   import Button from './Button.svelte'
@@ -114,12 +114,6 @@
         {#if Object.keys(looks).length > 1}
           <Choice legend={words.look} options={looks} value={appearance.mode} onchoose={look} />
         {/if}
-        <Choice
-          legend={words.language}
-          options={languages}
-          value={speech.language}
-          onchoose={(language) => speech.choose(language)}
-        />
       </div>
       <Notations />
     {:else if menu.tab === 'sound'}

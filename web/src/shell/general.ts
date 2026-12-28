@@ -522,7 +522,7 @@ export function general(shell: Shell): Command[] {
       about: say.about.lang,
       complete: () => Object.keys(languages),
       run: ([word]) => {
-        if (word === undefined) refuse(say.oneOf(Object.keys(languages)))
+        if (word === undefined) return press('language').run([], '')
         void speech.choose(choose(word!, languages))
       },
     },

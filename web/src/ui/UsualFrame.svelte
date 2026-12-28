@@ -123,14 +123,28 @@
   /* All in one row with the title, so that the board starts higher up. */
   @media (max-width: 30rem) {
     header {
+      flex-wrap: nowrap;
       column-gap: 0.35rem;
     }
 
-    header :global(h1:lang(en)) {
-      font-size: 4.8vw;
+    /* In two lines, if need be. */
+    header :global(h1:not(:lang(zh))) {
+      min-width: 0;
+      font-size: clamp(0.95rem, 4.8vw, 1.2rem);
+      line-height: 1.05;
+    }
+
+    header :global(h1 button) {
+      align-items: last baseline;
+    }
+
+    /* As wide as its longest word, or the dots would be far from it. */
+    header :global(h1:not(:lang(zh)) span) {
+      width: min-content;
     }
 
     .actions {
+      flex: none;
       gap: 0.35rem;
     }
 
@@ -155,14 +169,14 @@
       width: 2.45rem;
     }
 
-    header :global(h1:lang(en) i) {
+    header :global(h1:not(:lang(zh)) i) {
       display: none;
     }
   }
 
   @media (max-width: 22rem) {
     .actions > :global(button) {
-      width: 2.2rem;
+      width: 2.1rem;
     }
   }
 

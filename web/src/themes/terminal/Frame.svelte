@@ -591,6 +591,22 @@
       padding: 0.4rem 0.6rem;
     }
 
+    /* A long title is cut off before the buttons need another row. */
+    header :global(h1) {
+      flex: 1 1 4.5rem;
+      min-width: 0;
+    }
+
+    header :global(h1 button) {
+      max-width: 100%;
+    }
+
+    header :global(h1 span) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .lights {
       gap: 0.35rem;
     }
@@ -641,6 +657,28 @@
 
     .window :global(.pane) {
       padding-inline: 0.6rem;
+    }
+  }
+
+  @media (max-width: 26rem) {
+    .tools button {
+      padding-inline: 0.4rem;
+    }
+  }
+
+  @media (max-width: 24rem) {
+    .lights {
+      display: none;
+    }
+  }
+
+  @media (max-width: 21rem) {
+    header :global(h1) {
+      font-size: 0.8rem;
+    }
+
+    .tools button {
+      padding-inline: 0.3rem;
     }
   }
 
