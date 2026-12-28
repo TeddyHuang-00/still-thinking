@@ -60,7 +60,7 @@
   /** How long it stays when nobody shows it more. */
   const PATIENCE_MS = 9000
 
-  const stalks: HTMLElement[] = []
+  const stalks: HTMLElement[] = $state([])
   /** The flower that a bee is on, and where that is. It comes and goes over the edge. */
   let bee = $state<{ at: number; x: number; y: number; back: boolean }>()
   let visits = 0

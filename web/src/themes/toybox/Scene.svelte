@@ -9,7 +9,7 @@
   const marbles = $state(
     ['blue', 'green', 'amber'].map((colour) => ({ colour, x: 0, turn: 0, gone: false })),
   )
-  const boxes: Record<string, HTMLElement> = {}
+  const boxes: Record<string, HTMLElement> = $state({})
 
   /** Marbles roll away from the finger, until they fall off the table. */
   function onclick(event: MouseEvent) {
