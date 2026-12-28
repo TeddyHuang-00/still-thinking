@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="" />
+    <title>Still Thinking - juego idle de puzles</title>
+    <meta
+      name="description"
+      content="Un juego idle de puzles, gratis, para cuando tu IA sigue pensando. Saca arena en el Buscaminas y despliega agentes que resuelvan los puzles por ti."
+    />
+    <meta name="robots" content="max-image-preview:large" />
+    <link rel="canonical" href="https://teddyhuang.is-a.dev/still-thinking/es/" />
+    <link rel="alternate" hreflang="en" href="https://teddyhuang.is-a.dev/still-thinking/" />
+    <link rel="alternate" hreflang="zh" href="https://teddyhuang.is-a.dev/still-thinking/zh/" />
+    <link rel="alternate" hreflang="ja" href="https://teddyhuang.is-a.dev/still-thinking/ja/" />
+    <link rel="alternate" hreflang="ko" href="https://teddyhuang.is-a.dev/still-thinking/ko/" />
+    <link rel="alternate" hreflang="es" href="https://teddyhuang.is-a.dev/still-thinking/es/" />
+    <link rel="alternate" hreflang="de" href="https://teddyhuang.is-a.dev/still-thinking/de/" />
+    <link rel="alternate" hreflang="fr" href="https://teddyhuang.is-a.dev/still-thinking/fr/" />
+    <link rel="alternate" hreflang="x-default" href="https://teddyhuang.is-a.dev/still-thinking/" />
+    <!-- The engine is the largest part of all, and a worker asks for it rather late. -->
+    <link
+      rel="preload"
+      as="fetch"
+      type="application/wasm"
+      crossorigin
+      href="/src/engine/pkg/engine_bg.wasm"
+    />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Still Thinking" />
+    <meta property="og:title" content="Still Thinking - juego idle de puzles" />
+    <meta
+      property="og:description"
+      content="Pequeños puzles para cuando la IA piensa. Resuélvelos a mano, o despliega agentes que lo hagan."
+    />
+    <meta property="og:url" content="https://teddyhuang.is-a.dev/still-thinking/es/" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta property="og:locale:alternate" content="ja_JP" />
+    <meta property="og:locale:alternate" content="ko_KR" />
+    <meta property="og:locale:alternate" content="de_DE" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta property="og:image" content="https://teddyhuang.is-a.dev/still-thinking/preview-es.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Las palabras Still Thinking y tres puntos, sobre pequeños tableros de Buscaminas, 2048 y la torre de Hanói"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["VideoGame", "WebApplication"],
+        "name": "Still Thinking",
+        "alternateName": "思考中",
+        "url": "https://teddyhuang.is-a.dev/still-thinking/es/",
+        "description": "Un juego idle de puzles, gratis, para cuando tu IA sigue pensando. Saca arena en el Buscaminas y despliega agentes que resuelvan los puzles por ti.",
+        "image": "https://teddyhuang.is-a.dev/still-thinking/preview-es.png",
+        "inLanguage": ["en", "zh-CN", "ja", "ko", "es", "de", "fr"],
+        "genre": ["Juego idle", "Juego incremental", "Puzles"],
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "gamePlatform": "Web browser",
+        "playMode": "https://schema.org/SinglePlayer",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": 0,
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Nan Huang",
+          "url": "https://teddyhuang.is-a.dev/"
+        },
+        "license": "https://opensource.org/license/mit",
+        "sameAs": "https://github.com/TeddyHuang-00/still-thinking"
+      }
+    </script>
+    <style>
+      /* Only seen where the game takes a while to arrive. */
+      #wait {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        background: #e9ece8;
+        color: #1b222e;
+      }
+      #wait i {
+        width: 0.8rem;
+        height: 0.8rem;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0;
+        animation: think 1.2s ease-in-out 400ms infinite;
+      }
+      #wait i + i {
+        animation-delay: 600ms;
+      }
+      #wait i + i + i {
+        animation-delay: 800ms;
+      }
+      @keyframes think {
+        40% {
+          opacity: 0.9;
+        }
+        80% {
+          opacity: 0;
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        #wait {
+          background: #141922;
+          color: #e8eae5;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="wait" role="status" aria-label="Cargando"><i></i><i></i><i></i></div>
+    <script>
+      // In the colours of the last visit.
+      const ground = JSON.parse(localStorage.getItem('still-thinking:ground'))
+      if (ground) {
+        const { style } = document.getElementById('wait')
+        ;[style.colorScheme, style.background, style.color] = ground
+      }
+    </script>
+    <div id="app"></div>
+    <noscript>
+      <h1>Still Thinking</h1>
+      <p>
+        Empieza con el Buscaminas y un puñado de arena. Resuelve los puzles a mano, o despliega
+        agentes que lo hagan. En qué se convierte la arena y qué puzles vienen después, te toca
+        descubrirlo.
+      </p>
+      <p>
+        El juego funciona en tu navegador y es gratis, sin anuncios ni cuentas. Necesita JavaScript.
+      </p>
+      <p><a href="https://github.com/TeddyHuang-00/still-thinking">Código fuente</a></p>
+    </noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -120,8 +120,8 @@ class Speech {
   #wanted: Voice = { language: 'en', plain: false }
 
   /**
-   * Speaks the language that the player chose, or that of the device. The page under
-   * `zh/` is Chinese for everyone who hasn't chosen.
+   * Speaks the language that the player chose, or that of the device. The page in the
+   * folder of a language speaks that one to everyone who hasn't chosen.
    */
   async start() {
     const chosen = localStorage.getItem(STORAGE_KEY)

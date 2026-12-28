@@ -3,15 +3,18 @@ import { cell, open, test } from './helpers'
 
 const SITE = 'https://teddyhuang.is-a.dev/still-thinking/'
 const pages = [
-  { path: '/', address: SITE, picture: 'preview.png', heading: 'Still Thinking', dig: 'Dig' },
-  {
-    path: '/zh/',
-    address: `${SITE}zh/`,
-    picture: 'preview-zh.png',
-    heading: '思考中',
-    dig: '挖开',
-  },
-]
+  { path: '/', heading: 'Still Thinking', dig: 'Dig' },
+  { path: '/zh/', heading: '思考中', dig: '挖开' },
+  { path: '/ja/', heading: '考え中', dig: '掘る' },
+  { path: '/ko/', heading: '생각 중', dig: '파기' },
+  { path: '/es/', heading: 'Still Thinking', dig: 'Excavar' },
+  { path: '/de/', heading: 'Still Thinking', dig: 'Graben' },
+  { path: '/fr/', heading: 'Still Thinking', dig: 'Creuser' },
+].map((page) => ({
+  ...page,
+  address: SITE + page.path.slice(1),
+  picture: page.path === '/' ? 'preview.png' : `preview-${page.path.slice(1, 3)}.png`,
+}))
 
 for (const { path, address, picture, heading, dig } of pages) {
   test(`${path} tells other sites and search engines what it is`, async ({ page, request }) => {
@@ -33,8 +36,8 @@ for (const { path, address, picture, heading, dig } of pages) {
     expect((await content('description'))!.length).toBeLessThan(160)
     expect(await link('[rel=canonical]')).toEqual([address])
     expect(await content('og:url')).toBe(address)
-    // Both pages have to name both, or neither counts.
-    expect(await link('[rel=alternate]')).toEqual([SITE, `${SITE}zh/`, SITE])
+    // Every page has to name all of them, or none counts.
+    expect(await link('[rel=alternate]')).toEqual([...pages.map(({ address }) => address), SITE])
 
     expect(await content('og:image')).toBe(SITE + picture)
     const image = await (await request.get(`/${picture}`)).body()
@@ -46,7 +49,7 @@ for (const { path, address, picture, heading, dig } of pages) {
   })
 }
 
-test('the sitemap lists both pages', async ({ request }) => {
+test('the sitemap lists all pages', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text()
   const listed = Array.from(sitemap.matchAll(/<loc>(.*)<\/loc>/g), ([, address]) => address)
   expect(listed).toEqual(pages.map(({ address }) => address))

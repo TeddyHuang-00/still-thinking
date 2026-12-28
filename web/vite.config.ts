@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { globSync } from 'node:fs'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
@@ -24,8 +25,8 @@ const signed: Plugin = {
 export default defineConfig({
   // Relative paths, so the build works from any folder on any static host.
   base: './',
-  // The same game twice, so that search engines find it in either language.
-  build: { rolldownOptions: { input: ['index.html', 'zh/index.html'] } },
+  // The same game once for each language, so that search engines find it in all of them.
+  build: { rolldownOptions: { input: globSync('{index,*/index}.html', { exclude: ['dist'] }) } },
   plugins: [svelte(), signed],
   worker: { format: 'es' },
   test: { include: ['src/**/*.test.ts'] },

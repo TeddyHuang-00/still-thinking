@@ -13,7 +13,7 @@ function poor() {
 }
 
 for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox', 'film'])
-  for (const path of ['/', '/zh/'])
+  for (const path of ['/', '/zh/', '/de/'])
     test(`no words in the shop lie on others, ${theme} ${path}`, async ({ page }) => {
       await open(page)
       await loadSave(page, poor())
@@ -22,7 +22,7 @@ for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 
       ).toBeVisible()
       // The game writes itself down when the page is left.
       await page.goto(`${path}?theme=${theme}`)
-      await go(page, path === '/' ? 'Sudoku' : '数独')
+      await go(page, path === '/zh/' ? '数独' : 'Sudoku')
       await expect(page.locator('.sale.dear .extra').first()).toBeVisible()
       const overlaps = await page.locator('.sale').evaluateAll((sales) =>
         sales.flatMap((sale) => {

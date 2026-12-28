@@ -4,9 +4,20 @@ import { readFile } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { createServer } from 'vite'
+import { words } from './pages/words.mjs'
 
 const file = (path) => new URL(`../${path}`, import.meta.url)
-const font = (name) => readFile(file(`src/themes/book/fonts/${name}.woff2`), 'base64')
+/** The styles that tell of the fonts of the book theme, with the fonts inside. */
+async function faces(name) {
+  const path = `src/themes/book/${name}.css`
+  const folder = path.slice(0, path.lastIndexOf('/') + 1)
+  let styles = await readFile(file(path), 'utf8')
+  for (const [link, font] of styles.matchAll(/url\(['"]\.\/([^'"]+)['"]\)/g)) {
+    const data = await readFile(file(folder + font), 'base64')
+    styles = styles.replace(link, `url(data:font/woff2;base64,${data})`)
+  }
+  return styles
+}
 const icon = await readFile(file('public/icon.svg'), 'utf8')
 
 const server = await createServer({
@@ -21,8 +32,6 @@ const { render } = await server.ssrLoadModule('svelte/server')
 const { default: book } = await server.ssrLoadModule('/src/themes/book/index.ts')
 const { cssVariables } = await server.ssrLoadModule('/src/themes/variables.ts')
 const { readCell } = await server.ssrLoadModule('/src/games/mines/cell.ts')
-const { en } = await server.ssrLoadModule('/src/text/en.ts')
-const { zh } = await server.ssrLoadModule('/src/text/zh.ts')
 
 const styles = new Set()
 function piece(component, props) {
@@ -77,19 +86,8 @@ const boards = [
   `<div class="board icon">${icon.replace('rx="6"', '')}</div>`,
 ]
 
-const variables = Object.entries(cssVariables(book, 'light')).map(
-  ([name, value]) => `${name}:${value}`,
-)
-const faces = [
-  ['Besley Variable', await font('besley')],
-  ['Libre Franklin Variable', await font('libre-franklin')],
-  ['Still Thinking Song', await font('song')],
-].map(
-  ([name, data]) => `@font-face { font-family: '${name}'; font-weight: 100 900;
-    src: url(data:font/woff2;base64,${data}) }`,
-)
-const style = `${faces.join('\n')}
-  :root { ${variables.join(';')} }
+const latin = await faces('fonts')
+const style = `${latin}
   * { box-sizing: border-box; margin: 0 }
   body { height: 630px; padding: 50px 76px 54px; display: flex; flex-direction: column;
     color: var(--text); font-family: var(--font-body);
@@ -97,7 +95,7 @@ const style = `${faces.join('\n')}
       var(--edge) right 14px top 0 / 34px 34px repeat-y, var(--background) }
   h1 { display: flex; align-items: baseline; font: 900 112px/1.1 var(--font-display);
     letter-spacing: -.02em; white-space: nowrap }
-  h1:lang(zh) { letter-spacing: .02em }
+  h1:is(:lang(zh), :lang(ja)) { letter-spacing: .02em }
   h1 i { flex: none; width: 17px; height: 17px; margin-left: 13px; background: currentColor }
   h1 i:nth-of-type(1) { margin-left: 20px; opacity: .35 }
   h1 i:nth-of-type(2) { opacity: .65 }
@@ -118,15 +116,19 @@ const style = `${faces.join('\n')}
   .icon { display: block; background: none }
   .icon svg { display: block; width: 100% }`
 
-for (const [path, text, lang] of [
-  ['preview.png', en, 'en'],
-  ['preview-zh.png', zh, 'zh-CN'],
-]) {
+for (const [language, { tag }] of Object.entries(words)) {
+  const { default: text } = await server.ssrLoadModule(`/src/text/${language}/index.ts`)
+  const font = { zh: 'song', ja: 'mincho', ko: 'myeongjo' }[language]
+  const variables = Object.entries(cssVariables(book, book.palettes.light, language)).map(
+    ([name, value]) => `${name}:${value}`,
+  )
   await draw(
-    path,
+    language === 'en' ? 'preview.png' : `preview-${language}.png`,
     1200,
     630,
-    `<!doctype html><html lang="${lang}"><head><style>${style}</style>${[...styles].join('')}</head>
+    `<!doctype html><html lang="${tag}"><head>
+    <style>${style}${font ? await faces(`fonts/${font}`) : ''}:root { ${variables.join(';')} }</style>
+    ${[...styles].join('')}</head>
     <body><h1>${text.title}<i></i><i></i><i></i></h1><p>${text.about.join('<br>')}</p>
     <main>${boards.join('')}</main></body></html>`,
   )

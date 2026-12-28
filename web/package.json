@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "fonts": "node scripts/fonts.mjs",
     "brand": "node scripts/brand.mjs",
+    "pages": "node scripts/pages.mjs",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
