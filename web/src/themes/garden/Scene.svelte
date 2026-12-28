@@ -88,36 +88,39 @@ picture, and that is far too slow without a graphics card. -->
     {/each}
   </svg>
 
+  <!-- What moves is a box around each picture: browsers move those without any work of the page. -->
   {#each clouds as { x, y, size, time } (x)}
-    <svg
+    <span
       class="cloud"
-      viewBox="0 0 100 46"
       style:left="{x}%"
       style:top="{y}%"
       style:width="{size}rem"
       style:animation-duration="{time}s"
     >
-      <path
-        d="M16 44A15 15 0 0 1 17 14.5A21 21 0 0 1 56 10A16 16 0 0 1 80 20A12.5 12.5 0 0 1 84 44Z"
-      />
-    </svg>
+      <svg viewBox="0 0 100 46">
+        <path
+          d="M16 44A15 15 0 0 1 17 14.5A21 21 0 0 1 56 10A16 16 0 0 1 80 20A12.5 12.5 0 0 1 84 44Z"
+        />
+      </svg>
+    </span>
   {/each}
 
   {#each flowers as { x, size, kind }, at (x)}
-    <svg
+    <span
       class="flower"
-      viewBox="-30 -30 60 120"
       style:left="{x}%"
       style:height="{size * 2}rem"
       style:--petal="var(--flower-{kind + 1})"
       style:animation-duration="{5 + chance(at + 7) * 3}s"
       style:animation-delay="-{chance(at + 9) * 6}s"
     >
-      <path class="stem" d="M0 0Q3 40 0 90" />
-      <path class="leaf" d="M1 62Q-20 58 -22 40Q-2 42 1 62ZM2 52Q20 48 23 32Q4 32 2 52Z" />
-      <path class="petals" d={petals(6, 27, 11)} />
-      <circle class="heart" r="7.5" />
-    </svg>
+      <svg viewBox="-30 -30 60 120">
+        <path class="stem" d="M0 0Q3 40 0 90" />
+        <path class="leaf" d="M1 62Q-20 58 -22 40Q-2 42 1 62ZM2 52Q20 48 23 32Q4 32 2 52Z" />
+        <path class="petals" d={petals(6, 27, 11)} />
+        <circle class="heart" r="7.5" />
+      </svg>
+    </span>
   {/each}
 
   {#if breeze && (falls || glows)}
@@ -178,11 +181,20 @@ picture, and that is far too slow without a graphics card. -->
     fill: #fff;
   }
 
-  .cloud {
+  .cloud,
+  .flower {
     position: absolute;
+  }
+
+  .cloud {
+    animation: drift ease-in-out infinite alternate;
+  }
+
+  .cloud svg {
+    display: block;
+    width: 100%;
     fill: var(--cloud);
     filter: drop-shadow(0 3px 5px rgb(20 50 45 / 16%));
-    animation: drift ease-in-out infinite alternate;
   }
 
   @keyframes drift {
@@ -192,12 +204,16 @@ picture, and that is far too slow without a graphics card. -->
   }
 
   .flower {
-    position: absolute;
     bottom: -1.5rem;
-    overflow: visible;
     transform-origin: 50% 100%;
-    filter: drop-shadow(0 2px 3px rgb(20 50 45 / 28%));
     animation: sway ease-in-out infinite alternate;
+  }
+
+  .flower svg {
+    display: block;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 2px 3px rgb(20 50 45 / 28%));
   }
 
   @keyframes sway {
