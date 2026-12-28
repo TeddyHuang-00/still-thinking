@@ -5,7 +5,7 @@ import type { Face } from '../games/nonogram/squares'
 import type { Language } from '../text/speech.svelte'
 import type { Miniatures } from '../ui/miniature'
 import type { PageId } from '../ui/Nav.svelte'
-import type { Option } from './options'
+import type { Option, Value } from './options'
 
 /**
  * A theme is everything that may differ between looks. Code outside
@@ -45,7 +45,7 @@ export interface Theme {
   /** Letters that are fetched only for some languages. */
   letters?: Partial<Record<Language, () => Promise<unknown>>>
   /** Everything heavy that is to be there before the page changes. */
-  files: (language: Language) => string[]
+  files: (language: Language, option: (id: string) => Value) => string[]
   /** The boards of the bots, which not everybody gets to see. */
   miniatures: () => Promise<{ miniatures: Miniatures }>
   /** In every language */
@@ -123,6 +123,8 @@ export interface DeskProps {
   /** The id for the heading. */
   id: string
   name: string
+  /** Of the board, counted from the first one ever. */
+  number: number
   /** Where the game stands in the works, with the number of the board. */
   place: string
   status: string

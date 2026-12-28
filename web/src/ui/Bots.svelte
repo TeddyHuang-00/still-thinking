@@ -52,7 +52,7 @@
       $effect(() => {
         const board = boards[at]
         const size = Math.round(canvas.clientWidth * devicePixelRatio)
-        if (board && artist && size > 0) artist.draw(canvas, picture(board), size)
+        if (board && artist && size > 0) artist.draw(canvas, picture(board), size, at)
       })
     }
   }

@@ -31,7 +31,9 @@ export interface Box {
  */
 export interface Miniatures {
   /** The board itself, where each of the squares is 10 by 10. The pen may go a little beyond. */
-  board: (pen: Pen, game: GameId, columns: number, rows: number) => void
+  board: (pen: Pen, game: GameId, columns: number, rows: number, look: number) => void
+  /** How many different boards there are, if not all look the same. */
+  looks?: number
   /** Room for the edge of a board, as a share of a miniature. */
   edge: number
   mines: (pen: Pen, cell: Cell) => void
@@ -293,22 +295,24 @@ export class Miniaturist {
     })
   }
 
-  draw(canvas: HTMLCanvasElement, picture: Picture, size: number) {
+  /** `at` is the number of the bot, for boards that don't all look the same. */
+  draw(canvas: HTMLCanvasElement, picture: Picture, size: number, at = 0) {
     if ('pegs' in picture) this.#stack(canvas, picture.pegs, size)
-    else this.#lay(canvas, picture, size)
+    else this.#lay(canvas, picture, size, at % (this.miniatures.looks ?? 1))
   }
 
-  #lay(canvas: HTMLCanvasElement, { columns, keys }: Squares, size: number) {
+  #lay(canvas: HTMLCanvasElement, { columns, keys }: Squares, size: number, look: number) {
     const rows = keys.length / columns
     const edge = Math.max(1, Math.round(this.miniatures.edge * size))
     // Whole pixels keep the lines between squares sharp.
     const pixels = Math.floor((size - 2 * edge) / Math.max(columns, rows))
     const [width, height] = [pixels * columns, pixels * rows]
     const [left, top] = [Math.floor((size - width) / 2), Math.floor((size - height) / 2)]
-    const board = this.#once(`board ${size} ${columns} ${rows}`, size, size, (context) => {
+    const board = this.#once(`board ${size} ${columns} ${rows} ${look}`, size, size, (context) => {
       context.translate(left, top)
       context.scale(pixels / 10, pixels / 10)
-      this.miniatures.board(new Pen(context, pixels, this.colours), this.game, columns, rows)
+      const pen = new Pen(context, pixels, this.colours)
+      this.miniatures.board(pen, this.game, columns, rows, look)
     })
 
     const layout = `${size} ${columns} ${rows}`

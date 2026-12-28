@@ -147,6 +147,7 @@
     {game}
     {id}
     name={text.games[game]}
+    {number}
     place={text.place(game, number)}
     {status}
     {bad}

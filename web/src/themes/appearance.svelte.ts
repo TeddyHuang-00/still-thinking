@@ -114,9 +114,11 @@ class Appearance {
       const theme: Theme = await themes[id]()
       this.fetching = FIRST_STEP
       const { language } = speech
+      const changed = kept(theme)
+      const option = (id: string) => changed[id] ?? theme.options![id]!.usual()
       await Promise.all([
         theme.letters?.[language]?.(),
-        ahead(theme.files(language), (share) => {
+        ahead(theme.files(language, option), (share) => {
           if (wish === this.#wish) this.fetching = FIRST_STEP + (1 - FIRST_STEP) * share
         }),
       ])
