@@ -11,7 +11,13 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  use: { baseURL: `http://localhost:${port}`, timezoneId, trace: 'retain-on-failure' },
+  use: {
+    baseURL: `http://localhost:${port}`,
+    timezoneId,
+    trace: 'retain-on-failure',
+    // Tests tell the network what to do, which a cache in between wouldn't notice.
+    serviceWorkers: 'block',
+  },
   projects: [
     { name: 'desktop', use: devices['Desktop Chrome'], testIgnore: '**/touch.spec.ts' },
     { name: 'firefox', use: devices['Desktop Firefox'], testIgnore: '**/touch.spec.ts' },
