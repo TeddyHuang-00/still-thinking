@@ -742,6 +742,7 @@ export const en = {
       'This opens a form on GitHub, where you need an account. The page you are on and your save are filled in, so that others can see just what you see.',
     long: 'Your save is too long for a link, so it will be copied. Paste it into the form.',
     where: 'Page',
+    version: 'Version',
     setup: 'Setup',
     go: 'Go to GitHub',
   },

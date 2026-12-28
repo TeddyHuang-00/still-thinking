@@ -186,12 +186,15 @@ test.describe('a copy in a file', () => {
   })
 })
 
-test('a report comes with the page and the save', async ({ page, context }) => {
+test('a report comes with the page, the version and the save', async ({ page, context }) => {
   await context.route('https://github.com/**', (route) => route.fulfill({ body: 'a form' }))
   await open(page)
   await loadSave(page, busyGame())
   await go(page, 'Hanoi')
+  const version = await page.locator('meta[name="commit"]').getAttribute('content')
+  expect(version).toMatch(/^[0-9a-f]{40}$/)
   await page.getByRole('button', { name: 'Report a problem' }).click()
+  await expect(page.getByRole('dialog')).toContainText(version!.slice(0, 7))
   const [form] = await Promise.all([
     context.waitForEvent('page'),
     page.getByRole('button', { name: 'Go to GitHub' }).click(),
@@ -199,6 +202,7 @@ test('a report comes with the page and the save', async ({ page, context }) => {
   await form.waitForURL('https://github.com/**')
   const fields = new URL(form.url()).searchParams
   expect(fields.get('page')).toBe('Hanoi')
+  expect(fields.get('version')).toBe(version)
   expect(unpack(fields.get('save')!).game.editions.number).toBe(5)
   await expect(page.getByRole('dialog')).toBeHidden()
 })

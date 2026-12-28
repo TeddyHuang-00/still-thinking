@@ -1,6 +1,3 @@
-/** The state of the source that this build comes from. */
-declare const __BUILD__: string
-
 /** Files that a page may go on writing to. Only some browsers can do that. */
 
 interface FileKind {

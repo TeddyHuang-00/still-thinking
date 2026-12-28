@@ -1,25 +1,32 @@
 import { execFileSync } from 'node:child_process'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
+import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
-/** Tells which state of the source a build comes from. */
-function build(): string {
-  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 8)
+/** The state of the source that a build comes from. */
+function commit(): string {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA
   try {
-    const args = ['rev-parse', '--short=8', 'HEAD']
-    return execFileSync('git', args, { stdio: 'pipe' }).toString().trim()
+    return execFileSync('git', ['rev-parse', 'HEAD'], { stdio: 'pipe' }).toString().trim()
   } catch {
     return 'unknown'
   }
 }
 
+/** Writes it into the head of every page, where reports about problems find it, too. */
+const signed: Plugin = {
+  name: 'signed',
+  transformIndexHtml: () => [
+    { tag: 'meta', attrs: { name: 'commit', content: commit() }, injectTo: 'head' },
+  ],
+}
+
 export default defineConfig({
-  define: { __BUILD__: JSON.stringify(build()) },
   // Relative paths, so the build works from any folder on any static host.
   base: './',
   // The same game twice, so that search engines find it in either language.
   build: { rolldownOptions: { input: ['index.html', 'zh/index.html'] } },
-  plugins: [svelte()],
+  plugins: [svelte(), signed],
   worker: { format: 'es' },
   test: { include: ['src/**/*.test.ts'] },
 })

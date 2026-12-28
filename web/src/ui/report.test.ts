@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { linkOf } from './report'
 
-const report = { page: 'Hanoi', setup: 'abc, en', save: 'eJy_-' }
+const report = { page: 'Hanoi', version: 'c0ffee'.repeat(7), setup: 'en', save: 'eJy_-' }
 
 test('a report fills in the form', () => {
   const { href, short } = linkOf(report)

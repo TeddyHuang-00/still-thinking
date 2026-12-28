@@ -10,25 +10,30 @@ const LONGEST = 7800
 
 export interface Report {
   page: string
+  version: string
   setup: string
   save: string
 }
 
 /** The names are those of the fields in `.github/ISSUE_TEMPLATE/problem.yml`. */
-export function linkOf({ page, setup, save }: Report): { href: string; short: boolean } {
+export function linkOf({ save, ...rest }: Report): { href: string; short: boolean } {
   const link = (save: string) => {
-    const fields = new URLSearchParams({ template: 'problem.yml', page, setup, save })
+    const fields = new URLSearchParams({ template: 'problem.yml', ...rest, save })
     return `${SOURCE}/issues/new?${fields}`
   }
   const full = link(save)
   return full.length <= LONGEST ? { href: full, short: true } : { href: link(''), short: false }
 }
 
+/** The commit that the page comes from, as it stands in the head of the page. Pages and their
+ * files arrive together, so this holds for pages out of a cache as well. */
+export const versionOf = (page: Document): string =>
+  page.querySelector<HTMLMetaElement>('meta[name="commit"]')?.content ?? 'unknown'
+
 /** What the game runs on. */
 export function setupOf(language: string): string {
   const { innerWidth, innerHeight, devicePixelRatio } = window
   return [
-    __BUILD__,
     language,
     `${innerWidth} × ${innerHeight} at ${Math.round(devicePixelRatio * 100) / 100}`,
     navigator.userAgent,
