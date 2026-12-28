@@ -24,6 +24,15 @@ export const languages = {
 
 export type Language = keyof typeof languages
 
+/** Marks those that nobody has checked yet who grew up with them. */
+export const unchecked: Partial<Record<Language, string>> = {
+  ja: 'NEW',
+  ko: 'NEW',
+  es: 'nuevo',
+  de: 'neu',
+  fr: 'nouveau',
+}
+
 /** What browsers call them, if not by the name of the folder. */
 const exactly: Partial<Record<Language, string>> = { zh: 'zh-CN' }
 export const tagOf = (language: Language): string => exactly[language] ?? language

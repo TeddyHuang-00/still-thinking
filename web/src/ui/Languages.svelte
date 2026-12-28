@@ -1,7 +1,7 @@
 <script lang="ts">
   import { text } from '../text'
   import { menuWords } from '../text/menu'
-  import { languages, speech, tagOf, type Language } from '../text/speech.svelte'
+  import { languages, speech, tagOf, unchecked, type Language } from '../text/speech.svelte'
   import Button from './Button.svelte'
   import Dialog from './Dialog.svelte'
 
@@ -25,7 +25,8 @@
               speech.choose(language).catch(() => {})
             }}
           >
-            {name}
+            <span>{name}</span>
+            {#if unchecked[language]}<small>{unchecked[language]}</small>{/if}
           </button>
         </li>
       {/each}
@@ -44,6 +45,10 @@
   }
 
   li button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
     width: 100%;
     min-height: 3.25rem;
     padding: 0.5rem 1rem;
@@ -57,6 +62,14 @@
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
+  }
+
+  small {
+    padding: 0.1rem 0.4rem;
+    border: var(--line-width) solid;
+    border-radius: var(--radius);
+    font-size: 0.75rem;
+    line-height: 1.3;
   }
 
   [aria-current] {
