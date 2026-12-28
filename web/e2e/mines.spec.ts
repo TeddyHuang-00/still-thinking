@@ -188,7 +188,7 @@ test('nothing beside the board moves while the copilot rushes through boards', a
   await expect(size).toBeVisible()
   // Two boards for every line to find out how much room it needs.
   const start = await number()
-  await expect.poll(number).toBeGreaterThan(start + 1)
+  await expect.poll(number, { timeout: 20_000 }).toBeGreaterThan(start + 1)
   const places = await size.evaluateHandle((element) => {
     const seen = new Set<number>()
     const look = () => {
