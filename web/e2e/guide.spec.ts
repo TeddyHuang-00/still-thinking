@@ -23,6 +23,17 @@ test('picture cards explain each game once, and again when asked', async ({ page
   await expect(page.getByRole('dialog', { name: 'Hanoi' })).toBeVisible()
 })
 
+test('the cards can be seen at once, however many tools are explained below', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 })
+  await open(page)
+  await loadSave(page, busyGame())
+  await page.getByRole('button', { name: 'How to play' }).click()
+  const cards = page.getByRole('dialog', { name: 'Minesweeper' })
+  await expect(cards.getByRole('listitem').first()).toBeInViewport()
+  await expect(cards.getByRole('button', { name: 'Let’s play' })).toBeInViewport({ ratio: 1 })
+  expect(await cards.evaluate((dialog) => dialog.scrollTop)).toBe(0)
+})
+
 test('a new tool comes with one tip', async ({ page }) => {
   await open(page)
   await loadSave(

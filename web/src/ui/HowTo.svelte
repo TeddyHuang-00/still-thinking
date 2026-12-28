@@ -67,7 +67,7 @@
         {/each}
       </ul>
     {/if}
-    <Button solid onclick={close}>{text.howTo.close}</Button>
+    <div class="close"><Button solid onclick={close}>{text.howTo.close}</Button></div>
   {/snippet}
 </Dialog>
 
@@ -98,6 +98,16 @@
   ol p {
     font-weight: 600;
     line-height: 1.35;
+  }
+
+  /* Within reach, however many tools there are. */
+  .close {
+    position: sticky;
+    bottom: 0;
+    display: grid;
+    margin: 0 -1.25rem -1.25rem;
+    padding: 0.75rem 1.25rem 1.25rem;
+    background: linear-gradient(transparent, var(--background) 0.75rem);
   }
 
   h3 {

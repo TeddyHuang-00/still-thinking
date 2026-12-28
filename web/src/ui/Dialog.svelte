@@ -23,8 +23,17 @@
   let dialog: HTMLDialogElement | undefined
 
   $effect(() => {
+    const before = document.activeElement
     dialog?.showModal()
+    // It scrolls to what gets the focus, which may be the way out at the end.
+    if (dialog) dialog.scrollTop = 0
     engine.pause()
+    // Firefox loses the focus now and then if it is closed very soon.
+    return () => {
+      if (document.activeElement === document.body && before instanceof HTMLElement) {
+        before.focus({ preventScroll: true })
+      }
+    }
   })
 
   /** Does nothing if the dialog was closed in the meantime. */
