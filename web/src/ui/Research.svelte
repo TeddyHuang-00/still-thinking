@@ -13,6 +13,8 @@
   const id = $props.id()
   const offers = $derived(new Map(engine.offers!.map((offer) => [offer.upgrade, offer])))
   const begun = $derived(engine.offers!.some(({ upgrade }) => isResearch(upgrade)))
+  /** Whether there is nothing left to buy of it. */
+  const isDone = (upgrade: Upgrade) => offers.has(upgrade) && !offers.get(upgrade)!.price
   const name = (upgrade: Upgrade) => text.shop.upgrades[upgrade].name
 </script>
 
@@ -22,19 +24,26 @@
     <p>{words.about}</p>
     <div class="tree">
       {#each words.branches as branch (branch.name)}
+        {const done = $derived(branch.upgrades.filter((upgrade) => isDone(upgrade)))}
         <div>
           <h4>{branch.name}</h4>
+          {#if done.length > 0}
+            <ul class="done" aria-label={words.done}>
+              {#each done as upgrade (upgrade)}
+                <li in:arrive><Icon path={icons[upgrade]} />{name(upgrade)}</li>
+              {/each}
+            </ul>
+          {/if}
           <ul>
-            {#each branch.upgrades as upgrade (upgrade)}
+            {#each branch.upgrades.filter((upgrade) => !isDone(upgrade)) as upgrade (upgrade)}
               {const offer = $derived(offers.get(upgrade))}
-              <li class={{ done: offer && !offer.price }}>
-                {#if offer?.price}
+              <li class="row">
+                {#if offer}
                   <Sale {offer} />
                 {:else}
-                  <!-- Things to look forward to, or to be proud of. -->
-                  <span class={['icon', { later: !offer }]}><Icon path={icons[upgrade]} /></span>
+                  <!-- Things to look forward to. -->
+                  <span class="icon"><Icon path={icons[upgrade]} /></span>
                   <strong>{name(upgrade)}</strong>
-                  {#if offer}<small>{words.done}</small>{/if}
                 {/if}
               </li>
             {/each}
@@ -77,7 +86,32 @@
     list-style: none;
   }
 
-  li {
+  /* What there is to be proud of takes little room. */
+  .done {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding-block: 0.5rem;
+  }
+
+  .done li {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.55rem 0.2rem 0.35rem;
+    border: var(--line-width) solid var(--line);
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .done :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--accent);
+  }
+
+  .row {
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -92,23 +126,12 @@
     height: 2.4rem;
     margin-left: 0.4rem;
     border-radius: var(--radius);
-    background: var(--accent);
-    color: var(--on-accent);
-  }
-
-  .later {
-    background: none;
     box-shadow: inset 0 0 0 var(--line-width) var(--line);
     color: var(--text-soft);
   }
 
-  .later + strong {
+  .icon + strong {
     color: var(--text-soft);
     font-weight: 500;
-  }
-
-  small {
-    margin-left: auto;
-    color: var(--text-soft);
   }
 </style>

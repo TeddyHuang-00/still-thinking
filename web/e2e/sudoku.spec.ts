@@ -114,7 +114,8 @@ test('research is bought from its own tree', async ({ page }) => {
     }),
   )
   await upgrade(page, 'studyLines').click()
-  await expect(research.getByText('Done')).toHaveCount(1)
+  const done = research.getByRole('list', { name: 'Done' }).getByRole('listitem')
+  await expect(done).toHaveCount(1)
   await expect(upgrade(page, 'studyPairs')).toBeVisible()
   await page.getByText('6 × 6').click()
   await expect(page.getByRole('grid', { name: 'Sudoku grid, 6 by 6' })).toBeVisible()
