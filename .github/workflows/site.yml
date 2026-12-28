@@ -4,6 +4,8 @@ name: Site
 on:
   push:
     branches: [main]
+    # Nothing in these gets published or tested.
+    paths-ignore: ["**.md", .github/renovate.json]
   pull_request:
   workflow_dispatch:
 
@@ -49,12 +51,15 @@ jobs:
 
   web:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    outputs:
+      start: ${{ steps.clock.outputs.start }}
     defaults:
       run:
         working-directory: web
     steps:
-      - run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
+      - id: clock
+        run: echo "start=$(date +%s)" >> "$GITHUB_OUTPUT"
         working-directory: .
       - uses: actions/checkout@v7.0.1
       - uses: dtolnay/rust-toolchain@stable
@@ -73,29 +78,76 @@ jobs:
       - run: pnpm build
       - run: pnpm check
       - run: pnpm test
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: site
+          path: web/dist
+          retention-days: 7
+
+  # Tests the very files that are published, on several machines at once.
+  browsers:
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: site
+          path: web/dist
       - run: pnpm exec playwright install --with-deps chromium firefox
       # A loudspeaker that doesn't exist. Without any, Firefox never plays a note.
       - run: sudo apt-get install -y pulseaudio && pulseaudio --start --exit-idle-time=-1
-      # Tests the very files that are published.
-      - run: pnpm e2e
+      - run: pnpm e2e --shard=${{ matrix.part }}/${{ strategy.job-total }}
         env:
           BUILT: 1
       - uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:
-          name: traces
+          name: traces-${{ matrix.part }}
           path: web/test-results
           retention-days: 7
-      # Whoever has the game open goes on with the files of an earlier release.
-      - run: node scripts/keep.mjs
-        if: github.event_name != 'pull_request'
+
+  # Whoever has the game open goes on with the files of an earlier release.
+  keep:
+    needs: web
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: lts/*
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: site
+          path: web/dist
+      - run: node web/scripts/keep.mjs
+        env:
+          START: ${{ needs.web.outputs.start }}
       - uses: actions/upload-pages-artifact@v5.0.1
-        if: github.event_name != 'pull_request'
         with:
           path: web/dist
 
   publish:
-    needs: [format, engine, web]
+    needs: [format, engine, web, browsers, keep]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
