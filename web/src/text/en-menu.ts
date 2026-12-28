@@ -44,6 +44,8 @@ export const en = {
   privacy: 'No ads, no tracking, no account. Your game stays in this browser.',
   source: 'Free and open source, under the MIT licence.',
   code: 'Source code',
+  version: (number: number) => `Version ${number}`,
+  commit: (short: string) => `The source code of this version, ${short}`,
   save: {
     heading: 'Your save',
     about: 'The game saves itself in this browser after every move.',

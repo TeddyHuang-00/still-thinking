@@ -3,8 +3,10 @@
   import { games } from '../engine/games'
   import { text } from '../text'
   import { menuWords } from '../text/menu'
+  import { latest, newest } from '../releases/news'
   import { sound } from '../sound/sound.svelte'
-  import { withAlbum } from '../text/speech.svelte'
+  import { day } from '../text/format'
+  import { speech, withAlbum } from '../text/speech.svelte'
   import { appearance } from '../themes/appearance.svelte'
   import { RANDOM, type Choice as Look } from '../themes'
   import { previews } from '../themes/previews'
@@ -15,7 +17,7 @@
   import './Fetching.svelte'
   import { keysOf } from './keys'
   import { menu, type MenuTab } from './menu.svelte'
-  import { SOURCE } from './report'
+  import { SOURCE, versionOf } from './report'
   import Notations from './Notations.svelte'
   import Save from './Save.svelte'
   import Slider from './Slider.svelte'
@@ -33,6 +35,7 @@
   let { onclose, oncompare, onnews }: Props = $props()
 
   const words = $derived(menuWords)
+  const commit = versionOf(document)
   /** Without a keyboard, its keys are of no use. */
   const touch = matchMedia('(hover: none), (pointer: coarse)').matches
   const tabs = $derived.by((): Partial<Record<MenuTab, string>> => {
@@ -190,7 +193,30 @@
           {words.source}
           <a class="source" href={SOURCE} target="_blank" rel="noopener">{words.code}</a>
         </p>
-        <div><Button onclick={onnews}>{text.news.all}</Button></div>
+        <div class="version">
+          <div>
+            <strong>{words.version(latest)}</strong>
+            {#await newest() then { name, date }}
+              <span>{name[speech.language]}</span>
+              <small>
+                <time datetime={date}>{day(date)}</time>
+                {#if commit !== 'unknown'}
+                  {const short = commit.slice(0, 7)}
+                  <a
+                    class="source"
+                    href="{SOURCE}/commit/{commit}"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={words.commit(short)}
+                  >
+                    {short}
+                  </a>
+                {/if}
+              </small>
+            {:catch}{commit.slice(0, 7)}{/await}
+          </div>
+          <Button onclick={onnews}>{text.news.all}</Button>
+        </div>
       </section>
     {/if}
   {/snippet}
@@ -284,6 +310,27 @@
     gap: 0.45rem;
     padding-left: 0.7rem;
     border-left: 4px solid var(--accent);
+  }
+
+  .version {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .version span {
+    margin-left: 0.35rem;
+  }
+
+  .version small {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    min-height: 2.2rem;
+    color: var(--text-soft);
+    font-size: 0.875rem;
   }
 
   /* Easy to hit with a thumb. */

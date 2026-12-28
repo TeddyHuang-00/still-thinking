@@ -31,6 +31,9 @@ const versions = Object.keys(files)
 /** The last version that has news. */
 export const latest = versions[0]!
 
+/** What came with that one. */
+export const newest = async (): Promise<News> => (await files[`./${latest}/news.ts`]!()).default
+
 /** The news of every version after this one, newest first. */
 export const newsSince = (version: number): Promise<News[]> =>
   Promise.all(

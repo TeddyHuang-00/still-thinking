@@ -42,6 +42,8 @@ export const zh: MenuWords = {
   privacy: '没有广告，没有追踪，不用注册。你的进度只存在这个浏览器里。',
   source: '免费开源，采用 MIT 许可证。',
   code: '源代码',
+  version: (number) => `版本\u00a0${number}`,
+  commit: (short) => `这个版本的源代码，${short}`,
   save: {
     heading: '存档',
     about: '每走一步，游戏都会自动存在这个浏览器里。',

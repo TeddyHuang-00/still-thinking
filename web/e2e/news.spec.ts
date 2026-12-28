@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, type Page } from '@playwright/test'
 import { loadSave, open, openMenu, pack, test } from './helpers'
@@ -66,6 +66,23 @@ test('somebody new has nothing to catch up with', async ({ page }) => {
   await page.reload()
   await expect(page.locator('[data-cell="0"]')).toBeVisible()
   await expect(news(page)).toBeHidden()
+})
+
+test('the menu tells which version this is', async ({ page }) => {
+  await open(page)
+  await openMenu(page, 'About')
+  const versions = readdirSync(join(import.meta.dirname, '../src/releases')).filter((name) =>
+    /^\d+$/.test(name),
+  )
+  // None of them may be left out.
+  expect(versions.map(Number).sort((a, b) => a - b)).toEqual(versions.map((_, at) => at + 1))
+  const about = page.getByRole('dialog')
+  await expect(about.getByText(`Version ${versions.length}`, { exact: true })).toBeVisible()
+  const commit = await page.locator('meta[name="commit"]').getAttribute('content')
+  await expect(about.getByRole('link', { name: commit!.slice(0, 7) })).toHaveAttribute(
+    'href',
+    `https://github.com/TeddyHuang-00/still-thinking/commit/${commit}`,
+  )
 })
 
 test('the news can be read again', async ({ page }) => {
