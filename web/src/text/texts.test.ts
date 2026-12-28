@@ -161,7 +161,9 @@ test.each([
     ([path, one]) =>
       trade.test(one) &&
       // The game itself has versions, and jokes stay jokes.
-      !/^\.text\.(update|unreadable|news)|\.stamps\.\w+\.(name|quip)$|\.secrets\./.test(path),
+      !/^\.text\.(update|unreadable|news|report)|\.stamps\.\w+\.(name|quip)$|\.secrets\./.test(
+        path,
+      ),
   )
   expect(left).toEqual([])
 })
