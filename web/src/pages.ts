@@ -1,5 +1,6 @@
 import type { Component } from 'svelte'
 import { speech } from './text/speech.svelte'
+import { needIcons } from './ui/icons'
 import type { PageId } from './ui/Nav.svelte'
 
 /** The pages that nobody needs in the first minutes, so that the game starts quickly. */
@@ -20,7 +21,7 @@ const loaded = new Map<PageId, Promise<Component>>()
 export function load(page: keyof typeof later): Promise<Component> {
   const before = loaded.get(page)
   if (before) return before
-  const loading = Promise.all([later[page](), speech.need('later')]).then(
+  const loading = Promise.all([later[page](), speech.need('later'), needIcons()]).then(
     ([module]) => module.default,
   )
   loaded.set(page, loading)
