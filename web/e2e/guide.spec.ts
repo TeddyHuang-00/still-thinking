@@ -1,5 +1,16 @@
 import { expect } from '@playwright/test'
-import { almostSolved, busyGame, cell, go, loadSave, open, stock, test, upgrade } from './helpers'
+import {
+  almostSolved,
+  busyGame,
+  cell,
+  go,
+  loadSave,
+  open,
+  openMenu,
+  stock,
+  test,
+  upgrade,
+} from './helpers'
 
 test('picture cards explain each game once, and again when asked', async ({ page }) => {
   await page.goto('/')
@@ -121,4 +132,15 @@ test('the agents stay right under the board, however long the shop is', async ({
   await page.getByRole('button', { name: /^Show \d+ more$/ }).click()
   await expect(page.locator('[data-upgrade].tool').nth(5)).toBeVisible()
   expect((await edges('main .bots')).top).toBeCloseTo(before.top, 1)
+})
+
+test('a dialog stays where it was scrolled to while the game goes on', async ({ page }) => {
+  await open(page)
+  await loadSave(page, busyGame({ helping: true }))
+  await expect(page.getByRole('navigation').getByRole('button', { name: 'Snake' })).toBeVisible()
+  await openMenu(page)
+  const menu = page.getByRole('dialog', { name: 'Menu' })
+  await menu.evaluate((dialog) => (dialog.scrollTop = 200))
+  await page.waitForTimeout(1000)
+  expect(await menu.evaluate((dialog) => dialog.scrollTop)).toBe(200)
 })

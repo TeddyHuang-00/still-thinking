@@ -1,3 +1,4 @@
+import { untrack } from 'svelte'
 import type {
   Absence,
   Action,
@@ -111,7 +112,8 @@ class EngineClient {
 
   /** Stops what moves by itself, for when the player looks elsewhere. */
   pause() {
-    if (this.snake?.board.status === 'live') this.act({ snake: 'pause' })
+    // An effect that asks for this must not run again with every step of the snake.
+    if (untrack(() => this.snake?.board.status) === 'live') this.act({ snake: 'pause' })
   }
 
   /** Asks for every step of the snake for as long as it can be seen. */
