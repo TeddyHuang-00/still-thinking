@@ -228,10 +228,15 @@
 
   :root[data-theme='research'] nav button {
     min-height: 2.75rem;
-    padding: 0.3rem clamp(0.4rem, 2.2vw - 0.65rem, 0.75rem);
+    padding: 0.3rem clamp(0.35rem, 2.2vw - 0.7rem, 0.75rem);
     border-bottom-width: 3px;
     font-size: clamp(1rem, 2vw, 1.1rem);
     white-space: nowrap;
+  }
+
+  /* Names are longest in French. */
+  :root[data-theme='research']:lang(fr) nav button {
+    padding-inline: clamp(0.2rem, 2.2vw - 0.9rem, 0.75rem);
   }
 
   /* Something can be bought there: see the note. */

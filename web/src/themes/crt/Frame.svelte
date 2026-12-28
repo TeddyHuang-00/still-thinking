@@ -29,6 +29,9 @@
     if (target) onturn(target.id)
     else void shell.run('help')
   }
+
+  /** Kana and hangul are twice as wide as other letters. Chinese names are short enough. */
+  const width = (name: string) => name.length + (name.match(/[ぁ-ヿ가-힣]/g)?.length ?? 0)
 </script>
 
 <svelte:window {onkeydown} />
@@ -70,7 +73,7 @@
               onclick={() => onturn(id)}
             >
               <i aria-hidden="true">{KEYS[at]}</i>
-              <span class={{ short: folders[id].length < name.length }} data-short={folders[id]}>
+              <span class={{ short: folders[id].length < width(name) }} data-short={folders[id]}>
                 <span class="name">{name}</span>{#if hint && id !== page}<b aria-hidden="true">
                     *
                   </b>{/if}

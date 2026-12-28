@@ -63,6 +63,12 @@
     padding-inline: clamp(0.45rem, 1.1vw, 0.9rem);
   }
 
+  @media (min-width: 48rem) and (max-width: 60rem) {
+    .many button:is(:lang(de), :lang(es), :lang(fr)) {
+      padding-inline: 0.3rem;
+    }
+  }
+
   .icon {
     display: none;
   }

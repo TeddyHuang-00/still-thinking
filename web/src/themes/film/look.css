@@ -739,27 +739,6 @@
   & .sale .name {
     font-size: 1.12rem;
     font-weight: 600;
-    overflow-wrap: anywhere;
-  }
-
-  /* What it does has all the width that the note at the end leaves, whatever the price. */
-  & .sale .below {
-    display: flex;
-    grid-column: 1 / -1;
-    gap: 0.75rem;
-    justify-content: space-between;
-  }
-
-  & .sale.tool .below {
-    grid-column: 2 / -1;
-  }
-
-  & .sale .effect {
-    min-width: 0;
-  }
-
-  & .sale .extra {
-    flex: none;
   }
 
   & .sale b {

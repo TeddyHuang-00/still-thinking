@@ -65,19 +65,21 @@
   {#if offer.tool}
     <span class="icon"><Icon path={icons[offer.upgrade]} /></span>
   {/if}
-  <span class="name">{sold.name}</span>
-  <span class="price">
-    {#each costs(price) as resource (resource)}
-      <b style:--accent="var(--{madeBy[resource]}-accent)">
-        {text.price(price[resource])}
-        {text.within(text.stock[resource])}
-      </b>
-    {:else}
-      <b>{words.free}</b>
-    {/each}
+  <span class="above">
+    <span class="name">{sold.name}</span>
+    <span class="price">
+      {#each costs(price) as resource (resource)}
+        <b style:--accent="var(--{madeBy[resource]}-accent)">
+          {text.price(price[resource])}
+          {text.within(text.stock[resource])}
+        </b>
+      {:else}
+        <b>{words.free}</b>
+      {/each}
+    </span>
   </span>
   <span class="below">
-    <span class={['effect', { wide: !queued && !note }]}>{sold.effect(offer.now, offer.next)}</span>
+    <span class="effect">{sold.effect(offer.now, offer.next)}</span>
     {#if queued || note}
       <span class="extra">
         {#if queued}<strong>{words.queue.listed(offer.tool)}</strong>{/if}
@@ -92,7 +94,7 @@
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.1rem 0.75rem;
     width: 100%;
     padding: 0.55rem 0.4rem;
@@ -108,7 +110,7 @@
   }
 
   .tool {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
   .flash {
@@ -129,11 +131,26 @@
     color: var(--on-accent);
   }
 
+  .above,
+  .below {
+    display: flex;
+    justify-content: space-between;
+    column-gap: 0.75rem;
+  }
+
+  /* The price goes below a name whose longest word leaves no room for it. */
+  .above {
+    flex-wrap: wrap;
+  }
+
   .name {
+    flex: 1;
+    min-width: min-content;
     font-weight: 700;
   }
 
   .price {
+    margin-inline-start: auto;
     font-variant-numeric: tabular-nums;
     text-align: end;
     white-space: nowrap;
@@ -147,22 +164,19 @@
     font-weight: 700;
   }
 
-  /* A theme may lay out both by themselves. */
-  .below {
-    display: contents;
-  }
-
   .effect,
   .extra {
     color: var(--text-soft);
     font-size: 0.9rem;
   }
 
-  .effect.wide {
-    grid-column-end: span 2;
+  /* What it does has all the width that the note at the end leaves, whatever the price. */
+  .effect {
+    min-width: 0;
   }
 
   .extra {
+    flex: none;
     font-variant-numeric: tabular-nums;
     text-align: end;
     white-space: nowrap;

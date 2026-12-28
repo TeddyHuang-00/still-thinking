@@ -272,8 +272,10 @@
   }
 
   .branch button {
-    display: grid;
-    grid-template-columns: 1fr auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    justify-content: end;
     gap: 0.2rem 0.75rem;
     padding: 0.7rem 0.8rem;
     border: calc(var(--line-width) * 1.5) solid var(--outline);
@@ -285,7 +287,10 @@
     touch-action: manipulation;
   }
 
+  /* The price goes below a name whose longest word leaves no room for it. */
   .branch .name {
+    flex: 1;
+    min-width: min-content;
     font-weight: 700;
   }
 
@@ -294,7 +299,7 @@
   }
 
   .branch .about {
-    grid-column: 1 / -1;
+    flex: 1 0 100%;
     font-size: 0.93rem;
   }
 
@@ -368,7 +373,7 @@
 
   @media (min-width: 48rem) {
     .tree {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     /* What is for everybody lies across the three ways to play. */
@@ -382,15 +387,11 @@
     .branch:first-child > .about {
       grid-column: 1 / -1;
     }
-
-    .branch:first-child button {
-      align-content: start;
-    }
   }
 
   @media (min-width: 72rem) {
     section {
-      grid-template-columns: 20rem 1fr;
+      grid-template-columns: 20rem minmax(0, 1fr);
       gap: var(--gap, 3rem);
     }
   }

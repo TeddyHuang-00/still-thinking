@@ -416,32 +416,8 @@
     border-radius: inherit;
   }
 
-  /* What it does has all the width that the note at the end leaves, whatever the price. */
   & .sale {
     column-gap: 0.5rem;
-  }
-
-  & .sale .below {
-    display: flex;
-    gap: 0.75rem;
-    grid-column: 1 / -1;
-    justify-content: space-between;
-  }
-
-  & .sale.tool .below {
-    grid-column: 2 / -1;
-  }
-
-  & .sale .effect {
-    min-width: 0;
-  }
-
-  & .sale .extra {
-    flex: none;
-  }
-
-  & .sale .name {
-    overflow-wrap: anywhere;
   }
 
   & .sale .icon {

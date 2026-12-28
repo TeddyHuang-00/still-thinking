@@ -12,7 +12,9 @@ function poor() {
   return pack(save)
 }
 
-for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox', 'film'])
+const looks = ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox', 'film']
+
+for (const theme of looks)
   for (const path of ['/', '/zh/', '/de/'])
     test(`no words in the shop lie on others, ${theme} ${path}`, async ({ page }) => {
       await open(page)
@@ -44,3 +46,32 @@ for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 
       )
       expect(overlaps).toEqual([])
     })
+
+for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
+  test(`no page is wider than its window, ${path}`, async ({ page }) => {
+    test.setTimeout(120_000)
+    await open(page)
+    await loadSave(page, poor())
+    await expect(page.getByRole('navigation').getByRole('button', { name: 'Sudoku' })).toBeVisible()
+    const wide: string[] = []
+    for (const theme of looks) {
+      await page.goto(`${path}?theme=${theme}`)
+      await expect(page.locator('nav button').last()).toBeVisible()
+      for (const width of [320, 768, 1152]) {
+        await page.setViewportSize({ width, height: 900 })
+        for (const which of ['first', 'last']) {
+          await page.evaluate((which) => {
+            const pages = [...document.querySelectorAll<HTMLElement>('nav button:not(.help)')]
+            pages.at(which === 'first' ? 0 : -1)!.click()
+          }, which)
+          const over = () =>
+            page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth))
+          await expect
+            .poll(over, { timeout: 2000 })
+            .toBe(0)
+            .catch(async () => wide.push(`${theme} ${width} ${which}: ${await over()}`))
+        }
+      }
+    }
+    expect(wide).toEqual([])
+  })

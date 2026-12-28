@@ -173,6 +173,7 @@
 
   ol {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.6rem;
     padding: 0;
     list-style: none;
@@ -180,6 +181,7 @@
 
   li {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
     padding: 0.7rem 0.8rem 0.5rem;
     border: calc(var(--line-width) * 1.5) solid var(--outline);

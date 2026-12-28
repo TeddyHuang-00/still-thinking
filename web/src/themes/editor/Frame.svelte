@@ -477,6 +477,14 @@
 
   /* The heading right below says it as well. */
   @container (max-width: 30rem) {
+    .many button {
+      min-width: 0;
+    }
+
+    .many [aria-current] {
+      padding-inline: calc(0.3rem + 7px);
+    }
+
     .many [aria-current] .name {
       position: absolute;
       width: 1px;

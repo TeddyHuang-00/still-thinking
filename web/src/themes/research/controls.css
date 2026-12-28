@@ -207,13 +207,14 @@
 
 /* No line begins with a comma. */
 :root[data-theme='research'] .chips li {
-  display: inline;
+  display: inline-block;
   white-space: nowrap;
 }
 
+/* Keeps the space at its end, if there is one. */
 :root[data-theme='research'] .chips li:not(:last-child)::after {
   content: var(--comma) / '';
-  white-space: normal;
+  white-space: pre;
 }
 
 :root[data-theme='research'] .chips button {

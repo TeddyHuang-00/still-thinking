@@ -14,7 +14,7 @@
   let { stock, rates, known }: Props = $props()
 </script>
 
-<dl class={{ many: known.length > 4, five: known.length === 5 }}>
+<dl class={{ many: known.length > 4, five: known.length === 5, most: known.length > 6 }}>
   {#each known as name (name)}
     <div style:--accent="var(--{madeBy[name]}-accent)">
       <dt>{text.stock[name]}</dt>
@@ -109,13 +109,20 @@
     }
   }
 
-  /* As many in a row as there is room for. */
+  /* In rows of their own, as many in each as there is room for. */
   @media (min-width: 48rem) and (max-width: 71.99rem) {
     .many {
       display: grid;
-      flex: 1;
+      flex: 1 1 100%;
       grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
       gap: 0.5rem;
+    }
+  }
+
+  /* Two even rows look better than a single one that is left over. */
+  @media (min-width: 48rem) and (max-width: 57.99rem) {
+    .most {
+      grid-template-columns: repeat(4, 1fr);
     }
   }
 
