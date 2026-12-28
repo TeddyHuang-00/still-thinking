@@ -13,6 +13,7 @@
   import { SOURCE } from './report'
   import Save from './Save.svelte'
   import Slider from './Slider.svelte'
+  import { update } from './update.svelte'
 
   interface Props {
     onclose: () => void
@@ -65,6 +66,12 @@
 
 <Dialog heading={words.open} {onclose} size="wide" long>
   {#snippet children(close)}
+    {#if update.ready}
+      <div class="update">
+        <p>{text.update.body}</p>
+        <Button solid onclick={() => update.load()}>{text.update.action}</Button>
+      </div>
+    {/if}
     <div class="choices">
       <Choice
         legend={words.language}
@@ -149,6 +156,14 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem 2rem;
+  }
+
+  .update {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
   }
 
   .themes {

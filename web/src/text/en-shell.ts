@@ -49,6 +49,7 @@ export const en = {
   bought: (things: number) =>
     things === 1 ? 'Bought 1 thing.' : `Bought ${count(things)} things.`,
   tooDear: 'Too expensive for now.',
+  updating: 'Getting the newest version.',
   on: 'on',
   off: 'off',
   agents: (many: number) => (many === 1 ? '1 agent' : `${count(many)} agents`),
@@ -125,6 +126,7 @@ export const en = {
     mode: 'change its colours',
     lang: 'change the language',
     mute: 'sound on or off',
+    update: 'get the newest version of the game',
     history: 'what you typed',
     clear: 'an empty screen',
     exit: 'back to paper',

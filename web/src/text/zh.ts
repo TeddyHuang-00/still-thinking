@@ -628,6 +628,12 @@ export const zh: Text = {
     body: '进度已经保存。检查一下网络，然后刷新。',
     action: '刷新',
   },
+  update: {
+    heading: '新版本',
+    body: '游戏有新版本了，刷新一下就好，进度不会丢。',
+    action: '刷新',
+    later: '稍后',
+  },
   menu: {
     open: '菜单',
     close: '关闭',

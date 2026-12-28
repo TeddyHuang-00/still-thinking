@@ -1,5 +1,5 @@
 /**
- * For pages that ask for files of an older release, which may be gone. The game is saved
+ * For pages that are older than the release, whose files may be gone. The game is saved
  * after every move, so nothing gets lost by starting it again.
  */
 
@@ -12,19 +12,27 @@ const buildOf = (page: Document) =>
 /** Gets the page past the cache, which is where a reload looks first on some devices. */
 const refetch = () => fetch(location.href, { cache: 'reload' })
 
-/** Starts the game again if there is a newer version of it, or `anyway`. */
-export async function renew(anyway = false) {
-  if (anyway) {
-    await refetch().catch(() => {})
-    return location.reload()
-  }
+/** The builds that this tab has moved on from. Caches may still give them out now and then. */
+const left = (): string[] => JSON.parse(sessionStorage.getItem(KEY) ?? '[]')
+
+/** Whether there is a newer version of the game than the one that is running. */
+export async function isOutdated(): Promise<boolean> {
   const response = await refetch()
-  if (!response.ok) return
+  if (!response.ok) throw new Error(`The page is missing: ${response.status}`)
   const next = buildOf(new DOMParser().parseFromString(await response.text(), 'text/html'))
   const current = buildOf(document)
-  const left: string[] = JSON.parse(sessionStorage.getItem(KEY) ?? '[]')
-  // Caches may still give out the old page now and then.
-  if (!next || !current || next === current || left.includes(next)) return
-  sessionStorage.setItem(KEY, JSON.stringify([...left, current]))
+  return Boolean(next && current) && next !== current && !left().includes(next!)
+}
+
+/** Starts the game again if there is a newer version of it. */
+export async function renew() {
+  if (!(await isOutdated())) return
+  sessionStorage.setItem(KEY, JSON.stringify([...left(), buildOf(document)]))
+  location.reload()
+}
+
+/** Starts the game again in any case. */
+export async function restart() {
+  await refetch().catch(() => {})
   location.reload()
 }

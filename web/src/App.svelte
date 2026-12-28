@@ -15,7 +15,7 @@
   import Mines from './games/mines/Mines.svelte'
   import { load } from './pages'
   import { latest } from './releases/news'
-  import { renew } from './renew'
+  import { restart } from './renew'
   import { sound } from './sound/sound.svelte'
   import { text } from './text'
   import { speech } from './text/speech.svelte'
@@ -31,6 +31,7 @@
   import { met } from './ui/memory'
   import { listen } from './ui/secrets'
   import { soldOn } from './ui/shop'
+  import { update } from './ui/update.svelte'
 
   const SPEAKER = 'M4 9.5h3.5L12 5.5v13l-4.5-4H4z'
   const SOUNDING = `${SPEAKER}M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11`
@@ -124,7 +125,12 @@
             },
           ]
         : []),
-      { id: 'menu', name: menu.open, hint: fileNeedsHelp, press: () => (dialog = 'menu') },
+      {
+        id: 'menu',
+        name: menu.open,
+        hint: fileNeedsHelp || update.ready,
+        press: () => (dialog = 'menu'),
+      },
     ]
   })
 
@@ -184,7 +190,7 @@
     {:else if phase.name === 'crashed'}
       <Notice heading={text.crashed.heading} body={text.crashed.body}>
         {#snippet actions()}
-          <Button solid onclick={() => renew(true)}>{text.crashed.action}</Button>
+          <Button solid onclick={restart}>{text.crashed.action}</Button>
         {/snippet}
       </Notice>
     {:else if engine.mines && engine.build}
@@ -198,7 +204,7 @@
         {:catch}
           <Notice heading={text.missing.heading} body={text.missing.body}>
             {#snippet actions()}
-              <Button solid onclick={() => renew(true)}>{text.missing.action}</Button>
+              <Button solid onclick={restart}>{text.missing.action}</Button>
             {/snippet}
           </Notice>
         {/await}

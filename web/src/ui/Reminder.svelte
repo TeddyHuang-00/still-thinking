@@ -1,4 +1,5 @@
-<!-- Offers a copy in a file once there is something to lose, and says when it needs help. -->
+<!-- Tells of a newer version. Offers a copy in a file once there is something to lose, and
+     says when it needs help. -->
 <script lang="ts" module>
   import { engine } from '../engine/client.svelte'
   import { remembered } from './memory'
@@ -20,16 +21,23 @@
   import Button from './Button.svelte'
   import { allow, canLink, create, download } from './file'
   import { descend } from './motion'
+  import { update } from './update.svelte'
 
   const words = text.save.file
   const { file } = $derived(engine)
   const offers = $derived(file.is === 'none' && stage() > last)
   const asks = $derived(file.is === 'asleep' && !told)
   let held = $state(false)
+  /** Whether somebody has done anything since the game is out of date. */
+  let here = $state(false)
 
   function answer() {
     last = stage()
     answered.set(Array.from({ length: last }, (_, at) => String(at)))
+  }
+
+  function come() {
+    here = update.asks
   }
 
   async function accept() {
@@ -38,7 +46,14 @@
   }
 
   $effect(() => {
-    if (!(offers || asks) || held) return
+    if (!update.asks) here = false
+    if (!here || held) return
+    const leaving = setInterval(() => document.hidden || update.rest(), STAY_MS)
+    return () => clearInterval(leaving)
+  })
+
+  $effect(() => {
+    if (!(offers || asks) || held || update.asks) return
     const leaving = setInterval(() => {
       if (document.hidden) return
       if (offers) answer()
@@ -53,14 +68,23 @@
   })
 </script>
 
-{#if offers || asks}
+<!-- Whoever comes back after hours should still find it. -->
+<svelte:window onpointermove={come} onpointerdown={come} onkeydown={come} />
+
+{#if update.asks || offers || asks}
   <aside
     transition:descend
-    aria-label={text.save.heading}
+    aria-label={update.asks ? text.update.heading : text.save.heading}
     onpointerenter={() => (held = true)}
     onpointerleave={() => (held = false)}
   >
-    {#if file.is === 'asleep'}
+    {#if update.asks}
+      <p role="status">{text.update.body}</p>
+      <div>
+        <Button solid onclick={() => update.load()}>{text.update.action}</Button>
+        <Button onclick={() => update.rest()}>{text.update.later}</Button>
+      </div>
+    {:else if file.is === 'asleep'}
       <p>{words.asleep(file.file)}</p>
       <div>
         <Button solid onclick={() => allow(file.handle)}>{words.allow}</Button>

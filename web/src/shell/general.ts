@@ -13,6 +13,7 @@ import type { PageLink, Tool } from '../themes/types'
 import type { PageId } from '../ui/Nav.svelte'
 import { costs, soldOn } from '../ui/shop'
 import { tips } from '../ui/tips.svelte'
+import { update } from '../ui/update.svelte'
 import { choose, find, plain } from './choose'
 import { folders } from './folders'
 import { hookCommands } from './hooks'
@@ -512,6 +513,15 @@ export function general(shell: Shell): Command[] {
       },
     },
     { name: 'mute', also: ['unmute', 'sound'], about: say.about.mute, run: () => sound.toggle() },
+    {
+      name: 'update',
+      also: ['upgrade'],
+      about: say.about.update,
+      run: () => {
+        void update.load()
+        return say.updating
+      },
+    },
     {
       name: 'history',
       about: say.about.history,

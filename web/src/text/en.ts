@@ -711,6 +711,13 @@ export const en = {
     body: 'Your progress is saved. Check your connection, then reload.',
     action: 'Reload',
   },
+  /** For those who keep the game open for days. */
+  update: {
+    heading: 'New version',
+    body: 'There is a newer version of the game. Your progress comes along.',
+    action: 'Refresh',
+    later: 'Later',
+  },
   menu: {
     open: 'Menu',
     close: 'Close',
