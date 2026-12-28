@@ -8,9 +8,9 @@ English | [简体中文](README.zh-CN.md)
 
 Small puzzles for while your AI is still thinking. It starts with Minesweeper and a handful of sand. What comes of it, and which puzzles follow, is for you to find out. Solve them by hand, or deploy agents that do. It is an idle, incremental game, so there is always something to come back to.
 
-It runs entirely in the browser, on a computer or a phone, in English and Chinese, with chiptunes that grow along with the game. There are no ads, no tracking and no account. Your progress stays in your browser, and in a file of yours if you like. More is on its way, and larger updates are announced as [releases](https://github.com/TeddyHuang-00/still-thinking/releases).
+It runs entirely in the browser, on a computer or a phone, with chiptunes that grow along with the game. It speaks English, Chinese, Japanese, Korean, Spanish, German and French. There are no ads, no tracking and no account. Your progress stays in your browser, and in a file of yours if you like. More is on its way, and larger updates are announced as [releases](https://github.com/TeddyHuang-00/still-thinking/releases).
 
-Something wrong? The speech bubble at the top of every page fills in a report for you.
+Something wrong? The speech bubble at the top of every page fills in a report for you. The same goes for words that sound odd: apart from English and Chinese, no native speaker has checked the languages yet.
 
 ## Run it
 
@@ -55,7 +55,7 @@ pnpm e2e                   # the whole game in real browsers
 | `web/src/sound`    | The synthesiser, the effects and the music       |
 | `web/src/text`     | All wording, in each language                    |
 
-`pnpm fonts` makes the small copies of the fonts again, which is needed after changing Chinese text. `pnpm brand` draws the pictures that other sites show for the game.
+`pnpm fonts` makes the small copies of the fonts again, which is needed after changing Chinese, Japanese or Korean text. `pnpm brand` draws the pictures that other sites show for the game, and `pnpm pages` writes the page that each language has.
 
 Whatever lands on `main` is checked and then published by [a workflow](.github/workflows/site.yml).
 
