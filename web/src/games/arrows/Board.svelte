@@ -86,6 +86,7 @@
   /** An arrow on its way out is no longer of any use to anybody. */
   function retire({ currentTarget }: { currentTarget: Element }) {
     currentTarget.setAttribute('aria-hidden', 'true')
+    currentTarget.setAttribute('tabindex', '-1')
   }
 
   let svg: SVGSVGElement
