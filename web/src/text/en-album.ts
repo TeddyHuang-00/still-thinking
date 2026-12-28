@@ -589,6 +589,24 @@ export const en = {
   earned: 'New sticker',
   full: (sheet: string) => `Sheet full: ${sheet}`,
   more: (stickers: number) => (stickers === 1 ? 'and 1 more' : `and ${stickers} more`),
+  share: {
+    heading: 'Share',
+    invite: 'Know someone else who is waiting for an answer?',
+    message: (solved: number) =>
+      solved > 1
+        ? `I solved ${count(solved)} puzzles while my AI was still thinking.`
+        : 'Something to play while your AI is still thinking.',
+    send: 'Share',
+    save: 'Save picture',
+    copy: 'Copy link',
+    on: (network: string) => `Share on ${network}`,
+    wechat: 'WeChat',
+    scan: 'Scan this with WeChat.',
+    picture: 'A picture with your numbers and your board',
+    solved: (solved: number): string => (solved === 1 ? 'puzzle solved' : 'puzzles solved'),
+    open: 'of thinking',
+    streak: 'wins in a row',
+  },
   figures: {
     spans: { edition: 'This version', volume: 'This generation', all: 'All time' },
     span: 'Time span',

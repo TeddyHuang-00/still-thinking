@@ -575,6 +575,24 @@ export const zh: Album = {
   earned: '新贴纸',
   full: (sheet) => `集齐一页：${sheet}`,
   more: (stickers) => `还有 ${stickers} 张`,
+  share: {
+    heading: '分享',
+    invite: '身边还有谁在等答案？',
+    message: (solved) =>
+      solved > 1
+        ? `AI 还在思考，我已经解了 ${count(solved)} 道题。`
+        : 'AI 还在思考，不如先来解几道题。',
+    send: '分享',
+    save: '保存图片',
+    copy: '复制链接',
+    on: (network) => `分享到${network}`,
+    wechat: '微信',
+    scan: '用微信扫一扫。',
+    picture: '一张图片，上面有你的数字和盘面',
+    solved: () => '已解开的题目',
+    open: '思考时长',
+    streak: '连胜',
+  },
   figures: {
     spans: { edition: '这个版本', volume: '这一代', all: '全部' },
     span: '时间范围',

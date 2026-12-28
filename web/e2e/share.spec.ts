@@ -1,0 +1,116 @@
+import { readFileSync } from 'node:fs'
+import { expect, type Page } from '@playwright/test'
+import { busyGame, loadSave, open, openMenu, tabsOf, test } from './helpers'
+
+const menu = (page: Page) => page.getByRole('dialog', { name: 'Menu' })
+
+test('the menu keeps its size and its place, whatever is shown', async ({ page, isMobile }) => {
+  await open(page)
+  await openMenu(page, 'Look')
+  const before = await menu(page).boundingBox()
+  for (const tab of tabsOf(isMobile)) {
+    await menu(page).getByRole('button', { name: tab }).click()
+    expect(await menu(page).boundingBox(), tab).toEqual(before)
+  }
+  await page.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await expect(menu(page).getByRole('button', { name: 'About' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+})
+
+test('the game can be shared without anything from other sites', async ({ page, baseURL }) => {
+  const elsewhere: string[] = []
+  page.on('request', (request) => {
+    if (!/^(data|blob):/.test(request.url()) && !request.url().startsWith(baseURL!)) {
+      elsewhere.push(request.url())
+    }
+  })
+  await open(page)
+  await loadSave(page, busyGame())
+  await openMenu(page, 'About')
+  const home = 'https://teddyhuang.is-a.dev/still-thinking/'
+  const links = menu(page).getByRole('link', { name: /^Share on/ })
+  await expect(links).toHaveCount(8)
+  for (const link of await links.all()) {
+    const href = (await link.getAttribute('href'))!
+    expect(href).toMatch(/^https:/)
+    expect(decodeURIComponent(href)).toContain(home)
+    // Some sites would show a plus as it is.
+    expect(href).not.toMatch(/\+/)
+    expect((await link.boundingBox())!.y).toBeCloseTo((await links.first().boundingBox())!.y, 0)
+  }
+  const reddit = await links.nth(1).getAttribute('href')
+  expect(new URL(reddit!).searchParams.get('title')).toMatch(/^I solved [\d,]+ puzzles while/)
+  expect(elsewhere).toEqual([])
+})
+
+test('there is a picture to keep', async ({ page }) => {
+  await open(page)
+  await openMenu(page, 'About')
+  await expect(menu(page).getByRole('img', { name: 'A picture with your numbers' })).toBeVisible()
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Save picture' }).click(),
+  ])
+  expect(file.suggestedFilename()).toBe('still-thinking.png')
+  const picture = readFileSync(await file.path())
+  expect([picture.readUInt32BE(16), picture.readUInt32BE(20)]).toEqual([1200, 630])
+  // An empty one would be much smaller.
+  expect(picture.length).toBeGreaterThan(10_000)
+})
+
+test('devices that can share get the picture as well', async ({ page }) => {
+  await page.addInitScript(() => {
+    const shared: unknown[] = []
+    Object.assign(window, { shared })
+    Object.defineProperty(navigator, 'canShare', { value: () => true })
+    Object.defineProperty(navigator, 'share', {
+      value: async ({ files, ...others }: ShareData) => {
+        shared.push({ ...others, files: files?.map(({ type }) => type) })
+        throw new DOMException('The sheet was closed', 'AbortError')
+      },
+    })
+  })
+  await open(page)
+  await openMenu(page, 'About')
+  await expect(page.getByRole('button', { name: 'Save picture' })).toBeEnabled()
+  await page.getByRole('button', { name: 'Share', exact: true }).click()
+  expect(await page.evaluate(() => (window as unknown as { shared: unknown }).shared)).toEqual([
+    {
+      text: 'Something to play while your AI is still thinking.',
+      url: 'https://teddyhuang.is-a.dev/still-thinking/',
+      files: ['image/png'],
+    },
+  ])
+})
+
+test('players in China find their own places', async ({ page }) => {
+  await open(page, '/zh/')
+  await page.getByRole('button', { name: '菜单', exact: true }).click()
+  await page.getByRole('button', { name: '关于', exact: true }).click()
+  await expect(page.getByRole('link', { name: '分享到微博' })).toBeVisible()
+  await expect(page.getByText('用微信扫一扫')).toBeHidden()
+  await page.getByRole('button', { name: '分享到微信' }).click()
+  await expect(page.getByText('用微信扫一扫')).toBeVisible()
+})
+
+test('the command line opens parts of the menu', async ({ page }) => {
+  await open(page, '/?theme=terminal')
+  const line = page.getByRole('textbox', { name: 'Command line' })
+  for (const [command, tab] of [
+    ['menu sound', 'Sound'],
+    ['save', 'Save'],
+    ['share', 'About'],
+  ]) {
+    await line.fill(command!)
+    await line.press('Enter')
+    await expect(menu(page).getByRole('button', { name: tab, exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await page.keyboard.press('Escape')
+    await expect(menu(page)).toBeHidden()
+  }
+})
