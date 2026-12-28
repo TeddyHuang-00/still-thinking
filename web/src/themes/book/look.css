@@ -1,0 +1,23 @@
+/* Paper to draw on. The lines are as far apart as the holes, and hardly there. */
+:root[data-theme='book']:is([data-paper='dotted'], [data-paper='squared']) {
+  --faint: color-mix(in srgb, var(--line) 38%, transparent);
+
+  background-position: 50% 0;
+  background-size: 1.5rem 1.5rem;
+}
+
+:root[data-theme='book'][data-paper='dotted'] {
+  --faint: color-mix(in srgb, var(--line) 75%, transparent);
+
+  background-image: radial-gradient(circle at center, var(--faint) 1px, transparent 1.5px);
+}
+
+:root[data-theme='book'][data-paper='squared'] {
+  background-image:
+    linear-gradient(var(--faint) 1px, transparent 1px),
+    linear-gradient(90deg, var(--faint) 1px, transparent 1px);
+}
+
+:root[data-theme='book'][data-holes='off'] body {
+  background: none;
+}

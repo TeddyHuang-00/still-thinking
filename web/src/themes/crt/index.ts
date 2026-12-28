@@ -1,5 +1,6 @@
 import './look.css'
 import Desk from '../../shell/Desk.svelte'
+import { cursor } from '../options'
 import type { Palette, Theme } from '../types'
 import Award from './Award.svelte'
 import Frame from './Frame.svelte'
@@ -59,6 +60,12 @@ const crt: Theme = {
     }),
   },
   usual: () => 'green',
+  options: {
+    scanlines: { is: 'switch', usual: () => true },
+    corners: { is: 'switch', usual: () => true },
+    glow: { is: 'amount', usual: () => 0.5 },
+    cursor,
+  },
   layout: { frame: Frame, desk: Desk },
   skins: {
     minesCell: MinesCell,
@@ -80,6 +87,12 @@ const crt: Theme = {
   terms: {
     en: {
       palettes: { green: 'Green', amber: 'Amber' },
+      options: {
+        scanlines: { name: 'Scan lines' },
+        corners: { name: 'Dark corners' },
+        glow: { name: 'Glow' },
+        cursor: { name: 'Cursor', of: { block: 'Block', bar: 'Bar', underscore: 'Underline' } },
+      },
       progress: 'Training',
       edition: (number) => `Version ${number}`,
       newEdition: 'Train a new version',
@@ -88,6 +101,12 @@ const crt: Theme = {
     },
     zh: {
       palettes: { green: '绿色', amber: '琥珀色' },
+      options: {
+        scanlines: { name: '扫描线' },
+        corners: { name: '暗角' },
+        glow: { name: '辉光' },
+        cursor: { name: '光标', of: { block: '方块', bar: '竖线', underscore: '下划线' } },
+      },
       progress: '训练',
       edition: (number) => `版本\u00a0${number}`,
       newEdition: '训练新版本',

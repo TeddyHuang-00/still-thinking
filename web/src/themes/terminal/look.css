@@ -29,7 +29,7 @@
 /* What glass is made of. Boards and letters stay on solid ground. */
 :root[data-theme='terminal'] {
   /* Panes, which have nothing but light behind them. */
-  --glass: rgb(15 18 26 / 0.61);
+  --glass: rgb(15 18 26 / calc(1 - var(--theme-transparency) * 0.975));
   /* Whatever floats over other things. Not every browser blurs what is behind, so nothing
      shines through, and the light on it is painted. */
   --slab: #161a25;
@@ -52,7 +52,7 @@
 }
 
 :root[data-theme='terminal'][data-mode='light'] {
-  --glass: rgb(255 255 255 / 0.66);
+  --glass: rgb(255 255 255 / calc(1 - var(--theme-transparency) * 0.85));
   --slab: #f8f9fd;
   --slab-light: 9%;
   --fill: rgb(27 33 48 / 0.06);
@@ -316,7 +316,6 @@
 /* For those who would rather have walls. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root[data-theme='terminal'][data-mode] {
-    --glass: var(--surface);
     --slab: var(--surface);
     --slab-light: 0%;
     --rim: var(--outline);

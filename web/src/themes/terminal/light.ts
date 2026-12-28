@@ -11,6 +11,9 @@ export interface Lamps {
   day: boolean
 }
 
+/** How transparent the panes are if nobody has asked for more. */
+export const CLEAR = 0.4
+
 const CORNERS = `#version 300 es
 void main() {
   gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0, 1);

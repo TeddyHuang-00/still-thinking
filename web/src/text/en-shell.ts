@@ -126,6 +126,7 @@ export const en = {
     share: 'tell somebody about the game',
     theme: 'change the theme',
     mode: 'change its colours',
+    set: 'change something else about how it looks',
     lang: 'change the language',
     numbers: 'change how large numbers are written',
     mute: 'sound on or off',

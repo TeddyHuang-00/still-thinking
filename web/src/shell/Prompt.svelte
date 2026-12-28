@@ -174,9 +174,27 @@
     visibility: hidden;
   }
 
+  :global([data-cursor='bar']) i {
+    outline: none;
+    box-shadow: inset 2px 0 var(--text-soft);
+  }
+
+  :global([data-cursor='underscore']) i {
+    outline: none;
+    box-shadow: inset 0 -2px var(--text-soft);
+  }
+
   @supports (caret-shape: block) {
     input {
       caret-shape: block;
+    }
+
+    :global([data-cursor='bar']) input {
+      caret-shape: bar;
+    }
+
+    :global([data-cursor='underscore']) input {
+      caret-shape: underscore;
     }
   }
 

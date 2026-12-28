@@ -516,6 +516,17 @@ export function general(shell: Shell): Command[] {
       },
     },
     {
+      name: 'set',
+      about: say.about.set,
+      known: () => appearance.offered.length > 0,
+      complete: ([id, value]) => {
+        if (value === undefined) return appearance.offered.map(([id]) => id)
+        const option = appearance.theme!.options?.[id!]
+        return option?.is === 'choice' ? [...option.of] : option?.is === 'switch' ? SWITCH : []
+      },
+      run: ([id, value]) => (id === undefined ? listOptions() : setOption(id, value)),
+    },
+    {
       name: 'lang',
       also: ['language', 'locale'],
       takes: speech.language === 'en' ? 'zh' : 'en',
@@ -578,6 +589,48 @@ export function general(shell: Shell): Command[] {
       run: () => ({ ask: say.leave, yes: () => void appearance.wear('book') }),
     },
   ]
+}
+
+const SWITCH = ['on', 'off']
+
+/** How the value of one of the theme's options is written. */
+function written(id: string): string {
+  const value = appearance.option(id)
+  if (typeof value === 'number') return `${Math.round(value * 100)}%`
+  return typeof value === 'string' ? value : value ? 'on' : 'off'
+}
+
+const listOptions = (): Reply => [
+  rows(
+    appearance.offered.map(([id, option]) => ({
+      run:
+        option.is === 'switch' ? `set ${id} ${appearance.option(id) ? 'off' : 'on'}` : `set ${id}`,
+      name: id,
+      about: appearance.terms.options![id]!.name,
+      note: written(id),
+    })),
+  ),
+]
+
+function setOption(word: string, value?: string): Reply {
+  const names = Object.fromEntries(
+    appearance.offered.map(([id]) => [id, appearance.terms.options![id]!.name]),
+  )
+  const id = choose(word, names)
+  const option = appearance.theme!.options![id]!
+  if (option.is === 'switch') {
+    if (value !== undefined && !SWITCH.includes(value)) refuse(say.oneOf(SWITCH))
+    appearance.change(id, value === undefined ? !appearance.option(id) : value === 'on')
+  } else if (option.is === 'choice') {
+    const answers = appearance.terms.options![id]!.of!
+    if (value === undefined) refuse(say.oneOf(Object.keys(answers)))
+    appearance.change(id, choose(value!, answers))
+  } else {
+    const percent = Number.parseFloat(value ?? '')
+    if (!(percent >= 0 && percent <= 100)) refuse(say.oneOf(['0%', '50%', '100%']))
+    appearance.change(id, percent / 100)
+  }
+  return `${id} ${written(id)}`
 }
 
 /** The palettes that the player knows of. */

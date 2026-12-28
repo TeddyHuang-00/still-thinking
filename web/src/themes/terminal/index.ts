@@ -1,5 +1,9 @@
 import './look.css'
 import Desk from '../../shell/Desk.svelte'
+import { MediaQuery } from 'svelte/reactivity'
+import { prefersReducedMotion } from 'svelte/motion'
+import { cursor } from '../options'
+import { CLEAR } from './light'
 import type { Theme } from '../types'
 import Award from './Award.svelte'
 import Frame from './Frame.svelte'
@@ -16,6 +20,9 @@ import TowerDisk from './TowerDisk.svelte'
 
 const FONT =
   "'Still Thinking Mono', 'SF Mono', 'Cascadia Mono', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', monospace"
+
+/** For those who would rather have walls. */
+const solid = new MediaQuery('(prefers-reduced-transparency: reduce), (prefers-contrast: more)')
 
 /** A terminal of today: one window with tabs, panes and a command line. */
 const terminal: Theme = {
@@ -65,6 +72,15 @@ const terminal: Theme = {
     },
   },
   usual: (device) => device,
+  options: {
+    transparency: { is: 'amount', usual: () => (solid.current ? 0 : CLEAR) },
+    background: {
+      is: 'choice',
+      of: ['moving', 'still', 'none'],
+      usual: () => (solid.current ? 'none' : prefersReducedMotion.current ? 'still' : 'moving'),
+    },
+    cursor,
+  },
   layout: { frame: Frame, desk: Desk },
   skins: {
     minesCell: MinesCell,
@@ -81,6 +97,11 @@ const terminal: Theme = {
   terms: {
     en: {
       palettes: { light: 'Light', dark: 'Dark' },
+      options: {
+        transparency: { name: 'Transparency' },
+        background: { name: 'Background', of: { moving: 'Moving', still: 'Still', none: 'None' } },
+        cursor: { name: 'Cursor', of: { block: 'Block', bar: 'Bar', underscore: 'Underline' } },
+      },
       progress: 'Training',
       edition: (number) => `Version ${number}`,
       newEdition: 'Train a new version',
@@ -89,6 +110,11 @@ const terminal: Theme = {
     },
     zh: {
       palettes: { light: '浅色', dark: '深色' },
+      options: {
+        transparency: { name: '透明度' },
+        background: { name: '背景', of: { moving: '流动', still: '静止', none: '无' } },
+        cursor: { name: '光标', of: { block: '方块', bar: '竖线', underscore: '下划线' } },
+      },
       progress: '训练',
       edition: (number) => `版本\u00a0${number}`,
       newEdition: '训练新版本',

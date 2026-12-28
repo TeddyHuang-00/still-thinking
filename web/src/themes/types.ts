@@ -4,6 +4,7 @@ import type { Cell } from '../games/mines/cell'
 import type { Face } from '../games/nonogram/squares'
 import type { Language } from '../text/speech.svelte'
 import type { PageId } from '../ui/Nav.svelte'
+import type { Option } from './options'
 
 /**
  * A theme is everything that may differ between looks. Code outside
@@ -30,6 +31,8 @@ export interface Theme {
   palettes: Record<string, Palette>
   /** The palette for players who haven't picked one. */
   usual: (device: Scheme) => string
+  /** What players may change about it. */
+  options?: Record<string, Option>
   /** How the page is arranged, if not in the usual way. */
   layout?: Layout
   skins: Skins
@@ -174,6 +177,8 @@ export interface Skins {
 export interface Terms {
   /** The names of its palettes */
   palettes: Record<string, string>
+  /** What can be changed about it, and the names of all answers if there are some. */
+  options?: Record<string, { name: string; of?: Record<string, string> }>
   /** The page about acclaim and talents */
   progress: string
   /** One playthrough between two resets */

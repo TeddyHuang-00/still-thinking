@@ -13,6 +13,8 @@
     long?: boolean
     /** Keeps its height, whatever is in it. */
     steady?: boolean
+    /** Lets more of the page be seen, because it is the page that changes. */
+    clear?: boolean
     /** Beside the heading of something long. */
     top?: Snippet
     /** Receives a function that closes the dialog. */
@@ -25,6 +27,7 @@
     onclose,
     long = false,
     steady = false,
+    clear = false,
     top,
     children,
   }: Props = $props()
@@ -56,7 +59,13 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<dialog bind:this={dialog} class={[size, { steady }]} {onclose} {onclick} aria-labelledby={id}>
+<dialog
+  bind:this={dialog}
+  class={[size, { steady, clear }]}
+  {onclose}
+  {onclick}
+  aria-labelledby={id}
+>
   <div class="content">
     {#if long}
       <header>
@@ -117,6 +126,33 @@
 
   dialog::backdrop {
     background: color-mix(in srgb, var(--veil) 55%, transparent);
+    transition: background-color 200ms ease;
+  }
+
+  .clear::backdrop {
+    background: color-mix(in srgb, var(--veil) 25%, transparent);
+  }
+
+  /* Somebody holds a slider that changes the page, so only the slider stays. */
+  :global(:root[data-trying]) dialog :global(*) {
+    transition: opacity 160ms ease;
+  }
+
+  :global(:root[data-trying='yes']) dialog {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+
+  :global(:root[data-trying='yes']) dialog::before,
+  :global(:root[data-trying='yes'])
+    dialog
+    :global(:not(:has([data-tried]), [data-tried], [data-tried] *)) {
+    opacity: 0;
+  }
+
+  :global(:root[data-trying='yes']) dialog::backdrop {
+    background: transparent;
   }
 
   .content {

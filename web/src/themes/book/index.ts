@@ -1,4 +1,6 @@
 import './fonts.css'
+import './look.css'
+import { MediaQuery } from 'svelte/reactivity'
 import type { Theme } from '../types'
 import Award from './Award.svelte'
 import MergeTile from './MergeTile.svelte'
@@ -11,6 +13,9 @@ import SnakeHead from './SnakeHead.svelte'
 import Stamp from './Stamp.svelte'
 import SudokuDigit from './SudokuDigit.svelte'
 import TowerDisk from './TowerDisk.svelte'
+
+/** Where there is something beside the page. */
+const wide = new MediaQuery('(min-width: 72rem)')
 
 /**
  * Puzzles from a printer that fills endless paper: black ink and one spot colour per
@@ -67,6 +72,14 @@ const book: Theme = {
     },
   },
   usual: (device) => device,
+  options: {
+    paper: { is: 'choice', of: ['blank', 'dotted', 'squared'], usual: () => 'blank' },
+    holes: {
+      is: 'switch',
+      usual: () => true,
+      offered: ({ edge }) => edge !== undefined && wide.current,
+    },
+  },
   skins: {
     minesCell: MinesCell,
     mergeTile: MergeTile,
@@ -82,6 +95,10 @@ const book: Theme = {
   terms: {
     en: {
       palettes: { light: 'Paper', dark: 'Screen' },
+      options: {
+        paper: { name: 'Pattern', of: { blank: 'Blank', dotted: 'Dotted', squared: 'Squared' } },
+        holes: { name: 'Holes along the edges' },
+      },
       progress: 'Training',
       edition: (number) => `Version ${number}`,
       newEdition: 'Train a new version',
@@ -90,6 +107,10 @@ const book: Theme = {
     },
     zh: {
       palettes: { light: '打印纸', dark: '屏幕' },
+      options: {
+        paper: { name: '底纹', of: { blank: '空白', dotted: '点阵', squared: '方格' } },
+        holes: { name: '两侧的孔' },
+      },
       progress: '训练',
       edition: (number) => `版本\u00a0${number}`,
       newEdition: '训练新版本',

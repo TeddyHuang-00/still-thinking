@@ -97,6 +97,21 @@
     background: var(--background);
   }
 
+  /* Paper may have a pattern, which only ends here once there is something below. */
+  @supports (animation-timeline: scroll()) {
+    .bar {
+      animation: cover linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 2rem;
+    }
+
+    @keyframes cover {
+      from {
+        background-color: transparent;
+      }
+    }
+  }
+
   @media (max-width: 47.99rem) {
     .page {
       /* Leaves room for the navigation at the bottom. */

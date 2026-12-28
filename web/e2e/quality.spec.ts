@@ -56,7 +56,11 @@ const study = {
 
 /** Faults on the page as it looks once everything has arrived. */
 async function faults(page: Page) {
-  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)))
+  await page.evaluate(() => {
+    // Those that follow the scroll bar never end.
+    const timed = document.getAnimations().filter((one) => one.timeline === document.timeline)
+    return Promise.allSettled(timed.map((one) => one.finished))
+  })
   return (await new AxeBuilder({ page }).analyze()).violations
 }
 

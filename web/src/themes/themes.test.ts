@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { themes as known } from '.'
+import { fits, marks } from './options'
 import type { Theme } from './types'
 import { cssVariables } from './variables'
 
@@ -36,6 +37,47 @@ test.each(Object.keys(themes))('%s has a name for each palette', async (id) => {
     expect(palette).toBeDefined()
     expect(palette!.secret, 'nobody starts with a secret').toBeUndefined()
   }
+})
+
+test.each(Object.keys(themes))('%s has a name for each option and each answer', async (id) => {
+  const { options = {}, terms } = await themes[id]!()
+  for (const [option, what] of Object.entries(options)) {
+    expect(fits(what, what.usual()), option).toBe(true)
+    for (const [language, { options: names = {} }] of Object.entries(terms)) {
+      expect(names[option]?.name, `${option} in ${language}`).toBeTruthy()
+      const answers = what.is === 'choice' ? [...what.of] : []
+      expect(Object.keys(names[option]!.of ?? {}), `${option} in ${language}`).toEqual(answers)
+    }
+  }
+  for (const { options: names = {} } of Object.values(terms)) {
+    expect(Object.keys(names).sort()).toEqual(Object.keys(options).sort())
+  }
+})
+
+test('what a browser kept is used only if it is still an answer', () => {
+  const paper = { is: 'choice', of: ['blank', 'dotted'], usual: () => 'blank' } as const
+  expect(['dotted', 'striped', 1, null].map((value) => fits(paper, value))).toEqual([
+    true,
+    false,
+    false,
+    false,
+  ])
+  const glow = { is: 'amount', usual: () => 0.5 } as const
+  expect([0, 1, 1.1, -1, NaN, '1'].map((value) => fits(glow, value))).toEqual([
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+  ])
+  const lines = { is: 'switch', usual: () => true } as const
+  expect(
+    marks({ paper, glow, lines }, (id) => ({ paper, glow, lines })[id as 'glow'].usual()),
+  ).toEqual({
+    data: { paper: 'blank', lines: 'on' },
+    variables: { '--theme-glow': '0.5' },
+  })
 })
 
 describe.each(cases)('$id theme, $mode', ({ id, mode }) => {

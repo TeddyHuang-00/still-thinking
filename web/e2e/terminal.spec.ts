@@ -189,6 +189,24 @@ test('keys of a board don’t get in the way of typing', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Turn sound off' })).toBeVisible()
 })
 
+test('what the menu offers for a theme can be set by typing', async ({ page }) => {
+  await start(page, 'crt')
+  await type(page, 'set scanlines off', 'set glow 30%')
+  const html = page.locator('html')
+  await expect(html).toHaveAttribute('data-scanlines', 'off')
+  expect(await html.evaluate((root) => root.style.getPropertyValue('--theme-glow'))).toBe('0.3')
+  await type(page, 'set')
+  await expect(output(page).getByRole('button', { name: /^glow.*30%/ })).toBeVisible()
+  // A tap switches it back.
+  await output(page)
+    .getByRole('button', { name: /^scanlines/ })
+    .last()
+    .click()
+  await expect(html).toHaveAttribute('data-scanlines', 'on')
+  await type(page, 'set glow lots')
+  await expect(output(page)).toContainText('Pick one of: 0%, 50%, 100%')
+})
+
 test('numbers and music in the background can be set by typing', async ({ page }) => {
   await start(page, 'terminal', busyGame({ stock: { ore: 1.5e20 } }))
   await type(page, 'numbers names')

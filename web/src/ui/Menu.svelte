@@ -17,6 +17,7 @@
   import Slider from './Slider.svelte'
   import Switch from './Switch.svelte'
   import Tabs from './Tabs.svelte'
+  import ThemeOptions from './ThemeOptions.svelte'
   import { update } from './update.svelte'
 
   interface Props {
@@ -74,7 +75,7 @@
   </div>
 {/snippet}
 
-<Dialog heading={words.open} {onclose} size="wide" long steady>
+<Dialog heading={words.open} {onclose} size="wide" long steady clear={menu.tab === 'look'}>
   {#snippet top()}
     <Tabs
       label={words.open}
@@ -110,11 +111,11 @@
           </label>
         {/each}
       </fieldset>
-      <div class="choices">
+      <ThemeOptions>
         {#if Object.keys(looks).length > 1}
           <Choice legend={words.look} options={looks} value={appearance.mode} onchoose={look} />
         {/if}
-      </div>
+      </ThemeOptions>
       <Notations />
     {:else if menu.tab === 'sound'}
       <div class="sound" role="group" aria-label={words.sound}>
@@ -180,12 +181,6 @@
 </Dialog>
 
 <style>
-  .choices {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 2rem;
-  }
-
   .update {
     display: flex;
     flex-wrap: wrap;

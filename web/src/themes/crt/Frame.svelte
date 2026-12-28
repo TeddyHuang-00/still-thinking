@@ -94,7 +94,8 @@
     grid-template: auto auto auto 1fr auto / minmax(0, 1fr);
     min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     line-height: 1.3;
-    text-shadow: 0 0 0.45em color-mix(in srgb, currentcolor 45%, transparent);
+    text-shadow: 0 0 0.45em
+      color-mix(in srgb, currentcolor calc(var(--theme-glow) * 90%), transparent);
   }
 
   /* The lines of the tube, and its corners, which are darker. Nothing here moves. */
@@ -102,10 +103,19 @@
     position: fixed;
     z-index: 9;
     inset: 0;
-    background:
-      repeating-linear-gradient(#0000 0 2px, #00000038 2px 3px),
-      radial-gradient(ellipse at center, #0000 62%, #00000073);
+    background: var(--lines), var(--corners);
     pointer-events: none;
+
+    --lines: repeating-linear-gradient(#0000 0 2px, #00000038 2px 3px);
+    --corners: radial-gradient(ellipse at center, #0000 62%, #00000073);
+  }
+
+  :global(:root[data-scanlines='off']) .glass {
+    --lines: none;
+  }
+
+  :global(:root[data-corners='off']) .glass {
+    --corners: none;
   }
 
   /* Warms up once, and lights up from the middle. */

@@ -1,5 +1,6 @@
 import { defaultTheme, isTheme, themes, type ThemeId } from '.'
 import { speech } from '../text/speech.svelte'
+import { fits, marks, type Value } from './options'
 import type { Scheme, Theme } from './types'
 import { cssVariables } from './variables'
 
@@ -9,11 +10,31 @@ const THEME_KEY = 'still-thinking:theme'
 const modeKey = (theme: string) =>
   theme === defaultTheme ? 'still-thinking:mode' : `still-thinking:mode:${theme}`
 
+const optionsKey = (theme: string) => `still-thinking:options:${theme}`
+
+/** What the player changed about a theme, as far as it still makes sense. */
+function kept({ id, options = {} }: Theme): Record<string, Value> {
+  try {
+    const saved: Record<string, unknown> = JSON.parse(localStorage.getItem(optionsKey(id)) ?? '{}')
+    return Object.fromEntries(
+      Object.entries(saved).filter(
+        (entry): entry is [string, Value] =>
+          Object.hasOwn(options, entry[0]) && fits(options[entry[0]]!, entry[1]),
+      ),
+    )
+  } catch {
+    return {}
+  }
+}
+
 /** The theme in use, and which of its palettes. */
 class Appearance {
   theme = $state.raw<Theme>()
   #device = $state<Scheme>('light')
   #chosen = $state<string>()
+  #changed = $state.raw<Record<string, Value>>({})
+  /** What the theme before has left on the page. */
+  #left: { data: string[]; variables: string[] } = { data: [], variables: [] }
 
   /** Up to the theme until the player picks one. */
   mode = $derived(this.#chosen ?? this.theme?.usual(this.#device) ?? '')
@@ -44,12 +65,30 @@ class Appearance {
     const theme: Theme = await themes[id]()
     const saved = localStorage.getItem(modeKey(id))
     this.#chosen = saved !== null && saved in theme.palettes ? saved : undefined
+    this.#changed = kept(theme)
     this.theme = theme
   }
 
   choose(mode: string) {
     this.#chosen = mode
     localStorage.setItem(modeKey(this.theme!.id), mode)
+  }
+
+  /** The options that make a difference here and now. */
+  get offered() {
+    return Object.entries(this.theme!.options ?? {}).filter(
+      ([, { offered }]) => offered?.(this.palette!) ?? true,
+    )
+  }
+
+  /** What one of the theme's options is set to. */
+  option(id: string): Value {
+    return this.#changed[id] ?? this.theme!.options![id]!.usual()
+  }
+
+  change(id: string, value: Value) {
+    this.#changed = { ...this.#changed, [id]: value }
+    localStorage.setItem(optionsKey(this.theme!.id), JSON.stringify(this.#changed))
   }
 
   /** Puts the theme's tokens on the page. Call from an effect. */
@@ -63,6 +102,14 @@ class Appearance {
     root.style.colorScheme = scheme
     root.dataset.theme = this.theme.id
     root.dataset.mode = this.mode
+    const { data, variables } = marks(this.theme.options ?? {}, (id) => this.option(id))
+    for (const id of this.#left.data) if (!(id in data)) delete root.dataset[id]
+    for (const name of this.#left.variables) {
+      if (!(name in variables)) root.style.removeProperty(name)
+    }
+    Object.assign(root.dataset, data)
+    for (const [name, value] of Object.entries(variables)) root.style.setProperty(name, value)
+    this.#left = { data: Object.keys(data), variables: Object.keys(variables) }
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background)
   }
 }

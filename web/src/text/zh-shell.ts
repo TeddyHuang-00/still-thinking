@@ -117,6 +117,7 @@ export const zh: ShellWords = {
     share: '把游戏告诉别人',
     theme: '换主题',
     mode: '换颜色',
+    set: '调整外观的其他细节',
     lang: '换语言',
     numbers: '换一种大数字的写法',
     mute: '开关声音',

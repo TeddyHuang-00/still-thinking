@@ -1,15 +1,16 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { prefersReducedMotion } from 'svelte/motion'
   import { MediaQuery } from 'svelte/reactivity'
   import type { PageId } from '../../ui/Nav.svelte'
   import { appearance } from '../appearance.svelte'
-  import { Light, type Colour, type Lamps } from './light'
+  import { CLEAR, Light, type Colour, type Lamps } from './light'
 
   /** The light behind the glass, in the colour of the page. */
   let { page }: { page: PageId } = $props()
 
   const WALLS = { dark: '#0a0d18', light: '#e9edf7' }
+  /** What the panes are made of. */
+  const PANES = { dark: '#0f121a', light: '#ffffff' }
   /** Two colours that stay bright where they mix. */
   const LAMPS: Record<PageId, [near: string, far: string]> = {
     mines: ['#1fd17c', '#1f8be0'],
@@ -23,9 +24,14 @@
     progress: ['#6f7dff', '#e05ac0'],
   }
 
-  const plain = new MediaQuery('(prefers-reduced-transparency: reduce), (prefers-contrast: more)')
   const mouse = new MediaQuery('(hover: hover) and (pointer: fine)')
   const scheme = $derived(appearance.palette!.scheme)
+  const background = $derived(appearance.option('background'))
+  /**
+   * The clearer the panes, the less light there is behind them, so that letters on them
+   * are always as easy to read.
+   */
+  const dimmed = $derived(1 - CLEAR / Math.max(CLEAR, appearance.option('transparency') as number))
   const lamps: Lamps = $derived({
     night: colour(WALLS[scheme]),
     near: colour(LAMPS[page][0]),
@@ -55,7 +61,7 @@
     }
   }
 
-  $effect(() => light?.shine(lamps, prefersReducedMotion.current))
+  $effect(() => light?.shine(lamps, background === 'still'))
 
   function onpointermove({ clientX, clientY, pointerType }: PointerEvent) {
     if (mouse.current && pointerType === 'mouse') light?.point(clientX, clientY)
@@ -66,18 +72,19 @@
 <svelte:document onpointerleave={() => light?.point()} />
 
 <div
-  class={['wallpaper', { plain: plain.current }]}
+  class={['wallpaper', { plain: background === 'none' }]}
   aria-hidden="true"
   style:--night={WALLS[scheme]}
   style:--near={LAMPS[page][0]}
   style:--far={LAMPS[page][1]}
 >
-  {#if !plain.current}
+  {#if background !== 'none'}
     {#if able}
       <canvas {@attach shine}></canvas>
     {:else}
       <div class="still"></div>
     {/if}
+    <div class="dim" style:background={PANES[scheme]} style:opacity={dimmed}></div>
     <div class="grain"></div>
   {/if}
 </div>
@@ -98,6 +105,7 @@
 
   canvas,
   .still,
+  .dim,
   .grain {
     position: absolute;
     inset: 0;
