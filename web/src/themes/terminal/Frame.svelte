@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
+  import { prefersReducedMotion } from 'svelte/motion'
   import { MediaQuery } from 'svelte/reactivity'
   import { engine } from '../../engine/client.svelte'
   import Console from '../../shell/Console.svelte'
@@ -12,6 +14,7 @@
   import { pageIcons } from '../../ui/icons'
   import Title from '../../ui/Title.svelte'
   import type { FrameProps } from '../types'
+  import Wallpaper from './Wallpaper.svelte'
 
   let { pages, page, onturn, tools, known, playing, children }: FrameProps = $props()
 
@@ -26,6 +29,27 @@
   let console = $state<ReturnType<typeof Console>>()
   let searching = $state(false)
 
+  let lens = $state<HTMLElement>()
+  let from: DOMRect | undefined
+  // Where it is right now, even halfway between two tabs.
+  $effect.pre(() => {
+    void page
+    from = untrack(() => lens)?.getBoundingClientRect()
+  })
+
+  /** Lets the light behind the current tab come from the one before. */
+  function slide(node: HTMLElement) {
+    const to = node.getBoundingClientRect()
+    if (!from || prefersReducedMotion.current) return
+    node.animate(
+      [
+        { translate: `${from.x - to.x}px`, width: `${from.width}px` },
+        { translate: '0', width: `${to.width}px` },
+      ],
+      { duration: 320, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+    )
+  }
+
   function onkeydown(event: KeyboardEvent) {
     if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k' || !playing) return
     event.preventDefault()
@@ -35,7 +59,12 @@
 
 <svelte:window {onkeydown} />
 
-<div class={['window', { gone: stage.gone }]}>
+<Wallpaper {page} />
+
+<div
+  class={['window', { gone: stage.gone }]}
+  style:--tint="var(--{page === 'progress' ? 'sudoku' : page}-accent)"
+>
   <header class={{ many: pages.length > 8 }}>
     <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
     <Title />
@@ -45,9 +74,11 @@
           <button
             type="button"
             aria-current={id === page ? 'page' : undefined}
+            title={id === page ? undefined : name}
             style:--accent={id === 'progress' ? 'var(--text)' : `var(--${id}-accent)`}
             onclick={() => onturn(id)}
           >
+            {#if id === page}<span class="lens" bind:this={lens} {@attach slide}></span>{/if}
             <span class={['icon', { hint: hint && id !== page }]}>
               <Icon path={pageIcons[id]} />
             </span>
@@ -84,14 +115,16 @@
 
   {#if playing}
     <footer>
-      <Console bind:this={console} {pages} {page} {onturn} {tools}>
-        {#snippet mark(folder, ok)}
-          <span class="path">~/{folder}</span> <span class={['sign', { bad: !ok }]}>❯</span>
-        {/snippet}
-      </Console>
-      {#if wide.current}<section class="stock" aria-label={say.about.stock}>
-          <Stock {known} />
-        </section>{/if}
+      <div class="dock">
+        <Console bind:this={console} {pages} {page} {onturn} {tools}>
+          {#snippet mark(folder, ok)}
+            <span class="path">~/{folder}</span> <span class={['sign', { bad: !ok }]}>❯</span>
+          {/snippet}
+        </Console>
+        {#if wide.current}<section class="stock" aria-label={say.about.stock}>
+            <Stock {known} />
+          </section>{/if}
+      </div>
     </footer>
   {/if}
 </div>
@@ -120,7 +153,19 @@
     gap: 0.5rem 0.9rem;
     min-width: 0;
     padding: 0.5rem 0.9rem;
-    background: var(--background);
+  }
+
+  /* What passes below gets blurred, and fades out before it is gone. Bright boards do
+     too, so there has to be enough of it for the names of the tabs. */
+  header::before {
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * env(safe-area-inset-top, 0px)) 0 -1rem;
+    background: color-mix(in srgb, var(--tint) 11%, var(--band));
+    mask: linear-gradient(#000 calc(100% - 1.3rem), transparent);
+    pointer-events: none;
+    content: '';
+    backdrop-filter: blur(14px) saturate(1.5);
   }
 
   header :global(h1) {
@@ -173,7 +218,9 @@
     min-width: 0;
     padding: 0.2rem;
     border-radius: 99rem;
-    background: color-mix(in srgb, var(--text) 7%, transparent);
+    background: var(--fill);
+    box-shadow: var(--shine);
+    isolation: isolate;
   }
 
   nav button {
@@ -186,11 +233,10 @@
     min-width: 2.6rem;
     height: 2rem;
     padding: 0 0.6rem;
-    overflow: hidden;
     border: 0;
     border-radius: 99rem;
     background: none;
-    color: var(--text-soft);
+    color: color-mix(in srgb, var(--text) 45%, var(--text-soft));
     cursor: pointer;
     touch-action: manipulation;
     user-select: none;
@@ -198,8 +244,31 @@
   }
 
   [aria-current] {
-    background: color-mix(in srgb, var(--text) 14%, transparent);
     color: var(--text);
+  }
+
+  /* As if the bar were thicker there. */
+  .lens {
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 0;
+    width: 100%;
+    border-radius: 99rem;
+    background: linear-gradient(
+      color-mix(in srgb, var(--accent) 12%, var(--fill-hover)),
+      color-mix(in srgb, var(--accent) 6%, var(--fill-hover))
+    );
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      inset 0 0 0 1px rgb(255 255 255 / 0.1),
+      0 0.3rem 1rem -0.3rem color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+
+  :global([data-mode='light']) .lens {
+    background: linear-gradient(#fff, color-mix(in srgb, var(--accent) 9%, #fff));
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent),
+      0 0.2rem 0.7rem -0.2rem color-mix(in srgb, var(--accent) 45%, transparent);
   }
 
   .icon {
@@ -247,6 +316,10 @@
     flex: none;
     gap: 0.1rem;
     margin-left: auto;
+    padding: 0.15rem 0.3rem;
+    border-radius: 99rem;
+    background: var(--fill);
+    box-shadow: var(--shine);
   }
 
   .tools button {
@@ -257,7 +330,7 @@
     height: 2.1rem;
     padding: 0 0.5rem;
     border: 0;
-    border-radius: var(--radius);
+    border-radius: 99rem;
     background: none;
     color: var(--text-soft);
     cursor: pointer;
@@ -289,7 +362,7 @@
     }
 
     .tools button:hover {
-      background: color-mix(in srgb, var(--text) 9%, transparent);
+      background: var(--fill-hover);
     }
   }
 
@@ -300,6 +373,14 @@
 
   .stock {
     padding: 0.3rem 0.9rem;
+  }
+
+  .window > .stock {
+    margin: 0.3rem 0.6rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 14px;
+    background: var(--glass-thick);
+    box-shadow: var(--shade);
   }
 
   /* Takes whatever is left, even if parts above it are missing. */
@@ -315,35 +396,57 @@
     z-index: 2;
     bottom: 0;
     padding: 0 0.6rem 0.6rem;
-    background: var(--background);
   }
 
-  footer > :global(.console) {
+  /* The page ends here, not in the gap below the bar. */
+  footer::before {
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 calc(-1 * env(safe-area-inset-bottom, 0px));
+    height: calc(2.6rem + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(
+      transparent,
+      color-mix(in srgb, var(--tint) 10%, var(--background)) 80%
+    );
+    pointer-events: none;
+    content: '';
+  }
+
+  .dock {
+    position: relative;
+    border-radius: 16px;
+    box-shadow: var(--shade);
+    isolation: isolate;
+  }
+
+  /* Apart from the bar, or what lies inside of it could see nothing but the bar. */
+  .dock::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--glass-thick);
+    content: '';
+    backdrop-filter: var(--frost);
+  }
+
+  .dock > :global(.console) {
     padding: 0.35rem 0.4rem 0.35rem 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: calc(var(--radius) * 1.5);
-    background: var(--surface);
-  }
-
-  footer > :global(.console:focus-within) {
-    border-color: var(--outline);
   }
 
   /* Grows out of the line that it answers. */
-  footer :global(.console.open:not(.docked)) {
-    border-top-color: var(--surface);
-    border-radius: 0 0 calc(var(--radius) * 1.5) calc(var(--radius) * 1.5);
+  .dock:has(> :global(.open:not(.docked))) {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
   }
 
-  footer :global(.open:not(.docked) > .output) {
-    inset-inline: -1px;
-    border-width: 1px 1px 0;
-    border-color: var(--line);
-    border-radius: calc(var(--radius) * 1.5) calc(var(--radius) * 1.5) 0 0;
-  }
-
-  footer :global(.open:not(.docked):focus-within > .output) {
-    border-color: var(--outline);
+  .dock :global(.open:not(.docked) > .output) {
+    overflow: hidden;
+    border: 0;
+    border-radius: 16px 16px 0 0;
+    background: var(--glass-thick);
+    box-shadow: var(--shine);
+    backdrop-filter: var(--frost);
   }
 
   .path {
@@ -359,10 +462,10 @@
   }
 
   .window :global(.pane) {
-    padding: 0.5rem 0.8rem 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: calc(var(--radius) * 1.5);
-    background: var(--surface);
+    padding: 0.55rem 0.85rem 0.85rem;
+    border-radius: 16px;
+    background: var(--glass);
+    box-shadow: var(--shade);
   }
 
   .window :global(.pane > .title) {
@@ -396,6 +499,7 @@
     margin-right: 0.5rem;
     border-radius: 50%;
     background: var(--accent);
+    box-shadow: 0 0 0.7rem color-mix(in srgb, var(--accent) 80%, transparent);
     content: '';
   }
 
@@ -422,7 +526,6 @@
     }
   }
 
-  /* So many tabs need a line of their own. */
   /* News come below the tabs, and end above what can be bought. */
   :global(:root:has(.window)) {
     --notice-top: 3.3rem;
@@ -430,6 +533,7 @@
     --notice-quip: none;
   }
 
+  /* So many tabs need a line of their own. */
   @media (max-width: 85rem) {
     :global(:root:has(.window > .many)) {
       --notice-top: 6.2rem;
@@ -464,6 +568,18 @@
     }
   }
 
+  /* Half a name says less than none. */
+  @media (max-width: 62rem) {
+    :global(:root:not(:lang(zh))) .many nav button:not([aria-current]) .name {
+      position: absolute;
+      opacity: 0;
+    }
+
+    .many [aria-current] {
+      flex-grow: 2;
+    }
+  }
+
   @media (max-width: 47.99rem) {
     .window {
       --gap: 0.5rem;
@@ -483,8 +599,9 @@
       height: 0.6rem;
     }
 
-    .stock {
-      padding-inline: 0.75rem;
+    .window > .stock {
+      margin: 0.2rem 0.4rem;
+      padding-inline: 0.6rem;
     }
 
     main {
@@ -532,12 +649,8 @@
     }
 
     .stock {
-      padding: 0.35rem 0.3rem 0;
+      padding: 0.3rem 0.85rem 0.5rem;
       font-size: 0.875rem;
-    }
-
-    footer {
-      padding-bottom: 0.4rem;
     }
   }
 </style>

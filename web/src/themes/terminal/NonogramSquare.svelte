@@ -14,13 +14,15 @@
   .ink {
     position: absolute;
     inset: 1px;
-    border-radius: 2px;
+    border-radius: 3px;
     background: var(--nonogram-accent);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45);
   }
 
   .done {
     inset: 0;
     border-radius: 0;
+    box-shadow: none;
   }
 
   svg {

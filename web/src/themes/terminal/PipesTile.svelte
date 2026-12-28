@@ -17,6 +17,7 @@
 
 <g class={{ wet }}>
   <path class={{ loose }} d={way} />
+  {#if wet && !loose}<path class="glint" d={way} />{/if}
   {#if source}
     <rect x="2.4" y="2.4" width="5.2" height="5.2" rx="1.2" />
   {:else if tap && !loose}
@@ -40,6 +41,13 @@
     stroke: currentColor;
     stroke-linejoin: round;
     stroke-width: 1.8;
+  }
+
+  /* Light along the tube, always from the same side. */
+  .glint {
+    stroke: rgb(255 255 255 / 0.5);
+    stroke-width: 0.3;
+    transform: translate(-0.4px, -0.4px);
   }
 
   /* Rubber bends to whatever is around it. */

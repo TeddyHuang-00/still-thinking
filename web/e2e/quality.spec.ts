@@ -300,6 +300,10 @@ const poking = () => {
     .map((box) => ({ box, style: getComputedStyle(box), at: box.getBoundingClientRect() }))
     .filter(({ style, at }) => at.width > 3 && paints(style))
   const near = (a: number, b: number) => Math.abs(a - b) < 2
+  const clipped = (box: Element | null, outer: Element): boolean =>
+    !!box &&
+    box !== outer &&
+    (getComputedStyle(box).overflow !== 'visible' || clipped(box.parentElement, outer))
   const edges = (at: DOMRect) => ({
     Left: at.left,
     Right: at.right,
@@ -311,6 +315,7 @@ const poking = () => {
     .flatMap((outer) =>
       boxes
         .filter(({ box }) => box !== outer.box && outer.box.contains(box))
+        .filter(({ box }) => !clipped(box.parentElement, outer.box))
         .filter((inner) =>
           corners.some(({ x, y, name }) => {
             const [a, b] = [edges(outer.at), edges(inner.at)] as Record<string, number>[]

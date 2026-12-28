@@ -34,13 +34,22 @@
   }
 
   .covered {
-    background: color-mix(in srgb, var(--mines-accent) 26%, var(--surface));
-    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--mines-accent) 22%, transparent);
+    background: linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--mines-accent) 36%, var(--surface)),
+      color-mix(in srgb, var(--mines-accent) 21%, var(--surface))
+    );
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
     color: var(--mines-accent);
   }
 
   .flag {
-    background: var(--mines-accent);
+    background: linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--mines-accent) 82%, #fff),
+      var(--mines-accent) 55%
+    );
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45);
     color: var(--mines-on-accent);
   }
 

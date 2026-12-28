@@ -1,4 +1,4 @@
-import './fonts.css'
+import './look.css'
 import Desk from '../../shell/Desk.svelte'
 import type { Theme } from '../types'
 import Award from './Award.svelte'
@@ -21,14 +21,14 @@ const FONT =
 const terminal: Theme = {
   id: 'terminal',
   fonts: { display: FONT, body: FONT },
-  shape: { radius: '6px', line: '1px', frame: '1px' },
+  shape: { radius: '9px', line: '1px', frame: '1px' },
   palettes: {
     dark: {
       scheme: 'dark',
       background: '#0a0c11',
       surface: '#12151c',
       text: '#e6e9ef',
-      textSoft: '#98a1b2',
+      textSoft: '#a8b1c1',
       line: '#262b37',
       outline: '#3a4152',
       danger: '#ff8379',
@@ -48,7 +48,7 @@ const terminal: Theme = {
       background: '#e9ecf1',
       surface: '#fbfcfe',
       text: '#1b2130',
-      textSoft: '#566074',
+      textSoft: '#4b5569',
       line: '#d6dbe5',
       outline: '#b3bbca',
       danger: '#b3261e',
