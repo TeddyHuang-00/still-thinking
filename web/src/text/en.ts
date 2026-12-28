@@ -290,7 +290,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   voltage: {
     name: 'Voltage',
-    effect: (now, next) => `Plugged in: ×${times(now)} → ×${times(next)}`,
+    effect: (now, next) =>
+      now ? `Plugged in: ×${times(now)} → ×${times(next)}` : 'Whatever is plugged in works harder',
     tip: 'Whatever is plugged in works harder, for the same charge.',
   },
   surge: {

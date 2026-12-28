@@ -263,7 +263,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   voltage: {
     name: '升压',
-    effect: (now, next) => `通电效果 ×${times(now)} → ×${times(next)}`,
+    effect: (now, next) =>
+      now ? `通电效果 ×${times(now)} → ×${times(next)}` : '通了电的东西更卖力',
     tip: '用同样的电量，通了电的东西更卖力。',
   },
   surge: {
