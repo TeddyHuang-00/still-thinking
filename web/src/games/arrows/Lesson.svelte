@@ -1,32 +1,11 @@
 <script lang="ts">
-  import type { ArrowView, Direction } from '../../engine/protocol'
   import Arrow from './Arrow.svelte'
+  import { lessons } from './lessons'
   import { wayOf } from './way'
 
   /** Which of the three cards about the rules to draw. */
   let { card }: { card: number } = $props()
 
-  const arrow = (heading: Direction, cells: number[], link = false): ArrowView => ({
-    cells,
-    heading,
-    gone: false,
-    tied: null,
-    free: null,
-    link,
-  })
-  /** Boards of four by four, with how far their first arrow has gone. */
-  const lessons = [
-    { arrows: [arrow('right', [6, 5, 9, 13]), arrow('up', [3, 2, 1, 0, 4, 8])], away: 1.35 },
-    { arrows: [arrow('right', [5, 4, 8, 12]), arrow('down', [15, 11, 7, 3, 2])], away: 0 },
-    {
-      arrows: [
-        arrow('up', [2, 6, 10, 9]),
-        arrow('right', [5, 4, 8], true),
-        arrow('up', [13, 14, 15], true),
-      ],
-      away: 1.6,
-    },
-  ]
   const lesson = $derived(lessons[card]!)
 </script>
 
