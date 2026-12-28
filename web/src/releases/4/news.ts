@@ -190,7 +190,7 @@ const news: News = {
         },
         fr: {
           heading: 'Ou laisser faire le hasard',
-          body: 'Au hasard, dans le menu sous Apparence, choisit un autre thème à chaque visite.',
+          body: 'Au hasard, dans le menu sous Aspect, choisit un autre thème à chaque visite.',
         },
       },
     },

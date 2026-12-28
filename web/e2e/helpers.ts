@@ -65,7 +65,7 @@ export async function open(page: Page, path = '/', { asksForFile = false } = {})
 
 /** One of the saves that the engine is tested with. */
 function sample(name = '') {
-  const path = join(import.meta.dirname, `../../crates/engine/tests/saves/v4${name}.json`)
+  const path = join(import.meta.dirname, `../../crates/engine/tests/saves/v5${name}.json`)
   return JSON.parse(readFileSync(path, 'utf8'))
 }
 
