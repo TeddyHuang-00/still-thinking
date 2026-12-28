@@ -106,7 +106,7 @@
 
   {#snippet controls()}
     <div class="controls">
-      {#if board.loose > 0}<p>{words.loose(board.loose)}</p>{/if}
+      {#if engine.level('towerLoose') > 0 || board.loose > 0}<p>{words.loose(board.loose)}</p>{/if}
       {#if desk.tallest > desk.shortest}
         <div class="height" in:arrive>
           <Button

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { text } from '../text'
   import type { DeskProps } from '../themes/types'
+  import { settle } from './settle'
 
   let {
     id,
@@ -32,7 +33,7 @@
         ?
       </button>
     </div>
-    <p role="status" class={{ bad }}>{status}</p>
+    <p role="status" class={{ bad }} {@attach settle}>{status}</p>
   </div>
   <!-- Only a box of its own on wide screens, where bots stay right under the
        board, however long the columns beside it are. -->

@@ -10,6 +10,7 @@
   import Desk from '../../ui/Desk.svelte'
   import { botNotes } from '../../ui/notes'
   import { shortcut } from '../../ui/keys'
+  import { settle } from '../../ui/settle'
   import Board, { type Tool } from './Board.svelte'
   import Lesson from './Lesson.svelte'
   import { paint } from './paint'
@@ -43,14 +44,20 @@
     ...(view.fuses > 0 ? [text.chips.fuse(view.fuses)] : []),
     ...(view.solved > 0 ? [text.chips.solved(view.solved)] : []),
   ])
+  /** Its place stays when there is none left. */
+  const blasting = $derived(engine.level('minesBlast') > 0 || view.blasts > 0)
   const tools = $derived({
     ...words.tools,
-    ...(view.blasts > 0 ? { blast: words.blast(view.blasts) } : {}),
+    ...(blasting ? { blast: words.blast(view.blasts) } : {}),
   } as Record<Tool, string>)
 
   let chosen = $state<Tool>('dig')
   /** Dynamite runs out. */
-  const tool = $derived(chosen in tools ? chosen : 'dig')
+  const tool = $derived(chosen === 'blast' && view.blasts === 0 ? 'dig' : chosen)
+  /** Whether wins in a row pay more, so that there is something to lose. */
+  const chaining = $derived(engine.level('minesChain') > 0 || view.haul > 0)
+  /** Whether it is time to choose between going on and what there is. */
+  const tempting = $derived(over && view.haul > 0)
   interface Plot {
     size: MinesSize
     density: Density
@@ -61,6 +68,10 @@
 
   function play(move: MinesMove) {
     engine.act({ mines: move })
+  }
+
+  function choose(option: Tool) {
+    if (option !== 'blast' || view.blasts > 0) chosen = option
   }
 
   function use(tool: Tool, cell: number) {
@@ -115,22 +126,23 @@
       oncancel={() => (wanted = undefined)}
     >
       <div class="controls">
-        {#if view.haul > 0 && over}
+        <!-- Everything has a place of its own. A copilot is so quick that all below would
+             jump if something came and went with every board. -->
+        <div class={['tools', { short: !blasting }]}>
+          <Choice legend={words.tool} options={tools} value={tool} onchoose={choose} />
+        </div>
+        <div class={['next', { short: !blasting }]} {@attach settle}>
+          <Button solid={over} onclick={() => ask()}>
+            <span class={{ away: tempting }}>{words.newBoard}</span>
+            {#if chaining}<span class={{ away: !tempting }}>{words.next(view.bonus)}</span>{/if}
+          </Button>
+        </div>
+        {#if chaining}
           <div class="haul">
-            <Button solid onclick={() => ask()}>{words.next(view.bonus)}</Button>
-            <Button onclick={() => play('bank')}>{words.bank(view.haul)}</Button>
+            <Button disabled={!tempting} onclick={() => play('bank')}>
+              {(tempting ? words.bank : words.haul)(view.haul)}
+            </Button>
           </div>
-        {:else}
-          {#if view.haul > 0}<p class="held">{words.haul(view.haul)}</p>{/if}
-          <div class={['tools', { short: view.blasts === 0 }]}>
-            <Choice
-              legend={words.tool}
-              options={tools}
-              value={tool}
-              onchoose={(option) => (chosen = option)}
-            />
-          </div>
-          <Button solid={over} onclick={() => ask()}>{words.newBoard}</Button>
         {/if}
         {#if crews.plots > 1}
           <div class="sizes">
@@ -190,32 +202,43 @@
   }
 
   .tools,
+  .next,
   .haul,
-  .held,
   .sizes {
+    display: grid;
     grid-column: 1 / -1;
   }
 
-  .tools.short {
+  .short {
     grid-column: auto;
   }
 
   .haul {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-  }
-
-  .held {
-    font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
 
+  /* Both texts take their room, so that the button is as high with either. */
+  .next :global(button) {
+    display: grid;
+    place-items: center;
+  }
+
+  .next span {
+    grid-area: 1 / 1;
+  }
+
+  .away {
+    visibility: hidden;
+  }
+
   @media (min-width: 72rem) {
-    .controls,
-    .haul {
+    .controls {
       grid-template-columns: 1fr;
       gap: 1rem;
+    }
+
+    .short {
+      grid-column: 1 / -1;
     }
   }
 </style>

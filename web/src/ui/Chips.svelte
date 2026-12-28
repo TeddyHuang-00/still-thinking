@@ -14,18 +14,32 @@
   import { text } from '../text'
   import Icon from './Icon.svelte'
   import { arrive } from './motion'
+  import { settle } from './settle'
 
   let { chips, label }: { chips: Chip[]; label: string } = $props()
 
   const id = $props.id()
+  let order: string[] = []
+  /** Those that stay keep their places, and newcomers queue up behind them. */
+  const calm = $derived.by(() => {
+    const ids = chips.map((chip) => chip.id)
+    order = [...order.filter((id) => ids.includes(id)), ...ids.filter((id) => !order.includes(id))]
+    return order.map((id) => chips.find((chip) => chip.id === id)!)
+  })
+  /** Once there have been any, their room stays. */
+  let met = $state(false)
+  $effect(() => {
+    if (chips.length > 0) met = true
+  })
+
   let chosen = $state<string>()
   const open = $derived(chips.find((chip) => chip.id === chosen))
 </script>
 
-{#if chips.length > 0}
+{#if chips.length > 0 || met}
   <div class="chips" in:arrive={{ from: 1 }}>
-    <ul aria-label={label}>
-      {#each chips as chip (chip.id)}
+    <ul aria-label={label} {@attach settle}>
+      {#each calm as chip (chip.id)}
         <li in:arrive>
           <button
             type="button"
@@ -59,6 +73,7 @@
   ul {
     display: flex;
     flex-wrap: wrap;
+    align-content: start;
     gap: 0.4rem;
     padding: 0;
     list-style: none;

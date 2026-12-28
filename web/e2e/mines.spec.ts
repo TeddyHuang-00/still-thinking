@@ -133,7 +133,11 @@ test('dynamite clears nine squares, mines and all', async ({ page }) => {
   await cell(page, target).click()
   await clears(target)
   await expect(page.getByRole('radio', { name: 'Dig' })).toBeChecked()
-  await expect(page.getByRole('radio', { name: /Blast/ })).toHaveCount(0)
+  // Its place stays, and there is nothing to pick up.
+  const none = page.getByRole('radio', { name: 'Blast (0)' })
+  await none.click({ force: true })
+  await expect(none).not.toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Dig' })).toBeChecked()
   await expect(page.locator('[aria-label$="covered crystal"]').first()).toBeVisible()
 })
 
@@ -172,4 +176,28 @@ test('what opens by itself spreads in a wave that never blocks the board', async
   await expect(square).toHaveAccessibleName(/flagged/)
   await slow.evaluate((style) => style.parentNode!.removeChild(style))
   await expect(page.locator('.wave')).toHaveCount(0)
+})
+
+test('nothing beside the board moves while the copilot rushes through boards', async ({ page }) => {
+  await open(page)
+  const owned = { minesHelper: 4, minesLogic: 3, minesNext: 1 }
+  await loadSave(page, busyGame({ helping: true, owned }))
+  const number = async () =>
+    Number((await page.getByRole('heading', { name: /#\d+/ }).innerText()).match(/#(\d+)/)![1])
+  const size = page.getByRole('group', { name: 'Board size' })
+  await expect(size).toBeVisible()
+  // Two boards for every line to find out how much room it needs.
+  const start = await number()
+  await expect.poll(number).toBeGreaterThan(start + 1)
+  const places = await size.evaluateHandle((element) => {
+    const seen = new Set<number>()
+    const look = () => {
+      seen.add(Math.round(element.getBoundingClientRect().top + scrollY))
+      requestAnimationFrame(look)
+    }
+    look()
+    return seen
+  })
+  await expect.poll(number, { timeout: 20_000 }).toBeGreaterThan(start + 5)
+  expect(await places.evaluate((seen) => [...seen])).toHaveLength(1)
 })
