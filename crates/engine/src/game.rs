@@ -169,6 +169,10 @@ const FIRST_ACCLAIM: f64 = 4e7;
 /// The most that JavaScript can count exactly.
 pub const MOST_ACCLAIM: f64 = 9e15;
 
+/// For how long bots leave a picture to a player who paints, in seconds. Some
+/// lines take a while to think about.
+const PATIENCE: f64 = 60.0;
+
 /// Longer gaps than this count as time away, in seconds.
 const AWAY: f64 = 15.0;
 
@@ -283,6 +287,10 @@ pub struct Game {
     /// The game in which the player made the last move.
     #[serde(skip)]
     hand: Option<GameId>,
+    /// Seconds for which the bots still leave the picture on the easel to the
+    /// player.
+    #[serde(skip)]
+    painting: f64,
     /// Seconds until plugs are looked at again.
     #[serde(skip)]
     settled: f64,
@@ -335,6 +343,7 @@ impl Game {
             paid: Paid::default(),
             sitting: 0.0,
             hand: None,
+            painting: 0.0,
             settled: 0.0,
             away: false,
         }
@@ -351,7 +360,10 @@ impl Game {
             Action::Nonogram(action) => self.play_nonogram(action, true)?,
             Action::Arrows(action) => self.play_arrows(action, true)?,
             Action::Hook { at, hook } => self.hook(at, hook)?,
-            Action::Frame(set) => self.frame(set)?,
+            Action::Frame(set) => {
+                self.frame(set)?;
+                self.painting = PATIENCE;
+            }
             Action::Lay { game, at } => self.lay(game, at)?,
             Action::Plug { .. } if self.is_balanced() => return Err(MoveError::NotNow),
             Action::Plug { plug, on: true } => {
@@ -451,6 +463,9 @@ impl Game {
     /// Notes a move by hand.
     pub const fn moved(&mut self, game: GameId) {
         self.hand = Some(game);
+        if matches!(game, GameId::Nonogram) {
+            self.painting = PATIENCE;
+        }
         self.records.edition.moves += 1;
         self.build.moved();
     }
@@ -1461,7 +1476,8 @@ impl Game {
             return Some(self.leave(seconds));
         }
         let drive = self.drive();
-        let easel = self.gallery.easel();
+        let easel = self.gallery.easel().filter(|_| self.painting <= 0.0);
+        self.painting = (self.painting - seconds).max(0.0);
         let (stock, rng) = (&mut self.stock, &mut self.rng);
         let worked = self
             .crews
@@ -2844,6 +2860,42 @@ mod tests {
         game.act(Action::Frame(Set::Odds)).unwrap();
         game.rest(3600.0);
         assert_eq!(game.gallery.total(), 2);
+    }
+
+    #[test]
+    fn bots_leave_the_picture_to_a_player_who_paints() {
+        let mut game = wealthy();
+        for _ in 0..4 {
+            game.owned.add(Upgrade::NonogramCrew);
+        }
+        game.hire();
+        let size = nonogram::NonogramSize::Small;
+        let new = Action::Nonogram(nonogram::NonogramMove::New { size });
+        let cross = Action::Nonogram(nonogram::NonogramMove::Cross { cell: 0 });
+        game.act(new).unwrap();
+        game.advance(0.0);
+        game.act(Action::Frame(Set::Odds)).unwrap();
+        let mut now = 0;
+        let mut pass = |game: &mut Game, seconds: u32| {
+            for _ in 0..seconds {
+                now += 1;
+                game.advance(1000.0 * f64::from(now));
+            }
+        };
+        // Thinks for a while before every move, and still finds it there.
+        for _ in 0..12 {
+            pass(&mut game, 50);
+            game.act(cross).unwrap();
+        }
+        assert_eq!(
+            (game.nonogram.view().easel, game.gallery.total()),
+            (None, 0)
+        );
+        game.act(new).unwrap();
+        assert_eq!(game.nonogram.view().easel, Some(0));
+        // Nobody has to finish it alone.
+        pass(&mut game, 600);
+        assert_eq!(game.gallery.total(), 1);
     }
 
     #[test]
