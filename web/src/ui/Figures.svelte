@@ -9,8 +9,8 @@
   import { pageIcons } from './icons'
   import { reached } from './reached'
 
-  const words = album.figures
-  const { duration } = words
+  const words = $derived(album.figures)
+  const { duration } = $derived(words)
 
   let { records }: { records: RecordsView } = $props()
 

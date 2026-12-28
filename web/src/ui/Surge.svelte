@@ -19,7 +19,7 @@
   type Choice = Props['surge']['choices'][number]
 
   const id = $props.id()
-  const words = text.power
+  const words = $derived(text.power)
   const { left, lasts } = $derived(surge.running[games.indexOf(game)]!)
   const allowed = (choice: Choice) => choice.affordable && left + choice.seconds <= surge.holds
 

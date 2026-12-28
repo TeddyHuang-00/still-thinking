@@ -21,7 +21,7 @@
 
   const view = $derived(engine.nonogram!)
 
-  const words = later.nonogram
+  const words = $derived(later.nonogram)
   const Stamp = $derived(appearance.theme!.skins.stamp)
   const over = $derived(view.status !== 'playing')
   const left = $derived(missing(view.clues, view.cells))

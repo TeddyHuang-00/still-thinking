@@ -24,7 +24,7 @@
   /** Milliseconds for a wave to get one cell further. */
   const WAVE = 28
 
-  const words = later.sudoku
+  const words = $derived(later.sudoku)
   const Digit = $derived(appearance.theme!.skins.sudokuDigit)
   const side = $derived(view.side)
   const [width, height] = $derived(view.part)

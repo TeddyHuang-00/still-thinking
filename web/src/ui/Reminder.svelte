@@ -24,7 +24,7 @@
   import { descend } from './motion'
   import { update } from './update.svelte'
 
-  const words = menuWords.save.file
+  const words = $derived(menuWords.save.file)
   const { file } = $derived(engine)
   const offers = $derived(file.is === 'none' && stage() > last)
   const asks = $derived(file.is === 'asleep' && !told)

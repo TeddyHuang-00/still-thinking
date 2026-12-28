@@ -15,7 +15,7 @@
   /** Longer lists would hide what is worth saving for next. */
   const NEAREST = 4
 
-  const words = text.shop
+  const words = $derived(text.shop)
   const id = $props.id()
   const queue = $derived(engine.queue)
   const here = $derived(

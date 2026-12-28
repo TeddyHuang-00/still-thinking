@@ -21,7 +21,7 @@
 
   const view = $derived(engine.sudoku!)
 
-  const words = later.sudoku
+  const words = $derived(later.sudoku)
   const Stamp = $derived(appearance.theme!.skins.stamp)
   const over = $derived(view.status !== 'playing')
   const empty = $derived(view.digits.filter((digit) => digit === 0).length)

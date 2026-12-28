@@ -14,7 +14,7 @@
 
   let { volume }: { volume: VolumeView } = $props()
 
-  const words = later.volume
+  const words = $derived(later.volume)
   const id = $props.id()
   const terms = $derived(appearance.terms)
   const left = $derived(volume.choices)

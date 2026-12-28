@@ -5,7 +5,7 @@
   import { later } from '../text/later'
   import { arrive } from './motion'
 
-  const words = later.gallery
+  const words = $derived(later.gallery)
   const id = $props.id()
   const SET = 6
   const gallery = $derived(engine.gallery)

@@ -19,7 +19,7 @@
     onclose,
   }: { since: number; list?: boolean; onclose: () => void } = $props()
 
-  const words = text.news
+  const words = $derived(text.news)
 
   let fetched = $state.raw<News[]>()
   // Without a connection, it can wait until the next visit.

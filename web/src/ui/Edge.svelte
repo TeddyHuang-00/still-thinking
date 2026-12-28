@@ -6,7 +6,7 @@
 
   let { onclose }: { onclose: () => void } = $props()
 
-  const words = later.edge
+  const words = $derived(later.edge)
 </script>
 
 <Dialog heading={words.heading} {onclose}>

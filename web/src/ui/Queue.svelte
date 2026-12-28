@@ -9,7 +9,7 @@
 
   let { queue }: { queue: QueueView } = $props()
 
-  const words = text.shop.queue
+  const words = $derived(text.shop.queue)
   const id = $props.id()
   const prices = $derived(new Map(engine.offers!.map(({ upgrade, price }) => [upgrade, price])))
 

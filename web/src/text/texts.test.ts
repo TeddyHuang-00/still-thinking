@@ -7,6 +7,9 @@ import * as enLater from './en-later'
 import * as enMenu from './en-menu'
 import * as enShell from './en-shell'
 import { duration, amount, setLanguage } from './format'
+import { plainly } from './plain'
+import { en as plainEn } from './plain/en'
+import { zh as plainZh } from './plain/zh'
 import { best } from './speech.svelte'
 import * as zh from './zh'
 import * as zhAlbum from './zh-album'
@@ -17,6 +20,8 @@ import * as zhShell from './zh-shell'
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const words = ['./zh.ts', './zh-later.ts', './zh-album.ts', './zh-menu.ts'].map(read)
 const shell = read('./zh-shell.ts')
+const plain = read('./plain/zh.ts')
+const [garden, toybox] = ['garden', 'toybox'].map((id) => read(`../themes/${id}/index.ts`))
 const news = globSync('src/releases/*/news.ts').map((path) => readFileSync(path, 'utf8'))
 
 test('the game speaks the first language of the device that it knows', () => {
@@ -37,6 +42,7 @@ test('numbers and times are written the way each language does', () => {
 test.each([
   ['book', [...words, ...news]],
   ['crt', [...words, ...news, shell]],
+  ['cosy', [...words, ...news, plain, garden, toybox]],
 ])('the Chinese font of the %s theme has every character it needs', (theme, texts) => {
   const has = new Set(read(`../themes/${theme}/fonts/chinese.txt`))
   const all = [...texts, read(`../themes/${theme}/index.ts`)].join('')
@@ -76,7 +82,7 @@ test.each(['book/fonts.css', 'terminal/look.css', 'crt/look.css'])(
 )
 
 test('Chinese has none of the marks that the Latin fonts would draw too narrow', () => {
-  for (const text of [...words, shell]) expect(text.match(/[“”‘’…]|——/g)).toBeNull()
+  for (const text of [...words, shell, plain]) expect(text.match(/[“”‘’…]|——/g)).toBeNull()
 })
 
 /** Where every text stands, such as `sheets.3.name`. The compiler doesn't count lists. */
@@ -94,6 +100,55 @@ test.each([
 ])('both languages have a text for everything: %s', (_, english, chinese) => {
   // There may be more of some things, such as ways to say yes.
   expect(places(chinese)).toEqual(expect.arrayContaining(places(english)))
+})
+
+/** Everything that is ever said, as far as it can be had with a few numbers. */
+function* said(part: unknown, path = ''): Generator<[path: string, text: string]> {
+  if (typeof part === 'string') yield [path, part]
+  else if (typeof part === 'function') {
+    for (const values of [
+      [0, 1, 1, 1],
+      [1, 2, 1, 1],
+      [3, 4, 1, 1],
+      ['', '', '', []],
+    ]) {
+      let told: unknown
+      try {
+        told = part(...values)
+      } catch {
+        // It wanted something else.
+      }
+      yield* said(told, path)
+    }
+  } else if (part && typeof part === 'object') {
+    for (const [key, one] of Object.entries(part)) yield* said(one, `${path}.${key}`)
+  }
+}
+
+test.each([
+  [
+    'en',
+    /agent|copilot|hook|version|token|bandwidth|parameter|pipeline|deploy|cache|context|\bbugs?\b|while \(|train(s|ed|ing)?\b.*(agent|robot|version|you)/i,
+    plainly(en.en, plainEn.words, plainEn.text),
+    plainly(enLater.en, plainEn.words, plainEn.later),
+    plainly(enAlbum.en, plainEn.words, plainEn.album),
+  ],
+  [
+    'zh',
+    /智能体|副驾|钩子|版本|token|带宽|参数|部署|缓存|上下文|超频|bug|while \(|队列|训练/i,
+    plainly(zh.zh, plainZh.words, plainZh.text),
+    plainly(zhLater.zh, plainZh.words, plainZh.later),
+    plainly(zhAlbum.zh, plainZh.words, plainZh.album),
+  ],
+])('plain words have none of the trade: %s', (_, trade, text, later, album) => {
+  const all = [...said({ text, later, album })]
+  const left = all.filter(
+    ([path, one]) =>
+      trade.test(one) &&
+      // The game itself has versions, and jokes stay jokes.
+      !/^\.text\.(update|unreadable|news)|\.stamps\.\w+\.(name|quip)$|\.secrets\./.test(path),
+  )
+  expect(left).toEqual([])
 })
 
 test('every sheet of the album has a name', () => {

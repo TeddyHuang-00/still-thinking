@@ -19,7 +19,7 @@
 
   let { view, forced, link, onlaunch }: Props = $props()
 
-  const words = later.arrows
+  const words = $derived(later.arrows)
   /** Milliseconds between arrows that leave by themselves, one after the other. */
   const WAVE = 45
   const MOST_WAVE = 600

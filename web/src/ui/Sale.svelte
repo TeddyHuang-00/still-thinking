@@ -12,7 +12,7 @@
   /** Something on sale, which has a price as long as there is more of it. */
   let { offer }: { offer: Offer } = $props()
 
-  const words = text.shop
+  const words = $derived(text.shop)
   const sold = $derived(words.upgrades[offer.upgrade])
   const price = $derived(offer.price!)
 

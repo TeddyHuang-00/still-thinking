@@ -1,11 +1,5 @@
 import { en, type Text } from './en'
+import { live } from './live.svelte'
 
-/**
- * The words in use. Another language replaces them, so read them only while drawing.
- * See `speech.svelte.ts`.
- */
-export let text: Text = en
-
-export function setText(words: Text) {
-  text = words
-}
+/** The words in use. See `speech.svelte.ts`. */
+export const [text, setText] = live<Text>(en)

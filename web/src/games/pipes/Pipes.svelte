@@ -18,7 +18,7 @@
 
   const view = $derived(engine.pipes!)
 
-  const words = later.pipes
+  const words = $derived(later.pipes)
   const Stamp = $derived(appearance.theme!.skins.stamp)
   const dry = $derived(view.reach.filter((steps) => steps === null).length)
   const status = $derived(

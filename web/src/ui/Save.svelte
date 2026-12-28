@@ -16,7 +16,7 @@
 
   let { ondone, oncompare }: Props = $props()
 
-  const words = menuWords.save
+  const words = $derived(menuWords.save)
   const { file } = $derived(engine)
   let pasted = $state('')
   let problem = $state<SaveProblem>()

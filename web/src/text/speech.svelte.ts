@@ -4,6 +4,7 @@ import { en } from './en'
 import { setLanguage } from './format'
 import { setLater } from './later'
 import { setMenuWords } from './menu'
+import { plainly, type Instead, type Plain, type Word } from './plain'
 import { setShellWords } from './shell'
 
 export type Language = 'en' | 'zh'
@@ -14,79 +15,82 @@ export const languages: Record<Language, string> = { en: 'English', zh: '简体�
 /** What browsers call them. */
 export const tags: Record<Language, string> = { en: 'en', zh: 'zh-CN' }
 
+/** What is said, and how. */
+interface Voice {
+  language: Language
+  /** Whether to do without the words of the trade. */
+  plain: boolean
+}
+
+/** What to say instead in plain words. */
+const plain: Record<Language, () => Promise<Plain>> = {
+  en: () => import('./plain/en').then(({ en }) => en),
+  zh: () => import('./plain/zh').then(({ zh }) => zh),
+}
+
+/**
+ * Where to get some words from, and where to put them. Gives them out only once they are
+ * to be put there. Whatever has no other way to say it is of the trade by nature.
+ */
+const source =
+  <Words>(
+    put: (words: Words) => void,
+    from: Record<Language, () => Promise<Words>>,
+    instead?: (plain: Plain) => [Word[], Instead<Words>],
+  ) =>
+  async (voice: Voice) => {
+    const [words, simple] = await Promise.all([
+      from[voice.language](),
+      voice.plain && instead ? plain[voice.language]() : undefined,
+    ])
+    return () => put(simple ? plainly(words, ...instead!(simple)) : words)
+  }
+
 /**
  * All words by part. A part is fetched only when it is needed, and only in the
  * language of the player. To add a language, add its files here, and its terms to the
  * themes.
  */
 const parts = {
-  text: {
-    // Always at hand, since something has to be.
-    en: async () => () => setText(en),
-    zh: () =>
-      import('./zh').then(
-        ({ zh }) =>
-          () =>
-            setText(zh),
-      ),
-  },
-  later: {
-    en: () =>
-      import('./en-later').then(
-        ({ en }) =>
-          () =>
-            setLater(en),
-      ),
-    zh: () =>
-      import('./zh-later').then(
-        ({ zh }) =>
-          () =>
-            setLater(zh),
-      ),
-  },
-  album: {
-    en: () =>
-      import('./en-album').then(
-        ({ en }) =>
-          () =>
-            setAlbum(en),
-      ),
-    zh: () =>
-      import('./zh-album').then(
-        ({ zh }) =>
-          () =>
-            setAlbum(zh),
-      ),
-  },
-  menu: {
-    en: () =>
-      import('./en-menu').then(
-        ({ en }) =>
-          () =>
-            setMenuWords(en),
-      ),
-    zh: () =>
-      import('./zh-menu').then(
-        ({ zh }) =>
-          () =>
-            setMenuWords(zh),
-      ),
-  },
-  shell: {
-    en: () =>
-      import('./en-shell').then(
-        ({ en }) =>
-          () =>
-            setShellWords(en),
-      ),
-    zh: () =>
-      import('./zh-shell').then(
-        ({ zh }) =>
-          () =>
-            setShellWords(zh),
-      ),
-  },
-} satisfies Record<string, Record<Language, () => Promise<() => void>>>
+  text: source(
+    setText,
+    {
+      // Always at hand, since something has to be.
+      en: async () => en,
+      zh: () => import('./zh').then(({ zh }) => zh),
+    },
+    ({ words, text }) => [words, text],
+  ),
+  later: source(
+    setLater,
+    {
+      en: () => import('./en-later').then(({ en }) => en),
+      zh: () => import('./zh-later').then(({ zh }) => zh),
+    },
+    ({ words, later }) => [words, later],
+  ),
+  album: source(
+    setAlbum,
+    {
+      en: () => import('./en-album').then(({ en }) => en),
+      zh: () => import('./zh-album').then(({ zh }) => zh),
+    },
+    ({ words, album }) => [words, album],
+  ),
+  menu: source(
+    setMenuWords,
+    {
+      en: () => import('./en-menu').then(({ en }) => en),
+      zh: () => import('./zh-menu').then(({ zh }) => zh),
+    },
+    // It may name a file of the player's, which has to keep its name.
+    ({ menu }) => [[], menu],
+  ),
+  shell: source(setShellWords, {
+    en: () => import('./en-shell').then(({ en }) => en),
+    zh: () => import('./zh-shell').then(({ zh }) => zh),
+  }),
+}
 
 type Part = keyof typeof parts
 
@@ -101,10 +105,13 @@ export function best(wanted: readonly string[]): Language {
   return 'en'
 }
 
-/** The language in use. The page is drawn afresh when it changes. */
+/** The language in use, and how it is spoken. */
 class Speech {
+  /** The page is drawn afresh when it changes, because numbers change as well. */
   language = $state<Language>('en')
+  plain = $state(false)
   readonly #needed = new Set<Part>(['text'])
+  #wanted: Voice = { language: 'en', plain: false }
 
   /**
    * Speaks the language that the player chose, or that of the device. The page under
@@ -116,30 +123,46 @@ class Speech {
     const wanted = page === 'en' ? navigator.languages : [page]
     const language = best(chosen ? [chosen] : wanted)
     // Without a connection, English has to do.
-    await this.#speak(language).catch(() => {})
+    await this.#speak({ language }).catch(() => {})
   }
 
   async choose(language: Language) {
     localStorage.setItem(STORAGE_KEY, language)
-    await this.#speak(language)
+    await this.#speak({ language })
+  }
+
+  /** Goes on in plain words, or no longer. */
+  async simplify(plain: boolean) {
+    if (plain !== this.#wanted.plain) await this.#speak({ plain })
   }
 
   /** Fetches the words of a part. */
   async need(part: Part) {
     this.#needed.add(part)
-    const { language } = this
-    const put = await parts[part][language]()
-    // The language may have changed in the meantime.
-    if (language === this.language) put()
+    const voice = this.#wanted
+    const put = await parts[part](voice)
+    // Somebody may have chosen another language in the meantime.
+    if (voice === this.#wanted) put()
     else await this.need(part)
   }
 
-  async #speak(language: Language) {
-    const fetched = [...this.#needed].map((part) => parts[part][language]())
-    for (const put of await Promise.all(fetched)) put()
-    setLanguage(language)
-    document.documentElement.lang = tags[language]
-    this.language = language
+  async #speak(change: Partial<Voice>) {
+    const before = this.#wanted
+    const voice = (this.#wanted = { ...before, ...change })
+    try {
+      const fetched = [...this.#needed].map((part) => parts[part](voice))
+      const all = await Promise.all(fetched)
+      // The last wish counts, and it includes this one.
+      if (voice !== this.#wanted) return
+      for (const put of all) put()
+    } catch (error) {
+      if (voice === this.#wanted) this.#wanted = before
+      throw error
+    }
+    setLanguage(voice.language)
+    document.documentElement.lang = tags[voice.language]
+    this.language = voice.language
+    this.plain = voice.plain
   }
 }
 

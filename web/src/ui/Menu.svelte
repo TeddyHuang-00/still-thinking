@@ -30,12 +30,14 @@
 
   let { onclose, oncompare, onnews }: Props = $props()
 
-  const words = menuWords
-  const { keys: _, ...others } = words.tabs
+  const words = $derived(menuWords)
   /** Without a keyboard, its keys are of no use. */
   const touch = matchMedia('(hover: none), (pointer: coarse)').matches
-  const tabs: Partial<Record<MenuTab, string>> = touch ? others : words.tabs
-  if (!(menu.tab in tabs)) menu.tab = 'look'
+  const tabs = $derived.by((): Partial<Record<MenuTab, string>> => {
+    const { keys: _, ...others } = words.tabs
+    return touch ? others : words.tabs
+  })
+  if (touch && menu.tab === 'keys') menu.tab = 'look'
   const fileNeedsHelp = $derived(!['none', 'kept'].includes(engine.file.is))
   /** Phones whose silent mode goes for pages as well. */
   const hushes = 'audioSession' in navigator && matchMedia('(pointer: coarse)').matches

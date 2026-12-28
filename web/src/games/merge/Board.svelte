@@ -19,7 +19,7 @@
   /** How far a finger must move, in pixels. */
   const SWIPE = 22
 
-  const words = later.merge
+  const words = $derived(later.merge)
   // Merged tiles stay until the next move, under the tile they became.
   const tiles = $derived(
     [

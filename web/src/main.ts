@@ -15,5 +15,8 @@ engine.start()
 sound.start()
 update.start()
 // `?theme=` lets the tests run the game in any theme, even in one that isn't offered.
-appearance.start(new URLSearchParams(location.search).get('theme'))
-speech.start().then(() => mount(Root, { target: document.getElementById('app')! }))
+const dressed = appearance.start(new URLSearchParams(location.search).get('theme'))
+// The theme has a say in the words.
+Promise.all([dressed, speech.start()]).then(() =>
+  mount(Root, { target: document.getElementById('app')! }),
+)

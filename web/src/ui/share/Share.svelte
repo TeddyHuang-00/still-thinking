@@ -11,7 +11,7 @@
   import { draw, HEIGHT, WIDTH } from './card'
   import { homeIn, networksFor, wechat } from './networks'
 
-  const words = album.share
+  const words = $derived(album.share)
   const url = homeIn(speech.language)
   const networks = networksFor(speech.language)
 

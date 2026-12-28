@@ -13,7 +13,7 @@
 
   let { state, onclose }: Props = $props()
 
-  const words = menuWords.save.versus
+  const words = $derived(menuWords.save.versus)
   const sides = ['here', 'there'] as const
 
   /** What sets the two apart. Tells nothing that the player hasn't come across. */

@@ -10,7 +10,7 @@
 
   let { absence, onclose }: { absence: Absence; onclose: () => void } = $props()
 
-  const words = text.away
+  const words = $derived(text.away)
   const changed = $derived(
     (Object.keys(absence.earned) as (keyof Stock)[]).filter((name) => absence.earned[name] > 0),
   )

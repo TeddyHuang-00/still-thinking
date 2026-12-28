@@ -18,7 +18,7 @@
 
   const view = $derived(engine.arrows!)
 
-  const words = later.arrows
+  const words = $derived(later.arrows)
   const Stamp = $derived(appearance.theme!.skins.stamp)
   const left = $derived(view.arrows.filter(({ gone }) => !gone).length)
   /** How many arrows were left when one ran into another. */

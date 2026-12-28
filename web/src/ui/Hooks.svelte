@@ -10,7 +10,7 @@
   import Switch from './Switch.svelte'
   import { fits, freeHook, happensIn, isFor } from './hooks'
 
-  const words = later.hooks
+  const words = $derived(later.hooks)
   const id = $props.id()
   const view = $derived(engine.hooks)
   const open = $derived(games.filter((game) => engine.isOpen(game)))

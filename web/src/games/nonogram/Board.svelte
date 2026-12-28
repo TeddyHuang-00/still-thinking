@@ -24,7 +24,7 @@
   const WAVE = 24
   const HOLD_MS = 350
 
-  const words = later.nonogram
+  const words = $derived(later.nonogram)
   const Square = $derived(appearance.theme!.skins.nonogramSquare)
   const side = $derived(view.side)
   const cells = $derived(Array.from(view.cells, readFace))

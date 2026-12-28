@@ -22,7 +22,7 @@
   const MOST_WATER = 700
   const HOLD_MS = 350
 
-  const words = later.pipes
+  const words = $derived(later.pipes)
   const Tile = $derived(appearance.theme!.skins.pipesTile)
   const width = $derived(view.width)
   const row = (cell: number) => Math.floor(cell / width)

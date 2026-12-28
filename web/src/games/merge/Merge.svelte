@@ -18,7 +18,7 @@
 
   const desk = $derived(engine.merge!)
 
-  const words = later.merge
+  const words = $derived(later.merge)
   const board = $derived(desk.board)
   const empty = $derived(board.tiles.length === 0)
   const top = $derived(Math.max(0, ...board.tiles.map(({ power }) => (power === WILD ? 0 : power))))

@@ -17,7 +17,7 @@
 
   const view = $derived(engine.mines!)
 
-  const words = text.mines
+  const words = $derived(text.mines)
   const Stamp = $derived(appearance.theme!.skins.stamp)
   const over = $derived(view.status === 'won' || view.status === 'lost')
   const status = $derived(

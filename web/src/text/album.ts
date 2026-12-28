@@ -1,8 +1,5 @@
 import type { Album } from './en-album'
+import { live } from './live.svelte'
 
 /** The words for records. They are there once `speech.need('album')` is done. */
-export let album: Album
-
-export function setAlbum(words: Album) {
-  album = words
-}
+export const [album, setAlbum] = live<Album>()

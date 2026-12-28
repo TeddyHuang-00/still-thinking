@@ -9,7 +9,7 @@
   import Sale from './Sale.svelte'
   import { isResearch } from './shop'
 
-  const words = later.research
+  const words = $derived(later.research)
   const id = $props.id()
   const offers = $derived(new Map(engine.offers!.map((offer) => [offer.upgrade, offer])))
   const begun = $derived(engine.offers!.some(({ upgrade }) => isResearch(upgrade)))

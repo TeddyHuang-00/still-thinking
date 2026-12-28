@@ -8,7 +8,7 @@
   import { pageIcons } from './icons'
   import { arrive, closeUp } from './motion'
 
-  const words = later.main
+  const words = $derived(later.main)
   const id = $props.id()
   const main = $derived(engine.view!.main)
   const stops = $derived(main?.stops ?? [])

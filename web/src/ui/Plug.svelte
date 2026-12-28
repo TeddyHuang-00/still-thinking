@@ -7,7 +7,7 @@
 
   let { plug }: { plug: Plug } = $props()
 
-  const words = text.power
+  const words = $derived(text.power)
   const power = $derived(engine.power!)
   const on = $derived(power.plugged[plugs.indexOf(plug)]!)
   const note = $derived.by(() => {

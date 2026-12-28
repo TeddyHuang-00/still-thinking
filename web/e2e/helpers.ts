@@ -65,7 +65,7 @@ export async function open(page: Page, path = '/', { asksForFile = false } = {})
 
 /** One of the saves that the engine is tested with. */
 function sample(name = '') {
-  const path = join(import.meta.dirname, `../../crates/engine/tests/saves/v3${name}.json`)
+  const path = join(import.meta.dirname, `../../crates/engine/tests/saves/v4${name}.json`)
   return JSON.parse(readFileSync(path, 'utf8'))
 }
 
@@ -187,7 +187,11 @@ export const plainSnake = {
 export const upgrade = (page: Page, id: string) => page.locator(`[data-upgrade="${id}"]`)
 
 export const go = (page: Page, name: string) =>
-  page.getByRole('navigation').getByRole('button', { name }).click()
+  page
+    .getByRole('navigation')
+    // In plain words, it has another name.
+    .getByRole('button', { name: name === 'Training' ? /Training|Progress/ : name })
+    .click()
 
 /** What the page says is in stock, such as "1.33M". */
 export const stock = (page: Page, name: Resource) => page.locator(`[data-stock="${name}"]`)

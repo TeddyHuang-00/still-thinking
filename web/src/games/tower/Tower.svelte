@@ -17,7 +17,7 @@
 
   const desk = $derived(engine.tower!)
 
-  const words = later.tower
+  const words = $derived(later.tower)
   const Stamp = $derived(appearance.theme!.skins.stamp)
   const board = $derived(desk.board)
 

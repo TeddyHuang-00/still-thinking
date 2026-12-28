@@ -8,7 +8,7 @@
 
   let { page, onclose }: { page: string; onclose: () => void } = $props()
 
-  const words = text.report
+  const words = $derived(text.report)
   const { phase } = engine
   const where = $derived(phase.name === 'playing' ? page : `${page} (${phase.name})`)
   const reason = phase.name === 'crashed' ? `, ${phase.reason}` : ''

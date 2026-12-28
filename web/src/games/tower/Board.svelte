@@ -14,7 +14,7 @@
 
   let { board, hint, lifted, onpeg }: Props = $props()
 
-  const words = later.tower
+  const words = $derived(later.tower)
   /** Disks of the same block move together. */
   const block = (disk: number) => Math.floor((disk - 1) / board.grip)
   const disks = $derived(

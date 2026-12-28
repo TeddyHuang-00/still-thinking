@@ -14,7 +14,7 @@
 
   const build = $derived(engine.build!)
 
-  const words = later.progress
+  const words = $derived(later.progress)
   const terms = $derived(appearance.terms)
   /** Skills in each branch that are shown from the start. The others come one at a time. */
   const SHOWN = 5
