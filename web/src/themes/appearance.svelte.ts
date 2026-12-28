@@ -126,6 +126,12 @@ class Appearance {
     return this.#changed[id] ?? this.theme!.options![id]!.usual()
   }
 
+  /** Changes with anything that may change a colour. */
+  get signature() {
+    const options = Object.keys(this.theme!.options ?? {}).map((id) => this.option(id))
+    return [this.theme!.id, this.mode, ...options].join()
+  }
+
   change(id: string, value: Value) {
     this.#changed = { ...this.#changed, [id]: value }
     localStorage.setItem(optionsKey(this.theme!.id), JSON.stringify(this.#changed))

@@ -13,7 +13,7 @@
   import { arrive } from '../../ui/motion'
   import Board from './Board.svelte'
   import Lesson from './Lesson.svelte'
-  import { paint } from './paint'
+  import { picture } from './picture'
 
   const desk = $derived(engine.tower!)
 
@@ -138,7 +138,7 @@
   {/snippet}
 
   {#snippet bots()}
-    <Bots boards={engine.crews!.boards.tower} {paint} notes={botNotes('tower')} />
+    <Bots boards={engine.crews!.boards.tower} game="tower" {picture} notes={botNotes('tower')} />
   {/snippet}
 </Desk>
 

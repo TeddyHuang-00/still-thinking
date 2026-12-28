@@ -13,7 +13,7 @@
   import { settle } from '../../ui/settle'
   import Board, { type Tool } from './Board.svelte'
   import Lesson from './Lesson.svelte'
-  import { paint } from './paint'
+  import { picture, read } from './picture'
 
   const view = $derived(engine.mines!)
 
@@ -169,7 +169,7 @@
   {/snippet}
 
   {#snippet bots()}
-    <Bots boards={crews.boards.mines} {paint} notes={botNotes('mines')}>
+    <Bots boards={crews.boards.mines} game="mines" {picture} {read} notes={botNotes('mines')}>
       {#if crews.plots > 1}
         <Choice
           legend={text.bots.plots}

@@ -97,6 +97,7 @@ const garden: Theme = {
     award: Award,
     stamp: Stamp,
   },
+  miniatures: () => import('./miniatures'),
   terms: {
     en: {
       palettes: { light: 'Day', dark: 'Night' },

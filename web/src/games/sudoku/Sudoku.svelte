@@ -14,7 +14,7 @@
   import Research from '../../ui/Research.svelte'
   import Board from './Board.svelte'
   import Lesson from './Lesson.svelte'
-  import { paint } from './paint'
+  import { picture } from './picture'
 
   const MOST_SLIPS = 3
   const techniques: Technique[] = ['singles', 'lines', 'pairs', 'wings']
@@ -197,7 +197,7 @@
   {/snippet}
 
   {#snippet bots()}
-    <Bots boards={engine.crews!.boards.sudoku} {paint} notes={botNotes('sudoku')} />
+    <Bots boards={engine.crews!.boards.sudoku} game="sudoku" {picture} notes={botNotes('sudoku')} />
   {/snippet}
 
   {#snippet stall()}<Research />{/snippet}

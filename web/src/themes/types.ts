@@ -3,6 +3,7 @@ import type { Feat, GameId, Stock, Surge } from '../engine/protocol'
 import type { Cell } from '../games/mines/cell'
 import type { Face } from '../games/nonogram/squares'
 import type { Language } from '../text/speech.svelte'
+import type { Miniatures } from '../ui/miniature'
 import type { PageId } from '../ui/Nav.svelte'
 import type { Option } from './options'
 
@@ -41,6 +42,8 @@ export interface Theme {
   /** How the page is arranged, if not in the usual way. */
   layout?: Layout
   skins: Skins
+  /** The boards of the bots, which not everybody gets to see. */
+  miniatures: () => Promise<{ miniatures: Miniatures }>
   /** In every language */
   terms: Record<Language, Terms>
 }

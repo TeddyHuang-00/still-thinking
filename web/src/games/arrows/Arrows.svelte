@@ -14,7 +14,7 @@
   import { botNotes } from '../../ui/notes'
   import Board from './Board.svelte'
   import Lesson from './Lesson.svelte'
-  import { paint } from './paint'
+  import { picture } from './picture'
 
   const view = $derived(engine.arrows!)
 
@@ -117,7 +117,7 @@
   {/snippet}
 
   {#snippet bots()}
-    <Bots boards={engine.crews!.boards.arrows} {paint} notes={botNotes('arrows')} />
+    <Bots boards={engine.crews!.boards.arrows} game="arrows" {picture} notes={botNotes('arrows')} />
   {/snippet}
 
   {#snippet system()}<Hooks />{/snippet}

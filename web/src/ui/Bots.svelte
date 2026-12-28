@@ -1,41 +1,58 @@
-<script lang="ts" generics="Picture">
+<script lang="ts" generics="Board">
   import type { Snippet } from 'svelte'
+  import type { GameId } from '../engine/protocol'
   import { text } from '../text'
   import { appearance } from '../themes/appearance.svelte'
-  import type { Palette } from '../themes/types'
+  import type { Miniaturist, Picture } from './miniature'
   import { arrive } from './motion'
   import { settle } from './settle'
 
   interface Props {
-    boards: Picture[]
-    /** Draws a board in a square with sides of `size` pixels. */
-    paint: (context: CanvasRenderingContext2D, board: Picture, size: number, look: Palette) => void
+    game: GameId
+    boards: Board[]
+    /** What there is to draw of a board. */
+    picture: (board: Board) => Picture
+    /** What a number on one of its squares means to a theme, if not itself. */
+    read?: (key: number) => unknown
     /** Notes on how the bots are doing. */
     notes: string[]
     /** Orders for the bots. */
     children?: Snippet
   }
 
-  let { boards, paint, notes, children }: Props = $props()
+  let { game, boards, picture, read = (key) => key, notes, children }: Props = $props()
 
   const id = $props.id()
-  const look = $derived(appearance.palette!)
+
+  let list = $state<HTMLElement>()
+  let artist = $state.raw<Miniaturist>()
+  $effect(() => {
+    const theme = appearance.theme!
+    const place = list
+    void appearance.signature
+    if (!place) return
+    let late = false
+    Promise.all([import('./miniature'), theme.miniatures()])
+      .then(async ([{ Colours, Miniaturist }, { miniatures }]) => {
+        const colours = new Colours(place)
+        const { display, body } = colours.fonts
+        // Letters are drawn once, so their fonts have to be there. The usual ones will do, too.
+        await Promise.all(
+          [display, body].map((font) => document.fonts.load(`700 1rem ${font}`, '1')),
+        ).catch(() => {})
+        if (!late) artist = new Miniaturist(theme, miniatures, game, read, colours)
+      })
+      // Without a connection, there is nothing to see.
+      .catch(() => {})
+    return () => (late = true)
+  })
 
   function drawn(at: number) {
     return (canvas: HTMLCanvasElement) => {
-      const context = canvas.getContext('2d')!
-      let last = ''
       $effect(() => {
         const board = boards[at]
         const size = Math.round(canvas.clientWidth * devicePixelRatio)
-        if (!board || size === 0) return
-        // Redraw only for a new picture, size or palette.
-        const key = JSON.stringify([board, size, look.background])
-        if (key === last) return
-        last = key
-        if (canvas.width !== size) canvas.width = canvas.height = size
-        context.clearRect(0, 0, size, size)
-        paint(context, board, size, look)
+        if (board && artist && size > 0) artist.draw(canvas, picture(board), size)
       })
     }
   }
@@ -47,7 +64,7 @@
     {#if notes.length > 0}<p {@attach settle}>
         {#each notes as note, at (at)}{#if at > 0}{' · '}{/if}<span>{note}</span>{/each}
       </p>{/if}
-    <div class="boards" aria-hidden="true">
+    <div class="boards" aria-hidden="true" bind:this={list}>
       {#each boards, at (at)}
         <canvas {@attach drawn(at)} in:arrive></canvas>
       {/each}

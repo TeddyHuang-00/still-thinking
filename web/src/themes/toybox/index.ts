@@ -93,6 +93,7 @@ const toybox: Theme = {
     award: Award,
     stamp: Stamp,
   },
+  miniatures: () => import('./miniatures'),
   terms: {
     en: {
       palettes: { light: 'Daylight', dark: 'Lamplight' },

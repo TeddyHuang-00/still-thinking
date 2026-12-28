@@ -1,5 +1,5 @@
 /** The strokes of handwritten digits, on squares of 28 by 28 like those of a well-known set. */
-const strokes: Record<number, string[]> = {
+export const strokes: Record<number, string[]> = {
   1: ['M15 5L13 23'],
   2: ['M8 9C9 4 19 4 19 10C19 15 9 19 8 22C12 20 16 23 21 21'],
   3: ['M9 6C14 3 20 6 17 10C16 12 13 13 12 13C18 13 21 18 17 21C14 24 9 23 7 20'],

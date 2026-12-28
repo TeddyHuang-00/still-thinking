@@ -14,7 +14,7 @@
   import Board from './Board.svelte'
   import Lesson from './Lesson.svelte'
   import { WILD } from './tile'
-  import { paint } from './paint'
+  import { picture, read } from './picture'
 
   const desk = $derived(engine.merge!)
 
@@ -139,7 +139,9 @@
   {#snippet bots()}
     <Bots
       boards={crews.boards.merge}
-      {paint}
+      game="merge"
+      {picture}
+      {read}
       notes={[...(waiting ? [text.bots.waiting] : []), ...botNotes('merge')]}
     >
       <Choice

@@ -94,6 +94,7 @@ const terminal: Theme = {
     award: Award,
     stamp: Stamp,
   },
+  miniatures: () => import('./miniatures'),
   terms: {
     en: {
       palettes: { light: 'Light', dark: 'Dark' },

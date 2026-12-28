@@ -134,6 +134,7 @@ const editor: Theme = {
     award: Award,
     stamp: Stamp,
   },
+  miniatures: () => import('./miniatures'),
   terms: {
     en: {
       palettes: {

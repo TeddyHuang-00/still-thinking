@@ -92,6 +92,7 @@ const book: Theme = {
     award: Award,
     stamp: Stamp,
   },
+  miniatures: () => import('./miniatures'),
   terms: {
     en: {
       palettes: { light: 'Paper', dark: 'Screen' },
