@@ -128,6 +128,7 @@ export const en = {
     mode: 'change its colours',
     lang: 'change the language',
     mute: 'sound on or off',
+    bg: 'music on or off while you are in another tab',
     update: 'get the newest version of the game',
     history: 'what you typed',
     clear: 'an empty screen',

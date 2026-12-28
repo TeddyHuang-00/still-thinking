@@ -147,3 +147,42 @@ test('phones whose silent mode mutes the game say so', async ({ page, isMobile }
   const note = page.getByText('Silent mode mutes the game as well.')
   await expect(note).toBeVisible({ visible: isMobile })
 })
+
+/** As if the player had gone to another tab, or come back. */
+const look = (page: Page, away: boolean) =>
+  page.evaluate((away) => {
+    Object.defineProperty(document, 'hidden', { get: () => away, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, away)
+
+test('music stops in the background, unless the player wants it to go on', async ({ page }) => {
+  await openWithEars(page)
+  await loadSave(page, busyGame())
+  await cell(page, 27).click({ force: true })
+  await expect.poll(() => state(page)).toBe('running')
+  await look(page, true)
+  await expect.poll(() => state(page)).toBe('suspended')
+  await look(page, false)
+  await expect.poll(() => state(page)).toBe('running')
+
+  await openMenu(page, 'Sound')
+  const background = page.getByRole('switch', { name: /^Music in the background/ })
+  await expect(background).not.toBeChecked()
+  await background.click()
+  await expect(background).toBeChecked()
+  await look(page, true)
+  await page.waitForTimeout(500)
+  const before = await tones(page)
+  await expect.poll(() => tones(page)).toBeGreaterThan(before + 5)
+  expect(await state(page)).toBe('running')
+  await look(page, false)
+
+  // Without music, there is nothing to stay for.
+  await page.getByRole('slider', { name: 'Music' }).fill('0')
+  await look(page, true)
+  await expect.poll(() => state(page)).toBe('suspended')
+
+  await page.reload()
+  await openMenu(page, 'Sound')
+  await expect(background).toBeChecked()
+})

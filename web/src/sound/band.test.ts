@@ -113,3 +113,23 @@ test('the whole band fits in without being held back', () => {
     expect(MOST_MUSIC * peak, page).toBeLessThan(1)
   }
 })
+
+test('there are no gaps in the background, where timers run once a second', () => {
+  vi.advanceTimersByTime(3000)
+  band.leave(true)
+  const left = listener.currentTime
+  // The timer itself is too quick here, so look away from it.
+  const ahead = () => Math.max(...listener.played.map(({ from }) => from)) - listener.currentTime
+  expect(ahead()).toBeGreaterThan(1.5)
+  vi.advanceTimersByTime(20_000)
+  expect(ahead()).toBeGreaterThan(1.5)
+
+  // Nothing is played twice or skipped after coming back.
+  band.leave(false)
+  vi.advanceTimersByTime(6000)
+  const starts = [...new Set(listener.played.map(({ from }) => from))].sort((a, b) => a - b)
+  const gaps = starts.slice(1).map((at, before) => at - starts[before]!)
+  expect(starts.at(-1)).toBeGreaterThan(left + 24)
+  expect(Math.max(...gaps)).toBeLessThan(1.5)
+  expect(ahead()).toBeLessThan(1)
+})

@@ -24,20 +24,23 @@ interface Volumes {
   /** From 0 to 1. */
   music: number
   effects: number
+  /** Whether the music goes on while the player is in another tab. */
+  background: boolean
 }
 
-const usual: Volumes = { on: true, music: 0.45, effects: 0.7 }
+const usual: Volumes = { on: true, music: 0.45, effects: 0.7, background: false }
 
 function remembered(): Volumes {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
-    const { on, music, effects } = { ...usual, ...(saved as Partial<Volumes>) }
+    const { on, music, effects, background } = { ...usual, ...(saved as Partial<Volumes>) }
     const volume = (level: unknown, otherwise: number) =>
       typeof level === 'number' && level >= 0 && level <= 1 ? level : otherwise
     return {
       on: on !== false,
       music: volume(music, usual.music),
       effects: volume(effects, usual.effects),
+      background: background === true,
     }
   } catch {
     return usual
@@ -75,7 +78,7 @@ class Sound {
     if (!this.muted) setTimeout(() => fetchBand().catch(() => {}), FETCH_AFTER_MS)
     engine.onact.push(() => (this.#movedAt = performance.now()))
     engine.onchange = (before, after) => {
-      if (!this.muted) this.#band?.hear(before, after, performance.now() - this.#movedAt)
+      if (this.#heeded) this.#band?.hear(before, after, performance.now() - this.#movedAt)
     }
   }
 
@@ -89,7 +92,12 @@ class Sound {
   }
 
   play(effect: Effect, size?: number) {
-    if (!this.muted) this.#band?.play(effect, size)
+    if (this.#heeded) this.#band?.play(effect, size)
+  }
+
+  /** Whether effects make sense. In the background, they would come out of nowhere. */
+  get #heeded() {
+    return !this.muted && !document.hidden
   }
 
   set(change: Partial<Volumes>) {
@@ -108,7 +116,9 @@ class Sound {
     const { music, effects } = this.volumes
     if (!this.muted) return this.set({ on: false })
     // Somebody who has turned both down to nothing still wants to hear something.
-    this.set(music + effects === 0 ? usual : { on: true })
+    this.set(
+      music + effects === 0 ? { ...usual, background: this.volumes.background } : { on: true },
+    )
     this.play('hello')
   }
 
@@ -165,8 +175,12 @@ class Sound {
 
   /** Sounds only while there is something to hear, and somebody to hear it. */
   #rouse() {
-    const wanted = Boolean(!this.muted && !document.hidden && this.#scene)
+    const { hidden } = document
+    const { background, music } = this.volumes
+    const near = !hidden || (background && music > 0)
+    const wanted = Boolean(!this.muted && near && this.#scene)
     clearTimeout(this.#leave)
+    this.#band?.leave(hidden)
     this.#band?.fade(!wanted)
     if (wanted) this.#context?.resume().catch(() => {})
     else {

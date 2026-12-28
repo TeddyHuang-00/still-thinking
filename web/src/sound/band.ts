@@ -23,6 +23,8 @@ import { PART, STEPS, type Page } from './score'
 /** How often to look for notes that are due, and how far ahead. Timers come late. */
 const LOOK_EVERY_MS = 60
 const AHEAD = 0.3
+/** The same in the background, where browsers let timers run only once a second. */
+const FAR_AHEAD = 2.5
 /** The same sound isn't heard again sooner than this. */
 const APART = 0.035
 /** More of these at once would only be noise. */
@@ -113,6 +115,7 @@ export class Band {
   #from: number
   /** When the next sixteenth begins. */
   #nextAt = 0
+  #ahead = AHEAD
   /** What is still to come, counted in sixteenths from now. */
   #due: Note[] = []
   #timer?: ReturnType<typeof setInterval>
@@ -143,6 +146,13 @@ export class Band {
   /** Fades everything out before the clock stops, or in again. */
   fade(out: boolean) {
     this.#chip.fade(out)
+  }
+
+  /** Prepares for less attention from the browser, or for being looked at again. */
+  leave(hidden: boolean) {
+    this.#ahead = hidden ? FAR_AHEAD : AHEAD
+    // The timer may already be late.
+    if (hidden && this.#timer) this.#look()
   }
 
   follow(scene: Scene) {
@@ -197,7 +207,9 @@ export class Band {
 
   /** A copilot plays along, in time with the music and once in a beat at most. */
   #join({ effect, size }: Cue) {
-    if (!this.#timer) return this.#alone(effect, size, this.#now)
+    // Right after the background, the music is further ahead than anybody would wait.
+    const early = this.#nextAt - this.#now > 2 * AHEAD
+    if (!this.#timer || early) return this.#alone(effect, size, this.#now)
     const left = this.#step & 1
     this.#alone(effect, size, Math.max(this.#now, this.#nextAt + left * this.#pace))
   }
@@ -226,7 +238,7 @@ export class Band {
   #look() {
     // A page that was held up goes on from here, rather than hurry to catch up.
     if (this.#nextAt < this.#now) this.#nextAt = this.#now + 0.02
-    while (this.#nextAt < this.#now + AHEAD) this.#sixteenthOf()
+    while (this.#nextAt < this.#now + this.#ahead) this.#sixteenthOf()
   }
 
   /** Goes to where the tune of the page was left, but always to the start of a part. */

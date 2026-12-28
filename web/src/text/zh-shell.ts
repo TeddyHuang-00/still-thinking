@@ -119,6 +119,7 @@ export const zh: ShellWords = {
     mode: '换颜色',
     lang: '换语言',
     mute: '开关声音',
+    bg: '切到别的标签页时，音乐停不停',
     update: '换上最新的版本',
     history: '你输入过什么',
     clear: '清空屏幕',

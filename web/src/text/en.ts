@@ -740,6 +740,8 @@ export const en = {
     music: 'Music',
     effects: 'Effects',
     silent: 'Silent mode mutes the game as well.',
+    background: 'Music in the background',
+    backgroundNote: 'It goes on while you are in another tab',
     story:
       'For everyone who is waiting for an answer: solve a few puzzles while your AI is still thinking. Or let the agents do it.',
     privacy: 'No ads, no tracking, no account. Your game stays in this browser.',

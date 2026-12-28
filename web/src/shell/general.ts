@@ -527,6 +527,17 @@ export function general(shell: Shell): Command[] {
     },
     { name: 'mute', also: ['unmute', 'sound'], about: say.about.mute, run: () => sound.toggle() },
     {
+      name: 'bg',
+      also: ['background'],
+      about: say.about.bg,
+      complete: () => ['on', 'off'],
+      run: ([word]) => {
+        const background = word === undefined ? !sound.volumes.background : word === 'on'
+        sound.set({ background })
+        return background ? say.on : say.off
+      },
+    },
+    {
       name: 'update',
       also: ['upgrade'],
       about: say.about.update,

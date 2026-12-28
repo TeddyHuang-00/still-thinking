@@ -14,6 +14,7 @@
   import { SOURCE } from './report'
   import Save from './Save.svelte'
   import Slider from './Slider.svelte'
+  import Switch from './Switch.svelte'
   import Tabs from './Tabs.svelte'
   import { update } from './update.svelte'
 
@@ -132,7 +133,19 @@
           onchange={(effects) => loud({ effects })}
           onrelease={() => sound.play('buy')}
         />
-        {#if hushes}<p class="silent">{words.silent}</p>{/if}
+        <div class="whole">
+          <!-- The same phones silence every page that is out of sight. -->
+          {#if hushes}
+            <p>{words.silent}</p>
+          {:else}
+            <Switch
+              label={words.background}
+              note={words.backgroundNote}
+              on={sound.volumes.background}
+              onchange={(background) => sound.set({ background })}
+            />
+          {/if}
+        </div>
       </div>
     {:else if menu.tab === 'keys'}
       <div class="lists">
@@ -235,8 +248,11 @@
     gap: 0.75rem 2rem;
   }
 
-  .silent {
+  .whole {
     grid-column: 1 / -1;
+  }
+
+  .whole p {
     font-size: 0.875rem;
   }
 

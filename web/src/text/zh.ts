@@ -656,6 +656,8 @@ export const zh: Text = {
     music: '音乐',
     effects: '音效',
     silent: '设备静音时，游戏也没有声音。',
+    background: '后台播放音乐',
+    backgroundNote: '切到别的标签页，音乐也不停',
     story: '写给每一个正在等答案的人：AI 还在思考，你先解两道题。懒得动手，就交给智能体。',
     privacy: '没有广告，没有追踪，不用注册。你的进度只存在这个浏览器里。',
     source: '免费开源，采用 MIT 许可证。',
