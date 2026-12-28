@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { expect, type Page } from '@playwright/test'
 import { busyGame, cell, go, loadSave, open, plainTower, stock, test } from './helpers'
 
@@ -34,6 +36,24 @@ test('a new player can play by typing', async ({ page }) => {
   await expect(output(page)).toContainText('off the board')
   await prompt(page).press('Escape')
   await expect(output(page)).toBeHidden()
+})
+
+test('every command can be typed before its time', async ({ page }) => {
+  await open(page, '/?theme=terminal')
+  const names = ['boards', 'general', 'hooks'].flatMap((file) =>
+    readFileSync(join(import.meta.dirname, `../src/shell/${file}.ts`), 'utf8').match(
+      /(?<=^\s+name: ')\w+/gm,
+    )!,
+  )
+  expect(names.length).toBeGreaterThan(20)
+  // Words are suggested with every letter.
+  for (const name of [...new Set(names), 'hook']) {
+    for (const draft of [name, `${name} `, `${name} 1 `, `${name} win `]) {
+      await prompt(page).fill(draft)
+    }
+  }
+  await prompt(page).fill('hook ')
+  await expect(page.locator('.suggestions')).not.toContainText('hook')
 })
 
 test('cells are called what is written beside the board', async ({ page }) => {

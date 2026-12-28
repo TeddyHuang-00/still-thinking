@@ -204,7 +204,10 @@ class Shell {
         .filter((name) => name.startsWith(unfinished) && name !== unfinished)
         .map((name) => before + name)
     }
-    const options = this.find(words[0]!)?.complete?.(words.slice(1)) ?? []
+    // What a command could do says too much before its time, or isn't there yet.
+    const command = this.find(words[0]!)
+    const isKnown = command?.known?.() ?? true
+    const options = (isKnown && command?.complete?.(words.slice(1))) || []
     const start = before + words.slice(0, -1).join(' ')
     return options
       .filter((option) => option.startsWith(unfinished) && option !== unfinished)
