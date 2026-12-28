@@ -1512,8 +1512,10 @@ impl Game {
     pub fn rest(&mut self, seconds: f64) -> Absence {
         /// Short enough to follow changes in form, in seconds.
         const SLICE: f64 = 120.0;
+        /// Two weeks. Whoever is away for longer shouldn't have to wait.
+        const MOST: f64 = 10_080.0;
         let worked = seconds.min(self.night());
-        let slices = (worked / SLICE).ceil();
+        let slices = (worked / SLICE).ceil().min(MOST);
         let slice = worked / slices.max(1.0);
         let mut total = Stock::default();
         let mut bought = vec![];
