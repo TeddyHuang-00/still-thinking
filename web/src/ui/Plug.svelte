@@ -18,7 +18,11 @@
 </script>
 
 <!-- Charge has the colour of the game that makes it, on every page. -->
-<div style:--accent="var(--snake-accent)" style:--on-accent="var(--snake-on-accent)">
+<div
+  class={{ crew: plug !== 'hand' }}
+  style:--accent="var(--snake-accent)"
+  style:--on-accent="var(--snake-on-accent)"
+>
   <Switch
     label={plug === 'hand' ? words.plugHand : words.plugCrew}
     {note}
@@ -29,10 +33,12 @@
 </div>
 
 <style>
-  /* Keeps the switch near its label. */
-  div {
-    width: 100%;
-    max-width: 22rem;
-    margin-inline: auto;
+  /* Keeps the switch near its label, where everything is in the middle. */
+  @media (min-width: 48rem) {
+    .crew {
+      width: 100%;
+      max-width: 22rem;
+      margin-inline: auto;
+    }
   }
 </style>

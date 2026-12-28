@@ -11,6 +11,13 @@
   let { legend, options, value, onchoose }: Props = $props()
   const name = $props.id()
   let group: HTMLElement
+  /** Roughly how wide the options are, in digits. Chinese is twice as wide. */
+  const wide = $derived(
+    Array.from(Object.values<string>(options as Record<string, string>).join('')).reduce(
+      (sum, letter) => sum + (letter > '\u2e80' ? 2 : 1),
+      0,
+    ),
+  )
 
   function choose(option: Value) {
     onchoose(option)
@@ -21,7 +28,11 @@
 
 <fieldset>
   <legend>{legend}</legend>
-  <div bind:this={group}>
+  <div
+    bind:this={group}
+    class={{ four: Object.keys(options).length === 4 }}
+    style:--wide="{wide}ch"
+  >
     {#each Object.entries(options) as [option, label] (option)}
       <label in:arrive>
         <input
@@ -82,6 +93,11 @@
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
+  }
+
+  /* All four in a row, or two and two. One alone in the last row looks lost. */
+  .four label {
+    flex-basis: clamp(0%, (var(--wide) + 4.5rem - 100%) * 999, 40%);
   }
 
   label:has(:checked) {

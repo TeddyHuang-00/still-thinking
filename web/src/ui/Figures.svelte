@@ -273,9 +273,10 @@
   }
 
   .solved {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
   }
 
   .solved li {

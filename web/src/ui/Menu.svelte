@@ -135,7 +135,10 @@
       <h3 id="menu-about">{words.about}</h3>
       <p>{words.story}</p>
       <p>{words.privacy}</p>
-      <p>{words.source} <a href={SOURCE} target="_blank" rel="noopener">{words.code}</a></p>
+      <p>
+        {words.source}
+        <a class="source" href={SOURCE} target="_blank" rel="noopener">{words.code}</a>
+      </p>
       <div><Button onclick={onnews}>{text.news.all}</Button></div>
     </section>
   {/snippet}
@@ -227,6 +230,12 @@
     gap: 0.45rem;
     padding-left: 0.7rem;
     border-left: 4px solid var(--accent);
+  }
+
+  /* Easy to hit with a thumb. */
+  .source {
+    display: inline-block;
+    padding-block: 0.4rem;
   }
 
   h4 {

@@ -176,6 +176,10 @@
     transition: scale 120ms ease-out;
   }
 
+  b {
+    white-space: nowrap;
+  }
+
   button[aria-disabled='true'] {
     border-color: var(--line);
     background: none;
@@ -203,7 +207,15 @@
     }
 
     .sets {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      row-gap: 0.35rem;
+    }
+
+    /* Pictures and prices are in line, whatever is written beside them. */
+    .set {
+      grid-row: span 5;
+      grid-template-rows: subgrid;
+      margin-bottom: 0.9rem;
     }
   }
 </style>
