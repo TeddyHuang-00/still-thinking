@@ -174,9 +174,9 @@ const trade: Record<Language, RegExp> = {
   zh: /智能体|副驾|钩子|版本|token|带宽|参数|部署|缓存|上下文|超频|bug|while \(|队列|训练/i,
   ja: /エージェント|コパイロット|フック|バージョン|トークン|帯域|パラメータ|パイプライン|デプロイ|キャッシュ|コンテキスト|キュー|バグ|while \(|(エージェント|ロボット|バージョン).*学習/i,
   ko: /에이전트|코파일럿|훅|버전|토큰|대역폭|파라미터|파이프라인|배포|캐시|컨텍스트|대기열|버그|while \(|학습/i,
-  es: /agente|copiloto|gancho|versión|versiones|token|ancho de banda|parámetro|pipeline|despleg|caché|contexto|\bbugs?\b|while \(|entrena/i,
+  es: /agente|copiloto|gancho|versión|versiones|token|\bbanda|parámetro|pipeline|despleg|caché|contexto|\bbugs?\b|while \(|entrena/i,
   de: /agent|copilot|hook|version|token|bandbreite|parameter|pipeline|cache|kontext|\bbugs?\b|while \(|trainier/i,
-  fr: /\bagent|copilote|hook|version|token|bande passante|paramètre|pipeline|déploie|déployer|le cache|cache chaud|contexte|\bbugs?\b|while \(|entraîn/i,
+  fr: /\bagent|copilote|hook|version|token|débit|paramètre|pipeline|déploie|déployer|le cache|cache chaud|contexte|\bbugs?\b|while \(|entraîn/i,
 }
 
 test.each(all)('plain words have none of the trade: %s', (language) => {

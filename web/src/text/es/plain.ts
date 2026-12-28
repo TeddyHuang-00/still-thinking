@@ -26,8 +26,8 @@ const words: Plain = {
     [/\bLos tokens/g, 'Las ideas'],
     [/\btokens/g, 'ideas'],
     [/\bTokens/g, 'Ideas'],
-    [/\bancho de banda/g, 'agua'],
-    [/\bAncho de banda/g, 'Agua'],
+    [/\bbanda/g, 'agua'],
+    [/\bBanda/g, 'Agua'],
     [/\bCentralita\b/g, 'Casa de bombas'],
     // The game itself has versions as well, and those stay what they are.
     [/\bversión nueva/g, 'ronda nueva'],

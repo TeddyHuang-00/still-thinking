@@ -65,8 +65,8 @@ const words: ShellWords = {
   palette: 'Chercher des commandes',
   paletteEmpty: 'Rien de ce nom.',
 
-  here: 'Sur cette grille',
-  anywhere: 'Partout',
+  here: 'Sur cette grille :',
+  anywhere: 'Partout :',
   more: 'Tab complète, ↑ rappelle et ; relie des commandes. Une case peut être une zone, comme a1:c3.',
 
   about: {

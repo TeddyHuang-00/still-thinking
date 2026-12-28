@@ -63,8 +63,8 @@ const words: ShellWords = {
   palette: '명령 찾기',
   paletteEmpty: '그런 이름은 없어요.',
 
-  here: '이 판에서',
-  anywhere: '어디서나',
+  here: '이 판에서:',
+  anywhere: '어디서나:',
   more: 'Tab은 자동 완성, ↑는 이전 입력, ;는 명령 잇기예요. 칸은 a1:c3처럼 범위로도 적을 수 있어요.',
 
   about: {

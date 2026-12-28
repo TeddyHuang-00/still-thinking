@@ -63,8 +63,8 @@ const words: ShellWords = {
   palette: 'Buscar comandos',
   paletteEmpty: 'Nada con ese nombre.',
 
-  here: 'En este tablero',
-  anywhere: 'En todas partes',
+  here: 'En este tablero:',
+  anywhere: 'En todas partes:',
   more: 'Tab completa, ↑ recupera y ; une comandos. Las casillas pueden ser zonas, como a1:c3.',
 
   about: {

@@ -70,8 +70,8 @@ const words = {
   paletteEmpty: 'Nothing by that name.',
 
   /** The headings of help. */
-  here: 'On this board',
-  anywhere: 'Everywhere',
+  here: 'On this board:',
+  anywhere: 'Everywhere:',
   /** At the end of help. */
   more: 'Tab completes, ↑ brings back, and ; joins commands. Cells can be areas, such as a1:c3.',
 

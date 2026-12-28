@@ -65,8 +65,8 @@ const words: ShellWords = {
   palette: 'Befehle suchen',
   paletteEmpty: 'Nichts mit diesem Namen.',
 
-  here: 'Auf diesem Feld',
-  anywhere: 'Überall',
+  here: 'Auf diesem Feld:',
+  anywhere: 'Überall:',
   more: 'Tab ergänzt, ↑ holt zurück und ; verbindet Befehle. Felder können Bereiche sein, etwa a1:c3.',
 
   about: {

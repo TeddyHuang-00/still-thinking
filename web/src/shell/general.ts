@@ -129,7 +129,7 @@ export function general(shell: Shell): Command[] {
   const plug = (on: boolean) => (words: string[]) => {
     if (!engine.power) return refuse(say.notYet)
     if (words.length === 0) return plugged()
-    if (engine.power.balanced) return refuse(`${text.power.balanced}.`)
+    if (engine.power.balanced) return refuse(text.power.balanced)
     const name = choose(words[0]!, pluggable())
     const plug = plugs.find((plug) => (plug === 'hand' ? plug : folders[plug]) === name) as Plug
     engine.act({ plug: { plug, on } })
@@ -151,9 +151,9 @@ export function general(shell: Shell): Command[] {
         const here = all.findIndex(({ name }) => name === 'help')
         return [
           ...(here > 0
-            ? [line(`${say.here}:`, true), rows(shortened(all.slice(0, here).map(helpRow)))]
+            ? [line(say.here, true), rows(shortened(all.slice(0, here).map(helpRow)))]
             : []),
-          line(`${say.anywhere}:`, true),
+          line(say.anywhere, true),
           rows(all.slice(here).map(helpRow)),
           line(say.more, true),
         ]

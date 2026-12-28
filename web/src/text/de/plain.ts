@@ -168,7 +168,7 @@ const words: Plain = {
     },
   },
   later: {
-    tower: { loose: (left) => `${left}-mal schummeln` },
+    tower: { loose: (left) => `${left}\u00a0Mal schummeln` },
     pipes: { stamp: 'Wasser marsch' },
     arrows: { tools: { force: (left) => `Schubsen (${left})` } },
     hooks: {

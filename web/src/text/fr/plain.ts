@@ -30,9 +30,9 @@ const words: Plain = {
     [/\bde tokens/g, 'd’idées'],
     [/\btokens/g, 'idées'],
     [/\bTokens/g, 'Idées'],
-    [/\bde la bande passante/g, 'de l’eau'],
-    [/\bde bande passante/g, 'd’eau'],
-    [/\bBande passante/g, 'Eau'],
+    [/\bdu débit/g, 'de l’eau'],
+    [/\bde débit/g, 'd’eau'],
+    [/\bDébit/g, 'Eau'],
     [/\bCentral\b/g, 'Station de pompage'],
     // The game itself has versions as well, and those stay what they are.
     [/\bnouvelle version/g, 'nouvelle manche'],

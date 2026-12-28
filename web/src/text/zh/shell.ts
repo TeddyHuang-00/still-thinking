@@ -62,8 +62,8 @@ const words: ShellWords = {
   palette: '搜索命令',
   paletteEmpty: '没有找到。',
 
-  here: '这一局',
-  anywhere: '到处都能用',
+  here: '这一局：',
+  anywhere: '到处都能用：',
   more: 'Tab 补全，↑ 找回上一条，用 ; 连接几条命令。格子也可以是一片，比如 a1:c3。',
 
   about: {

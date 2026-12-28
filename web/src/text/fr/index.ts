@@ -393,8 +393,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   studyShifts: { name: 'Parallélisme', effect: multiplies('de vitesse pour tous les agents') },
   studyReviews: { name: 'Distillation', effect: multiplies('par paramètre') },
-  pipesDesk: { name: 'Tuyaux', effect: () => 'Rapporte de la bande passante' },
-  pipesYield: { name: 'Tuyaux plus larges', effect: multiplies('de bande passante') },
+  pipesDesk: { name: 'Tuyaux', effect: () => 'Rapporte du débit' },
+  pipesYield: { name: 'Tuyaux plus larges', effect: multiplies('de débit') },
   pipesCrew: { name: crewName, effect: crew },
   pipesPace: { name: paceName, effect: pace },
   pipesLogic: {
@@ -599,7 +599,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Hooks',
     effect: (now, next) =>
       now === 0 ? 'Ta propre règle : si ceci arrive, fais cela' : `${now} → ${next} hooks`,
-    tip: 'Écris-le sur cette page. Il marche dans tous les jeux, même en ton absence.',
+    tip: 'Écris-les sur cette page. Ils marchent dans tous les jeux, même en ton absence.',
   },
   hookEffects: {
     name: 'Usage d’outils',
@@ -631,7 +631,7 @@ const upgrades: Record<Upgrade, Sold> = {
       `+${times(now * 100)} % → +${times(next * 100)} % pour chaque hook précédent`,
   },
   mainStrength: {
-    name: 'Débit',
+    name: 'Haut débit',
     effect: (now, next) =>
       `+${times(now * 100)} % → +${times(next * 100)} % pour chaque agent en amont`,
   },
@@ -743,7 +743,7 @@ const words: Text = {
     hours: 'Puces',
     charge: 'Charge',
     insight: 'Tokens',
-    flow: 'Bande passante',
+    flow: 'Débit',
     plates: 'Pixels',
     signals: 'Signaux',
   },
@@ -921,7 +921,7 @@ const words: Text = {
     crew: (voltage, takes) =>
       `Vitesse ×${times(voltage)}, pour ${takes * 100} % de la charge de tes serpents`,
     surge: (pay) => `Turbo ×${times(pay)}`,
-    forCharge: 'contre de la charge',
+    forCharge: 'payé en charge',
     left: (seconds) => `encore ${duration(seconds)}`,
     length: (seconds) => (seconds < 60 ? `${seconds} s` : `${seconds / 60} min`),
     price,

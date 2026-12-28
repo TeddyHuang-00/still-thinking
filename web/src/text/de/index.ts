@@ -14,9 +14,11 @@ const levels =
   (...each: string[]): Effect =>
   (now) =>
     each[now] ?? ''
-const repeats = (count: number) => (count === 1 ? 'einmal' : `${count}-mal`)
+const repeats = (count: number) => (count === 1 ? 'einmal' : `${count}\u00a0Mal`)
 const every = (moves: number) =>
-  moves < 1 ? `alle ${times(1 / moves)} s` : `${times(moves)}-mal pro Sekunde`
+  moves < 1
+    ? `alle ${times(1 / moves)} s`
+    : `${moves === 1 ? 'einmal' : `${times(moves)}\u00a0Mal`} pro Sekunde`
 
 const crewName = 'Agenten starten'
 const paceName = 'Schnellere Agenten'
@@ -599,7 +601,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Hooks',
     effect: (now, next) =>
       now === 0 ? 'Deine eigene Regel: Wenn dies passiert, tu das' : `${now} → ${next} Hooks`,
-    tip: 'Schreib ihn auf dieser Seite. Er wirkt in jedem Spiel, auch wenn du weg bist.',
+    tip: 'Schreib sie auf dieser Seite. Sie wirken in jedem Spiel, auch wenn du weg bist.',
   },
   hookEffects: {
     name: 'Tool Use',
@@ -755,7 +757,7 @@ const words: Text = {
     tools: 'Werkzeuge',
     numbers: 'Upgrades',
     owned: 'In Gebrauch',
-    more: (tools) => `${tools} weitere zeigen`,
+    more: (tools) => (tools === 1 ? '1 weiteres zeigen' : `${tools} weitere zeigen`),
     again: 'Zurückholen',
     free: 'Gratis',
     upgrades,
@@ -915,8 +917,8 @@ const words: Text = {
   tip: { close: 'Alles klar' },
   helper: 'Copilot',
   power: {
-    plugHand: 'Meine Felder an den Strom',
-    plugCrew: 'Diese Agenten an den Strom',
+    plugHand: 'Eigene Felder am Strom',
+    plugCrew: 'Diese Agenten am Strom',
     hand: (voltage, takes) =>
       `Ertrag ×${times(voltage)} für ${takes * 100}\u00a0% der Ladung deiner Schlangen`,
     crew: (voltage, takes) =>
@@ -1034,7 +1036,7 @@ const words: Text = {
     densities: { few: 'Wenige', usual: 'Normal', many: 'Viele' },
     choice: (name, pay) => (pay === 1 ? name : `${name} ×${times(pay)}`),
     tool: 'Werkzeug',
-    tools: { dig: 'Graben', flag: 'Markieren' },
+    tools: { dig: 'Graben', flag: 'Flagge' },
     blast: (left) => `Sprengen (${left})`,
     newBoard: 'Neues Feld',
     board: (width, height) => `Minesweeper-Feld, ${width} mal ${height}`,

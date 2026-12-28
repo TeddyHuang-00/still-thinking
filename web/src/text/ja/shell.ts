@@ -63,8 +63,8 @@ const words: ShellWords = {
   palette: 'コマンドを検索',
   paletteEmpty: 'その名前のものはありません。',
 
-  here: 'この盤面で',
-  anywhere: 'どこでも',
+  here: 'この盤面で:',
+  anywhere: 'どこでも:',
   more: 'Tab で補完、↑ で前の入力、; でコマンドをつなげられます。マスは a1:c3 のように範囲でも書けます。',
 
   about: {

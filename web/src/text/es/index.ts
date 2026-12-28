@@ -390,8 +390,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   studyShifts: { name: 'Paralelismo', effect: multiplies('velocidad de todos los agentes') },
   studyReviews: { name: 'Destilación', effect: multiplies('por cada parámetro') },
-  pipesDesk: { name: 'Tuberías', effect: () => 'Paga ancho de banda' },
-  pipesYield: { name: 'Tubos más anchos', effect: multiplies('ancho de banda') },
+  pipesDesk: { name: 'Tuberías', effect: () => 'Paga banda' },
+  pipesYield: { name: 'Tubos más anchos', effect: multiplies('banda') },
   pipesCrew: { name: crewName, effect: crew },
   pipesPace: { name: paceName, effect: pace },
   pipesLogic: {
@@ -596,7 +596,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Ganchos',
     effect: (now, next) =>
       now === 0 ? 'Una regla tuya: si pasa esto, haz aquello' : `${now} → ${next} ganchos`,
-    tip: 'Escríbelo en esta página. Funciona en todos los juegos, también cuando no estás.',
+    tip: 'Escríbelos en esta página. Funcionan en todos los juegos, también cuando no estás.',
   },
   hookEffects: {
     name: 'Uso de herramientas',
@@ -739,7 +739,7 @@ const words: Text = {
     hours: 'Chips',
     charge: 'Carga',
     insight: 'Tokens',
-    flow: 'Ancho de banda',
+    flow: 'Banda',
     plates: 'Píxeles',
     signals: 'Señales',
   },
