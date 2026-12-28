@@ -25,6 +25,7 @@
   font-family: 'Still Thinking Stix';
   font-style: italic;
   src: url('./fonts/theta.woff2') format('woff2');
+  font-weight: 400 700;
   font-display: swap;
   unicode-range: U+3B8;
 }

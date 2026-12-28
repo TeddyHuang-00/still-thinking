@@ -152,3 +152,28 @@ test('nothing needs a blur to be readable', () => {
   // Some browsers accept it and then don't draw it, and nobody can tell from here.
   expect(blurred).toEqual([])
 })
+
+test('files that make up one font are all for the same weights, or for none in common', () => {
+  const root = import.meta.dirname
+  const files = readdirSync(root, { recursive: true, encoding: 'utf8' })
+  const styles = files.filter((file) => file.endsWith('.css'))
+  const faces = styles.flatMap((file) => {
+    const all = readFileSync(join(root, file), 'utf8').match(/@font-face \{[^}]*\}/g) ?? []
+    return all.map((face) => {
+      const the = (property: string) => face.match(new RegExp(`${property}: ([^;]+);`))?.[1]
+      const weight = (the('font-weight') ?? 'normal').replace('normal', '400')
+      const [from = 400, to = from] = weight.split(' ').map(Number)
+      return { file, font: `${the('font-family')} ${the('font-style') ?? 'normal'}`, from, to }
+    })
+  })
+  expect(faces.length).toBeGreaterThan(10)
+  // Or browsers take the one that fits best, and don't look for letters in the others.
+  for (const one of faces) {
+    for (const other of faces.filter(({ font }) => font === one.font)) {
+      const same = one.from === other.from && one.to === other.to
+      expect(same || one.to < other.from || other.to < one.from, `${one.file}: ${one.font}`).toBe(
+        true,
+      )
+    }
+  }
+})

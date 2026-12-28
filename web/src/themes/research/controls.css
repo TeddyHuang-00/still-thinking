@@ -28,6 +28,10 @@
   overflow: visible;
 }
 
+:root[data-theme='research'] .choice > .four {
+  min-width: min(100%, var(--wide) * 0.95 + 5.5rem);
+}
+
 :root[data-theme='research'] .choice > div::before {
   margin-right: 0.1rem;
   font-size: 1.25em;
