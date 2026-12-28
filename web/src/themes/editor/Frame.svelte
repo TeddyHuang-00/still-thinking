@@ -1034,7 +1034,17 @@
     .stock :global(dl) {
       display: flex;
       flex: 1;
-      gap: calc(14 * var(--px));
+      gap: clamp(calc(8 * var(--px)), 1.2vw, calc(14 * var(--px)));
+      min-width: 0;
+    }
+
+    /* Some systems have wide letters. Names give way, amounts don't. */
+    .stock :global(dl > div) {
+      min-width: 0;
+    }
+
+    .stock :global(dd) {
+      flex: none;
     }
 
     .stock :global(strong) {
@@ -1043,7 +1053,9 @@
     }
 
     .stock :global(dt) {
+      overflow: hidden;
       color: var(--text-soft);
+      text-overflow: ellipsis;
     }
 
     .stock :global(dl > div) {
