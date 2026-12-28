@@ -4,16 +4,18 @@ import { sheets } from '../ui/feats'
 import * as en from './en'
 import * as enAlbum from './en-album'
 import * as enLater from './en-later'
+import * as enMenu from './en-menu'
 import * as enShell from './en-shell'
 import { duration, amount, setLanguage } from './format'
 import { best } from './speech.svelte'
 import * as zh from './zh'
 import * as zhAlbum from './zh-album'
 import * as zhLater from './zh-later'
+import * as zhMenu from './zh-menu'
 import * as zhShell from './zh-shell'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
-const words = ['./zh.ts', './zh-later.ts', './zh-album.ts'].map(read)
+const words = ['./zh.ts', './zh-later.ts', './zh-album.ts', './zh-menu.ts'].map(read)
 const shell = read('./zh-shell.ts')
 const news = globSync('src/releases/*/news.ts').map((path) => readFileSync(path, 'utf8'))
 
@@ -87,6 +89,7 @@ test.each([
   ['the game', en.en, zh.zh],
   ['later parts', enLater.en, zhLater.zh],
   ['the album', enAlbum.en, zhAlbum.zh],
+  ['the menu', enMenu.en, zhMenu.zh],
   ['the command line', enShell.en, zhShell.zh],
 ])('both languages have a text for everything: %s', (_, english, chinese) => {
   // There may be more of some things, such as ways to say yes.

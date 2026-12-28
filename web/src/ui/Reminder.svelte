@@ -18,12 +18,13 @@
 
 <script lang="ts">
   import { text } from '../text'
+  import { menuWords } from '../text/menu'
   import Button from './Button.svelte'
   import { allow, canLink, create, download } from './file'
   import { descend } from './motion'
   import { update } from './update.svelte'
 
-  const words = text.save.file
+  const words = menuWords.save.file
   const { file } = $derived(engine)
   const offers = $derived(file.is === 'none' && stage() > last)
   const asks = $derived(file.is === 'asleep' && !told)
@@ -75,7 +76,7 @@
   <aside
     class="notice"
     transition:descend
-    aria-label={update.asks ? text.update.heading : text.save.heading}
+    aria-label={update.asks ? text.update.heading : menuWords.save.heading}
     onpointerenter={() => (held = true)}
     onpointerleave={() => (held = false)}
   >

@@ -18,7 +18,7 @@
   import { restart } from './renew'
   import { sound } from './sound/sound.svelte'
   import { text } from './text'
-  import { speech, withAlbum } from './text/speech.svelte'
+  import { speech, withAlbum, withMenu } from './text/speech.svelte'
   import { appearance } from './themes/appearance.svelte'
   import type { Tool } from './themes/types'
   import Button from './ui/Button.svelte'
@@ -102,6 +102,11 @@
     if (engine.file.is !== 'differs') undecided = false
   })
   const fileNeedsHelp = $derived(!['none', 'kept'].includes(engine.file.is))
+
+  /** Newcomers have nothing to lose yet. */
+  const mayRemind = $derived(
+    engine.isOpen('tower') || engine.build!.edition > 1 || engine.file.is !== 'none' || update.asks,
+  )
 
   const earned = $derived(Object.values(engine.absence?.earned ?? {}).some((amount) => amount > 0))
 
@@ -220,7 +225,7 @@
   </Frame>
 
   {#if dialog === 'menu'}
-    {#await import('./ui/Menu.svelte') then { default: Menu }}
+    {#await withMenu(import('./ui/Menu.svelte')) then { default: Menu }}
       <Menu
         onclose={() => dialog === 'menu' && (dialog = undefined)}
         oncompare={() => (undecided = false)}
@@ -252,7 +257,7 @@
     {/await}
   {:else if engine.file.is === 'differs' && !undecided}
     {const file = $derived(engine.file)}
-    {#await import('./ui/Versus.svelte') then { default: Versus }}
+    {#await withMenu(import('./ui/Versus.svelte')) then { default: Versus }}
       <Versus state={file} onclose={() => (undecided = true)} />
     {/await}
   {:else if engine.absence && engine.absence.seconds > REPORT_AFTER && earned}
@@ -266,8 +271,8 @@
     {/await}
   {/if}
 
-  {#if phase.name === 'playing' && engine.build}
-    {#await import('./ui/Reminder.svelte') then { default: Reminder }}
+  {#if phase.name === 'playing' && engine.build && mayRemind}
+    {#await withMenu(import('./ui/Reminder.svelte')) then { default: Reminder }}
       <Reminder />
     {/await}
   {/if}

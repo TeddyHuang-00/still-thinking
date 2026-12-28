@@ -1,7 +1,7 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
   import type { FileState, Progress } from '../engine/protocol'
-  import { text } from '../text'
+  import { menuWords } from '../text/menu'
   import { count, duration, moment } from '../text/format'
   import Button from './Button.svelte'
   import Dialog from './Dialog.svelte'
@@ -13,7 +13,7 @@
 
   let { state, onclose }: Props = $props()
 
-  const words = text.save.versus
+  const words = menuWords.save.versus
   const sides = ['here', 'there'] as const
 
   /** What sets the two apart. Tells nothing that the player hasn't come across. */

@@ -3,7 +3,7 @@ import type { Theme } from './types'
 
 /** A theme with a command line, which has to know its words. */
 const withShell = <Module extends { default: Theme }>(theme: Promise<Module>) =>
-  Promise.all([theme, speech.need('shell'), speech.need('later')]).then(
+  Promise.all([theme, speech.need('shell'), speech.need('later'), speech.need('menu')]).then(
     ([module]) => module.default,
   )
 

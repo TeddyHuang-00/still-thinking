@@ -1,7 +1,7 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
   import type { SaveProblem } from '../engine/protocol'
-  import { text } from '../text'
+  import { menuWords } from '../text/menu'
   import { clock } from '../text/format'
   import Button from './Button.svelte'
   import CopyButton from './CopyButton.svelte'
@@ -16,7 +16,7 @@
 
   let { ondone, oncompare }: Props = $props()
 
-  const words = text.save
+  const words = menuWords.save
   const { file } = $derived(engine)
   let pasted = $state('')
   let problem = $state<SaveProblem>()

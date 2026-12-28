@@ -7,6 +7,7 @@ import { text } from '../text'
 import { later } from '../text/later'
 import { shellWords as say } from '../text/shell'
 import { notations, numbers } from '../text/notation.svelte'
+import { menuWords } from '../text/menu'
 import { languages, speech } from '../text/speech.svelte'
 import { appearance } from '../themes/appearance.svelte'
 import { previews, type Offered } from '../themes/previews'
@@ -485,8 +486,8 @@ export function general(shell: Shell): Command[] {
     {
       ...press('menu', ['settings', 'config']),
       takes: 'sound',
-      complete: () => Object.keys(text.menu.tabs),
-      run: ([word]) => openMenu(word === undefined ? undefined : choose(word, text.menu.tabs)),
+      complete: () => Object.keys(menuWords.tabs),
+      run: ([word]) => openMenu(word === undefined ? undefined : choose(word, menuWords.tabs)),
     },
     { ...press('menu'), name: 'save', about: say.about.save, run: () => openMenu('save') },
     { ...press('menu'), name: 'share', about: say.about.share, run: () => openMenu('about') },
@@ -498,7 +499,7 @@ export function general(shell: Shell): Command[] {
       complete: () => Object.keys(previews),
       run: ([word]) => {
         if (word === undefined) refuse(say.oneOf(Object.keys(previews)))
-        void appearance.wear(choose<Offered>(word!, text.menu.themes))
+        void appearance.wear(choose<Offered>(word!, menuWords.themes))
       },
     },
     {
@@ -545,7 +546,7 @@ export function general(shell: Shell): Command[] {
       complete: () => [...notations],
       run: ([word]) => {
         if (word === undefined) refuse(say.oneOf([...notations]))
-        numbers.choose(choose(word!, text.menu.notations))
+        numbers.choose(choose(word!, menuWords.notations))
       },
     },
     { name: 'mute', also: ['unmute', 'sound'], about: say.about.mute, run: () => sound.toggle() },

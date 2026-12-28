@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { text } from '../text'
+  import { menuWords } from '../text/menu'
   import { amount } from '../text/format'
   import { notations, numbers } from '../text/notation.svelte'
 
-  const words = text.menu
+  const words = menuWords
   /** One that every player meets soon, and one that shows the difference. */
   const samples = [1.23e6, 4.56e19]
 </script>

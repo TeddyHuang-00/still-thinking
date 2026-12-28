@@ -3,6 +3,7 @@ import { setAlbum } from './album'
 import { en } from './en'
 import { setLanguage } from './format'
 import { setLater } from './later'
+import { setMenuWords } from './menu'
 import { setShellWords } from './shell'
 
 export type Language = 'en' | 'zh'
@@ -55,6 +56,20 @@ const parts = {
         ({ zh }) =>
           () =>
             setAlbum(zh),
+      ),
+  },
+  menu: {
+    en: () =>
+      import('./en-menu').then(
+        ({ en }) =>
+          () =>
+            setMenuWords(en),
+      ),
+    zh: () =>
+      import('./zh-menu').then(
+        ({ zh }) =>
+          () =>
+            setMenuWords(zh),
       ),
   },
   shell: {
@@ -129,6 +144,10 @@ class Speech {
 }
 
 export const speech = new Speech()
+
+/** Fetches something together with the words of the menu. */
+export const withMenu = <Module>(fetched: Promise<Module>) =>
+  Promise.all([fetched, speech.need('menu')]).then(([module]) => module)
 
 /** Fetches something together with the words of the album. */
 export const withAlbum = <Module>(fetched: Promise<Module>) =>

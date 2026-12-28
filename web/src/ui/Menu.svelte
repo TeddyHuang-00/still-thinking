@@ -2,6 +2,7 @@
   import { engine } from '../engine/client.svelte'
   import { games } from '../engine/games'
   import { text } from '../text'
+  import { menuWords } from '../text/menu'
   import { sound } from '../sound/sound.svelte'
   import { withAlbum } from '../text/speech.svelte'
   import { appearance } from '../themes/appearance.svelte'
@@ -28,7 +29,7 @@
 
   let { onclose, oncompare, onnews }: Props = $props()
 
-  const words = text.menu
+  const words = menuWords
   const { keys: _, ...others } = words.tabs
   /** Without a keyboard, its keys are of no use. */
   const touch = matchMedia('(hover: none), (pointer: coarse)').matches
@@ -75,10 +76,10 @@
   </div>
 {/snippet}
 
-<Dialog heading={words.open} {onclose} size="wide" long steady clear={menu.tab === 'look'}>
+<Dialog heading={text.menu.open} {onclose} size="wide" long steady clear={menu.tab === 'look'}>
   {#snippet top()}
     <Tabs
-      label={words.open}
+      label={text.menu.open}
       {tabs}
       value={menu.tab}
       hints={fileNeedsHelp ? ['save'] : []}
