@@ -68,6 +68,22 @@ test('a picture can be painted with the keyboard', async ({ page }) => {
   await expect(status(page)).toHaveText('Painted!')
 })
 
+test('the board stays where it is when another picture comes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openNonogram(page, { nonogramCrosses: 1, nonogramSizes: 2 })
+  for (const size of ['5 × 5', '8 × 8', '10 × 10']) {
+    await page.getByRole('group', { name: 'Picture size' }).getByText(size).click()
+    const places = new Set<string>()
+    for (let picture = 0; picture < 12; picture++) {
+      await page.waitForTimeout(250)
+      const { x, y, width } = (await cell(page, 0).boundingBox())!
+      places.add([x, y, width].map(Math.round).join(' '))
+      await page.getByRole('button', { name: 'New picture' }).click()
+    }
+    expect([...places], size).toHaveLength(1)
+  }
+})
+
 test('three wrong squares end a picture', async ({ page }) => {
   await openNonogram(page)
   // Small pictures may have fewer than three empty squares.

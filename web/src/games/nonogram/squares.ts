@@ -10,10 +10,28 @@ export const ROOM = { digit: 0.36, gap: 0.24, row: 0.6 }
 /** The lengths of the blocks in a row or column. Missing if the game keeps them back. */
 export type Clue = number[] | null
 
+/**
+ * Room for the clues of nearly every picture of a size, so that the board stays in its
+ * place when the next one comes. The numbers are how many blocks a line may have.
+ */
+const USUAL: Partial<Record<number, { beside: number; above: number }>> = {
+  5: { beside: 3, above: 3 },
+  8: { beside: 4, above: 4 },
+  10: { beside: 5, above: 4 },
+  15: { beside: 7, above: 6 },
+}
+const ones = (count = 1): Clue => Array.from({ length: count }, () => 1)
+
+/** The clues of the rows and columns, and what others would need. */
+const usually = (clues: Clue[]) => ({
+  beside: [...clues, ones(USUAL[clues.length]?.beside)],
+  above: [...clues, ones(USUAL[clues.length]?.above)],
+})
+
 /** The room beside the board that the longest clue of a row needs. */
 export const beside = (clues: Clue[]) =>
   Math.max(
-    ...clues.map((clue) =>
+    ...usually(clues).beside.map((clue) =>
       (clue ?? [1]).reduce(
         (sum, block) => sum + ROOM.gap + ROOM.digit * String(block).length,
         ROOM.gap,
@@ -23,7 +41,7 @@ export const beside = (clues: Clue[]) =>
 
 /** The room above the board that the longest clue of a column needs. */
 export const above = (clues: Clue[]) =>
-  ROOM.gap + ROOM.row * Math.max(...clues.map((clue) => clue?.length ?? 1))
+  ROOM.gap + ROOM.row * Math.max(...usually(clues).above.map((clue) => clue?.length ?? 1))
 
 /** Ink that is still missing, if either all rows or all columns tell. */
 export function missing(clues: Clue[], cells: string): number | undefined {
