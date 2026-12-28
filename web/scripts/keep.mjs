@@ -15,7 +15,8 @@ const today = new Date().toISOString().slice(0, 10)
 const age = (day) => (Date.parse(today) - Date.parse(day)) / 86_400_000
 
 /** The names of built files in some text. */
-const named = (text) => text.match(/(?<=["'`/(])[\w.-]+-[\w-]{8}\.(?:js|css|wasm|woff2)\b/g) ?? []
+const named = (text) =>
+  text.match(/(?<=["'`/(])[\w.-]+-[\w-]{8}\.(?:js|css|wasm|woff2|webp)\b/g) ?? []
 
 /**
  * When this run began, in seconds. The release before was online by then, but caches may
@@ -59,6 +60,8 @@ async function online() {
 }
 
 const built = new Set(await readdir(new URL('assets/', dist)))
+const unknown = [...built].filter((name) => named(`/${name}`).length === 0)
+if (unknown.length > 0) throw new Error(`Older pages would lose ${unknown.join(', ')}`)
 const kept = {}
 const keep = async (name, content, day) => {
   if (!content || built.has(name) || name in kept) return
