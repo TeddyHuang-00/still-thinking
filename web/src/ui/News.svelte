@@ -2,7 +2,7 @@
   import { text } from '../text'
   import { album } from '../text/album'
   import { appearance } from '../themes/appearance.svelte'
-  import { inkOf } from './feats'
+  import { inkOf, isSecret } from './feats'
   import Icon from './Icon.svelte'
   import { descend } from './motion'
   import { news } from './news.svelte'
@@ -46,7 +46,7 @@
               {album.earned}{#if more > 0}<i>{album.more(more)}</i>{/if}
             </small>
             <strong>{name}</strong>
-            <span class="quip">{quip}</span>
+            <span class={['quip', { secret: isSecret(feat) }]}>{quip}</span>
           </span>
         </button>
         <button
@@ -79,6 +79,7 @@
   }
 
   .note {
+    position: relative;
     display: grid;
     grid-area: 1 / 1;
     grid-template-columns: 1fr auto;
@@ -151,13 +152,13 @@
     }
   }
 
-  /* No taller than the title of the page. */
+  /* No taller than the title of the page, but for those that few will ever see. */
   @media (max-width: 47.99rem) {
     .place {
       --size: 0.42;
     }
 
-    .quip {
+    .quip:not(.secret) {
       display: none;
     }
   }

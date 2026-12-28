@@ -93,7 +93,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect(await faults(page), tab).toEqual([])
       if (tab !== 'About') await page.getByRole('button', { name: 'Close' }).click()
     }
-    await page.getByRole('button', { name: 'Close' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
     await page.getByRole('button', { name: 'Log', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Cold start' })).toBeVisible()
     expect(await faults(page), 'stickers').toEqual([])
@@ -375,7 +375,7 @@ test('nothing pokes out of round corners', async ({ page, isMobile }) => {
   for (const tab of tabsOf(isMobile)) {
     await openMenu(page, tab)
     expect(await page.evaluate(poking), tab).toEqual([])
-    await page.getByRole('button', { name: 'Close' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
   }
 })
 
@@ -411,7 +411,7 @@ for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 
     for (const tab of tabsOf(isMobile)) {
       await openMenu(page, tab)
       expect(await page.evaluate(astray), tab).toEqual([])
-      await page.getByRole('button', { name: 'Close' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
     }
   })
 }

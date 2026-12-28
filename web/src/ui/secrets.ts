@@ -1,6 +1,8 @@
 /** Notices what the engine can't: how the player behaves around the game. */
 import { engine } from '../engine/client.svelte'
 import type { Feat } from '../engine/protocol'
+import { defaultTheme } from '../themes'
+import { appearance } from '../themes/appearance.svelte'
 
 const CODES: Partial<Record<Feat, string[]>> = {
   konami: [
@@ -38,6 +40,17 @@ export function listen({ key, target, repeat }: KeyboardEvent) {
   if (typing || repeat || key === 'Shift') return
   keys = [...keys, key.toLowerCase()].slice(-LONGEST)
   for (const feat of entered(keys)) engine.achieve(feat)
+}
+
+/** Follows how the page looks. Call from an effect. */
+export function admire() {
+  if (engine.feats && appearance.theme && appearance.theme.id !== defaultTheme)
+    engine.achieve('reskin')
+}
+
+/** Follows what comes out of the printer. */
+export function print() {
+  if (appearance.theme?.id === defaultTheme) engine.achieve('paperJam')
 }
 
 engine.onact.push((action) => {

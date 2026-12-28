@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import { on } from 'svelte/events'
+  import { engine } from '../../engine/client.svelte'
   import { folders } from '../../shell/folders'
   import Rulers from '../../shell/Rulers.svelte'
   import { text } from '../../text'
@@ -24,6 +26,13 @@
     bots,
     shop,
   }: DeskProps = $props()
+
+  /** Lines can be marked for the program to stop there, as everywhere. */
+  const stops = (surface: HTMLElement) =>
+    on(surface, 'click', ({ target }) => {
+      const line = (target as Element).closest('i.row')
+      if (line?.toggleAttribute('data-stop')) engine.achieve('heisenbug')
+    })
 </script>
 
 {#snippet pane(view: string, content: Snippet, more?: string)}
@@ -53,7 +62,7 @@
       <span class="run"><Glyph name="run" /></span>
       <span><b>const</b> board = <b>await</b> <u>open</u>(<s>'{folders[game]}/{place}'</s>)</span>
     </div>
-    <div class="surface"><Rulers {game}>{@render board()}</Rulers></div>
+    <div class="surface" {@attach stops}><Rulers {game}>{@render board()}</Rulers></div>
   </div>
   <div class="aux">
     {@render pane('controls', controls)}
@@ -107,6 +116,50 @@
 
   .plugged {
     --current: var(--snake-accent);
+  }
+
+  .surface :global(i.row) {
+    border-radius: 50%;
+    pointer-events: auto;
+    cursor: default;
+  }
+
+  /* As much as a finger needs. */
+  .surface :global(i.row)::after {
+    position: absolute;
+    inset: -0.6rem -0.2rem -0.6rem -0.4rem;
+    content: '';
+  }
+
+  .surface :global(i.row)::before {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--danger);
+    opacity: 0;
+    translate: 0 -50%;
+    content: '';
+  }
+
+  .surface :global(i.row[data-stop]) {
+    color: transparent;
+  }
+
+  .surface :global(i.row[data-stop])::before {
+    opacity: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .surface :global(i.row:not([data-stop]):hover) {
+      color: transparent;
+    }
+
+    .surface :global(i.row:not([data-stop]):hover)::before {
+      opacity: 0.4;
+    }
   }
 
   .in {

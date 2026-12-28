@@ -10,6 +10,7 @@
   import type { FrameProps } from '../types'
   import { income } from './income.svelte'
   import Legend from './Legend.svelte'
+  import Verdict from './Verdict.svelte'
 
   /** The page of a paper, with its title between two rules and its lines numbered. */
   let { pages, page, onturn, tools, known, playing, children }: FrameProps = $props()
@@ -50,7 +51,9 @@
 
   <main>{@render children()}</main>
 
-  <footer>{helped ? words.equal : words.review}</footer>
+  <footer>
+    {#if helped}<span>{words.equal}</span>{/if}<Verdict />
+  </footer>
   <div class="lines" aria-hidden="true">{lines}</div>
 </div>
 
@@ -145,10 +148,14 @@
   }
 
   footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.6rem;
     width: fit-content;
     min-width: min(18rem, 100%);
     margin-top: 2.5rem;
-    padding: 0.3rem 1rem 0 0;
+    padding-right: 1rem;
     border-top: 1px solid var(--text);
     font-size: 0.9rem;
   }

@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest'
 
 vi.mock('../engine/client.svelte', () => ({ engine: { onact: [] } }))
+vi.mock('../themes/appearance.svelte', () => ({ appearance: {} }))
 const { entered } = await import('./secrets')
 
 test('codes are noticed at the end of whatever was typed', () => {

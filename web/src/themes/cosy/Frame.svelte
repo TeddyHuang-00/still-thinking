@@ -52,7 +52,8 @@
     gap: var(--gap);
     max-width: 102rem;
     margin-inline: auto;
-    padding: 0.75rem 1rem 2.5rem;
+    /* What grows or lies there can be seen at the end. */
+    padding: 0.75rem 1rem 8rem;
   }
 
   header {
@@ -154,7 +155,7 @@
       --gap: 0.7rem;
 
       /* Leaves room for the navigation at the bottom. */
-      padding: 0.5rem 0.6rem calc(6rem + env(safe-area-inset-bottom, 0px));
+      padding: 0.5rem 0.6rem calc(12rem + env(safe-area-inset-bottom, 0px));
     }
 
     header {

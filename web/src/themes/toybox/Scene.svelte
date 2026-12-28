@@ -1,3 +1,40 @@
+<script lang="ts">
+  import { engine } from '../../engine/client.svelte'
+  import { sound } from '../../sound/sound.svelte'
+  import { poked } from '../cosy/poke'
+
+  /** For how long marbles stay away. */
+  const AWAY_MS = 6000
+
+  const marbles = $state(
+    ['blue', 'green', 'amber'].map((colour) => ({ colour, x: 0, turn: 0, gone: false })),
+  )
+  const boxes: Record<string, HTMLElement> = {}
+
+  /** Marbles roll away from the finger, until they fall off the table. */
+  function onclick(event: MouseEvent) {
+    const lying = marbles
+      .filter(({ gone }) => !gone)
+      .map((marble) => ({ marble, box: () => boxes[marble.colour]?.getBoundingClientRect() }))
+    const hit = poked(event, lying)
+    if (!hit) return
+    const { left, width } = hit.box()!
+    const right = event.clientX < left + width / 2
+    const { marble } = hit
+    marble.gone = true
+    marble.x = right ? innerWidth - left + width : -(left + 2 * width)
+    marble.turn = (marble.x / (width / 2)) * (180 / Math.PI)
+    sound.play('tick')
+    if (!marbles.every(({ gone }) => gone)) return
+    engine.achieve('lostMarbles')
+    setTimeout(() => {
+      for (const marble of marbles) Object.assign(marble, { x: 0, turn: 0, gone: false })
+    }, AWAY_MS)
+  }
+</script>
+
+<svelte:window {onclick} />
+
 <!-- A table with a few toys that somebody forgot, under light from the upper left -->
 <div class="scene" aria-hidden="true">
   <svg class="toy pencil" viewBox="0 0 240 24">
@@ -13,8 +50,14 @@
     <path fill="#eea59b" d="M216 5H230Q233 6 234 9H216Z" />
   </svg>
 
-  {#each ['blue', 'green', 'amber'] as colour (colour)}
-    <i class="toy marble {colour}"></i>
+  {#each marbles as { colour, x, turn, gone } (colour)}
+    <i
+      class={['toy', 'marble', colour, { gone }]}
+      style:translate="{x}px"
+      bind:this={boxes[colour]}
+    >
+      <b style:rotate="{turn}deg"></b>
+    </i>
   {/each}
 
   <svg class="toy domino" viewBox="0 0 120 62">
@@ -95,21 +138,59 @@
     width: 3.2rem;
     height: 3.2rem;
     border-radius: 50%;
-    background:
-      radial-gradient(circle at 32% 26%, #fffffff2 0 6%, #ffffff00 17%),
-      radial-gradient(circle at 70% 76%, #ffffff8c, #ffffff00 34%),
-      conic-gradient(
-        from 40deg at 46% 54%,
-        #ffffff00 0 8%,
-        var(--swirl) 14% 24%,
-        #ffffff00 32% 52%,
-        var(--swirl) 58% 66%,
-        #ffffff00 74%
-      ),
-      radial-gradient(circle at 62% 66%, var(--glow), var(--glass) 72%);
+    background: radial-gradient(circle at 62% 66%, var(--glow), var(--glass) 72%);
     /* What falls through glass has its colour. */
     filter: drop-shadow(7px 9px 5px color-mix(in srgb, var(--glass) 45%, rgb(30 12 2 / 60%)))
       brightness(var(--dim));
+  }
+
+  /* What is inside rolls, and the light stays where it is. */
+  .marble b,
+  .marble::after {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+
+  .marble b {
+    background: conic-gradient(
+      from 40deg at 46% 54%,
+      #ffffff00 0 8%,
+      var(--swirl) 14% 24%,
+      #ffffff00 32% 52%,
+      var(--swirl) 58% 66%,
+      #ffffff00 74%
+    );
+  }
+
+  .marble::after {
+    background:
+      radial-gradient(circle at 32% 26%, #fffffff2 0 6%, #ffffff00 17%),
+      radial-gradient(circle at 70% 76%, #ffffff8c, #ffffff00 34%);
+    content: '';
+  }
+
+  .marble,
+  .marble b {
+    transition:
+      translate 1.5s cubic-bezier(0.2, 0.7, 0.5, 1),
+      rotate 1.5s cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+
+  .gone,
+  .gone b {
+    transition-timing-function: cubic-bezier(0.25, 0.5, 0.75, 0.85);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marble {
+      translate: none !important;
+      transition: opacity 300ms ease;
+    }
+
+    .gone {
+      opacity: 0;
+    }
   }
 
   .blue {
@@ -136,7 +217,7 @@
     --glow: #f7b65a;
     --swirl: #fff3cf;
 
-    bottom: 7rem;
+    bottom: 2.4rem;
     left: 47%;
     scale: 0.9;
   }

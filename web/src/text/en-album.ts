@@ -528,6 +528,42 @@ const stamps: Record<Feat, Stamp> = {
     how: 'Try to read question.txt, even with sudo.',
     quip: 'It’s only one line long.',
   },
+  reskin: {
+    face: '2.0',
+    name: 'New look, who’s this?',
+    how: 'Try on another look.',
+    quip: 'Each look hides something. Poke around.',
+  },
+  paperJam: {
+    face: 'PC',
+    name: 'PC LOAD LETTER',
+    how: 'Print the printout.',
+    quip: 'Nobody knows what it means, but now it’s on paper.',
+  },
+  heisenbug: {
+    face: 'Ln 3',
+    name: 'Heisenbug',
+    how: 'Set a breakpoint in the editor.',
+    quip: 'It works perfectly whenever somebody looks.',
+  },
+  reviewerTwo: {
+    face: '#2',
+    name: 'Reviewer 2',
+    how: 'Get the paper accepted.',
+    quip: 'The novelty is limited. So is the patience.',
+  },
+  busyBee: {
+    face: 'Bzz',
+    name: 'Busy bee',
+    how: 'Show a bee five flowers in the garden.',
+    quip: 'It has told the others. There was dancing.',
+  },
+  lostMarbles: {
+    face: 'o O o',
+    name: 'Lost my marbles',
+    how: 'Roll all marbles off the table.',
+    quip: 'They’ll be back. They always are.',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -550,6 +586,12 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   warGames: { hint: 'Ask a terminal which games it knows.', word: 'Learning' },
   typist: { hint: 'Who needs a mouse?', word: 'Typing' },
   unanswered: { hint: 'There’s a file that nobody may read.', word: 'Wondering' },
+  reskin: { hint: 'There’s more than one way to look at this.', word: 'Stylish' },
+  paperJam: { hint: 'A printout wants to be printed.', word: 'Printing' },
+  heisenbug: { hint: 'An editor can stop at any line.', word: 'Debugging' },
+  reviewerTwo: { hint: 'No paper is accepted the first time.', word: 'Under Review' },
+  busyBee: { hint: 'Say hello to the flowers. Somebody is listening.', word: 'Buzzing' },
+  lostMarbles: { hint: 'What lies on the table wants to play, too.', word: 'Rolling' },
 }
 
 /** The words for achievements and statistics. */

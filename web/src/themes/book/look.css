@@ -21,3 +21,15 @@
 :root[data-theme='book'][data-holes='off'] body {
   background: none;
 }
+
+/* What comes out of the printer: a puzzle to solve with a pencil */
+@media print {
+  :root[data-theme='book']
+    :is(.page > header > .actions, .bar, .help, .bots, .controls, .notes, .shop, .place, .sash) {
+    display: none;
+  }
+
+  :root[data-theme='book'] * {
+    print-color-adjust: exact;
+  }
+}

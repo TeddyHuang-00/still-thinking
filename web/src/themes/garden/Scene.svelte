@@ -1,5 +1,9 @@
 <script lang="ts">
+  import { engine } from '../../engine/client.svelte'
+  import { sound } from '../../sound/sound.svelte'
   import { appearance } from '../appearance.svelte'
+  import { poked } from '../cosy/poke'
+  import Bee from './Bee.svelte'
   import { petals } from './flowers'
 
   /** Hills cut from paper, one in front of the other. */
@@ -50,7 +54,53 @@
     time: 16 + chance(at + 120) * 14,
     sway: 4 + chance(at + 160) * 10,
   }))
+
+  /** After as many flowers, a bee knows its way. */
+  const ENOUGH = 5
+  /** How long it stays when nobody shows it more. */
+  const PATIENCE_MS = 9000
+
+  const stalks: HTMLElement[] = []
+  /** The flower that a bee is on, and where that is. It comes and goes over the edge. */
+  let bee = $state<{ at: number; x: number; y: number; back: boolean }>()
+  let visits = 0
+  let leaves: ReturnType<typeof setTimeout>
+
+  /** The petals of a flower, which are the upper part of its picture. */
+  function head(at: number) {
+    const { left, top, width } = stalks[at]!.getBoundingClientRect()
+    return new DOMRect(left, top, width, width)
+  }
+
+  /** A bee flies to each flower that the player points at. */
+  function onclick(event: MouseEvent) {
+    const others = flowers.map((_, at) => ({ at, box: () => head(at) }))
+    const hit = poked(
+      event,
+      others.filter(({ at }) => at !== bee?.at),
+    )
+    if (!hit) return
+    const { left, width, top } = head(hit.at)
+    const [x, y] = [left + width / 2, top + width / 2]
+    if (bee) Object.assign(bee, { at: hit.at, x, y, back: x < bee.x })
+    else {
+      bee = { at: hit.at, x: x < innerWidth / 2 ? -60 : innerWidth + 60, y: y - 160, back: false }
+      bee.back = bee.x > x
+      // Once it is there, it can fly.
+      requestAnimationFrame(() => requestAnimationFrame(() => bee && Object.assign(bee, { x, y })))
+    }
+    sound.play('tick')
+    if (++visits === ENOUGH) engine.achieve('busyBee')
+    clearTimeout(leaves)
+    leaves = setTimeout(() => {
+      if (!bee) return
+      Object.assign(bee, { at: -1, x: innerWidth + 80, y: bee.y - 220, back: false })
+      leaves = setTimeout(() => (bee = undefined), 1500)
+    }, PATIENCE_MS)
+  }
 </script>
+
+<svelte:window {onclick} />
 
 <!-- The shadow of a sheet on those behind it. A filter would be drawn again for every
 picture, and that is far too slow without a graphics card. -->
@@ -108,6 +158,7 @@ picture, and that is far too slow without a graphics card. -->
   {#each flowers as { x, size, kind }, at (x)}
     <span
       class="flower"
+      bind:this={stalks[at]}
       style:left="{x}%"
       style:height="{size * 2}rem"
       style:--petal="var(--flower-{kind + 1})"
@@ -122,6 +173,8 @@ picture, and that is far too slow without a graphics card. -->
       </svg>
     </span>
   {/each}
+
+  {#if bee}<Bee x={bee.x} y={bee.y} back={bee.back} />{/if}
 
   {#if breeze && (falls || glows)}
     {#each bits as { x, y, size, time, sway }, at (at)}

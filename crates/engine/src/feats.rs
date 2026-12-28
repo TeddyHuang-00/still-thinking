@@ -190,12 +190,26 @@ pub enum Feat {
     Typist,
     /// Try to read what nobody may read.
     Unanswered,
+
+    // One for each of the other looks of the page, and one for trying any of them.
+    /// Change to another look.
+    Reskin,
+    /// Print the game.
+    PaperJam,
+    /// Set a breakpoint.
+    Heisenbug,
+    /// Get a paper accepted.
+    ReviewerTwo,
+    /// Show a bee around.
+    BusyBee,
+    /// Roll all marbles off the table.
+    LostMarbles,
 }
 
 /// Stamps on a sheet.
 const SHEET: usize = 6;
 /// Those that are on no sheet.
-const SECRETS: usize = 18;
+const SECRETS: usize = 24;
 
 /// A row of stamps and what it brings once it is full.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -312,6 +326,12 @@ impl Feat {
         Self::WarGames,
         Self::Typist,
         Self::Unanswered,
+        Self::Reskin,
+        Self::PaperJam,
+        Self::Heisenbug,
+        Self::ReviewerTwo,
+        Self::BusyBee,
+        Self::LostMarbles,
     ];
 
     /// Its bit in a set.
@@ -338,6 +358,12 @@ impl Feat {
                 | Self::WarGames
                 | Self::Typist
                 | Self::Unanswered
+                | Self::Reskin
+                | Self::PaperJam
+                | Self::Heisenbug
+                | Self::ReviewerTwo
+                | Self::BusyBee
+                | Self::LostMarbles
         )
     }
 }

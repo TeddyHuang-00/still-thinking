@@ -150,6 +150,8 @@ export function busyGame({
   Object.assign(save.game, { clock: Date.now() }, changes)
   Object.assign(save.game.stock, stock)
   save.game.helpers.on.fill(helping)
+  // Other themes would announce it on top of the page.
+  save.game.feats.got.push('reskin')
   const usual = {
     // Needs others that some tests do without.
     minesDensity: 0,

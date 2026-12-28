@@ -29,7 +29,7 @@
   import UsualFrame from './ui/UsualFrame.svelte'
   import { shortcut } from './ui/keys'
   import { met } from './ui/memory'
-  import { listen } from './ui/secrets'
+  import { admire, listen, print } from './ui/secrets'
   import { soldOn } from './ui/shop'
   import { update } from './ui/update.svelte'
 
@@ -111,6 +111,7 @@
   const earned = $derived(Object.values(engine.absence?.earned ?? {}).some((amount) => amount > 0))
 
   $effect(() => appearance.apply())
+  $effect(admire)
 
   const tools = $derived.by((): Tool[] => {
     const { menu, report, records } = text
@@ -172,7 +173,7 @@
   })
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} onbeforeprint={print} />
 
 {#if appearance.theme}
   {const Frame = $derived(appearance.theme.layout?.frame ?? UsualFrame)}

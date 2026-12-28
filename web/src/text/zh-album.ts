@@ -519,6 +519,42 @@ const stamps: Record<Feat, Stamp> = {
     how: '试着读 question.txt，用 sudo 也算。',
     quip: '里面只有一行字。',
   },
+  reskin: {
+    face: '2.0',
+    name: '换了新装，你哪位？',
+    how: '换一个主题。',
+    quip: '每个主题都藏着点什么，到处戳戳看。',
+  },
+  paperJam: {
+    face: 'PC',
+    name: '卡纸了',
+    how: '把打印稿打印出来。',
+    quip: '打印机说缺纸。它总是这么说。',
+  },
+  heisenbug: {
+    face: 'Ln 3',
+    name: '海森堡 bug',
+    how: '在编辑器里打一个断点。',
+    quip: '一有人看，它就一切正常。',
+  },
+  reviewerTwo: {
+    face: '#2',
+    name: '二号审稿人',
+    how: '让论文终于被接收。',
+    quip: '建议引用以下五篇文章，都是审稿人写的。',
+  },
+  busyBee: {
+    face: '嗡',
+    name: '小蜜蜂',
+    how: '在花园里带蜜蜂看五朵花。',
+    quip: '它回去跟大家说了，还跳了一段舞。',
+  },
+  lostMarbles: {
+    face: 'o O o',
+    name: '弹珠去哪了',
+    how: '把弹珠全都弹下桌。',
+    quip: '会回来的，每次都会。',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -541,6 +577,12 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   warGames: { hint: '问问终端，它会玩哪些游戏。', word: '推演' },
   typist: { hint: '谁还用鼠标？', word: '打字' },
   unanswered: { hint: '有一个文件，谁也不能读。', word: '纳闷' },
+  reskin: { hint: '看待这件事的方式不止一种。', word: '换装' },
+  paperJam: { hint: '打印稿，打印出来才算数。', word: '打印' },
+  heisenbug: { hint: '编辑器可以停在任何一行。', word: '调试' },
+  reviewerTwo: { hint: '没有哪篇论文一投就中。', word: '审稿' },
+  busyBee: { hint: '跟花打个招呼，有谁在听呢。', word: '采蜜' },
+  lostMarbles: { hint: '躺在桌上的东西也想玩。', word: '打滚' },
 }
 
 /** The words for achievements and statistics. */

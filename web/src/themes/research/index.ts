@@ -1,5 +1,6 @@
 import './fonts.css'
 import './look.css'
+import './controls.css'
 import { MediaQuery } from 'svelte/reactivity'
 import stix from './fonts/stix.woff2?url'
 import italic from './fonts/stix-italic.woff2?url'
@@ -125,7 +126,8 @@ const research: Theme = {
         shop: 'Tools and upgrades.',
         income: 'Income over the last minute.',
         time: 'Time (s)',
-        review: 'Under review.',
+        verdicts:
+          'Under review.|Reviewer 1: accept.|Reviewer 2: strong reject.|Rebuttal sent.|Reviewer 2: weak reject.|Reviewer 2: I still disagree, but fine.|Accepted as a poster.',
         equal: '* You and your agents contributed equally.',
       },
     },
@@ -152,7 +154,8 @@ const research: Theme = {
         shop: '工具与升级',
         income: '最近一分钟的收入',
         time: '时间（秒）',
-        review: '审稿中',
+        verdicts:
+          '审稿中|审稿人一：接收|审稿人二：坚决拒稿|已提交答复|审稿人二：倾向拒稿|审稿人二：仍不同意，但算了|已接收（海报）',
         equal: '* 你与智能体对本文贡献相同',
       },
     },
