@@ -5,7 +5,7 @@
 
   // Kept here, so that another language opens in the same place.
   let chosen = $state((sessionStorage.getItem(PLACE_KEY) ?? 'mines') as PageId)
-  let dialog = $state<'menu' | 'records' | 'report' | 'changes' | 'languages'>()
+  let dialog = $state<'menu' | 'records' | 'report' | 'words' | 'changes' | 'languages'>()
 </script>
 
 <script lang="ts">
@@ -56,7 +56,7 @@
         : offers!.some((offer) => offer.affordable && soldOn(offer.upgrade) === page)
     return open.map((id) => ({
       id,
-      name: id === 'progress' ? appearance.terms.progress : text.games[id as GameId],
+      name: id === 'progress' ? text.steps.page : text.games[id as GameId],
       // Points at new games as well.
       hint: affordable(id) || (id !== 'progress' && !met.has(id)),
       surge: engine.power?.surge?.running[games.indexOf(id as GameId)],
@@ -233,16 +233,20 @@
         onnews={() => (dialog = 'changes')}
       />
     {/await}
-  {:else if dialog === 'report'}
+  {:else if dialog === 'report' || dialog === 'words'}
     {#await withMenu(import('./ui/Report.svelte')) then { default: Report }}
       <Report
         page={pages.find(({ id }) => id === page)?.name ?? text.title}
+        first={dialog === 'words' ? 'words' : 'problem'}
         onclose={() => (dialog = undefined)}
       />
     {/await}
   {:else if dialog === 'languages'}
-    {#await import('./ui/Languages.svelte') then { default: Languages }}
-      <Languages onclose={() => (dialog = undefined)} />
+    {#await withMenu(import('./ui/Languages.svelte')) then { default: Languages }}
+      <Languages
+        onclose={() => dialog === 'languages' && (dialog = undefined)}
+        onsuggest={() => (dialog = 'words')}
+      />
     {/await}
   {:else if dialog === 'changes'}
     {#await withMenu(import('./ui/WhatsNew.svelte')) then { default: WhatsNew }}

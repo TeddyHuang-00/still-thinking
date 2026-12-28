@@ -1,28 +1,48 @@
+<script lang="ts" module>
+  export type ReportTab = 'problem' | 'words'
+</script>
+
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { engine } from '../engine/client.svelte'
   import { text } from '../text'
   import { menuWords } from '../text/menu'
-  import { speech } from '../text/speech.svelte'
+  import { languages, speech, tagOf } from '../text/speech.svelte'
   import Button from './Button.svelte'
   import Dialog from './Dialog.svelte'
-  import { linkOf, saveOf, setupOf, versionOf } from './report'
+  import { linkOf, saveOf, setupOf, versionOf, wordsLinkOf } from './report'
+  import Tabs from './Tabs.svelte'
 
-  let { page, onclose }: { page: string; onclose: () => void } = $props()
+  interface Props {
+    page: string
+    /** What to begin with */
+    first?: ReportTab
+    onclose: () => void
+  }
 
+  let { page, first = 'problem', onclose }: Props = $props()
+
+  let tab = $state(untrack(() => first))
   const words = $derived(menuWords.report)
   const { phase } = engine
   const where = $derived(phase.name === 'playing' ? page : `${page} (${phase.name})`)
   const reason = phase.name === 'crashed' ? `, ${phase.reason}` : ''
   const version = versionOf(document)
   const setup = setupOf(speech.language) + reason
+  const language = `${languages[speech.language]} (${tagOf(speech.language)})`
 
   // Fetched right away, because browsers only let a click open another page.
   let save = $state<string>()
   $effect(() => {
     saveOf(phase).then((found) => (save = found))
   })
-  const link = $derived(
+  const problem = $derived(
     save === undefined ? undefined : linkOf({ page: where, version, setup, save }),
+  )
+  const link = $derived(
+    tab === 'problem'
+      ? problem
+      : { href: wordsLinkOf({ language, page: where, version }), short: true },
   )
 
   function go() {
@@ -32,19 +52,42 @@
   }
 </script>
 
+{#snippet facts()}
+  <dt>{words.where}</dt>
+  <dd>{where}</dd>
+  <dt>{words.version}</dt>
+  <!-- As short as GitHub writes them. The form gets all of it. -->
+  <dd>{version.slice(0, 7)}</dd>
+{/snippet}
+
 <Dialog heading={text.menu.report} {onclose} long>
   {#snippet children(close)}
-    <p>{words.about}</p>
-    <dl>
-      <dt>{words.where}</dt>
-      <dd>{where}</dd>
-      <dt>{words.version}</dt>
-      <!-- As short as GitHub writes them. The form gets all of it. -->
-      <dd>{version.slice(0, 7)}</dd>
-      <dt>{words.setup}</dt>
-      <dd class="setup">{setup}</dd>
-    </dl>
-    {#if link && !link.short}<p><strong>{words.long}</strong></p>{/if}
+    <Tabs
+      label={text.menu.report}
+      tabs={words.tabs}
+      value={tab}
+      onchoose={(chosen) => (tab = chosen)}
+    />
+    <!-- Both take their room, so that nothing moves when the other one is read. -->
+    <div class="both">
+      <div class={{ off: tab !== 'problem' }}>
+        <p>{words.problem}</p>
+        <dl>
+          {@render facts()}
+          <dt>{words.setup}</dt>
+          <dd class="setup">{setup}</dd>
+        </dl>
+        {#if problem && !problem.short}<p><strong>{words.long}</strong></p>{/if}
+      </div>
+      <div class={{ off: tab !== 'words' }}>
+        <p>{words.words}</p>
+        <dl>
+          <dt>{words.language}</dt>
+          <dd>{languages[speech.language]}</dd>
+          {@render facts()}
+        </dl>
+      </div>
+    </div>
     <div class="go">
       <Button
         solid
@@ -61,6 +104,22 @@
 </Dialog>
 
 <style>
+  .both {
+    display: grid;
+  }
+
+  .both > div {
+    display: grid;
+    grid-area: 1 / 1;
+    align-content: start;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .off {
+    visibility: hidden;
+  }
+
   dl {
     display: grid;
     grid-template-columns: auto 1fr;

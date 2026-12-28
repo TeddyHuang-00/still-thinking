@@ -193,7 +193,7 @@ test('a report comes with the page, the version and the save', async ({ page, co
   await go(page, 'Hanoi')
   const version = await page.locator('meta[name="commit"]').getAttribute('content')
   expect(version).toMatch(/^[0-9a-f]{40}$/)
-  await page.getByRole('button', { name: 'Report a problem' }).click()
+  await page.getByRole('button', { name: 'Feedback' }).click()
   await expect(page.getByRole('dialog')).toContainText(version!.slice(0, 7))
   const [form] = await Promise.all([
     context.waitForEvent('page'),

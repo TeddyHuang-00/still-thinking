@@ -512,7 +512,7 @@ for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 
       await page.getByRole('button', { name: 'How to play' }).click()
       await check(name)
     }
-    for (const name of ['Log', 'Language', 'Report a problem']) {
+    for (const name of ['Log', 'Language', 'Feedback']) {
       await page.getByRole('button', { name, exact: true }).click()
       await check(name, ['light', 'dark'])
     }

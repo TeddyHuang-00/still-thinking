@@ -1,14 +1,16 @@
 <script lang="ts">
   import { text } from '../text'
-  import { languages, speech, tags, type Language } from '../text/speech.svelte'
+  import { menuWords } from '../text/menu'
+  import { languages, speech, tagOf, type Language } from '../text/speech.svelte'
+  import Button from './Button.svelte'
   import Dialog from './Dialog.svelte'
 
-  let { onclose }: { onclose: () => void } = $props()
+  let { onclose, onsuggest }: { onclose: () => void; onsuggest: () => void } = $props()
 
   const all = Object.entries(languages) as [Language, string][]
 </script>
 
-<!-- For somebody who can't read any of the rest, so there is nothing else in here. -->
+<!-- For somebody who can't read any of the rest, so there is hardly anything else in here. -->
 <Dialog heading={text.menu.language} {onclose} long>
   {#snippet children(close)}
     <ul>
@@ -16,7 +18,7 @@
         <li>
           <button
             type="button"
-            lang={tags[language]}
+            lang={tagOf(language)}
             aria-current={language === speech.language ? 'true' : undefined}
             onclick={() => {
               close()
@@ -28,6 +30,7 @@
         </li>
       {/each}
     </ul>
+    <div class="suggest"><Button onclick={onsuggest}>{menuWords.report.suggest}</Button></div>
   {/snippet}
 </Dialog>
 
@@ -40,7 +43,7 @@
     list-style: none;
   }
 
-  button {
+  li button {
     width: 100%;
     min-height: 3.25rem;
     padding: 0.5rem 1rem;
@@ -61,14 +64,21 @@
     color: var(--background);
   }
 
+  .suggest {
+    display: grid;
+    justify-items: end;
+    padding-top: 1rem;
+    border-top: var(--line-width) solid var(--line);
+  }
+
   @media (hover: hover) and (pointer: fine) {
-    button:not([aria-current]):hover {
+    li button:not([aria-current]):hover {
       background: color-mix(in srgb, var(--text) 9%, var(--background));
     }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    button:active {
+    li button:active {
       scale: 0.985;
     }
   }

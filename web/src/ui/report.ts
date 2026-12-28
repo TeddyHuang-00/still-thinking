@@ -1,4 +1,4 @@
-/** Leads to a form about a problem that is filled in as far as the game can. */
+/** Leads to forms that are filled in as far as the game can. */
 import { engine, type Phase } from '../engine/client.svelte'
 import { pack } from '../engine/pack'
 import { Storage } from '../engine/storage'
@@ -15,15 +15,20 @@ export interface Report {
   save: string
 }
 
-/** The names are those of the fields in `.github/ISSUE_TEMPLATE/problem.yml`. */
+/** The names of the fields are those in `.github/ISSUE_TEMPLATE`. */
+const form = (template: string, fields: object) =>
+  `${SOURCE}/issues/new?${new URLSearchParams({ template, ...fields })}`
+
+/** About a problem */
 export function linkOf({ save, ...rest }: Report): { href: string; short: boolean } {
-  const link = (save: string) => {
-    const fields = new URLSearchParams({ template: 'problem.yml', ...rest, save })
-    return `${SOURCE}/issues/new?${fields}`
-  }
-  const full = link(save)
-  return full.length <= LONGEST ? { href: full, short: true } : { href: link(''), short: false }
+  const full = form('problem.yml', { ...rest, save })
+  if (full.length <= LONGEST) return { href: full, short: true }
+  return { href: form('problem.yml', { ...rest, save: '' }), short: false }
 }
+
+/** About words that could be better */
+export const wordsLinkOf = (about: { language: string; page: string; version: string }) =>
+  form('words.yml', about)
 
 /** The commit that the page comes from, as it stands in the head of the page. Pages and their
  * files arrive together, so this holds for pages out of a cache as well. */
