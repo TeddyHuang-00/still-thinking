@@ -3,10 +3,9 @@ import '../cosy/look.css'
 import './fonts.css'
 import './look.css'
 import './paper.css'
-import { BODY, HAPPY, said, words } from '../cosy'
+import { BODY, letters, words } from '../cosy'
 import Desk from '../cosy/Desk.svelte'
 import nunito from '../cosy/fonts/nunito.woff2?url'
-import happy from '../cosy/fonts/happy-1.woff2?url'
 import type { Theme } from '../types'
 import londrina from './fonts/londrina.woff2?url'
 import grain from './materials/paper.webp?url'
@@ -27,7 +26,7 @@ import TowerDisk from './TowerDisk.svelte'
 /** A garden in which everything is cut from paper, by day and by moonlight. */
 const garden: Theme = {
   id: 'garden',
-  fonts: { display: `'Still Thinking Londrina', ${HAPPY}, ${BODY}`, body: BODY },
+  fonts: { display: `'Still Thinking Londrina', var(--font-letters), ${BODY}`, body: BODY },
   shape: { radius: '3px', line: '2px', frame: '0px' },
   palettes: {
     light: {
@@ -101,35 +100,9 @@ const garden: Theme = {
     award: Award,
     stamp: Stamp,
   },
-  letters: { zh: () => import('../cosy/fonts/happy.css') },
-  files: (language) => [grain, londrina, nunito, ...(language === 'zh' ? [happy] : [])],
+  letters,
+  files: () => [grain, londrina, nunito],
   miniatures: () => import('./miniatures'),
-  terms: {
-    en: {
-      palettes: { light: 'Day', dark: 'Night' },
-      options: {
-        season: {
-          name: 'Season',
-          of: { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter' },
-        },
-        breeze: { name: 'A light breeze' },
-        words: { name: 'Plain words' },
-      },
-      ...said.en,
-    },
-    zh: {
-      palettes: { light: '白天', dark: '夜晚' },
-      options: {
-        season: {
-          name: '季节',
-          of: { spring: '春', summer: '夏', autumn: '秋', winter: '冬' },
-        },
-        breeze: { name: '微风' },
-        words: { name: '说大白话' },
-      },
-      ...said.zh,
-    },
-  },
 }
 
 export default garden

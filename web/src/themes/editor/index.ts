@@ -16,10 +16,8 @@ import Stamp from './Stamp.svelte'
 import SudokuDigit from './SudokuDigit.svelte'
 import TowerDisk from './TowerDisk.svelte'
 
-const CHINESE =
-  "'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC'"
-const SYSTEM = `system-ui, -apple-system, 'Segoe UI Variable', 'Segoe UI', ${CHINESE}, sans-serif`
-const INTER = `'Still Thinking Inter', Inter, ${CHINESE}, system-ui, sans-serif`
+const SYSTEM = `system-ui, -apple-system, 'Segoe UI Variable', 'Segoe UI', var(--font-system), sans-serif`
+const INTER = `'Still Thinking Inter', Inter, var(--font-system), system-ui, sans-serif`
 const fonts = { display: INTER, body: INTER }
 
 /** Where code is written, in the style of one editor or another. */
@@ -137,70 +135,6 @@ const editor: Theme = {
   },
   files: () => [mono],
   miniatures: () => import('./miniatures'),
-  terms: {
-    en: {
-      palettes: {
-        light: 'Light',
-        dark: 'Dark',
-      },
-      options: {
-        style: { name: 'Style', of: { panels: 'Panels', islands: 'Islands' } },
-        size: { name: 'Text size', of: { small: 'Small', medium: 'Medium', large: 'Large' } },
-        numbers: { name: 'Line numbers' },
-        cursor: { name: 'Cursor', of: { block: 'Block', bar: 'Bar', underscore: 'Underline' } },
-      },
-      progress: 'Training',
-      edition: (number) => `Version ${number}`,
-      newEdition: 'Train a new version',
-      volume: (number) => `Generation ${number}`,
-      newVolume: (number) => `Hand over to Generation ${number}`,
-      panes: {
-        explorer: 'Explorer',
-        project: 'Project',
-        shop: 'Extensions',
-        plugins: 'Plugins',
-        controls: 'Controls',
-        agents: 'Agents',
-        notes: 'Notes',
-        terminal: 'Terminal',
-        training: 'Training',
-        skills: 'Skills',
-        memory: 'Memory',
-        handover: 'Handover',
-      },
-    },
-    zh: {
-      palettes: {
-        light: '浅色',
-        dark: '深色',
-      },
-      options: {
-        style: { name: '风格', of: { panels: '面板', islands: '岛屿' } },
-        size: { name: '文字大小', of: { small: '小', medium: '中', large: '大' } },
-        numbers: { name: '行号' },
-        cursor: { name: '光标', of: { block: '方块', bar: '竖线', underscore: '下划线' } },
-      },
-      progress: '训练',
-      edition: (number) => `版本\u00a0${number}`,
-      newEdition: '训练新版本',
-      volume: (number) => `第\u00a0${number}\u00a0代`,
-      newVolume: (number) => `交给第\u00a0${number}\u00a0代`,
-      panes: {
-        explorer: '资源管理器',
-        project: '项目',
-        shop: '扩展',
-        plugins: '插件',
-        controls: '操作',
-        agents: '智能体',
-        notes: '备注',
-        terminal: '终端',
-        training: '训练',
-        skills: '技能',
-        memory: '记忆',
-        handover: '交接',
-      },
-    },
-  },
 }
 
 export default editor

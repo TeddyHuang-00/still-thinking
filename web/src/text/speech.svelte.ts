@@ -1,19 +1,24 @@
-import { setText } from '.'
+import { setText, text } from '.'
 import { setAlbum } from './album'
-import { en } from './en'
+import english, { type Text } from './en'
+import type { Album } from './en/album'
+import type { Later } from './en/later'
+import type { MenuWords } from './en/menu'
+import type { ShellWords } from './en/shell'
 import { setLanguage } from './format'
 import { setLater } from './later'
 import { setMenuWords } from './menu'
 import { plainly, type Instead, type Plain, type Word } from './plain'
 import { setShellWords } from './shell'
 
-export type Language = 'en' | 'zh'
+/** Every language by its own name. To add one, name it here and give it a folder. */
+export const languages = { en: 'English', zh: '简体中文' }
 
-/** Every language by its own name. */
-export const languages: Record<Language, string> = { en: 'English', zh: '简体中文' }
+export type Language = keyof typeof languages
 
-/** What browsers call them. */
-export const tags: Record<Language, string> = { en: 'en', zh: 'zh-CN' }
+/** What browsers call them, if not by the name of the folder. */
+const exactly: Partial<Record<Language, string>> = { zh: 'zh-CN' }
+export const tagOf = (language: Language): string => exactly[language] ?? language
 
 /** What is said, and how. */
 interface Voice {
@@ -22,11 +27,14 @@ interface Voice {
   plain: boolean
 }
 
+/** Finds a file in the folder of a language. */
+const file =
+  <Words>(name: string, files: Record<string, () => Promise<Words>>) =>
+  (language: Language) =>
+    files[`./${language}/${name}.ts`]!()
+
 /** What to say instead in plain words. */
-const plain: Record<Language, () => Promise<Plain>> = {
-  en: () => import('./plain/en').then(({ en }) => en),
-  zh: () => import('./plain/zh').then(({ zh }) => zh),
-}
+const plain = file('plain', import.meta.glob<Plain>('./*/plain.ts', { import: 'default' }))
 
 /**
  * Where to get some words from, and where to put them. Gives them out only once they are
@@ -35,61 +43,51 @@ const plain: Record<Language, () => Promise<Plain>> = {
 const source =
   <Words>(
     put: (words: Words) => void,
-    from: Record<Language, () => Promise<Words>>,
+    from: (language: Language) => Promise<Words>,
     instead?: (plain: Plain) => [Word[], Instead<Words>],
   ) =>
   async (voice: Voice) => {
     const [words, simple] = await Promise.all([
-      from[voice.language](),
-      voice.plain && instead ? plain[voice.language]() : undefined,
+      from(voice.language),
+      voice.plain && instead ? plain(voice.language) : undefined,
     ])
     return () => put(simple ? plainly(words, ...instead!(simple)) : words)
   }
 
 /**
  * All words by part. A part is fetched only when it is needed, and only in the
- * language of the player. To add a language, add its files here, and its terms to the
- * themes.
+ * language of the player.
  */
 const parts = {
   text: source(
     setText,
-    {
+    file('index', {
+      ...import.meta.glob<Text>(['./*/index.ts', '!./en/index.ts'], { import: 'default' }),
       // Always at hand, since something has to be.
-      en: async () => en,
-      zh: () => import('./zh').then(({ zh }) => zh),
-    },
+      './en/index.ts': async () => english,
+    }),
     ({ words, text }) => [words, text],
   ),
   later: source(
     setLater,
-    {
-      en: () => import('./en-later').then(({ en }) => en),
-      zh: () => import('./zh-later').then(({ zh }) => zh),
-    },
+    file('later', import.meta.glob<Later>('./*/later.ts', { import: 'default' })),
     ({ words, later }) => [words, later],
   ),
   album: source(
     setAlbum,
-    {
-      en: () => import('./en-album').then(({ en }) => en),
-      zh: () => import('./zh-album').then(({ zh }) => zh),
-    },
+    file('album', import.meta.glob<Album>('./*/album.ts', { import: 'default' })),
     ({ words, album }) => [words, album],
   ),
   menu: source(
     setMenuWords,
-    {
-      en: () => import('./en-menu').then(({ en }) => en),
-      zh: () => import('./zh-menu').then(({ zh }) => zh),
-    },
+    file('menu', import.meta.glob<MenuWords>('./*/menu.ts', { import: 'default' })),
     // It may name a file of the player's, which has to keep its name.
     ({ menu }) => [[], menu],
   ),
-  shell: source(setShellWords, {
-    en: () => import('./en-shell').then(({ en }) => en),
-    zh: () => import('./zh-shell').then(({ zh }) => zh),
-  }),
+  shell: source(
+    setShellWords,
+    file('shell', import.meta.glob<ShellWords>('./*/shell.ts', { import: 'default' })),
+  ),
 }
 
 type Part = keyof typeof parts
@@ -159,8 +157,9 @@ class Speech {
       if (voice === this.#wanted) this.#wanted = before
       throw error
     }
-    setLanguage(voice.language)
-    document.documentElement.lang = tags[voice.language]
+    const tag = tagOf(voice.language)
+    setLanguage(tag, text.style)
+    document.documentElement.lang = tag
     this.language = voice.language
     this.plain = voice.plain
   }

@@ -49,12 +49,10 @@
   /** Its palettes, but for those that are still a secret. */
   const looks = $derived.by(() => {
     const { palettes } = appearance.theme!
-    const names = Object.entries(appearance.terms.palettes)
-    const known = names.filter(([id]) => {
-      const { secret } = palettes[id]!
-      return !secret || engine.feats?.got.includes(secret)
-    })
-    return Object.fromEntries(known)
+    const known = Object.entries(palettes).filter(
+      ([, { secret }]) => !secret || engine.feats?.got.includes(secret),
+    )
+    return Object.fromEntries(known.map(([id]) => [id, appearance.names.palettes[id] ?? id]))
   })
   const known = $derived(games.filter((game) => engine.isOpen(game)))
 

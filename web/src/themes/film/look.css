@@ -1,5 +1,5 @@
 :root[data-theme='film'] {
-  --pen: 'Still Thinking Pen', 'Still Thinking Brush', var(--font-body);
+  --pen: 'Still Thinking Pen', var(--font-letters), var(--font-body);
   --date: 'Still Thinking Date', var(--font-body);
   --grain: url('./materials/grain.webp');
   --photo: url('./photos/sea-vivid.webp');
@@ -166,7 +166,7 @@
     letter-spacing: 0.01em;
   }
 
-  & :is(h2, h3, h4, legend):not(:lang(zh)) {
+  & :is(h2, h3, h4, legend):not(:lang(zh), :lang(ja), :lang(ko)) {
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }

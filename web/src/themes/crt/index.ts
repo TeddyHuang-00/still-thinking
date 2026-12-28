@@ -1,7 +1,8 @@
 import './look.css'
 import Desk from '../../shell/Desk.svelte'
 import { cursor } from '../options'
-import pixel from './fonts/pixel.woff2?url'
+import pixelSc from './fonts/pixel-sc.woff2?url'
+import symbols from './fonts/symbols.woff2?url'
 import vt323 from './fonts/vt323.woff2?url'
 import type { Palette, Theme } from '../types'
 import Award from './Award.svelte'
@@ -17,7 +18,8 @@ import Stamp from './Stamp.svelte'
 import SudokuDigit from './SudokuDigit.svelte'
 import TowerDisk from './TowerDisk.svelte'
 
-const FONT = "'Still Thinking Screen', 'Courier New', 'SimSun', 'Noto Sans Mono CJK SC', monospace"
+const FONT =
+  "'Still Thinking Screen', var(--font-letters), 'Courier New', 'SimSun', 'Noto Sans Mono CJK SC', monospace"
 
 /** A tube has a single colour, so games differ only by what they show. */
 function tube(accent: string, onAccent: string, rest: Omit<Palette, 'games' | 'scheme'>): Palette {
@@ -86,38 +88,9 @@ const crt: Theme = {
     award: Award,
     stamp: Stamp,
   },
-  files: () => [pixel, vt323],
+  letters: { zh: { family: "'Still Thinking Pixels SC'", files: [pixelSc] } },
+  files: () => [symbols, vt323],
   miniatures: () => import('./miniatures'),
-  terms: {
-    en: {
-      palettes: { green: 'Green', amber: 'Amber' },
-      options: {
-        scanlines: { name: 'Scan lines' },
-        corners: { name: 'Dark corners' },
-        glow: { name: 'Glow' },
-        cursor: { name: 'Cursor', of: { block: 'Block', bar: 'Bar', underscore: 'Underline' } },
-      },
-      progress: 'Training',
-      edition: (number) => `Version ${number}`,
-      newEdition: 'Train a new version',
-      volume: (number) => `Generation ${number}`,
-      newVolume: (number) => `Hand over to Generation ${number}`,
-    },
-    zh: {
-      palettes: { green: '绿色', amber: '琥珀色' },
-      options: {
-        scanlines: { name: '扫描线' },
-        corners: { name: '暗角' },
-        glow: { name: '辉光' },
-        cursor: { name: '光标', of: { block: '方块', bar: '竖线', underscore: '下划线' } },
-      },
-      progress: '训练',
-      edition: (number) => `版本\u00a0${number}`,
-      newEdition: '训练新版本',
-      volume: (number) => `第\u00a0${number}\u00a0代`,
-      newVolume: (number) => `交给第\u00a0${number}\u00a0代`,
-    },
-  },
 }
 
 export default crt

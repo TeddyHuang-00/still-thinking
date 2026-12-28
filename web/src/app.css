@@ -19,13 +19,22 @@ html {
 }
 
 /* Puts a little room between Chinese and Latin letters. */
-html:lang(zh) {
+html:is(:lang(zh), :lang(ja)) {
   text-autospace: normal;
   line-break: strict;
 }
 
+/* Browsers that can tell keep Japanese words in one piece. */
+html:lang(ja) {
+  word-break: auto-phrase;
+}
+
+html:lang(ko) {
+  word-break: keep-all;
+}
+
 /* Headings break between words only, which are the ones with a space between them. */
-:is(h1, h2, h3):lang(zh) {
+:is(h1, h2, h3):is(:lang(zh), :lang(ja)) {
   overflow-wrap: anywhere;
   word-break: keep-all;
 }

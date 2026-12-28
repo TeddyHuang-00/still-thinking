@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
-import { themes as known } from '.'
+import { offered, themes as known } from '.'
+import type { MenuWords } from '../text/en/menu'
 import { fits, marks } from './options'
-import type { Theme } from './types'
+import type { Names, Theme } from './types'
 import { cssVariables } from './variables'
 
 const themes: Record<string, () => Promise<Theme>> = known
@@ -30,15 +31,24 @@ const cases = (
   )
 ).flat()
 
-test.each(Object.keys(themes))('%s has a name for each palette', async (id) => {
-  const { palettes, terms, usual } = await themes[id]!()
-  for (const { palettes: names } of Object.values(terms)) {
-    expect(Object.keys(names).sort()).toEqual(Object.keys(palettes).sort())
+const menus = import.meta.glob<MenuWords>('../text/*/menu.ts', { import: 'default', eager: true })
+/** What everything about a theme is called, by language. */
+const namesOf = (id: (typeof offered)[number]) =>
+  Object.entries(menus).map(([path, { looks }]) => [path, looks[id] as Names] as const)
+
+test.each(offered)('%s has a name for each palette', async (id) => {
+  const { palettes } = await themes[id]!()
+  for (const [path, names] of namesOf(id)) {
+    expect(Object.keys(names.palettes).sort(), path).toEqual(Object.keys(palettes).sort())
   }
+})
+
+test.each(Object.keys(themes))('%s starts with a palette that is no secret', async (id) => {
+  const { palettes, usual } = await themes[id]!()
   for (const device of ['light', 'dark'] as const) {
     const palette = palettes[usual(device)]
     expect(palette).toBeDefined()
-    expect(palette!.secret, 'nobody starts with a secret').toBeUndefined()
+    expect(palette!.secret).toBeUndefined()
   }
 })
 
@@ -53,18 +63,18 @@ test.each(Object.keys(themes))('%s has all of its palettes in every style', asyn
   }
 })
 
-test.each(Object.keys(themes))('%s has a name for each option and each answer', async (id) => {
-  const { options = {}, terms } = await themes[id]!()
+test.each(offered)('%s has a name for each option and each answer', async (id) => {
+  const { options = {} } = await themes[id]!()
   for (const [option, what] of Object.entries(options)) {
     expect(fits(what, what.usual()), option).toBe(true)
-    for (const [language, { options: names = {} }] of Object.entries(terms)) {
-      expect(names[option]?.name, `${option} in ${language}`).toBeTruthy()
-      const answers = what.is === 'choice' ? [...what.of] : []
-      expect(Object.keys(names[option]!.of ?? {}), `${option} in ${language}`).toEqual(answers)
-    }
   }
-  for (const { options: names = {} } of Object.values(terms)) {
-    expect(Object.keys(names).sort()).toEqual(Object.keys(options).sort())
+  for (const [path, { options: names = {} }] of namesOf(id)) {
+    expect(Object.keys(names).sort(), path).toEqual(Object.keys(options).sort())
+    for (const [option, what] of Object.entries(options)) {
+      expect(names[option]!.name, `${option} in ${path}`).toBeTruthy()
+      const answers = what.is === 'choice' ? [...what.of] : []
+      expect(Object.keys(names[option]!.of ?? {}), `${option} in ${path}`).toEqual(answers)
+    }
   }
 })
 
@@ -132,7 +142,7 @@ test('colours and fonts are set only by themes', () => {
 
 test('nothing else takes the names of the variables that themes set', async () => {
   const theme = await themes.book!()
-  const names = Object.keys(cssVariables(theme, Object.values(theme.palettes)[0]!))
+  const names = Object.keys(cssVariables(theme, Object.values(theme.palettes)[0]!, 'en'))
   const taken = new RegExp(`(@property |style:|[;{]\\s*)(${names.join('|')})(?=[\\s:=])`)
   const source = join(import.meta.dirname, '..')
   const files = readdirSync(source, { recursive: true, encoding: 'utf8' })

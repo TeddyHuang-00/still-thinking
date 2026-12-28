@@ -19,8 +19,7 @@ import Stamp from './Stamp.svelte'
 import SudokuDigit from './SudokuDigit.svelte'
 import TowerDisk from './TowerDisk.svelte'
 
-const FONT =
-  "'Still Thinking Mono', 'SF Mono', 'Cascadia Mono', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', monospace"
+const FONT = "'Still Thinking Mono', 'SF Mono', 'Cascadia Mono', var(--font-system), monospace"
 
 /** For those who would rather have walls. */
 const solid = new MediaQuery('(prefers-reduced-transparency: reduce), (prefers-contrast: more)')
@@ -97,34 +96,6 @@ const terminal: Theme = {
   },
   files: () => [mono],
   miniatures: () => import('./miniatures'),
-  terms: {
-    en: {
-      palettes: { light: 'Light', dark: 'Dark' },
-      options: {
-        transparency: { name: 'Transparency' },
-        background: { name: 'Background', of: { moving: 'Moving', still: 'Still', none: 'None' } },
-        cursor: { name: 'Cursor', of: { block: 'Block', bar: 'Bar', underscore: 'Underline' } },
-      },
-      progress: 'Training',
-      edition: (number) => `Version ${number}`,
-      newEdition: 'Train a new version',
-      volume: (number) => `Generation ${number}`,
-      newVolume: (number) => `Hand over to Generation ${number}`,
-    },
-    zh: {
-      palettes: { light: '浅色', dark: '深色' },
-      options: {
-        transparency: { name: '透明度' },
-        background: { name: '背景', of: { moving: '流动', still: '静止', none: '无' } },
-        cursor: { name: '光标', of: { block: '方块', bar: '竖线', underscore: '下划线' } },
-      },
-      progress: '训练',
-      edition: (number) => `版本\u00a0${number}`,
-      newEdition: '训练新版本',
-      volume: (number) => `第\u00a0${number}\u00a0代`,
-      newVolume: (number) => `交给第\u00a0${number}\u00a0代`,
-    },
-  },
 }
 
 export default terminal

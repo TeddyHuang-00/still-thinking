@@ -1,5 +1,5 @@
-import type { Plain } from '.'
-import { multiplies, type Effect } from '../en'
+import type { Plain } from '../plain'
+import { multiplies, type Effect } from '.'
 import { count, duration, times } from '../format'
 
 const robot = { name: 'Get a robot' }
@@ -11,7 +11,7 @@ const levels =
     each[now] ?? ''
 
 /** English for those who have never written a line of code. */
-export const en: Plain = {
+const words: Plain = {
   words: [
     [/\ban agent\b/g, 'a robot'],
     [/\bagent/g, 'robot'],
@@ -32,6 +32,11 @@ export const en: Plain = {
     [/\bSwitchboard\b/g, 'Pump house'],
   ],
   text: {
+    steps: {
+      page: 'Progress',
+      edition: (number) => `Round ${number}`,
+      newEdition: 'Start a new round',
+    },
     stock: { flow: 'Water' },
     shop: {
       buyAll: (things) => `Buy all (${things})`,
@@ -269,3 +274,5 @@ export const en: Plain = {
     save: { versus: { parameters: 'Points', version: 'Round' } },
   },
 }
+
+export default words

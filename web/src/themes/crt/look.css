@@ -7,15 +7,23 @@
   size-adjust: 116%;
   src: url('./fonts/vt323.woff2') format('woff2');
   unicode-range:
-    U+20-7E, U+A0, U+A5, U+B0, U+B7, U+D7, U+F6, U+2013-2014, U+2018-2019, U+201C-201D, U+2026,
-    U+2212;
+    U+20-7E, U+A0-A1, U+A5, U+AB, U+B0, U+B7, U+BB, U+BF-FF, U+152-153, U+2013-2014, U+2018-201A,
+    U+201C-201E, U+2026, U+2212;
 }
 
 @font-face {
   font-family: 'Still Thinking Screen';
   font-display: swap;
-  src: url('./fonts/pixel.woff2') format('woff2');
-  unicode-range: U+2190, U+2192, U+21C4, U+2500-25FF, U+2605-2606, U+3000-9FFF, U+FF00-FFEF;
+  src: url('./fonts/symbols.woff2') format('woff2');
+  /* The last ones are the names of languages. */
+  unicode-range: U+2190, U+2192, U+21C4, U+2500-25FF, U+2605-2606;
+}
+
+@font-face {
+  font-family: 'Still Thinking Pixels SC';
+  font-display: swap;
+  src: url('./fonts/pixel-sc.woff2') format('woff2');
+  unicode-range: U+3000-9FFF, U+FF00-FFEF;
 }
 
 @font-face {
@@ -42,7 +50,7 @@
   background: color-mix(in srgb, var(--background) 78%, transparent);
 }
 
-:root[data-theme='crt'] :is(h1, h2, h3):lang(en) {
+:root[data-theme='crt'] :is(h1, h2, h3):not(:lang(zh), :lang(ja), :lang(ko)) {
   text-transform: uppercase;
 }
 

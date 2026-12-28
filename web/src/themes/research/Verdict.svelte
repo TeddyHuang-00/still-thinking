@@ -1,9 +1,9 @@
 <script lang="ts">
   import { engine } from '../../engine/client.svelte'
-  import { appearance } from '../appearance.svelte'
+  import { menuWords } from '../../text/menu'
 
   /** What the reviewers say. Those who ask will hear more. */
-  const verdicts = $derived(appearance.terms.panes!.verdicts!.split('|'))
+  const verdicts = $derived(menuWords.looks.research.panes.verdicts)
   const last = $derived(verdicts.length - 1)
   let asked = $state(0)
   const at = $derived(engine.feats?.got.includes('reviewerTwo') ? last : Math.min(asked, last))

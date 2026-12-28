@@ -7,5 +7,6 @@
   font-display: swap;
   src: url('./fonts/londrina.woff2') format('woff2');
   unicode-range:
-    U+20-7E, U+A0, U+A5, U+B0, U+B7, U+F6, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+2212;
+    U+20-7E, U+A0-A1, U+A5, U+AB, U+B0, U+B7, U+BB, U+BF-D6, U+D8-FF, U+152-153, U+2013-2014,
+    U+2018-201A, U+201C-201E, U+2026, U+2212;
 }

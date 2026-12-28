@@ -10,8 +10,8 @@ import type { Option, Value } from './options'
 /**
  * A theme is everything that may differ between looks. Code outside
  * `src/themes` must not assume paper, ink or any particular colour: it uses the
- * CSS variables made from these tokens (see `cssVariables`), the skins and the
- * terms. A theme may also arrange the page in a way of its own.
+ * CSS variables made from these tokens (see `cssVariables`) and the skins. A theme may
+ * also arrange the page in a way of its own.
  */
 export interface Theme {
   id: string
@@ -42,14 +42,21 @@ export interface Theme {
   /** How the page is arranged, if not in the usual way. */
   layout?: Layout
   skins: Skins
-  /** Letters that are fetched only for some languages. */
-  letters?: Partial<Record<Language, () => Promise<unknown>>>
+  /** Letters that only some languages need. */
+  letters?: Partial<Record<Language, Letters>>
   /** Everything heavy that is to be there before the page changes. */
-  files: (language: Language, option: (id: string) => Value) => string[]
+  files: (option: (id: string) => Value) => string[]
   /** The boards of the bots, which not everybody gets to see. */
   miniatures: () => Promise<{ miniatures: Miniatures }>
-  /** In every language */
-  terms: Record<Language, Terms>
+}
+
+export interface Letters {
+  /** What `--font-letters` stands for, if they have a font of their own. */
+  family?: string
+  /** Fetches the styles that tell of the font, unless they are always there. */
+  load?: () => Promise<unknown>
+  /** Of the font, what is to be there before the page changes. */
+  files: string[]
 }
 
 export type Scheme = 'light' | 'dark'
@@ -203,22 +210,11 @@ export interface Skins {
   stamp: Component<{ text: string }>
 }
 
-/** Wording that belongs to the theme's fiction. */
-export interface Terms {
-  /** The names of its palettes */
+/** What the parts of a theme are called. The words are with those of the menu. */
+export interface Names {
   palettes: Record<string, string>
   /** What can be changed about it, and the names of all answers if there are some. */
   options?: Record<string, { name: string; of?: Record<string, string> }>
-  /** The page about acclaim and talents */
-  progress: string
-  /** One playthrough between two resets */
-  edition: (number: number) => string
-  newEdition: string
-  /** Many of them, up to the big reset. */
-  volume: (number: number) => string
-  newVolume: (number: number) => string
   /** What the parts of its own layout are called, where that is more than decoration. */
-  panes?: Record<string, string>
-  /** What it says instead to those who would rather have plain words. */
-  plain?: Partial<Terms>
+  panes?: Record<string, string | string[]>
 }

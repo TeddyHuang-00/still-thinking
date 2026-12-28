@@ -1,18 +1,29 @@
 // Makes small copies of the fonts of the themes, with only the characters and
 // weights that the game uses. Run `pnpm fonts` after changing either, and after
-// changing any Chinese text. The licence of all fonts allows this, and stays with the
-// copies.
+// changing any Chinese, Japanese or Korean text. The licence of all fonts allows this, and
+// stays with the copies.
+import { existsSync } from 'node:fs'
 import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { format } from 'prettier'
 import subsetFont from 'subset-font'
 
 const latin = Array.from({ length: 95 }, (_, at) => String.fromCharCode(32 + at)).join('')
-const characters = `${latin}\u00a0¥°·×ö–—‘’“”…−`
+/** What English and the numbers of every language need. */
+const usual = `${latin}\u00a0¥°·×ö–—‘’“”…−`
+/** What other European languages add to them. */
+const accents = [
+  ...Array.from({ length: 64 }, (_, at) => String.fromCharCode(0xc0 + at)),
+  ...'¡¿«»Œœ‚„',
+]
+  .filter((character) => !usual.includes(character))
+  .join('')
+const characters = usual + accents
 
 /** Where a font says who made it and how it is licensed. */
 const COPYRIGHT_AND_LICENCE = [0, 13, 14]
 
 const web = new URL('..', import.meta.url)
+const read = (path) => readFile(new URL(path, web), 'utf8')
 
 async function copy(theme, name, source, characters, options) {
   const font = await readFile(new URL(`node_modules/${source}`, web))
@@ -31,61 +42,73 @@ for (const [name, wght, noLayoutClosure] of [
   ['libre-franklin', { min: 400, max: 800 }, true],
 ]) {
   const source = `@fontsource-variable/${name}/files/${name}-latin-wght-normal.woff2`
-  await copy('book', name, source, characters, { variationAxes: { wght }, noLayoutClosure })
+  const options = { variationAxes: { wght }, noLayoutClosure }
+  await copy('book', name, source, usual, options)
+  // Nobody has to wait for these who doesn't need them.
+  await copy('book', `${name}-accents`, source, accents, options)
 }
 
-/** Every Chinese character in some files. */
-async function chinese(...files) {
-  const texts = await Promise.all(
-    files.map((file) => readFile(new URL(`src/${file}`, web), 'utf8')),
-  )
-  return [...new Set(texts.join('').match(/[\u3000-\u9fff\uff00-\uffef]/g))].sort().join('')
-}
+/** The languages with letters of their own that have been translated. */
+const languages = ['zh', 'ja', 'ko'].filter((one) => existsSync(new URL(`src/text/${one}`, web)))
 
-const texts = (await readdir(new URL('src/text', web))).filter((file) => file.startsWith('zh'))
+const LETTERS = /[\u3000-\u9fff\uac00-\ud7a3\uff00-\uffef]/g
+const RANGE = 'U+3000-9FFF, U+AC00-D7A3, U+FF00-FFEF'
+const lettersIn = (text) => [...new Set(text.match(LETTERS))].sort().join('')
+
+/** The words of a language, by part. */
+const words = (language, ...parts) =>
+  Promise.all(parts.map((part) => read(`src/text/${language}/${part}.ts`)))
+
 const releases = (await readdir(new URL('src/releases', web))).filter((name) => /^\d+$/.test(name))
-const everywhere = [
-  ...texts.filter((file) => file !== 'zh-shell.ts').map((file) => `text/${file}`),
-  ...releases.map((version) => `releases/${version}/news.ts`),
-]
+const news = await Promise.all(releases.map((version) => read(`src/releases/${version}/news.ts`)))
+/** The news in one language. */
+const told = (language) =>
+  news.flatMap(
+    (all) => all.match(new RegExp(`\\b${language}: (\\{[^}]*\\}|'[^'\\n]*')`, 'g')) ?? [],
+  )
 
-/** The Chinese characters that a theme needs. A test compares the list with the texts. */
-async function needed(theme, ...files) {
-  const all = await chinese(`themes/${theme}/index.ts`, ...everywhere, ...files)
-  console.log(`${theme}: ${[...all].length} Chinese characters`)
-  await writeFile(new URL(`src/themes/${theme}/fonts/chinese.txt`, web), `${all}\n`)
+/** The letters of a language that a theme needs. A test compares the list with the texts. */
+async function needed(theme, language, ...parts) {
+  const texts = await words(language, 'index', 'later', 'album', 'menu', ...parts)
+  const all = lettersIn([...texts, ...told(language)].join(''))
+  console.log(`${theme}: ${[...all].length} letters for ${language}`)
+  await writeFile(new URL(`src/themes/${theme}/fonts/${language}.txt`, web), `${all}\n`)
   return all
 }
 
 /** What the headings of all pages say. Any others are found, too, but fetched a little later. */
-const headings = await chinese('../scripts/headings.txt')
-/** Words of buttons, notices and dialogs, which may also be in the font for headings. */
-const short = await Promise.all(
-  texts.map(async (file) => {
-    const strings = (await readFile(new URL(`src/text/${file}`, web), 'utf8')).match(
-      /'[^'\n]{1,8}'/g,
-    )
-    return strings?.join('') ?? ''
-  }),
-)
+const headings = async (language) => lettersIn(await read(`scripts/headings/${language}.txt`))
 
-/** The Chinese characters of all headings, and of what is stamped on a finished board. */
-async function captions() {
-  const files = texts.map((file) => readFile(new URL(`src/text/${file}`, web), 'utf8'))
-  const said = (await Promise.all(files)).join('')
-  const stamps = said.match(/\b(?:stamp|hung): '[^'\n]+'|const places[^}]+/g)
-  const all = `${headings}${stamps.join('')}`.match(/[\u3000-\u9fff\uff00-\uffef]/g)
-  return [...new Set(all)].sort().join('')
+/** Words of buttons, notices and dialogs, which may also be in the font for headings. */
+async function short(language) {
+  const texts = await words(language, 'index', 'later', 'album', 'menu', 'shell')
+  return lettersIn(
+    texts
+      .join('')
+      .match(/'[^'\n]{1,8}'/g)
+      .join(''),
+  )
+}
+
+/** The letters of all headings, and of what is stamped on a finished board. */
+async function captions(language) {
+  const said = (await words(language, 'index', 'later')).join('')
+  const stamps = said.match(/\b(?:stamp|hung): '[^'\n]+'|const (?:places|games)[^}]+/g)
+  const all = lettersIn(`${await headings(language)}${stamps.join('')}`)
+  await writeFile(new URL(`src/themes/film/fonts/${language}.txt`, web), `${all}\n`)
+  return all
 }
 
 /**
- * A Chinese font for headings, in three parts, of which a browser fetches only those that
- * it needs. Where several have a character, the last one counts.
+ * A font for headings with the letters of a language, in three parts, of which a browser
+ * fetches only those that it needs. Where several have a letter, the last one counts.
  */
-async function parts(theme, name, family, weight, source, all) {
+async function parts(theme, language, name, family, weight, source, all) {
   const has = (some) => [...all].filter((character) => some.includes(character)).join('')
-  const first = has(headings)
-  const second = [...has(short.join(''))].filter((character) => !first.includes(character)).join('')
+  const first = has(await headings(language))
+  const second = [...has(await short(language))]
+    .filter((character) => !first.includes(character))
+    .join('')
   const third = [...all].filter((character) => !`${first}${second}`.includes(character)).join('')
   const faces = []
   for (const [at, some] of [third, second, first].entries()) {
@@ -97,7 +120,7 @@ async function parts(theme, name, family, weight, source, all) {
       font-display: swap;
       font-weight: ${weight};
       src: url('./${file}.woff2') format('woff2');
-      unicode-range: ${at === 0 ? 'U+3000-9FFF, U+FF00-FFEF' : range.join(', ')};
+      unicode-range: ${at === 0 ? RANGE : range.join(', ')};
     }`)
   }
   const css = `/* Made by \`scripts/fonts.mjs\`. */\n\n${faces.join('\n\n')}`
@@ -105,18 +128,54 @@ async function parts(theme, name, family, weight, source, all) {
   await writeFile(new URL(`src/themes/${theme}/fonts/${name}.css`, web), await format(css, style))
 }
 
-await parts(
-  'book',
-  'song',
-  'Still Thinking Song',
-  '400 900',
-  '@fontsource/noto-serif-sc/files/noto-serif-sc-chinese-simplified-900-normal.woff2',
-  await needed('book'),
-)
+const serif = {
+  zh: ['song', 'Still Thinking Song', 'noto-serif-sc/files/noto-serif-sc-chinese-simplified-900'],
+  ja: ['mincho', 'Still Thinking Mincho', 'noto-serif-jp/files/noto-serif-jp-japanese-900'],
+  ko: ['myeongjo', 'Still Thinking Myeongjo', 'noto-serif-kr/files/noto-serif-kr-korean-900'],
+}
+const merry = {
+  zh: ['happy', 'Still Thinking Happy', 'zcool-kuaile/files/zcool-kuaile-chinese-simplified-400'],
+  ja: ['pop', 'Still Thinking Pop', 'mochiy-pop-one/files/mochiy-pop-one-japanese-400'],
+  ko: ['jua', 'Still Thinking Jua', 'jua/files/jua-korean-400'],
+}
+const pens = {
+  zh: ['brush', 'long-cang/files/long-cang-chinese-simplified-400'],
+  ja: ['marker', 'yusei-magic/files/yusei-magic-japanese-400'],
+  ko: ['nanum-pen', 'nanum-pen-script/files/nanum-pen-script-korean-400'],
+}
+const pixels = { zh: 'sc', ja: 'jp', ko: 'kr' }
+
+for (const language of languages) {
+  const source = (path) => `@fontsource/${path}-normal.woff2`
+  const [name, family, file] = serif[language]
+  await parts(
+    'book',
+    language,
+    name,
+    family,
+    '400 900',
+    source(file),
+    await needed('book', language),
+  )
+
+  const [cosy, cosyFamily, cosyFile] = merry[language]
+  const all = await needed('cosy', language, 'plain')
+  await parts('cosy', language, cosy, cosyFamily, 'normal', source(cosyFile), all)
+
+  // Only captions and stamps are written by hand, because these letters are large.
+  const [pen, penFile] = pens[language]
+  await copy('film', pen, source(penFile), await captions(language))
+
+  const region = pixels[language]
+  const font = `fusion-pixel-12px-monospaced-${region}`
+  const screen = await needed('crt', language, 'shell')
+  await copy('crt', `pixel-${region}`, source(`${font}/files/${font}-extra-400`), screen)
+}
 
 /** What boards and lines are drawn with, as far as a font has it. */
 const drawing = Array.from({ length: 0xa0 }, (_, at) => String.fromCharCode(0x2500 + at)).join('')
-const symbols = `${characters}${drawing}←↑→↓⇄▲▼❯⌘★☆`
+const signs = `${drawing}←↑→↓⇄▲▼❯⌘★☆`
+const symbols = characters + signs
 
 const mono = '@fontsource-variable/jetbrains-mono/files/jetbrains-mono'
 const weights = { variationAxes: { wght: { min: 400, max: 800 } } }
@@ -157,15 +216,6 @@ await copy(
   '@fontsource/londrina-solid/files/londrina-solid-latin-400-normal.woff2',
   characters,
 )
-await parts(
-  'cosy',
-  'happy',
-  'Still Thinking Happy',
-  'normal',
-  '@fontsource/zcool-kuaile/files/zcool-kuaile-chinese-simplified-400-normal.woff2',
-  await needed('cosy', 'themes/garden/index.ts', 'themes/toybox/index.ts', 'text/plain/zh.ts'),
-)
-
 const condensed = '@fontsource/barlow-condensed/files/barlow-condensed-latin'
 const grease =
   '@fontsource/covered-by-your-grace/files/covered-by-your-grace-latin-400-normal.woff2'
@@ -173,23 +223,11 @@ await copy('film', 'edge', `${condensed}-500-normal.woff2`, characters)
 await copy('film', 'edge-bold', `${condensed}-600-normal.woff2`, characters)
 await copy('film', 'date', '@fontsource/doto/files/doto-latin-900-normal.woff2', characters)
 await copy('film', 'pen', grease, characters)
-// Only captions and stamps are written with a brush, because its characters are large.
-const brush = await captions()
-await writeFile(new URL('src/themes/film/fonts/brush.txt', web), `${brush}\n`)
-await copy(
-  'film',
-  'brush',
-  '@fontsource/long-cang/files/long-cang-chinese-simplified-400-normal.woff2',
-  brush,
-)
 
-const pixels = '@fontsource/fusion-pixel-12px-monospaced-sc/files/fusion-pixel-12px-monospaced-sc'
 await copy('crt', 'vt323', '@fontsource/vt323/files/vt323-latin-400-normal.woff2', symbols)
-await copy(
-  'crt',
-  'pixel',
-  `${pixels}-extra-400-normal.woff2`,
-  `${await needed('crt', 'text/zh-shell.ts')}${symbols}`,
-)
+const pixel = '@fontsource/fusion-pixel-12px-monospaced-sc/files/fusion-pixel-12px-monospaced-sc'
+// With the names of languages, which are listed in every language.
+const names = lettersIn(await read('src/text/speech.svelte.ts'))
+await copy('crt', 'symbols', `${pixel}-extra-400-normal.woff2`, `${signs}${names}`)
 // The other file has all arrows but these.
-await copy('crt', 'arrows', `${pixels}-latin-400-normal.woff2`, '↑↓')
+await copy('crt', 'arrows', `${pixel}-latin-400-normal.woff2`, '↑↓')

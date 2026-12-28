@@ -1,7 +1,7 @@
-import type { Feat } from '../engine/protocol'
-import type { Secret } from '../ui/feats'
-import type { Album, Stamp } from './en-album'
-import { count, duration, times } from './format'
+import type { Feat } from '../../engine/protocol'
+import type { Secret } from '../../ui/feats'
+import type { Album, Stamp } from '../en/album'
+import { count, duration, times } from '../format'
 
 const stamps: Record<Feat, Stamp> = {
   helloWorld: {
@@ -593,7 +593,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
 }
 
 /** The words for achievements and statistics. */
-export const zh: Album = {
+const words: Album = {
   stamps,
   secrets,
   title: (word) => `${word}中`,
@@ -675,3 +675,5 @@ export const zh: Album = {
     duration,
   },
 }
+
+export default words

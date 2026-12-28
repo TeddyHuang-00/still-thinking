@@ -172,7 +172,7 @@
 
   /* In two lines, if need be, and as wide as its longest word. */
   @media (max-width: 30rem) {
-    header :global(h1:not(:lang(zh))) {
+    header :global(h1:not(:lang(zh), :lang(ja), :lang(ko))) {
       font-size: clamp(0.95rem, 4.4vw, 1.1rem);
       line-height: 1.05;
     }
@@ -181,13 +181,13 @@
       align-items: last baseline;
     }
 
-    header :global(h1:not(:lang(zh)) span) {
+    header :global(h1:not(:lang(zh), :lang(ja), :lang(ko)) span) {
       width: min-content;
     }
   }
 
   @media (max-width: 24rem) {
-    header :global(h1:not(:lang(zh)) i) {
+    header :global(h1:not(:lang(zh), :lang(ja), :lang(ko)) i) {
       display: none;
     }
 

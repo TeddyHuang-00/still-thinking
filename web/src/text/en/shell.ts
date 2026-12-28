@@ -1,7 +1,7 @@
-import { count } from './format'
+import { count } from '../format'
 
 /** The words of the command line. The commands themselves are the same in every language. */
-export const en = {
+const words = {
   notACell: (word: string, example: string) => `${word} is no cell. Try ${example}.`,
   outside: (word: string, last: string) => `${word} is off the board, which ends at ${last}.`,
   needsCell: (example: string) => `Which cell? Name its column and row, such as ${example}.`,
@@ -202,4 +202,6 @@ export const en = {
   },
 }
 
-export type ShellWords = typeof en
+export type ShellWords = typeof words
+
+export default words

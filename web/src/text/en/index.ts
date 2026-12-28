@@ -1,5 +1,5 @@
-import type { GameId, SaveProblem, Upgrade } from '../engine/protocol'
-import { amount, count, duration, price, times } from './format'
+import type { GameId, SaveProblem, Upgrade } from '../../engine/protocol'
+import { amount, count, duration, english, price, times } from '../format'
 
 /** What the next level does, given what the upgrade is worth now and then. */
 export type Effect = (now: number, next: number) => string
@@ -678,7 +678,9 @@ interface HowTo {
 }
 
 /** All wording outside themes. Another language is another file of this shape. */
-export const en = {
+const words = {
+  /** How numbers and times are written. */
+  style: english,
   title: 'Still Thinking',
   /** What it is, for tabs and search results. */
   kind: 'idle puzzle game',
@@ -719,8 +721,8 @@ export const en = {
     later: 'Later',
   },
   menu: {
-    /** Says what the button for reports does. */
-    report: 'Report a problem',
+    /** For problems, and for better words. */
+    report: 'Feedback',
     open: 'Menu',
     close: 'Close',
     language: 'Language',
@@ -1074,8 +1076,20 @@ export const en = {
     nonogram: { name: 'Missing data', about: 'Some rows and columns don’t tell their clue.' },
     arrows: { name: 'Deadlock', about: 'Some arrows are tied in pairs and only leave together.' },
   } satisfies Record<GameId, { name: string; about: string }>,
+  /** The big steps. */
+  steps: {
+    page: 'Training',
+    /** One playthrough between two resets */
+    edition: (number: number) => `Version ${number}`,
+    newEdition: 'Train a new version',
+    /** Many of them, up to the big reset */
+    volume: (number: number) => `Generation ${number}`,
+    newVolume: (number: number) => `Hand over to Generation ${number}`,
+  },
   copied: 'Copied',
   copyFailed: 'The browser blocked copying',
 }
 
-export type Text = typeof en
+export type Text = typeof words
+
+export default words

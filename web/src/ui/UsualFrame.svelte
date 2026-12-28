@@ -143,7 +143,7 @@
     }
 
     /* In two lines, if need be. */
-    header :global(h1:not(:lang(zh))) {
+    header :global(h1:not(:lang(zh), :lang(ja), :lang(ko))) {
       min-width: 0;
       font-size: clamp(0.95rem, 4.8vw, 1.2rem);
       line-height: 1.05;
@@ -154,7 +154,7 @@
     }
 
     /* As wide as its longest word, or the dots would be far from it. */
-    header :global(h1:not(:lang(zh)) span) {
+    header :global(h1:not(:lang(zh), :lang(ja), :lang(ko)) span) {
       width: min-content;
     }
 
@@ -184,7 +184,7 @@
       width: 2.45rem;
     }
 
-    header :global(h1:not(:lang(zh)) i) {
+    header :global(h1:not(:lang(zh), :lang(ja), :lang(ko)) i) {
       display: none;
     }
   }

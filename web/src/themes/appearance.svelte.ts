@@ -8,10 +8,11 @@ import {
   type Offered,
   type ThemeId,
 } from '.'
+import { menuWords } from '../text/menu'
 import { speech } from '../text/speech.svelte'
 import { ahead } from './ahead'
 import { fits, marks, type Value } from './options'
-import type { Scheme, Terms, Theme } from './types'
+import type { Names, Scheme, Theme } from './types'
 import { cssVariables } from './variables'
 
 const THEME_KEY = 'still-thinking:theme'
@@ -81,10 +82,10 @@ class Appearance {
     const { palettes, styles } = this.theme ?? {}
     return ((styles && styles[String(this.option('style'))]) ?? palettes)?.[this.mode]
   })
-  /** The wording of the theme in the language in use. */
-  terms = $derived.by((): Terms => {
-    const terms = this.theme!.terms[speech.language]
-    return speech.plain ? { ...terms, ...terms.plain } : terms
+  /** What can be changed about the theme is called. Only with the words of the menu. */
+  names = $derived.by((): Names => {
+    const looks: Record<string, Names> = menuWords.looks
+    return looks[this.theme!.id] ?? { palettes: {} }
   })
 
   /** Starts with the theme that the player chose, or with the one that is asked for. */
@@ -117,8 +118,8 @@ class Appearance {
       const changed = kept(theme)
       const option = (id: string) => changed[id] ?? theme.options![id]!.usual()
       await Promise.all([
-        theme.letters?.[language]?.(),
-        ahead(theme.files(language, option), (share) => {
+        theme.letters?.[language]?.load?.(),
+        ahead([...theme.files(option), ...(theme.letters?.[language]?.files ?? [])], (share) => {
           if (wish === this.#wish) this.fetching = FIRST_STEP + (1 - FIRST_STEP) * share
         }),
       ])
@@ -182,11 +183,10 @@ class Appearance {
   apply() {
     if (!this.theme) return
     // The system has letters for those that don't arrive.
-    this.theme.letters?.[speech.language]?.().catch(() => {})
+    this.theme.letters?.[speech.language]?.load?.().catch(() => {})
     const root = document.documentElement
-    for (const [name, value] of Object.entries(cssVariables(this.theme, this.palette!))) {
-      root.style.setProperty(name, value)
-    }
+    const tokens = cssVariables(this.theme, this.palette!, speech.language)
+    for (const [name, value] of Object.entries(tokens)) root.style.setProperty(name, value)
     const { scheme, background, text } = this.palette!
     // For the moment before the next visit begins.
     localStorage.setItem(GROUND_KEY, JSON.stringify([scheme, background, text]))

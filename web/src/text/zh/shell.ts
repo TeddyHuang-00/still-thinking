@@ -1,7 +1,7 @@
-import type { ShellWords } from './en-shell'
-import { count } from './format'
+import type { ShellWords } from '../en/shell'
+import { count } from '../format'
 
-export const zh: ShellWords = {
+const words: ShellWords = {
   notACell: (word, example) => `${word} 不是格子。比如 ${example} 才是。`,
   outside: (word, last) => `${word} 在棋盘外面，最后一格是 ${last}。`,
   needsCell: (example) => `哪一格？先列后行，比如 ${example}。`,
@@ -188,3 +188,5 @@ export const zh: ShellWords = {
     ],
   },
 }
+
+export default words

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { en } from '../text/en-shell'
+import en from '../text/en/shell'
 import { setShellWords } from '../text/shell'
 import { cellAt, cellName, cellsAt, column, columnAt } from './cells'
 import { choose, find } from './choose'

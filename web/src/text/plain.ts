@@ -1,7 +1,7 @@
-import type { Text } from '../en'
-import type { Album } from '../en-album'
-import type { Later } from '../en-later'
-import type { MenuWords } from '../en-menu'
+import type { Text } from './en'
+import type { Album } from './en/album'
+import type { Later } from './en/later'
+import type { MenuWords } from './en/menu'
 
 /** Anything may be said in another way, and nothing has to be. Lists go by number. */
 export type Instead<Part> = Part extends (...values: never[]) => unknown

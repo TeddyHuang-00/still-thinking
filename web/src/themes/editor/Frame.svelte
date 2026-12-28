@@ -9,6 +9,7 @@
   import { stage } from '../../shell/tricks.svelte'
   import { sound } from '../../sound/sound.svelte'
   import { text } from '../../text'
+  import { menuWords } from '../../text/menu'
   import { shellWords as say } from '../../text/shell'
   import Drain from '../../ui/Drain.svelte'
   import Icon from '../../ui/Icon.svelte'
@@ -30,7 +31,7 @@
   let console = $state<ReturnType<typeof Console>>()
   let searching = $state(false)
 
-  const panes = $derived(appearance.terms.panes!)
+  const panes = $derived(menuWords.looks.editor.panes)
   const inIslands = $derived(appearance.option('style') === 'islands')
   const sides = $derived(playing && wide.current)
   const accent = (id: PageLink['id']) =>

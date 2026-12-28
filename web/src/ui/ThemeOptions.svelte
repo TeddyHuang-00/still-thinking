@@ -41,7 +41,7 @@
 <div class="options">
   {@render children()}
   {#each all as [id, option] (id)}
-    {const { name, of } = $derived(appearance.terms.options![id]!)}
+    {const { name, of } = $derived(appearance.names.options![id]!)}
     {const value = $derived(appearance.option(id))}
     {#if option.is === 'switch'}
       <Switch label={name} on={value as boolean} onchange={(on) => appearance.change(id, on)} />

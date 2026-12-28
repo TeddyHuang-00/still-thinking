@@ -194,12 +194,11 @@
 :root[data-theme='research'] .notes .chips ul::before {
   font-style: italic;
   font-weight: 700;
-  content: 'Keywords: ' / '';
+  content: var(--keywords) / '';
 }
 
-:root[data-theme='research']:lang(zh) .notes .chips ul::before {
+:root[data-theme='research']:is(:lang(zh), :lang(ja), :lang(ko)) .notes .chips ul::before {
   font-style: normal;
-  content: '关键词：' / '';
 }
 
 :root[data-theme='research'] .chips li {
@@ -207,11 +206,7 @@
 }
 
 :root[data-theme='research'] .chips li:not(:last-child)::after {
-  content: ', ' / '';
-}
-
-:root[data-theme='research']:lang(zh) .chips li:not(:last-child)::after {
-  content: '；' / '';
+  content: var(--comma) / '';
 }
 
 :root[data-theme='research'] .chips button {

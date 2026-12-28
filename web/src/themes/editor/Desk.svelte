@@ -27,6 +27,8 @@
     shop,
   }: DeskProps = $props()
 
+  type Pane = 'controls' | 'agents' | 'notes' | 'shop'
+
   /** Lines can be marked for the program to stop there, as everywhere. */
   const stops = (surface: HTMLElement) =>
     on(surface, 'click', ({ target }) => {
@@ -35,7 +37,7 @@
     })
 </script>
 
-{#snippet pane(view: string, content: Snippet, more?: string)}
+{#snippet pane(view: Pane, content: Snippet, more?: string)}
   <div class={['pane', view, more, { folded: !views.isOpen(view) }]}>
     <Fold {view} inIslands={view === 'shop' ? 'plugins' : view} />
     <div class="in">{@render content()}</div>

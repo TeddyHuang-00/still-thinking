@@ -1,11 +1,21 @@
+import type { Language } from '../text/speech.svelte'
+import { systemFonts } from './system'
 import type { Palette, Theme } from './types'
 
-/** The CSS variables that components may use. */
+/**
+ * The CSS variables that components may use. Themes name the fonts for letters other than
+ * Latin ones by the first three.
+ */
 export function cssVariables(
   theme: Theme,
   { games, fonts = theme.fonts, ...palette }: Palette,
+  language: Language,
 ): Record<string, string> {
+  const system = systemFonts(language)
   const variables: Record<string, string> = {
+    '--font-letters': theme.letters?.[language]?.family ?? system.sans,
+    '--font-system': system.sans,
+    '--font-system-serif': system.serif,
     '--font-display': fonts.display,
     '--font-body': fonts.body,
     '--radius': theme.shape.radius,

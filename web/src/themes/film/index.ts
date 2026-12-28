@@ -1,7 +1,7 @@
 import './fonts.css'
 import './look.css'
 import './boards.css'
-import { said, words } from '../cosy'
+import { words } from '../cosy'
 import type { Palette, Theme } from '../types'
 import Award from './Award.svelte'
 import Desk from './Desk.svelte'
@@ -9,7 +9,7 @@ import edge from './fonts/edge.woff2?url'
 import bold from './fonts/edge-bold.woff2?url'
 import date from './fonts/date.woff2?url'
 import pen from './fonts/pen.woff2?url'
-import chinese from './fonts/brush.woff2?url'
+import brush from './fonts/brush.woff2?url'
 import Frame from './Frame.svelte'
 import grain from './materials/grain.webp?url'
 import MergeTile from './MergeTile.svelte'
@@ -25,8 +25,7 @@ import Stamp from './Stamp.svelte'
 import SudokuDigit from './SudokuDigit.svelte'
 import TowerDisk from './TowerDisk.svelte'
 
-const EDGE =
-  "'Still Thinking Edge', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif"
+const EDGE = "'Still Thinking Edge', var(--font-system), sans-serif"
 
 const table: Omit<Palette, 'games'> = {
   scheme: 'light',
@@ -141,36 +140,9 @@ const film: Theme = {
     award: Award,
     stamp: Stamp,
   },
-  files: (language, option) => [
-    edge,
-    bold,
-    date,
-    pen,
-    grain,
-    ...roll(String(option('style'))),
-    ...(language === 'zh' ? [chinese] : []),
-  ],
+  letters: { zh: { family: "'Still Thinking Brush'", files: [brush] } },
+  files: (option) => [edge, bold, date, pen, grain, ...roll(String(option('style')))],
   miniatures: () => import('./miniatures').then(({ develop }) => develop()),
-  terms: {
-    en: {
-      palettes: { light: 'Light table', dark: 'Darkroom' },
-      options: {
-        style: { name: 'Film', of: { vivid: 'Vivid colour', mono: 'Black and white' } },
-        leaks: { name: 'Light leaks' },
-        words: { name: 'Plain words' },
-      },
-      ...said.en,
-    },
-    zh: {
-      palettes: { light: '灯箱', dark: '暗房' },
-      options: {
-        style: { name: '胶卷', of: { vivid: '浓郁彩色', mono: '黑白' } },
-        leaks: { name: '漏光' },
-        words: { name: '说大白话' },
-      },
-      ...said.zh,
-    },
-  },
 }
 
 export default film

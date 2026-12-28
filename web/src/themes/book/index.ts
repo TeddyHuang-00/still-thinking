@@ -28,8 +28,8 @@ const book: Theme = {
   id: 'book',
   fonts: {
     // Don't use tabular digits with Besley: its tabular zero is always thin.
-    display: "'Besley Variable', 'Still Thinking Song', 'Rockwell', 'Georgia', serif",
-    body: "'Libre Franklin Variable', 'Franklin Gothic Book', 'Arial', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif",
+    display: "'Besley Variable', var(--font-letters), 'Rockwell', 'Georgia', serif",
+    body: "'Libre Franklin Variable', 'Franklin Gothic Book', 'Arial', var(--font-system), sans-serif",
   },
   shape: { radius: '3px', line: '1px', frame: '3px' },
   palettes: {
@@ -95,35 +95,11 @@ const book: Theme = {
     award: Award,
     stamp: Stamp,
   },
-  letters: { zh: () => import('./fonts/song.css') },
-  files: (language) => [besley, franklin, ...(language === 'zh' ? [song] : [])],
-  miniatures: () => import('./miniatures'),
-  terms: {
-    en: {
-      palettes: { light: 'Paper', dark: 'Screen' },
-      options: {
-        paper: { name: 'Pattern', of: { blank: 'Blank', dotted: 'Dotted', squared: 'Squared' } },
-        holes: { name: 'Holes along the edges' },
-      },
-      progress: 'Training',
-      edition: (number) => `Version ${number}`,
-      newEdition: 'Train a new version',
-      volume: (number) => `Generation ${number}`,
-      newVolume: (number) => `Hand over to Generation ${number}`,
-    },
-    zh: {
-      palettes: { light: '打印纸', dark: '屏幕' },
-      options: {
-        paper: { name: '底纹', of: { blank: '空白', dotted: '点阵', squared: '方格' } },
-        holes: { name: '两侧的孔' },
-      },
-      progress: '训练',
-      edition: (number) => `版本\u00a0${number}`,
-      newEdition: '训练新版本',
-      volume: (number) => `第\u00a0${number}\u00a0代`,
-      newVolume: (number) => `交给第\u00a0${number}\u00a0代`,
-    },
+  letters: {
+    zh: { family: "'Still Thinking Song'", load: () => import('./fonts/song.css'), files: [song] },
   },
+  files: () => [besley, franklin],
+  miniatures: () => import('./miniatures'),
 }
 
 export default book

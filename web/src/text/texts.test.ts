@@ -2,54 +2,78 @@ import { globSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { games } from '../engine/games'
 import { sheets } from '../ui/feats'
-import * as en from './en'
-import * as enAlbum from './en-album'
-import * as enLater from './en-later'
-import * as enMenu from './en-menu'
-import * as enShell from './en-shell'
-import { duration, amount, setLanguage } from './format'
-import { plainly } from './plain'
-import { en as plainEn } from './plain/en'
-import { zh as plainZh } from './plain/zh'
-import { best } from './speech.svelte'
-import * as zh from './zh'
-import * as zhAlbum from './zh-album'
-import * as zhLater from './zh-later'
-import * as zhMenu from './zh-menu'
-import * as zhShell from './zh-shell'
+import type { Text } from './en'
+import type { Album } from './en/album'
+import type { Later } from './en/later'
+import type { MenuWords } from './en/menu'
+import type { ShellWords } from './en/shell'
+import { amount, count, duration, setLanguage } from './format'
+import { plainly, type Plain } from './plain'
+import { best, languages, tagOf, type Language } from './speech.svelte'
+
+const all = Object.keys(languages) as Language[]
+const others = all.filter((language) => language !== 'en')
+/** Those with letters of their own */
+const lettered = others.filter((language) => ['zh', 'ja', 'ko'].includes(language))
+
+const wordsOf = async (language: Language) => ({
+  index: (await import(`./${language}/index.ts`)).default as Text,
+  later: (await import(`./${language}/later.ts`)).default as Later,
+  album: (await import(`./${language}/album.ts`)).default as Album,
+  menu: (await import(`./${language}/menu.ts`)).default as MenuWords,
+  shell: (await import(`./${language}/shell.ts`)).default as ShellWords,
+  plain: (await import(`./${language}/plain.ts`)).default as Plain,
+})
+type Words = Awaited<ReturnType<typeof wordsOf>>
+const words = Object.fromEntries(
+  await Promise.all(all.map(async (language) => [language, await wordsOf(language)])),
+) as Record<Language, Words>
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
-const words = ['./zh.ts', './zh-later.ts', './zh-album.ts', './zh-menu.ts'].map(read)
-const shell = read('./zh-shell.ts')
-const plain = read('./plain/zh.ts')
-const [garden, toybox] = ['garden', 'toybox'].map((id) => read(`../themes/${id}/index.ts`))
+const written = (language: Language, ...parts: (keyof Words)[]) =>
+  parts.map((part) => read(`./${language}/${part}.ts`)).join('')
 const news = globSync('src/releases/*/news.ts').map((path) => readFileSync(path, 'utf8'))
+const told = (language: Language) =>
+  news
+    .flatMap((one) => one.match(new RegExp(`\\b${language}: (\\{[^}]*\\}|'[^'\\n]*')`, 'g')) ?? [])
+    .join('')
+
+const LETTERS = /[\u3000-\u9fff\uac00-\ud7a3\uff00-\uffef]/g
 
 test('the game speaks the first language of the device that it knows', () => {
   expect(best(['zh-TW', 'en'])).toBe('zh')
-  expect(best(['fr-CA', 'en-GB', 'zh'])).toBe('en')
-  expect(best(['fr'])).toBe('en')
+  expect(best(['nl-BE', 'en-GB', 'zh'])).toBe('en')
+  expect(best(['nl'])).toBe('en')
   expect(best([])).toBe('en')
 })
 
 test('numbers and times are written the way each language does', () => {
-  expect([amount(1_234_567), duration(7265)]).toEqual(['1.23M', '2h 1m'])
-  setLanguage('zh')
-  expect([amount(1_234_567), duration(7265)]).toEqual(['123万', '2小时1分'])
-  expect([amount(1e12), amount(1.5e20)]).toEqual(['1.00万亿', '1.50e20'])
-  setLanguage('en')
+  const samples: Record<Language, string[]> = {
+    en: ['1.23M', '2h 1m', '12,345', '1.00T', '1.50e20'],
+    zh: ['123万', '2小时1分', '12,345', '1.00万亿', '1.50e20'],
+  }
+  for (const language of all) {
+    setLanguage(tagOf(language), words[language].index.style)
+    const some = [amount(1_234_567), duration(7265), count(12_345), amount(1e12), amount(1.5e20)]
+    expect(some, language).toEqual(samples[language])
+  }
+  setLanguage('en', words.en.index.style)
 })
 
-test.each([
-  ['book', [...words, ...news]],
-  ['crt', [...words, ...news, shell]],
-  ['cosy', [...words, ...news, plain, garden, toybox]],
-])('the Chinese font of the %s theme has every character it needs', (theme, texts) => {
-  const has = new Set(read(`../themes/${theme}/fonts/chinese.txt`))
-  const all = [...texts, read(`../themes/${theme}/index.ts`)].join('')
-  const missing = [...new Set(all.match(/[\u3000-\u9fff\uff00-\uffef]/g))].filter(
-    (character) => !has.has(character),
-  )
+test.each(
+  lettered.flatMap((language) =>
+    (
+      [
+        ['book', ['index', 'later', 'album', 'menu']],
+        ['crt', ['index', 'later', 'album', 'menu', 'shell']],
+        ['cosy', ['index', 'later', 'album', 'menu', 'plain']],
+      ] as [string, (keyof Words)[]][]
+    ).map(([theme, parts]) => ({ language, theme, parts })),
+  ),
+)('$theme has every letter that it needs for $language', ({ language, theme, parts }) => {
+  const has = new Set(read(`../themes/${theme}/fonts/${language}.txt`))
+  const needed = (written(language, ...parts) + told(language)).match(LETTERS)
+  const missing = [...new Set(needed)].filter((letter) => !has.has(letter))
   expect(missing.join(''), 'run `pnpm fonts`').toBe('')
 })
 
@@ -69,11 +93,9 @@ test.each(['book/fonts.css', 'terminal/look.css', 'crt/look.css'])(
   'no text needs a mark that the fonts leave out: %s',
   (sheet) => {
     const has = covered(read(`../themes/${sheet}`))
-    const files = globSync(['src/text/*.ts', 'src/releases/*/news.ts'], {
-      exclude: ['**/*.test.ts'],
-    })
+    const files = globSync(['src/text/*/*.ts', 'src/releases/*/news.ts'])
     const all = files.map((path) => readFileSync(path, 'utf8')).join('')
-    const marks = new Set(all.match(/[^\n -~\u3000-\u9fff\uff00-\uffef]/g))
+    const marks = new Set(all.replace(LETTERS, '').match(/[^\n -~]/g))
     // The book has no arrows, and those of the device go well with it.
     const missing = [...marks].filter(
       (mark) => !has(mark) && !(sheet.startsWith('book') && /[←-↓─-╿]/.test(mark)),
@@ -82,9 +104,13 @@ test.each(['book/fonts.css', 'terminal/look.css', 'crt/look.css'])(
   },
 )
 
-test('Chinese has none of the marks that the Latin fonts would draw too narrow', () => {
-  for (const text of [...words, shell, plain]) expect(text.match(/[“”‘’…]|——/g)).toBeNull()
-})
+test.each(lettered.filter((language) => language !== 'ko'))(
+  '%s has none of the marks that the Latin fonts would draw too narrow',
+  (language) => {
+    const texts = written(language, 'index', 'later', 'album', 'menu', 'shell', 'plain')
+    expect(texts.match(/[“”‘’…]|——/g)).toBeNull()
+  },
+)
 
 /** Where every text stands, such as `sheets.3.name`. The compiler doesn't count lists. */
 const places = (part: unknown, path = ''): string[] =>
@@ -92,15 +118,13 @@ const places = (part: unknown, path = ''): string[] =>
     ? Object.entries(part).flatMap(([key, inner]) => places(inner, `${path}.${key}`))
     : [path]
 
-test.each([
-  ['the game', en.en, zh.zh],
-  ['later parts', enLater.en, zhLater.zh],
-  ['the album', enAlbum.en, zhAlbum.zh],
-  ['the menu', enMenu.en, zhMenu.zh],
-  ['the command line', enShell.en, zhShell.zh],
-])('both languages have a text for everything: %s', (_, english, chinese) => {
-  // There may be more of some things, such as ways to say yes.
-  expect(places(chinese)).toEqual(expect.arrayContaining(places(english)))
+test.each(others)('there is a text for everything in %s', (language) => {
+  for (const part of ['index', 'later', 'album', 'menu', 'shell'] as const) {
+    // There may be more of some things, such as ways to say yes. Every language has names of
+    // its own for large numbers.
+    const needed = places(words.en[part]).filter((path) => !path.startsWith('.style.'))
+    expect(places(words[language][part]), part).toEqual(expect.arrayContaining(needed))
+  }
 })
 
 /** Everything that is ever said, as far as it can be had with a few numbers. */
@@ -126,47 +150,41 @@ function* said(part: unknown, path = ''): Generator<[path: string, text: string]
   }
 }
 
-test('captions and stamps on film have every Chinese character they need', () => {
-  const has = new Set(read('../themes/film/fonts/brush.txt'))
-  const written = [
-    ...games.flatMap((game) => [zh.zh.place(game, 1), zh.zh.games[game]]),
-    ...[...said(zh.zh), ...said(zhLater.zh)]
+test.each(lettered)('captions and stamps on film have every letter they need: %s', (language) => {
+  const { index, later } = words[language]
+  const has = new Set(read(`../themes/film/fonts/${language}.txt`))
+  const stamped = [
+    ...games.flatMap((game) => [index.place(game, 1), index.games[game]]),
+    ...[...said(index), ...said(later)]
       .filter(([path]) => /\.(stamp|hung)$/.test(path) && !path.includes('modes'))
       .map(([, text]) => text),
   ]
-  const missing = [...new Set(written.join('').match(/[\u3000-\u9fff\uff00-\uffef]/g))].filter(
-    (character) => !has.has(character),
-  )
+  const missing = [...new Set(stamped.join('').match(LETTERS))].filter((letter) => !has.has(letter))
   expect(missing.join(''), 'run `pnpm fonts`').toBe('')
 })
 
-test.each([
-  [
-    'en',
-    /agent|copilot|hook|version|token|bandwidth|parameter|pipeline|deploy|cache|context|\bbugs?\b|while \(|train(s|ed|ing)?\b.*(agent|robot|version|you)/i,
-    plainly(en.en, plainEn.words, plainEn.text),
-    plainly(enLater.en, plainEn.words, plainEn.later),
-    plainly(enAlbum.en, plainEn.words, plainEn.album),
-  ],
-  [
-    'zh',
-    /智能体|副驾|钩子|版本|token|带宽|参数|部署|缓存|上下文|超频|bug|while \(|队列|训练/i,
-    plainly(zh.zh, plainZh.words, plainZh.text),
-    plainly(zhLater.zh, plainZh.words, plainZh.later),
-    plainly(zhAlbum.zh, plainZh.words, plainZh.album),
-  ],
-])('plain words have none of the trade: %s', (_, trade, text, later, album) => {
-  const all = [...said({ text, later, album })]
-  const left = all.filter(
+/** Words that only those know who write code or talk to machines a lot. */
+const trade: Record<Language, RegExp> = {
+  en: /agent|copilot|hook|version|token|bandwidth|parameter|pipeline|deploy|cache|context|\bbugs?\b|while \(|train(s|ed|ing)?\b.*(agent|robot|version|you)/i,
+  zh: /智能体|副驾|钩子|版本|token|带宽|参数|部署|缓存|上下文|超频|bug|while \(|队列|训练/i,
+}
+
+test.each(all)('plain words have none of the trade: %s', (language) => {
+  const { index, later, album, plain } = words[language]
+  const simple = {
+    text: plainly(index, plain.words, plain.text),
+    later: plainly(later, plain.words, plain.later),
+    album: plainly(album, plain.words, plain.album),
+  }
+  const left = [...said(simple)].filter(
     ([path, one]) =>
-      trade.test(one) &&
+      trade[language].test(one) &&
       // The game itself has versions, and jokes stay jokes.
       !/^\.text\.(update|unreadable)|\.stamps\.\w+\.(name|quip)$|\.secrets\./.test(path),
   )
   expect(left).toEqual([])
 })
 
-test('every sheet of the album has a name', () => {
-  expect(enAlbum.en.sheets).toHaveLength(sheets.length)
-  expect(zhAlbum.zh.sheets).toHaveLength(sheets.length)
+test.each(all)('every sheet of the album has a name: %s', (language) => {
+  expect(words[language].album.sheets).toHaveLength(sheets.length)
 })

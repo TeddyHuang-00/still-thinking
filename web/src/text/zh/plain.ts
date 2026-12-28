@@ -1,4 +1,4 @@
-import type { Plain } from '.'
+import type { Plain } from '../plain'
 import type { Effect } from '../en'
 import { count, duration, times } from '../format'
 
@@ -11,7 +11,7 @@ const levels =
     each[now] ?? ''
 
 /** Chinese for those who have never written a line of code. */
-export const zh: Plain = {
+const words: Plain = {
   words: [
     [/智能体/g, '机器人'],
     [/副驾/g, '帮手'],
@@ -26,6 +26,11 @@ export const zh: Plain = {
     [/交换机房/g, '水泵房'],
   ],
   text: {
+    steps: {
+      page: '成长',
+      edition: (number) => `第\u00a0${number}\u00a0轮`,
+      newEdition: '开始新的一轮',
+    },
     shop: {
       buyAll: (things) => `全部买下（${things}）`,
       upgrades: {
@@ -264,3 +269,5 @@ export const zh: Plain = {
     save: { versus: { parameters: '经验', version: '轮次' } },
   },
 }
+
+export default words

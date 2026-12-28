@@ -2,6 +2,7 @@
   import { engine } from '../../engine/client.svelte'
   import { games } from '../../engine/games'
   import { text } from '../../text'
+  import { menuWords } from '../../text/menu'
   import { settle } from '../../ui/settle'
   import { appearance } from '../appearance.svelte'
   import type { DeskProps } from '../types'
@@ -24,7 +25,7 @@
     shop,
   }: DeskProps = $props()
 
-  const words = $derived(appearance.terms.panes!)
+  const words = $derived(menuWords.looks.research.panes)
   /** As in the navigation, where only the open games count. */
   const number = $derived(games.filter((each) => engine.isOpen(each)).indexOf(game) + 1)
 

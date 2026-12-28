@@ -3,7 +3,6 @@
   import type { TalentView } from '../engine/protocol'
   import { text } from '../text'
   import { later } from '../text/later'
-  import { appearance } from '../themes/appearance.svelte'
   import Button from './Button.svelte'
   import Confirm from './Confirm.svelte'
   import Gallery from './Gallery.svelte'
@@ -15,7 +14,6 @@
   const build = $derived(engine.build!)
 
   const words = $derived(later.progress)
-  const terms = $derived(appearance.terms)
   /** Skills in each branch that are shown from the start. The others come one at a time. */
   const SHOWN = 5
 
@@ -48,7 +46,7 @@
   <section aria-labelledby="progress-heading">
     <div class="edition pane">
       <PaneTitle name="training" />
-      <h2 id="progress-heading">{terms.edition(build.edition)}</h2>
+      <h2 id="progress-heading">{text.steps.edition(build.edition)}</h2>
       <p><strong>{words.acclaim(build.acclaim, build.pay)}</strong></p>
       <p class="soft">{words.about}</p>
       <label>
@@ -64,7 +62,7 @@
       {/if}
       <Confirm
         question={words.question(build.pending)}
-        confirm={terms.newEdition}
+        confirm={text.steps.newEdition}
         cancel={words.cancel}
         {asking}
         onconfirm={publish}
@@ -72,7 +70,7 @@
       >
         <div class="publish">
           <Button solid disabled={build.pending === 0} onclick={() => (asking = true)}>
-            {terms.newEdition}
+            {text.steps.newEdition}
           </Button>
           {#if build.pending > 0}<span>{words.gain(build.pending)}</span>{/if}
         </div>

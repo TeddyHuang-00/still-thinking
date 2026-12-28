@@ -2,7 +2,7 @@
   import { makes } from '../../engine/games'
   import type { GameId } from '../../engine/protocol'
   import { text } from '../../text'
-  import { appearance } from '../appearance.svelte'
+  import { menuWords } from '../../text/menu'
   import { income, SPAN } from './income.svelte'
   import { ticks } from './ticks'
 
@@ -14,7 +14,7 @@
   /** Seconds before and after a moment that its band covers. */
   const AROUND = 3
 
-  const words = $derived(appearance.terms.panes!)
+  const words = $derived(menuWords.looks.research.panes)
   const resource = $derived(makes[game])
   const now = $derived(income.moments.at(-1)?.at ?? 0)
   const values = $derived(income.moments.map(({ rates }) => rates[resource]))

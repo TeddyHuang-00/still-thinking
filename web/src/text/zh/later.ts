@@ -1,8 +1,8 @@
-import type { Perk, SetView, Talent } from '../engine/protocol'
-import type { Effect } from './en'
-import type { Later } from './en-later'
-import { count, duration, price, times } from './format'
-import { multiplies } from './zh'
+import type { Perk, SetView, Talent } from '../../engine/protocol'
+import type { Effect } from '../en'
+import type { Later } from '../en/later'
+import { count, duration, price, times } from '../format'
+import { multiplies } from '.'
 
 type Set = SetView['set']
 
@@ -43,7 +43,7 @@ const talents: Record<Talent, { name: string; about: string }> = {
 }
 
 /** The words for what comes much later, which are fetched with those pages. */
-export const zh: Later = {
+const words: Later = {
   merge: {
     highest: (tile) => `最大方块：${tile}`,
     stuck: '走不动了。',
@@ -375,3 +375,5 @@ export const zh: Later = {
     } satisfies Record<Set, { name: string; effect: Effect; all: string; pictures: string[] }>,
   },
 }
+
+export default words

@@ -1,4 +1,4 @@
-import { speech } from '../text/speech.svelte'
+import { speech, withMenu } from '../text/speech.svelte'
 import type { Theme } from './types'
 
 /** A theme with a command line, which has to know its words. */
@@ -9,14 +9,14 @@ const withShell = <Module extends { default: Theme }>(theme: Promise<Module>) =>
 
 /**
  * Every theme, loaded only when used. To add one, copy the `book` folder, list it here,
- * and give it a name in the texts.
+ * and name it and its options among the words of the menu.
  */
 export const themes = {
   book: () => import('./book').then((module) => module.default),
   terminal: () => withShell(import('./terminal')),
   crt: () => withShell(import('./crt')),
   editor: () => withShell(import('./editor')),
-  research: () => import('./research').then((module) => module.default),
+  research: () => withMenu(import('./research')).then((module) => module.default),
   garden: () => import('./garden').then((module) => module.default),
   toybox: () => import('./toybox').then((module) => module.default),
   film: () => import('./film').then((module) => module.default),

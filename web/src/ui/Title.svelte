@@ -60,7 +60,7 @@
     letter-spacing: -0.02em;
   }
 
-  h1:lang(zh) {
+  h1:is(:lang(zh), :lang(ja), :lang(ko)) {
     letter-spacing: 0.02em;
   }
 

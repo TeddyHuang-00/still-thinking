@@ -1,14 +1,13 @@
 import '../cosy/fonts.css'
 import '../cosy/look.css'
 import './look.css'
-import { BODY, HAPPY, said, words } from '../cosy'
+import { BODY, letters, words } from '../cosy'
 import Desk from '../cosy/Desk.svelte'
 import baloo from '../cosy/fonts/baloo.woff2?url'
 import nunito from '../cosy/fonts/nunito.woff2?url'
 import felt from './materials/felt.webp?url'
 import grain from './materials/grain.webp?url'
 import table from './materials/table.webp?url'
-import happy from '../cosy/fonts/happy-1.woff2?url'
 import type { Theme } from '../types'
 import Award from './Award.svelte'
 import Frame from './Frame.svelte'
@@ -27,7 +26,7 @@ import TowerDisk from './TowerDisk.svelte'
 /** Old toys of wood and felt on a table, by day and under a lamp. */
 const toybox: Theme = {
   id: 'toybox',
-  fonts: { display: `'Still Thinking Baloo', ${HAPPY}, ${BODY}`, body: BODY },
+  fonts: { display: `'Still Thinking Baloo', var(--font-letters), ${BODY}`, body: BODY },
   shape: { radius: '10px', line: '2px', frame: '0px' },
   palettes: {
     light: {
@@ -99,32 +98,9 @@ const toybox: Theme = {
     award: Award,
     stamp: Stamp,
   },
-  letters: { zh: () => import('../cosy/fonts/happy.css') },
-  files: (language) => [baloo, nunito, felt, grain, table, ...(language === 'zh' ? [happy] : [])],
+  letters,
+  files: () => [baloo, nunito, felt, grain, table],
   miniatures: () => import('./miniatures'),
-  terms: {
-    en: {
-      palettes: { light: 'Daylight', dark: 'Lamplight' },
-      options: {
-        felt: {
-          name: 'Felt',
-          of: { green: 'Green', blue: 'Blue', red: 'Red', grey: 'Grey' },
-        },
-        wood: { name: 'Table', of: { oak: 'Oak', walnut: 'Walnut', white: 'White' } },
-        words: { name: 'Plain words' },
-      },
-      ...said.en,
-    },
-    zh: {
-      palettes: { light: '日光', dark: '灯光' },
-      options: {
-        felt: { name: '绒布', of: { green: '绿', blue: '蓝', red: '红', grey: '灰' } },
-        wood: { name: '桌面', of: { oak: '橡木', walnut: '胡桃木', white: '白漆' } },
-        words: { name: '说大白话' },
-      },
-      ...said.zh,
-    },
-  },
 }
 
 export default toybox

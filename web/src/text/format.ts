@@ -1,74 +1,61 @@
 /** Writing numbers and times, which depends on the language as well. */
 import { numbers, type Notation } from './notation.svelte'
 
-interface Style {
-  compact: Intl.NumberFormat
+/** How a language writes them, as far as browsers don't know. */
+export interface Style {
   /** Names of large numbers, each as many digits after the one before. */
   names: { digits: number; all: string[] }
   /** Days, hours, minutes and seconds. */
   units: [string, string, string, string]
   /** Goes between two units. */
   gap: string
-  moment: Intl.DateTimeFormat
-  clock: Intl.DateTimeFormat
-  day: Intl.DateTimeFormat
+  /** What divides thousands and what comes before a fraction, if not as in English. */
+  marks?: [thousands: string, fraction: string]
 }
 
-const compact = (language: string) =>
-  new Intl.NumberFormat(language, {
+export const english: Style = {
+  names: {
+    digits: 3,
+    all: [
+      ...['K', 'M', 'B', 'T'],
+      // Without the space, 100Oc would look like 1000c.
+      ...['Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No'].map((name) => `\u00a0${name}`),
+      ...['', 'U', 'D', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No'].map((ones) => `\u00a0${ones}Dc`),
+      '\u00a0Vg',
+    ],
+  },
+  units: ['d', 'h', 'm', 's'],
+  gap: ' ',
+}
+
+const known = (tag: string) => ({
+  compact: new Intl.NumberFormat(tag, {
     notation: 'compact',
     minimumSignificantDigits: 3,
     maximumSignificantDigits: 3,
-  })
-
-const moments = (language: string) =>
-  new Intl.DateTimeFormat(language, {
+  }),
+  moment: new Intl.DateTimeFormat(tag, {
     month: 'short',
     day: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
-  })
+  }),
+  clock: new Intl.DateTimeFormat(tag, { timeStyle: 'medium' }),
+  day: new Intl.DateTimeFormat(tag, { dateStyle: 'long', timeZone: 'UTC' }),
+})
 
-const days = (language: string) =>
-  new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' })
+let browser = known('en')
+let style = english
 
-const clocks = (language: string) => new Intl.DateTimeFormat(language, { timeStyle: 'medium' })
-
-const styles: Record<'en' | 'zh', Style> = {
-  en: {
-    compact: compact('en'),
-    names: {
-      digits: 3,
-      all: [
-        ...['K', 'M', 'B', 'T'],
-        // Without the space, 100Oc would look like 1000c.
-        ...['Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No'].map((name) => `\u00a0${name}`),
-        ...['', 'U', 'D', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No'].map((ones) => `\u00a0${ones}Dc`),
-        '\u00a0Vg',
-      ],
-    },
-    units: ['d', 'h', 'm', 's'],
-    gap: ' ',
-    moment: moments('en'),
-    clock: clocks('en'),
-    day: days('en'),
-  },
-  zh: {
-    compact: compact('zh-CN'),
-    names: { digits: 4, all: [...'万亿兆京垓秭穰沟涧正载极'] },
-    units: ['天', '小时', '分', '秒'],
-    gap: '',
-    moment: moments('zh-CN'),
-    clock: clocks('zh-CN'),
-    day: days('zh-CN'),
-  },
+/** Goes on in another language, by what browsers call it. */
+export function setLanguage(tag: string, its: Style) {
+  browser = known(tag)
+  style = its
 }
 
-let style = styles.en
-
-export function setLanguage(language: keyof typeof styles) {
-  style = styles[language]
-}
+/** A number that was written the English way, as the language would have it. */
+const local = (number: string) =>
+  style.marks ? number.replace(/[.,]/g, (mark) => style.marks![mark === ',' ? 0 : 1]) : number
 
 const plain = new Intl.NumberFormat('en', { maximumFractionDigits: 0 })
 const small = new Intl.NumberFormat('en', { maximumSignificantDigits: 2 })
@@ -82,7 +69,7 @@ function rounded(value: number): [first: number, after: number] {
 /** Three digits before a name for `step` more digits each, such as 12.3M. */
 function named([first, after]: [number, number], step: number, name: (at: number) => string) {
   const more = after % step
-  return (first * 10 ** more).toFixed(Math.max(2 - more, 0)) + name(Math.floor(after / step))
+  return local((first * 10 ** more).toFixed(Math.max(2 - more, 0))) + name(Math.floor(after / step))
 }
 
 const alphabet = [...'abcdefghijklmnopqrstuvwxyz']
@@ -90,14 +77,14 @@ const alphabet = [...'abcdefghijklmnopqrstuvwxyz']
 const letters = ['K', 'M', 'B', 'T', ...alphabet.flatMap((a) => alphabet.map((b) => a + b))]
 
 const large: Record<Notation, (value: number) => string> = {
-  short: (value) => (value < 1e15 ? style.compact.format(value) : large.scientific(value)),
+  short: (value) => (value < 1e15 ? browser.compact.format(value) : large.scientific(value)),
   names(value) {
     const { digits, all } = style.names
     const [first, after] = rounded(value)
     if (after >= digits * (all.length + 1)) return large.scientific(value)
     return named([first, after], digits, (at) => all[at - 1]!)
   },
-  scientific: (value) => value.toExponential(2).replace('e+', 'e'),
+  scientific: (value) => local(value.toExponential(2).replace('e+', 'e')),
   engineering: (value) => named(rounded(value), 3, (at) => `e${at * 3}`),
   letters: (value) => named(rounded(value), 3, (at) => letters[at - 1]!),
 }
@@ -105,27 +92,27 @@ const large: Record<Notation, (value: number) => string> = {
 /** For stock and income. Rounds down, so that it never seems enough too early. */
 export function amount(value: number, notation = numbers.notation): string {
   if (value >= 1e5) return large[notation](value)
-  if (value >= 100) return plain.format(Math.floor(value))
-  if (value >= 10) return (Math.floor(value * 10) / 10).toFixed(1)
-  if (value >= 1) return (Math.floor(value * 100) / 100).toFixed(2)
-  return value === 0 ? '0' : small.format(value)
+  if (value >= 100) return local(plain.format(Math.floor(value)))
+  if (value >= 10) return local((Math.floor(value * 10) / 10).toFixed(1))
+  if (value >= 1) return local((Math.floor(value * 100) / 100).toFixed(2))
+  return value === 0 ? '0' : local(small.format(value))
 }
 
 /** For what something costs. Rounds up, for the same reason. */
 export function price(value: number): string {
-  if (value < 1e5) return plain.format(Math.ceil(value))
+  if (value < 1e5) return local(plain.format(Math.ceil(value)))
   const step = 10 ** (Math.floor(Math.log10(value)) - 2)
   return amount(Math.ceil(value / step - 1e-9) * step)
 }
 
 /** For whole things, such as points. */
 export function count(value: number): string {
-  return value < 1e5 ? plain.format(value) : amount(value)
+  return value < 1e5 ? local(plain.format(value)) : amount(value)
 }
 
 /** Multipliers and counts, without needless zeros. */
 export function times(value: number): string {
-  return value < 100 ? String(Math.round(value * 100) / 100) : amount(value)
+  return value < 100 ? local(String(Math.round(value * 100) / 100)) : amount(value)
 }
 
 const sizes = [86_400, 3600, 60, 1]
@@ -147,9 +134,9 @@ export function duration(seconds: number): string {
 }
 
 /** A day and a time, given in milliseconds since 1970. */
-export const moment = (at: number) => style.moment.format(at)
+export const moment = (at: number) => browser.moment.format(at)
 
-export const clock = (at: number) => style.clock.format(at)
+export const clock = (at: number) => browser.clock.format(at)
 
 /** A day such as `2027-01-31`. */
-export const day = (date: string) => style.day.format(new Date(date))
+export const day = (date: string) => browser.day.format(new Date(date))

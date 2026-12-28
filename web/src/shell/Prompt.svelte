@@ -168,7 +168,7 @@
   }
 
   /* The first letter of the hint may be a wide one. */
-  .first:lang(zh) {
+  .first:is(:lang(zh), :lang(ja), :lang(ko)) {
     width: 2ch;
   }
 

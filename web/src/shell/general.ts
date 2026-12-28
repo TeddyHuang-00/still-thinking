@@ -607,7 +607,7 @@ const listOptions = (): Reply => [
       run:
         option.is === 'switch' ? `set ${id} ${appearance.option(id) ? 'off' : 'on'}` : `set ${id}`,
       name: id,
-      about: appearance.terms.options![id]!.name,
+      about: appearance.names.options![id]!.name,
       note: written(id),
     })),
   ),
@@ -615,7 +615,7 @@ const listOptions = (): Reply => [
 
 function setOption(word: string, value?: string): Reply {
   const names = Object.fromEntries(
-    appearance.offered.map(([id]) => [id, appearance.terms.options![id]!.name]),
+    appearance.offered.map(([id]) => [id, appearance.names.options![id]!.name]),
   )
   const id = choose(word, names)
   const option = appearance.theme!.options![id]!
@@ -623,7 +623,7 @@ function setOption(word: string, value?: string): Reply {
     if (value !== undefined && !SWITCH.includes(value)) refuse(say.oneOf(SWITCH))
     appearance.change(id, value === undefined ? !appearance.option(id) : value === 'on')
   } else if (option.is === 'choice') {
-    const answers = appearance.terms.options![id]!.of!
+    const answers = appearance.names.options![id]!.of!
     if (value === undefined) refuse(say.oneOf(Object.keys(answers)))
     appearance.change(id, choose(value!, answers))
   } else {
@@ -637,11 +637,10 @@ function setOption(word: string, value?: string): Reply {
 /** The palettes that the player knows of. */
 export function looks(): Record<string, string> {
   const { palettes } = appearance.theme!
-  const known = Object.entries(appearance.terms.palettes).filter(([id]) => {
-    const { secret } = palettes[id]!
-    return !secret || engine.feats?.got.includes(secret)
-  })
-  return Object.fromEntries(known)
+  const known = Object.entries(palettes).filter(
+    ([, { secret }]) => !secret || engine.feats?.got.includes(secret),
+  )
+  return Object.fromEntries(known.map(([id]) => [id, appearance.names.palettes[id] ?? id]))
 }
 
 const helpRow = ({ name, takes, about }: Command): Row => ({

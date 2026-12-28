@@ -191,7 +191,7 @@
   font-style: italic;
 }
 
-:root[data-theme='research'] legend:lang(zh) {
+:root[data-theme='research'] legend:is(:lang(zh), :lang(ja), :lang(ko)) {
   font-style: normal;
 }
 
@@ -288,7 +288,7 @@
   letter-spacing: 0;
 }
 
-:root[data-theme='research'] .shop section > h3:lang(zh) {
+:root[data-theme='research'] .shop section > h3:is(:lang(zh), :lang(ja), :lang(ko)) {
   font-style: normal;
 }
 

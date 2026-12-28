@@ -3,7 +3,6 @@
   import type { GameId, Perk, VolumeView } from '../engine/protocol'
   import { text } from '../text'
   import { later } from '../text/later'
-  import { appearance } from '../themes/appearance.svelte'
   import Button from './Button.svelte'
   import Confirm from './Confirm.svelte'
   import { edge } from './edge.svelte'
@@ -16,7 +15,6 @@
 
   const words = $derived(later.volume)
   const id = $props.id()
-  const terms = $derived(appearance.terms)
   const left = $derived(volume.choices)
   const acclaim = $derived(engine.build!.acclaim + engine.build!.pending)
 
@@ -89,7 +87,7 @@
 <section aria-labelledby={id} class={['pane', { ready: volume.ready }]}>
   <PaneTitle name="handover" />
   <div class="top">
-    <h2 {id}>{terms.volume(volume.number)}</h2>
+    <h2 {id}>{text.steps.volume(volume.number)}</h2>
     <p class="acclaim">{words.acclaim(acclaim, volume.needs)}</p>
   </div>
   {#if volume.number > 1}<p>{words.pay(volume.pay)}</p>{/if}
@@ -112,14 +110,14 @@
     {@render choices()}
     <Confirm
       question={words.question}
-      confirm={terms.newVolume(volume.number + 1)}
+      confirm={text.steps.newVolume(volume.number + 1)}
       cancel={words.cancel}
       {asking}
       onconfirm={turn}
       oncancel={() => (asking = false)}
     >
       <Button solid disabled={!decided} onclick={() => (asking = true)}>
-        {terms.newVolume(volume.number + 1)}
+        {text.steps.newVolume(volume.number + 1)}
       </Button>
     </Confirm>
   {:else}

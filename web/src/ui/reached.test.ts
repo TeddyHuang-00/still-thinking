@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest'
 import { games } from '../engine/games'
-import { en as album } from '../text/en-album'
+import album from '../text/en/album'
 import { sheets } from './feats'
 import type { Part } from './reached'
 

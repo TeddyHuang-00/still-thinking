@@ -1,0 +1,239 @@
+import type { SaveProblem } from '../../engine/protocol'
+import { problems, type Control } from '.'
+
+/** The words of the menu, of reports and news, and of what is about saves. */
+const words = {
+  theme: 'Theme',
+  themes: {
+    book: 'Printout',
+    terminal: 'Terminal',
+    crt: 'CRT',
+    editor: 'Editor',
+    research: 'Paper',
+    garden: 'Garden',
+    toybox: 'Toy box',
+    film: 'Film',
+    random: 'Random',
+  },
+  look: 'Colours',
+  /** What can be changed about each theme, and what its own panes are called. */
+  looks: {
+    book: {
+      palettes: { light: 'Paper', dark: 'Screen' },
+      options: {
+        paper: { name: 'Pattern', of: { blank: 'Blank', dotted: 'Dotted', squared: 'Squared' } },
+        holes: { name: 'Holes along the edges' },
+      },
+    },
+    terminal: {
+      palettes: { light: 'Light', dark: 'Dark' },
+      options: {
+        transparency: { name: 'Transparency' },
+        background: { name: 'Background', of: { moving: 'Moving', still: 'Still', none: 'None' } },
+        cursor: { name: 'Cursor', of: { block: 'Block', bar: 'Bar', underscore: 'Underline' } },
+      },
+    },
+    crt: {
+      palettes: { green: 'Green', amber: 'Amber' },
+      options: {
+        scanlines: { name: 'Scan lines' },
+        corners: { name: 'Dark corners' },
+        glow: { name: 'Glow' },
+        cursor: { name: 'Cursor', of: { block: 'Block', bar: 'Bar', underscore: 'Underline' } },
+      },
+    },
+    editor: {
+      palettes: {
+        light: 'Light',
+        dark: 'Dark',
+      },
+      options: {
+        style: { name: 'Style', of: { panels: 'Panels', islands: 'Islands' } },
+        size: { name: 'Text size', of: { small: 'Small', medium: 'Medium', large: 'Large' } },
+        numbers: { name: 'Line numbers' },
+        cursor: { name: 'Cursor', of: { block: 'Block', bar: 'Bar', underscore: 'Underline' } },
+      },
+      panes: {
+        explorer: 'Explorer',
+        project: 'Project',
+        shop: 'Extensions',
+        plugins: 'Plugins',
+        controls: 'Controls',
+        agents: 'Agents',
+        notes: 'Notes',
+        terminal: 'Terminal',
+        training: 'Training',
+        skills: 'Skills',
+        memory: 'Memory',
+        handover: 'Handover',
+      },
+    },
+    research: {
+      palettes: { light: 'Light', dark: 'Dark' },
+      options: {
+        map: {
+          name: 'Colour map',
+          of: { viridis: 'Viridis', magma: 'Magma', cividis: 'Cividis', blues: 'Blues' },
+        },
+        curve: { name: 'Income curve' },
+        lines: { name: 'Line numbers' },
+      },
+      panes: {
+        figure: 'Figure',
+        table: 'Table',
+        lead: ': ',
+        controls: 'Controls',
+        shop: 'Tools and upgrades.',
+        income: 'Income over the last minute.',
+        time: 'Time (s)',
+        keywords: 'Keywords: ',
+        comma: ', ',
+        /** What the reviewers say, one after the other. */
+        verdicts: [
+          'Under review.',
+          'Reviewer 1: accept.',
+          'Reviewer 2: strong reject.',
+          'Rebuttal sent.',
+          'Reviewer 2: weak reject.',
+          'Reviewer 2: I still disagree, but fine.',
+          'Accepted as a poster.',
+        ],
+        equal: '* You and your agents contributed equally.',
+      },
+    },
+    garden: {
+      palettes: { light: 'Day', dark: 'Night' },
+      options: {
+        season: {
+          name: 'Season',
+          of: { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter' },
+        },
+        breeze: { name: 'A light breeze' },
+        words: { name: 'Plain words' },
+      },
+    },
+    toybox: {
+      palettes: { light: 'Daylight', dark: 'Lamplight' },
+      options: {
+        felt: {
+          name: 'Felt',
+          of: { green: 'Green', blue: 'Blue', red: 'Red', grey: 'Grey' },
+        },
+        wood: { name: 'Table', of: { oak: 'Oak', walnut: 'Walnut', white: 'White' } },
+        words: { name: 'Plain words' },
+      },
+    },
+    film: {
+      palettes: { light: 'Light table', dark: 'Darkroom' },
+      options: {
+        style: { name: 'Film', of: { vivid: 'Vivid colour', mono: 'Black and white' } },
+        leaks: { name: 'Light leaks' },
+        words: { name: 'Plain words' },
+      },
+    },
+  },
+  numbers: 'Large numbers',
+  notations: {
+    short: 'Short',
+    names: 'Names',
+    scientific: 'Scientific',
+    engineering: 'Engineering',
+    letters: 'Letters',
+  },
+  tabs: { look: 'Look', sound: 'Sound', keys: 'Keys', save: 'Save', about: 'About' },
+  keys: 'Keys',
+  keysAbout: 'The rules of each game list its tools as well.',
+  anywhere: 'Everywhere',
+  global: [
+    ['?', 'how to play'],
+    ['[ ]', 'last or next page'],
+    ['M', 'sound on or off'],
+  ] as Control[],
+  sound: 'Sound',
+  music: 'Music',
+  effects: 'Effects',
+  silent: 'Silent mode mutes the game as well.',
+  background: 'Music in the background',
+  backgroundNote: 'It goes on while you are in another tab',
+  story:
+    'For everyone who is waiting for an answer: solve a few puzzles while your AI is still thinking. Or let the agents do it.',
+  privacy: 'No ads, no tracking, no account. Your game stays in this browser.',
+  source: 'Free and open source, under the MIT licence.',
+  code: 'Source code',
+  version: (number: number) => `Version ${number}`,
+  commit: (short: string) => `The source code of this version, ${short}`,
+  /** What a new version of the game brings. */
+  news: {
+    heading: 'What’s new',
+    all: 'See what’s new',
+    next: 'Next',
+    done: 'Let’s play',
+    /** For a theme that is shown in the news. */
+    tryIt: 'Try it',
+    back: 'Change back',
+    page: (at: number, all: number) => `${at} of ${all}`,
+  },
+  report: {
+    tabs: { problem: 'A problem', words: 'Better words' },
+    problem:
+      'This opens a form on GitHub, where you need an account. The page you are on and your save are filled in, so that others can see just what you see.',
+    long: 'Your save is too long for a link, so it will be copied. Paste it into the form.',
+    words:
+      'Does something read oddly, or is it simply wrong? This opens a form on GitHub, where you need an account. The language and the page are filled in.',
+    /** In the list of languages */
+    suggest: 'Something reads oddly?',
+    language: 'Language',
+    where: 'Page',
+    version: 'Version',
+    setup: 'Setup',
+    go: 'Go to GitHub',
+  },
+  save: {
+    heading: 'Your save',
+    about: 'The game saves itself in this browser after every move.',
+    copy: 'Copy save',
+    paste: 'Paste a save here',
+    load: 'Replace my game with this',
+    refused: (problem: SaveProblem) => `Nothing was replaced: ${problems[problem]}.`,
+    startOver: 'Start over…',
+    confirm: 'Erase everything and start over',
+    /** The copy in a file of the player's. */
+    file: {
+      why: 'Browsers forget things, though. Let the game keep a copy in a file of yours, and nothing gets lost.',
+      create: 'Keep a copy in a file',
+      choose: 'Use a file I have',
+      kept: (file: string, at: string) => `Copied to ${file} every 30 seconds, last at ${at}.`,
+      stop: 'Stop copying',
+      asleep: (file: string) => `The browser wants you to allow ${file} once more.`,
+      allow: 'Allow it',
+      differs: (file: string) => `${file} holds another game. Nothing is copied until you choose.`,
+      compare: 'Choose',
+      lost: (file: string) =>
+        `${file} is gone, or can’t be written. Your game is still safe in this browser.`,
+      refused: (problem: SaveProblem | 'unusable') =>
+        `That file wasn’t used: ${problem === 'unusable' ? 'the browser can’t write to it' : problems[problem]}.`,
+      download: 'Download a copy',
+      open: 'Open a copy…',
+      suggest: 'Only this browser has your game. Keep a copy in a file?',
+      later: 'Not now',
+    },
+    /** When the browser and the file disagree. */
+    versus: {
+      heading: 'Which game goes on?',
+      about: (file: string) =>
+        `This browser and ${file} hold different games. The one you don’t choose is replaced.`,
+      here: 'In this browser',
+      there: 'In the file',
+      parameters: 'Parameters',
+      version: 'Version',
+      generation: 'Generation',
+      open: 'Time played',
+      at: 'Last played',
+      keep: 'Go on with this one',
+    },
+  },
+}
+
+export type MenuWords = typeof words
+
+export default words

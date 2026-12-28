@@ -2,11 +2,11 @@
   import { engine } from '../../engine/client.svelte'
   import { games } from '../../engine/games'
   import { text } from '../../text'
+  import { menuWords } from '../../text/menu'
   import Icon from '../../ui/Icon.svelte'
   import { toolIcons } from '../../ui/icons'
   import Nav from '../../ui/Nav.svelte'
   import Title from '../../ui/Title.svelte'
-  import { appearance } from '../appearance.svelte'
   import type { FrameProps } from '../types'
   import { income } from './income.svelte'
   import Legend from './Legend.svelte'
@@ -15,7 +15,7 @@
   /** The page of a paper, with its title between two rules and its lines numbered. */
   let { pages, page, onturn, tools, known, playing, children }: FrameProps = $props()
 
-  const words = $derived(appearance.terms.panes!)
+  const words = $derived(menuWords.looks.research.panes)
   const helped = $derived(
     playing && games.some((game) => (engine.crews?.boards[game]?.length ?? 0) > 0),
   )
@@ -25,7 +25,11 @@
   $effect(() => (playing ? income.watch() : undefined))
 </script>
 
-<div class="page">
+<div
+  class="page"
+  style:--keywords={JSON.stringify(words.keywords)}
+  style:--comma={JSON.stringify(words.comma)}
+>
   <header class="top">
     <div class="title">
       <Title />

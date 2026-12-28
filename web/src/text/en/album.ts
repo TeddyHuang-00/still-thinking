@@ -1,6 +1,6 @@
-import type { Feat } from '../engine/protocol'
-import type { Secret } from '../ui/feats'
-import { count, duration, times } from './format'
+import type { Feat } from '../../engine/protocol'
+import type { Secret } from '../../ui/feats'
+import { count, duration, times } from '../format'
 
 export interface Stamp {
   /** Printed large on the sticker, in seven characters or fewer. */
@@ -602,7 +602,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
 }
 
 /** The words for achievements and statistics. */
-export const en = {
+const words = {
   stamps,
   secrets,
   /** The title of the game with another word in it. */
@@ -692,4 +692,6 @@ export const en = {
   },
 }
 
-export type Album = typeof en
+export type Album = typeof words
+
+export default words

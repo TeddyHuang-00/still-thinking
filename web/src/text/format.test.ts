@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
-import { amount, duration, price, setLanguage, times } from './format'
+import { amount, duration, english, price, setLanguage, times } from './format'
 import { notations, numbers } from './notation.svelte'
+import zh from './zh'
 
 test('amounts stay short and never round up to a price', () => {
   const cases: [number, string][] = [
@@ -59,14 +60,14 @@ test('large numbers are written the way the player likes', () => {
       expect(amount(10 ** digits, notation)).not.toMatch(/undef|NaN/)
   }
 
-  setLanguage('zh')
+  setLanguage('zh-CN', zh.style)
   expect([1.234e7, 5e12, 4.56e19, 1e48].map((value) => amount(value, 'names'))).toEqual([
     '1230万',
     '5.00兆',
     '4560京',
     '1.00极',
   ])
-  setLanguage('en')
+  setLanguage('en', english)
 })
 
 test('prices follow the same wish', () => {

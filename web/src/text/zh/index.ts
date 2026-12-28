@@ -1,6 +1,6 @@
-import type { GameId, SaveProblem, Upgrade } from '../engine/protocol'
-import type { Effect, Sold, Text } from './en'
-import { amount, count, duration, price, times } from './format'
+import type { GameId, SaveProblem, Upgrade } from '../../engine/protocol'
+import type { Effect, Sold, Text } from '../en'
+import { amount, count, duration, price, times } from '../format'
 
 export const multiplies =
   (what: string): Effect =>
@@ -598,7 +598,12 @@ export const problems: Record<SaveProblem, string> = {
   tooNew: '存档来自更新的版本',
 }
 
-export const zh: Text = {
+const words: Text = {
+  style: {
+    names: { digits: 4, all: [...'万亿兆京垓秭穰沟涧正载极'] },
+    units: ['天', '小时', '分', '秒'],
+    gap: '',
+  },
   title: '思考中',
   kind: '放置解谜游戏',
   about: ['AI 思考的时候，来解几道小谜题。', '或者让智能体替你解。'],
@@ -635,7 +640,7 @@ export const zh: Text = {
     later: '稍后',
   },
   menu: {
-    report: '反馈问题',
+    report: '反馈',
     open: '菜单',
     close: '关闭',
     language: '语言',
@@ -962,6 +967,15 @@ export const zh: Text = {
     nonogram: { name: '数据缺失', about: '有些行和列看不到数字。' },
     arrows: { name: '死锁', about: '有些箭头两两绑在一起，要走一起走。' },
   },
+  steps: {
+    page: '训练',
+    edition: (number) => `版本\u00a0${number}`,
+    newEdition: '训练新版本',
+    volume: (number) => `第\u00a0${number}\u00a0代`,
+    newVolume: (number) => `交给第\u00a0${number}\u00a0代`,
+  },
   copied: '已复制',
   copyFailed: '浏览器不允许复制',
 }
+
+export default words

@@ -6,5 +6,5 @@
 </script>
 
 {#if appearance.theme?.layout?.panes}<span class="title" aria-hidden="true">
-    {appearance.terms.panes?.[name] ?? name}
+    {appearance.names.panes?.[name] ?? name}
   </span>{/if}

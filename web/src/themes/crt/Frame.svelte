@@ -277,7 +277,7 @@
     white-space: nowrap;
   }
 
-  nav button:lang(en) > span {
+  nav button:not(:lang(zh), :lang(ja), :lang(ko)) > span {
     text-transform: uppercase;
   }
 
@@ -464,7 +464,7 @@
     }
 
     /* Five next to each other, and the longest name still fits. */
-    .many button:lang(en) > span:not(.surge) {
+    .many button:not(:lang(zh), :lang(ja), :lang(ko)) > span:not(.surge) {
       padding-inline: 0;
       font-size: min(1em, 3.9vw);
     }
@@ -494,11 +494,11 @@
       line-height: 1.1;
     }
 
-    header :global(h1:not(:lang(zh)) button) {
+    header :global(h1:not(:lang(zh), :lang(ja), :lang(ko)) button) {
       align-items: last baseline;
     }
 
-    header :global(h1:not(:lang(zh)) span) {
+    header :global(h1:not(:lang(zh), :lang(ja), :lang(ko)) span) {
       width: min-content;
     }
   }

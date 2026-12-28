@@ -74,24 +74,6 @@ const plain: Theme = {
   },
   files: () => [],
   miniatures: () => import('./miniatures'),
-  terms: {
-    en: {
-      palettes: { light: 'Light', dark: 'Dark' },
-      progress: 'Progress',
-      edition: (number) => `Run ${number}`,
-      newEdition: 'Start a new run',
-      volume: (number) => `Round ${number}`,
-      newVolume: (number) => `Start round ${number}`,
-    },
-    zh: {
-      palettes: { light: '浅色', dark: '深色' },
-      progress: '进度',
-      edition: (number) => `第\u00a0${number}\u00a0局`,
-      newEdition: '开始新的一局',
-      volume: (number) => `第 ${number} 轮`,
-      newVolume: (number) => `开始第 ${number} 轮`,
-    },
-  },
 }
 
 export default plain

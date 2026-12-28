@@ -1,6 +1,6 @@
-import type { HookEffect, HookEvent, Perk, SetView, Talent, Upgrade } from '../engine/protocol'
-import { multiplies, type Effect } from './en'
-import { count, duration, price, times } from './format'
+import type { HookEffect, HookEvent, Perk, SetView, Talent, Upgrade } from '../../engine/protocol'
+import { multiplies, type Effect } from '.'
+import { count, duration, price, times } from '../format'
 
 type Set = SetView['set']
 
@@ -74,7 +74,7 @@ const talents: Record<Talent, { name: string; about: string }> = {
 }
 
 /** The words for what comes much later, which are fetched with those pages. */
-export const en = {
+const words = {
   merge: {
     highest: (tile: number) => `Highest tile: ${tile}`,
     stuck: 'No moves left.',
@@ -431,4 +431,6 @@ export const en = {
   },
 }
 
-export type Later = typeof en
+export type Later = typeof words
+
+export default words

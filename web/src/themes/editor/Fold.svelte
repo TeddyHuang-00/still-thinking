@@ -1,15 +1,18 @@
 <!-- The title of a pane, which folds it away. -->
 <script lang="ts">
+  import type { MenuWords } from '../../text/en/menu'
+  import { menuWords } from '../../text/menu'
   import { appearance } from '../appearance.svelte'
   import Glyph from './Glyph.svelte'
   import { views } from './views.svelte'
 
   /** Panes are called differently in the two families of palettes. */
-  let { view, inIslands = view }: { view: string; inIslands?: string } = $props()
+  type Pane = keyof MenuWords['looks']['editor']['panes']
+  let { view, inIslands = view }: { view: Pane; inIslands?: Pane } = $props()
 
   const open = $derived(views.isOpen(view))
   const name = $derived(
-    appearance.terms.panes![appearance.option('style') === 'islands' ? inIslands : view],
+    menuWords.looks.editor.panes[appearance.option('style') === 'islands' ? inIslands : view],
   )
 </script>
 
