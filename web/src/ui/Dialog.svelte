@@ -11,13 +11,23 @@
     onclose: () => void
     /** Keeps the heading in view, with a way out. */
     long?: boolean
+    /** Keeps its height, whatever is in it. */
+    steady?: boolean
     /** Beside the heading of something long. */
     top?: Snippet
     /** Receives a function that closes the dialog. */
     children: Snippet<[() => void]>
   }
 
-  let { heading, size = 'usual', onclose, long = false, top, children }: Props = $props()
+  let {
+    heading,
+    size = 'usual',
+    onclose,
+    long = false,
+    steady = false,
+    top,
+    children,
+  }: Props = $props()
 
   const id = $props.id()
   let dialog: HTMLDialogElement | undefined
@@ -46,7 +56,7 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<dialog bind:this={dialog} class={size} {onclose} {onclick} aria-labelledby={id}>
+<dialog bind:this={dialog} class={[size, { steady }]} {onclose} {onclick} aria-labelledby={id}>
   <div class="content">
     {#if long}
       <header>
@@ -90,6 +100,10 @@
     min-height: min(44rem, 100dvh - 2rem);
   }
 
+  .steady {
+    height: min(42rem, 100dvh - 2rem);
+  }
+
   /* A phone has no room to spare around a page. */
   @media (max-width: 40rem) {
     .page {
@@ -130,6 +144,7 @@
   }
 
   .top {
+    min-width: 0;
     margin-right: auto;
   }
 

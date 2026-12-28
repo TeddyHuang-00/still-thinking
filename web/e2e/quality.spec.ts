@@ -8,6 +8,7 @@ import {
   loadSave,
   open,
   openMenu,
+  tabsOf,
   pack,
   plainTower,
   test,
@@ -60,7 +61,7 @@ async function faults(page: Page) {
 }
 
 for (const colorScheme of ['light', 'dark'] as const) {
-  test(`has no accessibility faults, ${colorScheme}`, async ({ page }) => {
+  test(`has no accessibility faults, ${colorScheme}`, async ({ page, isMobile }) => {
     // Looks at every page of the game.
     test.slow()
     await page.emulateMedia({ colorScheme })
@@ -77,9 +78,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(page.locator('main h2').first()).toBeVisible()
       expect(await faults(page), name).toEqual([])
     }
-    await openMenu(page)
-    await expect(page.getByRole('dialog')).toBeVisible()
-    expect(await faults(page), 'menu').toEqual([])
+    for (const tab of tabsOf(isMobile)) {
+      await openMenu(page, tab)
+      if (tab === 'About') await expect(page.getByRole('heading', { name: 'Share' })).toBeVisible()
+      expect(await faults(page), tab).toEqual([])
+      if (tab !== 'About') await page.getByRole('button', { name: 'Close' }).click()
+    }
     await page.getByRole('button', { name: 'Close' }).click()
     await page.getByRole('button', { name: 'Log', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Cold start' })).toBeVisible()
@@ -119,7 +123,7 @@ test('works in a theme that has nothing to do with paper', async ({ page }) => {
   await open(page, '/?theme=plain')
   await cell(page, 27).click()
   await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
-  await openMenu(page)
+  await openMenu(page, 'Look')
   await expect(page.getByRole('radio', { name: 'Dark' })).toBeVisible()
   await page.getByRole('button', { name: 'Close' }).click()
   await loadSave(page, busyGame())
@@ -139,10 +143,10 @@ test('works in a theme that has nothing to do with paper', async ({ page }) => {
 
 test('the chosen look is remembered', async ({ page }) => {
   await open(page)
-  await openMenu(page)
+  await openMenu(page, 'Look')
   await page.getByRole('dialog').getByText('Screen').click()
   await page.reload()
-  await openMenu(page)
+  await openMenu(page, 'Look')
   await expect(page.getByRole('radio', { name: 'Screen' })).toBeChecked()
 })
 
@@ -327,7 +331,7 @@ const poking = () => {
     )
 }
 
-test('nothing pokes out of round corners', async ({ page }) => {
+test('nothing pokes out of round corners', async ({ page, isMobile }) => {
   await open(page, '/?theme=terminal')
   await loadSave(page, busyGame())
   for (const name of pages) {
@@ -335,8 +339,11 @@ test('nothing pokes out of round corners', async ({ page }) => {
     await expect(page.locator('main h2').first()).toBeVisible()
     expect(await page.evaluate(poking), name).toEqual([])
   }
-  await openMenu(page)
-  expect(await page.evaluate(poking), 'menu').toEqual([])
+  for (const tab of tabsOf(isMobile)) {
+    await openMenu(page, tab)
+    expect(await page.evaluate(poking), tab).toEqual([])
+    await page.getByRole('button', { name: 'Close' }).click()
+  }
 })
 
 /** Lines and shapes that are drawn around some other box than their own, or their button. */
@@ -360,7 +367,7 @@ const astray = () => {
 }
 
 for (const theme of ['book', 'terminal', 'crt']) {
-  test(`every line is drawn around its own box, ${theme}`, async ({ page }) => {
+  test(`every line is drawn around its own box, ${theme}`, async ({ page, isMobile }) => {
     await open(page, `/?theme=${theme}`)
     await loadSave(page, busyGame())
     for (const name of [...pages, 'Training']) {
@@ -368,7 +375,10 @@ for (const theme of ['book', 'terminal', 'crt']) {
       await expect(page.locator('main h2').first()).toBeVisible()
       expect(await page.evaluate(astray), name).toEqual([])
     }
-    await openMenu(page)
-    expect(await page.evaluate(astray), 'menu').toEqual([])
+    for (const tab of tabsOf(isMobile)) {
+      await openMenu(page, tab)
+      expect(await page.evaluate(astray), tab).toEqual([])
+      await page.getByRole('button', { name: 'Close' }).click()
+    }
   })
 }

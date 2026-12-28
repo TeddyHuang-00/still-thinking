@@ -3,16 +3,18 @@
   import { games } from '../engine/games'
   import { text } from '../text'
   import { sound } from '../sound/sound.svelte'
-  import { languages, speech } from '../text/speech.svelte'
+  import { languages, speech, withAlbum } from '../text/speech.svelte'
   import { appearance } from '../themes/appearance.svelte'
   import { previews, type Offered } from '../themes/previews'
   import Button from './Button.svelte'
   import Choice from './Choice.svelte'
   import Dialog from './Dialog.svelte'
   import { keysOf } from './keys'
+  import { menu, type MenuTab } from './menu.svelte'
   import { SOURCE } from './report'
   import Save from './Save.svelte'
   import Slider from './Slider.svelte'
+  import Tabs from './Tabs.svelte'
   import { update } from './update.svelte'
 
   interface Props {
@@ -24,6 +26,12 @@
   let { onclose, oncompare, onnews }: Props = $props()
 
   const words = text.menu
+  const { keys: _, ...others } = words.tabs
+  /** Without a keyboard, its keys are of no use. */
+  const touch = matchMedia('(hover: none), (pointer: coarse)').matches
+  const tabs: Partial<Record<MenuTab, string>> = touch ? others : words.tabs
+  if (!(menu.tab in tabs)) menu.tab = 'look'
+  const fileNeedsHelp = $derived(!['none', 'kept'].includes(engine.file.is))
   /** Phones whose silent mode goes for pages as well. */
   const hushes = 'audioSession' in navigator && matchMedia('(pointer: coarse)').matches
   /** Its palettes, but for those that are still a secret. */
@@ -52,7 +60,7 @@
 
 {#snippet keys(name: string, rows: [string, string][], accent: string)}
   <div class="keys" style:--accent={accent}>
-    <h4>{name}</h4>
+    <h3>{name}</h3>
     <dl>
       {#each rows as [press, does] (press)}
         <div>
@@ -64,7 +72,16 @@
   </div>
 {/snippet}
 
-<Dialog heading={words.open} {onclose} size="wide" long>
+<Dialog heading={words.open} {onclose} size="wide" long steady>
+  {#snippet top()}
+    <Tabs
+      label={words.open}
+      {tabs}
+      value={menu.tab}
+      hints={fileNeedsHelp ? ['save'] : []}
+      onchoose={(tab) => (menu.tab = tab)}
+    />
+  {/snippet}
   {#snippet children(close)}
     {#if update.ready}
       <div class="update">
@@ -72,63 +89,59 @@
         <Button solid onclick={() => update.load()}>{text.update.action}</Button>
       </div>
     {/if}
-    <div class="choices">
-      <Choice
-        legend={words.language}
-        options={languages}
-        value={speech.language}
-        onchoose={(language) => speech.choose(language)}
-      />
-      {#if Object.keys(looks).length > 1}
-        <Choice legend={words.look} options={looks} value={appearance.mode} onchoose={look} />
-      {/if}
-    </div>
 
-    <fieldset class="themes">
-      <legend>{words.theme}</legend>
-      {#each Object.entries(previews) as [id, Preview] (id)}
-        <label>
-          <input
-            class="visually-hidden"
-            type="radio"
-            name="theme"
-            value={id}
-            checked={appearance.theme!.id === id}
-            onchange={() => appearance.wear(id as Offered)}
-          />
-          <span class="picture"><Preview /></span>
-          {words.themes[id as Offered]}
-        </label>
-      {/each}
-    </fieldset>
-
-    <div class="sound" role="group" aria-label={words.sound}>
-      <Slider
-        label={words.music}
-        value={sound.volumes.on ? sound.volumes.music : 0}
-        onchange={(music) => loud({ music })}
-      />
-      <Slider
-        label={words.effects}
-        value={sound.volumes.on ? sound.volumes.effects : 0}
-        onchange={(effects) => loud({ effects })}
-        onrelease={() => sound.play('buy')}
-      />
-      {#if hushes}<p class="silent">{words.silent}</p>{/if}
-    </div>
-
-    <section class="shortcuts" aria-labelledby="menu-keys">
-      <h3 id="menu-keys">{words.keys}</h3>
+    {#if menu.tab === 'look'}
+      <fieldset class="themes">
+        <legend>{words.theme}</legend>
+        {#each Object.entries(previews) as [id, Preview] (id)}
+          <label>
+            <input
+              class="visually-hidden"
+              type="radio"
+              name="theme"
+              value={id}
+              checked={appearance.theme!.id === id}
+              onchange={() => appearance.wear(id as Offered)}
+            />
+            <span class="picture"><Preview /></span>
+            {words.themes[id as Offered]}
+          </label>
+        {/each}
+      </fieldset>
+      <div class="choices">
+        {#if Object.keys(looks).length > 1}
+          <Choice legend={words.look} options={looks} value={appearance.mode} onchoose={look} />
+        {/if}
+        <Choice
+          legend={words.language}
+          options={languages}
+          value={speech.language}
+          onchoose={(language) => speech.choose(language)}
+        />
+      </div>
+    {:else if menu.tab === 'sound'}
+      <div class="sound" role="group" aria-label={words.sound}>
+        <Slider
+          label={words.music}
+          value={sound.volumes.on ? sound.volumes.music : 0}
+          onchange={(music) => loud({ music })}
+        />
+        <Slider
+          label={words.effects}
+          value={sound.volumes.on ? sound.volumes.effects : 0}
+          onchange={(effects) => loud({ effects })}
+          onrelease={() => sound.play('buy')}
+        />
+        {#if hushes}<p class="silent">{words.silent}</p>{/if}
+      </div>
+    {:else if menu.tab === 'keys'}
       <div class="lists">
         {@render keys(words.anywhere, words.global, 'var(--text)')}
         {#each known as game (game)}
           {@render keys(text.games[game], keysOf(game), `var(--${game}-accent)`)}
         {/each}
       </div>
-    </section>
-
-    <section aria-labelledby="menu-save">
-      <h3 id="menu-save">{text.save.heading}</h3>
+    {:else if menu.tab === 'save'}
       <Save
         ondone={close}
         oncompare={() => {
@@ -136,18 +149,24 @@
           oncompare()
         }}
       />
-    </section>
-
-    <section aria-labelledby="menu-about">
-      <h3 id="menu-about">{words.about}</h3>
+    {:else}
       <p>{words.story}</p>
-      <p>{words.privacy}</p>
-      <p>
-        {words.source}
-        <a class="source" href={SOURCE} target="_blank" rel="noopener">{words.code}</a>
-      </p>
-      <div><Button onclick={onnews}>{text.news.all}</Button></div>
-    </section>
+      {#if engine.build}
+        <section>
+          {#await withAlbum(import('./share/Share.svelte')) then { default: Share }}
+            <Share />
+          {/await}
+        </section>
+      {/if}
+      <section>
+        <p>{words.privacy}</p>
+        <p>
+          {words.source}
+          <a class="source" href={SOURCE} target="_blank" rel="noopener">{words.code}</a>
+        </p>
+        <div><Button onclick={onnews}>{text.news.all}</Button></div>
+      </section>
+    {/if}
   {/snippet}
 </Dialog>
 
@@ -229,10 +248,6 @@
     border-top: var(--line-width) solid var(--line);
   }
 
-  h3 {
-    font: 700 1.25rem/1.2 var(--font-display);
-  }
-
   .lists {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
@@ -253,7 +268,7 @@
     padding-block: 0.4rem;
   }
 
-  h4 {
+  h3 {
     font: 700 1rem/1.2 var(--font-body);
   }
 
@@ -272,11 +287,5 @@
 
   dd {
     color: var(--text-soft);
-  }
-
-  @media (hover: none), (pointer: coarse) {
-    .shortcuts {
-      display: none;
-    }
   }
 </style>

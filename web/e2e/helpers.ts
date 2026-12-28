@@ -7,10 +7,22 @@ import { test as base, expect, type Page } from '@playwright/test'
 export const test = base.extend<{ watch: void }>({
   watch: [
     async ({ page }, use) => {
-      const errors: Error[] = []
-      page.on('pageerror', (error) => errors.push(error))
+      let errors: { error: Error; at: number }[] = []
+      page.on('pageerror', (error) => errors.push({ error, at: Date.now() }))
+      // Firefox calls it an error if a page is left while it still loads something.
+      page.on('framenavigated', (frame) => {
+        if (frame !== page.mainFrame()) return
+        const cut = ({ error, at }: (typeof errors)[number]) =>
+          /^(error loading dynamically imported module|Unable to preload CSS)/.test(
+            error.message,
+          ) && Date.now() - at < 1000
+        errors = errors.filter((one) => !cut(one))
+      })
       await use()
-      expect(errors, 'errors on the page').toEqual([])
+      expect(
+        errors.map(({ error }) => error),
+        'errors on the page',
+      ).toEqual([])
     },
     { auto: true },
   ],
@@ -88,11 +100,18 @@ export function almostSolved(): string {
   return pack(save)
 }
 
-export const openMenu = (page: Page) =>
-  page.getByRole('button', { name: 'Menu', exact: true }).click()
+export type Tab = 'Look' | 'Sound' | 'Keys' | 'Save' | 'About'
+export const tabsOf = (isMobile: boolean): Tab[] =>
+  isMobile ? ['Look', 'Sound', 'Save', 'About'] : ['Look', 'Sound', 'Keys', 'Save', 'About']
+
+/** Opens a part of the menu, since it opens where it was left. */
+export async function openMenu(page: Page, tab: Tab) {
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.getByRole('group', { name: 'Menu' }).getByRole('button', { name: tab }).click()
+}
 
 export async function loadSave(page: Page, save: string) {
-  await openMenu(page)
+  await openMenu(page, 'Save')
   await page.getByLabel('Paste a save here').fill(save)
   await page.getByRole('button', { name: 'Replace my game with this' }).click()
 }

@@ -10,6 +10,7 @@ import { languages, speech } from '../text/speech.svelte'
 import { appearance } from '../themes/appearance.svelte'
 import { previews, type Offered } from '../themes/previews'
 import type { PageLink, Tool } from '../themes/types'
+import { menu, type MenuTab } from '../ui/menu.svelte'
 import type { PageId } from '../ui/Nav.svelte'
 import { costs, soldOn } from '../ui/shop'
 import { tips } from '../ui/tips.svelte'
@@ -93,6 +94,11 @@ export function general(shell: Shell): Command[] {
     known: () => tools.some((tool) => tool.id === id),
     run: () => tools.find((tool) => tool.id === id)?.press(),
   })
+
+  const openMenu = (tab?: MenuTab) => {
+    if (tab) menu.tab = tab
+    press('menu').run([], '')
+  }
 
   const pluggable = () => {
     const crews = plugs.filter((plug) => plug === 'hand' || engine.level(`${plug}Crew`) > 0)
@@ -475,7 +481,14 @@ export function general(shell: Shell): Command[] {
       // The desk of the game listens for this key.
       run: () => void dispatchEvent(new KeyboardEvent('keydown', { key: '?' })),
     },
-    press('menu', ['settings', 'config', 'save']),
+    {
+      ...press('menu', ['settings', 'config']),
+      takes: 'sound',
+      complete: () => Object.keys(text.menu.tabs),
+      run: ([word]) => openMenu(word === undefined ? undefined : choose(word, text.menu.tabs)),
+    },
+    { ...press('menu'), name: 'save', about: say.about.save, run: () => openMenu('save') },
+    { ...press('menu'), name: 'share', about: say.about.share, run: () => openMenu('about') },
     press('log', ['stats', 'album']),
     {
       name: 'theme',

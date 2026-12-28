@@ -724,7 +724,8 @@ export const en = {
     language: 'Language',
     theme: 'Theme',
     themes: { book: 'Printout', terminal: 'Terminal', crt: 'CRT' },
-    look: 'Look',
+    look: 'Colours',
+    tabs: { look: 'Look', sound: 'Sound', keys: 'Keys', save: 'Save', about: 'About' },
     keys: 'Keys',
     keysAbout: 'The rules of each game list its tools as well.',
     anywhere: 'Everywhere',
@@ -739,7 +740,6 @@ export const en = {
     music: 'Music',
     effects: 'Effects',
     silent: 'Silent mode mutes the game as well.',
-    about: 'About',
     story:
       'For everyone who is waiting for an answer: solve a few puzzles while your AI is still thinking. Or let the agents do it.',
     privacy: 'No ads, no tracking, no account. Your game stays in this browser.',

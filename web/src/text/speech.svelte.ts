@@ -126,3 +126,7 @@ class Speech {
 }
 
 export const speech = new Speech()
+
+/** Fetches something together with the words of the album. */
+export const withAlbum = <Module>(fetched: Promise<Module>) =>
+  Promise.all([fetched, speech.need('album')]).then(([module]) => module)

@@ -52,7 +52,7 @@ test('nothing moves while the player looks elsewhere', async ({ page }) => {
   await expect(status(page)).toHaveText('Paused. Any turn goes on.')
   await page.getByRole('button', { name: 'New run' }).click()
   await page.keyboard.press('ArrowDown')
-  await openMenu(page)
+  await openMenu(page, 'Look')
   await page.waitForTimeout(1500)
   await page.getByRole('button', { name: 'Close' }).click()
   await expect(status(page)).toHaveText('Paused. Any turn goes on.')

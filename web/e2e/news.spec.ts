@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, type Page } from '@playwright/test'
-import { loadSave, open, pack, test } from './helpers'
+import { loadSave, open, openMenu, pack, test } from './helpers'
 
 /** A game from before there were any news. */
 const old = (name = 'v1') => {
@@ -60,7 +60,7 @@ test('somebody new has nothing to catch up with', async ({ page }) => {
 
 test('the news can be read again', async ({ page }) => {
   await open(page)
-  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await openMenu(page, 'About')
   await page.getByRole('button', { name: 'What’s new' }).click()
   await expect(news(page).getByRole('heading', { name: 'A much older terminal' })).toBeVisible()
   // Two versions may well go out on the same day.

@@ -62,7 +62,7 @@ test('whoever would rather not refresh is left alone for a day', async ({ page }
   await expect(notice(page)).toBeHidden()
 
   // Until then, the menu has it.
-  await openMenu(page)
+  await openMenu(page, 'Look')
   const menu = page.getByRole('dialog', { name: 'Menu' })
   await expect(menu).toContainText('There is a newer version')
   await menu.getByRole('button', { name: 'Close' }).click()

@@ -64,7 +64,7 @@ test('music starts with the first click, and can be switched off for good', asyn
 test('effects are heard without music as well', async ({ page }) => {
   await openWithEars(page)
   await loadSave(page, almostSolved())
-  await openMenu(page)
+  await openMenu(page, 'Sound')
   await page.getByRole('slider', { name: 'Music' }).fill('0')
   await page.getByRole('button', { name: 'Close' }).click()
   // Whatever still sounds from before.
@@ -76,7 +76,7 @@ test('effects are heard without music as well', async ({ page }) => {
   await expect.poll(() => tones(page)).toBeGreaterThan(before + 3)
 
   await page.reload()
-  await openMenu(page)
+  await openMenu(page, 'Sound')
   await expect(page.getByRole('slider', { name: 'Music' })).toHaveValue('0')
   await expect(page.getByRole('slider', { name: 'Effects' })).toHaveValue('0.7')
 })
@@ -143,7 +143,7 @@ test('phones whose silent mode mutes the game say so', async ({ page, isMobile }
     Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } }),
   )
   await open(page)
-  await openMenu(page)
+  await openMenu(page, 'Sound')
   const note = page.getByText('Silent mode mutes the game as well.')
   await expect(note).toBeVisible({ visible: isMobile })
 })

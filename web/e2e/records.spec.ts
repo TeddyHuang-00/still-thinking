@@ -102,7 +102,7 @@ test('everything can be read in Chinese, and stays that way', async ({ page }) =
   await open(page)
   await loadSave(page, busyGame())
   await go(page, 'Hanoi')
-  await openMenu(page)
+  await openMenu(page, 'Look')
   await page.getByText('简体中文').click()
   // In the same place as before
   await expect(page.getByRole('dialog', { name: '菜单' })).toBeVisible()
@@ -120,6 +120,7 @@ test('nothing is missing in Chinese', async ({ page }) => {
   save.game.volumes = { number: 2, perks: ['renown'], twist: 'arrows', twisted: ['arrows'] }
   save.game.feats.got = sheets.flatMap(({ feats }) => feats)
   await page.getByRole('button', { name: '菜单', exact: true }).click()
+  await page.getByRole('button', { name: '存档', exact: true }).click()
   await page.getByLabel('把存档粘贴到这里').fill(pack(save))
   await page.getByRole('button', { name: '用它替换当前进度' }).click()
 
@@ -143,6 +144,7 @@ test('nothing is missing in Chinese', async ({ page }) => {
   await page.keyboard.press('Escape')
 
   await page.getByRole('button', { name: '菜单', exact: true }).click()
+  await page.getByRole('button', { name: '关于', exact: true }).click()
   await page.getByRole('button', { name: '看看更新内容' }).click()
   await expect(page.getByRole('dialog', { name: '有什么新东西' })).toContainText('新游戏：箭头')
 })
@@ -171,7 +173,7 @@ test('every key can be looked up again', async ({ page }) => {
   await page.keyboard.press('[')
   await expect(page.getByRole('heading', { name: 'Quarry #' })).toBeVisible()
 
-  await openMenu(page)
+  await openMenu(page, 'Keys')
   const keys = page.getByRole('dialog', { name: 'Menu' })
   await expect(keys.getByText('Undo').first()).toBeVisible()
 })

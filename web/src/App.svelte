@@ -18,7 +18,7 @@
   import { restart } from './renew'
   import { sound } from './sound/sound.svelte'
   import { text } from './text'
-  import { speech } from './text/speech.svelte'
+  import { withAlbum } from './text/speech.svelte'
   import { appearance } from './themes/appearance.svelte'
   import type { Tool } from './themes/types'
   import Button from './ui/Button.svelte'
@@ -133,9 +133,6 @@
       },
     ]
   })
-
-  const withAlbum = <Module,>(fetched: Promise<Module>) =>
-    Promise.all([fetched, speech.need('album')]).then(([module]) => module)
 
   function onkeydown(event: KeyboardEvent) {
     listen(event)
