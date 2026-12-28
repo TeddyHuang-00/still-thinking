@@ -572,6 +572,7 @@
   @media (max-width: 62rem) {
     :global(:root:not(:lang(zh))) .many nav button:not([aria-current]) .name {
       position: absolute;
+      width: 1px;
       opacity: 0;
     }
 
@@ -615,6 +616,7 @@
     /* Only the current tab has room for its name. */
     nav button:not([aria-current]) .name {
       position: absolute;
+      width: 1px;
       opacity: 0;
     }
 
