@@ -18,7 +18,7 @@
     if (number === last) return
     last = number
     if (earned[resource] <= 0) return
-    const label = text.gained(text.stock[resource].toLowerCase(), earned[resource])
+    const label = text.gained(text.within(text.stock[resource]), earned[resource])
     shown = { number, label }
     const timer = setTimeout(() => (shown = undefined), LASTS)
     return () => clearTimeout(timer)

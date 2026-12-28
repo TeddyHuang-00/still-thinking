@@ -1,0 +1,471 @@
+import type { Perk, SetView, Talent } from '../../engine/protocol'
+import type { Effect } from '../en'
+import type { Later } from '../en/later'
+import { count, duration, price, times } from '../format'
+import { multiplies } from '.'
+
+type Set = SetView['set']
+
+/** For what may have grown as far as it goes. */
+const gains =
+  (what: string): Effect =>
+  (now, next) =>
+    now === next ? `×${times(now)} ${what}` : multiplies(what)(now, next)
+
+const talents: Record<Talent, { name: string; about: string }> = {
+  streak: { name: 'Racha', about: 'Cada victoria seguida suma un 5% para ti, hasta ×2.' },
+  rested: {
+    name: 'Contexto fresco',
+    about: 'Una noche de descanso da una hora de ×4 a tus tableros.',
+  },
+  nerve: {
+    name: 'try / catch',
+    about: 'Una mina se lleva solo medio botín. Cada victoria cuenta doble para la racha.',
+  },
+  secondNature: {
+    name: 'Reintento',
+    about: 'Mechas, martillos, frenadas y demás funcionan una vez más en cada tablero.',
+  },
+  virtuoso: { name: 'Estado de flujo', about: 'Tu racha sigue subiendo hasta ×3.' },
+  momentum: {
+    name: 'Caché caliente',
+    about: 'Si los dejas solos, los agentes llegan hasta ×9 en 4 horas.',
+  },
+  nightShift: {
+    name: 'Daemon',
+    about: 'Los agentes trabajan el doble de tiempo mientras no estás.',
+  },
+  veterans: {
+    name: 'Kit de inicio',
+    about: 'Empieza con todos los juegos abiertos y dos agentes en cada uno.',
+  },
+  foreman: { name: 'Autoaceptar', about: 'Compra mejoras por su cuenta mientras cuestan poco.' },
+  longHaul: {
+    name: 'Trabajo nocturno',
+    about: 'La caché sigue calentándose hasta ×13 en un día.',
+  },
+  apprentices: {
+    name: 'Few-shot',
+    about: 'Si ganas, los agentes de ese juego ganan ×2,5 durante una hora.',
+  },
+  sharedNotes: {
+    name: 'Contexto compartido',
+    about: 'Si ganas, cobras además un minuto de los agentes de ese juego.',
+  },
+  rounds: {
+    name: 'Cambio de contexto',
+    about: 'Cambia de juego y tus tableros pagan ×2 hasta que ganes.',
+  },
+  openLessons: {
+    name: 'Aprendizaje por transferencia',
+    about: 'Si ganas, entrenas a los agentes de todos los juegos.',
+  },
+  duet: {
+    name: 'Mira, sin manos',
+    about: 'Tus copilotos cobran la paga completa cuando juegan solos.',
+  },
+  growth: {
+    name: 'Actualización automática',
+    about: 'Los tableros nuevos toman el mejor tamaño que haya. Elige otro y se queda.',
+  },
+  bulk: { name: 'Aceptar todo', about: 'Un solo botón compra todo lo que puedas pagar.' },
+  routine: {
+    name: 'Ajustes sincronizados',
+    about: 'Tus tamaños, enchufes y cola vuelven en cada versión nueva.',
+  },
+  finish: { name: 'Autocompletar', about: 'El último quinto de tu tablero se resuelve solo.' },
+  reflex: {
+    name: 'Just in time',
+    about: 'Si sobra carga, un turbo corto arranca solo donde estés jugando.',
+  },
+  opening: {
+    name: 'Código repetitivo',
+    about: 'El primer quinto de tu tablero se resuelve solo.',
+  },
+  balance: { name: 'Balanceador de carga', about: 'La carga va a donde más rinde.' },
+  printer: {
+    name: 'Compilación nocturna',
+    about: 'Mientras no estás, empieza una versión nueva en cuanto duplica tus parámetros.',
+  },
+  curator: {
+    name: 'Memoria fotográfica',
+    about: 'Los recuerdos vuelven solos, por hasta la mitad de tus píxeles.',
+  },
+  buyer: { name: 'Backlog', about: 'Compra cada herramienta nueva en cuanto puedas pagarla.' },
+  headStart: {
+    name: 'Listo para revisión',
+    about: 'Tras un descanso de 10 minutos, tus tableros ya están medio resueltos o más.',
+  },
+  diploma: {
+    name: 'Fine-tuning',
+    about: 'Lo que los agentes aprenden de tus victorias dura el doble.',
+  },
+}
+
+const words: Later = {
+  merge: {
+    highest: (tile) => `Ficha más alta: ${tile}`,
+    stuck: 'No quedan movimientos.',
+    newBoard: (ore) => `Tablero nuevo por ${price(ore)} de arena`,
+    undo: (left) => `Deshacer (${left})`,
+    hammer: (left) => `Martillo (${left})`,
+    smash: 'Elige la ficha que quieres romper.',
+    tile: (value) => `Romper: ${value}`,
+    wild: 'estrella',
+    slide: {
+      left: 'Deslizar a la izquierda',
+      up: 'Deslizar hacia arriba',
+      down: 'Deslizar hacia abajo',
+      right: 'Deslizar a la derecha',
+    },
+    board: 'Tablero de 2048',
+    row: (row, cells) => `Fila ${row}: ${cells.join(', ')}`,
+    empty: 'vacía',
+  },
+  tower: {
+    playing: (moves, fewest) => `${count(moves)} de ${count(fewest)} movimientos`,
+    done: (moves, fewest) =>
+      moves < fewest
+        ? `¡Lista en ${moves}, menos que el mínimo!`
+        : moves === fewest
+          ? `Perfecta: lista en ${moves} movimientos`
+          : `Lista en ${moves} movimientos. Lo perfecto son ${fewest}.`,
+    stamp: 'Apilada',
+    newTower: 'Torre nueva',
+    disks: (height) => `${height} discos`,
+    fewer: 'Menos discos',
+    more: 'Más discos',
+    undo: 'Deshacer',
+    loose: (left) => (left === 1 ? '1 force push' : `${left} force push`),
+    board: 'Torre de Hanói',
+    peg: (number, disks, lifted, goal) =>
+      `Varilla ${number}${goal ? ', la meta' : ''}, ${disks.length === 0 ? 'vacía' : `discos ${disks.join(', ')} desde abajo`}${lifted ? ', disco superior levantado' : ''}`,
+    hint: { from: ', levanta aquí ahora', to: ', suelta aquí ahora' },
+  },
+  snake: {
+    fresh: 'Elige una dirección para arrancar.',
+    bites: (bites) => (bites === 1 ? '1 bocado' : `${count(bites)} bocados`),
+    paused: 'En pausa. Cualquier giro la reanuda.',
+    braked: '¡Uf! Busca una salida.',
+    shed: 'Eso te ha costado media cola. ¡Sigue!',
+    crashed: (bites) => `¡Ay! Han sido ${bites === 1 ? '1 bocado' : `${bites} bocados`}.`,
+    full: '¡Has llenado toda la pista!',
+    stamp: 'Llena',
+    speed: 'Velocidad y paga por bocado',
+    speeds: {
+      own: 'A mi ritmo',
+      slow: 'Lento',
+      normal: 'Normal',
+      fast: 'Rápido',
+      frantic: 'Frenético',
+    },
+    choice: (speed, pay) => `${speed} ×${times(pay)}`,
+    newRun: 'Partida nueva',
+    pause: 'Pausa',
+    turn: {
+      left: 'Girar a la izquierda',
+      up: 'Girar hacia arriba',
+      down: 'Girar hacia abajo',
+      right: 'Girar a la derecha',
+    },
+    headings: { left: 'la izquierda', up: 'arriba', down: 'abajo', right: 'la derecha' },
+    court: (side) => `Pista de Snake, ${side} por ${side}`,
+    place: (row, column) => `fila ${row}, columna ${column}`,
+    situation: (head, heading, food) =>
+      `Cabeza en ${head}, hacia ${heading}. Comida en ${food.join(' y en ')}.`,
+  },
+  sudoku: {
+    playing: (empty) => (empty === 1 ? 'Queda 1 casilla' : `Quedan ${empty} casillas`),
+    slips: (slips, most) => `${slips} de ${most} errores`,
+    won: '¡Resuelto!',
+    lost: 'Tres errores. Lo que escribiste aún paga un poco.',
+    stamp: 'Resuelto',
+    newGrid: 'Sudoku nuevo',
+    size: 'Tamaño del sudoku',
+    sizes: { small: '4 × 4', medium: '6 × 6', large: '9 × 9' },
+    grade: 'Dificultad',
+    grades: ['Fácil', 'Complicado', 'Difícil', 'Diabólico'],
+    choice: (grade, pay) => (pay === 1 ? grade : `${grade} ×${times(pay)}`),
+    pad: 'Números',
+    mode: 'Lápiz',
+    modes: { write: 'Escribir', cross: 'Tachar', stamp: (left) => `Todos (${left})` },
+    digit: (digit, left) => (left === 0 ? `${digit}, completo` : `${digit}, faltan ${left}`),
+    board: (side) => `Sudoku, ${side} por ${side}`,
+    cell: (row, column, contents) => `Fila ${row}, columna ${column}, ${contents}`,
+    contents: {
+      given: (digit) => `${digit}, impreso`,
+      written: (digit) => `${digit}`,
+      empty: 'vacía',
+      marks: (digits) => `vacía, puede ser ${digits.join(', ')}`,
+      wrong: (digits) => `no es ${digits.join(', ')}`,
+    },
+  },
+  pipes: {
+    playing: (dry, turns, fewest) => `Faltan ${dry} · ${count(turns)} de ${count(fewest)} giros`,
+    done: (turns, fewest) =>
+      turns < fewest
+        ? `¡Listo en ${turns} giros en vez de ${fewest}!`
+        : turns === fewest
+          ? `Perfecto: listo en ${turns} giros`
+          : `Listo en ${turns} giros. Lo perfecto son ${fewest}.`,
+    stamp: 'En línea',
+    newBoard: 'Tablero nuevo',
+    size: 'Tamaño del tablero',
+    sizes: { small: '5 × 5', medium: '7 × 9', large: '9 × 11', huge: '11 × 15' },
+    tool: 'Herramienta',
+    tools: { right: 'Derecha', left: 'Izquierda', rubber: (left) => `Adaptador (${left})` },
+    board: (width, height) => `Tuberías, ${width} por ${height}`,
+    sides: ['arriba', 'derecha', 'abajo', 'izquierda'],
+    leads: (sides) => `lleva a ${sides.join(', ')}`,
+    rubber: 'adaptador',
+    dry: 'seca',
+    wet: 'con agua',
+    cell: (row, column, pipe, state) => `Fila ${row}, columna ${column}, ${pipe}, ${state}`,
+  },
+  nonogram: {
+    playing: (left) => `${left} por pintar`,
+    unsure: 'Faltan algunas pistas',
+    slips: (slips, most) => `${slips} de ${most} errores`,
+    won: '¡Pintado!',
+    lost: 'Tres errores. Lo que pintaste aún paga un poco.',
+    stamp: 'Revelado',
+    hung: 'Recordado',
+    newBoard: 'Dibujo nuevo',
+    newPicture: 'Pintar el recuerdo',
+    size: 'Tamaño del dibujo',
+    // With thin spaces, all of them fit in one row.
+    sizes: { small: '5 × 5', medium: '8 × 8', large: '10 × 10', huge: '15 × 15' },
+    tool: 'Herramienta',
+    tools: { fill: 'Pintar', cross: 'Tachar', roller: (left) => `Rodillo (${left})` },
+    board: (side) => `Nonograma, ${side} por ${side}`,
+    row: 'Fila',
+    column: 'Columna',
+    clue: (name, line, blocks) =>
+      `${name} ${line}: ${blocks === null ? 'sin pista' : blocks.join(', ') || 'nada'}`,
+    roll: (line) => `Pasar el rodillo: ${line}`,
+    cell: (row, column, contents) => `Fila ${row}, columna ${column}, ${contents}`,
+    contents: {
+      ink: 'pintada',
+      empty: 'vacía',
+      guess: 'tachada por ti',
+      slip: 'pintada por error',
+      blank: 'libre',
+    },
+  },
+  arrows: {
+    playing: (left, chain) =>
+      `${left === 1 ? 'Queda 1 flecha' : `Quedan ${left} flechas`}${chain > 1 ? ` · cadena de ${chain}` : ''}`,
+    bumped: 'Hay algo en medio.',
+    done: (longest) => `¡Todas fuera! Cadena más larga: ${longest}`,
+    stamp: 'Despejado',
+    newBoard: 'Tablero nuevo',
+    size: 'Tamaño del tablero',
+    sizes: { small: '5 × 5', medium: '7 × 8', large: '9 × 11', huge: '12 × 15' },
+    tool: 'Herramienta',
+    tools: { launch: 'Lanzar', force: (left) => `Forzar (${left})` },
+    board: (width, height) => `Flechas, ${width} por ${height}`,
+    headings: { up: 'arriba', right: 'la derecha', down: 'abajo', left: 'la izquierda' },
+    arrow: (heading, row, column, notes) =>
+      `Apunta hacia ${heading}, fila ${row}, columna ${column}${notes.map((note) => `, ${note}`).join('')}`,
+    free: 'camino libre',
+    link: 'sigue la cadena',
+    tied: 'atada a otra',
+  },
+  hooks: {
+    heading: 'Ganchos',
+    about: 'Lo que hace un gancho puede activar el siguiente.',
+    title: (hook) => `Gancho ${hook}`,
+    when: 'Cuando',
+    then: 'entonces',
+    event: 'Qué pasa',
+    effect: 'Qué hacer',
+    game: 'Juego',
+    events: {
+      win: 'gano en',
+      clock: 'pasan diez minutos',
+      crew: 'ganan los agentes en',
+      streak: 'gano cinco seguidas',
+      surge: 'empieza un turbo',
+      bought: 'se compra algo',
+      back: 'vuelvo',
+      edition: 'empieza una versión nueva',
+    },
+    effects: {
+      solve: 'resolver un tablero de',
+      work: 'apurar a los agentes de',
+      surge: 'turbo',
+      buy: 'comprar lo que pueda pagar',
+      focus: 'refrescar mi contexto',
+      edition: 'entrenar una versión nueva',
+    },
+    brings: {
+      solve: (amount) => `por ×${times(amount)} de la paga`,
+      work: (seconds) => `${duration(seconds)} de trabajo de golpe`,
+      surge: (seconds) => `durante ${duration(seconds)}`,
+      buy: () => 'primero lo más barato',
+      focus: (seconds) => `${duration(seconds)} de contexto fresco`,
+      edition: () => 'en cuanto duplique tus parámetros',
+    },
+    hourly: 'por cada hora fuera',
+    next: (hook, relay) => `activa el gancho ${hook}, +${times(relay * 100)}%`,
+    rest: (seconds) => `descansa ${duration(seconds)}`,
+    unknown: 'Antes hay que volver a aprender esto.',
+    write: 'Escribir un gancho',
+    free: (hooks) => (hooks === 1 ? 'queda 1' : `quedan ${hooks}`),
+    full: 'Tus ganchos tienen que aprender antes una cosa más.',
+    remove: (hook) => `Quitar el gancho ${hook}`,
+  },
+  main: {
+    heading: 'Pipeline',
+    about: (strength) =>
+      `Cada agente aguas arriba suma un ${times(strength * 100)}% a los juegos que van detrás.`,
+    pay: (pay) => `Paga ×${times(pay)}`,
+    upstream: (bots) => (bots === 1 ? '1 agente aguas arriba' : `${bots} agentes aguas arriba`),
+    up: (game) => `Mover aguas arriba: ${game}`,
+    down: (game) => `Mover aguas abajo: ${game}`,
+    off: (game) => `Sacar del pipeline: ${game}`,
+    connect: 'Conectar',
+  },
+  research: {
+    heading: 'Investigación',
+    about: 'Los tokens que gastas aquí ayudan a todos los juegos.',
+    branches: [
+      { name: 'Razonamiento', upgrades: ['studyLines', 'studyPairs', 'studyWings'] },
+      { name: 'Interfaz', upgrades: ['studyPractice', 'studyTempo'] },
+      { name: 'Escala', upgrades: ['studyOffices', 'studyShifts'] },
+      { name: 'Teoría', upgrades: ['studyReviews'] },
+    ],
+    done: 'Hecho',
+    after: (name) => `Después de ${name}`,
+  },
+  progress: {
+    acclaim: (points, pay) =>
+      points === 0
+        ? 'Aún no hay parámetros.'
+        : `Parámetros: ${count(points)}. Todo paga ×${times(pay)}.`,
+    about:
+      'Empieza de nuevo para convertir todo lo ganado en parámetros, y gástalos en habilidades.',
+    next: 'Lo que falta para el siguiente',
+    opening: (game, at) => `${game ?? 'Algo nuevo'} se abre con ${count(at)} parámetros.`,
+    gain: (points) => (points === 1 ? '1 listo' : `${count(points)} listos`),
+    question: (points) =>
+      `¿Empezar de nuevo por ${points === 1 ? '1 parámetro' : `${count(points)} parámetros`}? Tus existencias, mejoras y agentes se van. Las herramientas que tuviste vuelven por una fracción del precio.`,
+    coming: 'Nuevo la próxima vez',
+    cancel: 'Aún no',
+    talents: 'Habilidades',
+    unspent: (points) => `${count(points)} por gastar`,
+    price: (points) => (points === 1 ? '1 parámetro' : `${count(points)} parámetros`),
+    known: 'Aprendida',
+    on: 'Activa',
+    off: 'Inactiva',
+    learnAll: 'Aprender todas estas',
+    allKnown: 'Todo aprendido',
+    forget: 'Desaprenderlo todo',
+    branches: [
+      { name: 'Utilidades', about: 'Menos clics, juegues como juegues' },
+      { name: 'Manual', about: 'Para quien juega' },
+      { name: 'Piloto automático', about: 'Para quien deja jugar' },
+      { name: 'Programación en pareja', about: 'Para un poco de cada' },
+    ],
+    talent: talents,
+  },
+  edge: {
+    heading: 'Hasta aquí llega, por ahora',
+    body: 'Después de este juego aún no hay otro nuevo. A partir de aquí las generaciones tardan cada vez más, a propósito, mientras se prepara lo siguiente. Tómate tu tiempo: aquí no se acaba nada.',
+    how: 'Para enterarte: en GitHub, elige Watch, Custom, Releases. Una estrella ayuda a que otros encuentren el juego.',
+    open: 'Abrir GitHub',
+    close: 'Seguir',
+    slow: 'Lento a propósito. Hay más en camino.',
+    more: 'Seguir las novedades',
+  },
+  volume: {
+    about: 'Transmite un rasgo para siempre y deja un bug.',
+    acclaim: (have, needs) => `${count(have)} de ${count(needs)} parámetros`,
+    pay: (pay) => `Todo paga ×${times(pay)}, gracias a las generaciones anteriores.`,
+    preview: '¿Qué se transmitirá?',
+    done: 'Esta generación ha cumplido su parte.',
+    perk: 'Elige lo que hereda la siguiente. Se queda para siempre.',
+    noPerk: 'No queda nada por heredar.',
+    twist: (pay) => `Elige el bug que se queda. Ese juego paga ×${times(pay)}.`,
+    current: 'Bug',
+    yours: 'Hereda',
+    next: (pay) => `Desde entonces todo paga ×${times(pay)}.`,
+    question: '¿Entregarlo todo? Solo quedan los recuerdos y lo heredado.',
+    cancel: 'Aún no',
+    perks: {
+      keepsakes: {
+        name: 'Punto de control',
+        about: 'Las herramientas se quedan en cada versión nueva.',
+      },
+      openDoors: {
+        name: 'Acceso root',
+        about: 'Todos los juegos están abiertos desde el principio.',
+      },
+      masters: {
+        name: 'Preentrenados',
+        about: 'Los agentes se saben todos los trucos desde el primer día.',
+      },
+      guild: { name: 'Escalado', about: 'Sitio para cuatro agentes más en cada juego.' },
+      inForm: {
+        name: 'Siempre activo',
+        about: 'El contexto sigue fresco y la caché sigue caliente.',
+      },
+      renown: { name: 'Sobreparametrizado', about: 'El doble de parámetros.' },
+      echo: { name: 'Recursión', about: 'Los ganchos pueden dar vueltas en círculo, dos veces.' },
+    } satisfies Record<Perk, { name: string; about: string }>,
+  },
+  gallery: {
+    heading: 'Memoria',
+    about: 'Recuerda un dibujo y píntalo, o déjaselo a un agente. Se queda para siempre.',
+    next: 'Siguiente recuerdo',
+    price: (plates) => `${price(plates)} píxeles`,
+    of: (set) => `de ${set}`,
+    easel: 'Está volviendo',
+    empty: 'Olvidado',
+    needs: (size) => `Necesita dibujos de ${size}`,
+    all: (rule) => `Los seis: ${rule}`,
+    sets: {
+      odds: {
+        name: 'Cachivaches',
+        effect: gains('en tableros a mano'),
+        all: 'los errores no cortan tu racha.',
+        pictures: ['Corazón', 'Casa', 'Paraguas', 'Barco', 'Fantasma', 'Lámpara'],
+      },
+      garden: {
+        name: 'Jardín',
+        effect: gains('de todos los agentes'),
+        all: 'dos agentes más en cada juego.',
+        pictures: ['Manzana', 'Abeto', 'Tulipán', 'Mariposa', 'Cactus', 'Bellota'],
+      },
+      animals: {
+        name: 'Animales',
+        effect: gains('velocidad de los copilotos'),
+        all: 'las herramientas que se gastan sirven una vez más por tablero.',
+        pictures: ['Gato', 'Conejo', 'Pato', 'Búho', 'Rana', 'Elefante'],
+      },
+      sea: {
+        name: 'Mar',
+        effect: (now, next) =>
+          now === 0
+            ? `Los agentes siguen ${duration(next)} más mientras no estás`
+            : `Los agentes siguen ${duration(now)}${now === next ? '' : ` → ${duration(next)}`} más mientras no estás`,
+        all: 'tus agentes no paran nunca.',
+        pictures: ['Pez', 'Ballena', 'Cangrejo', 'Pulpo', 'Ancla', 'Velero'],
+      },
+      sky: {
+        name: 'Cielo',
+        effect: gains('por cada parámetro'),
+        all: 'lo que ganas cuenta doble para los parámetros.',
+        pictures: ['Luna', 'Sol', 'Cohete', 'Globo', 'Lluvia', 'Avión'],
+      },
+      town: {
+        name: 'Pueblo',
+        effect: gains('en todo'),
+        all: 'las herramientas que ya tuviste son gratis.',
+        pictures: ['Castillo', 'Faro', 'Tren', 'Molino', 'Café', 'Reloj'],
+      },
+    } satisfies Record<Set, { name: string; effect: Effect; all: string; pictures: string[] }>,
+  },
+}
+
+export default words

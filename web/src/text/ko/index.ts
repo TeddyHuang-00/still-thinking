@@ -689,6 +689,7 @@ const words: Text = {
   games,
   place: (game, number) => `${places[game]} #${number}`,
   lead: (name) => `${name}. `,
+  within: (name) => name,
   discard: {
     question: '아직 끝나지 않은 판을 버릴까요?',
     confirm: '버리기',

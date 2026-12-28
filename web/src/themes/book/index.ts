@@ -1,7 +1,9 @@
 import './fonts.css'
 import './look.css'
 import { MediaQuery } from 'svelte/reactivity'
+import besleyAccents from './fonts/besley-accents.woff2?url'
 import besley from './fonts/besley.woff2?url'
+import franklinAccents from './fonts/libre-franklin-accents.woff2?url'
 import franklin from './fonts/libre-franklin.woff2?url'
 import mincho from './fonts/mincho-1.woff2?url'
 import myeongjo from './fonts/myeongjo-1.woff2?url'
@@ -26,6 +28,9 @@ const wide = new MediaQuery('(min-width: 72rem)')
  * Puzzles from a printer that fills endless paper: black ink and one spot colour per
  * game. At night, the same on a screen.
  */
+/** What some languages add to the letters of English. */
+const accents = [besleyAccents, franklinAccents]
+
 const book: Theme = {
   id: 'book',
   fonts: {
@@ -109,6 +114,9 @@ const book: Theme = {
       load: () => import('./fonts/myeongjo.css'),
       files: [myeongjo],
     },
+    es: { files: accents },
+    de: { files: accents },
+    fr: { files: accents },
   },
   files: () => [besley, franklin],
   miniatures: () => import('./miniatures'),

@@ -738,6 +738,8 @@ const words = {
   place: (game: GameId, number: number) => `${places[game]} #${number}`,
   /** Leads up to a sentence about something. */
   lead: (name: string) => `${name}. `,
+  /** A name in the middle of a line. German has capitals there, too. */
+  within: (name: string) => name.toLowerCase(),
   discard: {
     question: 'Discard this unfinished board?',
     confirm: 'Discard it',

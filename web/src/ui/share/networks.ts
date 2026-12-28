@@ -79,6 +79,9 @@ const usual: Record<Language, (keyof typeof networks)[]> = {
   zh: ['weibo', 'qzone', 'x', 'telegram', 'reddit'],
   ja: ['x', 'line', 'bluesky', 'threads', 'facebook'],
   ko: ['x', 'threads', 'facebook', 'telegram', 'reddit'],
+  es: ['whatsapp', 'x', 'facebook', 'telegram', 'reddit', 'bluesky', 'threads', 'mastodon'],
+  de: ['whatsapp', 'reddit', 'mastodon', 'bluesky', 'x', 'facebook', 'telegram', 'threads'],
+  fr: ['whatsapp', 'x', 'bluesky', 'mastodon', 'reddit', 'facebook', 'threads', 'telegram'],
 }
 
 export const networksFor = (language: Language): Network[] =>

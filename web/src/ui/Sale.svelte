@@ -70,7 +70,7 @@
     {#each costs(price) as resource (resource)}
       <b style:--accent="var(--{madeBy[resource]}-accent)">
         {text.price(price[resource])}
-        {text.stock[resource].toLowerCase()}
+        {text.within(text.stock[resource])}
       </b>
     {:else}
       <b>{words.free}</b>

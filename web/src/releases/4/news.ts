@@ -7,7 +7,15 @@ import Toybox from '../../themes/previews/Toybox.svelte'
 import type { News } from '../news'
 
 const news: News = {
-  name: { en: 'Dress code', zh: '代码的新衣', ja: 'ドレスコード', ko: '드레스 코드' },
+  name: {
+    en: 'Dress code',
+    zh: '代码的新衣',
+    ja: 'ドレスコード',
+    ko: '드레스 코드',
+    es: 'Código de vestimenta',
+    de: 'Dresscode',
+    fr: 'Code vestimentaire',
+  },
   date: '2026-12-28',
   items: [
     {
@@ -30,6 +38,18 @@ const news: News = {
           heading: '정원',
           body: '종이를 오려 만든 사계절이에요. 코드를 쓰지 않는 분들을 위해 모든 걸 쉬운 말로 해요.',
         },
+        es: {
+          heading: 'Un jardín',
+          body: 'Recortado en papel, en cuatro estaciones. Lo dice todo con palabras sencillas, para quien no escribe código.',
+        },
+        de: {
+          heading: 'Ein Garten',
+          body: 'Aus Papier geschnitten, in vier Jahreszeiten. Er sagt alles in einfachen Worten, für alle, die keinen Code schreiben.',
+        },
+        fr: {
+          heading: 'Un jardin',
+          body: 'Découpé dans du papier, en quatre saisons. Il dit tout avec des mots simples, pour qui n’écrit pas de code.',
+        },
       },
     },
     {
@@ -48,6 +68,18 @@ const news: News = {
         ko: {
           heading: '장난감 상자',
           body: '오래된 책상 위의 나무, 펠트, 구슬. 여기서도 쉬운 말을 써요.',
+        },
+        es: {
+          heading: 'Una caja de juguetes',
+          body: 'Madera, fieltro y canicas sobre una mesa vieja. Aquí también las palabras son sencillas.',
+        },
+        de: {
+          heading: 'Eine Spielkiste',
+          body: 'Holz, Filz und Murmeln auf einem alten Tisch. Auch hier sind die Worte einfach.',
+        },
+        fr: {
+          heading: 'Un coffre à jouets',
+          body: 'Du bois, du feutre et des billes sur une vieille table. Ici aussi, les mots sont simples.',
         },
       },
     },
@@ -68,6 +100,18 @@ const news: News = {
           heading: '필름 한 통',
           body: '판이 라이트 테이블이나 암실에서 천천히 현상돼요. 컬러로도, 흑백으로도요.',
         },
+        es: {
+          heading: 'Un carrete de fotos',
+          body: 'Tableros que se revelan sobre una mesa de luz, o en el cuarto oscuro. En color, o en blanco y negro.',
+        },
+        de: {
+          heading: 'Eine Rolle Film',
+          body: 'Felder, die sich auf dem Leuchttisch entwickeln, oder in der Dunkelkammer. In Farbe oder in Schwarz-Weiß.',
+        },
+        fr: {
+          heading: 'Une pellicule',
+          body: 'Des grilles qui se développent sur une table lumineuse, ou dans la chambre noire. En couleurs, ou en noir et blanc.',
+        },
       },
     },
     {
@@ -84,6 +128,18 @@ const news: News = {
           body: 'どのゲームもファイルひとつ。遠くから見れば仕事中です。',
         },
         ko: { heading: '코드 에디터', body: '게임마다 파일 하나예요. 멀리서 보면 일하는 것 같죠.' },
+        es: {
+          heading: 'Un editor de código',
+          body: 'Cada juego es un archivo, y de lejos parece que trabajas.',
+        },
+        de: {
+          heading: 'Ein Code-Editor',
+          body: 'Jedes Spiel ist eine Datei, und von Weitem sieht es nach Arbeit aus.',
+        },
+        fr: {
+          heading: 'Un éditeur de code',
+          body: 'Chaque jeu est un fichier, et de loin, on dirait du travail.',
+        },
       },
     },
     {
@@ -94,6 +150,18 @@ const news: News = {
         zh: { heading: '论文主题', body: '每一盘都是一张插图，每一胜都有显著性。' },
         ja: { heading: '論文', body: '盤面はすべて図で、勝利はすべて有意です。' },
         ko: { heading: '논문', body: '모든 판은 그림이고, 모든 승리는 유의미해요.' },
+        es: {
+          heading: 'Un artículo',
+          body: 'Cada tablero es una figura, y cada victoria es significativa.',
+        },
+        de: {
+          heading: 'Ein Paper',
+          body: 'Jedes Feld ist eine Abbildung, und jeder Sieg ist signifikant.',
+        },
+        fr: {
+          heading: 'Un article',
+          body: 'Chaque grille est une figure, et chaque victoire est significative.',
+        },
       },
     },
     {
@@ -111,6 +179,18 @@ const news: News = {
         ko: {
           heading: '아니면 운에 맡기기',
           body: '메뉴의 ‘모양’에서 랜덤을 고르면 열 때마다 다른 테마가 나와요.',
+        },
+        es: {
+          heading: 'O que decida el azar',
+          body: 'Al azar, en el menú, dentro de Aspecto, elige otro tema en cada visita.',
+        },
+        de: {
+          heading: 'Oder dem Zufall überlassen',
+          body: 'Zufall, im Menü unter Aussehen, wählt bei jedem Besuch ein anderes Design.',
+        },
+        fr: {
+          heading: 'Ou laisser faire le hasard',
+          body: 'Au hasard, dans le menu sous Apparence, choisit un autre thème à chaque visite.',
         },
       },
     },

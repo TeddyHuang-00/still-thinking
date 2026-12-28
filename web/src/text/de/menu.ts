@@ -1,0 +1,232 @@
+import type { SaveProblem } from '../../engine/protocol'
+import type { MenuWords } from '../en/menu'
+import { problems } from '.'
+
+const cursor = {
+  name: 'Cursor',
+  of: { block: 'Block', bar: 'Strich', underscore: 'Unterstrich' },
+}
+
+const words: MenuWords = {
+  theme: 'Design',
+  themes: {
+    book: 'Ausdruck',
+    terminal: 'Terminal',
+    crt: 'CRT',
+    editor: 'Editor',
+    research: 'Paper',
+    garden: 'Garten',
+    toybox: 'Spielkiste',
+    film: 'Film',
+    random: 'Zufall',
+  },
+  look: 'Farben',
+  looks: {
+    book: {
+      palettes: { light: 'Papier', dark: 'Bildschirm' },
+      options: {
+        paper: { name: 'Muster', of: { blank: 'Blanko', dotted: 'Punkte', squared: 'Karos' } },
+        holes: { name: 'Löcher an den Rändern' },
+      },
+    },
+    terminal: {
+      palettes: { light: 'Hell', dark: 'Dunkel' },
+      options: {
+        transparency: { name: 'Transparenz' },
+        background: {
+          name: 'Hintergrund',
+          of: { moving: 'Bewegt', still: 'Still', none: 'Keiner' },
+        },
+        cursor,
+      },
+    },
+    crt: {
+      palettes: { green: 'Grün', amber: 'Bernstein' },
+      options: {
+        scanlines: { name: 'Bildzeilen' },
+        corners: { name: 'Dunkle Ecken' },
+        glow: { name: 'Leuchten' },
+        cursor,
+      },
+    },
+    editor: {
+      palettes: { light: 'Hell', dark: 'Dunkel' },
+      options: {
+        style: { name: 'Stil', of: { panels: 'Flächen', islands: 'Inseln' } },
+        size: { name: 'Schriftgröße', of: { small: 'Klein', medium: 'Mittel', large: 'Groß' } },
+        numbers: { name: 'Zeilennummern' },
+        cursor,
+      },
+      panes: {
+        explorer: 'Explorer',
+        project: 'Projekt',
+        shop: 'Erweiterungen',
+        plugins: 'Plugins',
+        controls: 'Steuerung',
+        agents: 'Agenten',
+        notes: 'Notizen',
+        terminal: 'Terminal',
+        training: 'Training',
+        skills: 'Skills',
+        memory: 'Gedächtnis',
+        handover: 'Übergabe',
+      },
+    },
+    research: {
+      palettes: { light: 'Hell', dark: 'Dunkel' },
+      options: {
+        map: {
+          name: 'Farbskala',
+          of: { viridis: 'Viridis', magma: 'Magma', cividis: 'Cividis', blues: 'Blautöne' },
+        },
+        curve: { name: 'Einnahmenkurve' },
+        lines: { name: 'Zeilennummern' },
+      },
+      panes: {
+        figure: 'Abbildung',
+        table: 'Tabelle',
+        lead: ': ',
+        controls: 'Steuerung',
+        shop: 'Werkzeuge und Upgrades.',
+        income: 'Einnahmen der letzten Minute.',
+        time: 'Zeit (s)',
+        keywords: 'Stichwörter: ',
+        comma: ', ',
+        verdicts: [
+          'Wird begutachtet.',
+          'Reviewer 1: annehmen.',
+          'Reviewer 2: klar ablehnen.',
+          'Erwiderung abgeschickt.',
+          'Reviewer 2: eher ablehnen.',
+          'Reviewer 2: Ich bin immer noch dagegen, aber gut.',
+          'Als Poster angenommen.',
+        ],
+        equal: '* Du und deine Agenten haben zu gleichen Teilen beigetragen.',
+      },
+    },
+    garden: {
+      palettes: { light: 'Tag', dark: 'Nacht' },
+      options: {
+        season: {
+          name: 'Jahreszeit',
+          of: { spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter' },
+        },
+        breeze: { name: 'Eine leichte Brise' },
+        words: { name: 'Einfache Worte' },
+      },
+    },
+    toybox: {
+      palettes: { light: 'Tageslicht', dark: 'Lampenlicht' },
+      options: {
+        felt: { name: 'Filz', of: { green: 'Grün', blue: 'Blau', red: 'Rot', grey: 'Grau' } },
+        wood: { name: 'Tisch', of: { oak: 'Eiche', walnut: 'Nussbaum', white: 'Weiß' } },
+        words: { name: 'Einfache Worte' },
+      },
+    },
+    film: {
+      palettes: { light: 'Leuchttisch', dark: 'Dunkelkammer' },
+      options: {
+        style: { name: 'Film', of: { vivid: 'Kräftige Farben', mono: 'Schwarz-Weiß' } },
+        leaks: { name: 'Lichteinfall' },
+        words: { name: 'Einfache Worte' },
+      },
+    },
+  },
+  numbers: 'Große Zahlen',
+  notations: {
+    short: 'Kurz',
+    names: 'Namen',
+    scientific: 'Wissenschaftlich',
+    engineering: 'Technisch',
+    letters: 'Buchstaben',
+  },
+  tabs: { look: 'Aussehen', sound: 'Ton', keys: 'Tasten', save: 'Spielstand', about: 'Über' },
+  keys: 'Tasten',
+  keysAbout: 'In den Regeln jedes Spiels stehen auch seine Werkzeuge.',
+  anywhere: 'Überall',
+  global: [
+    ['?', 'Spielregeln'],
+    ['[ ]', 'vorige oder nächste Seite'],
+    ['M', 'Ton an oder aus'],
+  ],
+  sound: 'Ton',
+  music: 'Musik',
+  effects: 'Effekte',
+  silent: 'Der Stummmodus schaltet auch das Spiel stumm.',
+  background: 'Musik im Hintergrund',
+  backgroundNote: 'Sie spielt weiter, während du in einem anderen Tab bist',
+  story:
+    'Für alle, die auf eine Antwort warten: Löse ein paar Rätsel, während deine KI noch nachdenkt. Oder lass die Agenten ran.',
+  privacy: 'Keine Werbung, kein Tracking, kein Konto. Dein Spiel bleibt in diesem Browser.',
+  source: 'Kostenlos und quelloffen, unter der MIT-Lizenz.',
+  code: 'Quellcode',
+  version: (number) => `Version ${number}`,
+  commit: (short) => `Der Quellcode dieser Version, ${short}`,
+  news: {
+    heading: 'Neuigkeiten',
+    all: 'Neuigkeiten ansehen',
+    next: 'Weiter',
+    done: 'Los geht’s',
+    tryIt: 'Ausprobieren',
+    back: 'Zurückwechseln',
+    page: (at, all) => `${at} von ${all}`,
+  },
+  report: {
+    tabs: { problem: 'Ein Problem', words: 'Bessere Worte' },
+    problem:
+      'Das öffnet ein Formular auf GitHub, wo du ein Konto brauchst. Deine Seite und dein Spielstand sind schon eingetragen, damit andere genau das sehen, was du siehst.',
+    long: 'Dein Spielstand ist zu lang für einen Link und wird deshalb kopiert. Füg ihn in das Formular ein.',
+    words:
+      'Diese Übersetzung ist neu, und noch hat sie niemand mit Deutsch als Muttersprache geprüft. Klingt etwas schief oder ist es einfach falsch? Das öffnet ein Formular auf GitHub, wo du ein Konto brauchst. Sprache und Seite sind schon eingetragen.',
+    suggest: 'Klingt etwas schief?',
+    language: 'Sprache',
+    where: 'Seite',
+    version: 'Version',
+    setup: 'Umgebung',
+    go: 'Zu GitHub',
+  },
+  save: {
+    heading: 'Dein Spielstand',
+    about: 'Das Spiel speichert sich nach jedem Zug in diesem Browser.',
+    copy: 'Spielstand kopieren',
+    paste: 'Hier einen Spielstand einfügen',
+    load: 'Mein Spiel damit ersetzen',
+    refused: (problem: SaveProblem) => `Es wurde nichts ersetzt. ${problems[problem]}.`,
+    startOver: 'Von vorn beginnen …',
+    confirm: 'Alles löschen und von vorn beginnen',
+    file: {
+      why: 'Browser vergessen aber manches. Lass das Spiel eine Kopie in einer deiner Dateien führen, dann geht nichts verloren.',
+      create: 'Kopie in einer Datei führen',
+      choose: 'Vorhandene Datei nehmen',
+      kept: (file, at) => `Alle 30 Sekunden nach ${file} kopiert, zuletzt um ${at}.`,
+      stop: 'Nicht mehr kopieren',
+      asleep: (file) => `Der Browser möchte, dass du ${file} noch einmal erlaubst.`,
+      allow: 'Erlauben',
+      differs: (file) => `In ${file} steckt ein anderes Spiel. Kopiert wird erst, wenn du wählst.`,
+      compare: 'Wählen',
+      lost: (file) =>
+        `${file} ist weg oder lässt sich nicht beschreiben. In diesem Browser ist dein Spiel weiterhin sicher.`,
+      refused: (problem) =>
+        `Diese Datei wurde nicht genommen. ${problem === 'unusable' ? 'Der Browser kann sie nicht beschreiben' : problems[problem]}.`,
+      download: 'Kopie herunterladen',
+      open: 'Kopie öffnen …',
+      suggest: 'Nur dieser Browser hat dein Spiel. Eine Kopie in einer Datei führen?',
+      later: 'Jetzt nicht',
+    },
+    versus: {
+      heading: 'Welches Spiel geht weiter?',
+      about: (file) =>
+        `In diesem Browser und in ${file} stecken verschiedene Spiele. Das andere wird ersetzt.`,
+      here: 'In diesem Browser',
+      there: 'In der Datei',
+      parameters: 'Parameter',
+      version: 'Version',
+      generation: 'Generation',
+      open: 'Spielzeit',
+      at: 'Zuletzt gespielt',
+      keep: 'Damit weiterspielen',
+    },
+  },
+}
+
+export default words

@@ -3,7 +3,15 @@ import Leaving from './Leaving.svelte'
 import Wires from './Wires.svelte'
 
 const news: News = {
-  name: { en: 'Chain reaction', zh: '连锁反应', ja: '連鎖反応', ko: '연쇄 반응' },
+  name: {
+    en: 'Chain reaction',
+    zh: '连锁反应',
+    ja: '連鎖反応',
+    ko: '연쇄 반응',
+    es: 'Reacción en cadena',
+    de: 'Kettenreaktion',
+    fr: 'Réaction en chaîne',
+  },
   date: '2026-12-27',
   items: [
     {
@@ -26,6 +34,18 @@ const news: News = {
           heading: '새 게임: 화살표',
           body: '모든 화살표를 판 밖으로 날려 보내세요. 하나가 다음 하나를 풀어 줄 때 가장 많이 벌어요.',
         },
+        es: {
+          heading: 'Un juego nuevo: Flechas',
+          body: 'Saca todas las flechas del tablero. Paga más cuando cada una libera a la siguiente.',
+        },
+        de: {
+          heading: 'Ein neues Spiel: Pfeile',
+          body: 'Schick jeden Pfeil vom Feld. Am meisten bringt es, wenn jeder den nächsten befreit.',
+        },
+        fr: {
+          heading: 'Un nouveau jeu, Flèches',
+          body: 'Fais partir toutes les flèches de la grille. Ça rapporte le plus quand chacune libère la suivante.',
+        },
       },
     },
     {
@@ -47,6 +67,18 @@ const news: News = {
         ko: {
           heading: '훅',
           body: '화살표로 벌면 나만의 규칙을 만들 수 있어요. 이 게임에서 이기면 저 게임에서 무슨 일이 일어나요.',
+        },
+        es: {
+          heading: 'Ganchos',
+          body: 'Flechas paga tus propias reglas. Gana en un juego, y algo ocurre en otro.',
+        },
+        de: {
+          heading: 'Hooks',
+          body: 'Pfeile bezahlt eigene Regeln. Gewinn in einem Spiel, und in einem anderen passiert etwas.',
+        },
+        fr: {
+          heading: 'Des hooks',
+          body: 'Flèches finance tes propres règles. Gagne dans un jeu, et il se passe quelque chose dans un autre.',
         },
       },
     },

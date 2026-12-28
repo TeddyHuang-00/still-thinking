@@ -10,6 +10,9 @@ const news: News = {
     zh: '终端速度',
     ja: '終端速度',
     ko: '터미널 속도',
+    es: 'Velocidad terminal',
+    de: 'Terminalgeschwindigkeit',
+    fr: 'Vitesse terminale',
   },
   date: '2026-12-27',
   items: [
@@ -33,6 +36,18 @@ const news: News = {
           heading: '새로운 스킬 열두 가지',
           body: '어떻게 하든 어울리는 게 있어요. 아무도 그리워하지 않을 클릭을 대신해 주고, 대부분은 다시 끌 수 있어요.',
         },
+        es: {
+          heading: 'Doce habilidades nuevas',
+          body: 'Hay para todas las formas de jugar. Se encargan de los clics que nadie echará de menos, y casi todas se pueden volver a desactivar.',
+        },
+        de: {
+          heading: 'Zwölf neue Skills',
+          body: 'Für jede Art zu spielen ist etwas dabei. Sie übernehmen die Klicks, die niemand vermissen wird, und die meisten lassen sich wieder ausschalten.',
+        },
+        fr: {
+          heading: 'Douze nouvelles compétences',
+          body: 'Il y en a pour toutes les façons de jouer. Elles se chargent des clics que personne ne regrettera, et la plupart peuvent être désactivées.',
+        },
       },
     },
     {
@@ -52,6 +67,18 @@ const news: News = {
           heading: '터미널',
           body: '탭, 분할 창, 명령줄까지. 어차피 하루 종일 거기 사는 분들께.',
         },
+        es: {
+          heading: 'Una terminal',
+          body: 'Pestañas, paneles y una línea de comandos, para quien ya vive en una.',
+        },
+        de: {
+          heading: 'Ein Terminal',
+          body: 'Tabs, geteilte Fenster und eine Befehlszeile, für alle, die ohnehin darin wohnen.',
+        },
+        fr: {
+          heading: 'Un terminal',
+          body: 'Des onglets, des volets et une ligne de commande, pour qui y vit déjà.',
+        },
       },
     },
     {
@@ -68,6 +95,18 @@ const news: News = {
           body: '色はひとつだけ。すべてが文字でできています。',
         },
         ko: { heading: '훨씬 오래된 터미널', body: '색은 하나뿐이고, 모든 게 글자로 되어 있어요.' },
+        es: {
+          heading: 'Una terminal mucho más vieja',
+          body: 'Un solo color, y todo está hecho de caracteres.',
+        },
+        de: {
+          heading: 'Ein viel älteres Terminal',
+          body: 'Nur eine Farbe, und alles besteht aus Zeichen.',
+        },
+        fr: {
+          heading: 'Un terminal bien plus vieux',
+          body: 'Une seule couleur, et tout est fait de caractères.',
+        },
       },
     },
     {
@@ -88,6 +127,18 @@ const news: News = {
         ko: {
           heading: '타자로 하는 게임',
           body: '두 테마 모두 명령으로 무엇이든 할 수 있어요. help부터 시작하세요. 거기에 없는 것도 있어요.',
+        },
+        es: {
+          heading: 'Jugar tecleando',
+          body: 'En ambas, los comandos pueden con todo. Empieza por help. No están todos ahí.',
+        },
+        de: {
+          heading: 'Spielen durch Tippen',
+          body: 'In beiden können Befehle alles. Fang mit help an. Nicht alle stehen dort.',
+        },
+        fr: {
+          heading: 'Jouer au clavier',
+          body: 'Dans les deux, les commandes savent tout faire. Commence par help. Elles n’y sont pas toutes.',
         },
       },
     },

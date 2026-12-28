@@ -59,7 +59,7 @@ const onSale = (page: PageId): Offer[] =>
 
 const priceOf = (price: Stock) =>
   costs(price)
-    .map((name) => `${text.price(price[name])} ${text.stock[name].toLowerCase()}`)
+    .map((name) => `${text.price(price[name])} ${text.within(text.stock[name])}`)
     .join(' + ') || text.shop.free
 
 /** Finds something on sale by its short name, or by the one on its button. */
@@ -216,7 +216,7 @@ export function general(shell: Shell): Command[] {
           rows(
             known.map((name) => ({
               run: `cd ${folders[games.find((game) => makes[game] === name)!]}`,
-              name: text.stock[name].toLowerCase(),
+              name: text.within(text.stock[name]),
               about: text.amount(stock[name]),
               note: text.rate(rates[name]),
             })),

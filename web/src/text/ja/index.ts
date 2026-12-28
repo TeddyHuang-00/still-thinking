@@ -700,6 +700,7 @@ const words: Text = {
   games,
   place: (game, number) => `${places[game]} #${number}`,
   lead: (name) => `${name}。`,
+  within: (name) => name,
   discard: {
     question: '途中の盤面を捨てますか？',
     confirm: '捨てる',

@@ -12,7 +12,15 @@ import { plainly, type Instead, type Plain, type Word } from './plain'
 import { setShellWords } from './shell'
 
 /** Every language by its own name. To add one, name it here and give it a folder. */
-export const languages = { en: 'English', zh: '简体中文', ja: '日本語', ko: '한국어' }
+export const languages = {
+  en: 'English',
+  zh: '简体中文',
+  ja: '日本語',
+  ko: '한국어',
+  es: 'Español',
+  de: 'Deutsch',
+  fr: 'Français',
+}
 
 export type Language = keyof typeof languages
 

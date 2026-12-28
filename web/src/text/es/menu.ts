@@ -1,0 +1,241 @@
+import type { SaveProblem } from '../../engine/protocol'
+import type { MenuWords } from '../en/menu'
+import { problems } from '.'
+
+const cursor = {
+  name: 'Cursor',
+  of: { block: 'Bloque', bar: 'Barra', underscore: 'Subrayado' },
+}
+
+const words: MenuWords = {
+  theme: 'Tema',
+  themes: {
+    book: 'Impreso',
+    terminal: 'Terminal',
+    crt: 'CRT',
+    editor: 'Editor',
+    research: 'Artículo',
+    garden: 'Jardín',
+    toybox: 'Juguetes',
+    film: 'Carrete',
+    random: 'Al azar',
+  },
+  look: 'Colores',
+  looks: {
+    book: {
+      palettes: { light: 'Papel', dark: 'Pantalla' },
+      options: {
+        paper: { name: 'Trama', of: { blank: 'Lisa', dotted: 'Puntos', squared: 'Cuadros' } },
+        holes: { name: 'Agujeros en los bordes' },
+      },
+    },
+    terminal: {
+      palettes: { light: 'Claro', dark: 'Oscuro' },
+      options: {
+        transparency: { name: 'Transparencia' },
+        background: {
+          name: 'Fondo',
+          of: { moving: 'En movimiento', still: 'Quieto', none: 'Ninguno' },
+        },
+        cursor,
+      },
+    },
+    crt: {
+      palettes: { green: 'Verde', amber: 'Ámbar' },
+      options: {
+        scanlines: { name: 'Líneas de barrido' },
+        corners: { name: 'Esquinas oscuras' },
+        glow: { name: 'Resplandor' },
+        cursor,
+      },
+    },
+    editor: {
+      palettes: { light: 'Claro', dark: 'Oscuro' },
+      options: {
+        style: { name: 'Estilo', of: { panels: 'Paneles', islands: 'Islas' } },
+        size: {
+          name: 'Tamaño del texto',
+          of: { small: 'Pequeño', medium: 'Mediano', large: 'Grande' },
+        },
+        numbers: { name: 'Números de línea' },
+        cursor,
+      },
+      panes: {
+        explorer: 'Explorador',
+        project: 'Proyecto',
+        shop: 'Extensiones',
+        plugins: 'Plugins',
+        controls: 'Controles',
+        agents: 'Agentes',
+        notes: 'Notas',
+        terminal: 'Terminal',
+        training: 'Entrenamiento',
+        skills: 'Habilidades',
+        memory: 'Memoria',
+        handover: 'Relevo',
+      },
+    },
+    research: {
+      palettes: { light: 'Claro', dark: 'Oscuro' },
+      options: {
+        map: {
+          name: 'Mapa de color',
+          of: { viridis: 'Viridis', magma: 'Magma', cividis: 'Cividis', blues: 'Azules' },
+        },
+        curve: { name: 'Curva de ingresos' },
+        lines: { name: 'Números de línea' },
+      },
+      panes: {
+        figure: 'Figura',
+        table: 'Tabla',
+        lead: '. ',
+        controls: 'Controles',
+        shop: 'Herramientas y mejoras.',
+        income: 'Ingresos del último minuto.',
+        time: 'Tiempo (s)',
+        keywords: 'Palabras clave: ',
+        comma: ', ',
+        verdicts: [
+          'En revisión.',
+          'Revisor 1: aceptar.',
+          'Revisor 2: rechazar de plano.',
+          'Réplica enviada.',
+          'Revisor 2: rechazar, sin mucha fe.',
+          'Revisor 2: sigo sin estar de acuerdo, pero bueno.',
+          'Aceptado como póster.',
+        ],
+        equal: '* Contribución a partes iguales: tú y tus agentes.',
+      },
+    },
+    garden: {
+      palettes: { light: 'Día', dark: 'Noche' },
+      options: {
+        season: {
+          name: 'Estación',
+          of: { spring: 'Primavera', summer: 'Verano', autumn: 'Otoño', winter: 'Invierno' },
+        },
+        breeze: { name: 'Una brisa ligera' },
+        words: { name: 'Palabras sencillas' },
+      },
+    },
+    toybox: {
+      palettes: { light: 'Luz de día', dark: 'Luz de lámpara' },
+      options: {
+        felt: { name: 'Fieltro', of: { green: 'Verde', blue: 'Azul', red: 'Rojo', grey: 'Gris' } },
+        wood: { name: 'Mesa', of: { oak: 'Roble', walnut: 'Nogal', white: 'Blanca' } },
+        words: { name: 'Palabras sencillas' },
+      },
+    },
+    film: {
+      palettes: { light: 'Mesa de luz', dark: 'Cuarto oscuro' },
+      options: {
+        style: { name: 'Carrete', of: { vivid: 'Color vivo', mono: 'Blanco y negro' } },
+        leaks: { name: 'Fugas de luz' },
+        words: { name: 'Palabras sencillas' },
+      },
+    },
+  },
+  numbers: 'Números grandes',
+  notations: {
+    short: 'Cortos',
+    names: 'Nombres',
+    scientific: 'Científica',
+    engineering: 'Ingeniería',
+    letters: 'Letras',
+  },
+  tabs: {
+    look: 'Aspecto',
+    sound: 'Sonido',
+    keys: 'Teclas',
+    save: 'Partida',
+    about: 'Acerca de',
+  },
+  keys: 'Teclas',
+  keysAbout: 'Las reglas de cada juego también muestran sus herramientas.',
+  anywhere: 'En todas partes',
+  global: [
+    ['?', 'cómo se juega'],
+    ['[ ]', 'página anterior o siguiente'],
+    ['M', 'sonido sí o no'],
+  ],
+  sound: 'Sonido',
+  music: 'Música',
+  effects: 'Efectos',
+  silent: 'El modo silencio también silencia el juego.',
+  background: 'Música de fondo',
+  backgroundNote: 'Sigue sonando mientras estás en otra pestaña',
+  story:
+    'Para quien espera una respuesta: resuelve unos puzles mientras tu IA sigue pensando. O déjaselos a los agentes.',
+  privacy: 'Sin anuncios, sin rastreo, sin cuenta. Tu partida se queda en este navegador.',
+  source: 'Gratis y de código abierto, con licencia MIT.',
+  code: 'Código fuente',
+  version: (number) => `Versión ${number}`,
+  commit: (short) => `El código fuente de esta versión, ${short}`,
+  news: {
+    heading: 'Novedades',
+    all: 'Ver las novedades',
+    next: 'Siguiente',
+    done: 'A jugar',
+    tryIt: 'Probarlo',
+    back: 'Volver al de antes',
+    page: (at, all) => `${at} de ${all}`,
+  },
+  report: {
+    tabs: { problem: 'Un problema', words: 'Mejor dicho' },
+    problem:
+      'Se abrirá un formulario en GitHub, donde necesitas una cuenta. Ya incluye tu página y tu partida, para que otros vean lo mismo que tú.',
+    long: 'Tu partida es demasiado larga para un enlace, así que se copiará. Pégala en el formulario.',
+    words:
+      'Esta traducción es nueva y nadie que hable español de nacimiento la ha revisado aún. ¿Algo suena raro o está mal? Se abrirá un formulario en GitHub, donde necesitas una cuenta. Ya incluye el idioma y la página.',
+    suggest: '¿Algo suena raro?',
+    language: 'Idioma',
+    where: 'Página',
+    version: 'Versión',
+    setup: 'Entorno',
+    go: 'Ir a GitHub',
+  },
+  save: {
+    heading: 'Tu partida',
+    about: 'El juego se guarda solo en este navegador después de cada jugada.',
+    copy: 'Copiar la partida',
+    paste: 'Pega aquí una partida',
+    load: 'Reemplazar la mía por esta',
+    refused: (problem: SaveProblem) => `No se ha reemplazado nada: ${problems[problem]}.`,
+    startOver: 'Empezar de cero…',
+    confirm: 'Borrarlo todo y empezar de cero',
+    file: {
+      why: 'Pero los navegadores olvidan cosas. Deja que el juego guarde una copia en un archivo tuyo y no se perderá nada.',
+      create: 'Guardar una copia en un archivo',
+      choose: 'Usar un archivo que ya tengo',
+      kept: (file, at) => `Copiado en ${file} cada 30 segundos, la última vez a las ${at}.`,
+      stop: 'Dejar de copiar',
+      asleep: (file) => `El navegador quiere que vuelvas a permitir ${file}.`,
+      allow: 'Permitirlo',
+      differs: (file) => `En ${file} hay otra partida. No se copiará nada hasta que elijas.`,
+      compare: 'Elegir',
+      lost: (file) =>
+        `${file} ya no está o no se puede escribir. Tu partida sigue a salvo en este navegador.`,
+      refused: (problem) =>
+        `No se ha usado ese archivo: ${problem === 'unusable' ? 'el navegador no puede escribir en él' : problems[problem]}.`,
+      download: 'Descargar una copia',
+      open: 'Abrir una copia…',
+      suggest: 'Solo este navegador tiene tu partida. ¿Guardar una copia en un archivo?',
+      later: 'Ahora no',
+    },
+    versus: {
+      heading: '¿Qué partida sigue?',
+      about: (file) =>
+        `Este navegador y ${file} tienen partidas distintas. La que no elijas se reemplazará.`,
+      here: 'En este navegador',
+      there: 'En el archivo',
+      parameters: 'Parámetros',
+      version: 'Versión',
+      generation: 'Generación',
+      open: 'Tiempo de juego',
+      at: 'Última vez',
+      keep: 'Seguir con esta',
+    },
+  },
+}
+
+export default words

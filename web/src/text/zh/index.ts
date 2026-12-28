@@ -660,6 +660,7 @@ const words: Text = {
   },
   place: (game, number) => `${places[game]} #${number}`,
   lead: (name) => `${name}：`,
+  within: (name) => name,
   discard: {
     question: '这一盘还没玩完，要放弃吗？',
     confirm: '放弃',
