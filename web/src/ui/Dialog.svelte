@@ -49,8 +49,22 @@
     }
   })
 
-  /** Does nothing if the dialog was closed in the meantime. */
-  const close = () => dialog?.close()
+  let over = false
+
+  function end() {
+    if (over) return
+    over = true
+    onclose()
+  }
+
+  /**
+   * Does nothing if the dialog was closed in the meantime. The browser tells of it a
+   * little later, when the player may already have opened another one.
+   */
+  function close() {
+    dialog?.close()
+    end()
+  }
 
   function onclick(event: MouseEvent) {
     // The dialog fills its own box with content, so only its backdrop hits this.
@@ -62,7 +76,7 @@
 <dialog
   bind:this={dialog}
   class={[size, { steady, clear }]}
-  {onclose}
+  onclose={end}
   {onclick}
   aria-labelledby={id}
 >

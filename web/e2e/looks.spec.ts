@@ -90,3 +90,20 @@ test.describe('for those who would rather have less motion', () => {
     await expect(root(page)).toHaveAttribute('data-background', 'moving')
   })
 })
+
+test('a window that closes late doesn’t take the next one with it', async ({ page }) => {
+  await open(page)
+  await openMenu(page, 'Look')
+  // Both in the same moment, before the browser has told anybody that the first is closed.
+  await page.evaluate(() => {
+    const button = (name: string) =>
+      [...document.querySelectorAll('button')].find(
+        (one) => (one.ariaLabel ?? one.textContent.trim()) === name,
+      )!
+    button('Close').click()
+    button('Language').click()
+  })
+  await expect(page.getByRole('dialog', { name: 'Language' })).toBeVisible()
+  await page.waitForTimeout(300)
+  await expect(page.getByRole('dialog', { name: 'Language' })).toBeVisible()
+})
