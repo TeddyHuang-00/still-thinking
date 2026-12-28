@@ -30,7 +30,7 @@
   const lesson = $derived(lessons[card]!)
 </script>
 
-<div>
+<div class="nonogram-lesson">
   <span></span>
   {#each lesson.columns as clue, at (at)}<b>{clue}</b>{/each}
   {#each lesson.rows as clue, row (row)}

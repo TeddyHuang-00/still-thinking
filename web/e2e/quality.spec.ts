@@ -415,3 +415,53 @@ for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 
     }
   })
 }
+
+/** Pieces of a picture in a window that belong to something outside of that picture. */
+const escaped = () =>
+  [...document.querySelectorAll<HTMLElement>('dialog[open] :is(.picture, [data-tried]) *')]
+    .filter((box) => box instanceof HTMLElement && box.checkVisibility())
+    .filter((box) => getComputedStyle(box).position === 'absolute')
+    .filter((box) => !box.offsetParent?.closest('.picture, [data-tried]'))
+    .map((box) => `${box.className} in ${box.parentElement?.className}`)
+
+/** What is wider than the window that it is in. */
+const cramped = () => {
+  const dialog = document.querySelector('dialog[open]')!
+  const { left, right } = dialog.getBoundingClientRect()
+  const wide = [...dialog.querySelectorAll('*')].filter((box) => {
+    const at = box.getBoundingClientRect()
+    const cut = box.closest('.picture, svg')
+    return at.width > 0 && !cut && (at.left < left - 1 || at.right > right + 1)
+  })
+  return [dialog, ...wide]
+    .filter((box) => box !== dialog || dialog.scrollWidth > dialog.clientWidth)
+    .map((box) => `${box.tagName} ${box.className}`)
+}
+
+for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox']) {
+  test(`every window holds together, ${theme}`, async ({ page }) => {
+    await open(page, `/?theme=${theme}`)
+    await loadSave(page, busyGame({ owned: study }))
+    const dialog = page.locator('dialog[open]')
+    const check = async (name: string) => {
+      await expect(dialog).toBeVisible()
+      for (const faulty of [escaped, cramped, astray]) {
+        expect(await page.evaluate(faulty), name).toEqual([])
+      }
+      await page.keyboard.press('Escape')
+      await expect(dialog).toBeHidden()
+    }
+    for (const name of pages.slice(0, -1)) {
+      await go(page, name)
+      await page.getByRole('button', { name: 'How to play' }).click()
+      await check(name)
+    }
+    for (const name of ['Log', 'Language', 'Report a problem']) {
+      await page.getByRole('button', { name, exact: true }).click()
+      await check(name)
+    }
+    await openMenu(page, 'About')
+    await page.getByRole('button', { name: 'See what’s new' }).click()
+    await check('news')
+  })
+}

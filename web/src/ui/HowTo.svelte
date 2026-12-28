@@ -93,6 +93,7 @@
     border: var(--line-width) solid var(--line);
     border-radius: var(--radius);
     background: var(--surface);
+    overflow: hidden;
   }
 
   ol p {
@@ -108,6 +109,8 @@
     margin: 0 -1.25rem -1.25rem;
     padding: 0.75rem 1.25rem 1.25rem;
     background: linear-gradient(transparent, var(--background) 0.75rem);
+    /* Its end may fall between two pixels. */
+    box-shadow: 0 1px var(--background);
   }
 
   h3 {

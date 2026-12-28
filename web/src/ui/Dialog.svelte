@@ -38,6 +38,10 @@
   $effect(() => {
     const before = document.activeElement
     dialog?.showModal()
+    // A list that scrolls comes before the buttons, but nobody came for the list.
+    if (!document.activeElement?.matches('button, a, input, textarea')) {
+      dialog?.querySelector<HTMLElement>('button:enabled, a')?.focus()
+    }
     // It scrolls to what gets the focus, which may be the way out at the end.
     if (dialog) dialog.scrollTop = 0
     engine.pause()

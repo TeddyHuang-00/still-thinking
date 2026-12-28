@@ -43,6 +43,7 @@
   }
 
   span {
+    position: relative;
     display: grid;
     place-items: center;
     height: var(--cell);
@@ -63,13 +64,16 @@
   }
 
   s {
-    position: relative;
+    position: absolute;
+    display: grid;
+    inset: 0;
+    place-items: center;
     text-decoration: none;
   }
 
   s::after {
     position: absolute;
-    inset: 45% -30%;
+    inset: calc(50% - 1.5px) 12%;
     height: 3px;
     background: var(--danger);
     rotate: -20deg;

@@ -460,7 +460,14 @@
     calc(var(--side) * var(--cell)) no-repeat;
 }
 
-:root[data-theme='research'] .board.nonogram .row {
+:root[data-theme='research'] .nonogram-lesson {
+  --side: calc(4 * var(--cell) + 3 * var(--line-width));
+
+  background: url('./scene.svg') right bottom / var(--side) var(--side) no-repeat;
+}
+
+:root[data-theme='research'] .board.nonogram .row,
+:root[data-theme='research'] .nonogram-lesson .square {
   background: none;
 }
 

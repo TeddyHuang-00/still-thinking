@@ -70,7 +70,7 @@
     gap: 0.35rem 1rem;
     max-height: 12rem;
     margin-block: 0.5rem 0.75rem;
-    padding: 0;
+    padding: 0 0 0.25rem;
     list-style: none;
     overflow-y: auto;
     overscroll-behavior: contain;
