@@ -37,7 +37,7 @@ test('the last wish counts', async ({ page }) => {
   await open(page)
   let arrive = () => {}
   const arrived = new Promise<void>((resolve) => (arrive = resolve))
-  await page.route(/\.webp$/, async (route) => {
+  await page.route(/(wood|felt).*\.webp$/, async (route) => {
     await arrived
     await route.continue()
   })

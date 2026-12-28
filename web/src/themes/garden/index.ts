@@ -1,12 +1,15 @@
 import '../cosy/fonts.css'
 import '../cosy/look.css'
+import './fonts.css'
 import './look.css'
+import './paper.css'
 import { BODY, HAPPY, said, words } from '../cosy'
 import Desk from '../cosy/Desk.svelte'
-import fredoka from '../cosy/fonts/fredoka.woff2?url'
 import nunito from '../cosy/fonts/nunito.woff2?url'
 import happy from '../cosy/fonts/happy-1.woff2?url'
 import type { Theme } from '../types'
+import londrina from './fonts/londrina.woff2?url'
+import grain from './materials/paper.webp?url'
 import Award from './Award.svelte'
 import Frame from './Frame.svelte'
 import MergeTile from './MergeTile.svelte'
@@ -24,8 +27,8 @@ import TowerDisk from './TowerDisk.svelte'
 /** A garden in which everything is cut from paper, by day and by moonlight. */
 const garden: Theme = {
   id: 'garden',
-  fonts: { display: `'Still Thinking Fredoka', ${HAPPY}, ${BODY}`, body: BODY },
-  shape: { radius: '12px', line: '2px', frame: '0px' },
+  fonts: { display: `'Still Thinking Londrina', ${HAPPY}, ${BODY}`, body: BODY },
+  shape: { radius: '3px', line: '2px', frame: '0px' },
   palettes: {
     light: {
       scheme: 'light',
@@ -87,21 +90,19 @@ const garden: Theme = {
     sudokuDigit: SudokuDigit,
     pipesTile: PipesTile,
     nonogramSquare: NonogramSquare,
+    // A strip of paper, and its head is folded along the middle.
     arrow: {
-      width: 0.42,
-      corners: 'round',
-      head: 'M-0.4 0.08Q-0.42 0 -0.36 -0.06L-0.07 -0.4Q0 -0.47 0.07 -0.4L0.36 -0.06Q0.42 0 0.4 0.08Q0.36 0.16 0.24 0.13Q0 0.06 -0.24 0.13Q-0.36 0.16 -0.4 0.08Z',
-      inside: {
-        width: 0.16,
-        head: 'M-0.25 0.02L0 -0.29L0.25 0.02Q0 -0.06 -0.25 0.02Z',
-        sign: '',
-      },
+      width: 0.4,
+      corners: 'miter',
+      head: 'M-0.43 0.12L0 -0.44L0.43 0.12Z',
+      inside: { width: 0, head: 'M0 -0.47L0.47 0.15H0Z', sign: '' },
+      shade: true,
     },
     award: Award,
     stamp: Stamp,
   },
   letters: { zh: () => import('../cosy/fonts/happy.css') },
-  files: (language) => [fredoka, nunito, ...(language === 'zh' ? [happy] : [])],
+  files: (language) => [grain, londrina, nunito, ...(language === 'zh' ? [happy] : [])],
   miniatures: () => import('./miniatures'),
   terms: {
     en: {

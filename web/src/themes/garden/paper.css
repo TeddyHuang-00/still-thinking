@@ -1,0 +1,278 @@
+/*
+ * What makes it paper: every sheet is cut with scissors and lies on another one, what can be
+ * pressed lies a little higher, hollows are windows to the sheet below, and what cannot be had
+ * yet is only a dashed line to cut along.
+ */
+:root[data-theme='garden'] {
+  --dash: var(--cut) 0 6px, transparent 6px 10px;
+  --dashes:
+    repeating-linear-gradient(90deg, var(--dash)) 0 0 / 100% 1.5px no-repeat,
+    repeating-linear-gradient(90deg, var(--dash)) 0 100% / 100% 1.5px no-repeat,
+    repeating-linear-gradient(0deg, var(--dash)) 0 0 / 1.5px 100% no-repeat,
+    repeating-linear-gradient(0deg, var(--dash)) 100% 0 / 1.5px 100% no-repeat;
+
+  & :is(h1, h2, h3, h4) {
+    font-weight: 400;
+    letter-spacing: 0.012em;
+  }
+
+  & :is(h1, h2) {
+    text-shadow: var(--letters);
+  }
+
+  & :is(h1, h2) small {
+    text-shadow: none;
+  }
+
+  /* Two sheets, and the lower one lies askew. The upper one is straight, because browsers then
+     know that it hides what is behind it and needn't draw that. */
+  & .sheet,
+  & main .pane {
+    isolation: isolate;
+    background: none;
+    box-shadow: none;
+  }
+
+  & .sheet:not(header),
+  & main .pane {
+    position: relative;
+  }
+
+  & :is(.sheet, main .pane)::before,
+  & :is(.sheet, main .pane)::after {
+    position: absolute;
+    z-index: -1;
+    box-shadow: var(--sheet-shadow);
+    pointer-events: none;
+    content: '';
+  }
+
+  & :is(.sheet, main .pane)::before {
+    inset: 2px -4px -5px 1px;
+    border-radius: 2px 4px 3px 2px;
+    background: var(--under, var(--under-3));
+    rotate: 0.25deg;
+  }
+
+  & :is(.sheet, main .pane)::after {
+    inset: 0;
+    border-radius: 3px 2px 4px 2px;
+    background: var(--sheet);
+  }
+
+  & .sheet.board {
+    --under: color-mix(in srgb, var(--accent) 62%, var(--surface));
+  }
+
+  & .sheet.controls {
+    --under: var(--under-1);
+  }
+
+  & .sheet.notes {
+    --under: var(--under-3);
+  }
+
+  & .sheet.bots {
+    --under: var(--under-2);
+  }
+
+  & .sheet.shop {
+    --under: var(--under-4);
+  }
+
+  & :is(.sheet.controls, .sheet.bots)::before {
+    inset: 1px 1px -5px -4px;
+    rotate: -0.25deg;
+  }
+
+  & .sheet.shop::before {
+    rotate: 0.12deg;
+  }
+
+  /* The top of the page has a hem of scallops. */
+  & header.sheet::before {
+    --scallop: 18px 9px;
+
+    inset: 3px 3px -9px;
+    border-radius: 0;
+    background:
+      radial-gradient(circle at 50% 0, var(--hem) 8.4px, transparent 9px) 0 100% / var(--scallop)
+        round no-repeat,
+      linear-gradient(var(--hem) 0 0) 0 0 / 100% calc(100% - 9px) no-repeat,
+      radial-gradient(circle at 50% 0, var(--shade) 8.4px, transparent 9px) 0 100% / var(--scallop)
+        round no-repeat;
+    background-repeat:
+      round no-repeat,
+      no-repeat,
+      round no-repeat;
+    background-position:
+      0 calc(100% - 3px),
+      0 0,
+      2px 100%;
+    box-shadow: none;
+    rotate: none;
+  }
+
+  /* What can be pressed goes down to the sheet that it lies on. */
+  & :is(.button, .pad button, .tools button, .help, .chips button, .write) {
+    transition:
+      translate 90ms ease-out,
+      box-shadow 90ms ease-out;
+  }
+
+  &
+    :is(
+      .button:enabled,
+      .pad button:enabled,
+      .tools button,
+      .help,
+      .chips button,
+      .sale:not([aria-disabled='true']),
+      .write
+    ):active {
+    translate: 1px 1.5px;
+  }
+
+  & .button {
+    border-radius: 3px 2px 4px 2px;
+  }
+
+  /* Its corner is folded over, and shows its back. The corner is cut off with its shadow, but
+     the other shadows stay. */
+  & .button.solid:enabled {
+    background:
+      linear-gradient(to top right, var(--fold) 48%, rgb(0 0 0 / 30%) 50%) 100% 0 / 13px 13px
+        no-repeat,
+      var(--go);
+  }
+
+  & .button.solid:enabled:not(:focus-visible) {
+    clip-path: polygon(
+      -9px -9px,
+      calc(100% - 13px) -9px,
+      calc(100% - 13px) 0,
+      100% 13px,
+      calc(100% + 9px) 13px,
+      calc(100% + 9px) calc(100% + 9px),
+      -9px calc(100% + 9px)
+    );
+  }
+
+  & .button:disabled {
+    background: var(--dashes);
+  }
+
+  & .choice > div,
+  & fieldset > div:has(> label > [name='notation']) {
+    padding: 5px;
+    border-radius: 2px;
+  }
+
+  & .choice label:has(:checked) {
+    border-radius: 2px 4px 2px 3px;
+    rotate: -0.5deg;
+  }
+
+  /* Tabs */
+  @media (min-width: 48rem) {
+    & nav button,
+    & nav button:is(:hover, [aria-current]) {
+      border-radius: 2px 4px 3px 2px;
+    }
+
+    & nav [aria-current] {
+      rotate: -1deg;
+    }
+  }
+
+  & .tabs button {
+    border-radius: 2px 4px 3px 2px;
+  }
+
+  & .tabs button[aria-pressed='true'] {
+    rotate: -1deg;
+  }
+
+  & progress,
+  & progress::-webkit-progress-value,
+  & input[type='range']::-webkit-slider-runnable-track {
+    border-radius: 1px;
+  }
+
+  & progress::-moz-progress-bar,
+  & input[type='range']::-moz-range-track,
+  & input[type='range']::-moz-range-progress {
+    border-radius: 1px;
+  }
+
+  & textarea {
+    border-radius: 2px;
+  }
+
+  & div.surge .left {
+    border-radius: 1px;
+  }
+
+  /* The shop: what can be paid is cut out, and its price hangs on a tag. */
+  & .sale {
+    border-radius: 2px 4px 3px 3px;
+  }
+
+  & .sale.dear,
+  & .sale.dear:hover:not([aria-disabled='true']),
+  & .branch button[aria-disabled='true']:not(.known),
+  & [data-hook].off {
+    background: var(--dashes);
+    box-shadow: none;
+  }
+
+  /* What somebody knows is glued in. */
+  & .branch button.known {
+    background: var(--grain), var(--young);
+    box-shadow: 0 0 0 0.5px var(--print);
+  }
+
+  & .sale:not(.dear) b {
+    margin: -0.05rem 0;
+    padding: 0.14rem 0.5rem 0.14rem 1.05rem;
+    border-radius: 0;
+    background:
+      radial-gradient(circle at 0.62rem 50%, var(--on-coin) 2px, transparent 2.6px),
+      linear-gradient(to bottom right, transparent 50%, var(--coin) 51%) 0 0 / 0.5rem 50% no-repeat,
+      linear-gradient(to top right, transparent 50%, var(--coin) 51%) 0 100% / 0.5rem 50% no-repeat,
+      linear-gradient(var(--coin) 0 0) 100% 0 / calc(100% - 0.48rem) 100% no-repeat;
+    filter: drop-shadow(1px 1.5px 0 rgb(69 52 12 / 45%));
+  }
+
+  & .sale .icon {
+    border-radius: 2px 4px 2px 3px;
+    rotate: -1.5deg;
+  }
+
+  & li:nth-child(2n) > .sale .icon {
+    rotate: 1.5deg;
+  }
+
+  /* Robots each have a card, laid out by hand. */
+  & .bots canvas {
+    border-radius: 0;
+  }
+
+  & .bots canvas:nth-child(3n + 1) {
+    rotate: -0.8deg;
+  }
+
+  & .bots canvas:nth-child(3n) {
+    rotate: 0.9deg;
+  }
+
+  /* A window in the sheet, and squared paper below */
+  & .board:is(.mines, .merge, .sudoku, .pipes, .nonogram) .grid::before {
+    border-radius: 2px;
+  }
+
+  & .board .court,
+  & .board.arrows .fit > .board {
+    border-radius: 2px;
+  }
+}

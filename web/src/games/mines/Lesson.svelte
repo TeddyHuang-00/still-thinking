@@ -17,7 +17,9 @@
 
 <div>
   {#each lesson.cells as character, at (at)}
-    <span class={{ marked: lesson.marked.includes(at) }}><Skin cell={readCell(character)} /></span>
+    <span class={{ marked: lesson.marked.includes(at) }}>
+      <Skin cell={readCell(character)} spot={at} />
+    </span>
   {/each}
 </div>
 

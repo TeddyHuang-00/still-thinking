@@ -4,7 +4,7 @@
   let { face, done }: { face: Face; done: boolean } = $props()
 </script>
 
-<!-- A flower bed that is planted square by square -->
+<!-- Squares of paper that become a picture, one by one -->
 <span class={[face, { done }]}>
   {#if face !== 'ink' && face !== 'blank'}
     <svg viewBox="0 0 10 10">
@@ -18,20 +18,21 @@
 <style>
   span {
     position: absolute;
-    inset: 1px;
+    inset: 0;
     display: grid;
-    border-radius: 24%;
-    background: var(--earth);
-    transition: background-color 300ms ease;
+    box-shadow: 0 0 0 0.5px var(--print);
+    transition: box-shadow 300ms ease;
   }
 
   .ink {
-    background: var(--nonogram-accent);
+    inset: 1px;
+    border-radius: 1px 2px 1px 2px;
+    background: var(--grain), var(--nonogram-accent);
     box-shadow: var(--leaf-shadow);
   }
 
   .done:not(.ink) {
-    background: none;
+    box-shadow: none;
   }
 
   svg {

@@ -136,12 +136,17 @@ await copy('terminal', 'symbols', `${mono}-extra-wght-normal.woff2`, symbols, we
 // Two themes share these.
 for (const [name, source, min, max] of [
   ['nunito', 'nunito', 400, 900],
-  ['fredoka', 'fredoka', 400, 700],
   ['baloo', 'baloo-2', 400, 800],
 ]) {
   const file = `@fontsource-variable/${source}/files/${source}-latin-wght-normal.woff2`
   await copy('cosy', name, file, characters, { variationAxes: { wght: { min, max } } })
 }
+await copy(
+  'garden',
+  'londrina',
+  '@fontsource/londrina-solid/files/londrina-solid-latin-400-normal.woff2',
+  characters,
+)
 await parts(
   'cosy',
   'happy',

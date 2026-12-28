@@ -142,9 +142,10 @@ export interface Skins {
   /**
    * Fills one square. It is drawn inside a button, so it can react to the
    * button's hover, press and focus. Changes should show at once: the board lets
-   * them appear in a wave.
+   * them appear in a wave. `spot` is the number of the square on its board, for those
+   * that are not all alike.
    */
-  minesCell: Component<{ cell: Cell }>
+  minesCell: Component<{ cell: Cell; spot: number }>
   /**
    * Fills one 2048 tile. `power` is the exponent: 1 is a 2, 2 is a 4. It is
    * missing for a wild tile, which merges with others.
@@ -188,6 +189,8 @@ export interface Skins {
     corners: 'round' | 'miter'
     head: string
     inside?: { width: number; head: string; sign: string }
+    /** Whether it throws a shadow in the colour `--shade`, which should not be see-through. */
+    shade?: boolean
   }
   /**
    * Draws an achievement, 5.5 by 6.5 rem large and in the colour of `--ink`. Its `face`

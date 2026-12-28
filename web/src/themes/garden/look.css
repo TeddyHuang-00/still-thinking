@@ -1,58 +1,94 @@
-/* Paper: soft light from the upper left, soft shadow below */
+/* Paper: flat colours, cut edges, and a hard shadow close by, because it lies flat */
 :root[data-theme='garden'] {
-  --inside: color-mix(in srgb, currentColor 62%, white);
-  --round: 24px;
-  --bend: 16px;
-  --badge: 15px;
-  --tile: 24%;
+  /* Tooth and fibres, lit from the upper left. Lies on every colour. */
+  --grain: url('./materials/paper.webp') 0 0 / 176px;
+  --inside: color-mix(in srgb, currentColor 78%, white);
+  --round: 3px;
+  --bend: 3px;
+  --badge: 3px;
+  --tile: 2px;
   --shade: rgb(35 64 47 / 26%);
-  --sheet: linear-gradient(165deg, #fffdf7, #fff7e8);
+  --sheet: linear-gradient(rgb(252 246 230 / 42%) 0 0), var(--grain), #fcf6e6;
   --sheet-shadow:
-    inset 0 1px 0 #fff, 0 1px 1px rgb(35 64 47 / 16%), 0 8px 20px -6px rgb(35 64 47 / 32%);
-  --high-shadow: 0 24px 60px rgb(20 44 32 / 45%);
-  --up: linear-gradient(160deg, #fffefa, #f8eed9);
-  --up-edge: #dccda8;
+    0 0 0 0.5px rgb(35 64 47 / 14%), 1px 2px 0 rgb(35 64 47 / 20%),
+    3px 7px 9px -2px rgb(35 64 47 / 34%);
+  --high-shadow:
+    0 0 0 0.5px rgb(35 64 47 / 20%), 2px 3px 0 rgb(35 64 47 / 22%),
+    14px 26px 34px -6px rgb(20 44 32 / 50%);
+  --up: var(--grain), #fffaf0;
+  --up-edge: #d5c496;
   --up-shadow:
-    inset 0 1.5px 0 #fff, 0 1px 1.5px rgb(96 78 38 / 32%), 0 4px 9px -2px rgb(96 78 38 / 26%);
-  --chip-shadow: inset 0 1px 0 #fff, 0 1px 3px rgb(96 78 38 / 32%);
-  --down-shadow: inset 0 2px 5px rgb(96 78 38 / 34%);
-  --slot: #f1e6cd;
-  --slot-shadow: inset 0 2px 4px rgb(96 78 38 / 20%), inset 0 -1px 0 rgb(255 255 255 / 60%);
-  --ball: linear-gradient(160deg, #ffffff, #fbf0da);
-  --go: linear-gradient(170deg, #c9502f, #b8432a);
+    inset 1px 1px 0 rgb(255 255 255 / 60%), 0 0 0 0.5px rgb(96 78 38 / 24%),
+    1px 1.5px 0 rgb(96 78 38 / 34%), 2px 4px 4px -1px rgb(96 78 38 / 34%);
+  --chip-shadow:
+    0 0 0 0.5px rgb(96 78 38 / 22%), 1px 1.5px 0 rgb(96 78 38 / 30%),
+    1px 3px 3px -1px rgb(96 78 38 / 30%);
+  --down-shadow: 0 0 0 0.5px rgb(96 78 38 / 40%);
+  --slot: var(--grain), #ead9b0;
+  --slot-shadow:
+    inset 1.5px 2px 0 rgb(96 72 24 / 34%), inset 3px 5px 5px -2px rgb(96 72 24 / 34%),
+    1px 1px 0 rgb(255 255 255 / 70%);
+  --ball: var(--grain), #fffaf0;
+  --go-paint: #c4492b;
+  --fold: #f0a48c;
+  --go: var(--grain), var(--go-paint);
   --on-go: #fffaf0;
   --go-shadow:
-    inset 0 1.5px 0 rgb(255 255 255 / 30%), 0 1px 1.5px rgb(120 40 20 / 40%),
-    0 5px 11px -2px rgb(120 40 20 / 38%);
-  --pick: #2f6b4f;
+    inset 1px 1px 0 rgb(255 255 255 / 26%), 1px 1.5px 0 rgb(98 30 12 / 60%),
+    2px 5px 5px -1px rgb(98 30 12 / 42%);
+  --pick: var(--grain), #2f6b4f;
   --on-pick: #fffaf0;
-  --pick-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 2px 5px rgb(35 64 47 / 38%);
-  --coin: #f5c948;
+  --pick-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 20%), 1px 1.5px 0 rgb(15 40 26 / 55%),
+    2px 3px 3px -1px rgb(35 64 47 / 45%);
+  --coin: #f7cb48;
   --on-coin: #45340c;
-  --coin-shadow: inset 0 1px 0 rgb(255 255 255 / 55%), 0 1px 2px rgb(96 78 38 / 35%);
+  --coin-shadow: none;
+
+  /* Coloured sheets that peek out from below the others */
+  --under-1: #d98d62;
+  --under-2: #e9bf58;
+  --under-3: #7fae9f;
+  --under-4: #8fb573;
+  --hem: #5f9a69;
+  --young: #d9e8bd;
+
+  /* Where somebody will cut, and what is printed on the sheet */
+  --cut: #b7a678;
+  --print: rgb(120 96 42 / 30%);
+  --letters: 1px 1px 0 rgb(35 64 47 / 22%);
 
   /* Boards */
-  --bed: #f3e9d2;
-  --bed-shadow: inset 0 2px 7px rgb(96 78 38 / 22%);
-  --hole: #fbf4e3;
+  --square: #fffaec;
+  --bed-paint: #f6ead0;
+  --bed: var(--grain), var(--bed-paint);
+  --bed-shadow:
+    inset 2px 2.5px 0 rgb(96 72 24 / 40%), inset 5px 7px 8px -4px rgb(96 72 24 / 42%),
+    1px 1px 0 rgb(255 255 255 / 80%);
+  --hole: transparent;
   --hole-shadow: none;
-  --near: #e3efd3;
-  --lit: #f9dfa0;
+  --near: #dfeec9;
+  --lit: #fbdf97;
   --ring: #c9502f;
   --rule: #cbb98f;
   --mark: #6d6a4c;
   --dot: #d8c8a2;
-  --card: #fffdf6;
-  --earth: #fbf3e0;
-  --grass: linear-gradient(165deg, #a3d08f, #84ba74);
-  --sprout: #5f9c58;
+  --card-paint: #fffdf6;
+  --card: var(--grain), var(--card-paint);
+  --lawn: #c5dfa9;
+  --strip: #2f6b4f;
+  --turf-0: #8cc07b;
+  --turf-1: #96c785;
+  --turf-2: #83b873;
+  --turf-3: #90bf78;
+  --sprout: #4c8a4c;
   --pole: #5b3f28;
   --leaf-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 45%), 0 1px 1.5px rgb(35 64 47 / 42%),
-    0 3px 5px -1px rgb(35 64 47 / 28%);
+    inset 1px 1px 0 rgb(255 255 255 / 34%), 1px 1.5px 0 rgb(35 64 47 / 42%),
+    2px 3px 3px -1px rgb(35 64 47 / 40%);
   --tile-shadow:
-    inset 0 1.5px 0 rgb(255 255 255 / 34%), 0 1px 1.5px rgb(35 64 47 / 45%),
-    0 4px 8px -2px rgb(35 64 47 / 38%);
+    inset 1px 1px 0 rgb(255 255 255 / 28%), 1px 2px 0 rgb(35 64 47 / 45%),
+    3px 5px 5px -1px rgb(35 64 47 / 40%);
   --near-1: #2f73a3;
   --near-2: #a8551d;
   --near-3: #b8325a;
@@ -167,53 +203,77 @@
 
 /* The same garden by moonlight */
 :root[data-theme='garden'][data-mode='dark'] {
+  --grain: url('./materials/night.webp') 0 0 / 176px;
   --shade: rgb(0 0 0 / 45%);
-  --sheet: linear-gradient(165deg, #24394a, #1d2f3f);
+  --sheet: linear-gradient(rgb(34 56 74 / 40%) 0 0), var(--grain), #22384a;
   --sheet-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 10%), 0 1px 2px rgb(0 0 0 / 40%),
-    0 10px 24px -6px rgb(0 0 0 / 55%);
-  --high-shadow: 0 24px 70px rgb(0 0 0 / 70%);
-  --up: linear-gradient(160deg, #35505f, #2a4252);
+    0 0 0 0.5px rgb(0 0 0 / 40%), 1px 2px 0 rgb(0 0 0 / 38%), 3px 8px 10px -2px rgb(0 0 0 / 55%);
+  --high-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 50%), 2px 3px 0 rgb(0 0 0 / 40%), 14px 26px 40px -6px rgb(0 0 0 / 75%);
+  --up: var(--grain), #35505f;
   --up-edge: #3f5b69;
   --up-shadow:
-    inset 0 1.5px 0 rgb(255 255 255 / 14%), 0 1px 2px rgb(0 0 0 / 45%),
-    0 4px 9px -2px rgb(0 0 0 / 40%);
-  --chip-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), 0 1px 3px rgb(0 0 0 / 45%);
-  --down-shadow: inset 0 2px 5px rgb(0 0 0 / 50%);
-  --slot: #162530;
-  --slot-shadow: inset 0 2px 4px rgb(0 0 0 / 40%), inset 0 -1px 0 rgb(255 255 255 / 6%);
-  --ball: linear-gradient(160deg, #fdf6e2, #dcd5bd);
-  --go: linear-gradient(170deg, #f0a35e, #e28b48);
+    inset 1px 1px 0 rgb(255 255 255 / 13%), 0 0 0 0.5px rgb(0 0 0 / 30%),
+    1px 1.5px 0 rgb(0 0 0 / 45%), 2px 4px 4px -1px rgb(0 0 0 / 45%);
+  --chip-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 30%), 1px 1.5px 0 rgb(0 0 0 / 42%), 1px 3px 3px -1px rgb(0 0 0 / 40%);
+  --down-shadow: 0 0 0 0.5px rgb(0 0 0 / 50%);
+  --slot: var(--grain), #142430;
+  --slot-shadow:
+    inset 1.5px 2px 0 rgb(0 0 0 / 45%), inset 3px 5px 5px -2px rgb(0 0 0 / 50%),
+    1px 1px 0 rgb(255 255 255 / 9%);
+  --ball: var(--grain), #f7f0db;
+  --go-paint: #ea9a57;
+  --fold: #ffe0bd;
+  --go: var(--grain), var(--go-paint);
   --on-go: #2a1606;
   --go-shadow:
-    inset 0 1.5px 0 rgb(255 255 255 / 35%), 0 1px 2px rgb(0 0 0 / 50%),
-    0 5px 12px -2px rgb(0 0 0 / 45%);
-  --pick: #a5d79a;
+    inset 1px 1px 0 rgb(255 255 255 / 30%), 1px 1.5px 0 rgb(0 0 0 / 55%),
+    2px 5px 5px -1px rgb(0 0 0 / 50%);
+  --pick: var(--grain), #a5d79a;
   --on-pick: #12271c;
-  --pick-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), 0 2px 5px rgb(0 0 0 / 45%);
+  --pick-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 35%), 1px 1.5px 0 rgb(0 0 0 / 55%),
+    2px 3px 3px -1px rgb(0 0 0 / 50%);
   --coin: #f3cd5c;
   --on-coin: #35270a;
-  --coin-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 1px 2px rgb(0 0 0 / 45%);
-  --bed: #182a35;
-  --bed-shadow: inset 0 2px 8px rgb(0 0 0 / 45%);
-  --hole: #21374a;
+  --coin-shadow: none;
+  --under-1: #8a5540;
+  --under-2: #8a7234;
+  --under-3: #3f6d72;
+  --under-4: #4a7350;
+  --hem: #3c6b52;
+  --young: #3d6350;
+  --cut: #6b8794;
+  --print: rgb(190 214 220 / 22%);
+  --letters: 1px 1.5px 0 rgb(0 0 0 / 45%);
+  --square: #203647;
+  --bed-paint: #182a37;
+  --bed-shadow:
+    inset 2px 2.5px 0 rgb(0 0 0 / 45%), inset 5px 7px 8px -4px rgb(0 0 0 / 55%),
+    1px 1px 0 rgb(255 255 255 / 10%);
+  --hole: transparent;
   --near: #2c4c4c;
   --lit: #5a5327;
   --ring: #f0a35e;
   --rule: #4c6a74;
   --mark: #b7c8bf;
   --dot: #35505f;
-  --card: #35505f;
-  --earth: #223748;
-  --grass: linear-gradient(165deg, #4f8a5e, #3b7250);
-  --sprout: #7fbd7c;
+  --card-paint: #3b5767;
+  --lawn: #1e3b39;
+  --strip: #7fbf8d;
+  --turf-0: #457d57;
+  --turf-1: #4d865e;
+  --turf-2: #3e744f;
+  --turf-3: #497f53;
+  --sprout: #26523a;
   --pole: #1c1510;
   --leaf-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 20%), 0 1px 2px rgb(0 0 0 / 50%),
-    0 3px 5px -1px rgb(0 0 0 / 35%);
+    inset 1px 1px 0 rgb(255 255 255 / 18%), 1px 1.5px 0 rgb(0 0 0 / 50%),
+    2px 3px 3px -1px rgb(0 0 0 / 45%);
   --tile-shadow:
-    inset 0 1.5px 0 rgb(255 255 255 / 24%), 0 1px 2px rgb(0 0 0 / 50%),
-    0 4px 8px -2px rgb(0 0 0 / 45%);
+    inset 1px 1px 0 rgb(255 255 255 / 20%), 1px 2px 0 rgb(0 0 0 / 50%),
+    3px 5px 5px -1px rgb(0 0 0 / 50%);
   --near-1: #8cc8f2;
   --near-2: #f5b87a;
   --near-3: #ff9ab5;
@@ -287,15 +347,9 @@
 
 /* The lawn */
 :root[data-theme='garden'] .board:is(.snake, .pipes, .arrows) {
-  --bed: linear-gradient(165deg, #d3e8b9, #c1dea6);
-  --bed-shadow: inset 0 2px 7px rgb(35 64 47 / 26%);
-  --dot: #a4c98a;
-}
-
-:root[data-theme='garden'][data-mode='dark'] .board:is(.snake, .pipes, .arrows) {
-  --bed: linear-gradient(165deg, #21403c, #1b3534);
-  --bed-shadow: inset 0 2px 8px rgb(0 0 0 / 45%);
-  --dot: #34584f;
+  --bed-paint: var(--lawn);
+  --bed: var(--grain), var(--lawn);
+  --dot: var(--tuft);
 }
 
 :root[data-theme='garden'] .court pattern {
@@ -307,7 +361,8 @@
   & button {
     border-bottom-width: 10px;
     border-color: transparent;
-    background: linear-gradient(90deg, #7fb56c, #5f9a58) bottom / 9px calc(100% - 3.4rem) no-repeat;
+    background: linear-gradient(90deg, #6faa5f 5px, #5b9552 5px) bottom / 10px calc(100% - 3.4rem)
+      no-repeat;
   }
 
   &::after {
@@ -315,8 +370,8 @@
     z-index: -1;
     inset: auto 0 0;
     height: 12px;
-    border-radius: 99px;
-    background: linear-gradient(#b98d62, #a0754c);
+    border-radius: 1px 3px 2px 2px;
+    background: var(--grain), #a97d53;
     box-shadow: var(--tile-shadow);
     content: '';
   }
@@ -347,13 +402,15 @@
   }
 
   & .place {
-    border-radius: 99px;
+    border-radius: 2px;
   }
 }
 
 /* Shoots in a few shades of green, until it is their turn */
 :root[data-theme='garden'] [data-arrow] {
-  color: #2f6b4f;
+  --shade: #8fb377;
+
+  color: var(--strip);
 
   & > .dots,
   & > g > .sign {
@@ -372,7 +429,9 @@
 }
 
 :root[data-theme='garden'][data-mode='dark'] [data-arrow] {
-  color: #7fbf8d;
+  --shade: #10211f;
+
+  color: var(--strip);
 }
 
 :root[data-theme='garden'] .traced [data-arrow]:not(.free, .link) {
@@ -389,7 +448,7 @@
 
 /* What can be bought has its own colour, on a lighter shade of it. */
 :root[data-theme='garden'] .sale:not(.dear) .icon {
-  background: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  background: var(--grain), color-mix(in srgb, var(--accent) 24%, var(--surface));
   color: var(--accent);
 }
 
@@ -413,7 +472,8 @@
   }
 
   &[aria-checked='true'] .knob {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-28 -28 56 56'%3E%3Cpath fill='%23ffd95c' stroke='%23d9a514' stroke-width='1.5' d='M0 0C11.0 -9.4 11.0 -27.0 0.0 -27.0S-11.0 -9.4 0 0ZM0 0C13.7 4.8 28.9 -4.0 23.4 -13.5S2.7 -14.3 0 0ZM0 0C2.7 14.3 17.9 23.0 23.4 13.5S13.7 -4.8 0 0ZM0 0C-11.0 9.4 -11.0 27.0 0.0 27.0S11.0 9.4 0 0ZM0 0C-13.7 -4.8 -28.9 4.0 -23.4 13.5S-2.7 14.3 0 0ZM0 0C-2.7 -14.3 -17.9 -23.0 -23.4 -13.5S-13.7 4.8 0 0Z'/%3E%3Ccircle r='7.500' fill='%237a4a1e'/%3E%3C/svg%3E");
+    background: center / contain no-repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-28 -28 56 56'%3E%3Cpath fill='%23ffd95c' stroke='%23d9a514' stroke-width='1.5' d='M0 0C11.0 -9.4 11.0 -27.0 0.0 -27.0S-11.0 -9.4 0 0ZM0 0C13.7 4.8 28.9 -4.0 23.4 -13.5S2.7 -14.3 0 0ZM0 0C2.7 14.3 17.9 23.0 23.4 13.5S13.7 -4.8 0 0ZM0 0C-11.0 9.4 -11.0 27.0 0.0 27.0S11.0 9.4 0 0ZM0 0C-13.7 -4.8 -28.9 4.0 -23.4 13.5S-2.7 14.3 0 0ZM0 0C-2.7 -14.3 -17.9 -23.0 -23.4 -13.5S-13.7 4.8 0 0Z'/%3E%3Ccircle r='7.500' fill='%237a4a1e'/%3E%3C/svg%3E");
     translate: 1.3rem 0;
     rotate: 120deg;
   }
@@ -427,15 +487,23 @@
 
 /* Leaves, and pots for what is still to come */
 :root[data-theme='garden'] {
+  /* Creased along the middle, from tip to tip */
   & .notes .chips button {
-    border-radius: 1.2rem 0.4rem;
+    border-radius: 1.3rem 0.15rem;
+    background:
+      linear-gradient(to bottom right, rgb(255 255 255 / 22%) 49.7%, rgb(20 60 30 / 13%) 50.3%),
+      var(--grain), var(--young);
+  }
+
+  & .notes .chips button[aria-expanded='true'] {
+    background: var(--pick);
   }
 
   & .queue li {
     --pot: polygon(4% 8%, 96% 8%, 96% 34%, 89% 34%, 79% 97%, 21% 97%, 11% 34%, 4% 34%);
     --clay:
-      linear-gradient(transparent 34%, rgb(60 20 0 / 35%) 34%, transparent 46%),
-      linear-gradient(100deg, #cf7a50, #ac552f);
+      linear-gradient(rgb(255 255 255 / 14%) 34%, rgb(60 20 0 / 34%) 34% 40%, transparent 40%),
+      var(--grain), #bd6239;
 
     background: none;
     box-shadow: none;

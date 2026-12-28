@@ -224,7 +224,7 @@ function arrow(pen: Pen, key: number, { arrow }: Theme['skins'], colours: Miniat
   const angle = ((openSides(ends)[0]! + 2) % 4) * (Math.PI / 2)
   const shape = new Path2D(head)
   const layer = (paint: string, thick: number, tip: Path2D) => {
-    pen.line(way(ends), paint, thick * 10, { cap: key & OUT ? 'butt' : cap, join })
+    if (thick) pen.line(way(ends), paint, thick * 10, { cap: key & OUT ? 'butt' : cap, join })
     if (key & OUT) pen.apart(5, 5, () => pen.fill(tip, paint), angle, 10)
   }
   // Thin lines would vanish between the pixels.

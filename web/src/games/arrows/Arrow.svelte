@@ -22,17 +22,22 @@
   )
 </script>
 
-<path
-  class="shaft"
-  d={way}
-  stroke-width={look.width}
-  stroke-linejoin={look.corners}
-  stroke-linecap={look.corners === 'round' ? 'round' : 'butt'}
-  stroke-dasharray="{long} 999"
-/>
-<g {transform}>
-  <path class="head" d={look.head} stroke-linejoin={look.corners} />
-</g>
+{#snippet all()}
+  <path
+    class="shaft"
+    d={way}
+    stroke-width={look.width}
+    stroke-linejoin={look.corners}
+    stroke-linecap={look.corners === 'round' ? 'round' : 'butt'}
+    stroke-dasharray="{long} 999"
+  />
+  <g {transform}>
+    <path class="head" d={look.head} stroke-linejoin={look.corners} />
+  </g>
+{/snippet}
+
+{#if look.shade}<g class="shade" transform="translate(0.03 0.055)">{@render all()}</g>{/if}
+{@render all()}
 {#if look.inside}
   <path
     class="shaft inside"
@@ -67,6 +72,11 @@
   .head,
   .sign {
     translate: 0 calc(var(--away, 0) * -1px);
+  }
+
+  /* A shadow, for what lies on the board */
+  .shade {
+    color: var(--shade);
   }
 
   .shaft.inside {

@@ -1,0 +1,11 @@
+/* A small copy with only the characters that the game uses. See `scripts/fonts.mjs`. Its
+   multiplication sign is an empty box, so that one comes from the next typeface. */
+
+@font-face {
+  font-family: 'Still Thinking Londrina';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./fonts/londrina.woff2') format('woff2');
+  unicode-range:
+    U+20-7E, U+A0, U+A5, U+B0, U+B7, U+F6, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+2212;
+}

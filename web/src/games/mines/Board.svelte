@@ -209,7 +209,7 @@
             tabindex={index === current ? 0 : -1}
             aria-label={describe(index, cells[index]!)}
           >
-            <Skin cell={cells[index]!} />
+            <Skin cell={cells[index]!} spot={index} />
           </button>
         {/each}
       </div>
@@ -218,7 +218,7 @@
       <div class="beyond" aria-hidden="true">
         {#each beyond as { row, column, index } (`${row} ${column}`)}
           <span data-beyond={index} style:grid-area="{row + 2} / {column + 2}">
-            <span><Skin cell={cells[index]!} /></span>
+            <span><Skin cell={cells[index]!} spot={index} /></span>
           </span>
         {/each}
       </div>
@@ -239,7 +239,9 @@
       >
         {#each covers as { square, face } (square)}
           {const [row, column] = $derived(place(square))}
-          <span style:grid-area="{row + 1} / {column + 1}"><Skin cell={readCell(face)} /></span>
+          <span style:grid-area="{row + 1} / {column + 1}">
+            <Skin cell={readCell(face)} spot={square} />
+          </span>
         {/each}
       </div>
     {/each}

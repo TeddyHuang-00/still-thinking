@@ -201,9 +201,6 @@ importers:
       '@fontsource-variable/baloo-2':
         specifier: 6.0.1
         version: 6.0.1
-      '@fontsource-variable/fredoka':
-        specifier: 6.0.0
-        version: 6.0.0
       '@fontsource-variable/inter':
         specifier: 6.0.0
         version: 6.0.0
@@ -214,6 +211,9 @@ importers:
         specifier: 6.0.0
         version: 6.0.0
       '@fontsource/fusion-pixel-12px-monospaced-sc':
+        specifier: 6.0.0
+        version: 6.0.0
+      '@fontsource/londrina-solid':
         specifier: 6.0.0
         version: 6.0.0
       '@fontsource/noto-serif-sc':
@@ -279,9 +279,6 @@ packages:
   '@fontsource-variable/besley@6.0.0':
     resolution: {integrity: sha512-kNFyw4RbeskYAWcbOHU3XG3R37qHxjh389GRfEqTg0f1JmwFYaDQp6ae3IYjTx9lT0grQJmY6G0RG8iiYF17Nw==}
 
-  '@fontsource-variable/fredoka@6.0.0':
-    resolution: {integrity: sha512-QZaWCyfSs/bl+kb+txg5sSknBKN5kvmN/HOI4qBuzEBt+dLiaZa8pcNzpk6UB1KMCADozGAEHWBFidGniuFmIA==}
-
   '@fontsource-variable/inter@6.0.0':
     resolution: {integrity: sha512-sMmOXLk3u91uicB3uoUosbHxmCsVDkUmoLLWerjtW84E7GM7+l7UWnL88QpLGBu+Q+LSVGRUAke1POLzaTCFng==}
 
@@ -299,6 +296,9 @@ packages:
 
   '@fontsource/fusion-pixel-12px-monospaced-sc@6.0.0':
     resolution: {integrity: sha512-GFnwxrkJ3rnh1xFsh2DUkVaGuHL4lkFyQRjTAbn74O+f/HVhgvlSKErsyllKRAB55/RB4ghHQlOurZYcZJBfBA==}
+
+  '@fontsource/londrina-solid@6.0.0':
+    resolution: {integrity: sha512-l2sjwg6xqpS6UlbrU4LVLP0YEahEiaBrV/Ncle93aJ51UudM5a2NFgW6t5HLlODb1AATSulIv5uqbqFef/LMPQ==}
 
   '@fontsource/noto-serif-sc@6.0.0':
     resolution: {integrity: sha512-LnJ1p2n2L/aalMnI1Ji7oh8tfA5jPgM18FGMsr0L3ipd+bRjpz78PJ7+/LCc3DdD6b6kwPRUUlt1j/aLBVZ5jQ==}
@@ -1056,8 +1056,6 @@ snapshots:
 
   '@fontsource-variable/besley@6.0.0': {}
 
-  '@fontsource-variable/fredoka@6.0.0': {}
-
   '@fontsource-variable/inter@6.0.0': {}
 
   '@fontsource-variable/jetbrains-mono@6.0.0': {}
@@ -1069,6 +1067,8 @@ snapshots:
   '@fontsource-variable/stix-two-text@6.0.0': {}
 
   '@fontsource/fusion-pixel-12px-monospaced-sc@6.0.0': {}
+
+  '@fontsource/londrina-solid@6.0.0': {}
 
   '@fontsource/noto-serif-sc@6.0.0': {}
 

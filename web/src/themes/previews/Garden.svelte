@@ -18,7 +18,7 @@
     display: grid;
     place-items: center;
     height: 100%;
-    background: linear-gradient(#c4e2e6, #e2f0e4);
+    background: #cbe5e8;
   }
 
   svg {
@@ -28,31 +28,43 @@
     height: 100%;
   }
 
+  /* Two sheets, and the lower one looks out. */
   div > div {
     position: relative;
     display: grid;
     grid-template-columns: repeat(4, 11cqi);
     grid-auto-rows: 11cqi;
-    gap: 1.4cqi;
-    padding: 3.5cqi;
-    border-radius: 5cqi;
-    background: #fffaf0;
-    box-shadow: 0 2cqi 5cqi rgb(35 64 47 / 35%);
+    padding: 4cqi;
+    background: #fcf6e6;
+    box-shadow:
+      1.6cqi 1.4cqi 0 #d9774f,
+      2.2cqi 2.6cqi 1.6cqi rgb(35 64 47 / 38%);
+    rotate: -1.5deg;
   }
 
   i {
-    border-radius: 27%;
-    background: #97c985;
-    box-shadow: 0 0.6cqi 1.2cqi rgb(35 64 47 / 40%);
+    margin: 0.5cqi;
+    background: #8cc07b;
+    box-shadow: 0.5cqi 0.7cqi 0 rgb(35 64 47 / 34%);
+    rotate: 2deg;
+  }
+
+  i:nth-child(2) {
+    background: #9acb89;
+    rotate: -2.5deg;
+  }
+
+  i:nth-child(5) {
+    background: #83b873;
+    rotate: -1deg;
   }
 
   b {
     display: grid;
     place-items: center;
-    border-radius: 27%;
-    background: #f7ecd4;
+    box-shadow: 0 0 0 0.25cqi rgb(120 92 48 / 32%);
     color: #2f73a3;
-    font: 700 7.5cqi/1 system-ui;
+    font: 800 7.5cqi/1 system-ui;
   }
 
   b:nth-child(6) {

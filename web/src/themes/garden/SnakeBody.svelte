@@ -7,6 +7,7 @@
 <!-- A caterpillar of round pieces, each of two layers and with a pair of feet -->
 {#if parts !== undefined}
   <g style:--parts={parts}>
+    <path class="skin shade" transform="translate(0.7 1.2)" d={way} />
     <path class="feet" d={way} />
     <path class="skin" d={way} />
     <path class="skin back" d={way} />
@@ -29,6 +30,11 @@
     stroke-dasharray: 0.02 9.98;
     stroke-dashoffset: calc(0.01px - var(--parts) * 1px);
     stroke-width: 9.6;
+  }
+
+  .shade {
+    stroke: #16331f;
+    opacity: 0.24;
   }
 
   .back {
