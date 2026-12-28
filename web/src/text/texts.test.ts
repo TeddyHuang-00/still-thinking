@@ -44,6 +44,35 @@ test.each([
   expect(missing.join(''), 'run `pnpm fonts`').toBe('')
 })
 
+/** The characters that the fonts of a theme are used for. */
+function covered(sheet: string) {
+  const ranges = [...sheet.matchAll(/unicode-range:([^;]+);/g)].flatMap(([, list]) =>
+    list!.split(',').map((range) => {
+      const [from, to = from] = range.trim().slice(2).split('-')
+      return [parseInt(from!, 16), parseInt(to!, 16)] as const
+    }),
+  )
+  return (character: string) =>
+    ranges.some(([from, to]) => character.charCodeAt(0) >= from && character.charCodeAt(0) <= to)
+}
+
+test.each(['book/fonts.css', 'terminal/look.css', 'crt/look.css'])(
+  'no text needs a mark that the fonts leave out: %s',
+  (sheet) => {
+    const has = covered(read(`../themes/${sheet}`))
+    const files = globSync(['src/text/*.ts', 'src/releases/*/news.ts'], {
+      exclude: ['**/*.test.ts'],
+    })
+    const all = files.map((path) => readFileSync(path, 'utf8')).join('')
+    const marks = new Set(all.match(/[^\n -~\u3000-\u9fff\uff00-\uffef]/g))
+    // The book has no arrows, and those of the device go well with it.
+    const missing = [...marks].filter(
+      (mark) => !has(mark) && !(sheet.startsWith('book') && /[←-↓─-╿]/.test(mark)),
+    )
+    expect(missing).toEqual([])
+  },
+)
+
 test('Chinese has none of the marks that the Latin fonts would draw too narrow', () => {
   for (const text of [...words, shell]) expect(text.match(/[“”‘’…]|——/g)).toBeNull()
 })

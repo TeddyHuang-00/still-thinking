@@ -6,7 +6,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises'
 import subsetFont from 'subset-font'
 
 const latin = Array.from({ length: 95 }, (_, at) => String.fromCharCode(32 + at)).join('')
-const characters = `${latin}·×ö–—‘’“”…−`
+const characters = `${latin}¥°·×ö–—‘’“”…−`
 
 /** Where a font says who made it and how it is licensed. */
 const COPYRIGHT_AND_LICENCE = [0, 13, 14]
@@ -64,7 +64,7 @@ await copy(
 
 /** What boards and lines are drawn with, as far as a font has it. */
 const drawing = Array.from({ length: 0xa0 }, (_, at) => String.fromCharCode(0x2500 + at)).join('')
-const symbols = `${characters}${drawing}←↑→↓❯⌘★☆`
+const symbols = `${characters}${drawing}←↑→↓⇄▲▼❯⌘★☆`
 
 const mono = '@fontsource-variable/jetbrains-mono/files/jetbrains-mono'
 const weights = { variationAxes: { wght: { min: 400, max: 800 } } }
@@ -79,3 +79,5 @@ await copy(
   `${pixels}-extra-400-normal.woff2`,
   `${await needed('crt', 'text/zh-shell.ts')}${symbols}`,
 )
+// The other file has all arrows but these.
+await copy('crt', 'arrows', `${pixels}-latin-400-normal.woff2`, '↑↓')
