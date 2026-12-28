@@ -44,7 +44,9 @@
 {#if boards.length > 0}
   <section aria-labelledby={id} in:arrive={{ from: 1 }}>
     <h3 {id}>{text.bots.heading(boards.length)}</h3>
-    {#if notes.length > 0}<p {@attach settle}>{notes.join(' · ')}</p>{/if}
+    {#if notes.length > 0}<p {@attach settle}>
+        {#each notes as note, at (at)}{#if at > 0}{' · '}{/if}<span>{note}</span>{/each}
+      </p>{/if}
     <div class="boards" aria-hidden="true">
       {#each boards, at (at)}
         <canvas {@attach drawn(at)} in:arrive></canvas>
@@ -70,6 +72,11 @@
     color: var(--text-soft);
     font-size: 0.9rem;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Lines break between the notes, not within one. */
+  span {
+    white-space: nowrap;
   }
 
   .boards {

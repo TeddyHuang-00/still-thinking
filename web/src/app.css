@@ -54,8 +54,13 @@ h2 {
 }
 
 p {
-  max-width: 60ch;
+  /* Not counted in letters, which are much narrower in some themes. */
+  max-width: 44rem;
   text-wrap: pretty;
+}
+
+dialog p {
+  max-width: none;
 }
 
 a {
