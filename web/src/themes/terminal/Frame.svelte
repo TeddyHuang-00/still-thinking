@@ -28,6 +28,7 @@
 
   let console = $state<ReturnType<typeof Console>>()
   let searching = $state(false)
+  let scrollY = $state(0)
 
   let lens = $state<HTMLElement>()
   let from: DOMRect | undefined
@@ -57,7 +58,7 @@
   }
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} bind:scrollY />
 
 <Wallpaper {page} />
 
@@ -65,7 +66,7 @@
   class={['window', { gone: stage.gone }]}
   style:--tint="var(--{page === 'progress' ? 'sudoku' : page}-accent)"
 >
-  <header class={{ many: pages.length > 8 }}>
+  <header class={{ many: pages.length > 8, scrolled: scrollY > 4 }}>
     <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
     <Title />
     {#if playing && pages.length > 1}
@@ -155,17 +156,22 @@
     padding: 0.5rem 0.9rem;
   }
 
-  /* What passes below gets blurred, and fades out before it is gone. Bright boards do
-     too, so there has to be enough of it for the names of the tabs. */
+  /* What passes below fades out before it is gone. */
   header::before {
     position: absolute;
     z-index: -1;
     inset: calc(-1 * env(safe-area-inset-top, 0px)) 0 -1rem;
-    background: color-mix(in srgb, var(--tint) 11%, var(--band));
+    background: color-mix(in srgb, var(--tint) var(--slab-light), var(--slab));
     mask: linear-gradient(#000 calc(100% - 1.3rem), transparent);
+    opacity: 0.78;
     pointer-events: none;
     content: '';
-    backdrop-filter: blur(14px) saturate(1.5);
+    transition: opacity 200ms ease;
+  }
+
+  /* Nothing but light lies below, until something else does. */
+  .scrolled::before {
+    opacity: 1;
   }
 
   header :global(h1) {
@@ -255,8 +261,8 @@
     width: 100%;
     border-radius: 99rem;
     background: linear-gradient(
-      color-mix(in srgb, var(--accent) 12%, var(--fill-hover)),
-      color-mix(in srgb, var(--accent) 6%, var(--fill-hover))
+      color-mix(in srgb, var(--accent) 12%, var(--fill)),
+      color-mix(in srgb, var(--accent) 6%, var(--fill))
     );
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.28),
@@ -379,7 +385,7 @@
     margin: 0.3rem 0.6rem;
     padding: 0.4rem 0.85rem;
     border-radius: 14px;
-    background: var(--glass-thick);
+    background: color-mix(in srgb, var(--slab) 85%, transparent);
     box-shadow: var(--shade);
   }
 
@@ -415,19 +421,14 @@
   .dock {
     position: relative;
     border-radius: 16px;
+    background:
+      radial-gradient(
+        60% 9rem at 14% 0,
+        color-mix(in srgb, var(--tint) var(--slab-light), transparent),
+        transparent
+      ),
+      var(--slab);
     box-shadow: var(--shade);
-    isolation: isolate;
-  }
-
-  /* Apart from the bar, or what lies inside of it could see nothing but the bar. */
-  .dock::before {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--glass-thick);
-    content: '';
-    backdrop-filter: var(--frost);
   }
 
   .dock > :global(.console) {
@@ -444,9 +445,8 @@
     overflow: hidden;
     border: 0;
     border-radius: 16px 16px 0 0;
-    background: var(--glass-thick);
+    background: var(--slab);
     box-shadow: var(--shine);
-    backdrop-filter: var(--frost);
   }
 
   .path {

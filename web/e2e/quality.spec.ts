@@ -338,3 +338,37 @@ test('nothing pokes out of round corners', async ({ page }) => {
   await openMenu(page)
   expect(await page.evaluate(poking), 'menu').toEqual([])
 })
+
+/** Lines and shapes that are drawn around some other box than their own, or their button. */
+const astray = () => {
+  const holds = (box: Element | null) => {
+    if (!box) return false
+    const { position, transform, translate, scale, rotate, filter } = getComputedStyle(box)
+    const moved = [transform, translate, scale, rotate, filter].some((one) => one !== 'none')
+    return position !== 'static' || moved
+  }
+  return [...document.querySelectorAll('body *')]
+    .filter((box) => box.checkVisibility() && !holds(box) && !holds(box.closest('button')))
+    .flatMap((box) =>
+      ['::before', '::after']
+        .filter((part) => {
+          const { content, position } = getComputedStyle(box, part)
+          return content !== 'none' && position === 'absolute'
+        })
+        .map((part) => box.className + part),
+    )
+}
+
+for (const theme of ['book', 'terminal', 'crt']) {
+  test(`every line is drawn around its own box, ${theme}`, async ({ page }) => {
+    await open(page, `/?theme=${theme}`)
+    await loadSave(page, busyGame())
+    for (const name of [...pages, 'Training']) {
+      await go(page, name)
+      await expect(page.locator('main h2').first()).toBeVisible()
+      expect(await page.evaluate(astray), name).toEqual([])
+    }
+    await openMenu(page)
+    expect(await page.evaluate(astray), 'menu').toEqual([])
+  })
+}

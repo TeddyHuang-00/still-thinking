@@ -3,13 +3,13 @@
     <u></u><u></u><u></u>
     <span class="tabs"><b class="on"></b><b></b><b></b><b></b></span>
   </div>
-  <div class="pane board">
+  <div class="box board">
     {#each { length: 20 }, at (at)}
       <i class={{ open: [2, 3, 7, 8, 12, 13, 14, 18, 19].includes(at) }}></i>
     {/each}
   </div>
-  <div class="pane side"><b></b><b></b><b></b></div>
-  <div class="pane line"><em>❯</em> dig c4<s></s></div>
+  <div class="box side"><b></b><b></b><b></b></div>
+  <div class="box line"><em>❯</em> dig c4<s></s></div>
 </div>
 
 <style>
@@ -69,7 +69,7 @@
     background: #a9e8c8a6;
   }
 
-  .pane {
+  .box {
     padding: 2.6cqi;
     border-radius: 3cqi;
     background: #0e1119b8;

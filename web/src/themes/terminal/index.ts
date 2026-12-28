@@ -28,7 +28,7 @@ const terminal: Theme = {
       background: '#0a0c11',
       surface: '#12151c',
       text: '#e6e9ef',
-      textSoft: '#a8b1c1',
+      textSoft: '#b4bdcc',
       line: '#262b37',
       outline: '#3a4152',
       danger: '#ff8379',

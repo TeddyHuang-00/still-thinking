@@ -85,3 +85,15 @@ test('nothing else takes the names of the variables that themes set', async () =
     expect(readFileSync(join(source, file), 'utf8').match(taken)?.[2], file).toBeUndefined()
   }
 })
+
+test('nothing needs a blur to be readable', () => {
+  const root = join(import.meta.dirname, '..')
+  const files = readdirSync(root, { recursive: true, encoding: 'utf8' })
+  const blurred = files.filter(
+    (file) =>
+      /\.(svelte|css)$/.test(file) &&
+      readFileSync(join(root, file), 'utf8').includes('backdrop-filter'),
+  )
+  // Some browsers accept it and then don't draw it, and nobody can tell from here.
+  expect(blurred).toEqual([])
+})
