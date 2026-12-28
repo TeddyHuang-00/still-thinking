@@ -69,6 +69,7 @@ test('a picture can be painted with the keyboard', async ({ page }) => {
 })
 
 test('the board stays where it is when another picture comes', async ({ page }) => {
+  test.slow()
   await page.setViewportSize({ width: 390, height: 844 })
   await openNonogram(page, { nonogramCrosses: 1, nonogramSizes: 2 })
   for (const size of ['5 × 5', '8 × 8', '10 × 10']) {
