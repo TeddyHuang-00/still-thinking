@@ -4,6 +4,7 @@
   import type { FrameProps } from '../themes/types'
   import Button from './Button.svelte'
   import Icon from './Icon.svelte'
+  import { toolIcons } from './icons'
   import Nav from './Nav.svelte'
   import StockBar from './StockBar.svelte'
   import Title from './Title.svelte'
@@ -16,8 +17,10 @@
     <Title />
     <div class="actions">
       {#each tools as { id, name, icon, hint, press } (id)}
-        <Button aria-label={icon && name} onclick={press}>
-          {#if icon}<Icon path={icon} />{:else}<span class={{ hint }}>{name}</span>{/if}
+        <Button aria-label={name} title={name} onclick={press}>
+          <span class={{ hint, named: !icon }}>
+            <Icon path={icon ?? toolIcons[id]!} />{#if !icon}<b>{name}</b>{/if}
+          </span>
         </Button>
       {/each}
     </div>
@@ -59,6 +62,14 @@
   .actions {
     display: flex;
     gap: 0.5rem;
+  }
+
+  .actions span {
+    display: grid;
+  }
+
+  .actions b {
+    font-weight: inherit;
   }
 
   /* There are stamps that the player hasn't looked at. */
@@ -103,9 +114,55 @@
     }
   }
 
+  @media (min-width: 30.01rem) {
+    .named > :global(svg) {
+      display: none;
+    }
+  }
+
+  /* All in one row with the title, so that the board starts higher up. */
   @media (max-width: 30rem) {
+    header {
+      column-gap: 0.35rem;
+    }
+
+    header :global(h1:lang(en)) {
+      font-size: 4.8vw;
+    }
+
+    .actions {
+      gap: 0.35rem;
+    }
+
     .actions > :global(button) {
-      padding-inline: 0.65rem;
+      display: grid;
+      place-items: center;
+      width: 2.6rem;
+      padding-inline: 0;
+    }
+
+    .actions b {
+      display: none;
+    }
+  }
+
+  @media (max-width: 24rem) {
+    .actions {
+      gap: 0.25rem;
+    }
+
+    .actions > :global(button) {
+      width: 2.45rem;
+    }
+
+    header :global(h1:lang(en) i) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 22rem) {
+    .actions > :global(button) {
+      width: 2.2rem;
     }
   }
 
