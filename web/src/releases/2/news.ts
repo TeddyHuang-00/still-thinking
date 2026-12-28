@@ -5,6 +5,7 @@ import Skills from './Skills.svelte'
 import Typing from './Typing.svelte'
 
 const news: News = {
+  name: { en: 'Terminal velocity', zh: '终端速度' },
   date: '2026-12-27',
   items: [
     {

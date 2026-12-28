@@ -2,6 +2,7 @@ import type { News } from '../news'
 import Start from '../../themes/previews/Book.svelte'
 
 const news: News = {
+  name: { en: 'Hello, world', zh: '你好，世界' },
   date: '2026-12-27',
   items: [
     {

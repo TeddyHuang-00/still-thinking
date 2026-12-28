@@ -6,6 +6,7 @@ import Toybox from '../../themes/previews/Toybox.svelte'
 import type { News } from '../news'
 
 const news: News = {
+  name: { en: 'Dress code', zh: '代码的新衣' },
   date: '2026-12-28',
   items: [
     {

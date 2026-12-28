@@ -39,7 +39,9 @@
     news = toldTo(reached(engine.records), fetched)
     if (news.length === 0) onclose()
   })
-  const items = $derived(news?.flatMap(({ items }) => items) ?? [])
+  const items = $derived(
+    news?.flatMap(({ name, items }) => items.map((item) => ({ name, ...item }))) ?? [],
+  )
   let at = $state(0)
 
   /** What to go back to after trying another theme. */
@@ -62,9 +64,12 @@
   <Dialog heading={words.heading} {onclose} long={list} size={list ? 'wide' : 'usual'}>
     {#snippet children(close)}
       {#if list}
-        {#each news as { date, items }}
+        {#each news as { name, date, items } (name.en)}
           <section>
-            <h3>{day(date)}</h3>
+            <header>
+              <h3>{name[speech.language]}</h3>
+              <time datetime={date}>{day(date)}</time>
+            </header>
             {#each items as { Picture, theme, words } (words.en.heading)}
               {const { heading, body } = $derived(words[speech.language])}
               <article>
@@ -79,12 +84,15 @@
           </section>
         {/each}
       {:else}
-        {const { Picture, theme, words: said } = $derived(items[at]!)}
+        {const { name, Picture, theme, words: said } = $derived(items[at]!)}
         {const { heading, body } = $derived(said[speech.language])}
         {#key at}
           <div class="page" in:arrive={{ from: 0.97 }}>
             <div class="picture"><Picture /></div>
-            <h3>{heading}</h3>
+            <div>
+              <small>{name[speech.language]}</small>
+              <h3>{heading}</h3>
+            </div>
             <p>{body}</p>
           </div>
         {/key}
@@ -117,13 +125,16 @@
   }
 
   h3 {
-    margin-top: 0.4rem;
     font: 700 1.35rem/1.2 var(--font-display);
   }
 
   /* Buttons stay where they are, however much there is to say. */
   .page p {
     min-height: 3em;
+  }
+
+  .buttons > small {
+    margin-right: auto;
   }
 
   .buttons {
@@ -134,8 +145,8 @@
     gap: 0.75rem;
   }
 
-  small {
-    margin-right: auto;
+  small,
+  time {
     color: var(--text-soft);
     font-size: 0.9rem;
     font-variant-numeric: tabular-nums;
@@ -152,9 +163,12 @@
     border-top: var(--line-width) solid var(--line);
   }
 
-  section h3 {
-    color: var(--text-soft);
-    font-size: 1rem;
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1rem;
   }
 
   article {
@@ -165,7 +179,7 @@
   }
 
   h4 {
-    font: 700 1.15rem/1.25 var(--font-display);
+    font: 700 1.1rem/1.25 var(--font-display);
   }
 
   @media (max-width: 40rem) {

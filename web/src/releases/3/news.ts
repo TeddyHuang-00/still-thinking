@@ -3,6 +3,7 @@ import Leaving from './Leaving.svelte'
 import Wires from './Wires.svelte'
 
 const news: News = {
+  name: { en: 'Chain reaction', zh: '连锁反应' },
   date: '2026-12-27',
   items: [
     {

@@ -15,6 +15,8 @@ export interface Item {
 }
 
 export interface News {
+  /** What this update goes by. It should give nothing away. */
+  name: Record<Language, string>
   /** The day on which it went out, such as `2027-01-31`. */
   date: string
   items: Item[]
