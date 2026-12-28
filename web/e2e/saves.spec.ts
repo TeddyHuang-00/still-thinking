@@ -219,6 +219,11 @@ test('a page that is gone since a new release comes with that release', async ({
   await page.route(/assets\/Pipes-.*\.js$/, (route) => route.fulfill({ status: 404 }))
   await release(page, () => page.unroute(/assets\/Pipes-.*\.js$/))
   await go(page, 'Minesweeper')
-  await go(page, 'Pipes')
-  await expect(page.getByRole('heading', { name: 'Switchboard #1' })).toBeVisible()
+  // The page may start again at any moment, and then a click gets lost.
+  await expect(async () => {
+    await go(page, 'Pipes')
+    await expect(page.getByRole('heading', { name: 'Switchboard #1' })).toBeVisible({
+      timeout: 2000,
+    })
+  }).toPass()
 })
