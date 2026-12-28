@@ -55,10 +55,12 @@
   }
 
   .track {
+    display: flex;
     flex: none;
+    align-items: center;
     width: 3.1rem;
     height: 1.75rem;
-    padding: 3px;
+    padding: 0 0.19rem;
     border: var(--line-width) solid var(--outline);
     /* Round, unless the theme has no round corners. */
     border-radius: calc(var(--radius) * 99);
@@ -67,7 +69,7 @@
   }
 
   .knob {
-    display: block;
+    flex: none;
     width: 1.3rem;
     aspect-ratio: 1;
     border-radius: calc(var(--radius) * 99);
