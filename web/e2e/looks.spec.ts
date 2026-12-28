@@ -50,6 +50,9 @@ test('chance picks another theme every time the page loads', async ({ page }) =>
   await expect(menu(page).getByRole('radio', { name: 'Random' })).toBeChecked()
 
   await menu(page).getByText('Printout').click()
+  // Chance may have picked the same theme, so the page itself doesn't tell.
+  const choice = () => page.evaluate(() => localStorage.getItem('still-thinking:theme'))
+  await expect.poll(choice).toBe('book')
   await page.reload()
   await expect(root(page)).toHaveAttribute('data-theme', 'book')
 })
