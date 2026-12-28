@@ -397,3 +397,79 @@
   background: var(--slot);
   box-shadow: none;
 }
+
+/* A flower that opens, with room to roll */
+:root[data-theme='garden'] .switch {
+  & .knob {
+    width: 1.55rem;
+    margin-left: -0.1rem;
+    border-radius: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-28 -28 56 56'%3E%3Cpath fill='%23fffdf6' stroke='%23dccda8' stroke-width='1.5' d='M0 0C11.0 -9.4 11.0 -27.0 0.0 -27.0S-11.0 -9.4 0 0ZM0 0C13.7 4.8 28.9 -4.0 23.4 -13.5S2.7 -14.3 0 0ZM0 0C2.7 14.3 17.9 23.0 23.4 13.5S13.7 -4.8 0 0ZM0 0C-11.0 9.4 -11.0 27.0 0.0 27.0S11.0 9.4 0 0ZM0 0C-13.7 -4.8 -28.9 4.0 -23.4 13.5S-2.7 14.3 0 0ZM0 0C-2.7 -14.3 -17.9 -23.0 -23.4 -13.5S-13.7 4.8 0 0Z'/%3E%3Ccircle r='7.500' fill='%23d8c8a2'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    box-shadow: none;
+    transition:
+      translate 220ms cubic-bezier(0.23, 1, 0.32, 1),
+      rotate 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  &[aria-checked='true'] .knob {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-28 -28 56 56'%3E%3Cpath fill='%23ffd95c' stroke='%23d9a514' stroke-width='1.5' d='M0 0C11.0 -9.4 11.0 -27.0 0.0 -27.0S-11.0 -9.4 0 0ZM0 0C13.7 4.8 28.9 -4.0 23.4 -13.5S2.7 -14.3 0 0ZM0 0C2.7 14.3 17.9 23.0 23.4 13.5S13.7 -4.8 0 0ZM0 0C-11.0 9.4 -11.0 27.0 0.0 27.0S11.0 9.4 0 0ZM0 0C-13.7 -4.8 -28.9 4.0 -23.4 13.5S-2.7 14.3 0 0ZM0 0C-2.7 -14.3 -17.9 -23.0 -23.4 -13.5S-13.7 4.8 0 0Z'/%3E%3Ccircle r='7.500' fill='%237a4a1e'/%3E%3C/svg%3E");
+    translate: 1.3rem 0;
+    rotate: 120deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & .knob {
+      transition: none;
+    }
+  }
+}
+
+/* Leaves, and pots for what is still to come */
+:root[data-theme='garden'] {
+  & .notes .chips button {
+    border-radius: 1.2rem 0.4rem;
+  }
+
+  & .queue li {
+    --pot: polygon(4% 8%, 96% 8%, 96% 34%, 89% 34%, 79% 97%, 21% 97%, 11% 34%, 4% 34%);
+    --clay:
+      linear-gradient(transparent 34%, rgb(60 20 0 / 35%) 34%, transparent 46%),
+      linear-gradient(100deg, #cf7a50, #ac552f);
+
+    background: none;
+    box-shadow: none;
+  }
+
+  & .queue li:not(:has(button))::before {
+    display: block;
+    height: 100%;
+    background: var(--clay);
+    clip-path: var(--pot);
+    opacity: 0.55;
+    scale: 0.8;
+    transform-origin: 50% 97%;
+    content: '';
+  }
+
+  & .queue button {
+    border-radius: 0;
+    background: var(--clay);
+    clip-path: var(--pot);
+    color: #fffaf0;
+  }
+
+  & .queue button > svg {
+    translate: 0 0.32rem;
+  }
+
+  & .queue .saved {
+    background: rgb(28 92 48 / 75%);
+  }
+
+  /* The edge of the pot would cut it off. */
+  & .queue li:has(:focus-visible) {
+    outline: 3px solid var(--text);
+    outline-offset: 2px;
+  }
+}

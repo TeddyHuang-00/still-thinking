@@ -183,8 +183,23 @@
   color: var(--button-text);
 }
 
+:root[data-theme='editor'] .switch {
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  min-height: 0;
+  padding-block: 0.6rem;
+}
+
 :root[data-theme='editor'] .switch .track {
+  justify-content: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-top: 0.1rem;
+  padding: 0;
   border: 1px solid var(--outline);
+  border-radius: 3px;
   background: var(--field);
 }
 
@@ -194,14 +209,34 @@
 }
 
 :root[data-theme='editor'] .switch .knob {
-  background: var(--text-soft);
+  width: 0.95rem;
+  border-radius: 0;
+  background: var(--button-text);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' d='M2.500 8.500L6.200 12L13.500 4'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  opacity: 0;
+  translate: none;
 }
 
 :root[data-theme='editor'] .switch[aria-checked='true'] .knob {
-  background: var(--button-text);
+  opacity: 1;
 }
 
-:root[data-theme='editor'] .chips button {
+/* Hints that an editor writes between the words */
+:root[data-theme='editor'] .notes .chips button {
+  min-height: 1.75rem;
+  padding: 0.05rem 0.5rem;
+  border: 0;
+  background: color-mix(in srgb, var(--accent) 13%, var(--field));
+  font: 500 0.85rem/1.3 var(--mono);
+}
+
+:root[data-theme='editor'] .notes .chips button[aria-expanded='true'] {
+  background: var(--button);
+  color: var(--button-text);
+}
+
+:root[data-theme='editor'] .shop .chips button {
   border: 1px solid var(--line);
   background: var(--field);
 }

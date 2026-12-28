@@ -45,3 +45,33 @@
 :root[data-theme='crt'] :is(h1, h2, h3):lang(en) {
   text-transform: uppercase;
 }
+
+/* Switches are written, too. */
+:root[data-theme='crt'] .switch .track {
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+:root[data-theme='crt'] .switch .track::before {
+  font-size: 1.25em;
+  line-height: 1;
+  white-space: pre;
+  content: '[ ]' / '';
+}
+
+:root[data-theme='crt'] .switch[aria-checked='true'] .track::before {
+  content: '[X]' / '';
+}
+
+:root[data-theme='crt'] .switch .knob {
+  display: none;
+}
+
+/* Every other point of light */
+:root[data-theme='crt'] .surge .left > span {
+  background: conic-gradient(var(--text) 25%, transparent 0 50%, var(--text) 0 75%, transparent 0) 0
+    0 / 4px 4px;
+  opacity: 0.35;
+}
