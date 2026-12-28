@@ -51,6 +51,8 @@ test('numbers and times are written the way each language does', () => {
   const samples: Record<Language, string[]> = {
     en: ['1.23M', '2h 1m', '12,345', '1.00T', '1.50e20'],
     zh: ['123万', '2小时1分', '12,345', '1.00万亿', '1.50e20'],
+    ja: ['123万', '2時間1分', '12,345', '1.00兆', '1.50e20'],
+    ko: ['123만', '2시간 1분', '12,345', '1.00조', '1.50e20'],
   }
   for (const language of all) {
     setLanguage(tagOf(language), words[language].index.style)
@@ -167,6 +169,8 @@ test.each(lettered)('captions and stamps on film have every letter they need: %s
 const trade: Record<Language, RegExp> = {
   en: /agent|copilot|hook|version|token|bandwidth|parameter|pipeline|deploy|cache|context|\bbugs?\b|while \(|train(s|ed|ing)?\b.*(agent|robot|version|you)/i,
   zh: /智能体|副驾|钩子|版本|token|带宽|参数|部署|缓存|上下文|超频|bug|while \(|队列|训练/i,
+  ja: /エージェント|コパイロット|フック|バージョン|トークン|帯域|パラメータ|パイプライン|デプロイ|キャッシュ|コンテキスト|キュー|バグ|while \(|(エージェント|ロボット|バージョン).*学習/i,
+  ko: /에이전트|코파일럿|훅|버전|토큰|대역폭|파라미터|파이프라인|배포|캐시|컨텍스트|대기열|버그|while \(|학습/i,
 }
 
 test.each(all)('plain words have none of the trade: %s', (language) => {

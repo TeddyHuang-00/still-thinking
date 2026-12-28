@@ -201,12 +201,15 @@
   font-style: normal;
 }
 
+/* No line begins with a comma. */
 :root[data-theme='research'] .chips li {
   display: inline;
+  white-space: nowrap;
 }
 
 :root[data-theme='research'] .chips li:not(:last-child)::after {
   content: var(--comma) / '';
+  white-space: normal;
 }
 
 :root[data-theme='research'] .chips button {

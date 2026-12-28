@@ -3,6 +3,8 @@ import './look.css'
 import { MediaQuery } from 'svelte/reactivity'
 import besley from './fonts/besley.woff2?url'
 import franklin from './fonts/libre-franklin.woff2?url'
+import mincho from './fonts/mincho-1.woff2?url'
+import myeongjo from './fonts/myeongjo-1.woff2?url'
 import song from './fonts/song-1.woff2?url'
 import type { Theme } from '../types'
 import Award from './Award.svelte'
@@ -97,6 +99,16 @@ const book: Theme = {
   },
   letters: {
     zh: { family: "'Still Thinking Song'", load: () => import('./fonts/song.css'), files: [song] },
+    ja: {
+      family: "'Still Thinking Mincho'",
+      load: () => import('./fonts/mincho.css'),
+      files: [mincho],
+    },
+    ko: {
+      family: "'Still Thinking Myeongjo'",
+      load: () => import('./fonts/myeongjo.css'),
+      files: [myeongjo],
+    },
   },
   files: () => [besley, franklin],
   miniatures: () => import('./miniatures'),

@@ -10,6 +10,8 @@ import bold from './fonts/edge-bold.woff2?url'
 import date from './fonts/date.woff2?url'
 import pen from './fonts/pen.woff2?url'
 import brush from './fonts/brush.woff2?url'
+import marker from './fonts/marker.woff2?url'
+import nanumPen from './fonts/nanum-pen.woff2?url'
 import Frame from './Frame.svelte'
 import grain from './materials/grain.webp?url'
 import MergeTile from './MergeTile.svelte'
@@ -140,7 +142,11 @@ const film: Theme = {
     award: Award,
     stamp: Stamp,
   },
-  letters: { zh: { family: "'Still Thinking Brush'", files: [brush] } },
+  letters: {
+    zh: { family: "'Still Thinking Brush'", files: [brush] },
+    ja: { family: "'Still Thinking Marker'", files: [marker] },
+    ko: { family: "'Still Thinking Nanum Pen'", files: [nanumPen] },
+  },
   files: (option) => [edge, bold, date, pen, grain, ...roll(String(option('style')))],
   miniatures: () => import('./miniatures').then(({ develop }) => develop()),
 }

@@ -138,7 +138,7 @@ export function general(shell: Shell): Command[] {
   return [
     {
       name: 'help',
-      also: ['man', '?', 'commands', '帮助'],
+      also: ['man', '?', 'commands', '帮助', 'ヘルプ', '도움말', 'ayuda', 'hilfe', 'aide'],
       about: say.about.help,
       complete: () => shell.known.map(({ name }) => name),
       run: ([word]) => {

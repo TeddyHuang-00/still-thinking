@@ -1,0 +1,224 @@
+import type { MenuWords } from '../en/menu'
+import { problems } from '.'
+
+const cursor = { name: 'カーソル', of: { block: 'ブロック', bar: '縦線', underscore: '下線' } }
+const lightAndDark = { light: 'ライト', dark: 'ダーク' }
+const plainWords = { name: 'やさしい言葉' }
+
+const words: MenuWords = {
+  theme: 'テーマ',
+  themes: {
+    book: 'プリント',
+    terminal: 'ターミナル',
+    crt: 'ブラウン管',
+    editor: 'エディタ',
+    research: '論文',
+    garden: '庭',
+    toybox: 'おもちゃ箱',
+    film: 'フィルム',
+    random: 'ランダム',
+  },
+  look: '配色',
+  looks: {
+    book: {
+      palettes: { light: '紙', dark: '画面' },
+      options: {
+        paper: { name: '模様', of: { blank: '無地', dotted: 'ドット', squared: '方眼' } },
+        holes: { name: '両端の穴' },
+      },
+    },
+    terminal: {
+      palettes: lightAndDark,
+      options: {
+        transparency: { name: '透明度' },
+        background: { name: '背景', of: { moving: '動く', still: '静止', none: 'なし' } },
+        cursor,
+      },
+    },
+    crt: {
+      palettes: { green: 'グリーン', amber: 'アンバー' },
+      options: {
+        scanlines: { name: '走査線' },
+        corners: { name: '四隅の影' },
+        glow: { name: 'にじみ' },
+        cursor,
+      },
+    },
+    editor: {
+      palettes: lightAndDark,
+      options: {
+        style: { name: 'スタイル', of: { panels: 'パネル', islands: 'アイランド' } },
+        size: { name: '文字サイズ', of: { small: '小', medium: '中', large: '大' } },
+        numbers: { name: '行番号' },
+        cursor,
+      },
+      panes: {
+        explorer: 'エクスプローラー',
+        project: 'プロジェクト',
+        shop: '拡張機能',
+        plugins: 'プラグイン',
+        controls: '操作',
+        agents: 'エージェント',
+        notes: 'メモ',
+        terminal: 'ターミナル',
+        training: '学習',
+        skills: 'スキル',
+        memory: '記憶',
+        handover: '引き継ぎ',
+      },
+    },
+    research: {
+      palettes: lightAndDark,
+      options: {
+        map: {
+          name: 'カラーマップ',
+          of: { viridis: 'Viridis', magma: 'Magma', cividis: 'Cividis', blues: 'ブルー' },
+        },
+        curve: { name: '収入の曲線' },
+        lines: { name: '行番号' },
+      },
+      panes: {
+        figure: '図',
+        table: '表',
+        lead: '\u3000',
+        controls: '操作',
+        shop: '道具とアップグレード',
+        income: '直近1分間の収入',
+        time: '時間（秒）',
+        keywords: 'キーワード：',
+        comma: '、',
+        verdicts: [
+          '査読中',
+          '査読者1: 採録',
+          '査読者2: 断固不採録',
+          '回答書を送付',
+          '査読者2: どちらかといえば不採録',
+          '査読者2: 納得はしていないが、もうよい',
+          '採録（ポスター）',
+        ],
+        equal: '* あなたとエージェントの貢献は同等である。',
+      },
+    },
+    garden: {
+      palettes: { light: '昼', dark: '夜' },
+      options: {
+        season: { name: '季節', of: { spring: '春', summer: '夏', autumn: '秋', winter: '冬' } },
+        breeze: { name: 'そよ風' },
+        words: plainWords,
+      },
+    },
+    toybox: {
+      palettes: { light: '日の光', dark: 'ランプの光' },
+      options: {
+        felt: { name: 'フェルト', of: { green: '緑', blue: '青', red: '赤', grey: 'グレー' } },
+        wood: { name: '机', of: { oak: 'オーク', walnut: 'ウォルナット', white: '白' } },
+        words: plainWords,
+      },
+    },
+    film: {
+      palettes: { light: 'ライトテーブル', dark: '暗室' },
+      options: {
+        style: { name: 'フィルム', of: { vivid: '鮮やかなカラー', mono: '白黒' } },
+        leaks: { name: '光漏れ' },
+        words: plainWords,
+      },
+    },
+  },
+  numbers: '大きな数',
+  notations: {
+    short: '短く',
+    names: '単位名',
+    scientific: '指数',
+    engineering: '工学',
+    letters: 'アルファベット',
+  },
+  tabs: { look: '外観', sound: '音', keys: 'キー', save: 'セーブ', about: '情報' },
+  keys: 'キー',
+  keysAbout: '道具のキーは、各ゲームの遊び方にもあります。',
+  anywhere: 'どこでも',
+  global: [
+    ['?', '遊び方'],
+    ['[ ]', '前または次のページ'],
+    ['M', '音のオンとオフ'],
+  ],
+  sound: '音',
+  music: '音楽',
+  effects: '効果音',
+  silent: '消音モードでは、ゲームの音も消えます。',
+  background: 'バックグラウンドでも音楽',
+  backgroundNote: '別のタブにいるあいだも流れます',
+  story:
+    '答えを待っているすべての人へ。AIが考えているあいだに、パズルをいくつかどうぞ。エージェントに任せてもかまいません。',
+  privacy: '広告なし、追跡なし、アカウント不要。ゲームはこのブラウザの中だけにあります。',
+  source: '無料でオープンソース、MITライセンスです。',
+  code: 'ソースコード',
+  version: (number) => `バージョン ${number}`,
+  commit: (short) => `このバージョンのソースコード、${short}`,
+  news: {
+    heading: '新着情報',
+    all: '新着情報を見る',
+    next: '次へ',
+    done: '遊ぶ',
+    tryIt: '試す',
+    back: '元に戻す',
+    page: (at, all) => `${at} / ${all}`,
+  },
+  report: {
+    tabs: { problem: '問題を報告', words: '言葉の改善' },
+    problem:
+      'GitHubのフォームが開きます。アカウントが必要です。開いているページとセーブデータは入力済みなので、ほかの人にもまったく同じ画面が見えます。',
+    long: 'セーブデータが長くてリンクに入りません。コピーしておくので、フォームに貼り付けてください。',
+    words:
+      'この日本語訳は新しく、日本語を母語とする人の確認がまだ済んでいません。おかしな所があれば、ぜひ教えてください。GitHubのフォームが開きます。アカウントが必要です。言語とページは入力済みです。',
+    suggest: '言葉がおかしい？',
+    language: '言語',
+    where: 'ページ',
+    version: 'バージョン',
+    setup: '環境',
+    go: 'GitHubへ',
+  },
+  save: {
+    heading: 'セーブデータ',
+    about: '一手ごとに、このブラウザに自動で保存されます。',
+    copy: 'セーブデータをコピー',
+    paste: 'ここにセーブデータを貼り付け',
+    load: 'これで上書きする',
+    refused: (problem) => `上書きしませんでした。${problems[problem]}。`,
+    startOver: '最初からやり直す',
+    confirm: 'すべて消してやり直す',
+    file: {
+      why: 'でも、ブラウザは忘れることがあります。手元のファイルにコピーを取っておけば、何も失われません。',
+      create: 'ファイルにコピーを取る',
+      choose: '持っているファイルを使う',
+      kept: (file, at) => `30秒ごとに${file}へコピーしています。最後は${at}。`,
+      stop: 'コピーをやめる',
+      asleep: (file) => `ブラウザが、${file}の許可をもう一度求めています。`,
+      allow: '許可する',
+      differs: (file) => `${file}には別のゲームが入っています。選ぶまでコピーはしません。`,
+      compare: '選ぶ',
+      lost: (file) =>
+        `${file}がなくなったか、書き込めません。ゲームはこのブラウザに無事残っています。`,
+      refused: (problem) =>
+        `そのファイルは使いませんでした。${problem === 'unusable' ? 'ブラウザが書き込めません' : problems[problem]}。`,
+      download: 'コピーをダウンロード',
+      open: 'コピーを開く',
+      suggest: 'ゲームはこのブラウザにしかありません。ファイルにコピーを取りますか？',
+      later: 'あとで',
+    },
+    versus: {
+      heading: 'どちらを続けますか？',
+      about: (file) =>
+        `このブラウザと${file}には、違うゲームが入っています。選ばなかったほうは上書きされます。`,
+      here: 'このブラウザ',
+      there: 'ファイル',
+      parameters: 'パラメータ',
+      version: 'バージョン',
+      generation: '世代',
+      open: '遊んだ時間',
+      at: '最後に遊んだ日時',
+      keep: 'こちらを続ける',
+    },
+  },
+}
+
+export default words

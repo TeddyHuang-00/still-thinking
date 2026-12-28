@@ -1,6 +1,8 @@
 import './look.css'
 import Desk from '../../shell/Desk.svelte'
 import { cursor } from '../options'
+import pixelJp from './fonts/pixel-jp.woff2?url'
+import pixelKr from './fonts/pixel-kr.woff2?url'
 import pixelSc from './fonts/pixel-sc.woff2?url'
 import symbols from './fonts/symbols.woff2?url'
 import vt323 from './fonts/vt323.woff2?url'
@@ -88,7 +90,11 @@ const crt: Theme = {
     award: Award,
     stamp: Stamp,
   },
-  letters: { zh: { family: "'Still Thinking Pixels SC'", files: [pixelSc] } },
+  letters: {
+    zh: { family: "'Still Thinking Pixels SC'", files: [pixelSc] },
+    ja: { family: "'Still Thinking Pixels JP'", files: [pixelJp] },
+    ko: { family: "'Still Thinking Pixels KR'", files: [pixelKr] },
+  },
   files: () => [symbols, vt323],
   miniatures: () => import('./miniatures'),
 }

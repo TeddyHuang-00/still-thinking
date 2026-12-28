@@ -3,7 +3,7 @@ import Leaving from './Leaving.svelte'
 import Wires from './Wires.svelte'
 
 const news: News = {
-  name: { en: 'Chain reaction', zh: '连锁反应' },
+  name: { en: 'Chain reaction', zh: '连锁反应', ja: '連鎖反応', ko: '연쇄 반응' },
   date: '2026-12-27',
   items: [
     {
@@ -18,6 +18,14 @@ const news: News = {
           heading: '新游戏：箭头',
           body: '把箭头一支支送出盘面。如果每一支都给下一支让出路来，赚得最多。',
         },
+        ja: {
+          heading: '新しいゲーム: 矢印',
+          body: 'すべての矢印を盤面の外へ飛ばそう。1本が次の1本を自由にすると、いちばんもうかります。',
+        },
+        ko: {
+          heading: '새 게임: 화살표',
+          body: '모든 화살표를 판 밖으로 날려 보내세요. 하나가 다음 하나를 풀어 줄 때 가장 많이 벌어요.',
+        },
       },
     },
     {
@@ -31,6 +39,14 @@ const news: News = {
         zh: {
           heading: '钩子',
           body: '玩箭头，就能给自己定规则：这边赢一盘，那边就有动静。',
+        },
+        ja: {
+          heading: 'フック',
+          body: '矢印でかせぐと、自分だけのルールが作れます。こちらで勝つと、あちらで何かが起こります。',
+        },
+        ko: {
+          heading: '훅',
+          body: '화살표로 벌면 나만의 규칙을 만들 수 있어요. 이 게임에서 이기면 저 게임에서 무슨 일이 일어나요.',
         },
       },
     },

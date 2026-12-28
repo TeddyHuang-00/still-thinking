@@ -219,7 +219,16 @@ importers:
       '@fontsource/doto':
         specifier: 6.0.0
         version: 6.0.0
+      '@fontsource/fusion-pixel-12px-monospaced-jp':
+        specifier: 6.0.0
+        version: 6.0.0
+      '@fontsource/fusion-pixel-12px-monospaced-kr':
+        specifier: 6.0.0
+        version: 6.0.0
       '@fontsource/fusion-pixel-12px-monospaced-sc':
+        specifier: 6.0.0
+        version: 6.0.0
+      '@fontsource/jua':
         specifier: 6.0.0
         version: 6.0.0
       '@fontsource/londrina-solid':
@@ -228,10 +237,25 @@ importers:
       '@fontsource/long-cang':
         specifier: 6.0.0
         version: 6.0.0
+      '@fontsource/mochiy-pop-one':
+        specifier: 6.0.0
+        version: 6.0.0
+      '@fontsource/nanum-pen-script':
+        specifier: 6.0.0
+        version: 6.0.0
+      '@fontsource/noto-serif-jp':
+        specifier: 6.0.0
+        version: 6.0.0
+      '@fontsource/noto-serif-kr':
+        specifier: 6.0.0
+        version: 6.0.0
       '@fontsource/noto-serif-sc':
         specifier: 6.0.0
         version: 6.0.0
       '@fontsource/vt323':
+        specifier: 6.0.0
+        version: 6.0.0
+      '@fontsource/yusei-magic':
         specifier: 6.0.0
         version: 6.0.0
       '@fontsource/zcool-kuaile':
@@ -315,8 +339,17 @@ packages:
   '@fontsource/doto@6.0.0':
     resolution: {integrity: sha512-3PmKHVFdRxPUE9W0da9y4NuTB93ng8ch+KQNr+WhTCc+sl3/YRUVwJyiLbO97ILRXMirFwCBWdlYJyT2jBvEOw==}
 
+  '@fontsource/fusion-pixel-12px-monospaced-jp@6.0.0':
+    resolution: {integrity: sha512-Y/r5sJuch3z+PE6nBO0x9vrY30rS/J/Gd9+H++3K0A6zWBTgjSa+w1Oz76jWBHpWhUFz+MX4ap6QrwPnyzTkJA==}
+
+  '@fontsource/fusion-pixel-12px-monospaced-kr@6.0.0':
+    resolution: {integrity: sha512-GNCX1YrlB0jscCM4F+vgBGrpEe4NsPCJu9sivV6Q/9LbqD49DHOzqvbP+3fNWsyOKPUf1RwKAlc1n7QRqhvcQA==}
+
   '@fontsource/fusion-pixel-12px-monospaced-sc@6.0.0':
     resolution: {integrity: sha512-GFnwxrkJ3rnh1xFsh2DUkVaGuHL4lkFyQRjTAbn74O+f/HVhgvlSKErsyllKRAB55/RB4ghHQlOurZYcZJBfBA==}
+
+  '@fontsource/jua@6.0.0':
+    resolution: {integrity: sha512-eG60z9q7JMKoS144b6Fykpa3vrcfizbUWhuytl1R2j8lazBqqp0ogmlMks8M6kg+gsoo/CMiqgMk/qPGJwmqJw==}
 
   '@fontsource/londrina-solid@6.0.0':
     resolution: {integrity: sha512-l2sjwg6xqpS6UlbrU4LVLP0YEahEiaBrV/Ncle93aJ51UudM5a2NFgW6t5HLlODb1AATSulIv5uqbqFef/LMPQ==}
@@ -324,11 +357,26 @@ packages:
   '@fontsource/long-cang@6.0.0':
     resolution: {integrity: sha512-Fpup0RqqVjRfalvLowZU0eR72INELt/hDM9xo55l8jR4ma5dTFOvvjGlAPg3Gm7JUov2bQAE5dcHOaPMODSHfQ==}
 
+  '@fontsource/mochiy-pop-one@6.0.0':
+    resolution: {integrity: sha512-IRM8ujjpGhONmcuuiXRoIsPAa7MiIftgIGXc2ATNE0PBOn/XIeUu+AFuzTsh5T3sLZXyVN1NlEX/w2A+V/YINg==}
+
+  '@fontsource/nanum-pen-script@6.0.0':
+    resolution: {integrity: sha512-nx0S2AyYqaIl/rMbGw7/zSS5mBA1Y6dZTIekQk8PI+fUV35aFeGsmI+ycG6m7u2XstbCHRz2XSJszDxoVnj8qg==}
+
+  '@fontsource/noto-serif-jp@6.0.0':
+    resolution: {integrity: sha512-yEHun2SfItYSpCpuZcb7M2c6+wRguimDALPyOfKrYZk0hVp/T6YgtKbh9izwfC/E1xoZzopQHczDTRRIFL56LA==}
+
+  '@fontsource/noto-serif-kr@6.0.0':
+    resolution: {integrity: sha512-2+qhEcbF8EIAGUxyjk+cp0WZ0NGrKFh+QNAIiPIj7ghBXyr1tlXi5mHJ46BNc3/8tvq4yrQwRFCgwd4tVT41cQ==}
+
   '@fontsource/noto-serif-sc@6.0.0':
     resolution: {integrity: sha512-LnJ1p2n2L/aalMnI1Ji7oh8tfA5jPgM18FGMsr0L3ipd+bRjpz78PJ7+/LCc3DdD6b6kwPRUUlt1j/aLBVZ5jQ==}
 
   '@fontsource/vt323@6.0.0':
     resolution: {integrity: sha512-PXx7lCjBSjVHvZcPi8UbTrfTVDRLbpR9g+lvx0BgxWl+ilU4/lgQj+MB7vwK68Gdn21WE5ZDOFjY8zjAhXRgdw==}
+
+  '@fontsource/yusei-magic@6.0.0':
+    resolution: {integrity: sha512-wTj45RjMfCLtUu+fOUjCJAILZhVBQ7j55sWLqMGp4msDNJrbncZQQD0HEISPXW34+GQVKcam3/yXgP8obGrXSw==}
 
   '@fontsource/zcool-kuaile@6.0.0':
     resolution: {integrity: sha512-/e+XGvMFXsAYDmMve5RlLRZpL0QBAS4Mf4p759laRD+izsWkatGk7KyC+9h/x4YmR6Ab9dkSOn5ItYt5/mK84A==}
@@ -1096,15 +1144,31 @@ snapshots:
 
   '@fontsource/doto@6.0.0': {}
 
+  '@fontsource/fusion-pixel-12px-monospaced-jp@6.0.0': {}
+
+  '@fontsource/fusion-pixel-12px-monospaced-kr@6.0.0': {}
+
   '@fontsource/fusion-pixel-12px-monospaced-sc@6.0.0': {}
+
+  '@fontsource/jua@6.0.0': {}
 
   '@fontsource/londrina-solid@6.0.0': {}
 
   '@fontsource/long-cang@6.0.0': {}
 
+  '@fontsource/mochiy-pop-one@6.0.0': {}
+
+  '@fontsource/nanum-pen-script@6.0.0': {}
+
+  '@fontsource/noto-serif-jp@6.0.0': {}
+
+  '@fontsource/noto-serif-kr@6.0.0': {}
+
   '@fontsource/noto-serif-sc@6.0.0': {}
 
   '@fontsource/vt323@6.0.0': {}
+
+  '@fontsource/yusei-magic@6.0.0': {}
 
   '@fontsource/zcool-kuaile@6.0.0': {}
 

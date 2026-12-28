@@ -1,0 +1,431 @@
+import type { Perk, SetView, Talent } from '../../engine/protocol'
+import type { Effect } from '../en'
+import type { Later } from '../en/later'
+import { count, duration, price, times } from '../format'
+import { multiplies } from '.'
+
+type Set = SetView['set']
+
+/** For what may have grown as far as it goes. */
+const gains =
+  (what: string): Effect =>
+  (now, next) =>
+    now === next ? `${what} ×${times(now)}` : multiplies(what)(now, next)
+
+const talents: Record<Talent, { name: string; about: string }> = {
+  streak: { name: '連勝', about: '1勝続くごとに、あなたの報酬が5%増える。最大 ×2。' },
+  rested: {
+    name: '新鮮なコンテキスト',
+    about: 'ひと晩休むと、1時間ぶん、あなたの盤面の報酬が ×4。',
+  },
+  nerve: {
+    name: 'try / catch',
+    about: '地雷で失う収穫は半分だけ。1勝が連勝ふたつぶんになる。',
+  },
+  secondNature: {
+    name: 'リトライ',
+    about: '信管、ハンマー、ブレークポイントなどが、盤面ごとにもう1回使える。',
+  },
+  virtuoso: { name: 'フロー状態', about: '連勝の効果が最大 ×3まで伸びる。' },
+  momentum: {
+    name: 'ウォームキャッシュ',
+    about: '任せておくと、エージェントが4時間で ×9まで速くなる。',
+  },
+  nightShift: { name: 'デーモン', about: '留守中、エージェントが2倍長く働く。' },
+  veterans: {
+    name: 'スターターキット',
+    about: '全ゲームが開いた状態で、エージェント2体ずつから始まる。',
+  },
+  foreman: { name: '自動承認', about: '安いうちのアップグレードを自動で買う。' },
+  longHaul: { name: '夜間ジョブ', about: 'キャッシュが1日かけて ×13まで温まり続ける。' },
+  apprentices: {
+    name: 'フューショット',
+    about: 'あなたが勝つと、そのゲームのエージェントの報酬が1時間 ×2.5。',
+  },
+  sharedNotes: {
+    name: '共有コンテキスト',
+    about: 'あなたが勝つと、そのゲームのエージェント1分ぶんの報酬もつく。',
+  },
+  rounds: {
+    name: 'コンテキストスイッチ',
+    about: 'ゲームを切り替えると、勝つまであなたの盤面の報酬が ×2。',
+  },
+  openLessons: {
+    name: '転移学習',
+    about: 'あなたが勝つと、全ゲームのエージェントが学習する。',
+  },
+  duet: { name: '手放し運転', about: 'コパイロットだけで解いても、満額もらえる。' },
+  growth: {
+    name: '自動更新',
+    about: '新しい盤面がいちばん良いサイズになる。別のを選べば、それが続く。',
+  },
+  bulk: { name: 'すべて承認', about: 'ボタンひとつで、買えるものを全部買う。' },
+  routine: {
+    name: '設定の同期',
+    about: 'サイズ、給電、キューが、新しいバージョンでも戻る。',
+  },
+  finish: { name: 'オートコンプリート', about: '盤面の最後の5分の1がひとりでに解ける。' },
+  reflex: {
+    name: 'ジャストインタイム',
+    about: '電力に余裕があれば、遊んでいるゲームで短いターボが始まる。',
+  },
+  opening: { name: 'ボイラープレート', about: '盤面の最初の5分の1がひとりでに解ける。' },
+  balance: { name: 'ロードバランサー', about: '電力が、いちばんもうかる所へ回る。' },
+  printer: {
+    name: 'ナイトリービルド',
+    about: '留守中、パラメータが2倍になるなら新しいバージョンを始める。',
+  },
+  curator: {
+    name: '写真記憶',
+    about: 'ピクセルを半分まで使って、記憶がひとりでに戻る。',
+  },
+  buyer: { name: 'バックログ', about: '新しい道具を、買えるようになりしだい買う。' },
+  headStart: {
+    name: 'レビュー待ち',
+    about: '10分休むと、あなたの盤面が半分以上解けている。',
+  },
+  diploma: {
+    name: 'ファインチューニング',
+    about: 'あなたの勝ちから学んだことが2倍長く続く。',
+  },
+}
+
+const words: Later = {
+  merge: {
+    highest: (tile) => `最大のタイル: ${tile}`,
+    stuck: 'もう動かせません。',
+    newBoard: (ore) => `新しい盤面（砂 ${price(ore)}）`,
+    undo: (left) => `戻す（${left}）`,
+    hammer: (left) => `ハンマー（${left}）`,
+    smash: 'たたき割るタイルを選んでください。',
+    tile: (value) => `${value}をたたき割る`,
+    wild: '星',
+    slide: { left: '左へ', up: '上へ', down: '下へ', right: '右へ' },
+    board: '2048の盤面',
+    row: (row, cells) => `${row}行: ${cells.join('、')}`,
+    empty: '空き',
+  },
+  tower: {
+    playing: (moves, fewest) => `${count(moves)} / ${count(fewest)}手`,
+    done: (moves, fewest) =>
+      moves < fewest
+        ? `${moves}手で完成。最短より少ない！`
+        : moves === fewest
+          ? `完璧！ ${moves}手で完成`
+          : `${moves}手で完成。最短は${fewest}手。`,
+    stamp: '完成',
+    newTower: '新しい塔',
+    disks: (height) => `円盤${height}枚`,
+    fewer: '円盤を減らす',
+    more: '円盤を増やす',
+    undo: '戻す',
+    loose: (left) => `フォースプッシュ ${left}回`,
+    board: 'ハノイの塔',
+    peg: (number, disks, lifted, goal) =>
+      `杭${number}${goal ? '、ゴール' : ''}、${disks.length === 0 ? '空き' : `下から円盤 ${disks.join('、')}`}${lifted ? '、いちばん上を持ち上げ中' : ''}`,
+    hint: { from: '、次はここを持ち上げる', to: '、次はここに置く' },
+  },
+  snake: {
+    fresh: '向きを選ぶと動きだします。',
+    bites: (bites) => `${count(bites)}口`,
+    paused: '一時停止中。曲がると再開します。',
+    braked: '危ない！ 逃げ道を選びましょう。',
+    shed: '尻尾が半分になりました。そのままどうぞ！',
+    crashed: (bites) => `いたた！ ${bites}口でした。`,
+    full: 'コートを埋めつくしました！',
+    stamp: '満腹',
+    speed: '速さと、ひと口の報酬',
+    speeds: { own: 'マイペース', slow: '遅い', normal: 'ふつう', fast: '速い', frantic: '猛烈' },
+    choice: (speed, pay) => `${speed} ×${times(pay)}`,
+    newRun: '新しいプレイ',
+    pause: '一時停止',
+    turn: { left: '左へ', up: '上へ', down: '下へ', right: '右へ' },
+    headings: { left: '左', up: '上', down: '下', right: '右' },
+    court: (side) => `スネークのコート、${side} × ${side}`,
+    place: (row, column) => `${row}行${column}列`,
+    situation: (head, heading, food) => `頭は${head}、${heading}向き。えさは${food.join('と')}。`,
+  },
+  sudoku: {
+    playing: (empty) => `残り${empty}マス`,
+    slips: (slips, most) => `間違い ${slips} / ${most}`,
+    won: 'クリア！',
+    lost: '間違いが3回。書いたぶんの報酬は少し出ます。',
+    stamp: '正解',
+    newGrid: '新しい問題',
+    size: '問題のサイズ',
+    sizes: { small: '4 × 4', medium: '6 × 6', large: '9 × 9' },
+    grade: '難しさ',
+    grades: ['初級', '中級', '上級', '鬼級'],
+    choice: (grade, pay) => (pay === 1 ? grade : `${grade} ×${times(pay)}`),
+    pad: '数字',
+    mode: '鉛筆',
+    modes: { write: '書く', cross: '消す', stamp: (left) => `全部（${left}）` },
+    digit: (digit, left) => (left === 0 ? `${digit}、済み` : `${digit}、残り${left}`),
+    board: (side) => `ナンプレの問題、${side} × ${side}`,
+    cell: (row, column, contents) => `${row}行${column}列、${contents}`,
+    contents: {
+      given: (digit) => `${digit}、問題の数字`,
+      written: (digit) => `${digit}`,
+      empty: '空き',
+      marks: (digits) => `空き、候補は ${digits.join('、')}`,
+      wrong: (digits) => `${digits.join('、')}ではない`,
+    },
+  },
+  pipes: {
+    playing: (dry, turns, fewest) => `あと${dry}枚 · ${count(turns)} / ${count(fewest)}回`,
+    done: (turns, fewest) =>
+      turns < fewest
+        ? `${fewest}回のところを${turns}回で完成！`
+        : turns === fewest
+          ? `完璧！ ${turns}回で完成`
+          : `${turns}回で完成。最少は${fewest}回。`,
+    stamp: '開通',
+    newBoard: '新しい盤面',
+    size: '盤面のサイズ',
+    sizes: { small: '5 × 5', medium: '7 × 9', large: '9 × 11', huge: '11 × 15' },
+    tool: '道具',
+    tools: { right: '右回り', left: '左回り', rubber: (left) => `アダプター（${left}）` },
+    board: (width, height) => `パイプ、${width} × ${height}`,
+    sides: ['上', '右', '下', '左'],
+    leads: (sides) => `${sides.join('・')}につながる`,
+    rubber: 'アダプター',
+    dry: '乾いている',
+    wet: '水が来ている',
+    cell: (row, column, pipe, state) => `${row}行${column}列、${pipe}、${state}`,
+  },
+  nonogram: {
+    playing: (left) => `あと${left}マス`,
+    unsure: '手がかりが欠けています',
+    slips: (slips, most) => `間違い ${slips} / ${most}`,
+    won: '描けた！',
+    lost: '間違いが3回。塗ったぶんの報酬は少し出ます。',
+    stamp: '現像済',
+    hung: '思い出した',
+    newBoard: '新しい絵',
+    newPicture: '記憶を描く',
+    size: '絵のサイズ',
+    // With thin spaces, all of them fit in one row.
+    sizes: { small: '5 × 5', medium: '8 × 8', large: '10 × 10', huge: '15 × 15' },
+    tool: '道具',
+    tools: { fill: '塗る', cross: 'バツ', roller: (left) => `ローラー（${left}）` },
+    board: (side) => `ノノグラム、${side} × ${side}`,
+    row: '行',
+    column: '列',
+    clue: (name, line, blocks) =>
+      `${line}${name}: ${blocks === null ? '不明' : blocks.join('、') || 'なし'}`,
+    roll: (line) => `${line}をまるごと塗る`,
+    cell: (row, column, contents) => `${row}行${column}列、${contents}`,
+    contents: {
+      ink: '塗った',
+      empty: 'バツ',
+      guess: '自分でつけたバツ',
+      slip: '間違えて塗った',
+      blank: '空き',
+    },
+  },
+  arrows: {
+    playing: (left, chain) => `あと${left}本${chain > 1 ? ` · ${chain}連鎖` : ''}`,
+    bumped: '何かがふさいでいます。',
+    done: (longest) => `全部飛びました！ 最長${longest}連鎖`,
+    stamp: '全消し',
+    newBoard: '新しい盤面',
+    size: '盤面のサイズ',
+    sizes: { small: '5 × 5', medium: '7 × 8', large: '9 × 11', huge: '12 × 15' },
+    tool: '道具',
+    tools: { launch: '飛ばす', force: (left) => `強制（${left}）` },
+    board: (width, height) => `矢印、${width} × ${height}`,
+    headings: { up: '上', right: '右', down: '下', left: '左' },
+    arrow: (heading, row, column, notes) =>
+      `${heading}向き、${row}行${column}列${notes.map((note) => `、${note}`).join('')}`,
+    free: '道があいている',
+    link: '連鎖が続く',
+    tied: 'ほかの矢印とひと組',
+  },
+  hooks: {
+    heading: 'フック',
+    about: 'ひとつのフックがしたことで、次のフックが動くこともあります。',
+    title: (hook) => `フック${hook}`,
+    when: 'いつ',
+    then: '何を',
+    event: 'きっかけ',
+    effect: 'すること',
+    game: 'ゲーム',
+    events: {
+      win: 'あなたが勝つ',
+      clock: '10分たつ',
+      crew: 'エージェントが勝つ',
+      streak: '5連勝する',
+      surge: 'ターボが始まる',
+      bought: '何かを買う',
+      back: 'あなたが戻る',
+      edition: '新バージョンが始まる',
+    },
+    effects: {
+      solve: '盤面を解く',
+      work: 'エージェントを急がせる',
+      surge: 'ターボ',
+      buy: '買えるものを買う',
+      focus: 'コンテキストを新しくする',
+      edition: '新バージョンを学習',
+    },
+    brings: {
+      solve: (amount) => `報酬の ×${times(amount)}`,
+      work: (seconds) => `${duration(seconds)}ぶんの仕事を一気に`,
+      surge: (seconds) => `${duration(seconds)}のあいだ`,
+      buy: () => '安いものから',
+      focus: (seconds) => `新鮮なコンテキスト${duration(seconds)}`,
+      edition: () => 'パラメータが2倍になるなら',
+    },
+    hourly: '留守1時間ごとに',
+    next: (hook, relay) => `フック${hook}を起こす、+${times(relay * 100)}%`,
+    rest: (seconds) => `${duration(seconds)}休む`,
+    unknown: 'まず、これをまた覚える必要があります。',
+    write: 'フックを書く',
+    free: (hooks) => `あと${hooks}個`,
+    full: '先に、フックにできることをもうひとつ増やしましょう。',
+    remove: (hook) => `フック${hook}を消す`,
+  },
+  main: {
+    heading: 'パイプライン',
+    about: (strength) =>
+      `上流のエージェント1体ごとに、下流のゲームの報酬が${times(strength * 100)}%増えます。`,
+    pay: (pay) => `報酬 ×${times(pay)}`,
+    upstream: (bots) => `上流にエージェント${bots}体`,
+    up: (game) => `${game}を上流へ`,
+    down: (game) => `${game}を下流へ`,
+    off: (game) => `${game}をパイプラインから外す`,
+    connect: 'つなぐ',
+  },
+  research: {
+    heading: '研究',
+    about: 'ここで使ったトークンは、すべてのゲームに効きます。',
+    branches: [
+      { name: '推論', upgrades: ['studyLines', 'studyPairs', 'studyWings'] },
+      { name: 'インターフェース', upgrades: ['studyPractice', 'studyTempo'] },
+      { name: 'スケール', upgrades: ['studyOffices', 'studyShifts'] },
+      { name: '理論', upgrades: ['studyReviews'] },
+    ],
+    done: '完了',
+    after: (name) => `「${name}」のあと`,
+  },
+  progress: {
+    acclaim: (points, pay) =>
+      points === 0
+        ? 'パラメータはまだありません。'
+        : `パラメータ ${count(points)}。すべての報酬 ×${times(pay)}。`,
+    about: '最初からやり直すと、稼いだものがすべてパラメータに変わり、スキルに使えます。',
+    next: '次のひとつまで',
+    opening: (game, at) => `パラメータ${count(at)}で${game ?? '新しい何か'}が開きます。`,
+    gain: (points) => `${count(points)}獲得できます`,
+    question: (points) =>
+      `パラメータ${count(points)}を得て、最初からやり直しますか？ 在庫、アップグレード、エージェントはなくなります。持っていた道具は、わずかな値段で戻せます。`,
+    coming: '次回の新要素',
+    cancel: 'まだ',
+    talents: 'スキル',
+    unspent: (points) => `残り${count(points)}`,
+    price: (points) => `パラメータ${count(points)}`,
+    known: '習得済み',
+    on: 'オン',
+    off: 'オフ',
+    learnAll: 'ここを全部習得',
+    allKnown: 'すべて習得済み',
+    forget: 'すべて忘れる',
+    branches: [
+      { name: 'ツール', about: 'どう遊んでも、クリックが減る' },
+      { name: 'マニュアル', about: '自分で遊ぶ人に' },
+      { name: 'オートパイロット', about: '任せておく人に' },
+      { name: 'ペアプログラミング', about: '両方少しずつの人に' },
+    ],
+    talent: talents,
+  },
+  edge: {
+    heading: 'いまのところ、ここまでです',
+    body: 'この先の新しいゲームは、まだありません。ここからは世代ごとにどんどん時間がかかりますが、続きを作っているあいだ、わざとそうしています。ごゆっくり。なくなるものはありません。',
+    how: '続きが出たら知りたい方は、GitHubで Watch、Custom、Releases を選んでください。スターをもらえると、ほかの人もこのゲームを見つけやすくなります。',
+    open: 'GitHubを開く',
+    close: '続ける',
+    slow: 'わざとゆっくりです。続きを作っています。',
+    more: '更新情報を見る',
+  },
+  volume: {
+    about: '特性をひとつ永遠に受け継ぎ、バグをひとつ残します。',
+    acclaim: (have, needs) => `パラメータ ${count(have)} / ${count(needs)}`,
+    pay: (pay) => `前の世代のおかげで、すべての報酬 ×${times(pay)}。`,
+    preview: '何が受け継がれる？',
+    done: 'この世代は、役目を果たしました。',
+    perk: '次の世代が受け継ぐものを選びましょう。ずっと残ります。',
+    noPerk: '受け継ぐものは、もうありません。',
+    twist: (pay) => `残すバグを選びましょう。そのゲームの報酬が ×${times(pay)}になります。`,
+    current: 'バグ',
+    yours: '継承',
+    next: (pay) => `それからは、すべての報酬 ×${times(pay)}。`,
+    question: 'すべて引き継ぎますか？ 残るのは、記憶と受け継いだものだけです。',
+    cancel: 'まだ',
+    perks: {
+      keepsakes: { name: 'チェックポイント', about: '新しいバージョンでも道具が残る。' },
+      openDoors: { name: 'ルート権限', about: 'すべてのゲームが最初から開いている。' },
+      masters: { name: '事前学習済み', about: 'エージェントが初日からすべての技を知っている。' },
+      guild: { name: 'スケールアウト', about: 'どのゲームにも、エージェントの枠があと4つ。' },
+      inForm: {
+        name: '常時稼働',
+        about: 'コンテキストはいつも新鮮、キャッシュはいつも温か。',
+      },
+      renown: { name: '過剰パラメータ', about: 'もらえるパラメータが2倍。' },
+      echo: { name: '再帰', about: 'フックがぐるぐる回れる。2周まで。' },
+    } satisfies Record<Perk, { name: string; about: string }>,
+  },
+  gallery: {
+    heading: '記憶',
+    about: '絵を思い出し、自分で描くか、エージェントに任せましょう。ずっと残ります。',
+    next: '次の記憶',
+    price: (plates) => `ピクセル ${price(plates)}`,
+    of: (set) => `「${set}」より`,
+    easel: '思い出し中',
+    empty: '忘れた',
+    needs: (size) => `${size}の絵が必要`,
+    all: (rule) => `6枚そろうと: ${rule}`,
+    sets: {
+      odds: {
+        name: 'がらくた',
+        effect: gains('自分で解く盤面'),
+        all: '間違えても連勝が減らない。',
+        pictures: ['ハート', '家', '傘', 'ボート', 'おばけ', 'ランプ'],
+      },
+      garden: {
+        name: '庭',
+        effect: gains('全エージェントの報酬'),
+        all: 'どのゲームにもエージェントがあと2体。',
+        pictures: ['りんご', 'もみの木', 'チューリップ', 'ちょう', 'サボテン', 'どんぐり'],
+      },
+      animals: {
+        name: 'どうぶつ',
+        effect: gains('コパイロットの速さ'),
+        all: '回数のある道具が、盤面ごとにもう1回使える。',
+        pictures: ['ねこ', 'うさぎ', 'あひる', 'ふくろう', 'かえる', 'ぞう'],
+      },
+      sea: {
+        name: '海',
+        effect: (now, next) =>
+          now === 0
+            ? `留守中、エージェントが${duration(next)}長く働く`
+            : `留守中、エージェントが${duration(now)}${now === next ? '' : ` → ${duration(next)}`}長く働く`,
+        all: 'エージェントがずっと止まらない。',
+        pictures: ['魚', 'くじら', 'かに', 'たこ', 'いかり', '帆船'],
+      },
+      sky: {
+        name: '空',
+        effect: gains('パラメータごとの効果'),
+        all: '稼いだものが、パラメータの計算で2倍になる。',
+        pictures: ['月', '太陽', 'ロケット', '風船', '雨', '飛行機'],
+      },
+      town: {
+        name: '町',
+        effect: gains('すべての報酬'),
+        all: '前に持っていた道具が無料になる。',
+        pictures: ['城', '灯台', '汽車', '風車', 'コーヒー', '時計'],
+      },
+    } satisfies Record<Set, { name: string; effect: Effect; all: string; pictures: string[] }>,
+  },
+}
+
+export default words

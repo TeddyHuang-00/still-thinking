@@ -143,7 +143,7 @@ const pens = {
   ja: ['marker', 'yusei-magic/files/yusei-magic-japanese-400'],
   ko: ['nanum-pen', 'nanum-pen-script/files/nanum-pen-script-korean-400'],
 }
-const pixels = { zh: 'sc', ja: 'jp', ko: 'kr' }
+const pixels = { zh: ['sc', 'extra'], ja: ['jp', 'extra'], ko: ['kr', 'korean'] }
 
 for (const language of languages) {
   const source = (path) => `@fontsource/${path}-normal.woff2`
@@ -166,10 +166,10 @@ for (const language of languages) {
   const [pen, penFile] = pens[language]
   await copy('film', pen, source(penFile), await captions(language))
 
-  const region = pixels[language]
+  const [region, part] = pixels[language]
   const font = `fusion-pixel-12px-monospaced-${region}`
   const screen = await needed('crt', language, 'shell')
-  await copy('crt', `pixel-${region}`, source(`${font}/files/${font}-extra-400`), screen)
+  await copy('crt', `pixel-${region}`, source(`${font}/files/${font}-${part}-400`), screen)
 }
 
 /** What boards and lines are drawn with, as far as a font has it. */
@@ -229,5 +229,6 @@ const pixel = '@fontsource/fusion-pixel-12px-monospaced-sc/files/fusion-pixel-12
 // With the names of languages, which are listed in every language.
 const names = lettersIn(await read('src/text/speech.svelte.ts'))
 await copy('crt', 'symbols', `${pixel}-extra-400-normal.woff2`, `${signs}${names}`)
+await copy('crt', 'hangul', `${pixel}-korean-400-normal.woff2`, names)
 // The other file has all arrows but these.
 await copy('crt', 'arrows', `${pixel}-latin-400-normal.woff2`, '↑↓')
