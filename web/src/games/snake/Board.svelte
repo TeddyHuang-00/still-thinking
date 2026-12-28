@@ -185,6 +185,12 @@
           <circle cx={CELL / 2} cy={CELL / 2} r="0.55" />
         </pattern>
       </defs>
+      {#if skin.court}
+        <skin.court
+          food={shown.food.map(({ cell, left }) => ({ cell, golden: left !== null }))}
+          {side}
+        />
+      {/if}
       <rect width="100%" height="100%" fill="url(#squares)" />
       {#each shown.food as { cell, left: moves } (cell)}
         {const { x, y } = $derived(middle(cell, side))}

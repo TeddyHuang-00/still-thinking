@@ -121,7 +121,7 @@ const editor: Theme = {
     numbers: { is: 'switch', usual: () => true },
     cursor,
   },
-  layout: { frame: Frame, desk: Desk },
+  layout: { frame: Frame, desk: Desk, panes: true },
   skins: {
     minesCell: MinesCell,
     mergeTile: MergeTile,

@@ -163,8 +163,8 @@
   {#key view.number}
     <svg
       viewBox="0 0 10 10"
-      style:rotate="{rubber ? 0 : pose.quarters * 90}deg"
-      style:transition-delay="{pose.turnDelay}ms"
+      style:--quarters={rubber ? 0 : pose.quarters}
+      style:--turn-delay="{pose.turnDelay}ms"
     >
       <Tile
         ends={rubber ? met(view.tiles, cell, width, wraps) : pose.ends}
@@ -307,12 +307,15 @@
     display: block;
     width: 100%;
     height: 100%;
+    rotate: calc(var(--quarters) * 90deg);
     pointer-events: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     svg {
-      transition: rotate 170ms cubic-bezier(0.23, 1, 0.32, 1);
+      --turning: rotate 170ms cubic-bezier(0.23, 1, 0.32, 1) var(--turn-delay);
+
+      transition: var(--turning);
     }
   }
 

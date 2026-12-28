@@ -17,6 +17,9 @@
   const long = $derived(arrow.cells.length - 1)
   const head = $derived(arrow.cells[0]!)
   const way = $derived(wayOf(arrow, width, beyond))
+  const transform = $derived(
+    `translate(${(head % width) + 0.5} ${Math.floor(head / width) + 0.5}) rotate(${turns[arrow.heading]})`,
+  )
 </script>
 
 <path
@@ -27,13 +30,24 @@
   stroke-linecap={look.corners === 'round' ? 'round' : 'butt'}
   stroke-dasharray="{long} 999"
 />
-<g
-  transform="translate({(head % width) + 0.5} {Math.floor(head / width) + 0.5}) rotate({turns[
-    arrow.heading
-  ]})"
->
+<g {transform}>
   <path class="head" d={look.head} stroke-linejoin={look.corners} />
 </g>
+{#if look.inside}
+  <path
+    class="shaft inside"
+    d={way}
+    stroke-width={look.inside.width}
+    stroke-linejoin={look.corners}
+    stroke-linecap="round"
+    stroke-dasharray="{long} 999"
+  />
+  <path class="shaft dots" d={way} stroke-dasharray="{'0 1 '.repeat(long)}0 999" />
+  <g {transform}>
+    <path class="head inside" d={look.inside.head} />
+    <path class="sign" d={look.inside.sign} />
+  </g>
+{/if}
 
 <style>
   /* `--away` is how many cells it has gone. It runs along its own way, and its head
@@ -48,6 +62,33 @@
     fill: currentColor;
     stroke: currentColor;
     stroke-width: 0.06;
+  }
+
+  .head,
+  .sign {
     translate: 0 calc(var(--away, 0) * -1px);
+  }
+
+  .shaft.inside {
+    stroke: var(--inside);
+  }
+
+  .head.inside {
+    fill: var(--inside);
+    stroke: none;
+  }
+
+  .dots {
+    stroke-linecap: round;
+    stroke-width: 0.17;
+    opacity: 0.6;
+  }
+
+  .sign {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 0.075;
   }
 </style>

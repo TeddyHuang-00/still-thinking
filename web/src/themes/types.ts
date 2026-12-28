@@ -77,6 +77,8 @@ export interface Layout {
   frame: Component<FrameProps>
   /** The page of a game. */
   desk: Component<DeskProps>
+  /** Whether the other pages lie in panes too, each with its title. */
+  panes?: boolean
 }
 
 export interface PageLink {
@@ -147,9 +149,10 @@ export interface Skins {
    * Draws a snake, in an SVG where each cell of the court is 10 by 10. `body` gets
    * the way along the middle of the cells, in up to three pieces that must not
    * show where they meet. The other two are drawn around the origin, and the head
-   * looks to the right.
+   * looks to the right. The `court` lies below everything, and knows where the food is.
    */
   snake: {
+    court?: Component<{ food: { cell: number; golden: boolean }[]; side: number }>
     body: Component<{ way: string }>
     head: Component
     /** Golden food also gets the share of its time that is left. */
@@ -161,16 +164,23 @@ export interface Skins {
    * Draws the pipe of one tile, in an SVG of 10 by 10. `ends` has a bit for each side
    * that it leads to: 1 is up, 2 right, 4 down and 8 left. Water should arrive only
    * after `--water-delay`, so that it runs along the pipes. A `loose` piece is made
-   * of rubber.
+   * of rubber. A tile turns as a whole, by `--quarters` and with the transition
+   * `--turning`, so that something on it can turn back and stay upright.
    */
   pipesTile: Component<{ ends: number; wet: boolean; source: boolean; loose: boolean }>
   /** Fills one square of a Nonogram, whose board may be `done` and only a picture. */
   nonogramSquare: Component<{ face: Face; done: boolean }>
   /**
    * How arrows look, where each cell is 1 by 1. The `head` is a path around the middle
-   * of its cell and points up.
+   * of its cell and points up. What is `inside` makes it hollow: it is drawn over the
+   * rest in the colour `--inside`, with a dot in each cell and a sign on the head.
    */
-  arrow: { width: number; corners: 'round' | 'miter'; head: string }
+  arrow: {
+    width: number
+    corners: 'round' | 'miter'
+    head: string
+    inside?: { width: number; head: string; sign: string }
+  }
   /**
    * Draws an achievement, 5.5 by 6.5 rem large and in the colour of `--ink`. Its `face`
    * is a very short text. Those still to come should look like empty places.
@@ -194,6 +204,6 @@ export interface Terms {
   /** Many of them, up to the big reset. */
   volume: (number: number) => string
   newVolume: (number: number) => string
-  /** What the panes are called, where that is more than decoration. */
+  /** What the parts of its own layout are called, where that is more than decoration. */
   panes?: Record<string, string>
 }

@@ -5,6 +5,6 @@
   let { name }: { name: string } = $props()
 </script>
 
-{#if appearance.theme?.layout}<span class="title" aria-hidden="true">
+{#if appearance.theme?.layout?.panes}<span class="title" aria-hidden="true">
     {appearance.terms.panes?.[name] ?? name}
   </span>{/if}
