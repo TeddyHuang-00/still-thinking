@@ -73,6 +73,7 @@
 
 {#if update.asks || offers || asks}
   <aside
+    class="notice"
     transition:descend
     aria-label={update.asks ? text.update.heading : text.save.heading}
     onpointerenter={() => (held = true)}

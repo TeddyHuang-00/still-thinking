@@ -21,7 +21,7 @@
   }
 </script>
 
-<section aria-labelledby={id}>
+<section class="queue" aria-labelledby={id}>
   <h3 {id}>{words.heading}</h3>
   <!-- As wide as it will ever be, so that nothing moves when it fills up. -->
   <ol>

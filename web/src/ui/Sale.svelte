@@ -56,7 +56,7 @@
 
 <button
   type="button"
-  class={{ tool: offer.tool, dear: !offer.affordable, queued }}
+  class={['sale', { tool: offer.tool, dear: !offer.affordable, queued }]}
   data-upgrade={offer.upgrade}
   aria-disabled={!offer.affordable && !queued && !hasRoom}
   onclick={choose}

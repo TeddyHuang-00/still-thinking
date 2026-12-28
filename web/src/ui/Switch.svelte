@@ -14,6 +14,7 @@
 
 <button
   type="button"
+  class="switch"
   role="switch"
   aria-checked={on}
   aria-disabled={fixed}

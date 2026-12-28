@@ -26,7 +26,7 @@
   }
 </script>
 
-<fieldset>
+<fieldset class="choice">
   <legend>{legend}</legend>
   <div
     bind:this={group}

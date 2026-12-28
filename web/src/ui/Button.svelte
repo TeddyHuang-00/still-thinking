@@ -10,7 +10,7 @@
   let { solid = false, element = $bindable(), children, ...rest }: Props = $props()
 </script>
 
-<button type="button" class={{ solid }} bind:this={element} {...rest}>
+<button type="button" class={['button', { solid }]} bind:this={element} {...rest}>
   {@render children?.()}
 </button>
 

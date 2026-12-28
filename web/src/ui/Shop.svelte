@@ -49,7 +49,7 @@
   {#if items.length > 0}
     <section aria-labelledby="{id}-{at}">
       <h3 id="{id}-{at}">{shelf}</h3>
-      <ul>
+      <ul class="shelf">
         {#each items as offer (offer.upgrade)}
           <li animate:closeUp in:arrive={{ from: 1 }}>
             <Sale {offer} />

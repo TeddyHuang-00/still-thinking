@@ -33,7 +33,7 @@
     {const more = $derived(news.waiting.length - 1)}
     {#key feat}
       <div
-        class="note"
+        class="note notice"
         role="group"
         style:--ink={inkOf(feat)}
         transition:descend
