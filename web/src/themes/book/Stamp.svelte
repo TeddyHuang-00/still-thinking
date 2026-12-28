@@ -25,6 +25,15 @@
     }
   }
 
+  /* A phone has no room for it to come from so far above. */
+  @media (max-width: 30rem) {
+    span {
+      @starting-style {
+        scale: 1.12;
+      }
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     span {
       transition-property: opacity;

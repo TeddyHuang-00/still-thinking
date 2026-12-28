@@ -193,6 +193,31 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   expect(await overflow(), 'queue').toBeLessThanOrEqual(0)
 })
 
+for (const theme of ['book', 'terminal', 'crt']) {
+  test(`everything has room on a tablet, ${theme}`, async ({ page }) => {
+    await open(page, `/?theme=${theme}`)
+    const much = { ore: 1.23e14, alloy: 9.87e25, hours: 9.87e25, charge: 9.87e25 }
+    const more = { insight: 9.87e25, flow: 9.87e25, plates: 9.87e25, signals: 9.87e25 }
+    await loadSave(page, busyGame({ stock: { ...much, ...more } }))
+    for (const width of [768, 800, 1000, 1160]) {
+      await page.setViewportSize({ width, height: 900 })
+      const outside = () =>
+        page.locator('nav button, header button, [data-stock]').evaluateAll(
+          (all, width) =>
+            all
+              .filter((one) => {
+                const { left, right } = one.getBoundingClientRect()
+                return left < 0 || right > width + 0.5 || one.scrollWidth > one.clientWidth + 1
+              })
+              .map((one) => one.textContent?.trim()),
+          width,
+        )
+      await expect.poll(outside, `${width} wide`).toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    }
+  })
+}
+
 test('the first load is under 355 kB', async ({ page }) => {
   const sizes: Promise<number>[] = []
   page.on('response', (response) => {

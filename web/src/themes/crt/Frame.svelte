@@ -1,6 +1,7 @@
 <script lang="ts">
   import { engine } from '../../engine/client.svelte'
   import Console from '../../shell/Console.svelte'
+  import { folders } from '../../shell/folders'
   import { shell } from '../../shell/shell.svelte'
   import Stock from '../../shell/Stock.svelte'
   import { stage } from '../../shell/tricks.svelte'
@@ -8,14 +9,11 @@
   import { shellWords as say } from '../../text/shell'
   import Drain from '../../ui/Drain.svelte'
   import Icon from '../../ui/Icon.svelte'
+  import { toolIcons } from '../../ui/icons'
   import Title from '../../ui/Title.svelte'
   import type { FrameProps } from '../types'
 
   let { pages, page, onturn, tools, known, playing, children }: FrameProps = $props()
-
-  const LOG = 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5'
-  const MENU = 'M4 6h16M4 12h16M4 18h16'
-  const icons: Partial<Record<string, string>> = { log: LOG, menu: MENU }
 
   /** Which key leads to each page. F5 loads the page again, as everybody expects. */
   const KEYS = [2, 3, 4, 6, 7, 8, 9, 10]
@@ -41,7 +39,7 @@
     <div class="tools">
       {#each tools as { id, name, icon, hint, press } (id)}
         <button type="button" aria-label={name} title={name} class={{ hint }} onclick={press}>
-          <Icon path={icon ?? icons[id]!} />
+          <Icon path={icon ?? toolIcons[id]!} />
         </button>
       {/each}
     </div>
@@ -72,8 +70,10 @@
               onclick={() => onturn(id)}
             >
               <i aria-hidden="true">{KEYS[at]}</i>
-              <span>
-                {name}{#if hint && id !== page}<b aria-hidden="true">*</b>{/if}
+              <span class={{ short: folders[id].length < name.length }} data-short={folders[id]}>
+                <span class="name">{name}</span>{#if hint && id !== page}<b aria-hidden="true">
+                    *
+                  </b>{/if}
               </span>
               {#if surge && surge.left > 0}<span class="surge"><Drain {...surge} /></span>{/if}
             </button>
@@ -279,6 +279,38 @@
     font-weight: inherit;
   }
 
+  /* What the command line calls it, where there is no room for more. */
+  @media (max-width: 71.99rem) {
+    .many .short::before {
+      content: attr(data-short);
+      content: attr(data-short) / '';
+    }
+
+    /* Still read aloud. */
+    .many .short .name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .many button {
+      flex: 1 1 auto;
+    }
+
+    .many button > span:not(.surge) {
+      position: relative;
+      padding-right: 0.9ch;
+    }
+
+    .many b {
+      position: absolute;
+      top: 0;
+      right: 0;
+    }
+  }
+
   .surge {
     position: absolute;
     inset: auto 0 0 2ch;
@@ -371,6 +403,13 @@
     }
   }
 
+  /* News come below the line at the top, and end above what can be bought. */
+  :global(:root:has(.screen)) {
+    --notice-top: 2.9rem;
+    --notice-size: 0.42;
+    --notice-quip: none;
+  }
+
   @media (max-width: 47.99rem) {
     header {
       padding-inline: 0.6rem 0.2rem;
@@ -402,16 +441,17 @@
 
     .many {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
     }
 
     nav {
       gap: 2px;
     }
 
-    /* Four next to each other, and the longest name still fits. */
+    /* Five next to each other, and the longest name still fits. */
     .many button:lang(en) > span:not(.surge) {
-      font-size: min(1em, 4.1vw);
+      padding-inline: 0;
+      font-size: min(1em, 3.9vw);
     }
 
     /* A long name leaves no room beside it. */

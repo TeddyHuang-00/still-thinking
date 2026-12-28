@@ -14,6 +14,12 @@ const larger = 'M3 9h12v12H3zM3 15h12M9 9v12M15 3h6v6M21 3l-5 5'
 const ahead = 'M3 3h18v18H3zM3 13h10V3M5.5 8l2 2L11 6'
 const again = 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5'
 
+/** For the tools that usually go by their name. */
+export const toolIcons: Partial<Record<string, string>> = {
+  log: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5',
+  menu: 'M4 6h16M4 12h16M4 18h16',
+}
+
 /** One picture for each page. */
 export const pageIcons: Record<PageId, string> = {
   mines: 'M7 3v18M7 4l11 4-11 5',

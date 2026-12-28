@@ -102,6 +102,16 @@
     }
   }
 
+  /* As many in a row as there is room for. */
+  @media (min-width: 48rem) and (max-width: 71.99rem) {
+    .many {
+      display: grid;
+      flex: 1;
+      grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+      gap: 0.5rem;
+    }
+  }
+
   @media (min-width: 72rem) {
     div {
       min-width: 7rem;

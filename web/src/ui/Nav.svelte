@@ -58,6 +58,11 @@
     -webkit-user-select: none;
   }
 
+  /* All of them fit on a tablet, too. */
+  .many button {
+    padding-inline: clamp(0.45rem, 1.1vw, 0.9rem);
+  }
+
   .icon {
     display: none;
   }
@@ -93,6 +98,14 @@
     border-radius: 50%;
     background: var(--accent);
     content: '';
+  }
+
+  @media (min-width: 48rem) and (max-width: 71.99rem) {
+    .many .hint::after {
+      left: calc(100% + 0.05rem);
+      width: 0.4rem;
+      height: 0.4rem;
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -144,7 +157,7 @@
     }
 
     .many button {
-      padding-block: 0.45rem;
+      padding: 0.45rem 0.1rem;
     }
 
     .many [aria-current] {
