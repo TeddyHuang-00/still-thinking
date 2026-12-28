@@ -25,12 +25,13 @@ async function copy(theme, name, source, characters, options) {
   console.log(`${name}: ${font.length} -> ${small.length} bytes`)
 }
 
-for (const [name, wght] of [
-  ['besley', { min: 400, max: 900 }],
-  ['libre-franklin', { min: 400, max: 800 }],
+for (const [name, wght, noLayoutClosure] of [
+  ['besley', { min: 400, max: 900 }, false],
+  // Without fractions and joined letters, which look the same as separate ones here.
+  ['libre-franklin', { min: 400, max: 800 }, true],
 ]) {
   const source = `@fontsource-variable/${name}/files/${name}-latin-wght-normal.woff2`
-  await copy('book', name, source, characters, { variationAxes: { wght } })
+  await copy('book', name, source, characters, { variationAxes: { wght }, noLayoutClosure })
 }
 
 /** Every Chinese character in some files. */
