@@ -76,13 +76,15 @@
       <b>{words.free}</b>
     {/each}
   </span>
-  <span class={['effect', { wide: !queued && !note }]}>{sold.effect(offer.now, offer.next)}</span>
-  {#if queued || note}
-    <span class="extra">
-      {#if queued}<strong>{words.queue.listed(offer.tool)}</strong>{/if}
-      {note}
-    </span>
-  {/if}
+  <span class="below">
+    <span class={['effect', { wide: !queued && !note }]}>{sold.effect(offer.now, offer.next)}</span>
+    {#if queued || note}
+      <span class="extra">
+        {#if queued}<strong>{words.queue.listed(offer.tool)}</strong>{/if}
+        {note}
+      </span>
+    {/if}
+  </span>
 </button>
 
 <style>
@@ -143,6 +145,11 @@
     background: color-mix(in srgb, var(--accent) 14%, var(--surface));
     box-shadow: inset 0 0 0 var(--line-width) var(--accent);
     font-weight: 700;
+  }
+
+  /* A theme may lay out both by themselves. */
+  .below {
+    display: contents;
   }
 
   .effect,

@@ -416,31 +416,28 @@
     border-radius: inherit;
   }
 
-  /* What it does has the whole width below the price, except for a note at the end. */
+  /* What it does has all the width that the note at the end leaves, whatever the price. */
   & .sale {
     column-gap: 0.5rem;
   }
 
-  & .sale .effect,
-  & .sale .extra {
+  & .sale .below {
+    display: flex;
+    gap: 0.75rem;
     grid-column: 1 / -1;
-    grid-row: 2;
+    justify-content: space-between;
   }
 
-  & .sale.tool :is(.effect, .extra) {
+  & .sale.tool .below {
     grid-column: 2 / -1;
   }
 
-  & .sale .effect:not(.wide) {
-    padding-inline-end: 4.6rem;
-  }
-
-  & .sale.queued .effect:not(.wide) {
-    padding-inline-end: 8rem;
+  & .sale .effect {
+    min-width: 0;
   }
 
   & .sale .extra {
-    justify-self: end;
+    flex: none;
   }
 
   & .sale .name {

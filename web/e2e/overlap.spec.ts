@@ -1,0 +1,46 @@
+import { expect } from '@playwright/test'
+import { go, loadSave, open, pack, test } from './helpers'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+/** A game with a lot on offer and nothing to pay for it, so that every wait is long. */
+function poor() {
+  const path = join(import.meta.dirname, '../../crates/engine/tests/saves/v4-second-volume.json')
+  const save = JSON.parse(readFileSync(path, 'utf8'))
+  for (const name in save.game.stock) save.game.stock[name] = 1000
+  save.game.clock = Date.now()
+  return pack(save)
+}
+
+for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox'])
+  for (const path of ['/', '/zh/'])
+    test(`no words in the shop lie on others, ${theme} ${path}`, async ({ page }) => {
+      await open(page)
+      await loadSave(page, poor())
+      await expect(
+        page.getByRole('navigation').getByRole('button', { name: 'Sudoku' }),
+      ).toBeVisible()
+      // The game writes itself down when the page is left.
+      await page.goto(`${path}?theme=${theme}`)
+      await go(page, path === '/' ? 'Sudoku' : '数独')
+      await expect(page.locator('.sale.dear .extra').first()).toBeVisible()
+      const overlaps = await page.locator('.sale').evaluateAll((sales) =>
+        sales.flatMap((sale) => {
+          const lines = [...sale.querySelectorAll('.name, .price b, .effect, .extra')].map(
+            (part) => {
+              const range = document.createRange()
+              range.selectNodeContents(part)
+              return [...range.getClientRects()].filter(({ width }) => width > 0)
+            },
+          )
+          const cross = (a: DOMRect, b: DOMRect) =>
+            Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+            Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > a.height / 2
+          const meet = lines.some((part, at) =>
+            lines.slice(at + 1).some((other) => part.some((a) => other.some((b) => cross(a, b)))),
+          )
+          return meet ? [sale.textContent] : []
+        }),
+      )
+      expect(overlaps).toEqual([])
+    })
