@@ -36,7 +36,7 @@
 
   svg {
     fill: none;
-    stroke: var(--text-soft);
+    stroke: color-mix(in srgb, var(--on-exposed) 75%, var(--exposed));
     stroke-linecap: round;
     stroke-width: 0.95;
     transition: opacity 300ms ease;
@@ -47,13 +47,13 @@
   }
 
   circle {
-    fill: var(--text-soft);
+    fill: var(--on-exposed);
     stroke: none;
   }
 
   .slip svg {
-    stroke: var(--wax);
-    stroke-width: 1.5;
+    stroke: var(--wax-print);
+    stroke-width: 1.7;
   }
 
   @media (hover: hover) and (pointer: fine) {

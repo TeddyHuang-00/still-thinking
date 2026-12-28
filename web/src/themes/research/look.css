@@ -434,9 +434,9 @@
 }
 
 :root[data-theme='research'] .board.sudoku .rules span {
-  --thick: 5px;
+  --thick: 2px;
 
-  background: var(--background);
+  background: var(--text);
 }
 
 /* A graph on points instead of lines */
@@ -495,7 +495,7 @@
 }
 
 :root[data-theme='research'] .board.nonogram .rules span {
-  background: var(--background);
+  background: var(--text);
 }
 
 :root[data-theme='research'] .board.nonogram .over .rules span {

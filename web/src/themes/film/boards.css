@@ -102,6 +102,7 @@
 
   --exposed: #fbfaf5;
   --exposed-soft: #eceae3;
+  --on-exposed: #3d3934;
 }
 
 :root[data-theme='film'][data-style='mono'] {
@@ -194,6 +195,7 @@
   --hose-inside: #2a0c08;
   --exposed: #d99a8c;
   --exposed-soft: #c98878;
+  --on-exposed: #571a12;
 }
 
 :root[data-theme='film'][data-mode='dark'][data-style='mono'] {
@@ -423,7 +425,11 @@
   }
 
   & .board.nonogram .rules span {
-    background: var(--text-soft);
+    background: var(--on-exposed);
+  }
+
+  & .board.nonogram .rules span::before {
+    background: var(--exposed);
   }
 
   & .board.nonogram .over .rules span {

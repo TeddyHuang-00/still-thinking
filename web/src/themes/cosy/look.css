@@ -766,6 +766,10 @@
     background: var(--rule);
   }
 
+  & .board.nonogram .rules span::before {
+    content: none;
+  }
+
   & .board.mines .wraps .row {
     background: none;
     box-shadow: none;

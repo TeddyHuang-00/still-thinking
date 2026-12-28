@@ -387,6 +387,19 @@
     background: var(--text);
   }
 
+  /* Between two painted squares, too, the lines have to stand out. */
+  .rules {
+    isolation: isolate;
+  }
+
+  .rules span::before {
+    position: absolute;
+    z-index: -1;
+    inset: -1px;
+    background: var(--surface);
+    content: '';
+  }
+
   .down {
     inset-block: 0;
     left: calc(var(--at) * var(--cell) - var(--line-width) - 0.5px);
