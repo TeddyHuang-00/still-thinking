@@ -24,10 +24,11 @@
 </dl>
 
 <style>
+  /* In columns, so that nothing moves when a number gets longer. */
   dl {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.1rem 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(28ch, 100%), 1fr));
+    gap: 0.1rem 1rem;
     font-variant-numeric: tabular-nums;
   }
 
@@ -46,8 +47,9 @@
     gap: 1ch;
   }
 
+  /* The longest amount fits, so that the rest of the line stays. */
   strong {
-    min-width: 5ch;
+    min-width: 7ch;
     font-weight: 700;
   }
 
@@ -60,7 +62,6 @@
   /* All of them at once matter more than how they change. */
   @media (max-width: 47.99rem) {
     dl {
-      display: grid;
       grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
       gap: 0.2rem 0.5rem;
     }

@@ -58,7 +58,9 @@
   }
 
   button {
+    align-items: center;
     column-gap: 1.5ch;
+    min-height: 1.5rem;
     padding: 0 0.25ch;
     border: 0;
     background: none;
