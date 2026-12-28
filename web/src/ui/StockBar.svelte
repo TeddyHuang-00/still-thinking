@@ -102,6 +102,13 @@
     }
   }
 
+  /* A name in two lines would push its amount below the others. */
+  @media (min-width: 48rem) {
+    dt {
+      white-space: nowrap;
+    }
+  }
+
   /* As many in a row as there is room for. */
   @media (min-width: 48rem) and (max-width: 71.99rem) {
     .many {

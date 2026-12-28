@@ -19,6 +19,8 @@
     ),
   )
 
+  const many = $derived(Object.keys(options).length)
+
   function choose(option: Value) {
     onchoose(option)
     // The owner may refuse or delay the choice, so show what it has decided.
@@ -28,11 +30,7 @@
 
 <fieldset class="choice">
   <legend>{legend}</legend>
-  <div
-    bind:this={group}
-    class={{ four: Object.keys(options).length === 4 }}
-    style:--wide="{wide}ch"
-  >
+  <div bind:this={group} class={{ four: many === 4, five: many === 5 }} style:--wide="{wide}ch">
     {#each Object.entries(options) as [option, label] (option)}
       <label in:arrive>
         <input
@@ -98,6 +96,11 @@
   /* All four in a row, or two and two. One alone in the last row looks lost. */
   .four label {
     flex-basis: clamp(0%, (var(--wide) + 4.5rem - 100%) * 999, 40%);
+  }
+
+  /* Three and two */
+  .five label {
+    flex-basis: clamp(0%, (var(--wide) + 5.6rem - 100%) * 999, 30%);
   }
 
   label:has(:checked) {

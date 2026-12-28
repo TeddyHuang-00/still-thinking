@@ -343,14 +343,15 @@
 
   dl {
     display: grid;
-    gap: 0.3rem;
+    grid-template-columns: minmax(4.6rem, max-content) 1fr;
+    gap: 0.3rem 0.5rem;
   }
 
   dl div {
     display: grid;
-    grid-template-columns: 4.6rem 1fr;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: baseline;
-    gap: 0.5rem;
     line-height: 1.3;
   }
 

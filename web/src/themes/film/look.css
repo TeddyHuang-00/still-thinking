@@ -239,7 +239,7 @@
   }
 
   & nav .hint::after,
-  & .tabs .hint::after {
+  & header .tabs .hint::after {
     background: var(--stamp-print);
   }
 
@@ -507,9 +507,17 @@
     overflow: visible;
   }
 
-  & .choice > div:not(.four) > label {
+  & .choice > div:not(.four, .five) > label {
     flex: 0 1 auto;
     min-width: 3.4rem;
+  }
+
+  & .choice > .four > label {
+    flex-basis: clamp(0%, (var(--wide) + 8rem - 100%) * 999, 40%);
+  }
+
+  & .choice > .five > label {
+    flex-basis: clamp(0%, (var(--wide) + 10rem - 100%) * 999, 28%);
   }
 
   & .choice label,
@@ -1061,16 +1069,20 @@
 
   & .tabs button {
     border: 0;
-    color: var(--edge-soft);
     font-weight: 600;
     letter-spacing: 0.04em;
   }
 
-  & .tabs button:hover {
+  /* On the dark strip at the top of a sheet */
+  & header .tabs button {
+    color: var(--edge-soft);
+  }
+
+  & header .tabs button:hover {
     color: var(--edge-print);
   }
 
-  & .tabs button[aria-pressed='true'] {
+  & header .tabs button[aria-pressed='true'] {
     color: var(--lit-print);
   }
 

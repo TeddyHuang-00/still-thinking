@@ -181,7 +181,7 @@
     }
 
     /* Short enough to stay in the middle. */
-    .many button:is(:first-child, :last-child) .name:lang(zh) {
+    .many button:is(:first-child, :last-child) .name:is(:lang(zh), :lang(ko)) {
       inset-inline: 50% auto;
       translate: -50% 0;
     }

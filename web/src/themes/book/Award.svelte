@@ -3,7 +3,9 @@
 
   let { face, got }: { face: string; got: boolean } = $props()
 
-  const length = $derived(Math.max(2, [...face].length))
+  const letters = $derived([...face].length)
+  const wide = $derived(face.match(/[AMNWXw¥ァ-ヶ]/g)?.length ?? 0)
+  const length = $derived(Math.max(2, letters + 0.17 * wide))
   // Vinyl is as dark at night as by day.
   const ink = $derived(appearance.mode === 'dark' ? '48%' : '82%')
 </script>
@@ -12,7 +14,7 @@
 <span
   class={{ got }}
   style:--length={length}
-  style:--tilt="{((length * 7) % 5) - 2}deg"
+  style:--tilt="{((Math.max(2, letters) * 7) % 5) - 2}deg"
   style:--print="color-mix(in srgb, var(--ink) {ink}, black)"
 >
   <b>{face}</b>

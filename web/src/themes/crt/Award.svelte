@@ -1,7 +1,8 @@
 <script lang="ts">
   let { face, got }: { face: string; got: boolean } = $props()
 
-  const length = $derived(Math.max(2, [...face].length))
+  const wide = $derived(face.match(/[ァ-ヶ]/g)?.length ?? 0)
+  const length = $derived(Math.max(2, [...face].length + 0.6 * wide))
 </script>
 
 <b class={{ got }} style:--length={length}>{face}</b>
