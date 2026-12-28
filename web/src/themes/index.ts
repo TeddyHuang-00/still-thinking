@@ -20,6 +20,16 @@ export const themes = {
 
 export type ThemeId = keyof typeof themes
 
+/** Those that players can choose. The others are for tests. */
+export const offered = ['book', 'terminal', 'crt'] as const satisfies ThemeId[]
+
+export type Offered = (typeof offered)[number]
+
+/** Another one every time the page loads. */
+export const RANDOM = 'random'
+
+export type Choice = Offered | typeof RANDOM
+
 export const defaultTheme: ThemeId = 'book'
 
 export const isTheme = (id: string | null): id is ThemeId => id !== null && id in themes

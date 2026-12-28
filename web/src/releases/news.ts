@@ -1,6 +1,6 @@
 import type { Component } from 'svelte'
 import type { Language } from '../text/speech.svelte'
-import type { ThemeId } from '../themes'
+import type { Offered } from '../themes'
 import type { Part } from '../ui/reached'
 
 /** One new thing that the player can do. */
@@ -10,7 +10,7 @@ export interface Item {
   /** Shows it at a glance. */
   Picture: Component
   /** The theme that the player may try at once. */
-  theme?: ThemeId
+  theme?: Offered
   words: Record<Language, { heading: string; body: string }>
 }
 

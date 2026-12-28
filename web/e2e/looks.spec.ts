@@ -33,6 +33,27 @@ test('each theme has options of its own and remembers them', async ({ page }) =>
   await expect(menu(page).getByRole('switch', { name: 'Dark corners' })).toBeChecked()
 })
 
+test('chance picks another theme every time the page loads', async ({ page }) => {
+  await open(page)
+  await openMenu(page, 'Look')
+  await menu(page).getByText('Random').click()
+  await expect(root(page)).not.toHaveAttribute('data-theme', 'book')
+  let before = 'book'
+  for (let time = 0; time < 5; time++) {
+    const theme = (await root(page).getAttribute('data-theme'))!
+    expect(theme).not.toBe(before)
+    before = theme
+    await page.reload()
+    await expect(root(page)).toHaveAttribute('data-theme', /./)
+  }
+  await openMenu(page, 'Look')
+  await expect(menu(page).getByRole('radio', { name: 'Random' })).toBeChecked()
+
+  await menu(page).getByText('Printout').click()
+  await page.reload()
+  await expect(root(page)).toHaveAttribute('data-theme', 'book')
+})
+
 test('options that this version doesn’t know are left alone', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem(

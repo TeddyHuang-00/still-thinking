@@ -6,7 +6,8 @@
   import { sound } from '../sound/sound.svelte'
   import { withAlbum } from '../text/speech.svelte'
   import { appearance } from '../themes/appearance.svelte'
-  import { previews, type Offered } from '../themes/previews'
+  import { RANDOM, type Choice as Look } from '../themes'
+  import { previews } from '../themes/previews'
   import Button from './Button.svelte'
   import Choice from './Choice.svelte'
   import Dialog from './Dialog.svelte'
@@ -104,11 +105,11 @@
               type="radio"
               name="theme"
               value={id}
-              checked={appearance.theme!.id === id}
-              onchange={() => appearance.wear(id as Offered)}
+              checked={id === (appearance.random ? RANDOM : appearance.theme!.id)}
+              onchange={() => appearance.wear(id as Look)}
             />
             <span class="picture"><Preview /></span>
-            {words.themes[id as Offered]}
+            {words.themes[id as Look]}
           </label>
         {/each}
       </fieldset>
@@ -192,7 +193,8 @@
 
   .themes {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* Four in a row, or three on a phone. */
+    grid-template-columns: repeat(auto-fill, minmax(max(6rem, 22%), 1fr));
     gap: 0.75rem;
     padding: 0;
     border: 0;

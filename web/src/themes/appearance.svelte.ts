@@ -1,10 +1,21 @@
-import { defaultTheme, isTheme, themes, type ThemeId } from '.'
+import {
+  defaultTheme,
+  isTheme,
+  offered,
+  RANDOM,
+  themes,
+  type Choice,
+  type Offered,
+  type ThemeId,
+} from '.'
 import { speech } from '../text/speech.svelte'
 import { fits, marks, type Value } from './options'
 import type { Scheme, Theme } from './types'
 import { cssVariables } from './variables'
 
 const THEME_KEY = 'still-thinking:theme'
+/** What chance has picked, so that it picks something else next time. */
+const PICKED_KEY = 'still-thinking:picked'
 
 /** Where the choice of a palette is kept, for each theme on its own. */
 const modeKey = (theme: string) =>
@@ -27,9 +38,20 @@ function kept({ id, options = {} }: Theme): Record<string, Value> {
   }
 }
 
+/** Any theme but the one before. */
+function pick(): ThemeId {
+  const before = localStorage.getItem(PICKED_KEY)
+  const others = offered.filter((id) => id !== before)
+  const id = others[Math.floor(Math.random() * others.length)]!
+  localStorage.setItem(PICKED_KEY, id)
+  return id
+}
+
 /** The theme in use, and which of its palettes. */
 class Appearance {
   theme = $state.raw<Theme>()
+  /** Whether chance picks the theme. */
+  random = $state(false)
   #device = $state<Scheme>('light')
   #chosen = $state<string>()
   #changed = $state.raw<Record<string, Value>>({})
@@ -50,15 +72,20 @@ class Appearance {
     follow()
 
     const chosen = wanted ?? localStorage.getItem(THEME_KEY)
-    const id = isTheme(chosen) ? chosen : defaultTheme
+    this.random = chosen === RANDOM
+    const id = this.random ? pick() : isTheme(chosen) ? chosen : defaultTheme
     // Without a connection, any theme that is there will do.
     await this.#wear(id).catch(() => this.#wear(defaultTheme))
   }
 
-  /** Changes to another theme for good. */
-  async wear(id: ThemeId) {
-    await this.#wear(id)
-    localStorage.setItem(THEME_KEY, id)
+  /** Changes to another theme for good. Chance may be told what to start with. */
+  async wear(choice: Choice, first?: Offered) {
+    if (choice === RANDOM) {
+      localStorage.setItem(PICKED_KEY, first ?? this.theme!.id)
+      await this.#wear(first ?? pick())
+    } else await this.#wear(choice)
+    this.random = choice === RANDOM
+    localStorage.setItem(THEME_KEY, choice)
   }
 
   async #wear(id: ThemeId) {

@@ -10,7 +10,7 @@ import { notations, numbers } from '../text/notation.svelte'
 import { menuWords } from '../text/menu'
 import { languages, speech } from '../text/speech.svelte'
 import { appearance } from '../themes/appearance.svelte'
-import { previews, type Offered } from '../themes/previews'
+import { offered, RANDOM, type Choice } from '../themes'
 import type { PageLink, Tool } from '../themes/types'
 import { menu, type MenuTab } from '../ui/menu.svelte'
 import type { PageId } from '../ui/Nav.svelte'
@@ -496,10 +496,10 @@ export function general(shell: Shell): Command[] {
       name: 'theme',
       takes: 'book',
       about: say.about.theme,
-      complete: () => Object.keys(previews),
+      complete: () => [...offered, RANDOM],
       run: ([word]) => {
-        if (word === undefined) refuse(say.oneOf(Object.keys(previews)))
-        void appearance.wear(choose<Offered>(word!, menuWords.themes))
+        if (word === undefined) refuse(say.oneOf([...offered, RANDOM]))
+        void appearance.wear(choose<Choice>(word!, menuWords.themes))
       },
     },
     {

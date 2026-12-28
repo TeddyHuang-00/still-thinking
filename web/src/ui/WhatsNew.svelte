@@ -5,7 +5,7 @@
   import { text } from '../text'
   import { day } from '../text/format'
   import { speech } from '../text/speech.svelte'
-  import type { ThemeId } from '../themes'
+  import { RANDOM, type Offered } from '../themes'
   import { appearance } from '../themes/appearance.svelte'
   import Button from './Button.svelte'
   import Dialog from './Dialog.svelte'
@@ -43,13 +43,15 @@
   let at = $state(0)
 
   /** What to go back to after trying another theme. */
-  const before = appearance.theme!.id as ThemeId
-  const wears = (theme: ThemeId) => appearance.theme!.id === theme
+  const before = appearance.theme!.id as Offered
+  const { random } = appearance
+  const back = () => (random ? appearance.wear(RANDOM, before) : appearance.wear(before))
+  const wears = (theme: Offered) => appearance.theme!.id === theme
 </script>
 
-{#snippet trial(theme: ThemeId)}
+{#snippet trial(theme: Offered)}
   <Button
-    onclick={() => appearance.wear(wears(theme) ? before : theme)}
+    onclick={() => (wears(theme) ? back() : appearance.wear(theme))}
     disabled={before === theme}
   >
     {wears(theme) && before !== theme ? words.back : words.tryIt}
