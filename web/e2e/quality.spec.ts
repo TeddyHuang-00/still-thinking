@@ -57,8 +57,13 @@ const study = {
 /** Faults on the page as it looks once everything has arrived. */
 async function faults(page: Page) {
   await page.evaluate(() => {
-    // Those that follow the scroll bar never end.
-    const timed = document.getAnimations().filter((one) => one.timeline === document.timeline)
+    // Those that follow the scroll bar never end, and neither do clouds.
+    const timed = document
+      .getAnimations()
+      .filter(
+        ({ timeline, effect }) =>
+          timeline === document.timeline && effect?.getComputedTiming().endTime !== Infinity,
+      )
     return Promise.allSettled(timed.map((one) => one.finished))
   })
   return (await new AxeBuilder({ page }).analyze()).violations
@@ -108,6 +113,10 @@ for (const [theme, colorScheme, style] of [
   ['editor', 'light', 'islands'],
   ['research', 'light', undefined],
   ['research', 'dark', undefined],
+  ['garden', 'light', undefined],
+  ['garden', 'dark', undefined],
+  ['toybox', 'light', undefined],
+  ['toybox', 'dark', undefined],
 ] as const) {
   test(`has no accessibility faults with a layout of its own, ${[theme, style, colorScheme].filter(Boolean).join(' ')}`, async ({
     page,
@@ -127,7 +136,7 @@ for (const [theme, colorScheme, style] of [
       await expect(page.locator('main h2').first()).toBeVisible()
       expect(await faults(page), name).toEqual([])
     }
-    if (theme === 'research') return
+    if (!['terminal', 'crt', 'editor'].includes(theme)) return
     const line = page.getByRole('textbox', { name: 'Command line' })
     await line.fill('help')
     await line.press('Enter')
@@ -214,7 +223,7 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   expect(await overflow(), 'queue').toBeLessThanOrEqual(0)
 })
 
-for (const theme of ['book', 'terminal', 'crt', 'editor', 'research']) {
+for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox']) {
   test(`everything has room on a tablet, ${theme}`, async ({ page }) => {
     await open(page, `/?theme=${theme}`)
     const much = { ore: 1.23e14, alloy: 9.87e25, hours: 9.87e25, charge: 9.87e25 }
@@ -228,7 +237,9 @@ for (const theme of ['book', 'terminal', 'crt', 'editor', 'research']) {
             all
               .filter((one) => {
                 const { left, right } = one.getBoundingClientRect()
-                return left < 0 || right > width + 0.5 || one.scrollWidth > one.clientWidth + 1
+                // What takes clicks may be larger than an icon.
+                const spills = one.textContent?.trim() && one.scrollWidth > one.clientWidth + 1
+                return left < 0 || right > width + 0.5 || spills
               })
               .map((one) => one.textContent?.trim()),
           width,
@@ -383,7 +394,7 @@ const astray = () => {
     )
 }
 
-for (const theme of ['book', 'terminal', 'crt', 'editor', 'research']) {
+for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox']) {
   test(`every line is drawn around its own box, ${theme}`, async ({ page, isMobile }) => {
     await open(page, `/?theme=${theme}`)
     await loadSave(page, busyGame())

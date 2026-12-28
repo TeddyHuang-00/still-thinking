@@ -1,0 +1,38 @@
+/* Small copies with only the characters that the game uses. See `scripts/fonts.mjs`. */
+
+@font-face {
+  font-family: 'Still Thinking Nunito';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./fonts/nunito.woff2') format('woff2');
+  unicode-range:
+    U+20-7E, U+A0, U+A5, U+B0, U+B7, U+D7, U+F6, U+2013-2014, U+2018-2019, U+201C-201D, U+2026,
+    U+2212;
+}
+
+@font-face {
+  font-family: 'Still Thinking Fredoka';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/fredoka.woff2') format('woff2');
+  unicode-range:
+    U+20-7E, U+A0, U+A5, U+B0, U+B7, U+D7, U+F6, U+2013-2014, U+2018-2019, U+201C-201D, U+2026,
+    U+2212;
+}
+
+@font-face {
+  font-family: 'Still Thinking Baloo';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('./fonts/baloo.woff2') format('woff2');
+  unicode-range:
+    U+20-7E, U+A0, U+A5, U+B0, U+B7, U+D7, U+F6, U+2013-2014, U+2018-2019, U+201C-201D, U+2026,
+    U+2212;
+}
+
+@font-face {
+  font-family: 'Still Thinking Happy';
+  font-display: swap;
+  src: url('./fonts/happy.woff2') format('woff2');
+  unicode-range: U+3000-9FFF, U+FF00-FFEF;
+}

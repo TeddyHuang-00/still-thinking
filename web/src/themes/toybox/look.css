@@ -1,0 +1,411 @@
+/* Wood and felt, with light from the upper left: bright edges above, thick ones below */
+:root[data-theme='toybox'] {
+  --inside: color-mix(in srgb, currentColor 45%, #fff1d0);
+  --thin-grain: url('./materials/grain.webp') 0 0 / 14rem;
+  --round: 20px;
+  --bend: 13px;
+  --badge: 50%;
+  --tile: 16%;
+  --shade: rgb(50 22 5 / 40%);
+  --maple: url('./materials/grain.webp') 0 0 / 14rem, linear-gradient(160deg, #fdebc8, #efcf9b);
+  --medal: url('./materials/grain.webp') 0 0 / 14rem, linear-gradient(160deg, #fdebc8, #edcb95);
+  --sheet: url('./materials/grain.webp') 0 0 / 26rem, linear-gradient(170deg, #fdecca, #f5dcb0);
+  --sheet-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 65%), inset 0 -4px 0 #c99d65, 0 2px 2px rgb(40 18 4 / 40%),
+    0 10px 18px -2px rgb(36 16 4 / 48%);
+  --high-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 60%), inset 0 -4px 0 #c99d65, 0 26px 60px rgb(24 10 2 / 65%);
+  --up: url('./materials/grain.webp') 0 40% / 18rem, linear-gradient(170deg, #fff4dc, #f6dfb5);
+  --up-edge: #d2aa74;
+  --up-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 80%), inset 0 -3px 0 #d2aa74, 0 2px 4px rgb(50 22 5 / 38%);
+  --chip-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 75%), inset 0 -2px 0 #d9b583, 0 1px 2px rgb(50 22 5 / 30%);
+  --down-shadow: inset 0 2px 5px rgb(60 26 6 / 45%);
+  --slot: #ddb983;
+  --slot-shadow: inset 0 2px 4px rgb(60 26 6 / 42%), inset 0 -1px 0 rgb(255 255 255 / 45%);
+  --ball:
+    radial-gradient(circle at 34% 28%, #fffdf6 0 8%, transparent 34%),
+    linear-gradient(160deg, #fff0d2, #e3bd85);
+  --go: linear-gradient(170deg, #c94730, #b83a25);
+  --on-go: #fff8ea;
+  --go-shadow:
+    inset 0 2px 0 rgb(255 176 155 / 70%), inset 0 -4px 0 #86291a, 0 3px 5px rgb(50 22 5 / 45%);
+  --pick: linear-gradient(170deg, #6e4628, #59361c);
+  --on-pick: #fff1d6;
+  --pick-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 25%), inset 0 -3px 0 #3b210f, 0 2px 3px rgb(50 22 5 / 45%);
+  --coin: linear-gradient(170deg, #c5452e, #ae3823);
+  --on-coin: #fff6e4;
+  --coin-shadow:
+    inset 0 1.5px 0 rgb(255 190 170 / 60%), inset 0 -2px 0 #832a1a, 0 1px 2px rgb(50 22 5 / 45%);
+
+  /* Boards: some are felt, and some a tray */
+  --felt-1: #45835d;
+  --felt-2: #2f6347;
+  --felt-rim: #c69257;
+  --rim: 6px;
+  --bed:
+    url('./materials/felt.webp') 0 0 / 11rem,
+    radial-gradient(120% 120% at 25% 10%, var(--felt-1), var(--felt-2));
+  --bed-shadow:
+    inset 0 3px 9px rgb(4 14 8 / 60%), 0 0 0 var(--rim) var(--felt-rim),
+    0 0 0 calc(var(--rim) + 1px) #8f5f31, 0 calc(var(--rim) + 1px) 0 1px rgb(80 42 12 / 60%),
+    0 10px 12px 2px rgb(50 22 5 / 35%);
+  --tray: url('./materials/grain.webp') 0 0 / 20rem, linear-gradient(170deg, #cfa56b, #c0945a);
+  --tray-shadow:
+    inset 0 3px 8px rgb(60 26 6 / 60%), inset 0 -1px 0 rgb(255 255 255 / 35%),
+    0 0 0 1px rgb(255 255 255 / 25%);
+  --hole: rgb(80 42 14 / 26%);
+  --hole-shadow: inset 0 2px 4px rgb(60 26 6 / 50%), 0 1px 0 rgb(255 255 255 / 22%);
+  --near: rgb(255 236 190 / 34%);
+  --lit: rgb(255 214 92 / 72%);
+  --ring: #c9432c;
+  --rule: #8a5a2c;
+  --mark: #40220d;
+  --dot: rgb(255 255 255 / 22%);
+  --thread: rgb(255 240 205 / 62%);
+  --drill: rgb(70 34 10 / 48%);
+  --block-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 62%), inset 0 -3px 0 rgb(90 48 14 / 42%),
+    0 2px 3px rgb(10 8 2 / 45%);
+  --cube-shadow: 0 3px 4px rgb(50 22 5 / 50%);
+  --near-1: #b4deff;
+  --near-2: #ffe28c;
+  --near-3: #ffb8a3;
+  --near-4: #e2c4ff;
+  --near-5: #b9f2c6;
+  --near-6: #ffd0a0;
+  --near-7: #f2efe6;
+  --near-8: #ffffff;
+  --tile-1: #ecab52;
+  --tile-2: #e28a45;
+  --tile-3: #cc4b32;
+  --tile-4: #ad3654;
+  --tile-5: #43845f;
+  --tile-6: #35729a;
+  --tile-7: #575ca6;
+  --tile-8: #764792;
+  --tile-9: #2c7f7d;
+  --tile-10: #84553a;
+  --tile-11: #f0c445;
+  --disk-0: #cc4b32;
+  --disk-1: #d98a2b;
+  --disk-2: #43845f;
+  --disk-3: #35729a;
+  --disk-4: #764792;
+  --disk-5: #ad3654;
+  --disk-6: #2c7f7d;
+  --disk-7: #84553a;
+  --bead: #3b80ab;
+  --bead-dark: #235577;
+  --bead-light: #64a8d0;
+  --channel: #d9b27c;
+  --channel-dark: #9a6a39;
+  --groove: #8d6235;
+
+  /* The table by day */
+  --light:
+    radial-gradient(70% 60% at 22% 0%, rgb(255 240 205 / 34%), transparent 70%),
+    radial-gradient(120% 110% at 40% 30%, transparent 55%, rgb(40 16 2 / 42%));
+  --stain: linear-gradient(transparent 0 0);
+  --dim: 1;
+}
+
+:root[data-theme='toybox'][data-wood='walnut'] {
+  --stain: linear-gradient(rgb(48 20 6 / 62%) 0 0);
+}
+
+:root[data-theme='toybox'][data-wood='white'] {
+  --stain: linear-gradient(rgb(250 244 232 / 74%) 0 0);
+}
+
+:root[data-theme='toybox'][data-felt='blue'] {
+  --felt-1: #44739b;
+  --felt-2: #2b5074;
+}
+
+:root[data-theme='toybox'][data-felt='red'] {
+  --felt-1: #9c4148;
+  --felt-2: #732a33;
+}
+
+:root[data-theme='toybox'][data-felt='grey'] {
+  --felt-1: #62676c;
+  --felt-2: #41464b;
+}
+
+/* The same table under a lamp, and everything on it in darker wood */
+:root[data-theme='toybox'][data-mode='dark'] {
+  --shade: rgb(0 0 0 / 55%);
+  --sheet: url('./materials/grain.webp') 0 0 / 26rem, linear-gradient(170deg, #573a26, #412a1a);
+  --sheet-shadow:
+    inset 0 2px 0 rgb(255 226 180 / 20%), inset 0 -4px 0 #27170c, 0 2px 2px rgb(0 0 0 / 50%),
+    0 12px 22px -2px rgb(0 0 0 / 62%);
+  --high-shadow:
+    inset 0 2px 0 rgb(255 226 180 / 20%), inset 0 -4px 0 #27170c, 0 26px 70px rgb(0 0 0 / 80%);
+  --up: url('./materials/grain.webp') 0 40% / 18rem, linear-gradient(170deg, #704d33, #5a3b25);
+  --up-edge: #705238;
+  --up-shadow:
+    inset 0 1.5px 0 rgb(255 226 180 / 28%), inset 0 -3px 0 #3a2415, 0 2px 4px rgb(0 0 0 / 50%);
+  --chip-shadow:
+    inset 0 1px 0 rgb(255 226 180 / 25%), inset 0 -2px 0 #3f2817, 0 1px 2px rgb(0 0 0 / 45%);
+  --down-shadow: inset 0 2px 5px rgb(0 0 0 / 60%);
+  --slot: #2b1a0f;
+  --slot-shadow: inset 0 2px 4px rgb(0 0 0 / 60%), inset 0 -1px 0 rgb(255 226 180 / 14%);
+  --pick: linear-gradient(170deg, #f8ddaa, #e9c081);
+  --on-pick: #3a1f0d;
+  --pick-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 65%), inset 0 -3px 0 #b98a52, 0 2px 3px rgb(0 0 0 / 50%);
+  --felt-1: #35694b;
+  --felt-2: #214a34;
+  --felt-rim: #8a5c33;
+  --bed-shadow:
+    inset 0 3px 9px rgb(0 0 0 / 65%), 0 0 0 var(--rim) var(--felt-rim),
+    0 0 0 calc(var(--rim) + 1px) #2a180c, 0 calc(var(--rim) + 1px) 0 1px rgb(20 10 4 / 70%),
+    0 10px 12px 2px rgb(0 0 0 / 45%);
+  --tray: url('./materials/grain.webp') 0 0 / 20rem, linear-gradient(170deg, #3a2415, #301d10);
+  --tray-shadow:
+    inset 0 3px 8px rgb(0 0 0 / 65%), inset 0 -1px 0 rgb(255 226 180 / 14%),
+    0 0 0 1px rgb(255 226 180 / 8%);
+  --hole: rgb(0 0 0 / 26%);
+  --hole-shadow: inset 0 2px 4px rgb(0 0 0 / 55%), 0 1px 0 rgb(255 226 180 / 9%);
+  --near: rgb(255 214 150 / 17%);
+  --lit: rgb(224 160 44 / 52%);
+  --ring: #ff8a68;
+  --rule: #a3774a;
+  --mark: #f0d9b2;
+  --drill: rgb(0 0 0 / 55%);
+  --maple: url('./materials/grain.webp') 0 0 / 14rem, linear-gradient(160deg, #eed3a4, #d3a768);
+  --light:
+    radial-gradient(65% 65% at 50% 22%, rgb(255 188 104 / 24%), transparent 75%),
+    radial-gradient(85% 90% at 50% 20%, rgb(24 9 1 / 38%), rgb(12 4 0 / 88%));
+  --dim: 0.62;
+}
+
+:root[data-theme='toybox'][data-mode='dark'][data-wood='white'] {
+  --stain: linear-gradient(rgb(226 214 196 / 60%) 0 0);
+}
+
+:root[data-theme='toybox'][data-mode='dark'][data-felt='blue'] {
+  --felt-1: #345a7c;
+  --felt-2: #203e5b;
+}
+
+:root[data-theme='toybox'][data-mode='dark'][data-felt='red'] {
+  --felt-1: #7c333a;
+  --felt-2: #581f27;
+}
+
+:root[data-theme='toybox'][data-mode='dark'][data-felt='grey'] {
+  --felt-1: #4c5054;
+  --felt-2: #313539;
+}
+
+:root[data-theme='toybox'] {
+  /* No two pieces of wood are cut from the same place. */
+  & .bots.sheet,
+  & main .pane:nth-of-type(2n) {
+    background-position:
+      -9rem 11rem,
+      0 0;
+  }
+
+  & .shop.sheet {
+    background-position:
+      5rem -7rem,
+      0 0;
+  }
+
+  & .notes.sheet {
+    background-position:
+      13rem 6rem,
+      0 0;
+  }
+
+  & .board.mines .row:nth-child(2n) [data-cell] > span.covered,
+  & .board.mines [data-cell]:nth-child(3n) > span.covered {
+    background-position:
+      -4.4rem 6.1rem,
+      0 0;
+  }
+
+  & .board.mines [data-cell]:nth-child(5n + 2) > span.covered {
+    background-position:
+      3.7rem -2.6rem,
+      0 0;
+  }
+
+  & .shelf li:nth-child(2n) .sale:not(.dear) {
+    background-position:
+      -5rem 3rem,
+      0 0;
+  }
+
+  & .board:is(.merge, .sudoku, .nonogram) {
+    --bed: var(--tray);
+    --bed-shadow: var(--tray-shadow);
+  }
+
+  @media (max-width: 47.99rem) {
+    --rim: 2px;
+  }
+
+  /* No room for a rim where the board scrolls */
+  @media (max-width: 30rem) {
+    & .board.mines {
+      --bed-shadow: inset 0 3px 9px rgb(4 14 8 / 60%);
+    }
+  }
+
+  & .court pattern {
+    display: none;
+  }
+
+  /* On felt, whatever stands out has to be light. */
+  & .board:is(.mines, .snake, .pipes) {
+    --ring: #ffe28c;
+  }
+
+  & .board .court.open {
+    border-color: #ffe28c;
+    box-shadow: none;
+  }
+
+  & .board .gain {
+    text-shadow: none;
+  }
+
+  /* Numbers that are made for felt need some in the rules, too. */
+  & dialog .picture:has(.cell) {
+    background: var(--bed);
+
+    & > div {
+      background: none;
+    }
+
+    & .marked {
+      outline-color: #ffe28c;
+    }
+  }
+
+  /* What can be bought has a painted badge. */
+  & .sale:not(.dear) .icon {
+    background:
+      linear-gradient(160deg, rgb(255 255 255 / 34%), transparent 50%), var(--thin-grain),
+      var(--accent);
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / 45%),
+      inset 0 -2.5px 0 rgb(0 0 0 / 26%),
+      0 1px 3px var(--shade);
+  }
+
+  & .sale.dear .icon {
+    background: var(--slot);
+    box-shadow: var(--slot-shadow);
+  }
+
+  & [aria-checked='true'] > .track {
+    background: linear-gradient(rgb(0 0 0 / 14%), transparent), var(--accent, #59361c);
+  }
+
+  & input[type='range'] {
+    --pick: #59361c;
+  }
+
+  & progress {
+    --coin: #c5452e;
+  }
+
+  /* Dowels on a plank */
+  & .board.tower .tower {
+    isolation: isolate;
+
+    & button {
+      border-bottom-width: 14px;
+      border-color: transparent;
+      background: linear-gradient(90deg, #a87440, #f4d8a4 32%, #dcb277 58%, #8a5a2c) bottom / 13px
+        calc(100% - 3rem) no-repeat;
+    }
+
+    & button::before {
+      position: absolute;
+      top: calc(3rem - 7px);
+      left: calc(50% - 6.5px);
+      width: 13px;
+      height: 14px;
+      border-radius: 50% 50% 0 0;
+      background: radial-gradient(circle at 34% 32%, #fff2d3, #dcb277 55%, #8a5a2c);
+      pointer-events: none;
+      content: '';
+    }
+
+    & button.target::before {
+      top: calc(3rem - 20px);
+      left: calc(50% - 14px);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 34% 28%,
+        #ffd9ce 0 6%,
+        #dc5338 26%,
+        #a83320 76%,
+        #7d2415
+      );
+      box-shadow: 0 2px 3px rgb(50 22 5 / 40%);
+    }
+
+    &::after {
+      position: absolute;
+      z-index: -1;
+      inset: auto 0 0;
+      height: 17px;
+      border-radius: 6px;
+      background: var(--thin-grain), linear-gradient(#cf9d61, #b37f45);
+      box-shadow:
+        inset 0 1.5px 0 rgb(255 255 255 / 45%),
+        inset 0 -4px 0 rgb(80 40 10 / 45%),
+        0 4px 6px var(--shade);
+      content: '';
+    }
+
+    & .place {
+      border-radius: 0.6rem / 45%;
+    }
+  }
+
+  /* Pieces of wood that slide off, and red paint on those that can */
+  & [data-arrow] {
+    --inside: #f3d6a2;
+
+    color: #b9834a;
+
+    & > .dots,
+    & > g > .sign {
+      display: none;
+    }
+  }
+
+  & [data-arrow]:is([data-arrow$='1'], [data-arrow$='4'], [data-arrow$='7']) {
+    --inside: #e6bd82;
+
+    color: #a36c38;
+  }
+
+  & [data-arrow]:is([data-arrow$='2'], [data-arrow$='5'], [data-arrow$='8']) {
+    --inside: #fbe6bd;
+
+    color: #cb9a5f;
+  }
+
+  & .traced [data-arrow]:not(.free, .link) {
+    opacity: 0.6;
+  }
+
+  & [data-arrow]:is(.traced .free, .link) {
+    --inside: #f08a70;
+
+    color: #c9432c;
+  }
+}

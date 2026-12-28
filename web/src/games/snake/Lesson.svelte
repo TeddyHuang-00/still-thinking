@@ -12,7 +12,7 @@
 </script>
 
 {#snippet snake(cells: number[], turn: number)}
-  <skin.body way={line(cells, 6)} />
+  <skin.body way={line(cells, 6)} parts={0} />
   <g
     transform="translate({((cells[0]! % 6) + 0.5) * 10} {(Math.floor(cells[0]! / 6) + 0.5) *
       10}) rotate({turn})"

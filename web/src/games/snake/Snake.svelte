@@ -17,7 +17,7 @@
 
   const desk = $derived(engine.snake!)
 
-  const words = later.snake
+  const words = $derived(later.snake)
   const Stamp = $derived(appearance.theme!.skins.stamp)
   const board = $derived(desk.board)
   const live = $derived(board.status === 'live')

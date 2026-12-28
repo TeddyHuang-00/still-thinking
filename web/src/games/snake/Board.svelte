@@ -27,7 +27,7 @@
   const MOST_WAITING = 6
 
   const skin = $derived(appearance.theme!.skins.snake)
-  const words = later.snake
+  const words = $derived(later.snake)
   /** What is drawn, which may lag behind the engine by a few milliseconds. */
   let shown = $state.raw(untrack(() => board))
   /** How much of the last step can be seen, from 0 to 1. */
@@ -102,6 +102,9 @@
   const back = $derived(
     left === undefined ? undefined : stretch(shown.body.at(-1)!, left, side, 1 - share),
   )
+
+  /** Every part of the body follows the one before it, into the cell where that was. */
+  const parts = $derived((1 - share) * CELL)
 
   /** The tail that was just lost to a crash. */
   const lost = $derived.by(() => {
@@ -200,12 +203,12 @@
           </g>
         </g>
       {/each}
-      {#if lost}<g class="lost"><skin.body way={lost} /></g>{/if}
+      {#if lost}<g class="lost"><skin.body way={lost} parts={0} /></g>{/if}
       {#key shown.number}
         <g class="snake">
-          <skin.body way={body} />
-          {#if back}<skin.body way={back} />{/if}
           <skin.body way={front} />
+          {#if back}<skin.body way={back} {parts} />{/if}
+          <skin.body way={body} {parts} />
           {#each heads as { x, y }, at (at)}
             <g transform="translate({x} {y}) rotate({angle[shown.heading]})"><skin.head /></g>
           {/each}

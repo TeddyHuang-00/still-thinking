@@ -10,6 +10,8 @@ export const en = {
     crt: 'CRT',
     editor: 'Editor',
     research: 'Paper',
+    garden: 'Garden',
+    toybox: 'Toy box',
     random: 'Random',
   },
   look: 'Colours',

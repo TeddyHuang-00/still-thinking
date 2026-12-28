@@ -1,0 +1,399 @@
+/* Paper: soft light from the upper left, soft shadow below */
+:root[data-theme='garden'] {
+  --inside: color-mix(in srgb, currentColor 62%, white);
+  --round: 24px;
+  --bend: 16px;
+  --badge: 15px;
+  --tile: 24%;
+  --shade: rgb(35 64 47 / 26%);
+  --sheet: linear-gradient(165deg, #fffdf7, #fff7e8);
+  --sheet-shadow:
+    inset 0 1px 0 #fff, 0 1px 1px rgb(35 64 47 / 16%), 0 8px 20px -6px rgb(35 64 47 / 32%);
+  --high-shadow: 0 24px 60px rgb(20 44 32 / 45%);
+  --up: linear-gradient(160deg, #fffefa, #f8eed9);
+  --up-edge: #dccda8;
+  --up-shadow:
+    inset 0 1.5px 0 #fff, 0 1px 1.5px rgb(96 78 38 / 32%), 0 4px 9px -2px rgb(96 78 38 / 26%);
+  --chip-shadow: inset 0 1px 0 #fff, 0 1px 3px rgb(96 78 38 / 32%);
+  --down-shadow: inset 0 2px 5px rgb(96 78 38 / 34%);
+  --slot: #f1e6cd;
+  --slot-shadow: inset 0 2px 4px rgb(96 78 38 / 20%), inset 0 -1px 0 rgb(255 255 255 / 60%);
+  --ball: linear-gradient(160deg, #ffffff, #fbf0da);
+  --go: linear-gradient(170deg, #c9502f, #b8432a);
+  --on-go: #fffaf0;
+  --go-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 30%), 0 1px 1.5px rgb(120 40 20 / 40%),
+    0 5px 11px -2px rgb(120 40 20 / 38%);
+  --pick: #2f6b4f;
+  --on-pick: #fffaf0;
+  --pick-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 2px 5px rgb(35 64 47 / 38%);
+  --coin: #f5c948;
+  --on-coin: #45340c;
+  --coin-shadow: inset 0 1px 0 rgb(255 255 255 / 55%), 0 1px 2px rgb(96 78 38 / 35%);
+
+  /* Boards */
+  --bed: #f3e9d2;
+  --bed-shadow: inset 0 2px 7px rgb(96 78 38 / 22%);
+  --hole: #fbf4e3;
+  --hole-shadow: none;
+  --near: #e3efd3;
+  --lit: #f9dfa0;
+  --ring: #c9502f;
+  --rule: #cbb98f;
+  --mark: #6d6a4c;
+  --dot: #d8c8a2;
+  --card: #fffdf6;
+  --earth: #fbf3e0;
+  --grass: linear-gradient(165deg, #a3d08f, #84ba74);
+  --sprout: #5f9c58;
+  --pole: #5b3f28;
+  --leaf-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 45%), 0 1px 1.5px rgb(35 64 47 / 42%),
+    0 3px 5px -1px rgb(35 64 47 / 28%);
+  --tile-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 34%), 0 1px 1.5px rgb(35 64 47 / 45%),
+    0 4px 8px -2px rgb(35 64 47 / 38%);
+  --near-1: #2f73a3;
+  --near-2: #a8551d;
+  --near-3: #b8325a;
+  --near-4: #6d3f8f;
+  --near-5: #1f7a4d;
+  --near-6: #8a3a22;
+  --near-7: #3f4a3f;
+  --near-8: #20261f;
+  --tile-1: #c5dc9b;
+  --tile-2: #97c985;
+  --tile-3: #4d9360;
+  --tile-4: #2c6a4d;
+  --tile-5: #f4ad66;
+  --tile-6: #d5603f;
+  --tile-7: #be3d58;
+  --tile-8: #86447a;
+  --tile-9: #554f97;
+  --tile-10: #2f719f;
+  --tile-11: #f6cb4c;
+  --tile-wild: #20382b;
+  --disk-0: #d9634a;
+  --disk-1: #e09a35;
+  --disk-2: #4d9360;
+  --disk-3: #3a7fae;
+  --disk-4: #86447a;
+  --disk-5: #be3d58;
+  --disk-6: #3f8f8a;
+  --disk-7: #6a5fae;
+
+  /* Living things */
+  --leaf: #4d9360;
+  --tuft: #a9cf8f;
+  --skin: #5f9c45;
+  --skin-light: #8fc464;
+  --skin-spot: #f5e08a;
+  --foot: #3d6a30;
+  --face: #d5603f;
+  --own: #2f73a3;
+  --bank: #dcc79b;
+  --dry: #c9ad7a;
+  --water: #4fa3d1;
+  --stone: #a9a596;
+  --petal: #d5603f;
+
+  /* Scenery in summer */
+  --sky-1: #c4e2e6;
+  --sky-2: #e2f0e4;
+  --sun: #ffe39a;
+  --cloud: #fbfdfa;
+  --hill-1: #e0eed8;
+  --hill-2: #bcdbae;
+  --hill-3: #93c08a;
+  --hill-4: #5f9a69;
+  --stem: #35754f;
+  --heart: #7a4b22;
+  --flower-1: #e2704d;
+  --flower-2: #f6c945;
+  --flower-3: #fffaf0;
+  --flower-4: #d5688f;
+  --flower-5: #c03d58;
+  --bit: #f7c6d3;
+}
+
+:root[data-theme='garden'][data-season='spring'] {
+  --sky-1: #cfe6f2;
+  --sky-2: #f3f1ea;
+  --hill-1: #f3e1e6;
+  --hill-2: #d8ebbf;
+  --hill-3: #b3d894;
+  --hill-4: #7fb873;
+  --flower-1: #f19bb4;
+  --flower-2: #f7d75e;
+  --flower-3: #fffaf5;
+  --flower-4: #a98bd6;
+  --flower-5: #ee7f97;
+}
+
+:root[data-theme='garden'][data-season='autumn'] {
+  --sky-1: #f2dcc0;
+  --sky-2: #f8ecd7;
+  --sun: #ffc977;
+  --hill-1: #f0d9b2;
+  --hill-2: #e7b877;
+  --hill-3: #d08b4f;
+  --hill-4: #a65c38;
+  --stem: #6d6330;
+  --flower-1: #c9462f;
+  --flower-2: #f0a92f;
+  --flower-3: #f9e8c8;
+  --flower-4: #8c3f5a;
+  --flower-5: #dd7a2c;
+  --bit: #d9772f;
+}
+
+:root[data-theme='garden'][data-season='winter'] {
+  --sky-1: #c3d6e6;
+  --sky-2: #e6eef3;
+  --sun: #fff0cf;
+  --hill-1: #dfe9f1;
+  --hill-2: #edf3f7;
+  --hill-3: #d7e4ec;
+  --hill-4: #f7fafc;
+  --stem: #6f8f86;
+  --flower-1: #c8455a;
+  --flower-2: #e9f1f6;
+  --flower-3: #ffffff;
+  --flower-4: #9db8d6;
+  --flower-5: #b23a50;
+  --heart: #e6b54a;
+  --bit: #ffffff;
+}
+
+/* The same garden by moonlight */
+:root[data-theme='garden'][data-mode='dark'] {
+  --shade: rgb(0 0 0 / 45%);
+  --sheet: linear-gradient(165deg, #24394a, #1d2f3f);
+  --sheet-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 10%), 0 1px 2px rgb(0 0 0 / 40%),
+    0 10px 24px -6px rgb(0 0 0 / 55%);
+  --high-shadow: 0 24px 70px rgb(0 0 0 / 70%);
+  --up: linear-gradient(160deg, #35505f, #2a4252);
+  --up-edge: #3f5b69;
+  --up-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 14%), 0 1px 2px rgb(0 0 0 / 45%),
+    0 4px 9px -2px rgb(0 0 0 / 40%);
+  --chip-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), 0 1px 3px rgb(0 0 0 / 45%);
+  --down-shadow: inset 0 2px 5px rgb(0 0 0 / 50%);
+  --slot: #162530;
+  --slot-shadow: inset 0 2px 4px rgb(0 0 0 / 40%), inset 0 -1px 0 rgb(255 255 255 / 6%);
+  --ball: linear-gradient(160deg, #fdf6e2, #dcd5bd);
+  --go: linear-gradient(170deg, #f0a35e, #e28b48);
+  --on-go: #2a1606;
+  --go-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 35%), 0 1px 2px rgb(0 0 0 / 50%),
+    0 5px 12px -2px rgb(0 0 0 / 45%);
+  --pick: #a5d79a;
+  --on-pick: #12271c;
+  --pick-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), 0 2px 5px rgb(0 0 0 / 45%);
+  --coin: #f3cd5c;
+  --on-coin: #35270a;
+  --coin-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 1px 2px rgb(0 0 0 / 45%);
+  --bed: #182a35;
+  --bed-shadow: inset 0 2px 8px rgb(0 0 0 / 45%);
+  --hole: #21374a;
+  --near: #2c4c4c;
+  --lit: #5a5327;
+  --ring: #f0a35e;
+  --rule: #4c6a74;
+  --mark: #b7c8bf;
+  --dot: #35505f;
+  --card: #35505f;
+  --earth: #223748;
+  --grass: linear-gradient(165deg, #4f8a5e, #3b7250);
+  --sprout: #7fbd7c;
+  --pole: #1c1510;
+  --leaf-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 20%), 0 1px 2px rgb(0 0 0 / 50%),
+    0 3px 5px -1px rgb(0 0 0 / 35%);
+  --tile-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 24%), 0 1px 2px rgb(0 0 0 / 50%),
+    0 4px 8px -2px rgb(0 0 0 / 45%);
+  --near-1: #8cc8f2;
+  --near-2: #f5b87a;
+  --near-3: #ff9ab5;
+  --near-4: #cdaaf0;
+  --near-5: #8fe0ae;
+  --near-6: #f7a58c;
+  --near-7: #d5dfd2;
+  --near-8: #ffffff;
+  --tile-wild: #f4f0dd;
+  --tuft: #27443f;
+  --own: #9bd2f5;
+  --bank: #587067;
+  --dry: #31484a;
+  --water: #58b0dd;
+  --stone: #77807f;
+  --petal: #f0815e;
+  --sky-1: #0e1b33;
+  --sky-2: #2a3f5e;
+  --sun: #f7efcf;
+  --cloud: #3d5271;
+  --hill-1: #2b4358;
+  --hill-2: #23404a;
+  --hill-3: #1b3640;
+  --hill-4: #122830;
+  --stem: #2c5a47;
+  --heart: #5a3b20;
+  --flower-1: #b4604c;
+  --flower-2: #c4a14a;
+  --flower-3: #c9cbd0;
+  --flower-4: #a35c80;
+  --flower-5: #96405a;
+}
+
+:root[data-theme='garden'][data-mode='dark'][data-season='autumn'] {
+  --hill-1: #4a4352;
+  --hill-2: #4b3a40;
+  --hill-3: #3c2d33;
+  --hill-4: #281f28;
+  --flower-1: #a34a36;
+  --flower-2: #b98a35;
+  --flower-5: #a8602c;
+  --bit: #a5602f;
+}
+
+:root[data-theme='garden'][data-mode='dark'][data-season='winter'] {
+  --hill-1: #4a5f7d;
+  --hill-2: #5d7391;
+  --hill-3: #7287a3;
+  --hill-4: #91a5bd;
+  --bit: #e6eef8;
+}
+
+/* Flowers in many colours, one for each place in a row */
+:root[data-theme='garden'] .board.pipes {
+  & [role='gridcell']:nth-child(5n + 2) {
+    --petal: #f3bb3a;
+  }
+
+  & [role='gridcell']:nth-child(5n + 3) {
+    --petal: #c9568a;
+  }
+
+  & [role='gridcell']:nth-child(5n + 4) {
+    --petal: #7f6cc4;
+  }
+
+  & [role='gridcell']:nth-child(5n) {
+    --petal: #fff6e3;
+  }
+}
+
+/* The lawn */
+:root[data-theme='garden'] .board:is(.snake, .pipes, .arrows) {
+  --bed: linear-gradient(165deg, #d3e8b9, #c1dea6);
+  --bed-shadow: inset 0 2px 7px rgb(35 64 47 / 26%);
+  --dot: #a4c98a;
+}
+
+:root[data-theme='garden'][data-mode='dark'] .board:is(.snake, .pipes, .arrows) {
+  --bed: linear-gradient(165deg, #21403c, #1b3534);
+  --bed-shadow: inset 0 2px 8px rgb(0 0 0 / 45%);
+  --dot: #34584f;
+}
+
+:root[data-theme='garden'] .court pattern {
+  display: none;
+}
+
+/* Pegs grow, and the one to reach has a flower. */
+:root[data-theme='garden'] .board.tower .tower {
+  & button {
+    border-bottom-width: 10px;
+    border-color: transparent;
+    background: linear-gradient(90deg, #7fb56c, #5f9a58) bottom / 9px calc(100% - 3.4rem) no-repeat;
+  }
+
+  &::after {
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    height: 12px;
+    border-radius: 99px;
+    background: linear-gradient(#b98d62, #a0754c);
+    box-shadow: var(--tile-shadow);
+    content: '';
+  }
+
+  isolation: isolate;
+
+  & button::before {
+    position: absolute;
+    top: 2.1rem;
+    left: calc(50% - 1.1rem);
+    width: 2.2rem;
+    height: 1.6rem;
+    background:
+      radial-gradient(ellipse at center, #6faa5f 68%, transparent 71%) 0 60% / 1.1rem 0.6rem,
+      radial-gradient(ellipse at center, #8cc177 68%, transparent 71%) 100% 30% / 1.1rem 0.6rem;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    content: '';
+  }
+
+  & button.target::before {
+    top: 1.1rem;
+    left: calc(50% - 1.15rem);
+    width: 2.3rem;
+    height: 2.3rem;
+    background: center / contain no-repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cg fill='%23d5603f'%3E%3Ccircle cy='-6.5' r='4.6'/%3E%3Ccircle cx='6.2' cy='-2' r='4.6'/%3E%3Ccircle cx='3.8' cy='5.3' r='4.6'/%3E%3Ccircle cx='-3.8' cy='5.3' r='4.6'/%3E%3Ccircle cx='-6.2' cy='-2' r='4.6'/%3E%3C/g%3E%3Ccircle r='4' fill='%23f6cb4c'/%3E%3C/svg%3E");
+  }
+
+  & .place {
+    border-radius: 99px;
+  }
+}
+
+/* Shoots in a few shades of green, until it is their turn */
+:root[data-theme='garden'] [data-arrow] {
+  color: #2f6b4f;
+
+  & > .dots,
+  & > g > .sign {
+    display: none;
+  }
+}
+
+:root[data-theme='garden']
+  [data-arrow]:is([data-arrow$='1'], [data-arrow$='4'], [data-arrow$='7']) {
+  color: #4a7f35;
+}
+
+:root[data-theme='garden']
+  [data-arrow]:is([data-arrow$='2'], [data-arrow$='5'], [data-arrow$='8']) {
+  color: #2d6f73;
+}
+
+:root[data-theme='garden'][data-mode='dark'] [data-arrow] {
+  color: #7fbf8d;
+}
+
+:root[data-theme='garden'] .traced [data-arrow]:not(.free, .link) {
+  opacity: 0.62;
+}
+
+:root[data-theme='garden'] [data-arrow]:is(.traced .free, .link) {
+  color: #c9502f;
+}
+
+:root[data-theme='garden'][data-mode='dark'] [data-arrow]:is(.traced .free, .link) {
+  color: #f59d6a;
+}
+
+/* What can be bought has its own colour, on a lighter shade of it. */
+:root[data-theme='garden'] .sale:not(.dear) .icon {
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  color: var(--accent);
+}
+
+:root[data-theme='garden'] .sale.dear .icon {
+  background: var(--slot);
+  box-shadow: none;
+}

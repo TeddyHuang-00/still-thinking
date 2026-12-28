@@ -91,6 +91,22 @@ await copy('research', 'theta', `${stix}-greek-wght-italic.woff2`, 'θ', {
 })
 await copy('terminal', 'symbols', `${mono}-extra-wght-normal.woff2`, symbols, weights)
 
+// Two themes share these.
+for (const [name, source, min, max] of [
+  ['nunito', 'nunito', 400, 900],
+  ['fredoka', 'fredoka', 400, 700],
+  ['baloo', 'baloo-2', 400, 800],
+]) {
+  const file = `@fontsource-variable/${source}/files/${source}-latin-wght-normal.woff2`
+  await copy('cosy', name, file, characters, { variationAxes: { wght: { min, max } } })
+}
+await copy(
+  'cosy',
+  'happy',
+  '@fontsource/zcool-kuaile/files/zcool-kuaile-chinese-simplified-400-normal.woff2',
+  await needed('cosy', 'themes/garden/index.ts', 'themes/toybox/index.ts', 'text/plain/zh.ts'),
+)
+
 const pixels = '@fontsource/fusion-pixel-12px-monospaced-sc/files/fusion-pixel-12px-monospaced-sc'
 await copy('crt', 'vt323', '@fontsource/vt323/files/vt323-latin-400-normal.woff2', symbols)
 await copy(

@@ -9,6 +9,8 @@ export const zh: MenuWords = {
     crt: '显像管',
     editor: '编辑器',
     research: '论文',
+    garden: '花园',
+    toybox: '玩具箱',
     random: '随机',
   },
   look: '配色',

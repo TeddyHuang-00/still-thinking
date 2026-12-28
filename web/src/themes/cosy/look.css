@@ -1,0 +1,796 @@
+/*
+ * What both cosy themes have in common: things that stand out can be pressed, and what is
+ * pressed goes in. The materials are up to each of them:
+ *
+ * --sheet, --sheet-shadow   what everything lies on
+ * --up, --up-shadow         a button, and --down-shadow while it is held
+ * --slot, --slot-shadow     a hollow, such as the way of a switch, and --ball what moves in it
+ * --go, --on-go             the button that most people want, with --go-shadow
+ * --pick, --on-pick         what is chosen among others, with --pick-shadow
+ * --coin, --on-coin         a price that can be paid, with --coin-shadow
+ * --round                   how round the corners of a sheet are, and --bend of a button
+ */
+:root:is([data-theme='garden'], [data-theme='toybox']) {
+  & body {
+    font-weight: 500;
+  }
+
+  & .sheet,
+  & main .pane {
+    border-radius: var(--round);
+    background: var(--sheet);
+    box-shadow: var(--sheet-shadow);
+  }
+
+  & main .pane {
+    margin: 0;
+    padding: 1.25rem;
+    border: 0;
+  }
+
+  & :is(h2, h3, h4, legend) {
+    font-weight: 600;
+  }
+
+  & :is(h2, h3, h4):lang(zh) {
+    letter-spacing: 0.03em;
+  }
+
+  /* Buttons */
+  & .button {
+    border: 0;
+    border-radius: var(--bend);
+    background: var(--up);
+    box-shadow: var(--up-shadow);
+    font-weight: 700;
+  }
+
+  & .button:hover:enabled:not(.solid, [aria-pressed='true']) {
+    background: var(--up);
+    filter: brightness(1.04);
+  }
+
+  & .button:active:enabled {
+    box-shadow: var(--down-shadow);
+  }
+
+  & .button:is(.solid, [aria-pressed='true']):enabled {
+    background: var(--go);
+    box-shadow: var(--go-shadow);
+    color: var(--on-go);
+  }
+
+  & .button:is([aria-pressed='true'], .solid:active):enabled {
+    box-shadow: var(--down-shadow);
+  }
+
+  & .button:disabled {
+    background: var(--slot);
+    box-shadow: none;
+    color: var(--text-soft);
+  }
+
+  /* One of a few: a hollow, and in it what is chosen */
+  & .choice > div {
+    gap: 2px;
+    padding: 4px;
+    border: 0;
+    border-radius: calc(var(--bend) + 2px);
+    background: var(--slot);
+    box-shadow: var(--slot-shadow);
+    overflow: visible;
+  }
+
+  & .choice label {
+    min-height: 2.4rem;
+    padding-inline: 0.35rem;
+    border-radius: var(--bend);
+    background: none;
+    font-weight: 700;
+  }
+
+  & .choice label:has(:checked) {
+    background: var(--pick);
+    box-shadow: var(--pick-shadow);
+    color: var(--on-pick);
+  }
+
+  & fieldset > div:has(> label > [name='notation']) {
+    gap: 2px;
+    padding: 4px;
+    border: 0;
+    border-radius: calc(var(--bend) + 2px);
+    background: var(--slot);
+    box-shadow: var(--slot-shadow);
+    overflow: visible;
+  }
+
+  & label:has(> [name='notation']) {
+    border-radius: var(--bend);
+    background: none;
+  }
+
+  & label:has(> [name='notation']:checked) {
+    background: var(--pick);
+    box-shadow: var(--pick-shadow);
+    color: var(--on-pick);
+  }
+
+  & legend {
+    color: var(--text-soft);
+    font-weight: 700;
+  }
+
+  /* Switches and sliders */
+  & .track {
+    border: 0;
+    background: var(--slot);
+    box-shadow: var(--slot-shadow);
+  }
+
+  & .knob {
+    background: var(--ball);
+    box-shadow: var(--up-shadow);
+  }
+
+  & [aria-checked='true'] > .track {
+    background: var(--accent, var(--pick));
+  }
+
+  & [aria-checked='true'] > .track .knob {
+    background: var(--ball);
+  }
+
+  & input[type='range'] {
+  }
+
+  & input[type='range']::-webkit-slider-runnable-track {
+    height: 0.7rem;
+    border: 0;
+    border-radius: 99px;
+    background:
+      linear-gradient(var(--pick) 0 0) no-repeat 0 0 / calc(var(--part) * (100% - 1.4rem) + 0.7rem)
+        100%,
+      var(--slot);
+    box-shadow: var(--slot-shadow);
+  }
+
+  & input[type='range']::-webkit-slider-thumb {
+    margin-top: calc((0.7rem - 1.4rem) / 2);
+    border: 0;
+    background: var(--ball);
+    box-shadow: var(--up-shadow);
+  }
+
+  & input[type='range']::-moz-range-track {
+    height: 0.7rem;
+    border: 0;
+    border-radius: 99px;
+    background: var(--slot);
+  }
+
+  & input[type='range']::-moz-range-progress {
+    height: 0.7rem;
+    border-radius: 99px;
+    background: var(--pick);
+  }
+
+  & input[type='range']::-moz-range-thumb {
+    border: 0;
+    background: var(--ball);
+    box-shadow: var(--up-shadow);
+  }
+
+  & progress {
+    border: 0;
+    border-radius: 99px;
+    background: var(--slot);
+    box-shadow: var(--slot-shadow);
+  }
+
+  & progress::-webkit-progress-bar {
+    background: none;
+  }
+
+  & progress::-webkit-progress-value {
+    border-radius: 99px;
+    background: var(--coin);
+  }
+
+  & progress::-moz-progress-bar {
+    border-radius: 99px;
+    background: var(--coin);
+  }
+
+  & textarea {
+    border: 0;
+    border-radius: 0.75rem;
+    background: var(--slot);
+    box-shadow: var(--slot-shadow);
+  }
+
+  /* Has to be there before it says something, but needs no room. */
+  & .notes > [role='status']:empty {
+    position: absolute;
+  }
+
+  & .tip {
+    border: 0;
+    border-radius: calc(var(--round) * 0.6);
+    background: color-mix(in srgb, var(--accent) 14%, var(--background));
+  }
+
+  & .notice {
+    border: 0;
+    border-radius: calc(var(--round) * 0.8);
+    background: var(--sheet);
+    box-shadow: var(--high-shadow);
+  }
+
+  & .pad button {
+    border: 0;
+    border-radius: var(--bend);
+    background: var(--up);
+    box-shadow: var(--up-shadow);
+  }
+
+  & .pad .lit {
+    background: var(--pick);
+    box-shadow: var(--pick-shadow);
+    color: var(--on-pick);
+  }
+
+  & .pad .lit small {
+    color: inherit;
+  }
+
+  & .pad button:disabled {
+    background: var(--slot);
+    box-shadow: none;
+  }
+
+  /* Pages */
+  @media (min-width: 48rem) {
+    & nav {
+      justify-content: center;
+      gap: clamp(0.1rem, 0.5vw, 0.4rem);
+    }
+
+    & nav button {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 2.5rem;
+      padding: 0.3rem clamp(0.45rem, 0.9vw, 0.95rem);
+      border: 0;
+      border-radius: 99px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    & nav button::before {
+      flex: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      content: '';
+    }
+
+    & nav [aria-current] {
+      background: var(--pick);
+      box-shadow: var(--pick-shadow);
+      color: var(--on-pick);
+    }
+
+    & nav [aria-current]::before {
+      background: var(--coin);
+    }
+
+    & nav .hint::after {
+      top: -0.05rem;
+      left: calc(100% + 1px);
+      width: 7px;
+      height: 7px;
+    }
+
+    & nav .surge {
+      inset: auto 1rem 3px;
+      height: 3px;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+  }
+
+  @media ((min-width: 48rem) and (max-width: 71.99rem)) or ((min-width: 90rem) and (max-width: 103.99rem)) {
+    & nav button::before {
+      content: none;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    & nav {
+      border: 0;
+      border-radius: var(--round) var(--round) 0 0;
+      background: var(--sheet);
+      box-shadow: var(--sheet-shadow);
+    }
+
+    & nav button {
+      border-top-color: transparent;
+    }
+
+    & nav [aria-current] .icon {
+      border-radius: 99px;
+      background: var(--pick);
+      color: var(--on-pick);
+    }
+  }
+
+  /* What is in stock */
+  & dl:has([data-stock]) > div {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  & dl:has([data-stock]) dt::before {
+    display: inline-block;
+    width: 0.62rem;
+    height: 0.62rem;
+    margin-right: 0.35rem;
+    border-radius: 50%;
+    background: var(--accent);
+    content: '';
+  }
+
+  @media (min-width: 48rem) and (max-width: 71.99rem) {
+    & dl:has([data-stock]) {
+      grid-template-columns: repeat(auto-fit, minmax(4.9rem, 1fr));
+    }
+
+    & [data-stock] {
+      font-size: 1.1rem;
+    }
+  }
+
+  @media (min-width: 72rem) {
+    & dl:has([data-stock]) {
+      justify-content: space-between;
+    }
+
+    & dl:has([data-stock]) > div {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    & [data-stock] {
+      font-size: 1.2rem;
+    }
+  }
+
+  @media (min-width: 104rem) {
+    & dl:has([data-stock]) dd {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.35rem;
+    }
+  }
+
+  /* The shop */
+  & .shelf {
+    gap: 0.5rem;
+    border: 0;
+  }
+
+  & .shelf li + li {
+    border: 0;
+  }
+
+  & .shelf button {
+    border-radius: calc(var(--round) * 0.7);
+  }
+
+  & .sale {
+    padding: 0.55rem 0.65rem;
+    background: var(--up);
+    box-shadow: var(--up-shadow);
+  }
+
+  & .sale:hover:not([aria-disabled='true']) {
+    background: var(--up);
+    filter: brightness(1.03);
+  }
+
+  & .sale:active:not([aria-disabled='true']) {
+    box-shadow: var(--down-shadow);
+  }
+
+  & .sale.dear,
+  & .sale.dear:hover:not([aria-disabled='true']) {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--slot);
+    filter: none;
+  }
+
+  & .sale .flash {
+    border-radius: inherit;
+  }
+
+  /* What it does has the whole width below the price, except for a note at the end. */
+  & .sale {
+    column-gap: 0.5rem;
+  }
+
+  & .sale .effect,
+  & .sale .extra {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  & .sale.tool :is(.effect, .extra) {
+    grid-column: 2 / -1;
+  }
+
+  & .sale .effect:not(.wide) {
+    padding-inline-end: 4.6rem;
+  }
+
+  & .sale.queued .effect:not(.wide) {
+    padding-inline-end: 8rem;
+  }
+
+  & .sale .extra {
+    justify-self: end;
+  }
+
+  & .sale .name {
+    overflow-wrap: anywhere;
+  }
+
+  & .sale .icon {
+    align-self: center;
+    height: 2.5rem;
+    border-radius: var(--badge);
+  }
+
+  & .sale b {
+    padding: 0.12rem 0.5rem;
+    border-radius: 99px;
+    background: var(--coin);
+    box-shadow: var(--coin-shadow);
+    color: var(--on-coin);
+    font-size: 0.88rem;
+    font-weight: 800;
+  }
+
+  & .sale.dear b {
+    padding-inline: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--text-soft);
+    font-weight: 700;
+  }
+
+  & .queue li {
+    border: 0;
+    border-radius: var(--badge);
+    background: var(--slot);
+    box-shadow: var(--slot-shadow);
+  }
+
+  & .queue button {
+    margin: 0;
+    border: 0;
+    border-radius: var(--badge);
+    background: var(--up);
+    box-shadow: var(--up-shadow);
+  }
+
+  & .chips button {
+    border: 0;
+    border-radius: 99px;
+    background: var(--up);
+    box-shadow: var(--chip-shadow);
+    font-weight: 700;
+  }
+
+  & .chips button[aria-expanded='true'] {
+    background: var(--pick);
+    color: var(--on-pick);
+  }
+
+  & div.surge {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.35rem 0.5rem 0.5rem;
+    border: 0;
+    border-radius: calc(var(--round) * 0.7);
+    background: var(--slot);
+    box-shadow: var(--slot-shadow);
+  }
+
+  & div.surge .left {
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+
+  & div.surge .choices {
+    gap: 0.4rem;
+    padding: 0;
+    background: none;
+  }
+
+  & div.surge button {
+    border-radius: calc(var(--round) * 0.5);
+    background: var(--up);
+    box-shadow: var(--up-shadow);
+  }
+
+  & div.surge button[aria-disabled='true'] {
+    background: none;
+    box-shadow: none;
+  }
+
+  & [data-hook] {
+    border: 0;
+    border-radius: calc(var(--round) * 0.7);
+    background: var(--slot);
+    box-shadow: var(--slot-shadow);
+  }
+
+  & [data-hook].off {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--slot);
+  }
+
+  & [data-hook] select,
+  & [data-hook] .foot > button:not([role]),
+  & .write {
+    border: 0;
+    border-radius: var(--bend);
+    background: var(--up);
+    box-shadow: var(--up-shadow);
+  }
+
+  & [data-hook] .track {
+    box-shadow: inset 0 0 0 2px var(--up-edge);
+  }
+
+  & .bots canvas {
+    border-radius: 0.5rem;
+  }
+
+  /* Training */
+  & .branch button {
+    border: 0;
+    border-radius: calc(var(--round) * 0.7);
+    background: var(--up);
+    box-shadow: var(--up-shadow);
+  }
+
+  & .branch button[aria-disabled='true'] {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--slot);
+  }
+
+  & .branch button.known {
+    background: var(--slot);
+    box-shadow: var(--slot-shadow);
+  }
+
+  & .branch .state i {
+    border: 0;
+    background: var(--slot);
+    box-shadow: var(--slot-shadow);
+  }
+
+  & .branch [aria-checked='true'] .state i {
+    background: var(--pick);
+  }
+
+  & .branch .state i::after {
+    background: var(--ball);
+    box-shadow: 0 1px 2px var(--shade);
+  }
+
+  & .cards > :is(label, .card) {
+    border-width: 2px;
+    border-radius: calc(var(--round) * 0.7);
+  }
+
+  /* Dialogs */
+  & dialog {
+    border: 0;
+    border-radius: var(--round);
+    background: var(--sheet);
+    box-shadow: var(--high-shadow);
+  }
+
+  & dialog header {
+    background: var(--sheet);
+  }
+
+  & .tabs {
+    flex-wrap: wrap;
+  }
+
+  & .tabs button {
+    min-height: 2.5rem;
+    border: 0;
+    border-radius: 99px;
+  }
+
+  & .tabs button[aria-pressed='true'] {
+    background: var(--pick);
+    box-shadow: var(--pick-shadow);
+    color: var(--on-pick);
+  }
+
+  & dialog .note {
+    background: var(--sheet);
+    box-shadow: 0 -2px 0 var(--line);
+  }
+
+  /* Boards lie in a bed, which is a little larger than they are. */
+  & .board .grid,
+  & .board .court,
+  & .board .tower {
+    border-color: transparent;
+    background: none;
+  }
+
+  & .board :is(.grid, .fit > .board) {
+    isolation: isolate;
+  }
+
+  & .board :is(.mines, .merge, .sudoku, .pipes) .grid::before,
+  & .board:is(.mines, .merge, .sudoku, .pipes) .grid::before,
+  & .board.nonogram .grid::before {
+    position: absolute;
+    z-index: -1;
+    inset: -8px;
+    border-radius: 16px;
+    background: var(--bed);
+    box-shadow: var(--bed-shadow);
+    content: '';
+  }
+
+  & .board.nonogram .grid::before {
+    inset: calc(var(--top) - 8px) -8px -8px calc(var(--left) - 8px);
+  }
+
+  /* The board scrolls sideways there, so that the bed must not be larger. */
+  @media (max-width: 30rem) {
+    & .board.mines .grid::before {
+      inset: -5px;
+      border-radius: 12px;
+    }
+  }
+
+  & .board.arrows .fit > .board {
+    border-color: transparent;
+    border-radius: 16px;
+    background: var(--bed);
+    box-shadow: var(--bed-shadow);
+  }
+
+  & .board .court {
+    border-radius: 16px;
+    background: var(--bed);
+    box-shadow: var(--bed-shadow);
+    overflow: hidden;
+  }
+
+  & .board .court.open {
+    border: 3px dashed var(--accent);
+  }
+
+  & .board .court pattern circle,
+  & .board .fit > .board > svg > .dots {
+    fill: var(--dot);
+  }
+
+  & .board .fit > .board > svg > .dots {
+    stroke: var(--dot);
+    fill: none;
+  }
+
+  & .board.merge .hole {
+    border-radius: var(--tile);
+    background: var(--hole);
+    box-shadow: var(--hole-shadow);
+  }
+
+  & .board.sudoku [role='gridcell'] {
+    border-radius: var(--tile);
+    background: var(--hole);
+    box-shadow: var(--hole-shadow);
+  }
+
+  & .board.sudoku .near {
+    background: var(--near);
+  }
+
+  & .board.sudoku .lit {
+    background: var(--lit);
+  }
+
+  & .board.sudoku [role='gridcell'][aria-selected='true'] {
+    background: var(--near);
+    box-shadow: 0 0 0 3px var(--ring);
+    z-index: 1;
+  }
+
+  & .board.sudoku .rules span {
+    --thick: 4px;
+
+    border-radius: 2px;
+    background: var(--rule);
+  }
+
+  & .board.sudoku .marks {
+    color: var(--mark);
+    font-weight: 700;
+  }
+
+  & .board.sudoku .slants {
+    stroke: var(--ring);
+    stroke-dasharray: 2 7;
+    stroke-linecap: round;
+    stroke-width: 3px;
+  }
+
+  & .board.pipes [role='gridcell'] {
+    box-shadow: none;
+  }
+
+  & .board.pipes .wet {
+    background: none;
+  }
+
+  & .board.nonogram .row:not(.head) {
+    background: none;
+  }
+
+  & .board.nonogram [data-cell] {
+    box-shadow: none;
+  }
+
+  & .board.nonogram .mark {
+    inset: 0;
+  }
+
+  & .board.nonogram .rules {
+    outline: 0;
+  }
+
+  & .board.nonogram .rules span {
+    border-radius: 2px;
+    background: var(--rule);
+  }
+
+  & .board.mines .wraps .row {
+    background: none;
+    box-shadow: none;
+  }
+
+  & .board .wraps::after {
+    border-color: var(--ring);
+  }
+
+  & .board .wraps .beyond::after {
+    outline-color: var(--ring);
+  }
+
+  & .board.pipes .wraps::after {
+    border-width: 0 3px;
+  }
+
+  & .board.mines .beyond::after {
+    outline-width: 3px;
+  }
+
+  & .board :is(button, g):focus-visible {
+    border-radius: var(--tile);
+  }
+}

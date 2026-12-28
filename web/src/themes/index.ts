@@ -17,6 +17,8 @@ export const themes = {
   crt: () => withShell(import('./crt')),
   editor: () => withShell(import('./editor')),
   research: () => import('./research').then((module) => module.default),
+  garden: () => import('./garden').then((module) => module.default),
+  toybox: () => import('./toybox').then((module) => module.default),
   plain: () => import('./plain').then((module) => module.default),
 } satisfies Record<string, () => Promise<Theme>>
 
@@ -29,6 +31,8 @@ export const offered = [
   'crt',
   'editor',
   'research',
+  'garden',
+  'toybox',
 ] as const satisfies ThemeId[]
 
 export type Offered = (typeof offered)[number]

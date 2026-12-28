@@ -10,7 +10,7 @@ import {
 } from '.'
 import { speech } from '../text/speech.svelte'
 import { fits, marks, type Value } from './options'
-import type { Scheme, Theme } from './types'
+import type { Scheme, Terms, Theme } from './types'
 import { cssVariables } from './variables'
 
 const THEME_KEY = 'still-thinking:theme'
@@ -37,6 +37,10 @@ function kept({ id, options = {} }: Theme): Record<string, Value> {
     return {}
   }
 }
+
+/** Whether a theme goes without the words of the trade. Its option for that is `words`. */
+const plain = ({ options = {} }: Theme, changed: Record<string, Value>) =>
+  (changed.words ?? options.words?.usual()) === true
 
 /** Any theme but the one before. */
 function pick(): ThemeId {
@@ -65,7 +69,10 @@ class Appearance {
     return ((styles && styles[String(this.option('style'))]) ?? palettes)?.[this.mode]
   })
   /** The wording of the theme in the language in use. */
-  terms = $derived(this.theme!.terms[speech.language])
+  terms = $derived.by((): Terms => {
+    const terms = this.theme!.terms[speech.language]
+    return speech.plain ? { ...terms, ...terms.plain } : terms
+  })
 
   /** Starts with the theme that the player chose, or with the one that is asked for. */
   async start(wanted: string | null) {
@@ -94,8 +101,11 @@ class Appearance {
   async #wear(id: ThemeId) {
     const theme: Theme = await themes[id]()
     const saved = localStorage.getItem(modeKey(id))
+    const changed = kept(theme)
+    // Without a connection, the words stay as they are.
+    await speech.simplify(plain(theme, changed)).catch(() => {})
     this.#chosen = saved !== null && saved in theme.palettes ? saved : undefined
-    this.#changed = kept(theme)
+    this.#changed = changed
     this.theme = theme
   }
 
@@ -119,6 +129,7 @@ class Appearance {
   change(id: string, value: Value) {
     this.#changed = { ...this.#changed, [id]: value }
     localStorage.setItem(optionsKey(this.theme!.id), JSON.stringify(this.#changed))
+    void speech.simplify(plain(this.theme!, this.#changed)).catch(() => {})
   }
 
   /** Puts the theme's tokens on the page. Call from an effect. */

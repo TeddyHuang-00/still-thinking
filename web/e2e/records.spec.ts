@@ -37,6 +37,9 @@ for (const [width, height, theme] of [
   [1440, 900, 'editor'],
   [390, 844, 'research'],
   [1440, 900, 'research'],
+  [390, 844, 'garden'],
+  [1280, 800, 'garden'],
+  [1440, 900, 'toybox'],
 ] as const) {
   test(`a new sticker is in nobody's way, ${theme} ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
@@ -116,7 +119,7 @@ test('everything can be read in Chinese, and stays that way', async ({ page }) =
   await expect(page.getByRole('button', { name: '菜单' })).toBeVisible()
 })
 
-for (const theme of ['book', 'terminal', 'crt', 'editor', 'research']) {
+for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'toybox']) {
   test(`the way back from an unknown language is in sight (${theme})`, async ({ page }) => {
     await open(page, `/zh/?theme=${theme}`)
     // In both, for those who can't read the first.
