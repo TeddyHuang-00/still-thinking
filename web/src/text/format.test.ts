@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
-import { amount, duration, price, times } from './format'
+import { amount, duration, price, setLanguage, times } from './format'
+import { notations, numbers } from './notation.svelte'
 
 test('amounts stay short and never round up to a price', () => {
   const cases: [number, string][] = [
@@ -42,4 +43,34 @@ test('durations show the two largest units', () => {
     [90_000, '1d 1h'],
   ]
   for (const [value, expected] of cases) expect(duration(value)).toBe(expected)
+})
+
+test('large numbers are written the way the player likes', () => {
+  const written = (value: number) => notations.map((notation) => amount(value, notation))
+  expect(written(12_345)).toEqual(Array(5).fill('12,345'))
+  expect(written(123_456)).toEqual(['123K', '123K', '1.23e5', '123e3', '123K'])
+  expect(written(4.56e19)).toEqual(['4.56e19', '45.6\u00a0Qi', '4.56e19', '45.6e18', '45.6ab'])
+  // Rounding up may take one more digit.
+  expect(written(999_999)).toEqual(['1.00M', '1.00M', '1.00e6', '1.00e6', '1.00M'])
+  expect(written(1e63).slice(1)).toEqual(['1.00\u00a0Vg', '1.00e63', '1.00e63', '1.00aq'])
+  expect(amount(1e66, 'names')).toBe('1.00e66')
+  for (let digits = 5; digits <= 308; digits++) {
+    for (const notation of notations)
+      expect(amount(10 ** digits, notation)).not.toMatch(/undef|NaN/)
+  }
+
+  setLanguage('zh')
+  expect([1.234e7, 5e12, 4.56e19, 1e48].map((value) => amount(value, 'names'))).toEqual([
+    '1230万',
+    '5.00兆',
+    '4560京',
+    '1.00极',
+  ])
+  setLanguage('en')
+})
+
+test('prices follow the same wish', () => {
+  numbers.choose('letters')
+  expect([price(1.231e17), price(12_345)]).toEqual(['124aa', '12,345'])
+  numbers.choose('short')
 })

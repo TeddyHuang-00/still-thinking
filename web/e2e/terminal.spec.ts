@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, type Page } from '@playwright/test'
-import { busyGame, cell, go, loadSave, open, plainTower, stock, test } from './helpers'
+import { busyGame, cell, go, loadSave, open, openMenu, plainTower, stock, test } from './helpers'
 
 const prompt = (page: Page) => page.getByRole('textbox', { name: 'Command line' })
 const output = (page: Page) => page.getByRole('log')
@@ -187,6 +187,17 @@ test('keys of a board don’t get in the way of typing', async ({ page }) => {
   await page.keyboard.type('mute')
   await expect(prompt(page)).toHaveValue('mute')
   await expect(page.getByRole('button', { name: 'Turn sound off' })).toBeVisible()
+})
+
+test('numbers and music in the background can be set by typing', async ({ page }) => {
+  await start(page, 'terminal', busyGame({ stock: { ore: 1.5e20 } }))
+  await type(page, 'numbers names')
+  await expect(stock(page, 'ore')).toHaveText('150 Qi')
+  await type(page, 'numbers')
+  await expect(output(page)).toContainText('engineering')
+  await type(page, 'bg on')
+  await openMenu(page, 'Sound')
+  await expect(page.getByRole('switch', { name: /^Music in the background/ })).toBeChecked()
 })
 
 test('the palette finds commands by what they do', async ({ page }) => {

@@ -6,7 +6,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises'
 import subsetFont from 'subset-font'
 
 const latin = Array.from({ length: 95 }, (_, at) => String.fromCharCode(32 + at)).join('')
-const characters = `${latin}¥°·×ö–—‘’“”…−`
+const characters = `${latin}\u00a0¥°·×ö–—‘’“”…−`
 
 /** Where a font says who made it and how it is licensed. */
 const COPYRIGHT_AND_LICENCE = [0, 13, 14]

@@ -1,5 +1,16 @@
 import { expect, type Page } from '@playwright/test'
-import { almostSolved, busyGame, cell, go, loadSave, open, stock, test, upgrade } from './helpers'
+import {
+  almostSolved,
+  busyGame,
+  cell,
+  go,
+  loadSave,
+  open,
+  openMenu,
+  stock,
+  test,
+  upgrade,
+} from './helpers'
 
 test('a solved board leads to a first upgrade', async ({ page }) => {
   await open(page)
@@ -140,4 +151,22 @@ test('one press buys everything there is enough for', async ({ page }) => {
   await all.click()
   // Numbers can be raised again and again, so there may soon be enough for another.
   await expect(all).not.toHaveText(before!)
+})
+
+test('large numbers are written the way the player likes', async ({ page }) => {
+  await open(page)
+  await loadSave(page, busyGame({ stock: { ore: 1.5e20 } }))
+  await expect(stock(page, 'ore')).toHaveText('1.50e20')
+  await openMenu(page, 'Look')
+  // All at once, without a reload, and also what is behind the menu.
+  for (const [name, written] of [
+    ['Names', '150 Qi'],
+    ['Engineering', '150e18'],
+    ['Letters', '150ab'],
+  ] as const) {
+    await page.getByRole('radio', { name: new RegExp(`^${name}`) }).check({ force: true })
+    await expect(stock(page, 'ore')).toHaveText(written)
+  }
+  await page.reload()
+  await expect(stock(page, 'ore')).toHaveText('150ab')
 })

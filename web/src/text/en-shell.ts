@@ -127,6 +127,7 @@ export const en = {
     theme: 'change the theme',
     mode: 'change its colours',
     lang: 'change the language',
+    numbers: 'change how large numbers are written',
     mute: 'sound on or off',
     bg: 'music on or off while you are in another tab',
     update: 'get the newest version of the game',

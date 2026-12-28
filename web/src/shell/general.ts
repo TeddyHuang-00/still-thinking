@@ -6,6 +6,7 @@ import { sound } from '../sound/sound.svelte'
 import { text } from '../text'
 import { later } from '../text/later'
 import { shellWords as say } from '../text/shell'
+import { notations, numbers } from '../text/notation.svelte'
 import { languages, speech } from '../text/speech.svelte'
 import { appearance } from '../themes/appearance.svelte'
 import { previews, type Offered } from '../themes/previews'
@@ -523,6 +524,17 @@ export function general(shell: Shell): Command[] {
       run: ([word]) => {
         if (word === undefined) refuse(say.oneOf(Object.keys(languages)))
         void speech.choose(choose(word!, languages))
+      },
+    },
+    {
+      name: 'numbers',
+      also: ['notation', 'format'],
+      takes: 'names',
+      about: say.about.numbers,
+      complete: () => [...notations],
+      run: ([word]) => {
+        if (word === undefined) refuse(say.oneOf([...notations]))
+        numbers.choose(choose(word!, text.menu.notations))
       },
     },
     { name: 'mute', also: ['unmute', 'sound'], about: say.about.mute, run: () => sound.toggle() },

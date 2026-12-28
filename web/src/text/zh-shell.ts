@@ -118,6 +118,7 @@ export const zh: ShellWords = {
     theme: '换主题',
     mode: '换颜色',
     lang: '换语言',
+    numbers: '换一种大数字的写法',
     mute: '开关声音',
     bg: '切到别的标签页时，音乐停不停',
     update: '换上最新的版本',

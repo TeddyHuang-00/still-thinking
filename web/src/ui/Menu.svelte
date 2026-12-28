@@ -12,6 +12,7 @@
   import { keysOf } from './keys'
   import { menu, type MenuTab } from './menu.svelte'
   import { SOURCE } from './report'
+  import Notations from './Notations.svelte'
   import Save from './Save.svelte'
   import Slider from './Slider.svelte'
   import Switch from './Switch.svelte'
@@ -120,6 +121,7 @@
           onchoose={(language) => speech.choose(language)}
         />
       </div>
+      <Notations />
     {:else if menu.tab === 'sound'}
       <div class="sound" role="group" aria-label={words.sound}>
         <Slider

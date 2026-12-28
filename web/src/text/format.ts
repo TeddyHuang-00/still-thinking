@@ -1,7 +1,10 @@
 /** Writing numbers and times, which depends on the language as well. */
+import { numbers, type Notation } from './notation.svelte'
 
 interface Style {
   compact: Intl.NumberFormat
+  /** Names of large numbers, each as many digits after the one before. */
+  names: { digits: number; all: string[] }
   /** Days, hours, minutes and seconds. */
   units: [string, string, string, string]
   /** Goes between two units. */
@@ -34,6 +37,16 @@ const clocks = (language: string) => new Intl.DateTimeFormat(language, { timeSty
 const styles: Record<'en' | 'zh', Style> = {
   en: {
     compact: compact('en'),
+    names: {
+      digits: 3,
+      all: [
+        ...['K', 'M', 'B', 'T'],
+        // Without the space, 100Oc would look like 1000c.
+        ...['Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No'].map((name) => `\u00a0${name}`),
+        ...['', 'U', 'D', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No'].map((ones) => `\u00a0${ones}Dc`),
+        '\u00a0Vg',
+      ],
+    },
     units: ['d', 'h', 'm', 's'],
     gap: ' ',
     moment: moments('en'),
@@ -42,6 +55,7 @@ const styles: Record<'en' | 'zh', Style> = {
   },
   zh: {
     compact: compact('zh-CN'),
+    names: { digits: 4, all: [...'万亿兆京垓秭穰沟涧正载极'] },
     units: ['天', '小时', '分', '秒'],
     gap: '',
     moment: moments('zh-CN'),
@@ -59,10 +73,38 @@ export function setLanguage(language: keyof typeof styles) {
 const plain = new Intl.NumberFormat('en', { maximumFractionDigits: 0 })
 const small = new Intl.NumberFormat('en', { maximumSignificantDigits: 2 })
 
+/** The first three digits of a number, and how many there are after the first. */
+function rounded(value: number): [first: number, after: number] {
+  const [first, after] = value.toExponential(2).split('e')
+  return [Number(first), Number(after)]
+}
+
+/** Three digits before a name for `step` more digits each, such as 12.3M. */
+function named([first, after]: [number, number], step: number, name: (at: number) => string) {
+  const more = after % step
+  return (first * 10 ** more).toFixed(Math.max(2 - more, 0)) + name(Math.floor(after / step))
+}
+
+const alphabet = [...'abcdefghijklmnopqrstuvwxyz']
+/** The first four are what everybody knows. */
+const letters = ['K', 'M', 'B', 'T', ...alphabet.flatMap((a) => alphabet.map((b) => a + b))]
+
+const large: Record<Notation, (value: number) => string> = {
+  short: (value) => (value < 1e15 ? style.compact.format(value) : large.scientific(value)),
+  names(value) {
+    const { digits, all } = style.names
+    const [first, after] = rounded(value)
+    if (after >= digits * (all.length + 1)) return large.scientific(value)
+    return named([first, after], digits, (at) => all[at - 1]!)
+  },
+  scientific: (value) => value.toExponential(2).replace('e+', 'e'),
+  engineering: (value) => named(rounded(value), 3, (at) => `e${at * 3}`),
+  letters: (value) => named(rounded(value), 3, (at) => letters[at - 1]!),
+}
+
 /** For stock and income. Rounds down, so that it never seems enough too early. */
-export function amount(value: number): string {
-  if (value >= 1e15) return value.toExponential(2).replace('e+', 'e')
-  if (value >= 1e5) return style.compact.format(value)
+export function amount(value: number, notation = numbers.notation): string {
+  if (value >= 1e5) return large[notation](value)
   if (value >= 100) return plain.format(Math.floor(value))
   if (value >= 10) return (Math.floor(value * 10) / 10).toFixed(1)
   if (value >= 1) return (Math.floor(value * 100) / 100).toFixed(2)
