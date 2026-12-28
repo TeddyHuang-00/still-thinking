@@ -16,13 +16,20 @@ export const themes = {
   terminal: () => withShell(import('./terminal')),
   crt: () => withShell(import('./crt')),
   editor: () => withShell(import('./editor')),
+  research: () => import('./research').then((module) => module.default),
   plain: () => import('./plain').then((module) => module.default),
 } satisfies Record<string, () => Promise<Theme>>
 
 export type ThemeId = keyof typeof themes
 
 /** Those that players can choose. The others are for tests. */
-export const offered = ['book', 'terminal', 'crt', 'editor'] as const satisfies ThemeId[]
+export const offered = [
+  'book',
+  'terminal',
+  'crt',
+  'editor',
+  'research',
+] as const satisfies ThemeId[]
 
 export type Offered = (typeof offered)[number]
 

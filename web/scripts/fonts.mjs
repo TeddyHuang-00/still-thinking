@@ -76,6 +76,19 @@ await copy(
   characters,
   { variationAxes: { wght: { min: 400, max: 700 } } },
 )
+const stix = '@fontsource-variable/stix-two-text/files/stix-two-text'
+for (const style of ['normal', 'italic']) {
+  await copy(
+    'research',
+    style === 'normal' ? 'stix' : 'stix-italic',
+    `${stix}-latin-wght-${style}.woff2`,
+    characters,
+    { variationAxes: { wght: { min: 400, max: 700 } } },
+  )
+}
+await copy('research', 'theta', `${stix}-greek-wght-italic.woff2`, 'θ', {
+  variationAxes: { wght: 400 },
+})
 await copy('terminal', 'symbols', `${mono}-extra-wght-normal.woff2`, symbols, weights)
 
 const pixels = '@fontsource/fusion-pixel-12px-monospaced-sc/files/fusion-pixel-12px-monospaced-sc'

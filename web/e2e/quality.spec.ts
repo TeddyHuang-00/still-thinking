@@ -106,8 +106,10 @@ for (const [theme, colorScheme, style] of [
   ['editor', 'light', undefined],
   ['editor', 'dark', 'islands'],
   ['editor', 'light', 'islands'],
+  ['research', 'light', undefined],
+  ['research', 'dark', undefined],
 ] as const) {
-  test(`has no accessibility faults with a command line, ${[theme, style, colorScheme].filter(Boolean).join(' ')}`, async ({
+  test(`has no accessibility faults with a layout of its own, ${[theme, style, colorScheme].filter(Boolean).join(' ')}`, async ({
     page,
   }) => {
     test.slow()
@@ -125,6 +127,7 @@ for (const [theme, colorScheme, style] of [
       await expect(page.locator('main h2').first()).toBeVisible()
       expect(await faults(page), name).toEqual([])
     }
+    if (theme === 'research') return
     const line = page.getByRole('textbox', { name: 'Command line' })
     await line.fill('help')
     await line.press('Enter')
@@ -211,7 +214,7 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   expect(await overflow(), 'queue').toBeLessThanOrEqual(0)
 })
 
-for (const theme of ['book', 'terminal', 'crt', 'editor']) {
+for (const theme of ['book', 'terminal', 'crt', 'editor', 'research']) {
   test(`everything has room on a tablet, ${theme}`, async ({ page }) => {
     await open(page, `/?theme=${theme}`)
     const much = { ore: 1.23e14, alloy: 9.87e25, hours: 9.87e25, charge: 9.87e25 }
@@ -380,7 +383,7 @@ const astray = () => {
     )
 }
 
-for (const theme of ['book', 'terminal', 'crt', 'editor']) {
+for (const theme of ['book', 'terminal', 'crt', 'editor', 'research']) {
   test(`every line is drawn around its own box, ${theme}`, async ({ page, isMobile }) => {
     await open(page, `/?theme=${theme}`)
     await loadSave(page, busyGame())

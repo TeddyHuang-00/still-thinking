@@ -3,6 +3,7 @@ import type { Choice } from '..'
 import Book from './Book.svelte'
 import Crt from './Crt.svelte'
 import Editor from './Editor.svelte'
+import Research from './Research.svelte'
 import Random from './Random.svelte'
 import Terminal from './Terminal.svelte'
 
@@ -12,5 +13,6 @@ export const previews: Record<Choice, Component> = {
   terminal: Terminal,
   crt: Crt,
   editor: Editor,
+  research: Research,
   random: Random,
 }

@@ -9,6 +9,7 @@ export const en = {
     terminal: 'Terminal',
     crt: 'CRT',
     editor: 'Editor',
+    research: 'Paper',
     random: 'Random',
   },
   look: 'Colours',

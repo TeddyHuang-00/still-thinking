@@ -3,7 +3,14 @@ import { problems } from './zh'
 
 export const zh: MenuWords = {
   theme: '主题',
-  themes: { book: '打印稿', terminal: '终端', crt: '显像管', editor: '编辑器', random: '随机' },
+  themes: {
+    book: '打印稿',
+    terminal: '终端',
+    crt: '显像管',
+    editor: '编辑器',
+    research: '论文',
+    random: '随机',
+  },
   look: '配色',
   numbers: '大数字的写法',
   notations: {

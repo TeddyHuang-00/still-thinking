@@ -1,0 +1,551 @@
+/* The hues of all diagrams. Shapes are filled with a tint of their outline. */
+:root[data-theme='research'] {
+  --tint: 22%;
+  --blue: #5a84c4;
+  --teal: #3b979c;
+  --green: #4f9a52;
+  --yellow: #bf9a25;
+  --orange: #d08536;
+  --red: #c65a54;
+  --pink: #bd5b8d;
+  --purple: #7f64b9;
+  --grey: #8b8f98;
+  --link: #1f5fae;
+  --ink-blue: #1f55b0;
+  /* A picture out of a set of data */
+  --sample: #0c0d10;
+  --on-sample: #ffffff;
+  /* An optimiser, its way and where it wants to go */
+  --trail: #1c1d22;
+  --dot: #e8663c;
+  --optimum: #ffcf3a;
+  --contour: rgb(255 255 255 / 75%);
+  /* What isn't known */
+  --unknown: #f1f2f4;
+  --hatch: #c3c6cd;
+  --masked: #c6c9cf;
+  --mark: #d8352b;
+  /* A graph */
+  --idle: #8d929e;
+  --flowing: #3f74c8;
+  --land-0: #f1b795;
+  --land-1: #f6cbaa;
+  --land-2: #f9dcbf;
+  --land-3: #fbe9d3;
+  --land-4: #f6f0e3;
+  --land-5: #eaf0ee;
+  --land-6: #d9e9f4;
+  --land-7: #bed7ee;
+  --land-8: #9dbee4;
+  --land-9: #79a0d5;
+  --land-10: #557abc;
+}
+
+:root[data-theme='research'][data-mode='dark'] {
+  --tint: 26%;
+  --blue: #7ba6e6;
+  --teal: #58bcc1;
+  --green: #74c078;
+  --yellow: #d9b84c;
+  --orange: #e5a05a;
+  --red: #e27e78;
+  --pink: #dc83ae;
+  --purple: #a58be0;
+  --grey: #9a9eaa;
+  --link: #8ab8f0;
+  --ink-blue: #a9c9fb;
+  --sample: #000000;
+  --trail: #f0f1f4;
+  --contour: rgb(255 255 255 / 16%);
+  --unknown: #24262c;
+  --hatch: #41444e;
+  --masked: #40434c;
+  --mark: #f0594d;
+  --idle: #868b98;
+  --flowing: #7ba6e6;
+  --land-0: #3b2c24;
+  --land-1: #312925;
+  --land-2: #282628;
+  --land-3: #22242d;
+  --land-4: #212838;
+  --land-5: #23314b;
+  --land-6: #283e63;
+  --land-7: #304e80;
+  --land-8: #3d64a1;
+  --land-9: #4e7dc4;
+  --land-10: #679ae1;
+}
+
+:root[data-theme='research'][data-map='viridis'] {
+  --heat-0: #440154;
+  --heat-1: #443983;
+  --heat-2: #31688e;
+  --heat-3: #21918c;
+  --heat-4: #35b779;
+  --heat-5: #90d743;
+  --heat-6: #fde725;
+  --heat-7: #fde725;
+  --heat-8: #fde725;
+  --on-heat-0: white;
+  --on-heat-1: white;
+  --on-heat-2: white;
+  --on-heat-3: black;
+  --on-heat-4: black;
+  --on-heat-5: black;
+  --on-heat-6: black;
+  --on-heat-7: black;
+  --on-heat-8: black;
+}
+
+:root[data-theme='research'][data-map='magma'] {
+  --heat-0: #000004;
+  --heat-1: #2c115f;
+  --heat-2: #721f81;
+  --heat-3: #b73779;
+  --heat-4: #f1605d;
+  --heat-5: #feb078;
+  --heat-6: #fcfdbf;
+  --heat-7: #fcfdbf;
+  --heat-8: #fcfdbf;
+  --on-heat-0: white;
+  --on-heat-1: white;
+  --on-heat-2: white;
+  --on-heat-3: white;
+  --on-heat-4: black;
+  --on-heat-5: black;
+  --on-heat-6: black;
+  --on-heat-7: black;
+  --on-heat-8: black;
+}
+
+:root[data-theme='research'][data-map='cividis'] {
+  --heat-0: #00224e;
+  --heat-1: #2a3f6d;
+  --heat-2: #575d6d;
+  --heat-3: #7d7c78;
+  --heat-4: #a59c74;
+  --heat-5: #d2c060;
+  --heat-6: #fee838;
+  --heat-7: #fee838;
+  --heat-8: #fee838;
+  --on-heat-0: white;
+  --on-heat-1: white;
+  --on-heat-2: white;
+  --on-heat-3: black;
+  --on-heat-4: black;
+  --on-heat-5: black;
+  --on-heat-6: black;
+  --on-heat-7: black;
+  --on-heat-8: black;
+}
+
+:root[data-theme='research'][data-map='blues'] {
+  --heat-0: #f4f8fd;
+  --heat-1: #dbe8f6;
+  --heat-2: #bcd5ec;
+  --heat-3: #91bfe0;
+  --heat-4: #5f9fd0;
+  --heat-5: #2474b5;
+  --heat-6: #0b4a8f;
+  --heat-7: #0b4a8f;
+  --heat-8: #0b4a8f;
+  --on-heat-0: black;
+  --on-heat-1: black;
+  --on-heat-2: black;
+  --on-heat-3: black;
+  --on-heat-4: black;
+  --on-heat-5: white;
+  --on-heat-6: white;
+  --on-heat-7: white;
+  --on-heat-8: white;
+}
+
+/* The page */
+
+:root[data-theme='research'] body {
+  font-size: 1.05rem;
+}
+
+:root[data-theme='research'] :is(h2, h3) {
+  font-variant-caps: small-caps;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+:root[data-theme='research'] h3 {
+  font-size: 1.2rem;
+}
+
+:root[data-theme='research'] section > .middle h2 {
+  font-variant-caps: normal;
+  letter-spacing: 0;
+}
+
+:root[data-theme='research'] :is(.button, .choice label) {
+  font-weight: 400;
+}
+
+:root[data-theme='research'] legend {
+  color: var(--text);
+  font-size: 1rem;
+  font-style: italic;
+}
+
+:root[data-theme='research'] legend:lang(zh) {
+  font-style: normal;
+}
+
+/* Sections, as in the list of contents of a paper */
+:root[data-theme='research'] nav {
+  counter-reset: page;
+}
+
+:root[data-theme='research'] nav button {
+  color: var(--link);
+  font-variant-caps: small-caps;
+  font-weight: 400;
+}
+
+:root[data-theme='research'] nav .name::before {
+  margin-right: 0.35em;
+  content: counter(page) / '';
+}
+
+:root[data-theme='research'] nav button {
+  counter-increment: page;
+}
+
+:root[data-theme='research'] nav [aria-current] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+@media (min-width: 48rem) {
+  :root[data-theme='research'] nav {
+    justify-content: center;
+    gap: 0;
+  }
+
+  :root[data-theme='research'] nav button {
+    min-height: 2.75rem;
+    padding: 0.3rem clamp(0.4rem, 2.2vw - 0.65rem, 0.75rem);
+    border-bottom-width: 3px;
+    font-size: clamp(1rem, 2vw, 1.1rem);
+    white-space: nowrap;
+  }
+
+  /* Something can be bought there: see the note. */
+  :root[data-theme='research'] nav .hint::after {
+    top: -0.1em;
+    left: 100%;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.85em;
+    line-height: 1;
+    content: '*' / '';
+  }
+
+  :root[data-theme='research'] nav .surge {
+    bottom: -3px;
+    height: 3px;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  :root[data-theme='research'] nav button {
+    font-variant-caps: normal;
+  }
+
+  :root[data-theme='research'] nav .name::before {
+    content: none;
+  }
+}
+
+/* The shop is a table with rules above, between and below its parts. */
+:root[data-theme='research'] .shop > section:has(> .shelf) {
+  gap: 0;
+  margin: 0;
+  border-top: 1px solid var(--text);
+}
+
+:root[data-theme='research'] .shop > :not(section) + section:has(> .shelf) {
+  border-top-width: 2px;
+}
+
+:root[data-theme='research'] .shop > section:has(> .shelf):not(:has(+ section > .shelf)) {
+  margin-bottom: 1.1rem;
+  border-bottom: 2px solid var(--text);
+}
+
+:root[data-theme='research'] .shop section > h3 {
+  padding: 0.25rem 0;
+  font: italic 400 1rem/1.4 var(--font-body);
+  font-variant-caps: normal;
+  letter-spacing: 0;
+}
+
+:root[data-theme='research'] .shop section > h3:lang(zh) {
+  font-style: normal;
+}
+
+:root[data-theme='research'] .shelf {
+  border: 0;
+  border-top: 1px solid var(--text);
+}
+
+:root[data-theme='research'] .shelf li + li {
+  border: 0;
+}
+
+:root[data-theme='research'] .sale {
+  padding: 0.4rem 0;
+  gap: 0 0.75rem;
+}
+
+:root[data-theme='research'] .sale b {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--link);
+  font-weight: 700;
+}
+
+:root[data-theme='research'] .sale b + b::before {
+  content: '+ ';
+}
+
+:root[data-theme='research'] .sale.dear b {
+  color: var(--text-soft);
+  font-weight: 400;
+}
+
+:root[data-theme='research'] .sale .icon {
+  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--accent);
+}
+
+:root[data-theme='research'] .sale.dear .icon {
+  border-color: var(--line);
+  background: none;
+  box-shadow: none;
+  color: var(--text-soft);
+}
+
+:root[data-theme='research'] .shelf li > button:not(.sale) {
+  color: var(--link);
+  font-weight: 400;
+}
+
+/* Boards */
+
+:root[data-theme='research'] .board.mines .grid {
+  background: var(--surface);
+}
+
+:root[data-theme='research'] .board.merge .grid {
+  border-color: transparent;
+  background: none;
+}
+
+:root[data-theme='research'] .board.merge .hole {
+  margin: calc(var(--cell) * 0.24) calc(var(--cell) * 0.24) calc(var(--cell) * 0.04)
+    calc(var(--cell) * 0.04);
+  border: 1px dashed var(--idle);
+  background: none;
+  opacity: 0.55;
+}
+
+:root[data-theme='research'] .court pattern {
+  display: none;
+}
+
+/* Letters below the axis instead of a wooden base */
+:root[data-theme='research'] .board.tower {
+  padding-bottom: 1.75rem;
+}
+
+:root[data-theme='research'] .tower button {
+  border-bottom-width: 1px;
+  background: repeating-linear-gradient(var(--idle) 0 3px, transparent 3px 6px) bottom / 1px
+    calc(100% - 3rem) no-repeat;
+}
+
+:root[data-theme='research'] .tower button.target {
+  background-image: repeating-linear-gradient(var(--accent) 0 3px, transparent 3px 6px);
+}
+
+:root[data-theme='research'] .tower button::before {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 50%;
+  font: 400 1.05rem/1 var(--font-body);
+  translate: -50% 0;
+  content: 'A' / '';
+}
+
+:root[data-theme='research'] .tower button:nth-of-type(2)::before {
+  content: 'B' / '';
+}
+
+:root[data-theme='research'] .tower button:nth-of-type(3)::before {
+  content: 'C' / '';
+}
+
+:root[data-theme='research'] .tower button:nth-of-type(4)::before {
+  content: 'D' / '';
+}
+
+:root[data-theme='research'] .tower button:nth-of-type(5)::before {
+  content: 'E' / '';
+}
+
+:root[data-theme='research'] .tower .disk {
+  bottom: 1px;
+}
+
+/* Samples side by side, with more room between the boxes */
+:root[data-theme='research'] .board.sudoku .grid {
+  border-color: transparent;
+  background: none;
+}
+
+:root[data-theme='research'] .board.sudoku [role='gridcell'] {
+  background: var(--unknown);
+}
+
+:root[data-theme='research'] .board.sudoku .near {
+  background: color-mix(in srgb, var(--blue) 14%, var(--unknown));
+}
+
+:root[data-theme='research'] .board.sudoku [aria-selected='true'] {
+  background: color-mix(in srgb, var(--blue) 30%, var(--unknown));
+}
+
+:root[data-theme='research'] .board.sudoku [aria-selected='true']::after {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 3px var(--dot);
+  content: '';
+}
+
+:root[data-theme='research'] .board.sudoku .rules span {
+  --thick: 5px;
+
+  background: var(--background);
+}
+
+/* A graph on points instead of lines */
+:root[data-theme='research'] .board.pipes .grid {
+  border-color: transparent;
+  background: radial-gradient(circle at center, var(--line) 1.2px, transparent 1.7px)
+    calc(var(--cell) / -2) calc(var(--cell) / -2) / var(--cell) var(--cell);
+}
+
+:root[data-theme='research'] .board.pipes [role='gridcell'] {
+  box-shadow: none;
+}
+
+:root[data-theme='research'] .board.pipes .wet {
+  background: none;
+}
+
+/* The whole image is there from the start, below the masks. */
+:root[data-theme='research'] .board.nonogram .grid {
+  background: url('./scene.svg') var(--left) var(--top) / calc(var(--side) * var(--cell))
+    calc(var(--side) * var(--cell)) no-repeat;
+}
+
+:root[data-theme='research'] .board.nonogram .row {
+  background: none;
+}
+
+:root[data-theme='research'] .board.nonogram [data-cell] {
+  box-shadow: none;
+}
+
+:root[data-theme='research'] .board.nonogram .mark {
+  inset: 0;
+}
+
+:root[data-theme='research'] .board.nonogram [data-cell]::after {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px var(--background);
+  content: '';
+}
+
+:root[data-theme='research'] .board.nonogram .over [data-cell]::after {
+  box-shadow: none;
+}
+
+:root[data-theme='research'] .board.nonogram .rules {
+  outline: 0;
+}
+
+:root[data-theme='research'] .board.nonogram .rules span {
+  background: var(--background);
+}
+
+:root[data-theme='research'] .board.nonogram .over .rules span {
+  opacity: 0;
+}
+
+/* Sequences, each in a colour of its own */
+:root[data-theme='research'] .board.arrows .board {
+  border-color: transparent;
+  background: none;
+}
+
+:root[data-theme='research'] [data-arrow] {
+  --hue: var(--blue);
+  --inside: color-mix(in srgb, var(--hue) var(--tint), var(--surface));
+
+  color: var(--hue);
+}
+
+:root[data-theme='research'] [data-arrow$='1'] {
+  --hue: var(--teal);
+}
+
+:root[data-theme='research'] [data-arrow$='2'] {
+  --hue: var(--green);
+}
+
+:root[data-theme='research'] [data-arrow$='3'] {
+  --hue: var(--yellow);
+}
+
+:root[data-theme='research'] [data-arrow$='4'] {
+  --hue: var(--orange);
+}
+
+:root[data-theme='research'] :is([data-arrow$='5'], [data-arrow$='9']) {
+  --hue: var(--red);
+}
+
+:root[data-theme='research'] [data-arrow$='6'] {
+  --hue: var(--purple);
+}
+
+:root[data-theme='research'] [data-arrow$='7'] {
+  --hue: var(--pink);
+}
+
+:root[data-theme='research'] .traced [data-arrow]:not(.free, .link) {
+  --hue: var(--grey);
+
+  opacity: 0.6;
+}
+
+:root[data-theme='research'] .traced .free {
+  color: var(--hue);
+}
+
+:root[data-theme='research'] .link {
+  color: var(--text);
+}
