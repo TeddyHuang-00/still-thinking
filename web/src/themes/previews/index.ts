@@ -4,6 +4,7 @@ import Book from './Book.svelte'
 import Crt from './Crt.svelte'
 import Editor from './Editor.svelte'
 import Research from './Research.svelte'
+import Film from './Film.svelte'
 import Garden from './Garden.svelte'
 import Toybox from './Toybox.svelte'
 import Random from './Random.svelte'
@@ -18,5 +19,6 @@ export const previews: Record<Choice, Component> = {
   research: Research,
   garden: Garden,
   toybox: Toybox,
+  film: Film,
   random: Random,
 }

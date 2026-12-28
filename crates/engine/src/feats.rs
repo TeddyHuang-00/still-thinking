@@ -191,7 +191,8 @@ pub enum Feat {
     /// Try to read what nobody may read.
     Unanswered,
 
-    // One for each of the other looks of the page, and one for trying any of them.
+    // One for each of the other looks of the page, and one for trying any of
+    // them.
     /// Change to another look.
     Reskin,
     /// Print the game.
@@ -204,12 +205,14 @@ pub enum Feat {
     BusyBee,
     /// Roll all marbles off the table.
     LostMarbles,
+    /// Take a picture.
+    SayCheese,
 }
 
 /// Stamps on a sheet.
 const SHEET: usize = 6;
 /// Those that are on no sheet.
-const SECRETS: usize = 24;
+const SECRETS: usize = 25;
 
 /// A row of stamps and what it brings once it is full.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -332,6 +335,7 @@ impl Feat {
         Self::ReviewerTwo,
         Self::BusyBee,
         Self::LostMarbles,
+        Self::SayCheese,
     ];
 
     /// Its bit in a set.
@@ -364,6 +368,7 @@ impl Feat {
                 | Self::ReviewerTwo
                 | Self::BusyBee
                 | Self::LostMarbles
+                | Self::SayCheese
         )
     }
 }

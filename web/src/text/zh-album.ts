@@ -555,6 +555,12 @@ const stamps: Record<Feat, Stamp> = {
     how: '把弹珠全都弹下桌。',
     quip: '会回来的，每次都会。',
   },
+  sayCheese: {
+    face: '[°O]',
+    name: '茄子',
+    how: '拍一张照片。',
+    quip: '甩一甩并不会更快，但你还是会甩。',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -583,6 +589,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   reviewerTwo: { hint: '没有哪篇论文一投就中。', word: '审稿' },
   busyBee: { hint: '跟花打个招呼，有谁在听呢。', word: '采蜜' },
   lostMarbles: { hint: '躺在桌上的东西也想玩。', word: '打滚' },
+  sayCheese: { hint: '有人落下了东西，里面还装着胶卷。', word: '显影' },
 }
 
 /** The words for achievements and statistics. */

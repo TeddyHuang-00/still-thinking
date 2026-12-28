@@ -210,14 +210,26 @@ importers:
       '@fontsource-variable/stix-two-text':
         specifier: 6.0.0
         version: 6.0.0
+      '@fontsource/barlow-condensed':
+        specifier: 6.0.1
+        version: 6.0.1
+      '@fontsource/covered-by-your-grace':
+        specifier: 6.0.0
+        version: 6.0.0
+      '@fontsource/doto':
+        specifier: 6.0.0
+        version: 6.0.0
       '@fontsource/fusion-pixel-12px-monospaced-sc':
         specifier: 6.0.0
         version: 6.0.0
       '@fontsource/londrina-solid':
         specifier: 6.0.0
         version: 6.0.0
+      '@fontsource/long-cang':
+        specifier: 6.0.0
+        version: 6.0.0
       '@fontsource/noto-serif-sc':
-        specifier: ^6.0.0
+        specifier: 6.0.0
         version: 6.0.0
       '@fontsource/vt323':
         specifier: 6.0.0
@@ -294,11 +306,23 @@ packages:
   '@fontsource-variable/stix-two-text@6.0.0':
     resolution: {integrity: sha512-6RkO6cesPLQ2oodNorqighawG5T94jUmv3FwobcnP7jVxfhR2akVZP5oQP2J9Xiu4lV6VEsho/PIMIdBJQJ8YQ==}
 
+  '@fontsource/barlow-condensed@6.0.1':
+    resolution: {integrity: sha512-2eKw+wCV5bSfDEVaI2PRiNUD9Lyw3JaJgaINs9/wZ6QsEBUMx8If1WvwVH8SbFKqjVYEuuGNRnJiTsNQDeLAoA==}
+
+  '@fontsource/covered-by-your-grace@6.0.0':
+    resolution: {integrity: sha512-9VEfs9pZ+tubMw5PkVlP6pcekDkZHxn+vkFGUAXmZVLYB4Usxno6gjijUNBErFmosQTVAXGUQ5Bt87RbAcKuVQ==}
+
+  '@fontsource/doto@6.0.0':
+    resolution: {integrity: sha512-3PmKHVFdRxPUE9W0da9y4NuTB93ng8ch+KQNr+WhTCc+sl3/YRUVwJyiLbO97ILRXMirFwCBWdlYJyT2jBvEOw==}
+
   '@fontsource/fusion-pixel-12px-monospaced-sc@6.0.0':
     resolution: {integrity: sha512-GFnwxrkJ3rnh1xFsh2DUkVaGuHL4lkFyQRjTAbn74O+f/HVhgvlSKErsyllKRAB55/RB4ghHQlOurZYcZJBfBA==}
 
   '@fontsource/londrina-solid@6.0.0':
     resolution: {integrity: sha512-l2sjwg6xqpS6UlbrU4LVLP0YEahEiaBrV/Ncle93aJ51UudM5a2NFgW6t5HLlODb1AATSulIv5uqbqFef/LMPQ==}
+
+  '@fontsource/long-cang@6.0.0':
+    resolution: {integrity: sha512-Fpup0RqqVjRfalvLowZU0eR72INELt/hDM9xo55l8jR4ma5dTFOvvjGlAPg3Gm7JUov2bQAE5dcHOaPMODSHfQ==}
 
   '@fontsource/noto-serif-sc@6.0.0':
     resolution: {integrity: sha512-LnJ1p2n2L/aalMnI1Ji7oh8tfA5jPgM18FGMsr0L3ipd+bRjpz78PJ7+/LCc3DdD6b6kwPRUUlt1j/aLBVZ5jQ==}
@@ -1066,9 +1090,17 @@ snapshots:
 
   '@fontsource-variable/stix-two-text@6.0.0': {}
 
+  '@fontsource/barlow-condensed@6.0.1': {}
+
+  '@fontsource/covered-by-your-grace@6.0.0': {}
+
+  '@fontsource/doto@6.0.0': {}
+
   '@fontsource/fusion-pixel-12px-monospaced-sc@6.0.0': {}
 
   '@fontsource/londrina-solid@6.0.0': {}
+
+  '@fontsource/long-cang@6.0.0': {}
 
   '@fontsource/noto-serif-sc@6.0.0': {}
 

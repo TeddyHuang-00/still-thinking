@@ -564,6 +564,12 @@ const stamps: Record<Feat, Stamp> = {
     how: 'Roll all marbles off the table.',
     quip: 'They’ll be back. They always are.',
   },
+  sayCheese: {
+    face: '[°O]',
+    name: 'Say cheese',
+    how: 'Take a picture.',
+    quip: 'Shaking it doesn’t help. You still will.',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -592,6 +598,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   reviewerTwo: { hint: 'No paper is accepted the first time.', word: 'Under Review' },
   busyBee: { hint: 'Say hello to the flowers. Somebody is listening.', word: 'Buzzing' },
   lostMarbles: { hint: 'What lies on the table wants to play, too.', word: 'Rolling' },
+  sayCheese: { hint: 'Somebody left something behind, and it is loaded.', word: 'Developing' },
 }
 
 /** The words for achievements and statistics. */

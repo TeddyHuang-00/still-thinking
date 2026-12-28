@@ -16,7 +16,7 @@
   const answers: Record<string, number> = { '0 1': 2, '1 5': 4 }
 </script>
 
-<div>
+<div class="sudoku-lesson">
   {#each lesson.digits as character, at (at)}
     {const answer = $derived(answers[`${card} ${at}`])}
     <span class={{ marked: lesson.marked.includes(at) }}>

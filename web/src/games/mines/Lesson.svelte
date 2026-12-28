@@ -15,7 +15,7 @@
   const lesson = $derived(lessons[card]!)
 </script>
 
-<div>
+<div class="mines-lesson">
   {#each lesson.cells as character, at (at)}
     <span class={{ marked: lesson.marked.includes(at) }}>
       <Skin cell={readCell(character)} spot={at} />

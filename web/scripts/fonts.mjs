@@ -68,6 +68,15 @@ const short = await Promise.all(
   }),
 )
 
+/** The Chinese characters of all headings, and of what is stamped on a finished board. */
+async function captions() {
+  const files = texts.map((file) => readFile(new URL(`src/text/${file}`, web), 'utf8'))
+  const said = (await Promise.all(files)).join('')
+  const stamps = said.match(/\b(?:stamp|hung): '[^'\n]+'|const places[^}]+/g)
+  const all = `${headings}${stamps.join('')}`.match(/[\u3000-\u9fff\uff00-\uffef]/g)
+  return [...new Set(all)].sort().join('')
+}
+
 /**
  * A Chinese font for headings, in three parts, of which a browser fetches only those that
  * it needs. Where several have a character, the last one counts.
@@ -154,6 +163,23 @@ await parts(
   'normal',
   '@fontsource/zcool-kuaile/files/zcool-kuaile-chinese-simplified-400-normal.woff2',
   await needed('cosy', 'themes/garden/index.ts', 'themes/toybox/index.ts', 'text/plain/zh.ts'),
+)
+
+const condensed = '@fontsource/barlow-condensed/files/barlow-condensed-latin'
+const grease =
+  '@fontsource/covered-by-your-grace/files/covered-by-your-grace-latin-400-normal.woff2'
+await copy('film', 'edge', `${condensed}-500-normal.woff2`, characters)
+await copy('film', 'edge-bold', `${condensed}-600-normal.woff2`, characters)
+await copy('film', 'date', '@fontsource/doto/files/doto-latin-900-normal.woff2', characters)
+await copy('film', 'pen', grease, characters)
+// Only captions and stamps are written with a brush, because its characters are large.
+const brush = await captions()
+await writeFile(new URL('src/themes/film/fonts/brush.txt', web), `${brush}\n`)
+await copy(
+  'film',
+  'brush',
+  '@fontsource/long-cang/files/long-cang-chinese-simplified-400-normal.woff2',
+  brush,
 )
 
 const pixels = '@fontsource/fusion-pixel-12px-monospaced-sc/files/fusion-pixel-12px-monospaced-sc'

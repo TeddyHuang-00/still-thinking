@@ -1,5 +1,6 @@
 import { globSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
+import { games } from '../engine/games'
 import { sheets } from '../ui/feats'
 import * as en from './en'
 import * as enAlbum from './en-album'
@@ -124,6 +125,20 @@ function* said(part: unknown, path = ''): Generator<[path: string, text: string]
     for (const [key, one] of Object.entries(part)) yield* said(one, `${path}.${key}`)
   }
 }
+
+test('captions and stamps on film have every Chinese character they need', () => {
+  const has = new Set(read('../themes/film/fonts/brush.txt'))
+  const written = [
+    ...games.flatMap((game) => [zh.zh.place(game, 1), zh.zh.games[game]]),
+    ...[...said(zh.zh), ...said(zhLater.zh)]
+      .filter(([path]) => /\.(stamp|hung)$/.test(path) && !path.includes('modes'))
+      .map(([, text]) => text),
+  ]
+  const missing = [...new Set(written.join('').match(/[\u3000-\u9fff\uff00-\uffef]/g))].filter(
+    (character) => !has.has(character),
+  )
+  expect(missing.join(''), 'run `pnpm fonts`').toBe('')
+})
 
 test.each([
   [

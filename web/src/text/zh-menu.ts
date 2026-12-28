@@ -11,6 +11,7 @@ export const zh: MenuWords = {
     research: '论文',
     garden: '花园',
     toybox: '玩具箱',
+    film: '胶片',
     random: '随机',
   },
   look: '配色',

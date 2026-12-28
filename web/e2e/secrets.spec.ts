@@ -54,6 +54,15 @@ test('marbles roll off the table and come back', async ({ page }) => {
   await expect(page.locator('.marble.gone')).toHaveCount(0, { timeout: 10_000 })
 })
 
+test('a camera takes a picture that develops', async ({ page }) => {
+  await enter(page, 'film')
+  await expect(page.locator('.bots')).not.toBeEmpty()
+  await page.locator('.camera').scrollIntoViewIfNeeded()
+  await page.mouse.click(...(await middle(page, '.camera')))
+  await expect(page.locator('.instant')).toBeInViewport()
+  await sticker(page, 'Say cheese')
+})
+
 test('a bee follows from flower to flower', async ({ page }) => {
   await enter(page, 'garden')
   /** The flowers that no sheet covers. */

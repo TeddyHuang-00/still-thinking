@@ -1,4 +1,5 @@
 import Editor from '../../themes/previews/Editor.svelte'
+import Film from '../../themes/previews/Film.svelte'
 import Garden from '../../themes/previews/Garden.svelte'
 import Random from '../../themes/previews/Random.svelte'
 import Research from '../../themes/previews/Research.svelte'
@@ -32,6 +33,17 @@ const news: News = {
           body: 'Wood, felt and marbles on an old table. The words are plain here, too.',
         },
         zh: { heading: '玩具箱主题', body: '旧桌子上的木块、绒布和弹珠。说的也是大白话。' },
+      },
+    },
+    {
+      Picture: Film,
+      theme: 'film',
+      words: {
+        en: {
+          heading: 'A roll of film',
+          body: 'Boards that develop on a light table, or in the darkroom. In colour, or in black and white.',
+        },
+        zh: { heading: '胶片主题', body: '每一盘都在灯箱上或暗房里慢慢显影，彩色和黑白任选。' },
       },
     },
     {

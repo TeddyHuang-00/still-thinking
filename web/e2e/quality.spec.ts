@@ -54,8 +54,8 @@ const study = {
   nonogramRoller: 1,
 }
 
-/** Faults on the page as it looks once everything has arrived. */
-async function faults(page: Page) {
+/** Until everything has arrived. */
+async function settled(page: Page) {
   await page.evaluate(() => {
     // Those that follow the scroll bar never end, and neither do clouds.
     const timed = document
@@ -66,6 +66,10 @@ async function faults(page: Page) {
       )
     return Promise.allSettled(timed.map((one) => one.finished))
   })
+}
+
+async function faults(page: Page) {
+  await settled(page)
   return (await new AxeBuilder({ page }).analyze()).violations
 }
 
@@ -117,6 +121,8 @@ for (const [theme, colorScheme, style] of [
   ['garden', 'dark', undefined],
   ['toybox', 'light', undefined],
   ['toybox', 'dark', undefined],
+  ['film', 'light', undefined],
+  ['film', 'dark', undefined],
 ] as const) {
   test(`has no accessibility faults with a layout of its own, ${[theme, style, colorScheme].filter(Boolean).join(' ')}`, async ({
     page,
@@ -223,7 +229,7 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   expect(await overflow(), 'queue').toBeLessThanOrEqual(0)
 })
 
-for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox']) {
+for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox', 'film']) {
   test(`everything has room on a tablet, ${theme}`, async ({ page }) => {
     await open(page, `/?theme=${theme}`)
     const much = { ore: 1.23e14, alloy: 9.87e25, hours: 9.87e25, charge: 9.87e25 }
@@ -399,7 +405,7 @@ const astray = () => {
     )
 }
 
-for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox']) {
+for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox', 'film']) {
   test(`every line is drawn around its own box, ${theme}`, async ({ page, isMobile }) => {
     await open(page, `/?theme=${theme}`)
     await loadSave(page, busyGame())
@@ -438,15 +444,65 @@ const cramped = () => {
     .map((box) => `${box.tagName} ${box.className}`)
 }
 
-for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox']) {
+/** Words in a dialog that hardly differ from the plain colour behind them. */
+const faint = () => {
+  const pen = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })!
+  const paint = (colours: string[]) => {
+    pen.clearRect(0, 0, 1, 1)
+    for (const colour of colours) {
+      pen.fillStyle = colour
+      pen.fillRect(0, 0, 1, 1)
+    }
+    return [...pen.getImageData(0, 0, 1, 1).data]
+  }
+  const light = (colours: string[]) => {
+    const [red, green, blue] = paint(colours).map((part) => {
+      const share = part / 255
+      return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!
+  }
+  /** From the first opaque colour to the front, or nothing where a picture is behind. */
+  const behind = (box: Element | null, front: string[] = []): string[] | undefined => {
+    if (!box) return undefined
+    const { backgroundColor, backgroundImage } = getComputedStyle(box)
+    const under = getComputedStyle(box, '::before')
+    const painted = under.zIndex === '-1' && under.backgroundImage !== 'none'
+    if (backgroundImage !== 'none' || painted) return undefined
+    const colours = [backgroundColor, ...front]
+    return paint([backgroundColor])[3] === 255 ? colours : behind(box.parentElement, colours)
+  }
+  return [...document.querySelectorAll<HTMLElement>('dialog[open] *')]
+    .filter((box) => box.checkVisibility({ opacityProperty: true }))
+    .filter((box) => !box.closest('svg, :disabled, [aria-hidden="true"]'))
+    .filter((box) => [...box.childNodes].some((one) => one.nodeType === 3 && one.nodeValue?.trim()))
+    .filter((box) => {
+      const colours = behind(box)
+      if (!colours) return false
+      const [a, b] = [light(colours), light([...colours, getComputedStyle(box).color])]
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) < 4.4
+    })
+    .map((box) => box.textContent)
+}
+
+for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox', 'film']) {
   test(`every window holds together, ${theme}`, async ({ page }) => {
+    // Opens every window there is.
+    test.slow()
     await open(page, `/?theme=${theme}`)
     await loadSave(page, busyGame({ owned: study }))
     const dialog = page.locator('dialog[open]')
-    const check = async (name: string) => {
+    const check = async (name: string, schemes: readonly ('light' | 'dark')[] = ['light']) => {
       await expect(dialog).toBeVisible()
       for (const faulty of [escaped, cramped, astray]) {
         expect(await page.evaluate(faulty), name).toEqual([])
+      }
+      for (const colorScheme of schemes) {
+        await page.emulateMedia({ colorScheme })
+        if (theme !== 'crt')
+          await expect(page.locator(`[data-mode="${colorScheme}"]`)).toBeAttached()
+        await settled(page)
+        expect(await page.evaluate(faint), `${name}, ${colorScheme}`).toEqual([])
       }
       await page.keyboard.press('Escape')
       await expect(dialog).toBeHidden()
@@ -458,10 +514,10 @@ for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 
     }
     for (const name of ['Log', 'Language', 'Report a problem']) {
       await page.getByRole('button', { name, exact: true }).click()
-      await check(name)
+      await check(name, ['light', 'dark'])
     }
     await openMenu(page, 'About')
     await page.getByRole('button', { name: 'See what’s new' }).click()
-    await check('news')
+    await check('news', ['light', 'dark'])
   })
 }

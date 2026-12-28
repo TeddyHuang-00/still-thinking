@@ -1,0 +1,466 @@
+/* Boards are photographs and what one does with them. */
+:root[data-theme='film'] {
+  /* Paper that is still to be developed */
+  --blank: linear-gradient(150deg, #a19c94, #857f77);
+  --blank-flat: #938d85;
+  --blank-hover: #b3aea6;
+  --blank-light: rgb(255 255 255 / 38%);
+  --blank-dark: #6d6861;
+
+  --near-1: #bfe6ff;
+  --near-2: #c9f2a8;
+  --near-3: #ffd1c2;
+  --near-4: #ffe07a;
+  --near-5: #ffb48a;
+  --near-6: #aef0e6;
+  --near-7: #ffc6ee;
+  --near-8: #ffffff;
+
+  /* Patches of a colour chart */
+  --album: #23201d;
+  --corner: #57514a;
+  --patch-1: #f0ecdf;
+  --patch-2: #f3d36b;
+  --patch-3: #eb9c3a;
+  --patch-4: #cc4b27;
+  --patch-5: #a3264c;
+  --patch-6: #74397f;
+  --patch-7: #3f4a9c;
+  --patch-8: #1f6e9f;
+  --patch-9: #1b7a73;
+  --patch-10: #43752f;
+  --patch-11: #f5b517;
+  --patch-wild: conic-gradient(
+    from 210deg,
+    #cc4b27,
+    #eb9c3a,
+    #6f9a35,
+    #1b7a73,
+    #3f4a9c,
+    #a3264c,
+    #cc4b27
+  );
+  --on-patch-1: #22211f;
+  --on-patch-2: #22211f;
+  --on-patch-3: #22211f;
+  --on-patch-4: #ffffff;
+  --on-patch-5: #ffffff;
+  --on-patch-6: #ffffff;
+  --on-patch-7: #ffffff;
+  --on-patch-8: #ffffff;
+  --on-patch-9: #ffffff;
+  --on-patch-10: #ffffff;
+  --on-patch-11: #22211f;
+  --on-patch-wild: #ffffff;
+
+  /* Tins, each with a tape in another colour */
+  --tin: linear-gradient(#f7f7f5, #b9bab7 30%, #d9dad7 62%, #8d8e8b);
+  --tin-black: linear-gradient(#6a655f, #35312d 30%, #46413c 62%, #1d1a18);
+  --tape-0: #f2c230;
+  --tape-1: #e9653a;
+  --tape-2: #f3efe2;
+  --tape-3: #7ec0dd;
+  --tape-4: #a9cf72;
+  --tape-5: #eda6c0;
+  --tape-6: #f29a3c;
+  --tape-7: #7fd0c0;
+  --spindle: linear-gradient(90deg, #8f908d, #f1f1ef 35%, #a7a8a5);
+  --bench: #4b4640;
+
+  /* The film that goes for a walk */
+  --glass: radial-gradient(circle at 50% 40%, #ffffff, #edefed 70%, #dfe2e0);
+  --dot: rgb(40 36 30 / 20%);
+  --finder: rgb(40 36 30 / 45%);
+  --frame: #e2762c;
+  --frame-light: #ffcf6b;
+  --tin-1: #f2b51d;
+  --tin-2: #c9281c;
+  --glow: #fff2ae;
+  --glow-gold: #ffc21f;
+  --glow-edge: #9a6a00;
+
+  /* A contact sheet */
+  --negative: #1b1613;
+  --negative-line: #3d322a;
+  --negative-near: #2f251e;
+  --negative-lit: #5a3a12;
+  --pencil: #fff8e4;
+  --tick: #ffd166;
+
+  /* A tray in the darkroom */
+  --tray: #d9dcda;
+  --tray-line: rgb(40 36 30 / 13%);
+  --hose: #57524b;
+  --hose-dark: #2a2622;
+  --hose-inside: #b7b4ad;
+  --developer: #f08a24;
+  --bottle: #8a4a17;
+  --sky: #f29a45;
+  --sun: #fff0b8;
+  --hill: #1d2b3c;
+  --hill-far: #a3493a;
+
+  --exposed: #fbfaf5;
+  --exposed-soft: #eceae3;
+}
+
+:root[data-theme='film'][data-style='mono'] {
+  --blank: linear-gradient(150deg, #9c9c9a, #80807e);
+  --blank-flat: #8e8e8c;
+  --blank-hover: #b0b0ae;
+  --blank-dark: #686866;
+  --near-1: #ffffff;
+  --near-2: #ffffff;
+  --near-3: #ffffff;
+  --near-4: #ffffff;
+  --near-5: #ffffff;
+  --near-6: #ffffff;
+  --near-7: #ffffff;
+  --near-8: #ffffff;
+  --album: #1f1f1e;
+  --corner: #565654;
+  /* From white to black, in the steps of a grey card */
+  --patch-1: #f0efeb;
+  --patch-2: #dad9d5;
+  --patch-3: #c2c1bd;
+  --patch-4: #a9a8a4;
+  --patch-5: #8f8e8b;
+  --patch-6: #70706d;
+  --patch-7: #5b5b59;
+  --patch-8: #474745;
+  --patch-9: #333332;
+  --patch-10: #201f1f;
+  --patch-11: #0d0d0d;
+  --patch-wild: linear-gradient(115deg, #f0efeb, #8f8e8b 45%, #0d0d0d);
+  --on-patch-4: #22211f;
+  --on-patch-5: #161616;
+  --on-patch-11: #ffffff;
+  --tape-0: #ffffff;
+  --tape-1: #cfcecb;
+  --tape-2: #f3f3f0;
+  --tape-3: #b9b8b5;
+  --tape-4: #e4e4e1;
+  --tape-5: #a9a8a5;
+  --tape-6: #dadad7;
+  --tape-7: #c4c3c0;
+  --frame: #8d8c89;
+  --frame-light: #eeede9;
+  --tin-1: #dcdbd6;
+  --tin-2: #3c3c3b;
+  --glow: #ffffff;
+  --glow-gold: #ffffff;
+  --glow-edge: #4a4a48;
+  --negative: #181818;
+  --negative-line: #3a3a39;
+  --negative-near: #2b2b2a;
+  --negative-lit: #565654;
+  --pencil: #ffffff;
+  --tick: #ffffff;
+  --hose: #555553;
+  --hose-dark: #262625;
+  --hose-inside: #b9b9b6;
+  --developer: #f4f4f1;
+  --bottle: #3f3f3e;
+  --sky: #b9b9b6;
+  --sun: #ffffff;
+  --hill: #1d1d1d;
+  --hill-far: #6c6c6a;
+}
+
+:root[data-theme='film'][data-mode='dark'] {
+  --blank: linear-gradient(150deg, #87392c, #6c281d);
+  --blank-flat: #7a3024;
+  --blank-hover: #a04a3a;
+  --blank-light: rgb(255 170 150 / 26%);
+  --blank-dark: #47150e;
+  --album: #1a0605;
+  --corner: #6e2e24;
+  --tin: linear-gradient(#f3a594, #a85443 30%, #c97261 62%, #6b2a1f);
+  --tin-black: linear-gradient(#6b2c22, #35110c 30%, #451811 62%, #1b0605);
+  --spindle: linear-gradient(90deg, #7d3427, #e79684 35%, #8f4031);
+  --bench: #7d3427;
+  --glass: radial-gradient(circle at 50% 40%, #4e1c15, #3a130e 70%);
+  --dot: rgb(255 170 150 / 26%);
+  --finder: rgb(255 170 150 / 50%);
+  --glow-edge: #ffcf9a;
+  --negative: #170605;
+  --negative-line: #54211a;
+  --negative-near: #351310;
+  --negative-lit: #7a2c1c;
+  --tray: #35110d;
+  --tray-line: rgb(255 170 150 / 15%);
+  --hose: #a85443;
+  --hose-dark: #14100e;
+  --hose-inside: #2a0c08;
+  --exposed: #d99a8c;
+  --exposed-soft: #c98878;
+}
+
+:root[data-theme='film'][data-mode='dark'][data-style='mono'] {
+  --hose-dark: #1b0605;
+}
+
+:root[data-theme='film'] {
+  & .board :is(.grid, .court, .tower) {
+    border-color: transparent;
+  }
+
+  /* Squares lie so close together that nothing shows between them. */
+  & .board.mines .grid:not(.wraps),
+  & .mines-lesson {
+    background:
+      var(--photo) center / cover,
+      #14110f;
+  }
+
+  & .board.mines .wraps {
+    background: var(--photo) center / cover;
+  }
+
+  & .board.mines .wraps .row {
+    background: none;
+    box-shadow: none;
+  }
+
+  & .board .wraps::after,
+  & .board.mines .beyond::after {
+    border-color: var(--wax);
+    outline: 2px dashed var(--wax);
+  }
+
+  & .board.pipes .wraps::after {
+    border-width: 0 2px;
+    outline: 0;
+  }
+
+  & .board.mines .blasting button:hover::after {
+    border-color: var(--wax);
+  }
+
+  & .mines-lesson .marked {
+    outline-color: var(--wax);
+  }
+
+  /* An album, whose corners wait for prints */
+  & .board.merge .grid {
+    border-radius: 3px;
+    background: var(--album);
+  }
+
+  & .board.merge .hole {
+    background:
+      linear-gradient(135deg, var(--corner) 50%, transparent 50%) 0 0,
+      linear-gradient(225deg, var(--corner) 50%, transparent 50%) 100% 0,
+      linear-gradient(45deg, var(--corner) 50%, transparent 50%) 0 100%,
+      linear-gradient(315deg, var(--corner) 50%, transparent 50%) 100% 100%;
+    background-size: 17% 17%;
+    background-repeat: no-repeat;
+  }
+
+  & .board.merge .target {
+    outline-color: var(--wax);
+  }
+
+  /* A rewinder with its spindles */
+  & .board.tower .tower {
+    background: none;
+  }
+
+  & .board.tower [data-peg] {
+    border-bottom-color: var(--bench);
+    background: var(--spindle) bottom / 7px calc(100% - 3rem) no-repeat;
+  }
+
+  & .board.tower [data-peg].target {
+    border-bottom-color: var(--wax);
+  }
+
+  & .board.tower .place {
+    border-color: var(--wax);
+  }
+
+  & .board.tower [data-peg][aria-pressed='true'] {
+    background-color: var(--slot);
+  }
+
+  & .board.tower .hint {
+    color: var(--wax);
+  }
+
+  & .board .court {
+    border-radius: 2px;
+    background: var(--glass);
+  }
+
+  & .board .court.open {
+    border: 3px dashed var(--accent);
+  }
+
+  & .board .court pattern circle {
+    fill: var(--dot);
+  }
+
+  /* A contact sheet: what the film says, and what somebody wrote on it */
+  & .board.sudoku .grid,
+  & .sudoku-lesson {
+    background: var(--negative-line);
+  }
+
+  & .board.sudoku [role='gridcell'],
+  & .sudoku-lesson > span {
+    background: var(--negative);
+  }
+
+  & .board.sudoku .near {
+    background: var(--negative-near);
+  }
+
+  & .board.sudoku .lit,
+  & .sudoku-lesson > .marked {
+    background: var(--negative-lit);
+  }
+
+  & .board.sudoku [role='gridcell'][aria-selected='true'] {
+    z-index: 1;
+    background: var(--negative-near);
+    box-shadow: 0 0 0 3px var(--wax);
+  }
+
+  & .board.sudoku .rules span {
+    background: var(--edge-soft);
+  }
+
+  & .sudoku-lesson > span:nth-child(4n + 2) {
+    box-shadow: 2px 0 0 var(--edge-soft);
+  }
+
+  & .sudoku-lesson > span:nth-child(n + 5):nth-child(-n + 8) {
+    border-bottom-color: var(--edge-soft);
+  }
+
+  & .board.sudoku .marks {
+    color: color-mix(in srgb, var(--pencil) 72%, transparent);
+    font-weight: 500;
+  }
+
+  & .board.sudoku .match {
+    color: var(--tick);
+  }
+
+  & .board.sudoku .wrong {
+    color: #ff8f7c;
+  }
+
+  & .board.sudoku .slants {
+    stroke: var(--edge-print);
+  }
+
+  & .board.pipes .grid {
+    background: var(--tray);
+    box-shadow: inset 0 0 0 1px var(--tray-line);
+  }
+
+  & .board.pipes [role='gridcell'] {
+    box-shadow: inset -1px -1px 0 var(--tray-line);
+  }
+
+  & .board.pipes .wet {
+    background: color-mix(in srgb, var(--developer) 13%, transparent);
+  }
+
+  /* Darker than any paper until the picture is finished */
+  & .board.nonogram .grid {
+    --at: var(--left) var(--top) / calc(var(--side) * var(--cell)) calc(var(--side) * var(--cell));
+
+    background:
+      linear-gradient(rgb(14 8 6 / 58%) 0 0) var(--at) no-repeat,
+      var(--photo) var(--at) no-repeat;
+  }
+
+  & .board.nonogram .grid.over {
+    background: var(--photo) var(--at) no-repeat;
+  }
+
+  & .nonogram-lesson {
+    --all: calc(4 * var(--cell) + 3 * var(--line-width));
+
+    background:
+      linear-gradient(rgb(14 8 6 / 58%) 0 0) right bottom / var(--all) var(--all) no-repeat,
+      var(--photo) right bottom / var(--all) var(--all) no-repeat;
+  }
+
+  & .board.nonogram .row,
+  & .nonogram-lesson .square {
+    background: none;
+  }
+
+  & .board.nonogram [data-cell] {
+    box-shadow: none;
+  }
+
+  & .board.nonogram .grid:not(.over) [data-cell]:hover {
+    background: none;
+  }
+
+  & .board.nonogram .mark {
+    inset: 0;
+  }
+
+  & .board.nonogram [data-cell]::after {
+    position: absolute;
+    inset: 0;
+    box-shadow: inset -1px -1px 0 var(--line);
+    pointer-events: none;
+    content: '';
+  }
+
+  & .board.nonogram .over [data-cell]::after {
+    box-shadow: none;
+  }
+
+  & .board.nonogram .rules {
+    outline: 1px solid var(--outline);
+  }
+
+  & .board.nonogram .rules span {
+    background: var(--text-soft);
+  }
+
+  & .board.nonogram .over .rules span {
+    opacity: 0;
+  }
+
+  /* Marks of a wax pencil on a dark print */
+  & .board.arrows .fit > .board {
+    border-color: transparent;
+    background:
+      linear-gradient(rgb(12 7 5 / 74%) 0 0),
+      var(--photo) center / cover,
+      #14110f;
+  }
+
+  & .board.arrows .fit > .board > svg > .dots {
+    stroke: rgb(255 244 224 / 30%);
+  }
+
+  & .board.arrows [data-arrow] {
+    color: var(--pencil);
+  }
+
+  & .board.arrows .traced [data-arrow] {
+    color: color-mix(in srgb, var(--pencil) 58%, #14110f);
+  }
+
+  & .board.arrows .traced .free,
+  & .board.arrows [data-arrow].link {
+    color: var(--tick);
+  }
+
+  & .board.arrows .halo {
+    stroke: var(--tick);
+  }
+
+  & .board.arrows .tie {
+    stroke: rgb(255 244 224 / 65%);
+  }
+}

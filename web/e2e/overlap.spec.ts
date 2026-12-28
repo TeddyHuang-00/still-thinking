@@ -12,7 +12,7 @@ function poor() {
   return pack(save)
 }
 
-for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox'])
+for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox', 'film'])
   for (const path of ['/', '/zh/'])
     test(`no words in the shop lie on others, ${theme} ${path}`, async ({ page }) => {
       await open(page)

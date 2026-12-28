@@ -12,6 +12,7 @@ export const en = {
     research: 'Paper',
     garden: 'Garden',
     toybox: 'Toy box',
+    film: 'Film',
     random: 'Random',
   },
   look: 'Colours',

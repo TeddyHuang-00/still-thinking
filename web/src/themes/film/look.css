@@ -1,0 +1,1089 @@
+:root[data-theme='film'] {
+  --pen: 'Still Thinking Pen', 'Still Thinking Brush', var(--font-body);
+  --date: 'Still Thinking Date', var(--font-body);
+  --grain: url('./materials/grain.webp');
+  --photo: url('./photos/sea-vivid.webp');
+
+  /* A strip of film, and what is printed along its edge */
+  --strip: #14110f;
+  --strip-lit: #38200f;
+  --strip-edge: #14110f;
+  --hole: #f3f5f3;
+  --edge-print: #f2a93f;
+  --edge-soft: #c58a3d;
+  --lit-print: #fff3dc;
+  --stamp-print: #ff8133;
+  --current-print: #ffe066;
+
+  --table: radial-gradient(75% 90% at 50% 42%, #fdfdfb, #eef0ee 58%, #d6dad8);
+  --leak:
+    linear-gradient(98deg, rgb(255 92 20 / 44%), rgb(255 176 40 / 17%) 12rem, transparent 25rem),
+    linear-gradient(268deg, rgb(255 60 40 / 16%), transparent 11rem);
+
+  /* Paper */
+  --sheet: #fbfaf5;
+  --sheet-shadow:
+    0 0 0 1px rgb(40 36 30 / 9%), 0 1px 2px rgb(0 0 0 / 22%), 0 9px 20px -7px rgb(0 0 0 / 32%);
+  --card-shadow:
+    0 0 0 1px rgb(40 36 30 / 8%), 0 1px 2px rgb(0 0 0 / 22%), 0 4px 9px -4px rgb(0 0 0 / 28%);
+  --print: #fdfcf8;
+  --print-edge: rgb(30 26 20 / 24%);
+  --mount: linear-gradient(160deg, #fffefa, #e9e7df);
+  --mount-edge: #c5c3ba;
+  --slot: rgb(30 26 20 / 8%);
+
+  /* Tape, and a wax pencil */
+  --tape: linear-gradient(#f3e6b6, #ebd9a0);
+  --on-tape: #2b2822;
+  --tape-red: linear-gradient(#cf3527, #bb261b);
+  --on-tape-red: #ffffff;
+  --tape-dull: linear-gradient(#e3e4df, #d8dad5);
+  --wax: #d02a1e;
+  --wax-print: #d02a1e;
+  --date-print: #c2500a;
+
+  /* Metal */
+  --metal: linear-gradient(#f6f6f4, #c4c5c2 45%, #dedfdc 55%, #a9aaa7);
+  --metal-round: conic-gradient(
+    from 30deg,
+    #c9cac8,
+    #f8f8f6,
+    #b4b5b3,
+    #f0f0ee,
+    #bcbdbb,
+    #f5f5f3,
+    #c9cac8
+  );
+  --on-metal: #22211f;
+  --groove: #24201d;
+  --cap: #1c1916;
+  --knurl: #56514b;
+  --rim: rgb(255 255 255 / 60%);
+
+  --camera: #f1ede2;
+  --camera-dark: #2c2622;
+  --camera-edge: #cfc9ba;
+  --camera-ring: #ddd7c8;
+  --camera-glass: #6d8ea6;
+  --camera-lens: #2b3a5c;
+  --camera-shine: #ffffff;
+}
+
+:root[data-theme='film'][data-style='mono'] {
+  --photo: url('./photos/sea-mono.webp');
+  --strip: #121212;
+  --strip-lit: #232323;
+  --strip-edge: #121212;
+  --edge-print: #dad8d0;
+  --edge-soft: #a9a7a0;
+  --lit-print: #ffffff;
+  --stamp-print: #f6f4ec;
+  --current-print: #ffffff;
+  --leak: linear-gradient(
+    98deg,
+    rgb(255 255 255 / 85%),
+    rgb(255 255 255 / 30%) 12rem,
+    transparent 25rem
+  );
+  --tape: linear-gradient(#e9e8e2, #dbdad3);
+  --date-print: #5a5752;
+  --camera: #e6e6e3;
+  --camera-dark: #262626;
+  --camera-edge: #c2c2be;
+  --camera-ring: #d2d2ce;
+  --camera-glass: #8d8d8a;
+  --camera-lens: #3c3c3b;
+}
+
+/* Only a safelight is on. */
+:root[data-theme='film'][data-mode='dark'] {
+  --strip: #150504;
+  --strip-lit: #3d1109;
+  --strip-edge: #a8432f;
+  --edge-print: #ffab7d;
+  --edge-soft: #d08465;
+  --lit-print: #ffe9e0;
+  --stamp-print: #ff7a4d;
+  --current-print: #ffc49a;
+  --hole: #6a150e;
+  --table: radial-gradient(60% 80% at 82% -8%, #8f150c, #430c08 45%, #170404);
+  --leak: none;
+  --sheet: #2b0f0c;
+  --sheet-shadow: 0 0 0 1px #6b2a21, 0 12px 26px -8px rgb(0 0 0 / 80%);
+  --card-shadow: 0 0 0 1px #58211a, 0 4px 9px -4px rgb(0 0 0 / 70%);
+  --print: #e0a194;
+  --print-edge: #7d3529;
+  --mount: linear-gradient(160deg, #f0b0a2, #cf8b7d);
+  --mount-edge: #8a4437;
+  --slot: rgb(0 0 0 / 30%);
+  --tape: linear-gradient(#5c2a22, #50221b);
+  --on-tape: #ffd9cf;
+  --tape-red: linear-gradient(#ff7b60, #f56a50);
+  --on-tape-red: #2a0503;
+  --tape-dull: linear-gradient(#3c1712, #35130f);
+  --wax: #ff5a42;
+  --wax-print: #8c0f06;
+  --date-print: #ff9a66;
+  --metal: linear-gradient(#e48f7d, #a9503f 45%, #c56b59 55%, #7f3124);
+  --metal-round: conic-gradient(
+    from 30deg,
+    #b65b49,
+    #f0a08e,
+    #9b4636,
+    #dd8a78,
+    #a5503f,
+    #ea9886,
+    #b65b49
+  );
+  --on-metal: #2a0503;
+  --groove: #120302;
+  --cap: #7a3326;
+  --knurl: #3a120c;
+  --rim: #58211a;
+  --camera: #b85a48;
+  --camera-dark: #3a120d;
+  --camera-edge: #8c3c2e;
+  --camera-ring: #9c4a3a;
+  --camera-glass: #7d2c20;
+  --camera-lens: #5a140d;
+  --camera-shine: #ffb3a3;
+}
+
+:root[data-theme='film'][data-leaks='off'] {
+  --leak: linear-gradient(transparent 0 0);
+}
+
+:root[data-theme='film'][data-mode='dark'] {
+  --leak: linear-gradient(transparent 0 0);
+}
+
+:root[data-theme='film'] {
+  & body {
+    /* The strip is as wide as the page. */
+    padding-inline: env(safe-area-inset-right, 0px) env(safe-area-inset-left, 0px);
+    background: none;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+
+  & :is(h2, h3, h4, legend):not(:lang(zh)) {
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  & :is(h2, h3, h4) {
+    font-weight: 600;
+  }
+
+  & legend {
+    letter-spacing: 0.08em;
+  }
+
+  /* Holes along both edges, as wide as they are apart */
+  & .strip,
+  & dialog > .content > header {
+    background: var(--grain), linear-gradient(var(--strip), var(--strip-lit) 50%, var(--strip));
+    color: var(--edge-print);
+  }
+
+  & .strip {
+    box-shadow: 0 6px 14px rgb(0 0 0 / 30%);
+  }
+
+  & .strip::before,
+  & .strip::after,
+  & dialog > .content > header::before {
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: 0.75rem;
+    background: var(--hole);
+    mask: url('./materials/hole.svg') 0 0 / 22px 100% repeat-x;
+    pointer-events: none;
+    content: '';
+  }
+
+  & .strip::before {
+    top: 0.32rem;
+  }
+
+  & .strip::after {
+    bottom: 0.32rem;
+  }
+
+  & header :focus-visible {
+    outline-color: var(--lit-print);
+  }
+
+  /* Pages: numbers of the frames, and a ring around the chosen one */
+  & nav {
+    counter-reset: page;
+  }
+
+  & nav button {
+    border-color: transparent;
+    color: var(--edge-soft);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    counter-increment: page;
+  }
+
+  & nav button:hover {
+    color: var(--edge-print);
+  }
+
+  & nav [aria-current] {
+    border-color: transparent;
+    color: var(--lit-print);
+  }
+
+  & nav .hint::after,
+  & .tabs .hint::after {
+    background: var(--stamp-print);
+  }
+
+  & nav .surge > span {
+    background: var(--current-print);
+  }
+
+  @media (min-width: 48rem) {
+    & nav {
+      justify-content: space-between;
+      gap: 0;
+    }
+
+    & nav button {
+      min-height: 2.4rem;
+      padding: 0.2rem clamp(0.35rem, 0.75vw, 0.9rem);
+      border: 0;
+      font-size: clamp(0.88rem, 1.85vw, 1.02rem);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    /* Above its last letter, so that it needs no room beside it */
+    & nav .hint::after {
+      top: -0.25rem;
+      right: -0.3rem;
+      left: auto;
+    }
+
+    & nav [aria-current]::after {
+      position: absolute;
+      inset: 0.02rem 0;
+      background: var(--wax);
+      mask: url('./materials/ring.svg') 0 0 / 100% 100% no-repeat;
+      pointer-events: none;
+      content: '';
+    }
+
+    & nav .surge {
+      inset: auto 0.9rem 0.1rem;
+      height: 2px;
+    }
+  }
+
+  @media (min-width: 72rem) {
+    & nav {
+      justify-content: center;
+      gap: clamp(0rem, 0.5vw, 0.6rem);
+    }
+
+    & nav button {
+      letter-spacing: 0.05em;
+    }
+  }
+
+  @media (min-width: 104rem) {
+    & nav .name::before {
+      margin-right: 0.3rem;
+      font-size: 0.8em;
+      opacity: 0.85;
+      content: counter(page);
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    & nav {
+      border: 0;
+      background: var(--grain), linear-gradient(var(--strip), var(--strip-lit) 70%, var(--strip));
+      box-shadow: 0 -5px 12px rgb(0 0 0 / 30%);
+    }
+
+    & nav::before {
+      position: absolute;
+      top: 0.25rem;
+      right: 0;
+      left: 0;
+      height: 0.6rem;
+      background: var(--hole);
+      mask: url('./materials/hole.svg') 0 0 / 18px 100% repeat-x;
+      pointer-events: none;
+      content: '';
+    }
+
+    & nav button {
+      min-height: 4rem;
+      padding-top: 0.95rem;
+      border: 0;
+    }
+
+    & nav.many button {
+      padding-top: 1.05rem;
+    }
+
+    & nav [aria-current] .icon,
+    & nav:not(.many) [aria-current] .name {
+      color: var(--lit-print);
+    }
+
+    & nav [aria-current] .name {
+      color: var(--lit-print);
+    }
+
+    & nav.many [aria-current] .icon {
+      position: relative;
+    }
+
+    & nav.many [aria-current] .icon::before {
+      position: absolute;
+      inset: -0.2rem calc(50% - 1.35rem);
+      background: var(--wax);
+      mask: url('./materials/ring.svg') 0 0 / 100% 100% no-repeat;
+      content: '';
+    }
+
+    & nav.many button:has(.hint) .icon::after {
+      top: 0.85rem;
+      background: var(--stamp-print);
+    }
+
+    & nav .surge {
+      inset: 0.95rem 0.5rem auto;
+      height: 2px;
+    }
+  }
+
+  /* Amounts, burnt in like a date */
+  & dl:has([data-stock]) > div {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  & dl:has([data-stock]) dt {
+    color: var(--edge-print);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  & dl:has([data-stock]) small {
+    color: var(--edge-soft);
+  }
+
+  & [data-stock] {
+    color: var(--stamp-print);
+    font-family: var(--date);
+    font-weight: 900;
+    text-shadow: 0 0 0.45em color-mix(in srgb, var(--stamp-print) 65%, transparent);
+  }
+
+  @media (min-width: 48rem) and (max-width: 71.99rem) {
+    & dl:has([data-stock]) {
+      grid-template-columns: repeat(auto-fit, minmax(4.9rem, 1fr));
+    }
+
+    & [data-stock] {
+      font-size: 1.15rem;
+    }
+  }
+
+  @media (min-width: 72rem) {
+    & dl:has([data-stock]) {
+      justify-content: space-between;
+    }
+
+    & dl:has([data-stock]) > div {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    & [data-stock] {
+      font-size: 1.4rem;
+    }
+  }
+
+  @media (min-width: 104rem) {
+    & dl:has([data-stock]) dd {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.4rem;
+    }
+  }
+
+  /* Whatever is on paper */
+  & .sheet,
+  & main .pane {
+    background: var(--sheet);
+    box-shadow: var(--sheet-shadow);
+  }
+
+  & main .pane {
+    margin: 0;
+    padding: 1.35rem;
+    border: 0;
+  }
+
+  /* Buttons are torn from a roll of tape. */
+  & .button {
+    position: relative;
+    isolation: isolate;
+    border-color: transparent;
+    background: none;
+    color: var(--on-tape);
+    font-size: 1.05rem;
+  }
+
+  & .button::before {
+    position: absolute;
+    z-index: -1;
+    inset: 1px 0;
+    background: var(--tape);
+    clip-path: polygon(
+      0 4%,
+      5px 16%,
+      1px 30%,
+      5px 47%,
+      0 61%,
+      4px 78%,
+      1px 100%,
+      calc(100% - 3px) 98%,
+      100% 84%,
+      calc(100% - 5px) 69%,
+      calc(100% - 1px) 52%,
+      calc(100% - 5px) 36%,
+      100% 20%,
+      calc(100% - 2px) 0
+    );
+    content: '';
+    transition: opacity 120ms ease;
+  }
+
+  & .button:hover:enabled {
+    background: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    & .button:hover:enabled::before {
+      opacity: 0.82;
+    }
+  }
+
+  & .button:is(.solid, [aria-pressed='true']):enabled {
+    background: none;
+    color: var(--on-tape-red);
+  }
+
+  & .button:is(.solid, [aria-pressed='true']):enabled::before {
+    background: var(--tape-red);
+  }
+
+  & .button:disabled {
+    background: none;
+    color: var(--text-soft);
+  }
+
+  & .button:disabled::before {
+    background: var(--tape-dull);
+  }
+
+  /* One of a few has a ring around it. */
+  & .choice > div,
+  & fieldset > div:has(> label > [name='notation']) {
+    gap: 0.15rem 0.25rem;
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+
+  & .choice > div:not(.four) > label {
+    flex: 0 1 auto;
+    min-width: 3.4rem;
+  }
+
+  & .choice label,
+  & label:has(> [name='notation']) {
+    padding-inline: 0.85rem;
+    background: none;
+    color: var(--text);
+    font-size: 1.05rem;
+  }
+
+  & .choice label:hover:not(:has(:checked)) {
+    background: none;
+    color: var(--danger);
+  }
+
+  & :is(.choice label, label:has(> [name='notation'])):has(:checked) {
+    background: none;
+    color: var(--text);
+  }
+
+  & :is(.choice label, label:has(> [name='notation'])):has(:checked)::before,
+  & .tabs button[aria-pressed='true']::before,
+  & .cards > label:has(:checked)::before {
+    position: absolute;
+    inset: 0.1rem 0;
+    background: var(--wax);
+    mask: url('./materials/ring.svg') 0 0 / 100% 100% no-repeat;
+    pointer-events: none;
+    content: '';
+  }
+
+  & :is(.choice label, label:has(> [name='notation'])):nth-child(even):has(:checked)::before {
+    mask-image: url('./materials/ring-2.svg');
+  }
+
+  & label:has(> [name='notation']) {
+    position: relative;
+  }
+
+  /* Below one another, they are as wide as the page, and the ring needs room at its ends. */
+  @media (max-width: 47.99rem) {
+    & label:has(> [name='notation']) {
+      padding-inline: 1.4rem;
+    }
+  }
+
+  /* Switches and sliders of a camera */
+  & .track {
+    border: 0;
+    border-radius: 4px;
+    background: var(--groove);
+    box-shadow:
+      inset 0 2px 3px rgb(0 0 0 / 60%),
+      0 1px 0 var(--rim);
+  }
+
+  & .knob,
+  & [aria-checked='true'] > .track .knob {
+    border-radius: 2px;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 0.13rem, rgb(0 0 0 / 38%) 0.13rem 0.19rem)
+        center / 0.72rem 62% no-repeat,
+      var(--metal);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 60%);
+  }
+
+  /* What the slider uncovers is red. */
+  & [aria-checked='true'] > .track {
+    background: linear-gradient(90deg, var(--wax) 50%, var(--groove) 50%);
+  }
+
+  & input[type='range'] {
+    background: repeating-linear-gradient(
+        90deg,
+        var(--text-soft) 0 1px,
+        transparent 1px calc((100% - var(--knob) - 1px) / 10)
+      )
+      center 78% / calc(100% - var(--knob)) 0.4rem no-repeat;
+  }
+
+  & input[type='range']::-webkit-slider-runnable-track {
+    height: 0.35rem;
+    border: 0;
+    border-radius: 2px;
+    background:
+      linear-gradient(var(--wax) 0 0) no-repeat 0 0 /
+        calc(var(--part) * (100% - var(--knob)) + var(--knob) / 2) 100%,
+      var(--groove);
+  }
+
+  & input[type='range']::-webkit-slider-thumb {
+    margin-top: calc((0.35rem - var(--knob)) / 2);
+    border: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, var(--wax) 0 0.17rem, transparent 0.19rem), var(--metal-round);
+    box-shadow:
+      0 0 0 2px var(--groove),
+      0 2px 4px rgb(0 0 0 / 50%);
+  }
+
+  & input[type='range']::-moz-range-track {
+    height: 0.35rem;
+    border: 0;
+    border-radius: 2px;
+    background: var(--groove);
+  }
+
+  & input[type='range']::-moz-range-progress {
+    height: 0.35rem;
+    border-radius: 2px;
+    background: var(--wax);
+  }
+
+  & input[type='range']::-moz-range-thumb {
+    border: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, var(--wax) 0 0.17rem, transparent 0.19rem), var(--metal-round);
+    box-shadow:
+      0 0 0 2px var(--groove),
+      0 2px 4px rgb(0 0 0 / 50%);
+  }
+
+  /* A film that is wound on */
+  & progress {
+    border: 0;
+    border-radius: 2px;
+    background: var(--groove);
+    box-shadow: inset 0 1px 3px rgb(0 0 0 / 60%);
+  }
+
+  & progress::-webkit-progress-bar {
+    background: none;
+  }
+
+  & progress::-webkit-progress-value {
+    background:
+      repeating-linear-gradient(90deg, transparent 0 1.1rem, rgb(0 0 0 / 55%) 1.1rem 1.2rem),
+      linear-gradient(#ffc163, #ef8a2c);
+  }
+
+  & progress::-moz-progress-bar {
+    background:
+      repeating-linear-gradient(90deg, transparent 0 1.1rem, rgb(0 0 0 / 55%) 1.1rem 1.2rem),
+      linear-gradient(#ffc163, #ef8a2c);
+  }
+
+  & textarea {
+    border: 0;
+    background: var(--slot);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  /* Has to be there before it says something, but needs no room. */
+  & .notes > [role='status']:empty {
+    position: absolute;
+  }
+
+  & .tip {
+    border: 0;
+    background: color-mix(in srgb, var(--accent) 11%, var(--sheet));
+    box-shadow: var(--card-shadow);
+  }
+
+  & .notice {
+    border: 0;
+    background: var(--sheet);
+    box-shadow: var(--sheet-shadow);
+  }
+
+  & .pad button {
+    border: 0;
+    border-radius: 3px;
+    background: var(--sheet);
+    box-shadow: var(--card-shadow);
+  }
+
+  & .pad .lit {
+    background: var(--strip);
+    color: var(--lit-print);
+  }
+
+  & .pad .lit small {
+    color: inherit;
+  }
+
+  & .pad button:disabled {
+    background: var(--slot);
+    box-shadow: none;
+  }
+
+  /* The shop: rolls of film on cards */
+  & .shelf {
+    gap: 0.55rem;
+    border: 0;
+  }
+
+  & .shelf li + li {
+    border: 0;
+  }
+
+  & .sale {
+    column-gap: 0.65rem;
+    padding: 0.5rem 0.75rem 0.55rem;
+    background: var(--sheet);
+    box-shadow: var(--card-shadow);
+  }
+
+  & .sale:hover:not([aria-disabled='true']) {
+    background: color-mix(in srgb, var(--accent) 7%, var(--sheet));
+  }
+
+  & .sale.dear {
+    background: color-mix(in srgb, var(--sheet) 45%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent);
+  }
+
+  & .sale .name {
+    font-size: 1.12rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  /* What it does has all the width that the note at the end leaves, whatever the price. */
+  & .sale .below {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 0.75rem;
+    justify-content: space-between;
+  }
+
+  & .sale.tool .below {
+    grid-column: 2 / -1;
+  }
+
+  & .sale .effect {
+    min-width: 0;
+  }
+
+  & .sale .extra {
+    flex: none;
+  }
+
+  & .sale b {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--accent);
+    font: 600 1.05rem/1.3 var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .sale.dear b {
+    color: var(--text-soft);
+  }
+
+  /* A cartridge with the tongue of its film to the left */
+  & .sale .icon {
+    position: relative;
+    align-self: center;
+    width: 2.1rem;
+    height: 2.6rem;
+    margin-left: 0.85rem;
+    border-radius: 4px;
+    background:
+      linear-gradient(var(--cap) 0 15%, transparent 15% 85%, var(--cap) 85%),
+      linear-gradient(90deg, transparent 8%, rgb(255 255 255 / 38%) 8% 17%, transparent 17%),
+      linear-gradient(90deg, transparent 70%, rgb(0 0 0 / 20%)), var(--accent);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 40%);
+    color: var(--on-accent);
+  }
+
+  & .sale .icon::before {
+    position: absolute;
+    top: 17%;
+    right: 100%;
+    bottom: 17%;
+    width: 0.85rem;
+    border-radius: 2px 0 0 2px;
+    background:
+      linear-gradient(90deg, transparent 28%, var(--hole) 28% 72%, transparent 72%) 0 0.14rem /
+        0.425rem 0.24rem repeat-x,
+      linear-gradient(90deg, transparent 28%, var(--hole) 28% 72%, transparent 72%) 0
+        calc(100% - 0.14rem) / 0.425rem 0.24rem repeat-x,
+      var(--cap);
+    content: '';
+  }
+
+  & .sale .icon svg {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  & .sale.dear .icon {
+    background:
+      linear-gradient(var(--text-soft) 0 15%, transparent 15% 85%, var(--text-soft) 85%),
+      var(--slot);
+    box-shadow: none;
+    color: var(--text-soft);
+  }
+
+  & .sale.dear .icon::before {
+    background: var(--text-soft);
+    opacity: 0.45;
+  }
+
+  & .sale.queued .icon {
+    outline: 2px solid var(--wax);
+    outline-offset: 2px;
+  }
+
+  /* What comes next lies in a sleeve for negatives. */
+  & .queue li {
+    border: 0;
+    border-radius: 2px;
+    background: var(--slot);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  & .queue button {
+    margin: 0;
+    border: 0;
+    border-radius: 2px;
+    background:
+      linear-gradient(90deg, transparent 25%, var(--hole) 25% 75%, transparent 75%) 0 2px / 25% 4px
+        repeat-x,
+      linear-gradient(90deg, transparent 25%, var(--hole) 25% 75%, transparent 75%) 0
+        calc(100% - 2px) / 25% 4px repeat-x,
+      var(--strip);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 40%);
+    color: var(--edge-print);
+  }
+
+  & .queue button:hover {
+    color: var(--lit-print);
+  }
+
+  & .queue .saved {
+    inset: 8px 0;
+    background: var(--strip-lit);
+  }
+
+  /* Labels with a hole for the string */
+  & .chips button {
+    border: 0;
+    border-radius: 2px;
+    background: var(--sheet);
+    box-shadow: var(--card-shadow);
+    font-size: 0.98rem;
+  }
+
+  & .chips button:not(.square) {
+    padding-left: 1.55rem;
+  }
+
+  & .chips button:not(.square)::before {
+    position: absolute;
+    top: calc(50% - 0.26rem);
+    left: 0.55rem;
+    width: 0.52rem;
+    height: 0.52rem;
+    border-radius: 50%;
+    background: var(--background);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 60%);
+    content: '';
+  }
+
+  & .chips button[aria-expanded='true'] {
+    outline: 2px solid var(--wax);
+    outline-offset: 1px;
+  }
+
+  & .chips button.square {
+    border-radius: 3px;
+    background: var(--mount);
+    box-shadow:
+      inset 0 0 0 0.24rem transparent,
+      0 0 0 1px var(--mount-edge),
+      0 1px 2px rgb(0 0 0 / 25%);
+    color: #2c2722;
+  }
+
+  /* A wheel of metal with a knurled edge */
+  & div.surge {
+    display: grid;
+    gap: 0.35rem;
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+
+  & div.surge p {
+    padding: 0.2rem 0;
+  }
+
+  & div.surge p > svg {
+    color: var(--wax);
+  }
+
+  & div.surge .left > span {
+    background: color-mix(in srgb, var(--wax) 20%, transparent);
+  }
+
+  & div.surge .choices {
+    gap: 0;
+    padding: 0.42rem 0;
+    border-radius: 5px;
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 55%), transparent 16% 84%, rgb(0 0 0 / 55%)),
+      repeating-linear-gradient(90deg, var(--cap) 0 3px, var(--knurl) 3px 5px);
+    box-shadow: 0 3px 7px rgb(0 0 0 / 35%);
+  }
+
+  & div.surge button {
+    background:
+      linear-gradient(90deg, transparent calc(100% - 1px), rgb(0 0 0 / 30%) 0), var(--metal);
+    color: var(--on-metal);
+  }
+
+  & div.surge button:not([aria-disabled='true']):hover:not(:active) {
+    background:
+      linear-gradient(90deg, transparent calc(100% - 1px), rgb(0 0 0 / 30%) 0),
+      linear-gradient(rgb(255 255 255 / 30%) 0 0), var(--metal);
+  }
+
+  & div.surge button:not([aria-disabled='true']):active {
+    background: var(--tape-red);
+    color: var(--on-tape-red);
+  }
+
+  & div.surge button[aria-disabled='true'] {
+    background:
+      linear-gradient(90deg, transparent calc(100% - 1px), rgb(0 0 0 / 30%) 0), var(--sheet);
+    color: var(--text-soft);
+  }
+
+  /* Notes about what follows what, on index cards */
+  & [data-hook] {
+    border: 0;
+    border-radius: 3px;
+    background:
+      linear-gradient(var(--wax) 0 0) 0 0.45rem / 100% 1px no-repeat,
+      var(--sheet);
+    box-shadow: var(--card-shadow);
+  }
+
+  & [data-hook].off {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  & [data-hook] select,
+  & [data-hook] .foot > button:not([role]),
+  & .write,
+  & [data-stop] .moves button {
+    border: 0;
+    background: var(--slot);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  /* Boards of the bots are frames on a strip of film. */
+  & .boards {
+    gap: 0.6rem 0;
+  }
+
+  & .boards canvas {
+    box-sizing: content-box;
+    width: calc(100% / var(--most) - 0.6rem);
+    padding: 0.95rem 0.3rem;
+    outline: 0;
+    background:
+      linear-gradient(90deg, transparent 24%, var(--current, var(--hole)) 24% 76%, transparent 76%)
+        0 0.27rem / 12.5% 0.42rem repeat-x,
+      linear-gradient(90deg, transparent 24%, var(--current, var(--hole)) 24% 76%, transparent 76%)
+        0 calc(100% - 0.27rem) / 12.5% 0.42rem repeat-x,
+      var(--strip);
+  }
+
+  /* Training */
+  & .branch button {
+    border: 0;
+    border-radius: 3px;
+    background: var(--sheet);
+    box-shadow: var(--card-shadow);
+  }
+
+  & .branch button[aria-disabled='true'] {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  & .branch button.known {
+    background:
+      linear-gradient(var(--wax) 0 0) 0 0 / 3px 100% no-repeat,
+      var(--slot);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  & .branch .state i {
+    border: 0;
+    border-radius: 3px;
+    background: var(--groove);
+  }
+
+  & .branch [aria-checked='true'] .state i {
+    background: linear-gradient(90deg, var(--wax) 50%, var(--groove) 50%);
+  }
+
+  & .branch .state i::after {
+    border-radius: 1px;
+    background: var(--metal);
+  }
+
+  & .cards > :is(label, .card) {
+    position: relative;
+    border: 0;
+    border-radius: 3px;
+    background: var(--sheet);
+    box-shadow: var(--card-shadow);
+  }
+
+  & .cards > label:has(:checked)::before {
+    inset: -0.3rem -0.4rem;
+  }
+
+  /* Dialogs are on paper, too, and those with a header hang on a strip of film. */
+  & dialog {
+    border: 0;
+    border-radius: 3px;
+    background: var(--sheet);
+    box-shadow:
+      0 0 0 1px var(--print-edge),
+      0 24px 60px rgb(0 0 0 / 50%);
+  }
+
+  & dialog > .content > header {
+    padding-top: 1.45rem;
+    border: 0;
+  }
+
+  & dialog > .content > header::before {
+    top: 0.35rem;
+  }
+
+  & dialog > .content > header .button {
+    color: var(--on-tape);
+  }
+
+  & .tabs button {
+    border: 0;
+    color: var(--edge-soft);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  & .tabs button:hover {
+    color: var(--edge-print);
+  }
+
+  & .tabs button[aria-pressed='true'] {
+    color: var(--lit-print);
+  }
+
+  & .tabs button[aria-pressed='true']::before {
+    inset: 0.2rem 0.1rem;
+  }
+
+  & dialog .note {
+    background: var(--sheet);
+  }
+
+  & .close {
+    background: linear-gradient(transparent, var(--sheet) 0.75rem);
+    box-shadow: 0 1px var(--sheet);
+  }
+}
