@@ -3,6 +3,9 @@ import '../cosy/look.css'
 import './look.css'
 import { BODY, HAPPY, said, words } from '../cosy'
 import Desk from '../cosy/Desk.svelte'
+import fredoka from '../cosy/fonts/fredoka.woff2?url'
+import nunito from '../cosy/fonts/nunito.woff2?url'
+import happy from '../cosy/fonts/happy-1.woff2?url'
 import type { Theme } from '../types'
 import Award from './Award.svelte'
 import Frame from './Frame.svelte'
@@ -97,6 +100,8 @@ const garden: Theme = {
     award: Award,
     stamp: Stamp,
   },
+  letters: { zh: () => import('../cosy/fonts/happy.css') },
+  files: (language) => [fredoka, nunito, ...(language === 'zh' ? [happy] : [])],
   miniatures: () => import('./miniatures'),
   terms: {
     en: {

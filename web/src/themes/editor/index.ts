@@ -1,5 +1,6 @@
 import './look.css'
 import { cursor } from '../options'
+import mono from '../terminal/fonts/mono.woff2?url'
 import type { Theme } from '../types'
 import Award from './Award.svelte'
 import Desk from './Desk.svelte'
@@ -134,6 +135,7 @@ const editor: Theme = {
     award: Award,
     stamp: Stamp,
   },
+  files: () => [mono],
   miniatures: () => import('./miniatures'),
   terms: {
     en: {

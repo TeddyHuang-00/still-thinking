@@ -1,6 +1,8 @@
 import './fonts.css'
 import './look.css'
 import { MediaQuery } from 'svelte/reactivity'
+import stix from './fonts/stix.woff2?url'
+import italic from './fonts/stix-italic.woff2?url'
 import type { Theme } from '../types'
 import Award from './Award.svelte'
 import Desk from './Desk.svelte'
@@ -97,6 +99,7 @@ const research: Theme = {
     award: Award,
     stamp: Stamp,
   },
+  files: () => [stix, italic],
   miniatures: () => import('./miniatures'),
   terms: {
     en: {

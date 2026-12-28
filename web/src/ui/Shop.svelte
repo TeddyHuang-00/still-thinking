@@ -6,7 +6,6 @@
   import Chips, { type Chip } from './Chips.svelte'
   import { icons } from './icons'
   import { arrive, closeUp } from './motion'
-  import Queue from './Queue.svelte'
   import Sale from './Sale.svelte'
   import { isResearch, soldOn } from './shop'
 
@@ -44,7 +43,9 @@
 </script>
 
 <div class="all"><BuyAll /></div>
-{#if queue}<Queue {queue} />{/if}
+{#if queue}
+  {#await import('./Queue.svelte') then { default: Queue }}<Queue {queue} />{/await}
+{/if}
 {#each shelves as { name: shelf, items }, at (shelf)}
   {#if items.length > 0}
     <section aria-labelledby="{id}-{at}">

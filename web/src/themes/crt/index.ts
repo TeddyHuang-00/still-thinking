@@ -1,6 +1,8 @@
 import './look.css'
 import Desk from '../../shell/Desk.svelte'
 import { cursor } from '../options'
+import pixel from './fonts/pixel.woff2?url'
+import vt323 from './fonts/vt323.woff2?url'
 import type { Palette, Theme } from '../types'
 import Award from './Award.svelte'
 import Frame from './Frame.svelte'
@@ -84,6 +86,7 @@ const crt: Theme = {
     award: Award,
     stamp: Stamp,
   },
+  files: () => [pixel, vt323],
   miniatures: () => import('./miniatures'),
   terms: {
     en: {

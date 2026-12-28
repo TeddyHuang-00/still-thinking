@@ -11,6 +11,8 @@
   import Button from './Button.svelte'
   import Choice from './Choice.svelte'
   import Dialog from './Dialog.svelte'
+  // Has to be there before anything can fail to arrive.
+  import './Fetching.svelte'
   import { keysOf } from './keys'
   import { menu, type MenuTab } from './menu.svelte'
   import { SOURCE } from './report'
@@ -59,6 +61,16 @@
     sound.set({ ...(!on && { music: 0, effects: 0 }), ...change, on: true })
   }
 
+  let themes = $state<HTMLFieldSetElement>()
+  const worn = $derived(appearance.random ? RANDOM : appearance.theme!.id)
+
+  async function wear(choice: Look) {
+    await appearance.wear(choice)
+    // It may have stayed on its way.
+    const button = themes?.querySelector<HTMLInputElement>(`[value='${worn}']`)
+    if (button) button.checked = true
+  }
+
   function look(mode: string) {
     if (mode === 'dark') engine.achieve('darkRoom')
     appearance.choose(mode)
@@ -98,7 +110,7 @@
     {/if}
 
     {#if menu.tab === 'look'}
-      <fieldset class="themes">
+      <fieldset class="themes" bind:this={themes}>
         <legend>{words.theme}</legend>
         {#each Object.entries(previews) as [id, Preview] (id)}
           <label>
@@ -107,8 +119,8 @@
               type="radio"
               name="theme"
               value={id}
-              checked={id === (appearance.random ? RANDOM : appearance.theme!.id)}
-              onchange={() => appearance.wear(id as Look)}
+              checked={id === worn}
+              onchange={() => wear(id as Look)}
             />
             <span class="picture"><Preview /></span>
             {words.themes[id as Look]}

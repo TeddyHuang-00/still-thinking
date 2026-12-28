@@ -725,6 +725,11 @@ export const en = {
     mute: 'Turn sound off',
     unmute: 'Turn sound on',
   },
+  /** While the parts of a theme are on their way. */
+  fetching: {
+    theme: 'Fetching the theme',
+    failed: 'The theme didn’t arrive. Are you offline?',
+  },
   /** What a new version of the game brings. */
   news: {
     heading: 'What’s new',

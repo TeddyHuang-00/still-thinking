@@ -271,6 +271,10 @@
     {/await}
   {/if}
 
+  {#if appearance.fetching !== undefined || appearance.failed}
+    {#await import('./ui/Fetching.svelte') then { default: Fetching }}<Fetching />{/await}
+  {/if}
+
   {#if phase.name === 'playing' && engine.build && mayRemind}
     {#await withMenu(import('./ui/Reminder.svelte')) then { default: Reminder }}
       <Reminder />

@@ -4,6 +4,7 @@ import { MediaQuery } from 'svelte/reactivity'
 import { prefersReducedMotion } from 'svelte/motion'
 import { cursor } from '../options'
 import { CLEAR } from './light'
+import mono from './fonts/mono.woff2?url'
 import type { Theme } from '../types'
 import Award from './Award.svelte'
 import Frame from './Frame.svelte'
@@ -94,6 +95,7 @@ const terminal: Theme = {
     award: Award,
     stamp: Stamp,
   },
+  files: () => [mono],
   miniatures: () => import('./miniatures'),
   terms: {
     en: {

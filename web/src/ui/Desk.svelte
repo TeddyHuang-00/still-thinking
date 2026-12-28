@@ -13,7 +13,6 @@
   import { met } from './memory'
   import Plug from './Plug.svelte'
   import Shop from './Shop.svelte'
-  import Surge from './Surge.svelte'
   import Switch from './Switch.svelte'
   import Tip from './Tip.svelte'
   import UsualDesk from './UsualDesk.svelte'
@@ -128,7 +127,10 @@
   <!-- Charge does nothing for the game that makes it. -->
   {#if engine.power && game !== 'snake'}
     <Plug plug="hand" />
-    {#if engine.power.surge}<Surge {game} surge={engine.power.surge} />{/if}
+    {#if engine.power.surge}
+      {const surge = $derived(engine.power.surge)}
+      {#await import('./Surge.svelte') then { default: Surge }}<Surge {game} {surge} />{/await}
+    {/if}
   {/if}
   <Chips chips={notes} label={text.games[game]} />
 {/snippet}

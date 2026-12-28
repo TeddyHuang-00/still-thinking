@@ -641,6 +641,7 @@ export const zh: Text = {
     mute: '关闭声音',
     unmute: '打开声音',
   },
+  fetching: { theme: '正在取主题', failed: '主题没有取到，是不是断网了？' },
   news: {
     heading: '有什么新东西',
     all: '看看更新内容',

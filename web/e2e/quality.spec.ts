@@ -251,17 +251,22 @@ for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 
 }
 
 test('the first load is under 355 kB', async ({ page }) => {
-  const sizes: Promise<number>[] = []
+  // By address: unlike this server, others let browsers keep what they have just fetched.
+  const sizes = new Map<string, Promise<number>>()
   page.on('response', (response) => {
+    const url = response.url()
     // Fetched when all else is there
-    if (response.url().includes('/band-')) return
-    sizes.push(response.body().then((body) => gzipSync(body).length))
+    if (url.includes('/band-') || sizes.has(url)) return
+    sizes.set(
+      url,
+      response.body().then((body) => gzipSync(body).length),
+    )
   })
   // Not with `open`, because newcomers get to see the picture cards as well.
   await page.goto('/')
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.waitForLoadState('networkidle')
-  const total = (await Promise.all(sizes)).reduce((sum, size) => sum + size, 0)
+  const total = (await Promise.all(sizes.values())).reduce((sum, size) => sum + size, 0)
   console.log(`first load: ${Math.round(total / 1000)} kB gzipped`)
   expect(total).toBeLessThan(355_000)
 })

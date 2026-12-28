@@ -9,6 +9,7 @@ import {
   type ThemeId,
 } from '.'
 import { speech } from '../text/speech.svelte'
+import { ahead } from './ahead'
 import { fits, marks, type Value } from './options'
 import type { Scheme, Terms, Theme } from './types'
 import { cssVariables } from './variables'
@@ -16,6 +17,9 @@ import { cssVariables } from './variables'
 const THEME_KEY = 'still-thinking:theme'
 /** What chance has picked, so that it picks something else next time. */
 const PICKED_KEY = 'still-thinking:picked'
+
+/** What `index.html` shows until the game is there. */
+const GROUND_KEY = 'still-thinking:ground'
 
 /** Where the choice of a palette is kept, for each theme on its own. */
 const modeKey = (theme: string) =>
@@ -43,19 +47,28 @@ const plain = ({ options = {} }: Theme, changed: Record<string, Value>) =>
   (changed.words ?? options.words?.usual()) === true
 
 /** Any theme but the one before. */
-function pick(): ThemeId {
-  const before = localStorage.getItem(PICKED_KEY)
+function pick(before = localStorage.getItem(PICKED_KEY)): ThemeId {
   const others = offered.filter((id) => id !== before)
   const id = others[Math.floor(Math.random() * others.length)]!
   localStorage.setItem(PICKED_KEY, id)
   return id
 }
 
+/** How much of the way it is to a theme itself. The rest goes to its files. */
+const FIRST_STEP = 0.15
+/** For how long the page says that a theme couldn't be fetched. */
+const SAY_SO_MS = 5000
+
 /** The theme in use, and which of its palettes. */
 class Appearance {
   theme = $state.raw<Theme>()
   /** Whether chance picks the theme. */
   random = $state(false)
+  /** How much has arrived of a theme that the player is waiting for, as a share. */
+  fetching = $state<number>()
+  /** Whether the last one didn't arrive. */
+  failed = $state(false)
+  #wish = {}
   #device = $state<Scheme>('light')
   #chosen = $state<string>()
   #changed = $state.raw<Record<string, Value>>({})
@@ -88,12 +101,37 @@ class Appearance {
     await this.#wear(id).catch(() => this.#wear(defaultTheme))
   }
 
-  /** Changes to another theme for good. Chance may be told what to start with. */
+  /**
+   * Changes to another theme for good, once all of it is there. Chance may be told what
+   * to start with. Without a connection, everything stays as it is.
+   */
   async wear(choice: Choice, first?: Offered) {
-    if (choice === RANDOM) {
-      localStorage.setItem(PICKED_KEY, first ?? this.theme!.id)
-      await this.#wear(first ?? pick())
-    } else await this.#wear(choice)
+    const wish = (this.#wish = {})
+    const id = choice === RANDOM ? (first ?? pick(this.theme!.id)) : choice
+    this.failed = false
+    this.fetching = 0
+    try {
+      const theme: Theme = await themes[id]()
+      this.fetching = FIRST_STEP
+      const { language } = speech
+      await Promise.all([
+        theme.letters?.[language]?.(),
+        ahead(theme.files(language), (share) => {
+          if (wish === this.#wish) this.fetching = FIRST_STEP + (1 - FIRST_STEP) * share
+        }),
+      ])
+      // The player may have thought of another one in the meantime.
+      if (wish !== this.#wish) return
+      await this.#wear(id)
+    } catch {
+      if (wish !== this.#wish) return
+      this.failed = true
+      setTimeout(() => wish === this.#wish && (this.failed = false), SAY_SO_MS)
+      return
+    } finally {
+      if (wish === this.#wish) this.fetching = undefined
+    }
+    if (choice === RANDOM) localStorage.setItem(PICKED_KEY, id)
     this.random = choice === RANDOM
     localStorage.setItem(THEME_KEY, choice)
   }
@@ -141,11 +179,15 @@ class Appearance {
   /** Puts the theme's tokens on the page. Call from an effect. */
   apply() {
     if (!this.theme) return
+    // The system has letters for those that don't arrive.
+    this.theme.letters?.[speech.language]?.().catch(() => {})
     const root = document.documentElement
     for (const [name, value] of Object.entries(cssVariables(this.theme, this.palette!))) {
       root.style.setProperty(name, value)
     }
-    const { scheme, background } = this.palette!
+    const { scheme, background, text } = this.palette!
+    // For the moment before the next visit begins.
+    localStorage.setItem(GROUND_KEY, JSON.stringify([scheme, background, text]))
     root.style.colorScheme = scheme
     root.dataset.theme = this.theme.id
     root.dataset.mode = this.mode

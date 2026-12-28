@@ -18,6 +18,14 @@
     <link rel="alternate" hreflang="en" href="https://teddyhuang.is-a.dev/still-thinking/" />
     <link rel="alternate" hreflang="zh" href="https://teddyhuang.is-a.dev/still-thinking/zh/" />
     <link rel="alternate" hreflang="x-default" href="https://teddyhuang.is-a.dev/still-thinking/" />
+    <!-- The engine is the largest part of all, and a worker asks for it rather late. -->
+    <link
+      rel="preload"
+      as="fetch"
+      type="application/wasm"
+      crossorigin
+      href="/src/engine/pkg/engine_bg.wasm"
+    />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/touch-icon.png" />
     <meta property="og:type" content="website" />
@@ -69,8 +77,58 @@
         "sameAs": "https://github.com/TeddyHuang-00/still-thinking"
       }
     </script>
+    <style>
+      /* Only seen where the game takes a while to arrive. */
+      #wait {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        background: #e9ece8;
+        color: #1b222e;
+      }
+      #wait i {
+        width: 0.8rem;
+        height: 0.8rem;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0;
+        animation: think 1.2s ease-in-out 400ms infinite;
+      }
+      #wait i + i {
+        animation-delay: 600ms;
+      }
+      #wait i + i + i {
+        animation-delay: 800ms;
+      }
+      @keyframes think {
+        40% {
+          opacity: 0.9;
+        }
+        80% {
+          opacity: 0;
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        #wait {
+          background: #141922;
+          color: #e8eae5;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="wait" role="status" aria-label="正在载入"><i></i><i></i><i></i></div>
+    <script>
+      // In the colours of the last visit.
+      const ground = JSON.parse(localStorage.getItem('still-thinking:ground'))
+      if (ground) {
+        const { style } = document.getElementById('wait')
+        ;[style.colorScheme, style.background, style.color] = ground
+      }
+    </script>
     <div id="app"></div>
     <noscript>
       <h1>思考中</h1>

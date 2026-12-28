@@ -3,6 +3,12 @@ import '../cosy/look.css'
 import './look.css'
 import { BODY, HAPPY, said, words } from '../cosy'
 import Desk from '../cosy/Desk.svelte'
+import baloo from '../cosy/fonts/baloo.woff2?url'
+import nunito from '../cosy/fonts/nunito.woff2?url'
+import felt from './materials/felt.webp?url'
+import grain from './materials/grain.webp?url'
+import table from './materials/table.webp?url'
+import happy from '../cosy/fonts/happy-1.woff2?url'
 import type { Theme } from '../types'
 import Award from './Award.svelte'
 import Frame from './Frame.svelte'
@@ -93,6 +99,8 @@ const toybox: Theme = {
     award: Award,
     stamp: Stamp,
   },
+  letters: { zh: () => import('../cosy/fonts/happy.css') },
+  files: (language) => [baloo, nunito, felt, grain, table, ...(language === 'zh' ? [happy] : [])],
   miniatures: () => import('./miniatures'),
   terms: {
     en: {

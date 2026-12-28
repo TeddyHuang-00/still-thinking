@@ -1,6 +1,9 @@
 import './fonts.css'
 import './look.css'
 import { MediaQuery } from 'svelte/reactivity'
+import besley from './fonts/besley.woff2?url'
+import franklin from './fonts/libre-franklin.woff2?url'
+import song from './fonts/song-1.woff2?url'
 import type { Theme } from '../types'
 import Award from './Award.svelte'
 import MergeTile from './MergeTile.svelte'
@@ -92,6 +95,8 @@ const book: Theme = {
     award: Award,
     stamp: Stamp,
   },
+  letters: { zh: () => import('./fonts/song.css') },
+  files: (language) => [besley, franklin, ...(language === 'zh' ? [song] : [])],
   miniatures: () => import('./miniatures'),
   terms: {
     en: {

@@ -9,6 +9,8 @@
   import { appearance } from '../themes/appearance.svelte'
   import Button from './Button.svelte'
   import Dialog from './Dialog.svelte'
+  // Has to be there before anything can fail to arrive.
+  import './Fetching.svelte'
   import { arrive } from './motion'
   import { reached } from './reached'
 

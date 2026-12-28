@@ -72,6 +72,7 @@ const plain: Theme = {
     award: Award,
     stamp: Stamp,
   },
+  files: () => [],
   miniatures: () => import('./miniatures'),
   terms: {
     en: {

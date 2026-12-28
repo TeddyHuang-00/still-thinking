@@ -42,6 +42,10 @@ export interface Theme {
   /** How the page is arranged, if not in the usual way. */
   layout?: Layout
   skins: Skins
+  /** Letters that are fetched only for some languages. */
+  letters?: Partial<Record<Language, () => Promise<unknown>>>
+  /** Everything heavy that is to be there before the page changes. */
+  files: (language: Language) => string[]
   /** The boards of the bots, which not everybody gets to see. */
   miniatures: () => Promise<{ miniatures: Miniatures }>
   /** In every language */
