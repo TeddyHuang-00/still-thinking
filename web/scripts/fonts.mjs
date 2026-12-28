@@ -3,6 +3,7 @@
 // changing any Chinese text. The licence of all fonts allows this, and stays with the
 // copies.
 import { readdir, readFile, writeFile } from 'node:fs/promises'
+import { format } from 'prettier'
 import subsetFont from 'subset-font'
 
 const latin = Array.from({ length: 95 }, (_, at) => String.fromCharCode(32 + at)).join('')
@@ -55,9 +56,50 @@ async function needed(theme, ...files) {
   return all
 }
 
-await copy(
+/** What the headings of all pages say. Any others are found, too, but fetched a little later. */
+const headings = await chinese('../scripts/headings.txt')
+/** Words of buttons, notices and dialogs, which may also be in the font for headings. */
+const short = await Promise.all(
+  texts.map(async (file) => {
+    const strings = (await readFile(new URL(`src/text/${file}`, web), 'utf8')).match(
+      /'[^'\n]{1,8}'/g,
+    )
+    return strings?.join('') ?? ''
+  }),
+)
+
+/**
+ * A Chinese font for headings, in three parts, of which a browser fetches only those that
+ * it needs. Where several have a character, the last one counts.
+ */
+async function parts(theme, name, family, weight, source, all) {
+  const has = (some) => [...all].filter((character) => some.includes(character)).join('')
+  const first = has(headings)
+  const second = [...has(short.join(''))].filter((character) => !first.includes(character)).join('')
+  const third = [...all].filter((character) => !`${first}${second}`.includes(character)).join('')
+  const faces = []
+  for (const [at, some] of [third, second, first].entries()) {
+    const file = `${name}-${3 - at}`
+    await copy(theme, file, source, some, {})
+    const range = [...some].map((character) => `U+${character.codePointAt(0).toString(16)}`)
+    faces.push(`@font-face {
+      font-family: '${family}';
+      font-display: swap;
+      font-weight: ${weight};
+      src: url('./${file}.woff2') format('woff2');
+      unicode-range: ${at === 0 ? 'U+3000-9FFF, U+FF00-FFEF' : range.join(', ')};
+    }`)
+  }
+  const css = `/* Made by \`scripts/fonts.mjs\`. */\n\n${faces.join('\n\n')}`
+  const style = { parser: 'css', printWidth: 100 }
+  await writeFile(new URL(`src/themes/${theme}/fonts/${name}.css`, web), await format(css, style))
+}
+
+await parts(
   'book',
   'song',
+  'Still Thinking Song',
+  '400 900',
   '@fontsource/noto-serif-sc/files/noto-serif-sc-chinese-simplified-900-normal.woff2',
   await needed('book'),
 )
@@ -100,9 +142,11 @@ for (const [name, source, min, max] of [
   const file = `@fontsource-variable/${source}/files/${source}-latin-wght-normal.woff2`
   await copy('cosy', name, file, characters, { variationAxes: { wght: { min, max } } })
 }
-await copy(
+await parts(
   'cosy',
   'happy',
+  'Still Thinking Happy',
+  'normal',
   '@fontsource/zcool-kuaile/files/zcool-kuaile-chinese-simplified-400-normal.woff2',
   await needed('cosy', 'themes/garden/index.ts', 'themes/toybox/index.ts', 'text/plain/zh.ts'),
 )
