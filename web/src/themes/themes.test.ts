@@ -21,9 +21,12 @@ function contrast(a: string, b: string): number {
 
 const cases = (
   await Promise.all(
-    Object.entries(themes).map(async ([id, load]) =>
-      Object.keys((await load()).palettes).map((mode) => ({ id, mode })),
-    ),
+    Object.entries(themes).map(async ([id, load]) => {
+      const { palettes, styles } = await load()
+      return Object.entries({ usual: palettes, ...styles }).flatMap(([style, palettes]) =>
+        Object.entries(palettes).map(([mode, palette]) => ({ id, style, mode, palette })),
+      )
+    }),
   )
 ).flat()
 
@@ -36,6 +39,17 @@ test.each(Object.keys(themes))('%s has a name for each palette', async (id) => {
     const palette = palettes[usual(device)]
     expect(palette).toBeDefined()
     expect(palette!.secret, 'nobody starts with a secret').toBeUndefined()
+  }
+})
+
+test.each(Object.keys(themes))('%s has all of its palettes in every style', async (id) => {
+  const { palettes, styles, options = {} } = await themes[id]!()
+  if (!styles) return
+  const { style } = options
+  const others = style?.is === 'choice' ? style.of.filter((one) => one !== style.usual()) : []
+  expect(Object.keys(styles)).toEqual(others)
+  for (const each of Object.values(styles)) {
+    expect(Object.keys(each).sort()).toEqual(Object.keys(palettes).sort())
   }
 })
 
@@ -80,10 +94,9 @@ test('what a browser kept is used only if it is still an answer', () => {
   })
 })
 
-describe.each(cases)('$id theme, $mode', ({ id, mode }) => {
-  test('text is readable', async () => {
-    const { palettes } = await themes[id]!()
-    const { background, surface, text, textSoft, danger, games } = palettes[mode]!
+describe.each(cases)('$id theme, $style $mode', ({ palette }) => {
+  test('text is readable', () => {
+    const { background, surface, text, textSoft, danger, games } = palette
     for (const under of [background, surface]) {
       for (const over of [text, textSoft, danger, ...Object.values(games).map((g) => g.accent)]) {
         expect(contrast(over, under), `${over} on ${under}`).toBeGreaterThanOrEqual(4.5)
@@ -119,7 +132,7 @@ test('colours and fonts are set only by themes', () => {
 
 test('nothing else takes the names of the variables that themes set', async () => {
   const theme = await themes.book!()
-  const names = Object.keys(cssVariables(theme, Object.keys(theme.palettes)[0]!))
+  const names = Object.keys(cssVariables(theme, Object.values(theme.palettes)[0]!))
   const taken = new RegExp(`(@property |style:|[;{]\\s*)(${names.join('|')})(?=[\\s:=])`)
   const source = join(import.meta.dirname, '..')
   const files = readdirSync(source, { recursive: true, encoding: 'utf8' })

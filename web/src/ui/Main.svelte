@@ -100,6 +100,7 @@
   section {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
     gap: 0.5rem;
     margin-top: 0.75rem;
   }
@@ -222,7 +223,7 @@
   }
 
   /* The pay goes below the name. */
-  @media (max-width: 26rem) {
+  @container (max-width: 24rem) {
     li {
       grid-template-columns: 2.6rem minmax(0, 1fr) auto;
       gap: 0 0.5rem;

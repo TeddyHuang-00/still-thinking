@@ -1,11 +1,13 @@
-import type { Theme } from './types'
+import type { Palette, Theme } from './types'
 
 /** The CSS variables that components may use. */
-export function cssVariables(theme: Theme, mode: string): Record<string, string> {
-  const { games, ...palette } = theme.palettes[mode]!
+export function cssVariables(
+  theme: Theme,
+  { games, fonts = theme.fonts, ...palette }: Palette,
+): Record<string, string> {
   const variables: Record<string, string> = {
-    '--font-display': theme.fonts.display,
-    '--font-body': theme.fonts.body,
+    '--font-display': fonts.display,
+    '--font-body': fonts.body,
     '--radius': theme.shape.radius,
     '--line-width': theme.shape.line,
     '--frame-width': theme.shape.frame,

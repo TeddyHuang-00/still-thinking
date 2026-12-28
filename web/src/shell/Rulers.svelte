@@ -18,6 +18,8 @@
   let rows = $state.raw<Mark[]>([])
   /** Where the board begins, unless it has been scrolled out of sight. */
   let start = $state(0)
+  /** For what a theme wants to put in the middle of it. */
+  let across = $state(0)
 
   /** The board, and how wide it is. Some games have nothing to name. */
   const board = $derived.by(() => {
@@ -43,7 +45,7 @@
   const width = $derived(board?.width ?? 0)
   const number = $derived(board?.number)
 
-  const grid = () => around?.querySelector('[role="grid"], .grid, .tower, [data-lattice]')
+  const grid = () => around?.querySelector('[role="grid"], .grid, .tower, .court, [data-lattice]')
 
   /** Where columns or rows are, one after the other, given both edges of all cells. */
   const middles = (edges: [from: number, length: number][]) => {
@@ -62,8 +64,12 @@
   }
 
   function measure() {
-    if (!around || width === 0) return
+    if (!around) return
     const { left, top, right } = around.getBoundingClientRect()
+    const place = grid()?.getBoundingClientRect()
+    start = Math.max(0, Math.round((place?.left ?? left) - left))
+    across = Math.round(Math.min(place?.width ?? 0, right - left))
+    if (width === 0) return
     const boxes =
       game === 'arrows'
         ? squares(grid()!.getBoundingClientRect(), width)
@@ -80,7 +86,6 @@
           name: String(y + 1),
           at,
         }))
-    start = Math.max(0, Math.round((grid()?.getBoundingClientRect().left ?? left) - left))
   }
 
   $effect(() => {
@@ -97,7 +102,13 @@
   })
 </script>
 
-<div class={['rulers', { rows: rows.length > 0 }]} bind:this={around} onscrollcapture={measure}>
+<div
+  class={['rulers', { rows: rows.length > 0 }]}
+  style:--board-start="{start}px"
+  style:--board-width={across > 0 ? `${across}px` : undefined}
+  bind:this={around}
+  onscrollcapture={measure}
+>
   {#if board}
     <div aria-hidden="true">
       {#each columns as { name, at } (name)}<i class="column" style:left="{at}px">{name}</i>{/each}

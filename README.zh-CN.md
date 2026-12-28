@@ -61,4 +61,4 @@ pnpm e2e                   # 在真实的浏览器里测试整个游戏
 
 ## 许可证
 
-[MIT](LICENSE)。附带的字体 Besley、Libre Franklin、Noto Serif SC、JetBrains Mono、VT323 和 Fusion Pixel 使用 SIL Open Font License。
+[MIT](LICENSE)。附带的字体和部分图标来自他人，各有各的许可证，见 [NOTICE.md](NOTICE.md)。

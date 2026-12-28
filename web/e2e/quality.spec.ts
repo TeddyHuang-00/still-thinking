@@ -98,16 +98,26 @@ for (const colorScheme of ['light', 'dark'] as const) {
   })
 }
 
-for (const [theme, colorScheme] of [
-  ['terminal', 'dark'],
-  ['terminal', 'light'],
-  ['crt', 'dark'],
+for (const [theme, colorScheme, style] of [
+  ['terminal', 'dark', undefined],
+  ['terminal', 'light', undefined],
+  ['crt', 'dark', undefined],
+  ['editor', 'dark', undefined],
+  ['editor', 'light', undefined],
+  ['editor', 'dark', 'islands'],
+  ['editor', 'light', 'islands'],
 ] as const) {
-  test(`has no accessibility faults with a command line, ${theme} ${colorScheme}`, async ({
+  test(`has no accessibility faults with a command line, ${[theme, style, colorScheme].filter(Boolean).join(' ')}`, async ({
     page,
   }) => {
     test.slow()
     await page.emulateMedia({ colorScheme })
+    if (style) {
+      await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [
+        `still-thinking:options:${theme}`,
+        JSON.stringify({ style }),
+      ] as const)
+    }
     await open(page, `/?theme=${theme}`)
     await loadSave(page, busyGame({ owned: { plug: 1, surge: 1, ...study } }))
     for (const name of pages) {
@@ -201,7 +211,7 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   expect(await overflow(), 'queue').toBeLessThanOrEqual(0)
 })
 
-for (const theme of ['book', 'terminal', 'crt']) {
+for (const theme of ['book', 'terminal', 'crt', 'editor']) {
   test(`everything has room on a tablet, ${theme}`, async ({ page }) => {
     await open(page, `/?theme=${theme}`)
     const much = { ore: 1.23e14, alloy: 9.87e25, hours: 9.87e25, charge: 9.87e25 }
@@ -370,7 +380,7 @@ const astray = () => {
     )
 }
 
-for (const theme of ['book', 'terminal', 'crt']) {
+for (const theme of ['book', 'terminal', 'crt', 'editor']) {
   test(`every line is drawn around its own box, ${theme}`, async ({ page, isMobile }) => {
     await open(page, `/?theme=${theme}`)
     await loadSave(page, busyGame())

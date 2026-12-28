@@ -34,7 +34,9 @@ export const descend = (_: Element): TransitionConfig => ({
   duration: 320,
   easing: quintOut,
   css: (t) =>
-    prefersReducedMotion.current ? `opacity: ${t}` : `opacity: ${t}; translate: 0 ${(t - 1) * 60}%`,
+    prefersReducedMotion.current
+      ? `opacity: ${t}`
+      : `opacity: ${t}; translate: 0 calc(${(t - 1) * 60}% * var(--notice-from, 1))`,
 })
 
 /** For what is taken away, unless it is `hidden` already. */

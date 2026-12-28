@@ -122,7 +122,7 @@ test('holding crosses out a square of a picture', async ({ page }) => {
   await expect(cell(page, 6), 'a cross protects against taps').toHaveAccessibleName(/crossed out/)
 })
 
-for (const theme of ['terminal', 'crt']) {
+for (const theme of ['terminal', 'crt', 'editor']) {
   test(`suggested words can be tapped, ${theme}`, async ({ page }) => {
     await open(page, `/?theme=${theme}`)
     await loadSave(page, busyGame())

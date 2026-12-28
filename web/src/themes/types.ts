@@ -29,6 +29,11 @@ export interface Theme {
     frame: string
   }
   palettes: Record<string, Palette>
+  /**
+   * For a theme of several styles, with an option called `style`: the palettes of all but
+   * the usual one, under the same names as above.
+   */
+  styles?: Record<string, Record<string, Palette>>
   /** The palette for players who haven't picked one. */
   usual: (device: Scheme) => string
   /** What players may change about it. */
@@ -43,6 +48,8 @@ export interface Theme {
 export type Scheme = 'light' | 'dark'
 
 export interface Palette {
+  /** If its letters differ from those of the theme. */
+  fonts?: Theme['fonts']
   /** What the browser should make of its own parts, such as scroll bars. */
   scheme: Scheme
   /** Offered only to players with this achievement. */
@@ -187,4 +194,6 @@ export interface Terms {
   /** Many of them, up to the big reset. */
   volume: (number: number) => string
   newVolume: (number: number) => string
+  /** What the panes are called, where that is more than decoration. */
+  panes?: Record<string, string>
 }

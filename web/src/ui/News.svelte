@@ -69,10 +69,12 @@
     position: fixed;
     z-index: 3;
     /* Away from the tabs and from every board. Themes know where that is. */
-    top: calc(var(--notice-top, 0.5rem) + env(safe-area-inset-top, 0px));
-    right: 0.5rem;
+    inset: var(
+      --notice-inset,
+      calc(var(--notice-top, 0.5rem) + env(safe-area-inset-top, 0px)) 0.5rem auto auto
+    );
     display: grid;
-    width: min(23rem, 100vw - 1rem);
+    width: min(var(--notice-width, 23rem), 100vw - 1rem);
     pointer-events: none;
   }
 

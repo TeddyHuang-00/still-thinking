@@ -4,7 +4,13 @@ import { problems, type Control } from './en'
 /** The words of the menu, and of what is about saves. */
 export const en = {
   theme: 'Theme',
-  themes: { book: 'Printout', terminal: 'Terminal', crt: 'CRT', random: 'Random' },
+  themes: {
+    book: 'Printout',
+    terminal: 'Terminal',
+    crt: 'CRT',
+    editor: 'Editor',
+    random: 'Random',
+  },
   look: 'Colours',
   numbers: 'Large numbers',
   notations: {

@@ -107,8 +107,7 @@
   aside {
     position: fixed;
     z-index: 2;
-    right: 0.75rem;
-    top: calc(5rem + env(safe-area-inset-top, 0px));
+    inset: var(--notice-inset, calc(5rem + env(safe-area-inset-top, 0px)) 0.75rem auto auto);
     display: grid;
     gap: 0.75rem;
     width: min(23rem, 100vw - 1.5rem);
@@ -122,7 +121,7 @@
   /* The buttons have a row of their own there. */
   @media (max-width: 30rem) {
     aside {
-      top: calc(6.75rem + env(safe-area-inset-top, 0px));
+      inset: var(--notice-inset, calc(6.75rem + env(safe-area-inset-top, 0px)) 0.75rem auto auto);
     }
   }
 

@@ -61,4 +61,5 @@ Whatever lands on `main` is checked and then published by [a workflow](.github/w
 
 ## License
 
-[MIT](LICENSE). The bundled fonts, Besley, Libre Franklin, Noto Serif SC, JetBrains Mono, VT323 and Fusion Pixel, are under the SIL Open Font License.
+[MIT](LICENSE). The bundled fonts and some icons are by others, under licences of their own:
+see [NOTICE.md](NOTICE.md).

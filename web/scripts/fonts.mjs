@@ -69,6 +69,13 @@ const symbols = `${characters}${drawing}←↑→↓⇄▲▼❯⌘★☆`
 const mono = '@fontsource-variable/jetbrains-mono/files/jetbrains-mono'
 const weights = { variationAxes: { wght: { min: 400, max: 800 } } }
 await copy('terminal', 'mono', `${mono}-latin-wght-normal.woff2`, symbols, weights)
+await copy(
+  'editor',
+  'inter',
+  '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
+  characters,
+  { variationAxes: { wght: { min: 400, max: 700 } } },
+)
 await copy('terminal', 'symbols', `${mono}-extra-wght-normal.woff2`, symbols, weights)
 
 const pixels = '@fontsource/fusion-pixel-12px-monospaced-sc/files/fusion-pixel-12px-monospaced-sc'

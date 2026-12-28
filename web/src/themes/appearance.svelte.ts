@@ -60,7 +60,10 @@ class Appearance {
 
   /** Up to the theme until the player picks one. */
   mode = $derived(this.#chosen ?? this.theme?.usual(this.#device) ?? '')
-  palette = $derived(this.theme?.palettes[this.mode])
+  palette = $derived.by(() => {
+    const { palettes, styles } = this.theme ?? {}
+    return ((styles && styles[String(this.option('style'))]) ?? palettes)?.[this.mode]
+  })
   /** The wording of the theme in the language in use. */
   terms = $derived(this.theme!.terms[speech.language])
 
@@ -122,7 +125,7 @@ class Appearance {
   apply() {
     if (!this.theme) return
     const root = document.documentElement
-    for (const [name, value] of Object.entries(cssVariables(this.theme, this.mode))) {
+    for (const [name, value] of Object.entries(cssVariables(this.theme, this.palette!))) {
       root.style.setProperty(name, value)
     }
     const { scheme, background } = this.palette!

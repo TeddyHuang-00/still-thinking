@@ -198,6 +198,9 @@ importers:
       '@axe-core/playwright':
         specifier: 4.14.1
         version: 4.14.1(playwright-core@1.66.1)
+      '@fontsource-variable/inter':
+        specifier: 6.0.0
+        version: 6.0.0
       '@fontsource/fusion-pixel-12px-monospaced-sc':
         specifier: 6.0.0
         version: 6.0.0
@@ -257,6 +260,9 @@ packages:
 
   '@fontsource-variable/besley@6.0.0':
     resolution: {integrity: sha512-kNFyw4RbeskYAWcbOHU3XG3R37qHxjh389GRfEqTg0f1JmwFYaDQp6ae3IYjTx9lT0grQJmY6G0RG8iiYF17Nw==}
+
+  '@fontsource-variable/inter@6.0.0':
+    resolution: {integrity: sha512-sMmOXLk3u91uicB3uoUosbHxmCsVDkUmoLLWerjtW84E7GM7+l7UWnL88QpLGBu+Q+LSVGRUAke1POLzaTCFng==}
 
   '@fontsource-variable/jetbrains-mono@6.0.0':
     resolution: {integrity: sha512-AT+eaG6UbSPcSRfaavnNI7qQMYWUW8lZEOM88VXM5LnTjCyIcLEkQvq8SK2/tvMpSUnBB3m40Ac6WoqhVR4eXg==}
@@ -1017,6 +1023,8 @@ snapshots:
       playwright-core: 1.66.1
 
   '@fontsource-variable/besley@6.0.0': {}
+
+  '@fontsource-variable/inter@6.0.0': {}
 
   '@fontsource-variable/jetbrains-mono@6.0.0': {}
 
