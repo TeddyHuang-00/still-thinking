@@ -101,14 +101,17 @@ export type Request =
   /** Copy the save to this file from now on. */
   | { type: 'link'; handle: FileSystemFileHandle }
   | { type: 'unlink' }
-  /** Bring the file up to date, because the page may be about to close. */
-  | { type: 'copy' }
+  /** Whether the page is out of sight. It may be about to close then. */
+  | { type: 'hidden'; on: boolean }
   /** Go on with the game in this browser, or with the one in the file. */
   | { type: 'settle'; keep: 'here' | 'there' }
 
 export type Update =
-  /** `anew` if another game has begun, rather than the same one gone on. */
-  | { type: 'view'; view: View; anew?: boolean }
+  /**
+   * The parts of the view that have changed, or all of them `anew` if another game has
+   * begun, rather than the same one gone on.
+   */
+  | { type: 'view'; parts: Partial<View>; anew?: boolean }
   /** A snake moves more often than views are sent. */
   | { type: 'snake'; snake: SnakeDesk }
   /** The statistics, for as long as somebody is reading them. */

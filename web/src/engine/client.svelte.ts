@@ -22,19 +22,6 @@ export type Phase =
   | { name: 'unreadable'; problem: SaveProblem; text: string }
   | { name: 'crashed'; reason: string }
 
-/**
- * Keeps each part of the old view that hasn't changed. Views arrive ten times a
- * second, and most parts of the page must not redraw that often.
- */
-function merged(old: View | undefined, next: View): View {
-  if (!old) return next
-  const parts = Object.entries(next).map(([key, part]) => {
-    const before = old[key as keyof View]
-    return [key, JSON.stringify(before) === JSON.stringify(part) ? before : part]
-  })
-  return Object.fromEntries(parts) as View
-}
-
 /** The page about versions appears once this much of the first one is done. */
 const IN_SIGHT = 0.1
 
@@ -99,9 +86,8 @@ class EngineClient {
     this.#worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
     this.#worker.onmessage = ({ data }: MessageEvent<Update>) => this.#receive(data)
     this.#worker.onerror = ({ message }) => this.#crash(message)
-    // This may be the last that the page hears before it is closed.
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) this.#send({ type: 'copy' })
+      this.#send({ type: 'hidden', on: document.hidden })
     })
   }
 
@@ -182,13 +168,16 @@ class EngineClient {
 
   #receive(update: Update) {
     switch (update.type) {
-      case 'view':
-        if (!update.anew) this.#follow(update.view)
-        this.#show(merged(this.view, update.view), update.anew)
+      case 'view': {
+        // What hasn't changed stays the same object, so that nothing redraws for it.
+        const view = { ...(update.anew ? {} : this.view), ...update.parts } as View
+        if (!update.anew) this.#follow(view)
+        this.#show(view, update.anew)
         if (this.phase.name !== 'playing') this.phase = { name: 'playing' }
         if (this.#hoards) this.achieve('tabHoarder')
         this.#hoards = false
         break
+      }
       case 'snake':
         if (this.view) this.#show({ ...this.view, snake: update.snake })
         break

@@ -14,6 +14,7 @@ import type {
   Request,
   SaveProblem,
   Update,
+  View,
 } from './protocol'
 import init, { Engine, saveVersion } from './pkg/engine'
 import { Storage } from './storage'
@@ -28,6 +29,8 @@ const SAVE_EVERY_MS = 10_000
 const COPY_EVERY_MS = 30_000
 /** Statistics are long, and nobody reads them faster. */
 const COUNT_EVERY_MS = 1000
+/** For a page that nobody sees. */
+const SHOW_HIDDEN_EVERY_MS = 1000
 
 let engine: Engine | undefined
 let storage: Storage | undefined
@@ -39,6 +42,11 @@ let step: ReturnType<typeof setTimeout> | undefined
 let watched = false
 /** When statistics were sent last, if anybody is reading them. */
 let countedAt: number | undefined
+/** Whether the page can be seen, and when it last heard of anything. */
+let hidden = false
+let shownAt = 0
+/** Each part of the view as the page knows it. */
+let known: Partial<Record<keyof View, string>> = {}
 
 const post = (update: Update) => self.postMessage(update)
 
@@ -90,11 +98,26 @@ function waitForStep() {
 function showStep() {
   pass()
   const snake = engine?.snake()
-  if (snake) post({ type: 'snake', snake })
+  if (!snake) return
+  known.snake = JSON.stringify(snake)
+  post({ type: 'snake', snake })
 }
 
+/** Sends what the page doesn't know yet, since most of the view stays as it is. */
 function show(anew = false) {
-  if (engine) post({ type: 'view', view: engine.view(), anew })
+  if (!engine) return
+  shownAt = Date.now()
+  if (anew) known = {}
+  const view = engine.view()
+  const parts: Partial<View> = {}
+  // Games may close again, so parts that are gone count as well.
+  for (const key of new Set([...Object.keys(view), ...Object.keys(known)]) as Set<keyof View>) {
+    const now = JSON.stringify(view[key])
+    if (now === known[key]) continue
+    known[key] = now
+    Object.assign(parts, { [key]: view[key] })
+  }
+  if (anew || Object.keys(parts).length > 0) post({ type: 'view', parts, anew })
 }
 
 function count() {
@@ -115,7 +138,7 @@ function save() {
 function tick() {
   if (!engine) return
   pass()
-  show()
+  if (!hidden || Date.now() - shownAt > SHOW_HIDDEN_EVERY_MS) show()
   if (Date.now() - savedAt > SAVE_EVERY_MS) save()
   if (Date.now() - copiedAt > COPY_EVERY_MS) refresh()
   if (countedAt !== undefined && Date.now() - countedAt > COUNT_EVERY_MS) count()
@@ -256,8 +279,11 @@ function handle({ data, ports }: MessageEvent<Request>) {
     case 'unlink':
       copy?.unlink()
       break
-    case 'copy':
-      refresh()
+    case 'hidden':
+      hidden = data.on
+      // This may be the last that the page says before it is closed.
+      if (hidden) refresh()
+      else show()
       break
     case 'settle':
       copy?.settle(data.keep)
