@@ -70,6 +70,10 @@
       font-size: clamp(0.8rem, 4.4vw, 1rem);
     }
 
+    .tabs:is(:lang(es), :lang(fr)) {
+      font-size: clamp(0.75rem, 3.9vw, 1rem);
+    }
+
     button {
       flex: auto;
       padding-inline: 0.3rem;

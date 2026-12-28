@@ -142,7 +142,7 @@ const words: MenuWords = {
     letters: 'Lettres',
   },
   tabs: {
-    look: 'Apparence',
+    look: 'Aspect',
     sound: 'Son',
     keys: 'Touches',
     save: 'Sauvegarde',
