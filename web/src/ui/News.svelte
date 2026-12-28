@@ -1,22 +1,28 @@
 <script lang="ts">
+  import { text } from '../text'
   import { album } from '../text/album'
   import { appearance } from '../themes/appearance.svelte'
   import { inkOf } from './feats'
+  import Icon from './Icon.svelte'
   import { descend } from './motion'
   import { news } from './news.svelte'
 
   let { onopen }: { onopen: () => void } = $props()
 
-  /** How long each of them stays. */
-  const STAY_MS = 6000
+  /** How long each of them stays, counted from when the pointer last moved over it. */
+  const STAY_MS = 5000
 
   const feat = $derived(news.waiting[0])
   const Award = $derived(appearance.theme!.skins.award)
-  let held = $state(false)
+  let leave: ReturnType<typeof setTimeout>
+
+  function stay() {
+    clearTimeout(leave)
+    leave = setTimeout(() => news.next(), STAY_MS)
+  }
 
   $effect(() => {
-    if (!feat || held) return
-    const leave = setTimeout(() => news.next(), STAY_MS)
+    if (feat) stay()
     return () => clearTimeout(leave)
   })
 </script>
@@ -24,85 +30,133 @@
 <div class="place" role="status">
   {#if feat}
     {const { face, name, quip } = $derived(album.stamps[feat])}
+    {const more = $derived(news.waiting.length - 1)}
     {#key feat}
-      <button
-        type="button"
+      <div
+        class="note"
+        role="group"
         style:--ink={inkOf(feat)}
         transition:descend
-        onpointerenter={() => (held = true)}
-        onpointerleave={() => (held = false)}
-        onclick={onopen}
+        onpointermove={stay}
       >
-        <span class="stamp" aria-hidden="true"><Award {face} got /></span>
-        <span class="words">
-          <small>{album.earned}</small>
-          <strong>{name}</strong>
-          <span>{quip}</span>
-          {#if news.waiting.length > 1}
-            <small>{album.more(news.waiting.length - 1)}</small>
-          {/if}
-        </span>
-      </button>
+        <button type="button" onclick={onopen}>
+          <span class="stamp" aria-hidden="true"><Award {face} got /></span>
+          <span class="words">
+            <small>
+              {album.earned}{#if more > 0}<i>{album.more(more)}</i>{/if}
+            </small>
+            <strong>{name}</strong>
+            <span class="quip">{quip}</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          class="close"
+          aria-label={text.menu.close}
+          onclick={() => news.skip()}
+        >
+          <Icon path="M6 6l12 12M18 6L6 18" />
+        </button>
+      </div>
     {/key}
   {/if}
 </div>
 
 <style>
   .place {
+    --size: var(--notice-size, 0.62);
+
     position: fixed;
     z-index: 3;
-    /* Over the buttons that lead to the album, and away from every board */
-    top: calc(0.75rem + env(safe-area-inset-top, 0px));
-    right: 0.75rem;
+    /* Away from the tabs and from every board. Themes know where that is. */
+    top: calc(var(--notice-top, 0.5rem) + env(safe-area-inset-top, 0px));
+    right: 0.5rem;
     display: grid;
-    width: min(23rem, 100vw - 2rem);
+    width: min(23rem, 100vw - 1rem);
     pointer-events: none;
+  }
+
+  .note {
+    display: grid;
+    grid-area: 1 / 1;
+    grid-template-columns: 1fr auto;
+    border: calc(var(--line-width) * 1.5) solid var(--outline);
+    border-radius: var(--radius);
+    background: var(--background);
+    line-height: 1.25;
+    pointer-events: auto;
   }
 
   button {
     display: grid;
-    grid-area: 1 / 1;
     grid-template-columns: auto 1fr;
     align-items: center;
-    gap: 0.9rem;
-    padding: 0.7rem 0.9rem 0.7rem 0.7rem;
-    border: calc(var(--line-width) * 1.5) solid var(--outline);
-    border-radius: var(--radius);
-    background: var(--background);
-    line-height: 1.3;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.4rem 0 0.4rem 0.5rem;
+    border: 0;
+    background: none;
     text-align: start;
     cursor: pointer;
-    pointer-events: auto;
     touch-action: manipulation;
   }
 
-  /* Small enough for the corner of a page. */
+  .close {
+    grid-template-columns: auto;
+    place-content: center;
+    width: 2.75rem;
+    padding: 0;
+    color: var(--text-soft);
+  }
+
   .stamp {
-    width: 4.125rem;
-    height: 4.875rem;
+    width: calc(var(--size) * 5.5rem);
+    height: calc(var(--size) * 6.5rem);
   }
 
   .stamp > :global(*) {
-    scale: 0.75;
+    scale: var(--size);
     transform-origin: 0 0;
   }
 
   .words {
     display: grid;
-    gap: 0.15rem;
     min-width: 0;
   }
 
   small,
-  .words span {
+  .quip {
     color: var(--text-soft);
+  }
+
+  i {
+    margin-left: 0.4em;
+    font-style: normal;
   }
 
   strong {
     font: 700 1.1rem/1.25 var(--font-display);
   }
 
-  .words span {
+  .quip {
+    display: var(--notice-quip, block);
     font-size: 0.92rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .close:hover {
+      color: var(--text);
+    }
+  }
+
+  /* No taller than the title of the page. */
+  @media (max-width: 47.99rem) {
+    .place {
+      --size: 0.42;
+    }
+
+    .quip {
+      display: none;
+    }
   }
 </style>

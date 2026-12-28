@@ -17,6 +17,11 @@ class News {
     this.waiting = this.waiting.length > MANY ? [] : this.waiting.slice(1)
   }
 
+  /** The player doesn't want to read them now. The album still marks them as new. */
+  skip() {
+    this.waiting = []
+  }
+
   /** The player has opened the album. */
   read() {
     this.waiting = []

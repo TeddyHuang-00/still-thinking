@@ -423,7 +423,18 @@
   }
 
   /* So many tabs need a line of their own. */
+  /* News come below the tabs, and end above what can be bought. */
+  :global(:root:has(.window)) {
+    --notice-top: 3.3rem;
+    --notice-size: 0.42;
+    --notice-quip: none;
+  }
+
   @media (max-width: 85rem) {
+    :global(:root:has(.window > .many)) {
+      --notice-top: 6.2rem;
+    }
+
     .many {
       flex-wrap: wrap;
     }
@@ -435,6 +446,10 @@
   }
 
   @media (max-width: 71.99rem) {
+    :global(:root:has(.window nav)) {
+      --notice-top: 6.2rem;
+    }
+
     header {
       flex-wrap: wrap;
     }

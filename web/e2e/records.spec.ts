@@ -27,6 +27,45 @@ test('a new sticker is announced, and kept in the album', async ({ page }) => {
   await expect(records.locator('[data-feat="konami"]')).toContainText('???')
 })
 
+for (const [width, height, theme] of [
+  [390, 844, 'book'],
+  [390, 844, 'crt'],
+  [1000, 760, 'terminal'],
+  [1440, 900, 'terminal'],
+  [1440, 900, 'crt'],
+] as const) {
+  test(`a new sticker is in nobody's way, ${theme} ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await open(page, `/?theme=${theme}`)
+    await loadSave(page, busyGame())
+    await loadSave(page, almostSolved())
+    await cell(page, 63).click()
+    const note = page.getByRole('button', { name: /New sticker/ }).locator('..')
+    await expect(note).toBeVisible()
+    await page.waitForTimeout(500)
+    const box = (await note.boundingBox())!
+    const others = page.locator('nav button, [data-cell], main [data-upgrade]')
+    const covered = await others.evaluateAll(
+      (all, { x, y, width, height }) =>
+        all
+          .map((one) => ({ text: one.textContent, box: one.getBoundingClientRect() }))
+          .filter(
+            ({ box }) =>
+              box.width > 0 &&
+              box.left < x + width &&
+              box.right > x &&
+              box.top < y + height &&
+              box.bottom > y,
+          )
+          .map(({ text }) => text),
+      box,
+    )
+    expect(covered).toEqual([])
+    await note.getByRole('button', { name: 'Close' }).click()
+    await expect(note).toBeHidden()
+  })
+}
+
 test('nothing is given away before its time', async ({ page }) => {
   await open(page)
   await loadSave(page, almostSolved())
