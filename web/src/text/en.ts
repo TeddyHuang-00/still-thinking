@@ -719,6 +719,8 @@ export const en = {
     later: 'Later',
   },
   menu: {
+    /** Says what the button for reports does. */
+    report: 'Report a problem',
     open: 'Menu',
     close: 'Close',
     language: 'Language',
@@ -729,27 +731,6 @@ export const en = {
   fetching: {
     theme: 'Fetching the theme',
     failed: 'The theme didn’t arrive. Are you offline?',
-  },
-  /** What a new version of the game brings. */
-  news: {
-    heading: 'What’s new',
-    all: 'See what’s new',
-    next: 'Next',
-    done: 'Let’s play',
-    /** For a theme that is shown in the news. */
-    tryIt: 'Try it',
-    back: 'Change back',
-    page: (at: number, all: number) => `${at} of ${all}`,
-  },
-  report: {
-    open: 'Report a problem',
-    about:
-      'This opens a form on GitHub, where you need an account. The page you are on and your save are filled in, so that others can see just what you see.',
-    long: 'Your save is too long for a link, so it will be copied. Paste it into the form.',
-    where: 'Page',
-    version: 'Version',
-    setup: 'Setup',
-    go: 'Go to GitHub',
   },
   games,
   place: (game: GameId, number: number) => `${places[game]} #${number}`,

@@ -215,7 +215,7 @@
               </small>
             {:catch}{commit.slice(0, 7)}{/await}
           </div>
-          <Button onclick={onnews}>{text.news.all}</Button>
+          <Button onclick={onnews}>{words.news.all}</Button>
         </div>
       </section>
     {/if}

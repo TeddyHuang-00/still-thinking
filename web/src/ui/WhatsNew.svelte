@@ -2,7 +2,7 @@
   import { untrack } from 'svelte'
   import { engine } from '../engine/client.svelte'
   import { newsSince, toldTo, type News } from '../releases/news'
-  import { text } from '../text'
+  import { menuWords } from '../text/menu'
   import { day } from '../text/format'
   import { speech } from '../text/speech.svelte'
   import { RANDOM, type Offered } from '../themes'
@@ -21,7 +21,7 @@
     onclose,
   }: { since: number; list?: boolean; onclose: () => void } = $props()
 
-  const words = $derived(text.news)
+  const words = $derived(menuWords.news)
 
   let fetched = $state.raw<News[]>()
   // Without a connection, it can wait until the next visit.

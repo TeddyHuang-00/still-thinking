@@ -1,7 +1,7 @@
 import type { SaveProblem } from '../engine/protocol'
 import { problems, type Control } from './en'
 
-/** The words of the menu, and of what is about saves. */
+/** The words of the menu, of reports and news, and of what is about saves. */
 export const en = {
   theme: 'Theme',
   themes: {
@@ -46,6 +46,26 @@ export const en = {
   code: 'Source code',
   version: (number: number) => `Version ${number}`,
   commit: (short: string) => `The source code of this version, ${short}`,
+  /** What a new version of the game brings. */
+  news: {
+    heading: 'What’s new',
+    all: 'See what’s new',
+    next: 'Next',
+    done: 'Let’s play',
+    /** For a theme that is shown in the news. */
+    tryIt: 'Try it',
+    back: 'Change back',
+    page: (at: number, all: number) => `${at} of ${all}`,
+  },
+  report: {
+    about:
+      'This opens a form on GitHub, where you need an account. The page you are on and your save are filled in, so that others can see just what you see.',
+    long: 'Your save is too long for a link, so it will be copied. Paste it into the form.',
+    where: 'Page',
+    version: 'Version',
+    setup: 'Setup',
+    go: 'Go to GitHub',
+  },
   save: {
     heading: 'Your save',
     about: 'The game saves itself in this browser after every move.',

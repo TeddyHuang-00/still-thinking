@@ -114,7 +114,7 @@
   $effect(admire)
 
   const tools = $derived.by((): Tool[] => {
-    const { menu, report, records } = text
+    const { menu, records } = text
     const hasLog = phase.name === 'playing' && engine.feats && engine.feats.got.length > 0
     return [
       {
@@ -130,7 +130,7 @@
         icon: LANGUAGES,
         press: () => (dialog = 'languages'),
       },
-      { id: 'report', name: report.open, icon: PROBLEM, press: () => (dialog = 'report') },
+      { id: 'report', name: menu.report, icon: PROBLEM, press: () => (dialog = 'report') },
       ...(hasLog
         ? [
             {
@@ -234,7 +234,7 @@
       />
     {/await}
   {:else if dialog === 'report'}
-    {#await import('./ui/Report.svelte') then { default: Report }}
+    {#await withMenu(import('./ui/Report.svelte')) then { default: Report }}
       <Report
         page={pages.find(({ id }) => id === page)?.name ?? text.title}
         onclose={() => (dialog = undefined)}
@@ -245,7 +245,7 @@
       <Languages onclose={() => (dialog = undefined)} />
     {/await}
   {:else if dialog === 'changes'}
-    {#await import('./ui/WhatsNew.svelte') then { default: WhatsNew }}
+    {#await withMenu(import('./ui/WhatsNew.svelte')) then { default: WhatsNew }}
       <WhatsNew since={0} list onclose={() => (dialog = undefined)} />
     {/await}
   {:else if dialog === 'records' && engine.feats}
@@ -267,7 +267,7 @@
       <AwayDialog {absence} onclose={() => (engine.absence = undefined)} />
     {/await}
   {:else if phase.name === 'playing' && engine.view && engine.view.news < latest}
-    {#await import('./ui/WhatsNew.svelte') then { default: WhatsNew }}
+    {#await withMenu(import('./ui/WhatsNew.svelte')) then { default: WhatsNew }}
       <WhatsNew since={engine.view.news} onclose={() => engine.act({ read: latest })} />
     {/await}
   {/if}

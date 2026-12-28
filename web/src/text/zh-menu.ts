@@ -44,6 +44,24 @@ export const zh: MenuWords = {
   code: '源代码',
   version: (number) => `版本\u00a0${number}`,
   commit: (short) => `这个版本的源代码，${short}`,
+  news: {
+    heading: '有什么新东西',
+    all: '看看更新内容',
+    next: '下一个',
+    done: '开始玩',
+    tryIt: '试试看',
+    back: '换回去',
+    page: (at, all) => `${at} / ${all}`,
+  },
+  report: {
+    about:
+      '点下面的按钮会打开 GitHub 上的表单，需要有账号。你所在的页面和当前存档已经填好，别人能看到和你一模一样的局面。',
+    long: '存档太长，放不进链接，点按钮时会替你复制好，粘贴到表单里就行。',
+    where: '页面',
+    version: '版本',
+    setup: '环境',
+    go: '去 GitHub',
+  },
   save: {
     heading: '存档',
     about: '每走一步，游戏都会自动存在这个浏览器里。',

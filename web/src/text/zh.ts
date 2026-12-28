@@ -635,6 +635,7 @@ export const zh: Text = {
     later: '稍后',
   },
   menu: {
+    report: '反馈问题',
     open: '菜单',
     close: '关闭',
     language: '语言',
@@ -642,25 +643,6 @@ export const zh: Text = {
     unmute: '打开声音',
   },
   fetching: { theme: '正在取主题', failed: '主题没有取到，是不是断网了？' },
-  news: {
-    heading: '有什么新东西',
-    all: '看看更新内容',
-    next: '下一个',
-    done: '开始玩',
-    tryIt: '试试看',
-    back: '换回去',
-    page: (at, all) => `${at} / ${all}`,
-  },
-  report: {
-    open: '反馈问题',
-    about:
-      '点下面的按钮会打开 GitHub 上的表单，需要有账号。你所在的页面和当前存档已经填好，别人能看到和你一模一样的局面。',
-    long: '存档太长，放不进链接，点按钮时会替你复制好，粘贴到表单里就行。',
-    where: '页面',
-    version: '版本',
-    setup: '环境',
-    go: '去 GitHub',
-  },
   games: {
     mines: '扫雷',
     merge: '2048',

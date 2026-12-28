@@ -1,6 +1,7 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
   import { text } from '../text'
+  import { menuWords } from '../text/menu'
   import { speech } from '../text/speech.svelte'
   import Button from './Button.svelte'
   import Dialog from './Dialog.svelte'
@@ -8,7 +9,7 @@
 
   let { page, onclose }: { page: string; onclose: () => void } = $props()
 
-  const words = $derived(text.report)
+  const words = $derived(menuWords.report)
   const { phase } = engine
   const where = $derived(phase.name === 'playing' ? page : `${page} (${phase.name})`)
   const reason = phase.name === 'crashed' ? `, ${phase.reason}` : ''
@@ -31,7 +32,7 @@
   }
 </script>
 
-<Dialog heading={words.open} {onclose} long>
+<Dialog heading={text.menu.report} {onclose} long>
   {#snippet children(close)}
     <p>{words.about}</p>
     <dl>
