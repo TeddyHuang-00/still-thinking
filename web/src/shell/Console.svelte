@@ -14,9 +14,11 @@
   interface Props extends Pick<FrameProps, 'pages' | 'page' | 'onturn' | 'tools'> {
     /** Draws what stands before every command, given the folder and whether it went well. */
     mark: Snippet<[folder: string, ok: boolean]>
+    /** Whether the output is there until the player hides it. */
+    opens?: boolean
   }
 
-  let { pages, page, onturn, tools, mark }: Props = $props()
+  let { pages, page, onturn, tools, mark, opens = false }: Props = $props()
 
   /** Such screens have room for the output beside everything else. */
   const roomy = new MediaQuery('(min-width: 72rem) and (min-height: 44rem)')
@@ -24,7 +26,7 @@
 
   let prompt = $state<ReturnType<typeof Prompt>>()
   /** Whether the player wants to see the output all the time. */
-  let pinned = $state(kept.has('open'))
+  let pinned = $state(untrack(() => kept.has('open') || (opens && !kept.has('closed'))))
   /** Whether the last command had something to say. */
   let says = $state(false)
   const docked = $derived(pinned && roomy.current)
@@ -60,11 +62,14 @@
   })
 
   function toggle() {
-    if (roomy.current) pinned = !open
-    else says = !open
-    if (!open) return
-    if (!pinned) says = false
-    kept.set(pinned ? ['open'] : [])
+    const show = !open
+    if (!roomy.current) {
+      says = show
+      return
+    }
+    pinned = show
+    if (!show) says = false
+    kept.set([show ? 'open' : 'closed'])
   }
 </script>
 
@@ -76,7 +81,7 @@
   {/if}
   <div class="input">
     <div class="field">
-      <Prompt bind:this={prompt} onleave={() => (says = false)}>
+      <Prompt bind:this={prompt} told={open} onleave={() => (says = false)}>
         {#snippet mark()}
           <span class="mark">
             {#if shell.question}<b>{say.sure}</b>{:else}{@render line()}{/if}

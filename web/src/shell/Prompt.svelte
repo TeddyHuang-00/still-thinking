@@ -9,9 +9,11 @@
     mark: Snippet
     /** After the player has pressed Escape with nothing left to clear. */
     onleave?: () => void
+    /** Whether the hint is on the screen already. */
+    told?: boolean
   }
 
-  let { mark, onleave }: Props = $props()
+  let { mark, onleave, told = false }: Props = $props()
 
   let field = $state<HTMLInputElement>()
 
@@ -80,7 +82,7 @@
         bind:value={shell.draft}
         type="text"
         aria-label={say.prompt}
-        placeholder={shell.entries.length > 0 ? undefined : say.welcome}
+        placeholder={told || shell.entries.length > 0 ? undefined : say.welcome}
         autocomplete="off"
         autocapitalize="none"
         autocorrect="off"
