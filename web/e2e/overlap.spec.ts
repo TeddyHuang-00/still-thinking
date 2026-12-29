@@ -47,6 +47,18 @@ for (const theme of looks)
       expect(overlaps).toEqual([])
     })
 
+for (const theme of looks)
+  test(`a phone shows what comes in each second, ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await open(page)
+    await loadSave(page, poor())
+    await expect(page.getByRole('navigation').getByRole('button', { name: 'Sudoku' })).toBeVisible()
+    await page.goto(`/?theme=${theme}`)
+    const rates = page.locator('dd:has([data-stock]) small', { hasText: '/s' })
+    await expect(rates.first()).toBeVisible()
+    for (const rate of await rates.all()) await expect(rate).toBeInViewport({ ratio: 1 })
+  })
+
 for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
   test(`no page is wider than its window, ${path}`, async ({ page }) => {
     test.setTimeout(120_000)

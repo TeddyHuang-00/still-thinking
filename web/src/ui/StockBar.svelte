@@ -55,14 +55,14 @@
 
   strong {
     /* Four of them fit on the narrowest phones. */
-    font-size: clamp(0.95rem, 4.7vw, 1.3rem);
+    font-size: clamp(0.9rem, 4.4vw, 1.3rem);
     font-weight: 800;
   }
 
   small {
     min-height: 1.15em;
     color: var(--text-soft);
-    font-size: 0.8rem;
+    font-size: min(0.8rem, 3.1vw);
   }
 
   /* On phones there is just enough room for four amounts beside each other,
@@ -88,7 +88,7 @@
     }
 
     .many small {
-      display: none;
+      font-size: 0.7rem;
     }
   }
 
@@ -99,6 +99,10 @@
 
     .five strong {
       font-size: min(1rem, 3.4vw);
+    }
+
+    .five small {
+      font-size: min(0.7rem, 2.75vw);
     }
   }
 

@@ -92,7 +92,7 @@
   small {
     overflow: hidden;
     color: var(--text-soft);
-    font-size: 0.8rem;
+    font-size: min(0.8rem, 3.1vw);
     text-overflow: ellipsis;
   }
 
@@ -127,8 +127,13 @@
       font-size: clamp(0.95rem, 4.3vw, 1.15rem);
     }
 
-    .many :is(.line, small) {
+    .many .line {
       display: none;
+    }
+
+    .many small {
+      min-height: 1.2em;
+      font-size: 0.7rem;
     }
 
     .many svg {
@@ -155,6 +160,10 @@
 
     .five strong {
       font-size: min(1rem, 3.4vw);
+    }
+
+    .five small {
+      font-size: min(0.7rem, 2.75vw);
     }
   }
 </style>

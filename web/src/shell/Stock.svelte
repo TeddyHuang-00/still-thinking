@@ -59,7 +59,6 @@
     font-size: 1em;
   }
 
-  /* All of them at once matter more than how they change. */
   @media (max-width: 47.99rem) {
     dl {
       grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
@@ -78,8 +77,15 @@
       text-overflow: ellipsis;
     }
 
+    dd {
+      display: grid;
+      gap: 0;
+    }
+
     small {
-      display: none;
+      min-width: 0;
+      min-height: 1.25em;
+      font-size: 0.7rem;
     }
   }
 </style>
