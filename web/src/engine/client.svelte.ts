@@ -76,8 +76,8 @@ class EngineClient {
   onbought?: (upgrade: Upgrade) => void
   /** Hears of new achievements. */
   onfeat?: (feat: Feat) => void
-  /** Hears of everything that changes in a game, but not of another game. */
-  onchange?: (before: View, after: View) => void
+  /** Those who hear of everything that changes in a game, but not of another game. */
+  readonly onchange = new Set<(before: View, after: View) => void>()
   /** Whether the game was taken from another tab just now. */
   #hoards = false
   #worker?: Worker
@@ -208,7 +208,7 @@ class EngineClient {
   #show(next: View, anew = false) {
     const before = this.view
     this.view = next
-    if (before && !anew) this.onchange?.(before, next)
+    if (before && !anew) for (const hear of this.onchange) hear(before, next)
   }
 
   #follow(next: View) {

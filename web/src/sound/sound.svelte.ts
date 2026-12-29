@@ -77,9 +77,9 @@ class Sound {
     // The first touch should be heard as well, without holding up the page.
     if (!this.muted) setTimeout(() => fetchBand().catch(() => {}), FETCH_AFTER_MS)
     engine.onact.push(() => (this.#movedAt = performance.now()))
-    engine.onchange = (before, after) => {
+    engine.onchange.add((before, after) => {
       if (this.#heeded) this.#band?.hear(before, after, performance.now() - this.#movedAt)
-    }
+    })
   }
 
   /** Tells the band what to play for. Without a game there is no music. */
