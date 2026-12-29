@@ -6,10 +6,11 @@
   import { latest, newest } from '../releases/news'
   import { sound } from '../sound/sound.svelte'
   import { day } from '../text/format'
-  import { speech, withAlbum } from '../text/speech.svelte'
+  import { speech } from '../text/speech.svelte'
   import { appearance } from '../themes/appearance.svelte'
   import { RANDOM, type Choice as Look } from '../themes'
   import { previews } from '../themes/previews'
+  import { windows } from '../windows'
   import Button from './Button.svelte'
   import Choice from './Choice.svelte'
   import Dialog from './Dialog.svelte'
@@ -180,7 +181,7 @@
       <p>{words.story}</p>
       {#if engine.build}
         <section>
-          {#await withAlbum(import('./share/Share.svelte')) then { default: Share }}
+          {#await windows.share() then { default: Share }}
             <Share />
           {/await}
         </section>

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { open } from './helpers'
+import { busyGame, loadSave, open, openMenu, tabsOf } from './helpers'
 
 const theme = (page: Page) => page.locator('html').getAttribute('data-theme')
 
@@ -61,6 +61,41 @@ test('something can be seen before the game arrives', async ({ page }) => {
   arrive()
   await expect(page.locator('[data-cell="0"]')).toBeVisible()
   await expect(page.locator('#wait')).toHaveCount(0)
+})
+
+test('whatever opens on top of the page is there before anybody asks', async ({
+  page,
+  isMobile,
+}) => {
+  const asked: string[] = []
+  page.on('request', (request) => {
+    // The music comes in its own time.
+    if (!/\/(band|cues)-/.test(request.url())) asked.push(request.url())
+  })
+  await open(page)
+  await loadSave(page, busyGame({}))
+  await expect(page.getByRole('navigation').getByRole('button', { name: 'Arrows' })).toBeVisible()
+  // As a player who comes back, with everything to fetch from the start.
+  asked.length = 0
+  await page.reload()
+  // The last one of them.
+  await expect.poll(() => asked.some((url) => url.includes('/Edge-'))).toBe(true)
+  await page.waitForLoadState('networkidle')
+  asked.length = 0
+  const shut = async () => {
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
+  for (const name of ['Language', 'Feedback', 'Log']) {
+    await page.getByRole('button', { name, exact: true }).click()
+    await expect(page.getByRole('dialog', { name })).toBeVisible()
+    await shut()
+  }
+  for (const tab of tabsOf(isMobile)) {
+    await openMenu(page, tab)
+    await shut()
+  }
+  expect(asked).toEqual([])
 })
 
 test.describe('with a cache of its own', () => {

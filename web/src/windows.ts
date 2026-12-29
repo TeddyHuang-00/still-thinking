@@ -1,0 +1,56 @@
+import { newest } from './releases/news'
+import { languages, withAlbum, withMenu } from './text/speech.svelte'
+
+/**
+ * What opens on top of the page, those first that are likely to open first. The game
+ * starts without them, and they arrive while the player plays.
+ */
+export const windows = {
+  menu: () => withMenu(import('./ui/Menu.svelte')),
+  languages: () => withMenu(import('./ui/Languages.svelte')),
+  report: () => withMenu(import('./ui/Report.svelte')),
+  records: () => withAlbum(import('./ui/Records.svelte')),
+  news: () => withAlbum(import('./ui/News.svelte')),
+  share: () => withAlbum(import('./ui/share/Share.svelte')),
+  changes: () =>
+    withMenu(Promise.all([import('./ui/WhatsNew.svelte'), newest()])).then(([it]) => it),
+  away: () => import('./ui/AwayDialog.svelte'),
+  reminder: () => withMenu(import('./ui/Reminder.svelte')),
+  versus: () => withMenu(import('./ui/Versus.svelte')),
+  fetching: () => import('./ui/Fetching.svelte'),
+  edge: () => import('./ui/Edge.svelte'),
+}
+
+/** Waits until neither the player nor the page keeps the browser busy. */
+const idle = () =>
+  new Promise((resolve) => {
+    // Safari can't tell.
+    if ('requestIdleCallback' in window) requestIdleCallback(resolve, { timeout: 2000 })
+    else setTimeout(resolve, 200)
+  })
+
+/** Whether the player has asked for as few bytes as possible. */
+const isSparing = () =>
+  (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true
+
+/** The names of the languages have letters that the one in use may do without. */
+function fetchLetters() {
+  const { fontFamily, fontWeight } = getComputedStyle(document.body)
+  return document.fonts.load(`${fontWeight} 1em ${fontFamily}`, Object.values(languages).join(''))
+}
+
+let begun = false
+
+/**
+ * Fetches all of them, one after the other, so that each opens at once. Without a
+ * connection, they are fetched when they are needed.
+ */
+export async function fetchAhead() {
+  if (begun || isSparing()) return
+  begun = true
+  for (const fetchOne of Object.values(windows)) {
+    await idle()
+    await fetchOne()
+  }
+  await fetchLetters()
+}

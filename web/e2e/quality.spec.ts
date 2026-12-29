@@ -268,6 +268,10 @@ test('the first load is under 355 kB', async ({ page }) => {
       response.body().then((body) => gzipSync(body).length),
     )
   })
+  // Then nothing is fetched before it is needed.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true } })
+  })
   // Not with `open`, because newcomers get to see the picture cards as well.
   await page.goto('/')
   await expect(page.getByRole('dialog')).toBeVisible()

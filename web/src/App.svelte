@@ -18,7 +18,7 @@
   import { restart } from './renew'
   import { sound } from './sound/sound.svelte'
   import { text } from './text'
-  import { speech, withAlbum, withMenu } from './text/speech.svelte'
+  import { speech } from './text/speech.svelte'
   import { appearance } from './themes/appearance.svelte'
   import type { Tool } from './themes/types'
   import Button from './ui/Button.svelte'
@@ -32,6 +32,7 @@
   import { admire, listen, print } from './ui/secrets'
   import { soldOn } from './ui/shop'
   import { update } from './ui/update.svelte'
+  import { fetchAhead, windows } from './windows'
 
   const SPEAKER = 'M4 9.5h3.5L12 5.5v13l-4.5-4H4z'
   const SOUNDING = `${SPEAKER}M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11`
@@ -166,10 +167,11 @@
     if (news.waiting.length > 0) announced = true
   })
 
-  // By the time that the player opens a page, it should be there.
+  // By the time that the player opens something, it should be there.
   $effect(() => {
     if (!engine.offers) return
     for (const { id } of pages) if (id !== 'mines') load(id).catch(() => {})
+    fetchAhead().catch(() => {})
   })
 </script>
 
@@ -226,7 +228,7 @@
   </Frame>
 
   {#if dialog === 'menu'}
-    {#await withMenu(import('./ui/Menu.svelte')) then { default: Menu }}
+    {#await windows.menu() then { default: Menu }}
       <Menu
         onclose={() => dialog === 'menu' && (dialog = undefined)}
         oncompare={() => (undecided = false)}
@@ -234,7 +236,7 @@
       />
     {/await}
   {:else if dialog === 'report' || dialog === 'words'}
-    {#await withMenu(import('./ui/Report.svelte')) then { default: Report }}
+    {#await windows.report() then { default: Report }}
       <Report
         page={pages.find(({ id }) => id === page)?.name ?? text.title}
         first={dialog === 'words' ? 'words' : 'problem'}
@@ -242,52 +244,52 @@
       />
     {/await}
   {:else if dialog === 'languages'}
-    {#await withMenu(import('./ui/Languages.svelte')) then { default: Languages }}
+    {#await windows.languages() then { default: Languages }}
       <Languages
         onclose={() => dialog === 'languages' && (dialog = undefined)}
         onsuggest={() => (dialog = 'words')}
       />
     {/await}
   {:else if dialog === 'changes'}
-    {#await withMenu(import('./ui/WhatsNew.svelte')) then { default: WhatsNew }}
+    {#await windows.changes() then { default: WhatsNew }}
       <WhatsNew since={0} list onclose={() => (dialog = undefined)} />
     {/await}
   {:else if dialog === 'records' && engine.feats}
-    {#await withAlbum(import('./ui/Records.svelte')) then { default: Records }}
+    {#await windows.records() then { default: Records }}
       <Records onclose={() => (dialog = undefined)} />
     {/await}
   {:else if edge.reached}
-    {#await import('./ui/Edge.svelte') then { default: Edge }}
+    {#await windows.edge() then { default: Edge }}
       <Edge onclose={() => (edge.reached = false)} />
     {/await}
   {:else if engine.file.is === 'differs' && !undecided}
     {const file = $derived(engine.file)}
-    {#await withMenu(import('./ui/Versus.svelte')) then { default: Versus }}
+    {#await windows.versus() then { default: Versus }}
       <Versus state={file} onclose={() => (undecided = true)} />
     {/await}
   {:else if engine.absence && engine.absence.seconds > REPORT_AFTER && earned}
     {const absence = $derived(engine.absence)}
-    {#await import('./ui/AwayDialog.svelte') then { default: AwayDialog }}
+    {#await windows.away() then { default: AwayDialog }}
       <AwayDialog {absence} onclose={() => (engine.absence = undefined)} />
     {/await}
   {:else if phase.name === 'playing' && engine.view && engine.view.news < latest}
-    {#await withMenu(import('./ui/WhatsNew.svelte')) then { default: WhatsNew }}
+    {#await windows.changes() then { default: WhatsNew }}
       <WhatsNew since={engine.view.news} onclose={() => engine.act({ read: latest })} />
     {/await}
   {/if}
 
   {#if appearance.fetching !== undefined || appearance.failed}
-    {#await import('./ui/Fetching.svelte') then { default: Fetching }}<Fetching />{/await}
+    {#await windows.fetching() then { default: Fetching }}<Fetching />{/await}
   {/if}
 
   {#if phase.name === 'playing' && engine.build && mayRemind}
-    {#await withMenu(import('./ui/Reminder.svelte')) then { default: Reminder }}
+    {#await windows.reminder() then { default: Reminder }}
       <Reminder />
     {/await}
   {/if}
 
   {#if news.waiting.length > 0 || announced}
-    {#await withAlbum(import('./ui/News.svelte')) then { default: News }}
+    {#await windows.news() then { default: News }}
       <News onopen={() => (dialog = 'records')} />
     {/await}
   {/if}
