@@ -1,4 +1,4 @@
-/* Small copies with only the characters that the game uses. See `scripts/fonts.mjs`. A
+/* Small copies with only the characters that the game uses. See `fonts.ts`. A
    little narrower than usual, so that lines hold as much as in the other themes. */
 
 @font-face {

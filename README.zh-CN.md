@@ -55,7 +55,7 @@ pnpm e2e                   # 在真实的浏览器里测试整个游戏
 | `web/src/sound`    | 合成器、音效和音乐                   |
 | `web/src/text`     | 各种语言的全部文字                   |
 
-改了中文、日文或韩文文字之后，要用 `pnpm fonts` 重新生成精简字体。`pnpm brand` 绘制其他网站展示这款游戏时用的图片，`pnpm pages` 生成各种语言的网页。
+构建时会按游戏里实际用到的文字自动生成精简字体，改完文字不用另外处理。`pnpm brand` 绘制其他网站展示这款游戏时用的图片，`pnpm pages` 生成各种语言的网页。
 
 推送到 `main` 的内容会先经过检查，再由[工作流](.github/workflows/site.yml)自动发布。
 

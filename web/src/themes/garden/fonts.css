@@ -1,4 +1,4 @@
-/* A small copy with only the characters that the game uses. See `scripts/fonts.mjs`. Its
+/* A small copy with only the characters that the game uses. See `fonts.ts`. Its
    multiplication sign is an empty box, so that one comes from the next typeface. */
 
 @font-face {

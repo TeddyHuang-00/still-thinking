@@ -55,7 +55,7 @@ pnpm e2e                   # the whole game in real browsers
 | `web/src/sound`    | The synthesiser, the effects and the music       |
 | `web/src/text`     | All wording, in each language                    |
 
-`pnpm fonts` makes the small copies of the fonts again, which is needed after changing Chinese, Japanese or Korean text. `pnpm brand` draws the pictures that other sites show for the game, and `pnpm pages` writes the page that each language has.
+Building the game also makes small copies of the fonts, with only the letters that its texts use. `pnpm brand` draws the pictures that other sites show for the game, and `pnpm pages` writes the page that each language has.
 
 Whatever lands on `main` is checked and then published by [a workflow](.github/workflows/site.yml).
 

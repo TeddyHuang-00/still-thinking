@@ -1,6 +1,5 @@
 import { globSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { games } from '../engine/games'
 import { sheets } from '../ui/feats'
 import type { Text } from './en'
 import type { Album } from './en/album'
@@ -32,12 +31,6 @@ const words = Object.fromEntries(
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const written = (language: Language, ...parts: (keyof Words)[]) =>
   parts.map((part) => read(`./${language}/${part}.ts`)).join('')
-const news = globSync('src/releases/*/news.ts').map((path) => readFileSync(path, 'utf8'))
-const told = (language: Language) =>
-  news
-    .flatMap((one) => one.match(new RegExp(`\\b${language}: (\\{[^}]*\\}|'[^'\\n]*')`, 'g')) ?? [])
-    .join('')
-
 const LETTERS = /[\u3000-\u9fff\uac00-\ud7a3\uff00-\uffef]/g
 
 test('the game speaks the first language of the device that it knows', () => {
@@ -63,23 +56,6 @@ test('numbers and times are written the way each language does', () => {
     expect(some, language).toEqual(samples[language])
   }
   setLanguage('en', words.en.index.style)
-})
-
-test.each(
-  lettered.flatMap((language) =>
-    (
-      [
-        ['book', ['index', 'later', 'album', 'menu']],
-        ['crt', ['index', 'later', 'album', 'menu', 'shell']],
-        ['cosy', ['index', 'later', 'album', 'menu', 'plain']],
-      ] as [string, (keyof Words)[]][]
-    ).map(([theme, parts]) => ({ language, theme, parts })),
-  ),
-)('$theme has every letter that it needs for $language', ({ language, theme, parts }) => {
-  const has = new Set(read(`../themes/${theme}/fonts/${language}.txt`))
-  const needed = (written(language, ...parts) + told(language)).match(LETTERS)
-  const missing = [...new Set(needed)].filter((letter) => !has.has(letter))
-  expect(missing.join(''), 'run `pnpm fonts`').toBe('')
 })
 
 /** The characters that the fonts of a theme are used for. */
@@ -154,19 +130,6 @@ function* said(part: unknown, path = ''): Generator<[path: string, text: string]
     for (const [key, one] of Object.entries(part)) yield* said(one, `${path}.${key}`)
   }
 }
-
-test.each(lettered)('captions and stamps on film have every letter they need: %s', (language) => {
-  const { index, later } = words[language]
-  const has = new Set(read(`../themes/film/fonts/${language}.txt`))
-  const stamped = [
-    ...games.flatMap((game) => [index.place(game, 1), index.games[game]]),
-    ...[...said(index), ...said(later)]
-      .filter(([path]) => /\.(stamp|hung)$/.test(path) && !path.includes('modes'))
-      .map(([, text]) => text),
-  ]
-  const missing = [...new Set(stamped.join('').match(LETTERS))].filter((letter) => !has.has(letter))
-  expect(missing.join(''), 'run `pnpm fonts`').toBe('')
-})
 
 /** Words that only those know who write code or talk to machines a lot. */
 const trade: Record<Language, RegExp> = {

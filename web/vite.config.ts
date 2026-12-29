@@ -3,6 +3,7 @@ import { globSync } from 'node:fs'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
+import { fonts } from './fonts.ts'
 
 /** The state of the source that a build comes from. */
 function commit(): string {
@@ -27,7 +28,7 @@ export default defineConfig({
   base: './',
   // The same game once for each language, so that search engines find it in all of them.
   build: { rolldownOptions: { input: globSync('{index,*/index}.html', { exclude: ['dist'] }) } },
-  plugins: [svelte(), signed],
+  plugins: [fonts(), svelte(), signed],
   worker: { format: 'es' },
   test: { include: ['src/**/*.test.ts'] },
 })

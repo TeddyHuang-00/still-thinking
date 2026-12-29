@@ -75,6 +75,13 @@ jobs:
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      # Small copies of the fonts. New texts start from the last ones, and only those fonts are
+      # made again that need another letter.
+      - uses: actions/cache@v6.1.0
+        with:
+          path: web/node_modules/.cache/fonts
+          key: fonts-${{ hashFiles('web/fonts.ts', 'web/pnpm-lock.yaml', 'web/src/text/**', 'web/src/releases/**') }}
+          restore-keys: fonts-
       - run: pnpm build
       - run: pnpm check
       - run: pnpm test

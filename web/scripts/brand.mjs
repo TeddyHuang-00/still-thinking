@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { createServer } from 'vite'
+import { fonts } from '../fonts.ts'
 import { words } from './pages/words.mjs'
 
 const file = (path) => new URL(`../${path}`, import.meta.url)
@@ -26,7 +27,7 @@ const server = await createServer({
   server: { middlewareMode: true },
   logLevel: 'error',
   // Styles come along with each piece, because there is no page to collect them.
-  plugins: [svelte({ configFile: false, compilerOptions: { css: 'injected' } })],
+  plugins: [fonts(), svelte({ configFile: false, compilerOptions: { css: 'injected' } })],
 })
 const { render } = await server.ssrLoadModule('svelte/server')
 const { default: book } = await server.ssrLoadModule('/src/themes/book/index.ts')

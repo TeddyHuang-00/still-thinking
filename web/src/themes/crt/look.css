@@ -1,4 +1,4 @@
-/* Small copies with only the characters that the game uses. See `scripts/fonts.mjs`. */
+/* Small copies with only the characters that the game uses. See `fonts.ts`. */
 
 @font-face {
   font-family: 'Still Thinking Screen';
