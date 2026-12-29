@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Absence, Stock, Upgrade } from '../engine/protocol'
   import { text } from '../text'
+  import { appearance } from '../themes/appearance.svelte'
   import Button from './Button.svelte'
   import BuyAll from './BuyAll.svelte'
   import Dialog from './Dialog.svelte'
@@ -11,6 +12,7 @@
   let { absence, onclose }: { absence: Absence; onclose: () => void } = $props()
 
   const words = $derived(text.away)
+  const Greeting = $derived(appearance.theme!.layout?.greeting)
   const changed = $derived(
     (Object.keys(absence.earned) as (keyof Stock)[]).filter((name) => absence.earned[name] > 0),
   )
@@ -23,6 +25,7 @@
 
 <Dialog heading={words.heading} {onclose}>
   {#snippet children(close)}
+    {#if Greeting}<Greeting />{/if}
     <p>{words.about(absence.seconds, absence.worked)}</p>
     {#if absence.editions > 0}<p>{words.versions(absence.editions)}</p>{/if}
     <dl>

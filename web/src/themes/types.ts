@@ -31,10 +31,11 @@ export interface Theme {
   }
   palettes: Record<string, Palette>
   /**
-   * For a theme of several styles, with an option called `style`: the palettes of all but
-   * the usual one, under the same names as above.
+   * For a theme of several styles: the palettes of all but the usual one, under the same
+   * names as above. The option that picks one is called `style`, or else what `styledBy` says.
    */
   styles?: Record<string, Record<string, Palette>>
+  styledBy?: string
   /** The palette for players who haven't picked one. */
   usual: (device: Scheme) => string
   /** What players may change about it. */
@@ -84,6 +85,8 @@ export interface Palette {
   danger: string
   /** Each game has its own colour, and one that is readable on top of it. */
   games: Record<GameId, { accent: string; onAccent: string }>
+  /** Variables that only the styles of the theme itself know about, with their dashes. */
+  own?: Record<string, string>
 }
 
 export interface Layout {
@@ -93,6 +96,10 @@ export interface Layout {
   desk: Component<DeskProps>
   /** Whether the other pages lie in panes too, each with its title. */
   panes?: boolean
+  /** What lies around each of the bots' boards. */
+  channel?: Component<{ at: number; children: Snippet }>
+  /** Somebody who tells what has happened while the player was away. */
+  greeting?: Component
 }
 
 export interface PageLink {

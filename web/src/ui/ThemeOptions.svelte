@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte'
   import { appearance } from '../themes/appearance.svelte'
   import Choice from './Choice.svelte'
+  import Portraits from './Portraits.svelte'
   import Slider from './Slider.svelte'
   import Switch from './Switch.svelte'
 
@@ -59,6 +60,15 @@
           onchange={(amount) => appearance.change(id, amount)}
         />
       </div>
+    {:else if option.pictures}
+      <Portraits
+        legend={name}
+        options={of!}
+        pictures={option.pictures}
+        credit={option.credit}
+        value={value as string}
+        onchoose={(one) => appearance.change(id, one)}
+      />
     {:else}
       <Choice
         legend={name}

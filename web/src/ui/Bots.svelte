@@ -23,6 +23,7 @@
   let { game, boards, picture, read = (key) => key, notes, children }: Props = $props()
 
   const id = $props.id()
+  const Channel = $derived(appearance.theme!.layout?.channel)
 
   let list = $state<HTMLElement>()
   let artist = $state.raw<Miniaturist>()
@@ -66,7 +67,11 @@
       </p>{/if}
     <div class="boards" aria-hidden="true" bind:this={list}>
       {#each boards, at (at)}
-        <canvas {@attach drawn(at)} in:arrive></canvas>
+        {#if Channel}
+          <div in:arrive><Channel {at}><canvas {@attach drawn(at)}></canvas></Channel></div>
+        {:else}
+          <canvas {@attach drawn(at)} in:arrive></canvas>
+        {/if}
       {/each}
     </div>
     {@render children?.()}
@@ -105,8 +110,13 @@
     gap: 0.75rem;
   }
 
-  canvas {
+  .boards > * {
     width: calc((100% - (var(--most) - 1) * 0.75rem) / var(--most));
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
     aspect-ratio: 1;
     /* Shows which bots run on Charge. */
     outline: 3px solid var(--current, transparent);

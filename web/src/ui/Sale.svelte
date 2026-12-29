@@ -38,6 +38,9 @@
           : '',
   )
 
+  /** The game that makes most of what it costs, or only the first. */
+  const currency = $derived(madeBy[costs(price)[0]!])
+
   const queue = $derived(engine.queue)
   const hasRoom = $derived(queue && queue.upgrades.length < queue.slots)
   const queued = $derived(queue?.upgrades.includes(offer.upgrade) ?? false)
@@ -58,6 +61,8 @@
   type="button"
   class={['sale', { tool: offer.tool, dear: !offer.affordable, queued }]}
   data-upgrade={offer.upgrade}
+  style:--currency="var(--{currency}-accent, var(--text))"
+  style:--on-currency="var(--{currency}-on-accent, var(--background))"
   aria-disabled={!offer.affordable && !queued && !hasRoom}
   onclick={choose}
 >

@@ -79,8 +79,8 @@ class Appearance {
   /** Up to the theme until the player picks one. */
   mode = $derived(this.#chosen ?? this.theme?.usual(this.#device) ?? '')
   palette = $derived.by(() => {
-    const { palettes, styles } = this.theme ?? {}
-    return ((styles && styles[String(this.option('style'))]) ?? palettes)?.[this.mode]
+    const { palettes, styles, styledBy = 'style' } = this.theme ?? {}
+    return ((styles && styles[String(this.option(styledBy))]) ?? palettes)?.[this.mode]
   })
   /** What can be changed about the theme is called. Only with the words of the menu. */
   names = $derived.by((): Names => {
@@ -196,11 +196,12 @@ class Appearance {
     const { data, variables } = marks(this.theme.options ?? {}, (id) => this.option(id))
     for (const id of this.#left.data) if (!(id in data)) delete root.dataset[id]
     for (const name of this.#left.variables) {
-      if (!(name in variables)) root.style.removeProperty(name)
+      if (!(name in variables || name in tokens)) root.style.removeProperty(name)
     }
     Object.assign(root.dataset, data)
     for (const [name, value] of Object.entries(variables)) root.style.setProperty(name, value)
-    this.#left = { data: Object.keys(data), variables: Object.keys(variables) }
+    const own = Object.keys(this.palette!.own ?? {})
+    this.#left = { data: Object.keys(data), variables: [...Object.keys(variables), ...own] }
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background)
   }
 }

@@ -8,7 +8,7 @@ import type { Palette, Theme } from './types'
  */
 export function cssVariables(
   theme: Theme,
-  { games, fonts = theme.fonts, ...palette }: Palette,
+  { games, own, fonts = theme.fonts, ...palette }: Palette,
   language: Language,
 ): Record<string, string> {
   const system = systemFonts(language)
@@ -36,5 +36,5 @@ export function cssVariables(
     variables[`--${game}-accent`] = colours.accent
     variables[`--${game}-on-accent`] = colours.onAccent
   }
-  return variables
+  return { ...variables, ...own }
 }

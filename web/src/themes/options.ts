@@ -8,7 +8,15 @@ export type Option = {
   | { is: 'switch'; usual: () => boolean }
   /** From 0 to 1. */
   | { is: 'amount'; usual: () => number }
-  | { is: 'choice'; of: readonly string[]; usual: () => string }
+  | {
+      is: 'choice'
+      of: readonly string[]
+      usual: () => string
+      /** Files with a small picture of each, which say more than names. */
+      pictures?: (one: string) => string
+      /** Who made the pictures and on what terms, with a file of the repository about it. */
+      credit?: { names: string; file: string }
+    }
 )
 
 export type Value = boolean | number | string
