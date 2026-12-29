@@ -30,10 +30,14 @@
 
   let console = $state<ReturnType<typeof Console>>()
   let searching = $state(false)
+  let scrollY = $state(0)
+  let stockHeight = $state(0)
 
   const panes = $derived(menuWords.looks.editor.panes)
   const inIslands = $derived(appearance.option('style') === 'islands')
   const sides = $derived(playing && wide.current)
+  /** Whether the tabs have taken the place of the amounts above them. */
+  const scrolled = $derived(scrollY > stockHeight / 2)
   const accent = (id: PageLink['id']) =>
     id === 'progress' ? 'var(--text-soft)' : `var(--${id}-accent)`
   const rate = (id: PageLink['id']) => {
@@ -51,10 +55,13 @@
   }
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} bind:scrollY />
 
 <div
-  class={['bench', { playing, sides, solo: page === 'progress' || !playing, gone: stage.gone }]}
+  class={[
+    'bench',
+    { playing, sides, solo: page === 'progress' || !playing, gone: stage.gone, scrolled },
+  ]}
   style:--tint={accent(page)}
   style:--rows={pages.length + 2}
   style:--explorer={views.isOpen('explorer') ? undefined : 'var(--head)'}
@@ -180,7 +187,11 @@
         {/snippet}
       </Console>
     </footer>
-    <section class={['stock', { much: known.length > 4 }]} aria-label={say.about.stock}>
+    <section
+      class={['stock', { much: known.length > 4 }]}
+      aria-label={say.about.stock}
+      bind:clientHeight={stockHeight}
+    >
       <span class="branch" aria-hidden="true">
         <Glyph name="branch" />v{engine.build?.edition ?? 1}
       </span>
@@ -204,9 +215,9 @@
     display: grid;
     grid-template:
       'title tools' auto
-      'tabs tabs' auto
       'stock stock' auto
       'warning warning' auto
+      'tabs tabs' auto
       'main main' 1fr
       'panel panel' auto
       / minmax(0, 1fr) auto;
@@ -518,8 +529,7 @@
   .stock {
     grid-area: stock;
     min-width: 0;
-    padding: 0.45rem 0.9rem;
-    background: var(--surface);
+    padding: 0.2rem 0.9rem 0.35rem;
   }
 
   .branch {
@@ -530,6 +540,8 @@
     grid-area: main;
     min-width: 0;
     padding: 0.5rem;
+    /* What the open tab holds, and nothing else. */
+    background: var(--surface);
   }
 
   footer {
@@ -612,8 +624,13 @@
     }
   }
 
-  :global(:root:has(.bench)) {
+  /* News cover the amounts for a moment, but never the tabs. */
+  :global(:root:has(.bench.scrolled)) {
     --notice-top: 6.4rem;
+  }
+
+  :global(:root:has(.bench)) {
+    --notice-top: 2.9rem;
     --notice-size: 0.42;
     --notice-quip: none;
   }
