@@ -58,7 +58,7 @@ const upgrades: Record<Upgrade, Sold> = {
       'Mittlere Felder, für dich und die Agenten',
       'Große Felder, für dich und die Agenten',
       'Riesige Felder, für dich und die Agenten',
-      'Expertenfelder: 16 × 30 mit 99 Minen',
+      'Expertenfelder (16 × 30), für dich und die Agenten',
     ),
     tip: 'Wähl die Größe unter deinem Feld. Weiter unten wählst du sie für die Agenten.',
   },
@@ -121,7 +121,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeGrid: {
     name: '5 × 5 Felder',
-    effect: () => 'Platz für weit höhere Kacheln',
+    effect: () => 'Weit höhere Kacheln, für dich und die Agenten',
     tip: 'Dein nächstes Brett hat 25 Felder. Auch die Agenten wechseln, sobald sie ein neues beginnen.',
   },
   mergeUndo: {
@@ -147,7 +147,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeSeeds: {
     name: 'Größere Kacheln',
-    effect: (now, next) => `Beginne mit ${2 ** (next + 1)} statt ${2 ** (now + 1)}`,
+    effect: (now, next) =>
+      `Du und die Agenten beginnt mit ${2 ** (next + 1)} statt ${2 ** (now + 1)}`,
     tip: 'Alle Kacheln haben sich verdoppelt, und neue fangen ab jetzt höher an.',
   },
   mergeRescue: {
@@ -173,10 +174,13 @@ const upgrades: Record<Upgrade, Sold> = {
   towerDesk: { name: 'Hanoi öffnen', effect: () => 'Ein neues Spiel, das Chips bringt' },
   towerCrew: { name: crewName, effect: crew },
   towerPace: { name: paceName, effect: pace },
-  towerDisks: { name: 'Höhere Türme', effect: (now, next) => `${now} → ${next} Scheiben` },
+  towerDisks: {
+    name: 'Höhere Türme',
+    effect: (now, next) => `${now} → ${next} Scheiben, für dich und die Agenten`,
+  },
   towerPeg: {
     name: 'Vierter Stab',
-    effect: () => 'Weit weniger Züge für hohe Türme',
+    effect: () => 'Weit weniger Züge, für dich und die Agenten',
     tip: 'Dein nächster Turm hat einen Stab mehr. 10 Scheiben brauchen 49 Züge statt 1023.',
   },
   towerUndo: {
@@ -197,7 +201,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   towerGrip: {
     name: 'Stapelverarbeitung',
-    effect: (_, next) => `Bewegt ${next} Scheiben auf einmal`,
+    effect: (_, next) => `Du und die Agenten bewegt ${next} Scheiben auf einmal`,
     tip: 'Ab dem nächsten Turm reisen Scheiben in Blöcken. Deine Agenten machen es genauso.',
   },
   towerHelper: {
@@ -230,7 +234,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeCourt: {
     name: 'Größere Gehege',
-    effect: (now, next) => `${now} × ${now} → ${next} × ${next} Kästchen`,
+    effect: (now, next) => `${now} × ${now} → ${next} × ${next} Kästchen, für dich und die Agenten`,
     tip: 'Ab dem nächsten Lauf ist mehr Platz, und jeder Bissen bringt mehr.',
   },
   snakeSpeed: {
@@ -240,7 +244,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeFood: {
     name: 'Nachschlag',
-    effect: (_, next) => `${next + 1} Stück Futter auf einmal`,
+    effect: (_, next) => `${next + 1} Stück Futter auf einmal in deinem Gehege`,
     tip: 'Es liegt jetzt mehr Futter herum, der nächste Bissen ist also nie weit.',
   },
   snakeGold: {
@@ -486,9 +490,9 @@ const upgrades: Record<Upgrade, Sold> = {
   nonogramSizes: {
     name: 'Größere Bilder',
     effect: levels(
-      '8 × 8, mit neuen Reihen zum Aufhängen',
-      '10 × 10, mit neuen Reihen zum Aufhängen',
-      '15 × 15, mit einer neuen Reihe zum Aufhängen',
+      '8 × 8 für dich und die Agenten, mit neuen Reihen zum Aufhängen',
+      '10 × 10 für dich und die Agenten, mit neuen Reihen zum Aufhängen',
+      '15 × 15 für dich und die Agenten, mit einer neuen Reihe zum Aufhängen',
     ),
     tip: 'Wähl die Größe unter dem Feld. Große Bilder bringen weit mehr.',
   },

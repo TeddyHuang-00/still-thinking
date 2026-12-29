@@ -57,7 +57,7 @@ const upgrades: Record<Upgrade, Sold> = {
       'Grilles moyennes, pour toi et tes agents',
       'Grandes grilles, pour toi et tes agents',
       'Grilles énormes, pour toi et tes agents',
-      'Grilles expertes : 16 × 30, avec 99 mines',
+      'Grilles expertes (16 × 30), pour toi et tes agents',
     ),
     tip: 'Choisis la taille sous ta grille. Tes agents ont leur propre choix plus bas.',
   },
@@ -122,7 +122,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeGrid: {
     name: 'Grille de 5 × 5',
-    effect: () => 'De la place pour des tuiles bien plus hautes',
+    effect: () => 'Des tuiles bien plus hautes, pour toi et tes agents',
     tip: 'Ta prochaine grille a 25 cases. Les agents changent aussi, dès qu’ils en commencent une.',
   },
   mergeUndo: {
@@ -148,7 +148,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeSeeds: {
     name: 'Tuiles plus grosses',
-    effect: (now, next) => `Commence avec des ${2 ** (next + 1)} au lieu de ${2 ** (now + 1)}`,
+    effect: (now, next) =>
+      `Tu commences avec des ${2 ** (next + 1)} au lieu de ${2 ** (now + 1)}, tes agents aussi`,
     tip: 'Toutes les tuiles viennent de doubler, et les nouvelles partent désormais de plus haut.',
   },
   mergeRescue: {
@@ -174,10 +175,13 @@ const upgrades: Record<Upgrade, Sold> = {
   towerDesk: { name: 'Ouvrir Hanoï', effect: () => 'Un nouveau jeu, qui rapporte des puces' },
   towerCrew: { name: crewName, effect: crew },
   towerPace: { name: paceName, effect: pace },
-  towerDisks: { name: 'Tours plus hautes', effect: (now, next) => `${now} → ${next} disques` },
+  towerDisks: {
+    name: 'Tours plus hautes',
+    effect: (now, next) => `${now} → ${next} disques, pour toi et tes agents`,
+  },
   towerPeg: {
     name: 'Quatrième piquet',
-    effect: () => 'Beaucoup moins de coups pour les hautes tours',
+    effect: () => 'Beaucoup moins de coups, pour toi et tes agents',
     tip: 'Ta prochaine tour a un piquet de plus. 10 disques prennent 49 coups au lieu de 1023.',
   },
   towerUndo: {
@@ -198,7 +202,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   towerGrip: {
     name: 'Traitement par lots',
-    effect: (_, next) => `Déplace ${next} disques à la fois`,
+    effect: (_, next) => `Tu déplaces ${next} disques à la fois, tes agents aussi`,
     tip: 'Dès la prochaine tour, les disques voyagent par blocs. Tes agents font pareil.',
   },
   towerHelper: {
@@ -231,7 +235,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeCourt: {
     name: 'Terrains plus grands',
-    effect: (now, next) => `${now} × ${now} → ${next} × ${next} cases`,
+    effect: (now, next) => `${now} × ${now} → ${next} × ${next} cases, pour toi et tes agents`,
     tip: 'Dès la prochaine partie, il y a plus de place, et chaque bouchée rapporte plus.',
   },
   snakeSpeed: {
@@ -241,7 +245,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeFood: {
     name: 'Du rab',
-    effect: (_, next) => `${next + 1} bouchées à la fois sur le terrain`,
+    effect: (_, next) => `${next + 1} bouchées à la fois sur ton terrain`,
     tip: 'Il y a maintenant plus à manger, la prochaine bouchée n’est donc jamais loin.',
   },
   snakeGold: {
@@ -485,9 +489,9 @@ const upgrades: Record<Upgrade, Sold> = {
   nonogramSizes: {
     name: 'Images plus grandes',
     effect: levels(
-      '8 × 8, avec de nouvelles séries à accrocher',
-      '10 × 10, avec de nouvelles séries à accrocher',
-      '15 × 15, avec une nouvelle série à accrocher',
+      '8 × 8 pour toi et tes agents, avec de nouvelles séries à accrocher',
+      '10 × 10 pour toi et tes agents, avec de nouvelles séries à accrocher',
+      '15 × 15 pour toi et tes agents, avec une nouvelle série à accrocher',
     ),
     tip: 'Choisis la taille sous la grille. Les grandes images rapportent bien plus.',
   },

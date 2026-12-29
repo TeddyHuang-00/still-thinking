@@ -64,7 +64,7 @@ const upgrades: Record<Upgrade, Sold> = {
       'Medium boards, for you and your agents',
       'Large boards, for you and your agents',
       'Huge boards, for you and your agents',
-      'Expert boards: 16 by 30, with 99 mines',
+      'Expert boards (16 by 30), for you and your agents',
     ),
     tip: 'Pick the size below your board. Your agents have their own choice further down.',
   },
@@ -129,7 +129,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeGrid: {
     name: '5 × 5 board',
-    effect: () => 'Room for far higher tiles',
+    effect: () => 'Far higher tiles, for you and your agents',
     tip: 'Your next board has 25 cells. Agents switch too, as they start new boards.',
   },
   mergeUndo: {
@@ -151,7 +151,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeSeeds: {
     name: 'Bigger tiles',
-    effect: (now, next) => `Start with ${2 ** (next + 1)}s instead of ${2 ** (now + 1)}s`,
+    effect: (now, next) =>
+      `You and your agents start with ${2 ** (next + 1)}s instead of ${2 ** (now + 1)}s`,
     tip: 'Every tile just doubled, and new ones start higher from now on.',
   },
   mergeRescue: {
@@ -177,10 +178,13 @@ const upgrades: Record<Upgrade, Sold> = {
   towerDesk: { name: 'Open Hanoi', effect: () => 'A new game, which pays chips' },
   towerCrew: { name: 'Deploy an agent', effect: crew },
   towerPace: { name: 'Faster agents', effect: pace },
-  towerDisks: { name: 'Taller towers', effect: (now, next) => `${now} → ${next} disks` },
+  towerDisks: {
+    name: 'Taller towers',
+    effect: (now, next) => `${now} → ${next} disks, for you and your agents`,
+  },
   towerPeg: {
     name: 'Fourth peg',
-    effect: () => 'Far fewer moves for tall towers',
+    effect: () => 'Far fewer moves, for you and your agents',
     tip: 'Your next tower has a spare peg. 10 disks take 49 moves instead of 1,023.',
   },
   towerUndo: {
@@ -201,7 +205,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   towerGrip: {
     name: 'Batching',
-    effect: (_, next) => `Move ${next} disks at once`,
+    effect: (_, next) => `You and your agents move ${next} disks at once`,
     tip: 'From the next tower on, disks travel in blocks. Your agents do the same.',
   },
   towerHelper: {
@@ -234,7 +238,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeCourt: {
     name: 'Larger courts',
-    effect: (now, next) => `${now} × ${now} → ${next} × ${next} squares`,
+    effect: (now, next) => `${now} × ${now} → ${next} × ${next} squares, for you and your agents`,
     tip: 'From the next run on, there is more room, and every bite pays more.',
   },
   snakeSpeed: {
@@ -244,7 +248,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeFood: {
     name: 'Second helping',
-    effect: (_, next) => `${next + 1} pieces of food at once`,
+    effect: (_, next) => `${next + 1} pieces of food at once on your court`,
     tip: 'More food lies around now, so the next bite is never far.',
   },
   snakeGold: {
@@ -483,9 +487,9 @@ const upgrades: Record<Upgrade, Sold> = {
   nonogramSizes: {
     name: 'Larger pictures',
     effect: levels(
-      '8 × 8, with new sets to hang',
-      '10 × 10, with new sets to hang',
-      '15 × 15, with a new set to hang',
+      '8 × 8 for you and your agents, with new sets to hang',
+      '10 × 10 for you and your agents, with new sets to hang',
+      '15 × 15 for you and your agents, with a new set to hang',
     ),
     tip: 'Pick the size below the board. Large pictures pay far more.',
   },

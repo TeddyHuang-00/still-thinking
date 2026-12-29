@@ -46,7 +46,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '解锁中号雷区，智能体也能用',
       '解锁大号雷区，智能体也能用',
       '解锁特大号雷区，智能体也能用',
-      '专家雷区：16 × 30，99 颗雷',
+      '解锁专家雷区（16 × 30），智能体也能用',
     ),
     tip: '在盘面下方选大小。智能体的大小在更下面单独选。',
   },
@@ -107,7 +107,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeGrid: {
     name: '5 × 5 盘面',
-    effect: () => '有地方合出大得多的数',
+    effect: () => '能合出大得多的数，智能体也一样',
     tip: '下一盘起有 25 个格子。智能体开新盘时也会换。',
   },
   mergeUndo: {
@@ -129,7 +129,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeSeeds: {
     name: '起点更高',
-    effect: (now, next) => `开局的 ${2 ** (now + 1)} 换成 ${2 ** (next + 1)}`,
+    effect: (now, next) => `开局的 ${2 ** (now + 1)} 换成 ${2 ** (next + 1)}，智能体也一样`,
     tip: '所有方块刚刚翻了一倍，以后的新方块也更大。',
   },
   mergeRescue: {
@@ -155,10 +155,10 @@ const upgrades: Record<Upgrade, Sold> = {
   towerDesk: { name: '解锁汉诺塔', effect: () => '新游戏，产出芯片' },
   towerCrew: { name: '部署智能体', effect: crew },
   towerPace: { name: '智能体提速', effect: pace },
-  towerDisks: { name: '更高的塔', effect: (now, next) => `${now} → ${next} 层` },
+  towerDisks: { name: '更高的塔', effect: (now, next) => `${now} → ${next} 层，智能体也一样` },
   towerPeg: {
     name: '第四根柱子',
-    effect: () => '高塔能省下大把步数',
+    effect: () => '高塔能省下大把步数，智能体也能用',
     tip: '下一座塔会多一根柱子。10 层只要 49 步，原来要 1,023 步。',
   },
   towerUndo: {
@@ -179,7 +179,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   towerGrip: {
     name: '批处理',
-    effect: (_, next) => `一次能拿 ${next} 层`,
+    effect: (_, next) => `一次能拿 ${next} 层，智能体也一样`,
     tip: '下一座塔起，圆盘可以成叠搬。智能体也会。',
   },
   towerHelper: {
@@ -208,7 +208,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeCourt: {
     name: '更大的场地',
-    effect: (now, next) => `${now} × ${now} → ${next} × ${next} 格`,
+    effect: (now, next) => `${now} × ${now} → ${next} × ${next} 格，智能体也一样`,
     tip: '下一局起地方更大，每一口也更值钱。',
   },
   snakeSpeed: {
@@ -218,7 +218,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeFood: {
     name: '加餐',
-    effect: (_, next) => `场上同时有 ${next + 1} 份食物`,
+    effect: (_, next) => `你的场上同时有 ${next + 1} 份食物`,
     tip: '食物多了，下一口总在不远处。',
   },
   snakeGold: {
@@ -436,9 +436,9 @@ const upgrades: Record<Upgrade, Sold> = {
   nonogramSizes: {
     name: '更大的画',
     effect: levels(
-      '解锁 8 × 8，还有新的画集',
-      '解锁 10 × 10，还有新的画集',
-      '解锁 15 × 15，还有新的画集',
+      '解锁 8 × 8，智能体也能用，还有新的画集',
+      '解锁 10 × 10，智能体也能用，还有新的画集',
+      '解锁 15 × 15，智能体也能用，还有新的画集',
     ),
     tip: '在画板下方选大小。大画的收益高得多。',
   },

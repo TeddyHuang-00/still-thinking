@@ -55,7 +55,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '중간 판, 에이전트도 함께',
       '큰 판, 에이전트도 함께',
       '아주 큰 판, 에이전트도 함께',
-      '전문가 판: 16 × 30, 지뢰 99개',
+      '전문가 판: 16 × 30, 에이전트도 함께',
     ),
     tip: '크기는 판 아래에서 고르세요. 에이전트가 쓸 크기는 더 아래에서 따로 골라요.',
   },
@@ -116,7 +116,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeGrid: {
     name: '5 × 5 판',
-    effect: () => '훨씬 큰 타일을 만들 자리가 생겨요',
+    effect: () => '훨씬 큰 타일을 만들 자리, 에이전트도 함께',
     tip: '다음 판부터 25칸이에요. 에이전트도 새 판부터 바뀌어요.',
   },
   mergeUndo: {
@@ -138,7 +138,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeSeeds: {
     name: '더 큰 타일',
-    effect: (now, next) => `${2 ** (now + 1)} 대신 ${2 ** (next + 1)}부터 시작`,
+    effect: (now, next) => `${2 ** (now + 1)} 대신 ${2 ** (next + 1)}부터 시작, 에이전트도 함께`,
     tip: '모든 타일이 두 배가 됐어요. 새 타일도 이제 더 크게 나와요.',
   },
   mergeRescue: {
@@ -164,10 +164,13 @@ const upgrades: Record<Upgrade, Sold> = {
   towerDesk: { name: '하노이 열기', effect: () => '새 게임, 칩을 벌어요' },
   towerCrew: { name: crewName, effect: crew },
   towerPace: { name: paceName, effect: pace },
-  towerDisks: { name: '더 높은 탑', effect: (now, next) => `원판 ${now} → ${next}개` },
+  towerDisks: {
+    name: '더 높은 탑',
+    effect: (now, next) => `원판 ${now} → ${next}개, 에이전트도 함께`,
+  },
   towerPeg: {
     name: '네 번째 기둥',
-    effect: () => '높은 탑의 수가 확 줄어요',
+    effect: () => '높은 탑도 훨씬 적은 수로, 에이전트도 함께',
     tip: '다음 탑부터 기둥이 하나 더 생겨요. 원판 10개면 1,023수가 49수로 줄어요.',
   },
   towerUndo: {
@@ -188,7 +191,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   towerGrip: {
     name: '배치 처리',
-    effect: (_, next) => `원판 ${next}개를 한꺼번에 옮겨요`,
+    effect: (_, next) => `원판 ${next}개를 한꺼번에, 에이전트도 함께`,
     tip: '다음 탑부터 원판이 묶음으로 움직여요. 에이전트도 그렇게 해요.',
   },
   towerHelper: {
@@ -221,7 +224,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeCourt: {
     name: '더 넓은 경기장',
-    effect: (now, next) => `${now} × ${now} → ${next} × ${next}칸`,
+    effect: (now, next) => `${now} × ${now} → ${next} × ${next}칸, 에이전트도 함께`,
     tip: '다음 게임부터 더 넓어지고, 한 입마다 더 벌어요.',
   },
   snakeSpeed: {
@@ -231,7 +234,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeFood: {
     name: '한 그릇 더',
-    effect: (_, next) => `먹이가 한 번에 ${next + 1}개`,
+    effect: (_, next) => `내 경기장에 먹이가 한 번에 ${next + 1}개`,
     tip: '먹이가 늘어서 다음 한 입이 늘 가까이 있어요.',
   },
   snakeGold: {
@@ -461,9 +464,9 @@ const upgrades: Record<Upgrade, Sold> = {
   nonogramSizes: {
     name: '더 큰 그림',
     effect: levels(
-      '8 × 8, 걸 수 있는 새 그림들',
-      '10 × 10, 걸 수 있는 새 그림들',
-      '15 × 15, 걸 수 있는 새 그림들',
+      '8 × 8, 에이전트도 함께, 걸 수 있는 새 그림까지',
+      '10 × 10, 에이전트도 함께, 걸 수 있는 새 그림까지',
+      '15 × 15, 에이전트도 함께, 걸 수 있는 새 그림까지',
     ),
     tip: '크기는 판 아래에서 고르세요. 클수록 훨씬 많이 벌어요.',
   },

@@ -55,7 +55,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '中サイズ。エージェントも使える',
       '大サイズ。エージェントも使える',
       '特大サイズ。エージェントも使える',
-      '上級: 16 × 30、地雷99個',
+      '上級: 16 × 30。エージェントも使える',
     ),
     tip: 'サイズは盤面の下で選べます。エージェントのサイズは、さらに下で別に選べます。',
   },
@@ -116,7 +116,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeGrid: {
     name: '5 × 5の盤面',
-    effect: () => 'ずっと大きなタイルが作れる',
+    effect: () => 'ずっと大きなタイルが作れる。エージェントも同じ',
     tip: '次の盤面から25マスになります。エージェントも新しい盤面から切り替わります。',
   },
   mergeUndo: {
@@ -138,7 +138,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeSeeds: {
     name: '大きなタイル',
-    effect: (now, next) => `${2 ** (now + 1)}の代わりに${2 ** (next + 1)}から始まる`,
+    effect: (now, next) =>
+      `${2 ** (now + 1)}の代わりに${2 ** (next + 1)}から始まる。エージェントも同じ`,
     tip: 'いまのタイルがすべて2倍になりました。これから出るタイルも大きくなります。',
   },
   mergeRescue: {
@@ -164,10 +165,13 @@ const upgrades: Record<Upgrade, Sold> = {
   towerDesk: { name: 'ハノイを開く', effect: () => '新しいゲーム。チップがもらえる' },
   towerCrew: { name: crewName, effect: crew },
   towerPace: { name: paceName, effect: pace },
-  towerDisks: { name: '高い塔', effect: (now, next) => `円盤 ${now} → ${next}枚` },
+  towerDisks: {
+    name: '高い塔',
+    effect: (now, next) => `円盤 ${now} → ${next}枚。エージェントも同じ`,
+  },
   towerPeg: {
     name: '4本目の杭',
-    effect: () => '高い塔の手数がぐっと減る',
+    effect: () => '高い塔の手数がぐっと減る。エージェントも同じ',
     tip: '次の塔から杭が1本増えます。円盤10枚なら1,023手が49手に。',
   },
   towerUndo: {
@@ -188,7 +192,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   towerGrip: {
     name: 'バッチ処理',
-    effect: (_, next) => `円盤を${next}枚まとめて動かす`,
+    effect: (_, next) => `円盤を${next}枚まとめて動かす。エージェントも同じ`,
     tip: '次の塔から、円盤がまとまって動きます。エージェントも同じです。',
   },
   towerHelper: {
@@ -221,7 +225,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeCourt: {
     name: '広いコート',
-    effect: (now, next) => `${now} × ${now} → ${next} × ${next}マス`,
+    effect: (now, next) => `${now} × ${now} → ${next} × ${next}マス。エージェントも同じ`,
     tip: '次のプレイから広くなり、ひと口ごとの報酬も増えます。',
   },
   snakeSpeed: {
@@ -231,7 +235,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeFood: {
     name: 'おかわり',
-    effect: (_, next) => `えさが同時に${next + 1}個`,
+    effect: (_, next) => `自分のコートにえさが同時に${next + 1}個`,
     tip: 'えさが増えたので、次のひと口はいつもすぐそこです。',
   },
   snakeGold: {
@@ -467,9 +471,9 @@ const upgrades: Record<Upgrade, Sold> = {
   nonogramSizes: {
     name: '大きな絵',
     effect: levels(
-      '8 × 8。新しい組も飾れる',
-      '10 × 10。新しい組も飾れる',
-      '15 × 15。新しい組も飾れる',
+      '8 × 8。エージェントも使える。新しい組も飾れる',
+      '10 × 10。エージェントも使える。新しい組も飾れる',
+      '15 × 15。エージェントも使える。新しい組も飾れる',
     ),
     tip: 'サイズは盤面の下で選べます。大きいほど報酬もずっと増えます。',
   },

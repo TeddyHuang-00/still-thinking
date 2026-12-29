@@ -118,7 +118,7 @@ pub enum Upgrade {
     MergeCrew,
     MergePace,
     MergeLogic,
-    /// Boards of 5 × 5.
+    /// Boards of 5 × 5, for the player and the bots.
     MergeGrid,
     MergeUndo,
     /// Merging again and again pays more and more.
@@ -137,9 +137,9 @@ pub enum Upgrade {
     TowerDesk,
     TowerCrew,
     TowerPace,
-    /// One more disk.
+    /// One more disk, for the player and the bots.
     TowerDisks,
-    /// A fourth peg.
+    /// A fourth peg, for the player and the bots.
     TowerPeg,
     TowerUndo,
     /// Shows the best next move.
@@ -162,7 +162,8 @@ pub enum Upgrade {
     SnakeCourt,
     /// Faster speeds to choose from.
     SnakeSpeed,
-    /// More food at once.
+    /// More food at once, for the player. Like all of the player's tools, it
+    /// adds to the pay of the bots.
     SnakeFood,
     /// Golden food, which vanishes but pays far more.
     SnakeGold,
