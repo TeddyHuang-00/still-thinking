@@ -188,7 +188,7 @@
 
     .top {
       position: sticky;
-      z-index: 1;
+      z-index: 2;
       /* The title scrolls away, and the legend stays. */
       top: calc(-1 * (3.6rem + 5px));
       margin-inline: -1rem;

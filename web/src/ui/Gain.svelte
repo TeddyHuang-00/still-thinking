@@ -34,7 +34,8 @@
 <style>
   .gain {
     position: absolute;
-    z-index: 2;
+    /* Above the board, but below whatever stays at the top. */
+    z-index: 1;
     inset: auto 0 100%;
     display: grid;
     place-items: center;

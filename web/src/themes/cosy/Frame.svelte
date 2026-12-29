@@ -160,7 +160,7 @@
 
     header {
       position: sticky;
-      z-index: 1;
+      z-index: 2;
       /* The title scrolls away, and the amounts stay. */
       top: -3.1rem;
       gap: 0.4rem 0.5rem;

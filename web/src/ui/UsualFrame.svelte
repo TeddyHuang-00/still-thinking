@@ -90,7 +90,7 @@
 
   .bar {
     position: sticky;
-    z-index: 1;
+    z-index: 2;
     top: 0;
     padding-block: 0.5rem;
     border-bottom: var(--line-width) solid var(--line);

@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { go, loadSave, open, pack, test } from './helpers'
+import { almostSolved, cell, go, loadSave, open, pack, test } from './helpers'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -86,4 +86,34 @@ for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
       }
     }
     expect(wide).toEqual([])
+  })
+
+for (const theme of looks)
+  test(`what a win pays rises behind the header, ${theme}`, async ({ page }) => {
+    // Small enough to scroll, even with a single board and nothing in the shop.
+    await page.setViewportSize({ width: 1280, height: 420 })
+    await open(page, `/?theme=${theme}`)
+    await loadSave(page, almostSolved())
+    await expect(cell(page, 63)).toBeVisible()
+    await cell(page, 63).click()
+    await expect(page.locator('[data-gain]')).toBeAttached()
+    const above = await page.evaluate(() => {
+      const gain = document.querySelector<HTMLElement>('[data-gain]')!
+      for (const animation of gain.getAnimations()) animation.pause()
+      gain.style.pointerEvents = 'auto'
+      const amounts = document.querySelector('[data-stock]')!
+      const place = () => gain.getBoundingClientRect()
+      const middle = (box: DOMRect) => box.top + box.height / 2
+      scrollBy({
+        top: middle(place()) - middle(amounts.getBoundingClientRect()),
+        behavior: 'instant',
+      })
+      const y = middle(amounts.getBoundingClientRect())
+      // Some looks scroll their panes, or have the amounts elsewhere.
+      if (Math.abs(middle(place()) - y) > 4) return []
+      const { left, width } = place()
+      const at = document.elementFromPoint(left + width / 2, y)
+      return at && gain.contains(at) ? [at.outerHTML] : []
+    })
+    expect(above).toEqual([])
   })
