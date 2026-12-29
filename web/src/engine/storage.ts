@@ -1,6 +1,8 @@
 /** Keeps the save in IndexedDB, the only durable storage a worker can use. */
 
 const STORE = 'saves'
+/** Phones may cut a connection without a word, and then no answer ever comes. */
+const PATIENCE_MS = 5000
 
 /** Everything that is kept. */
 interface Kept {
@@ -15,46 +17,97 @@ function settled<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)
+    setTimeout(() => reject(new Error('The storage does not answer')), PATIENCE_MS)
   })
+}
+
+/** Only then is it on the disk, and it fails if that is full. */
+function finished(transaction: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => resolve()
+    transaction.onabort = () => reject(transaction.error)
+    setTimeout(() => reject(new Error('The storage does not answer')), PATIENCE_MS)
+  })
+}
+
+function connect(): Promise<IDBDatabase> {
+  const request = indexedDB.open('still-thinking', 1)
+  request.onupgradeneeded = () => request.result.createObjectStore(STORE)
+  return settled(request)
 }
 
 export class Storage {
   #database: IDBDatabase
+  #closed = false
   #waiting?: string
-  #writing = false
+  #writing?: Promise<void>
 
   private constructor(database: IDBDatabase) {
     this.#database = database
   }
 
   static async open(): Promise<Storage> {
-    const request = indexedDB.open('still-thinking', 1)
-    request.onupgradeneeded = () => request.result.createObjectStore(STORE)
-    return new Storage(await settled(request))
+    return new Storage(await connect())
+  }
+
+  /**
+   * Does something with the database. While a phone shows another app, it may take the
+   * connection away, so what fails is tried once more with a new one.
+   */
+  async #use<Result>(work: (database: IDBDatabase) => Promise<Result>): Promise<Result> {
+    const database = this.#database
+    try {
+      return await work(database)
+    } catch (error) {
+      // Something else may have noticed first, and has a new one already.
+      if (database === this.#database && !this.#closed) {
+        database.close()
+        this.#database = await connect()
+      }
+      if (this.#closed) throw error
+      return work(this.#database)
+    }
   }
 
   read<Key extends keyof Kept>(key: Key): Promise<Kept[Key] | undefined> {
-    return settled(this.#database.transaction(STORE).objectStore(STORE).get(key))
+    return this.#use(async (database) =>
+      settled(database.transaction(STORE).objectStore(STORE).get(key)),
+    )
   }
 
-  async keep<Key extends keyof Kept>(key: Key, value: Kept[Key]): Promise<void> {
-    const store = this.#database.transaction(STORE, 'readwrite').objectStore(STORE)
-    await settled(store.put(value, key))
+  keep<Key extends keyof Kept>(key: Key, value: Kept[Key]): Promise<void> {
+    return this.#use(async (database) => {
+      const transaction = database.transaction(STORE, 'readwrite')
+      transaction.objectStore(STORE).put(value, key)
+      await finished(transaction)
+    })
   }
 
-  async forget(key: keyof Kept): Promise<void> {
-    const store = this.#database.transaction(STORE, 'readwrite').objectStore(STORE)
-    await settled(store.delete(key))
+  forget(key: keyof Kept): Promise<void> {
+    return this.#use(async (database) => {
+      const transaction = database.transaction(STORE, 'readwrite')
+      transaction.objectStore(STORE).delete(key)
+      await finished(transaction)
+    })
   }
 
   /**
    * Saves as soon as possible. If saves arrive faster than the disk accepts
    * them, only the latest is written.
    */
-  async write(save: string): Promise<void> {
+  write(save: string): Promise<void> {
     this.#waiting = save
-    if (this.#writing) return
-    this.#writing = true
+    this.#writing ??= this.#flush()
+    return this.#writing
+  }
+
+  /** Writes nothing more, because another tab does. */
+  close() {
+    this.#closed = true
+    this.#database.close()
+  }
+
+  async #flush(): Promise<void> {
     try {
       while (this.#waiting !== undefined) {
         const next = this.#waiting
@@ -62,7 +115,7 @@ export class Storage {
         await this.keep('current', next)
       }
     } finally {
-      this.#writing = false
+      this.#writing = undefined
     }
   }
 }

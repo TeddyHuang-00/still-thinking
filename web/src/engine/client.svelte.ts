@@ -196,8 +196,8 @@ class EngineClient {
       case 'file':
         this.file = update.state
         break
-      case 'notSaving':
-        this.saving = false
+      case 'saving':
+        this.saving = update.on
         break
       case 'crashed':
         this.#crash(update.reason)

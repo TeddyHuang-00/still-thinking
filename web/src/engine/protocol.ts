@@ -123,8 +123,8 @@ export type Update =
   /** There is a save but it can't be opened. It is left untouched. */
   | { type: 'unreadable'; problem: SaveProblem; text: string }
   | { type: 'file'; state: FileState }
-  /** The browser refuses to store anything, so progress won't be kept. */
-  | { type: 'notSaving' }
+  /** Whether the browser stores the game. Progress won't be kept while it refuses. */
+  | { type: 'saving'; on: boolean }
   /** The engine failed. The last save predates the failure, so it is still good. */
   | { type: 'crashed'; reason: string }
 

@@ -79,6 +79,20 @@ test('a damaged save is reported and left alone until the player decides', async
   await expect(cell(page, 0)).toBeVisible()
 })
 
+test('the game goes on saving after the browser has cut the connection', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium can be told to do so')
+  await open(page)
+  const debug = await page.context().newCDPSession(page)
+  const origin = new URL(page.url()).origin
+  await debug.send('Storage.clearDataForOrigin', { origin, storageTypes: 'indexeddb' })
+  await cell(page, 0).click()
+  await expect(async () => expect(await stored(page)).toContain('stock')).toPass()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
 test('starting over asks first', async ({ page }) => {
   await open(page)
   await loadSave(page, almostSolved())

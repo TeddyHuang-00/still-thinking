@@ -35,6 +35,8 @@ const SHOW_HIDDEN_EVERY_MS = 1000
 let engine: Engine | undefined
 let storage: Storage | undefined
 let copy: Copy | undefined
+/** Whether the last save has arrived. */
+let saving = true
 let savedAt = 0
 let copiedAt = 0
 /** Wakes up for the next move of a snake that is being watched. */
@@ -129,10 +131,17 @@ function count() {
 function save() {
   if (!engine) return
   savedAt = Date.now()
-  storage?.write(engine.save()).catch(() => {
-    storage = undefined
-    post({ type: 'notSaving' })
-  })
+  // The next save is another try, so that nothing is lost for longer than it has to be.
+  storage?.write(engine.save()).then(
+    () => tellSaving(true),
+    () => tellSaving(false),
+  )
+}
+
+function tellSaving(on: boolean) {
+  if (on === saving) return
+  saving = on
+  post({ type: 'saving', on })
 }
 
 function tick() {
@@ -184,14 +193,26 @@ function watchFile(storage: Storage) {
   copy.open()
 }
 
+/** Opens the storage and reads the save. Phones may need more than one try. */
+async function reach(tries = 3): Promise<string | undefined> {
+  try {
+    const found = await Storage.open()
+    const text = await found.read('current')
+    storage = found
+    return text
+  } catch (error) {
+    if (tries <= 1) throw error
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    return reach(tries - 1)
+  }
+}
+
 async function open() {
   let text: string | undefined
   try {
-    storage = await Storage.open()
-    text = await storage.read('current')
+    text = await reach()
   } catch {
-    storage = undefined
-    post({ type: 'notSaving' })
+    tellSaving(false)
   }
   try {
     use(text === undefined ? new Engine(randomSeed()) : await load(text))
@@ -213,6 +234,7 @@ function claim(options: LockOptions) {
   held.catch(() => {
     engine?.free()
     engine = undefined
+    storage?.close()
     storage = undefined
     copy = undefined
     post({ type: 'elsewhere' })
