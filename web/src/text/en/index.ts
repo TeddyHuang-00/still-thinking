@@ -30,6 +30,13 @@ const repeats = (count: number) => (count === 1 ? 'once' : count === 2 ? 'twice'
 const every = (moves: number) =>
   moves < 1 ? `one every ${times(1 / moves)} s` : `${times(moves)} a second`
 
+/** What halves a streak, in the games where something does. */
+const halves: Partial<Record<GameId, string>> = {
+  mines: 'A mine halves it, loudly.',
+  sudoku: 'A failed grid halves it, quietly.',
+  nonogram: 'A failed picture halves it. Everyone’s a critic.',
+}
+
 const upgrades: Record<Upgrade, Sold> = {
   minesYield: { name: 'Purer quartz', effect: multiplies('sand') },
   minesCrew: { name: 'Deploy an agent', effect: crew },
@@ -965,9 +972,9 @@ const words = {
       label: `Pay ×${times(by)}`,
       about: 'What your own boards pay. It grows with your upgrades and with your agents.',
     }),
-    streak: (wins: number) => ({
+    streak: (wins: number, risky?: GameId) => ({
       label: `Streak ${wins}`,
-      about: 'Wins in a row. Each adds 5% to your boards. A mine halves it.',
+      about: `Wins in a row. Each adds 5% to your boards. ${(risky && halves[risky]) ?? 'Nothing here can hurt it. Enjoy that.'}`,
     }),
     focus: (seconds: number) => ({
       label: `Fresh context ${duration(seconds)}`,

@@ -16,6 +16,13 @@ const levels =
 const every = (moves: number) =>
   moves < 1 ? `每 ${times(1 / moves)} 秒一步` : `每秒 ${times(moves)} 步`
 
+/** What halves a streak, in the games where something does. */
+const halves: Partial<Record<GameId, string>> = {
+  mines: '踩雷会炸掉一半。',
+  sudoku: '一题填砸了，悄悄减半。',
+  nonogram: '一幅画砸了就减半，艺术圈很残酷。',
+}
+
 const upgrades: Record<Upgrade, Sold> = {
   minesYield: { name: '高纯石英', effect: multiplies('沙子') },
   minesCrew: { name: '部署智能体', effect: crew },
@@ -864,9 +871,9 @@ const words: Text = {
       label: `收益 ×${times(by)}`,
       about: '你自己的盘面能赚多少。升级越多、智能体越多，它就越高。',
     }),
-    streak: (wins) => ({
+    streak: (wins, risky) => ({
       label: `连胜 ${wins}`,
-      about: '每连赢一盘，你的盘面收益加 5%。踩雷则减半。',
+      about: `每连赢一盘，你的盘面收益加 5%。${(risky && halves[risky]) ?? '在这里怎么玩都不会掉，放心。'}`,
     }),
     focus: (seconds) => ({
       label: `全新上下文 ${duration(seconds)}`,

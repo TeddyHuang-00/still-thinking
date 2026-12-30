@@ -833,10 +833,15 @@ impl Game {
         });
     }
 
+    /// Whether mistakes leave the streak alone.
+    fn is_steady(&self) -> bool {
+        self.gallery.has_all(Set::Odds)
+    }
+
     /// A mistake that ended a board.
     pub fn slip(&mut self) {
         self.records.edition.lost += 1;
-        if !self.gallery.has_all(Set::Odds) {
+        if !self.is_steady() {
             self.build.slipped();
             self.hooks.slipped();
         }
@@ -1675,6 +1680,7 @@ impl Game {
                 Some(Opening { game, at })
             }),
             helping: self.helpers.on,
+            risky: Each::new(|game| game.can_be_lost() && !self.is_steady()),
             next: self.next_boards(),
             bulk: self.bulk(),
             feats: self.feats.view(),
@@ -1944,6 +1950,8 @@ pub struct View {
     pub opening: Option<Opening>,
     /// Whether each helper is switched on, in the order of [`GameId`].
     pub helping: Each<bool>,
+    /// Whether losing a board of each game halves the streak.
+    pub risky: Each<bool>,
     /// What the next board of each game is like.
     pub next: NextBoards,
     /// How many things on sale one press would buy. Missing until that is
@@ -2907,6 +2915,69 @@ mod tests {
         assert_eq!(game.gallery.total(), 1);
     }
 
+    /// Tries some move in a game, as somebody who has no idea. Says whether it
+    /// was possible.
+    fn fumble(game: &mut Game, id: GameId, rng: &mut Rng) -> bool {
+        let direction = Direction::ALL[rng.below(4) as usize];
+        let (cell, digit) = (rng.below(16) as usize, 1 + rng.below(4) as u8);
+        let (from, to) = (rng.below(3) as u8, rng.below(3) as u8);
+        let again = rng.below(30) == 0;
+        let action = match id {
+            GameId::Mines if again => Action::Mines(MinesMove::New {
+                size: MinesSize::Small,
+                density: Density::default(),
+            }),
+            GameId::Mines => Action::Mines(MinesMove::Dig { cell }),
+            GameId::Merge if again => Action::Merge(merge::MergeMove::New),
+            GameId::Merge => Action::Merge(merge::MergeMove::Slide { direction }),
+            GameId::Tower if again => Action::Tower(tower::TowerMove::New { disks: SHORTEST }),
+            GameId::Tower => Action::Tower(tower::TowerMove::Carry { from, to }),
+            GameId::Snake if again => Action::Snake(snake::SnakeMove::New),
+            GameId::Snake => Action::Snake(snake::SnakeMove::Turn { direction }),
+            GameId::Sudoku if again => Action::Sudoku(sudoku::SudokuMove::New {
+                size: sudoku::rules::SudokuSize::Small,
+                grade: sudoku::solver::Technique::default(),
+            }),
+            GameId::Sudoku => Action::Sudoku(sudoku::SudokuMove::Write { cell, digit }),
+            GameId::Pipes if again => Action::Pipes(pipes::PipesMove::New {
+                size: pipes::PipesSize::Small,
+            }),
+            GameId::Pipes => Action::Pipes(pipes::PipesMove::Turn { cell, left: false }),
+            GameId::Nonogram if again => Action::Nonogram(nonogram::NonogramMove::New {
+                size: nonogram::NonogramSize::Small,
+            }),
+            GameId::Nonogram => Action::Nonogram(nonogram::NonogramMove::Fill { cell }),
+            GameId::Arrows if again => Action::Arrows(arrows::ArrowsMove::New {
+                size: arrows::ArrowsSize::Small,
+            }),
+            GameId::Arrows => Action::Arrows(arrows::ArrowsMove::Launch { cell }),
+        };
+        game.act(action).is_ok()
+    }
+
+    #[test]
+    fn the_streak_only_suffers_where_the_player_is_told_so() {
+        for id in GameId::ALL {
+            let (mut game, mut rng) = (wealthy(), Rng::new(17));
+            game.owned.add(Upgrade::TowerDesk);
+            game.owned.add(Upgrade::SnakeDesk);
+            game.volumes.number = 2;
+            game.open_games();
+            assert!(game.owned.is_open(id), "{id:?}");
+            let (mut suffered, mut moves) = (false, 0);
+            for second in 0..600 {
+                game.build.form.streak = 8;
+                moves += u32::from(fumble(&mut game, id, &mut rng));
+                // Snakes crash on their own.
+                game.advance(f64::from(second) * 1000.0);
+                suffered |= game.build.form.streak < 8;
+            }
+            assert!(moves > 30, "{id:?} was only played for {moves} moves");
+            assert_eq!(suffered, id.can_be_lost(), "{id:?}");
+            assert_eq!(game.view().risky[id], suffered, "{id:?}");
+        }
+    }
+
     #[test]
     fn whole_sets_change_the_rules() {
         let mut game = wealthy();
@@ -2921,6 +2992,7 @@ mod tests {
         for set in Set::ALL {
             hang_all(&mut game, set);
         }
+        assert_eq!(game.view().risky, Each::default());
         game.slip();
         assert_eq!(game.build.form.streak, 8);
         assert_eq!(rooms(&game), Some(room + 2));

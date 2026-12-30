@@ -43,6 +43,12 @@ impl GameId {
         Self::Arrows,
     ];
 
+    /// Whether a mistake can end a board. In the other games, every board can
+    /// be finished, or stops without one.
+    pub const fn can_be_lost(self) -> bool {
+        matches!(self, Self::Mines | Self::Sudoku | Self::Nonogram)
+    }
+
     /// The Acclaim that opens a game by itself. The others have to be bought,
     /// except for Arrows, which comes with the second volume.
     pub const fn opens_at(self) -> Option<u64> {

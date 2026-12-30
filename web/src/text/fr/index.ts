@@ -23,6 +23,13 @@ const crewName = 'Déployer un agent'
 const paceName = 'Agents plus rapides'
 const smarter = 'Tes agents viennent de gagner en jugeote. Ton copilote apprend la même chose.'
 
+/** What halves a streak, in the games where something does. */
+const halves: Partial<Record<GameId, string>> = {
+  mines: 'Une mine en fait sauter la moitié.',
+  sudoku: 'Un sudoku raté la divise par deux, sans bruit.',
+  nonogram: 'Une image ratée la divise par deux. L’art est cruel.',
+}
+
 const upgrades: Record<Upgrade, Sold> = {
   minesYield: { name: 'Quartz plus pur', effect: multiplies('de sable') },
   minesCrew: { name: crewName, effect: crew },
@@ -954,9 +961,9 @@ const words: Text = {
       label: `Paie ×${times(by)}`,
       about: 'Ce que paient tes propres grilles. Ça grandit avec tes améliorations et tes agents.',
     }),
-    streak: (wins) => ({
+    streak: (wins, risky) => ({
       label: `Série ${wins}`,
-      about: 'Victoires d’affilée. Chacune ajoute 5 % à tes grilles. Une mine la divise par deux.',
+      about: `Victoires d’affilée. Chacune ajoute 5 % à tes grilles. ${(risky && halves[risky]) ?? 'Ici, rien ne peut l’abîmer. Profites-en.'}`,
     }),
     focus: (seconds) => ({
       label: `Contexte frais ${duration(seconds)}`,

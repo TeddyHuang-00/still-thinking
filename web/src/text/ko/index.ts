@@ -21,6 +21,13 @@ const crewName = '에이전트 배포'
 const paceName = '더 빠른 에이전트'
 const smarter = '에이전트가 더 똑똑해졌어요. 코파일럿도 똑같이 배워요.'
 
+/** What halves a streak, in the games where something does. */
+const halves: Partial<Record<GameId, string>> = {
+  mines: '지뢰를 밟으면 절반이 날아가요.',
+  sudoku: '한 문제를 망치면 조용히 반으로 줄어요.',
+  nonogram: '그림 하나를 망치면 반으로 줄어요. 예술의 세계는 냉정하거든요.',
+}
+
 const upgrades: Record<Upgrade, Sold> = {
   minesYield: { name: '순도 높은 석영', effect: multiplies('모래') },
   minesCrew: { name: crewName, effect: crew },
@@ -896,9 +903,9 @@ const words: Text = {
       label: `보상 ×${times(by)}`,
       about: '당신이 직접 푼 판의 보상이에요. 업그레이드와 에이전트가 늘수록 커져요.',
     }),
-    streak: (wins) => ({
+    streak: (wins, risky) => ({
       label: `${wins}연승`,
-      about: '한 번 이길 때마다 당신 판의 보상이 5%씩 늘어요. 지뢰를 밟으면 반으로 줄어요.',
+      about: `한 번 이길 때마다 당신 판의 보상이 5%씩 늘어요. ${(risky && halves[risky]) ?? '여기서는 무슨 일이 있어도 줄지 않아요. 마음 놓으세요.'}`,
     }),
     focus: (seconds) => ({
       label: `새 컨텍스트 ${duration(seconds)}`,

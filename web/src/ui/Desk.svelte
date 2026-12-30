@@ -62,6 +62,8 @@
   /** Nothing is on sale until the first ore has been earned. */
   const started = $derived(engine.hasStarted)
   const helping = $derived(engine.view!.helping[games.indexOf(game)]!)
+  /** Whether a board of this game can cost half the streak. */
+  const risky = $derived(engine.view!.risky[games.indexOf(game)]!)
   const plugged = $derived(game !== 'snake' && engine.power?.plugged[plugs.indexOf(game)])
 
   const twist = $derived(engine.isTwisted(game) && text.twists[game])
@@ -70,7 +72,7 @@
     [
       twist && text.chips.twist(twist.name, twist.about),
       pay > 1.005 && text.chips.pay(pay),
-      form.streak > 0 && text.chips.streak(form.streak),
+      form.streak > 0 && text.chips.streak(form.streak, risky ? game : undefined),
       form.focus > 0 && text.chips.focus(form.focus),
       ...chips,
     ]

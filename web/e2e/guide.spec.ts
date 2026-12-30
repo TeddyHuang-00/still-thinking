@@ -9,11 +9,13 @@ import {
   loadSave,
   open,
   openMenu,
+  pack,
   pass,
   reload,
   still,
   stock,
   test,
+  unpack,
   upgrade,
 } from './helpers'
 
@@ -93,6 +95,25 @@ test('chips explain themselves', async ({ page }) => {
   await expect(page.getByText('A mine you hit on this board turns into a flag.')).toBeHidden()
   await page.getByRole('button', { name: 'Auto-flag' }).click()
   await expect(page.getByText('they are flagged for you')).toBeVisible()
+})
+
+test('a streak tells what can halve it in this game, if anything can', async ({ page }) => {
+  await open(page)
+  const save = unpack(busyGame())
+  save.game.build.form.streak = 6
+  await loadSave(page, pack(save))
+  const streak = page.getByRole('button', { name: 'Streak 6' })
+  for (const [game, risk] of [
+    ['Minesweeper', 'A mine halves it'],
+    ['Hanoi', 'Nothing here can hurt it'],
+    ['Sudoku', 'A failed grid halves it'],
+    ['Nonogram', 'A failed picture halves it'],
+    ['Pipes', 'Nothing here can hurt it'],
+  ] as const) {
+    await go(page, game)
+    await streak.click()
+    await expect(page.getByText(risk), game).toBeVisible()
+  }
 })
 
 test('a helper plays the board on its own, until it is switched off', async ({ page }) => {
