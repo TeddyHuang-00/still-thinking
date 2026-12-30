@@ -1,5 +1,5 @@
 /* Paper: flat colours, cut edges, and a hard shadow close by, because it lies flat */
-:root[data-theme='garden'] {
+:root[data-theme][data-theme='garden'] {
   /* Tooth and fibres, lit from the upper left. Lies on every colour. */
   --grain: url('./materials/paper.webp') 0 0 / 176px;
   --inside: color-mix(in srgb, currentColor 78%, white);
@@ -152,7 +152,7 @@
   --bit: #f7c6d3;
 }
 
-:root[data-theme='garden'][data-season='spring'] {
+:root[data-theme][data-theme='garden'][data-season='spring'] {
   --sky-1: #cfe6f2;
   --sky-2: #f3f1ea;
   --hill-1: #f3e1e6;
@@ -166,7 +166,7 @@
   --flower-5: #ee7f97;
 }
 
-:root[data-theme='garden'][data-season='autumn'] {
+:root[data-theme][data-theme='garden'][data-season='autumn'] {
   --sky-1: #f2dcc0;
   --sky-2: #f8ecd7;
   --sun: #ffc977;
@@ -183,7 +183,7 @@
   --bit: #d9772f;
 }
 
-:root[data-theme='garden'][data-season='winter'] {
+:root[data-theme][data-theme='garden'][data-season='winter'] {
   --sky-1: #c3d6e6;
   --sky-2: #e6eef3;
   --sun: #fff0cf;
@@ -202,7 +202,7 @@
 }
 
 /* The same garden by moonlight */
-:root[data-theme='garden'][data-mode='dark'] {
+:root[data-theme][data-theme='garden'][data-mode='dark'] {
   --grain: url('./materials/night.webp') 0 0 / 176px;
   --shade: rgb(0 0 0 / 45%);
   --sheet: linear-gradient(rgb(34 56 74 / 40%) 0 0), var(--grain), #22384a;
@@ -307,7 +307,7 @@
   --flower-5: #96405a;
 }
 
-:root[data-theme='garden'][data-mode='dark'][data-season='autumn'] {
+:root[data-theme][data-theme='garden'][data-mode='dark'][data-season='autumn'] {
   --hill-1: #4a4352;
   --hill-2: #4b3a40;
   --hill-3: #3c2d33;
@@ -318,7 +318,7 @@
   --bit: #a5602f;
 }
 
-:root[data-theme='garden'][data-mode='dark'][data-season='winter'] {
+:root[data-theme][data-theme='garden'][data-mode='dark'][data-season='winter'] {
   --hill-1: #4a5f7d;
   --hill-2: #5d7391;
   --hill-3: #7287a3;
@@ -327,7 +327,7 @@
 }
 
 /* Flowers in many colours, one for each place in a row */
-:root[data-theme='garden'] .board.pipes {
+:root[data-theme][data-theme='garden'] .board.pipes {
   & [role='gridcell']:nth-child(5n + 2) {
     --petal: #f3bb3a;
   }
@@ -346,18 +346,18 @@
 }
 
 /* The lawn */
-:root[data-theme='garden'] .board:is(.snake, .pipes, .arrows) {
+:root[data-theme][data-theme='garden'] .board:is(.snake, .pipes, .arrows) {
   --bed-paint: var(--lawn);
   --bed: var(--grain), var(--lawn);
   --dot: var(--tuft);
 }
 
-:root[data-theme='garden'] .court pattern {
+:root[data-theme][data-theme='garden'] .court pattern {
   display: none;
 }
 
 /* Pegs grow, and the one to reach has a flower. */
-:root[data-theme='garden'] .board.tower .tower {
+:root[data-theme][data-theme='garden'] .board.tower .tower {
   & button {
     border-bottom-width: 10px;
     border-color: transparent;
@@ -407,7 +407,7 @@
 }
 
 /* Shoots in a few shades of green, until it is their turn */
-:root[data-theme='garden'] [data-arrow] {
+:root[data-theme][data-theme='garden'] [data-arrow] {
   --shade: #8fb377;
 
   color: var(--strip);
@@ -418,47 +418,47 @@
   }
 }
 
-:root[data-theme='garden']
+:root[data-theme][data-theme='garden']
   [data-arrow]:is([data-arrow$='1'], [data-arrow$='4'], [data-arrow$='7']) {
   color: #4a7f35;
 }
 
-:root[data-theme='garden']
+:root[data-theme][data-theme='garden']
   [data-arrow]:is([data-arrow$='2'], [data-arrow$='5'], [data-arrow$='8']) {
   color: #2d6f73;
 }
 
-:root[data-theme='garden'][data-mode='dark'] [data-arrow] {
+:root[data-theme][data-theme='garden'][data-mode='dark'] [data-arrow] {
   --shade: #10211f;
 
   color: var(--strip);
 }
 
-:root[data-theme='garden'] .traced [data-arrow]:not(.free, .link) {
+:root[data-theme][data-theme='garden'] .traced [data-arrow]:not(.free, .link) {
   opacity: 0.62;
 }
 
-:root[data-theme='garden'] [data-arrow]:is(.traced .free, .link) {
+:root[data-theme][data-theme='garden'] [data-arrow]:is(.traced .free, .link) {
   color: #c9502f;
 }
 
-:root[data-theme='garden'][data-mode='dark'] [data-arrow]:is(.traced .free, .link) {
+:root[data-theme][data-theme='garden'][data-mode='dark'] [data-arrow]:is(.traced .free, .link) {
   color: #f59d6a;
 }
 
 /* What can be bought has its own colour, on a lighter shade of it. */
-:root[data-theme='garden'] .sale:not(.dear) .icon {
+:root[data-theme][data-theme='garden'] .sale:not(.dear) .icon {
   background: var(--grain), color-mix(in srgb, var(--accent) 24%, var(--surface));
   color: var(--accent);
 }
 
-:root[data-theme='garden'] .sale.dear .icon {
+:root[data-theme][data-theme='garden'] .sale.dear .icon {
   background: var(--slot);
   box-shadow: none;
 }
 
 /* A flower that opens, with room to roll */
-:root[data-theme='garden'] .switch {
+:root[data-theme][data-theme='garden'] .switch {
   & .knob {
     width: 1.55rem;
     margin-left: -0.1rem;
@@ -486,7 +486,7 @@
 }
 
 /* Leaves, and pots for what is still to come */
-:root[data-theme='garden'] {
+:root[data-theme][data-theme='garden'] {
   /* Creased along the middle, from tip to tip */
   & .notes .chips button {
     border-radius: 1.3rem 0.15rem;

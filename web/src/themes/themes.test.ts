@@ -53,9 +53,9 @@ test.each(Object.keys(themes))('%s starts with a palette that is no secret', asy
 })
 
 test.each(Object.keys(themes))('%s has all of its palettes in every style', async (id) => {
-  const { palettes, styles, options = {} } = await themes[id]!()
+  const { palettes, styles, styledBy = 'style', options = {} } = await themes[id]!()
   if (!styles) return
-  const { style } = options
+  const style = options[styledBy]
   const others = style?.is === 'choice' ? style.of.filter((one) => one !== style.usual()) : []
   expect(Object.keys(styles)).toEqual(others)
   for (const each of Object.values(styles)) {
@@ -140,14 +140,46 @@ test('colours and fonts are set only by themes', () => {
   }
 })
 
+test('everything can be read on the keys of a streamer', async () => {
+  const { palettes, styles } = await themes.stream!()
+  for (const { own, textSoft } of [palettes, ...Object.values(styles!)].flatMap(Object.values)) {
+    expect(contrast(textSoft, own['--slot'])).toBeGreaterThanOrEqual(4.5)
+    for (const ground of ['--deck', '--deck-key']) {
+      for (const ink of ['--deck-text', '--deck-soft', '--deck-accent', '--deck-danger']) {
+        expect(contrast(own[ink], own[ground]), `${ink} on ${ground}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+    expect(contrast(own['--on-host'], own['--host'])).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(own['--on-second'], own['--second'])).toBeGreaterThanOrEqual(4.5)
+  }
+})
+
 test('nothing else takes the names of the variables that themes set', async () => {
   const theme = await themes.book!()
   const names = Object.keys(cssVariables(theme, Object.values(theme.palettes)[0]!, 'en'))
   const taken = new RegExp(`(@property |style:|[;{]\\s*)(${names.join('|')})(?=[\\s:=])`)
   const source = join(import.meta.dirname, '..')
   const files = readdirSync(source, { recursive: true, encoding: 'utf8' })
-  for (const file of files.filter((file) => /\.(svelte|css)$/.test(file))) {
+  // It has a whole palette of its own, which the next test looks at.
+  const other = 'themes/stream/deck.css'
+  for (const file of files.filter((file) => /\.(svelte|css)$/.test(file) && file !== other)) {
     expect(readFileSync(join(source, file), 'utf8').match(taken)?.[2], file).toBeUndefined()
+  }
+})
+
+test('what a theme says for itself wins over what it shares, in any order', () => {
+  // A build may load the two files in another order than they are named in.
+  const shared = readFileSync(join(import.meta.dirname, 'cosy/look.css'), 'utf8')
+  const sharing = [...shared.matchAll(/data-theme='(\w+)'/g)].map(([, id]) => id!)
+  expect(sharing).toContain('stream')
+  for (const id of new Set(sharing)) {
+    const folder = join(import.meta.dirname, id)
+    for (const file of readdirSync(folder).filter((name) => /\.(css|svelte)$/.test(name))) {
+      const own = readFileSync(join(folder, file), 'utf8').matchAll(
+        /:root((?:\[[^\]]*\])*\[data-theme=[^{ ]*)/g,
+      )
+      for (const [, marks] of own) expect(marks, file).toMatch(/^\[data-theme\]\[data-theme='/)
+    }
   }
 })
 

@@ -536,6 +536,12 @@ const stamps: Record<Feat, Stamp> = {
     how: '사진 찍기.',
     quip: '흔들어도 소용없어요. 그래도 흔드시겠지만.',
   },
+  hotMic: {
+    face: 'REC',
+    name: '마이크는 켜져 있음',
+    how: '방송 끊기.',
+    quip: '화면은 꺼졌어요. 마이크는 아니고요.',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -565,6 +571,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   busyBee: { hint: '꽃에게 인사해 보세요. 누군가 듣고 있어요.', word: '꿀 모으는' },
   lostMarbles: { hint: '책상 위에 있는 것들도 놀고 싶어 해요.', word: '데굴데굴 구르는' },
   sayCheese: { hint: '누가 물건을 두고 갔어요. 필름도 들어 있네요.', word: '현상' },
+  hotMic: { hint: '아무도 안 볼 때 진행자는 무슨 말을 할까요?', word: '녹화' },
 }
 
 const words: Album = {

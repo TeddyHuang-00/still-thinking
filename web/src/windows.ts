@@ -1,5 +1,8 @@
 import { newest } from './releases/news'
 import { languages, withAlbum, withMenu } from './text/speech.svelte'
+import { isSparing } from './sparing'
+import { ahead } from './themes/ahead'
+import { appearance } from './themes/appearance.svelte'
 
 /**
  * What opens on top of the page, those first that are likely to open first. The game
@@ -29,15 +32,19 @@ const idle = () =>
     else setTimeout(resolve, 200)
   })
 
-/** Whether the player has asked for as few bytes as possible. */
-const isSparing = () =>
-  (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true
-
 /** The names of the languages have letters that the one in use may do without. */
 function fetchLetters() {
   const { fontFamily, fontWeight } = getComputedStyle(document.body)
   return document.fonts.load(`${fontWeight} 1em ${fontFamily}`, Object.values(languages).join(''))
 }
+
+/** The menu shows them as soon as it opens, if the theme has any. */
+const fetchPictures = () =>
+  Promise.all(
+    appearance.offered.map(([, option]) => {
+      if (option.is === 'choice' && option.pictures) return ahead(option.of.map(option.pictures))
+    }),
+  )
 
 let begun = false
 
@@ -52,5 +59,6 @@ export async function fetchAhead() {
     await idle()
     await fetchOne()
   }
+  await fetchPictures()
   await fetchLetters()
 }

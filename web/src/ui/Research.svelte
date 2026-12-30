@@ -99,7 +99,7 @@
     align-items: center;
     gap: 0.35rem;
     padding: 0.2rem 0.55rem 0.2rem 0.35rem;
-    border: var(--line-width) solid var(--line);
+    border: var(--line-width) solid var(--box, var(--line));
     border-radius: var(--radius);
     font-size: 0.85rem;
     font-weight: 600;

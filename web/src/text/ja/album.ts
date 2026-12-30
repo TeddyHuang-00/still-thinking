@@ -551,6 +551,12 @@ const stamps: Record<Feat, Stamp> = {
     how: '写真を撮る。',
     quip: '振っても早くはならない。でも振ってしまう。',
   },
+  hotMic: {
+    face: 'REC',
+    name: 'マイク切り忘れ',
+    how: '配信を止める。',
+    quip: '映像は切れた。マイクは切れていない。',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -580,6 +586,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   busyBee: { hint: '花にあいさつしよう。誰かが聞いている。', word: 'みつ集め' },
   lostMarbles: { hint: '机の上のものも遊びたがっている。', word: 'ころころ' },
   sayCheese: { hint: '誰かの忘れ物。フィルムが入ったままだ。', word: '現像' },
+  hotMic: { hint: '誰も見ていないとき、配信者は何と言う？', word: '録画' },
 }
 
 const words: Album = {

@@ -1,5 +1,5 @@
 /* Wood and felt, with light from the upper left: bright edges above, thick ones below */
-:root[data-theme='toybox'] {
+:root[data-theme][data-theme='toybox'] {
   --inside: color-mix(in srgb, currentColor 45%, #fff1d0);
   --thin-grain: url('./materials/grain.webp') 0 0 / 14rem;
   --round: 20px;
@@ -112,31 +112,31 @@
   --dim: 1;
 }
 
-:root[data-theme='toybox'][data-wood='walnut'] {
+:root[data-theme][data-theme='toybox'][data-wood='walnut'] {
   --stain: linear-gradient(rgb(48 20 6 / 62%) 0 0);
 }
 
-:root[data-theme='toybox'][data-wood='white'] {
+:root[data-theme][data-theme='toybox'][data-wood='white'] {
   --stain: linear-gradient(rgb(250 244 232 / 74%) 0 0);
 }
 
-:root[data-theme='toybox'][data-felt='blue'] {
+:root[data-theme][data-theme='toybox'][data-felt='blue'] {
   --felt-1: #44739b;
   --felt-2: #2b5074;
 }
 
-:root[data-theme='toybox'][data-felt='red'] {
+:root[data-theme][data-theme='toybox'][data-felt='red'] {
   --felt-1: #9c4148;
   --felt-2: #732a33;
 }
 
-:root[data-theme='toybox'][data-felt='grey'] {
+:root[data-theme][data-theme='toybox'][data-felt='grey'] {
   --felt-1: #62676c;
   --felt-2: #41464b;
 }
 
 /* The same table under a lamp, and everything on it in darker wood */
-:root[data-theme='toybox'][data-mode='dark'] {
+:root[data-theme][data-theme='toybox'][data-mode='dark'] {
   --shade: rgb(0 0 0 / 55%);
   --sheet: url('./materials/grain.webp') 0 0 / 26rem, linear-gradient(170deg, #573a26, #412a1a);
   --sheet-shadow:
@@ -183,26 +183,26 @@
   --dim: 0.62;
 }
 
-:root[data-theme='toybox'][data-mode='dark'][data-wood='white'] {
+:root[data-theme][data-theme='toybox'][data-mode='dark'][data-wood='white'] {
   --stain: linear-gradient(rgb(226 214 196 / 60%) 0 0);
 }
 
-:root[data-theme='toybox'][data-mode='dark'][data-felt='blue'] {
+:root[data-theme][data-theme='toybox'][data-mode='dark'][data-felt='blue'] {
   --felt-1: #345a7c;
   --felt-2: #203e5b;
 }
 
-:root[data-theme='toybox'][data-mode='dark'][data-felt='red'] {
+:root[data-theme][data-theme='toybox'][data-mode='dark'][data-felt='red'] {
   --felt-1: #7c333a;
   --felt-2: #581f27;
 }
 
-:root[data-theme='toybox'][data-mode='dark'][data-felt='grey'] {
+:root[data-theme][data-theme='toybox'][data-mode='dark'][data-felt='grey'] {
   --felt-1: #4c5054;
   --felt-2: #313539;
 }
 
-:root[data-theme='toybox'] {
+:root[data-theme][data-theme='toybox'] {
   /* No two pieces of wood are cut from the same place. */
   & .bots.sheet,
   & main .pane:nth-of-type(2n) {
@@ -411,7 +411,7 @@
 }
 
 /* Tags with a hole for the string */
-:root[data-theme='toybox'] .notes .chips button {
+:root[data-theme][data-theme='toybox'] .notes .chips button {
   padding-left: 1.45rem;
   border-radius: 1rem 0.45rem 0.45rem 1rem;
 

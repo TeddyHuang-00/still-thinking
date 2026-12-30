@@ -209,7 +209,8 @@ async function lettered(language: Language) {
     family: merries,
     weight: 'normal',
     source: file(happyFile),
-    all: lettersIn(...texts, said(language, 'plain')),
+    // Garden, toy box and livestream share it.
+    all: lettersIn(...texts, said(language, 'plain'), said(language, 'studio')),
   }
   const [pen, penFile] = pens[language]
   const [region, part] = pixels[language]
@@ -233,6 +234,8 @@ async function shared() {
   const mono = (part: string) => variable('jetbrains-mono', `jetbrains-mono-${part}.woff2`)
   const pixel = (part: string) =>
     plain('fusion-pixel-12px-monospaced-sc', `fusion-pixel-12px-monospaced-sc-${part}-400`)
+  const rounded = (weight: number) =>
+    plain('m-plus-rounded-1c', `m-plus-rounded-1c-latin-${weight}`)
   // Languages are listed in every language.
   const names = lettersIn(read('src/text/speech.svelte.ts')).join('')
   // Without fractions and joined letters, which look the same as separate ones here.
@@ -264,6 +267,11 @@ async function shared() {
       plain('covered-by-your-grace', 'covered-by-your-grace-latin-400'),
       latin,
     ),
+
+    copy('stream/fonts/rounded-500', rounded(500), latin, { noLayoutClosure: true }),
+    copy('stream/fonts/rounded-700', rounded(700), latin, { noLayoutClosure: true }),
+    copy('stream/fonts/rounded-800', rounded(800), latin, { noLayoutClosure: true }),
+    copy('stream/fonts/pop', plain('mochiy-pop-one', 'mochiy-pop-one-latin-400'), latin),
 
     copy('crt/fonts/vt323', plain('vt323', 'vt323-latin-400'), latin + signs),
     copy('crt/fonts/symbols', pixel('extra'), signs + names),

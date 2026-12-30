@@ -151,6 +151,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--gap, 0);
+    container-type: inline-size;
   }
 
   section {
@@ -389,7 +390,8 @@
     }
   }
 
-  @media (min-width: 72rem) {
+  /* Some themes have something else beside the page. */
+  @container (min-width: 60rem) {
     section {
       grid-template-columns: 20rem minmax(0, 1fr);
       gap: var(--gap, 3rem);

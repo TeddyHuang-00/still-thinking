@@ -1,6 +1,6 @@
 /*
- * What both cosy themes have in common: things that stand out can be pressed, and what is
- * pressed goes in. The materials are up to each of them:
+ * What themes have in common that look like things to touch: what stands out can be pressed,
+ * and what is pressed goes in. The materials are up to each of them:
  *
  * --sheet, --sheet-shadow   what everything lies on
  * --up, --up-shadow         a button, and --down-shadow while it is held
@@ -10,7 +10,7 @@
  * --coin, --on-coin         a price that can be paid, with --coin-shadow
  * --round                   how round the corners of a sheet are, and --bend of a button
  */
-:root:is([data-theme='garden'], [data-theme='toybox']) {
+:root:is([data-theme='garden'], [data-theme='toybox'], [data-theme='stream']) {
   & body {
     font-weight: 500;
   }

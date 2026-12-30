@@ -1,0 +1,28 @@
+/* Small copies with only the characters that the game uses. See `fonts.ts`. */
+
+@font-face {
+  font-family: 'Still Thinking Rounded';
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('./fonts/rounded-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Still Thinking Rounded';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/rounded-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Still Thinking Rounded';
+  font-weight: 800 900;
+  font-display: swap;
+  src: url('./fonts/rounded-800.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Still Thinking Mochiy';
+  font-display: swap;
+  src: url('./fonts/pop.woff2') format('woff2');
+}

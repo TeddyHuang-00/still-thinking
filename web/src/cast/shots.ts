@@ -6,6 +6,8 @@ export interface Shot {
   narrow?: number
   /** How far the face is from the left edge, in heights as well, if not in the middle. */
   left?: number
+  /** The same in widths. */
+  across?: number
 }
 
 /** The usual one, down to the chest. */
@@ -34,11 +36,11 @@ const HEADROOM = 0.025
 
 /** Puts the eyes where a shot wants them. Whoever has high ears moves down or away a little. */
 export function framing(eyes: Eyes, shot: Shot, width: number, height: number): View {
-  const { level, apart, narrow, left } = shot
+  const { level, apart, narrow, left, across = 0.5 } = shot
   const most = narrow ? (narrow * width) / height : Infinity
   const ratio = Math.min(Math.min(apart, most) / eyes.apart, level / eyes.y)
   const line = Math.max(level, eyes.y * ratio + HEADROOM)
   const scale = ratio * height
-  const face = left ? left * height : width / 2
+  const face = left ? left * height : across * width
   return { scale, x: face - eyes.x * scale, y: line * height - eyes.y * scale }
 }

@@ -146,7 +146,7 @@
     display: block;
     width: 100%;
     height: auto;
-    border: var(--line-width) solid var(--line);
+    border: var(--line-width) solid var(--box, var(--line));
     border-radius: var(--radius);
   }
 
@@ -196,7 +196,7 @@
   .scan svg {
     flex: none;
     width: 9rem;
-    border: var(--line-width) solid var(--line);
+    border: var(--line-width) solid var(--box, var(--line));
     background: var(--background);
     fill: var(--veil);
   }

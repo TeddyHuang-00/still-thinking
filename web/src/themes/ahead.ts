@@ -2,7 +2,7 @@
  * Fetches files before anything needs them, and tells how much of them has arrived, as a
  * share. Browsers keep them, so that using them takes no more time.
  */
-export async function ahead(files: string[], tell: (share: number) => void) {
+export async function ahead(files: string[], tell: (share: number) => void = () => {}) {
   const responses = await Promise.all(
     // Small files are part of others.
     files.filter((file) => !file.startsWith('data:')).map((file) => fetch(file)),

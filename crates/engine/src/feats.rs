@@ -207,12 +207,14 @@ pub enum Feat {
     LostMarbles,
     /// Take a picture.
     SayCheese,
+    /// Listen to somebody who thinks that nobody does.
+    HotMic,
 }
 
 /// Stamps on a sheet.
 const SHEET: usize = 6;
 /// Those that are on no sheet.
-const SECRETS: usize = 25;
+const SECRETS: usize = 26;
 
 /// A row of stamps and what it brings once it is full.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -336,6 +338,7 @@ impl Feat {
         Self::BusyBee,
         Self::LostMarbles,
         Self::SayCheese,
+        Self::HotMic,
     ];
 
     /// Its bit in a set.
@@ -369,6 +372,7 @@ impl Feat {
                 | Self::BusyBee
                 | Self::LostMarbles
                 | Self::SayCheese
+                | Self::HotMic
         )
     }
 }

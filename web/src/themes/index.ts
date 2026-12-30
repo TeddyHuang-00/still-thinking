@@ -20,6 +20,10 @@ export const themes = {
   garden: () => import('./garden').then((module) => module.default),
   toybox: () => import('./toybox').then((module) => module.default),
   film: () => import('./film').then((module) => module.default),
+  stream: () =>
+    Promise.all([import('./stream'), speech.need('studio'), speech.need('menu')]).then(
+      ([module]) => module.default,
+    ),
   plain: () => import('./plain').then((module) => module.default),
 } satisfies Record<string, () => Promise<Theme>>
 
@@ -35,6 +39,7 @@ export const offered = [
   'garden',
   'toybox',
   'film',
+  'stream',
 ] as const satisfies ThemeId[]
 
 export type Offered = (typeof offered)[number]

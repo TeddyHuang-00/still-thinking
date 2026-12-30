@@ -557,6 +557,12 @@ const stamps: Record<Feat, Stamp> = {
     how: 'Prends une photo.',
     quip: 'La secouer ne sert à rien. Tu le feras quand même.',
   },
+  hotMic: {
+    face: 'REC',
+    name: 'Micro ouvert',
+    how: 'Coupe le direct.',
+    quip: 'L’image était coupée. Le son, non.',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -586,6 +592,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   busyBee: { hint: 'Dis bonjour aux fleurs. Quelqu’un écoute.', word: 'Buzzing' },
   lostMarbles: { hint: 'Ce qui traîne sur la table veut jouer aussi.', word: 'Rolling' },
   sayCheese: { hint: 'Quelqu’un a oublié quelque chose, et c’est chargé.', word: 'Developing' },
+  hotMic: { hint: 'Que dit-on face caméra quand personne ne regarde ?', word: 'Recording' },
 }
 
 const words: Album = {

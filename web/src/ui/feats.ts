@@ -114,6 +114,7 @@ export const secrets = [
   'busyBee',
   'lostMarbles',
   'sayCheese',
+  'hotMic',
 ] as const satisfies Feat[]
 
 export type Secret = (typeof secrets)[number]

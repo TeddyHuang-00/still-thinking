@@ -237,6 +237,9 @@ importers:
       '@fontsource/long-cang':
         specifier: 6.0.0
         version: 6.0.0
+      '@fontsource/m-plus-rounded-1c':
+        specifier: 6.0.0
+        version: 6.0.0
       '@fontsource/mochiy-pop-one':
         specifier: 6.0.0
         version: 6.0.0
@@ -362,6 +365,9 @@ packages:
 
   '@fontsource/long-cang@6.0.0':
     resolution: {integrity: sha512-Fpup0RqqVjRfalvLowZU0eR72INELt/hDM9xo55l8jR4ma5dTFOvvjGlAPg3Gm7JUov2bQAE5dcHOaPMODSHfQ==}
+
+  '@fontsource/m-plus-rounded-1c@6.0.0':
+    resolution: {integrity: sha512-xrjGJXlr1VOwpDzGngr1b7aeNOyBcZcWIj9O+PFk5kpi1g2rBBKJcU3w+cT0KZHW3C9UBKqypnFPmBbDlhOBWA==}
 
   '@fontsource/mochiy-pop-one@6.0.0':
     resolution: {integrity: sha512-IRM8ujjpGhONmcuuiXRoIsPAa7MiIftgIGXc2ATNE0PBOn/XIeUu+AFuzTsh5T3sLZXyVN1NlEX/w2A+V/YINg==}
@@ -1345,6 +1351,8 @@ snapshots:
   '@fontsource/londrina-solid@6.0.0': {}
 
   '@fontsource/long-cang@6.0.0': {}
+
+  '@fontsource/m-plus-rounded-1c@6.0.0': {}
 
   '@fontsource/mochiy-pop-one@6.0.0': {}
 

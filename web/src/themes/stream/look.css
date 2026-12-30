@@ -1,0 +1,599 @@
+/*
+ * A livestream: windows with thick outlines on a page in the colours of the host, and keys
+ * that go down when they are pressed. Everything is flat, so that the host stands out.
+ */
+/* The deck has another palette, so everything made of colours is mixed there again. */
+:root[data-theme][data-theme='stream'],
+:root[data-theme][data-theme='stream'] .deck {
+  --thick: 2.5px;
+  --shade: color-mix(in srgb, var(--text) 22%, transparent);
+  --round: 16px;
+  --bend: 12px;
+  --badge: 10px;
+  --tile: 22%;
+  --sheet: var(--surface);
+  --sheet-shadow: 0 0 0 var(--thick) var(--stroke), 0 5px 0 var(--thick) var(--shade);
+  --high-shadow: 0 0 0 var(--thick) var(--stroke), 0 8px 0 var(--thick) rgb(0 0 0 / 28%);
+  --up: var(--surface);
+  --up-edge: var(--stroke);
+  --up-shadow: inset 0 0 0 2px var(--stroke), 0 3px 0 var(--shade);
+  --chip-shadow: inset 0 0 0 2px var(--stroke);
+  --down-shadow: inset 0 0 0 2px var(--stroke), 0 0 0 var(--shade);
+  --slot-shadow: inset 0 0 0 2px color-mix(in srgb, var(--text) 26%, transparent);
+  --ball: var(--surface);
+  --go: var(--second);
+  --on-go: var(--on-second);
+  --go-shadow: inset 0 0 0 2px var(--stroke), 0 4px 0 var(--shade);
+  --pick: var(--host);
+  --on-pick: var(--on-host);
+  --pick-shadow: inset 0 0 0 2px var(--stroke);
+  --coin: var(--second);
+  --on-coin: var(--on-second);
+  --coin-shadow: none;
+
+  /* Boards */
+  --bed: color-mix(in srgb, var(--host) 34%, var(--surface));
+  --bed-shadow: 0 0 0 var(--thick) var(--stroke), 0 5px 0 var(--thick) var(--shade);
+  --hole: color-mix(in srgb, var(--surface) 72%, transparent);
+  --hole-shadow: none;
+  --near: color-mix(in srgb, var(--host-sky) 62%, var(--surface));
+  --lit: color-mix(in srgb, var(--second) 58%, var(--surface));
+  --ring: var(--text);
+  --rule: var(--stroke);
+  --mark: var(--text-soft);
+  --dot: color-mix(in srgb, var(--host) 45%, transparent);
+
+  /* What is on them is in one colour each, without any light or shade. */
+  --key: var(--host-soft);
+  --above-1: color-mix(in srgb, var(--stroke) 18%, var(--host));
+  --above-2: color-mix(in srgb, var(--stroke) 36%, var(--host));
+  --on-above: #ffffff;
+  --near-1: #2563c9;
+  --near-2: #1d7c50;
+  --near-3: #c73636;
+  --near-4: #7a3fa8;
+  --near-5: #94570a;
+  --near-6: #0f7580;
+  --near-7: #46546e;
+  --near-8: #b0306e;
+  --motif-ink: color-mix(in srgb, var(--host-soft) 26%, transparent);
+
+  /* Around pictures and other things in windows */
+  --box: var(--stroke);
+  --stripes: repeating-linear-gradient(-45deg, rgb(255 255 255 / 11%) 0 9px, transparent 9px 18px);
+}
+
+:root[data-theme][data-theme='stream'][data-mode='dark'],
+:root[data-theme][data-theme='stream'][data-mode='dark'] .deck {
+  --shade: rgb(0 0 0 / 42%);
+  --slot-shadow: inset 0 0 0 2px rgb(0 0 0 / 38%);
+  --ball: var(--text);
+  --bed: color-mix(in srgb, var(--host) 38%, var(--background));
+  --hole: color-mix(in srgb, var(--surface) 80%, transparent);
+  --near: color-mix(in srgb, var(--host-soft) 26%, var(--surface));
+  --lit: color-mix(in srgb, var(--second) 46%, var(--surface));
+  --key: color-mix(in srgb, var(--host) 74%, var(--stroke));
+  --above-1: color-mix(in srgb, #ffffff 42%, var(--host));
+  --above-2: color-mix(in srgb, #ffffff 66%, var(--host));
+  --on-above: #0b1024;
+  --near-1: #8dbdff;
+  --near-2: #74dcab;
+  --near-3: #ff9a8f;
+  --near-4: #d8a8ff;
+  --near-5: #ffcf7a;
+  --near-6: #7fe0e6;
+  --near-7: #dfe6f5;
+  --near-8: #ffa9d0;
+  --motif-ink: color-mix(in srgb, var(--host-soft) 9%, transparent);
+}
+
+:root[data-theme][data-theme='stream'] {
+  & body {
+    background: var(--motif) var(--background);
+  }
+
+  /* The bar goes from one side to the other. */
+  @media (min-width: 48rem) {
+    & body {
+      padding-inline: 0;
+    }
+  }
+
+  & main .pane {
+    padding: 1.25rem;
+  }
+
+  & :is(h2, h3, h4) {
+    font-weight: 400;
+  }
+
+  /* What is pressed goes down by as much as it stands out. */
+  @media (prefers-reduced-motion: no-preference) {
+    & :is(.button, .sale, .pad button, .chips button, .shelf button) {
+      transition:
+        translate 90ms ease-out,
+        box-shadow 90ms ease-out;
+      scale: none;
+    }
+
+    & :is(.button, .pad button):active:enabled,
+    & .sale[aria-disabled='false']:active {
+      translate: 0 3px;
+      scale: none;
+    }
+  }
+
+  /* A card with the price in its head, in the colour of what it costs */
+  & .shelf {
+    gap: 0.7rem;
+  }
+
+  & .sale {
+    column-gap: 0;
+    row-gap: 0;
+    padding: 0;
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--currency) 13%, var(--surface));
+    box-shadow:
+      0 0 0 2px var(--stroke),
+      0 3px 0 2px var(--shade);
+    overflow: hidden;
+  }
+
+  & .sale:hover:not([aria-disabled='true']) {
+    background: color-mix(in srgb, var(--currency) 19%, var(--surface));
+    filter: none;
+  }
+
+  & .sale:active:not([aria-disabled='true']) {
+    box-shadow: 0 0 0 2px var(--stroke);
+  }
+
+  & .sale .icon {
+    grid-row: 1;
+    align-self: stretch;
+    width: 2.4rem;
+    height: auto;
+    border-radius: 0;
+    background: var(--currency);
+    /* Browsers may leave a hairline between two boxes of the same colour. */
+    box-shadow: 1px 0 0 var(--currency);
+    color: var(--on-currency);
+  }
+
+  & .sale .icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  & .sale .above {
+    align-items: center;
+    min-height: 2.35rem;
+    padding: 0.3rem 0.75rem 0.3rem 0.8rem;
+    background: var(--currency);
+    color: var(--on-currency);
+  }
+
+  & .sale.tool .above {
+    padding-left: 0;
+  }
+
+  & .sale .name {
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  & .sale b {
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+
+  & .sale b + b {
+    margin-left: 0.6rem;
+  }
+
+  & .sale .below {
+    grid-column: 1 / -1;
+    padding: 0.35rem 0.75rem 0.5rem 0.8rem;
+  }
+
+  & .sale .effect,
+  & .sale .extra {
+    color: var(--text);
+  }
+
+  & .sale.dear,
+  & .sale.dear:hover:not([aria-disabled='true']) {
+    background: none;
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--currency) 46%, var(--surface));
+  }
+
+  & .sale.dear :is(.icon, .above) {
+    background: none;
+    box-shadow: none;
+    color: var(--currency);
+  }
+
+  & .sale.dear .name,
+  & .sale.dear b {
+    color: inherit;
+    font-weight: 800;
+  }
+
+  & .sale.dear .below {
+    padding-top: 0;
+  }
+
+  & .sale.dear :is(.effect, .extra) {
+    color: var(--text-soft);
+  }
+
+  & .sale .flash {
+    z-index: 1;
+    background: rgb(255 255 255 / 60%);
+    pointer-events: none;
+  }
+
+  & .queue li {
+    border: 2px dashed color-mix(in srgb, var(--text) 34%, transparent);
+    background: none;
+    box-shadow: none;
+  }
+
+  & .queue li:has(button) {
+    border: 0;
+  }
+
+  & .chips button {
+    box-shadow: var(--chip-shadow);
+  }
+
+  & .tip {
+    background: color-mix(in srgb, var(--host-sky) 45%, var(--surface));
+  }
+
+  & .notice {
+    box-shadow: var(--high-shadow);
+  }
+
+  & [data-hook] {
+    background: color-mix(in srgb, var(--host-sky) 32%, var(--surface));
+  }
+
+  & progress {
+    --coin: var(--second);
+
+    box-shadow: var(--slot-shadow);
+  }
+
+  & [aria-checked='true'] > .track {
+    box-shadow: inset 0 0 0 2px var(--stroke);
+  }
+
+  & .knob {
+    box-shadow: 0 0 0 2px var(--stroke);
+  }
+
+  & input[type='range'] {
+    --pick: var(--host);
+  }
+
+  & dialog.theatre {
+    border-radius: 0;
+    background: var(--motif) var(--host-sky);
+    box-shadow: none;
+  }
+
+  /* Whatever opens is a window as well, with the same bar. */
+  & dialog .content > header,
+  & dialog .content > h2:first-child {
+    margin: -1.25rem -1.25rem 0;
+    padding: 0.5rem 0.9rem 0.6rem 1.25rem;
+    border-bottom: var(--thick) solid var(--stroke);
+    background: var(--stripes) var(--host);
+    color: var(--on-host);
+  }
+
+  & dialog .content h2 {
+    font-size: 1.35rem;
+  }
+
+  & dialog .content > header {
+    row-gap: 0.5rem;
+  }
+
+  & dialog .content > header .button {
+    color: var(--text);
+  }
+
+  & dialog .content > header .tabs {
+    gap: 0.4rem;
+  }
+
+  /* Its words are long, and here there are gaps between them. */
+  @media (max-width: 30rem) {
+    & dialog .content > header .tabs:lang(de) {
+      font-size: clamp(0.75rem, 3.9vw, 1rem);
+    }
+  }
+
+  & dialog .content > header .tabs button {
+    min-height: 2.2rem;
+    border-radius: 12px;
+    background: var(--up);
+    box-shadow: var(--chip-shadow);
+    color: var(--text);
+  }
+
+  & dialog .content > header .tabs button[aria-pressed='true'] {
+    background: var(--second);
+    box-shadow: var(--chip-shadow);
+    color: var(--on-second);
+  }
+
+  & dialog .close {
+    background: var(--sheet);
+  }
+
+  & dialog::backdrop {
+    background: color-mix(in srgb, var(--stroke) 58%, transparent);
+  }
+
+  /* Tabs that look like the windows, but for the one that is open. */
+  @media (min-width: 48rem) {
+    & nav {
+      gap: 0.4rem;
+    }
+
+    & nav button {
+      min-height: 2.5rem;
+      border-radius: 12px;
+      background: var(--up);
+      box-shadow: var(--up-shadow);
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    & nav button::before {
+      content: none;
+    }
+
+    & nav .icon {
+      display: grid;
+    }
+
+    & nav .icon svg {
+      width: 1.15rem;
+      height: 1.15rem;
+    }
+
+    & nav [aria-current] {
+      background: var(--pick);
+      box-shadow: var(--pick-shadow);
+      color: var(--on-pick);
+      translate: 0 2px;
+    }
+
+    & nav .hint::after {
+      top: -0.55rem;
+      left: calc(100% + 0.2rem);
+      width: 11px;
+      height: 11px;
+      background: var(--second);
+      box-shadow: 0 0 0 2px var(--stroke);
+    }
+  }
+
+  /* With all games open, there is only room for names or for pictures. */
+  @media ((min-width: 48rem) and (max-width: 71.99rem)) or ((min-width: 90rem) and (max-width: 109.99rem)) {
+    & nav.many .icon {
+      display: none;
+    }
+
+    & nav.many button {
+      padding-inline: 0.55rem;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    & nav {
+      border-radius: 0;
+      box-shadow: 0 calc(-1 * var(--thick)) 0 var(--stroke);
+    }
+
+    & nav [aria-current] .icon {
+      border-radius: 10px;
+    }
+  }
+
+  /* What is in stock, each on a card of its own */
+  & dl:has([data-stock]) {
+    gap: 0.55rem;
+  }
+
+  & dl:has([data-stock]) > div {
+    padding: 0.25rem 0.7rem 0.3rem;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow:
+      inset 0 0 0 2px var(--stroke),
+      0 3px 0 var(--shade);
+  }
+
+  & dl:has([data-stock]) dt {
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  & dl:has([data-stock]) dt::before {
+    content: none;
+  }
+
+  @media (min-width: 72rem) {
+    & dl:has([data-stock]) > div {
+      display: flex;
+      flex: 1 1 0;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    & dl:has([data-stock]) dd {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.4rem;
+    }
+  }
+
+  /* With many, there is no room for one thing beside the other. */
+  @media (min-width: 72rem) {
+    & dl.many:has([data-stock]) > div {
+      display: block;
+    }
+
+    & dl.many:has([data-stock]) dt {
+      font-size: 0.8rem;
+      line-height: 1.1;
+    }
+
+    & dl.many:has([data-stock]) dd {
+      display: block;
+      line-height: 1.1;
+    }
+
+    & dl.many:has([data-stock]) :is(strong, small) {
+      display: block;
+    }
+
+    & dl.many strong[data-stock] {
+      font-size: 1.15rem;
+    }
+  }
+
+  /* The largest numbers need all of it on a tablet. */
+  @media (min-width: 48rem) and (max-width: 71.99rem) {
+    & dl.many:has([data-stock]) {
+      gap: 0.35rem;
+    }
+
+    & dl.many:has([data-stock]) > div {
+      padding-inline: 0.45rem;
+    }
+
+    & dl.many strong[data-stock] {
+      font-size: clamp(1rem, 1.85vw, 1.2rem);
+      letter-spacing: -0.02em;
+    }
+  }
+
+  /* The narrowest tablets, in languages that need more room */
+  @media (min-width: 48rem) and (max-width: 57.99rem) {
+    & nav.many button {
+      padding-inline: 0.4rem;
+      font-size: 0.92rem;
+    }
+
+    & dl.most strong[data-stock] {
+      font-size: 0.86rem;
+    }
+
+    & dl.most:has([data-stock]) dt {
+      font-size: 0.78rem;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    & dl:has([data-stock]) {
+      gap: 0.35rem;
+    }
+
+    & dl:has([data-stock]) > div {
+      padding: 0.2rem 0.45rem 0.25rem;
+      border-radius: 10px;
+      box-shadow: inset 0 0 0 2px var(--stroke);
+    }
+  }
+
+  /* Boards */
+  @media (max-width: 30rem) {
+    & .board .grid {
+      /* It scrolls sideways there, which cuts off everything outside. */
+      --bed-shadow: inset 0 0 0 var(--thick) var(--stroke);
+    }
+  }
+
+  & .board.sudoku .rules span {
+    --thick: 3px;
+  }
+
+  & .board.sudoku .lit {
+    --own: var(--text);
+  }
+
+  /* Cables reach a little into the next tile. */
+  & .board.pipes [data-cell] svg {
+    overflow: visible;
+  }
+
+  & .board .court.open {
+    border-style: dashed;
+    border-color: var(--stroke);
+  }
+
+  & .board.arrows [data-arrow] {
+    color: var(--arrows-accent);
+    --inside: color-mix(in srgb, var(--arrows-accent) 45%, var(--surface));
+  }
+
+  & .board.tower .tower {
+    isolation: isolate;
+
+    & button {
+      border-bottom-width: 14px;
+      border-color: transparent;
+      background:
+        linear-gradient(var(--host-soft) 0 0) bottom / 8px calc(100% - 3rem) no-repeat,
+        linear-gradient(var(--stroke) 0 0) bottom / 12px calc(100% - 3rem) no-repeat;
+    }
+
+    & button::before {
+      position: absolute;
+      top: calc(3rem - 6px);
+      left: calc(50% - 6px);
+      box-sizing: border-box;
+      width: 12px;
+      height: 6px;
+      border: 2px solid var(--stroke);
+      border-bottom: 0;
+      border-radius: 6px 6px 0 0;
+      background: var(--host-soft);
+      pointer-events: none;
+      content: '';
+    }
+
+    & button.target::before {
+      top: calc(3rem - 22px);
+      left: calc(50% - 14px);
+      width: 28px;
+      height: 28px;
+      border-bottom: 2px solid var(--stroke);
+      border-radius: 50%;
+      background: var(--second);
+    }
+
+    &::after {
+      position: absolute;
+      z-index: -1;
+      inset: auto 0 0;
+      height: 17px;
+      border-radius: 8px;
+      background: var(--host);
+      box-shadow:
+        inset 0 0 0 2px var(--stroke),
+        0 4px 0 var(--shade);
+      content: '';
+    }
+  }
+}

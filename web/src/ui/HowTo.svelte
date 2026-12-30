@@ -90,7 +90,7 @@
     display: grid;
     place-items: center;
     height: 6.5rem;
-    border: var(--line-width) solid var(--line);
+    border: var(--line-width) solid var(--box, var(--line));
     border-radius: var(--radius);
     background: var(--surface);
     overflow: hidden;

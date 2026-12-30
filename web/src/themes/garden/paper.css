@@ -3,7 +3,7 @@
  * pressed lies a little higher, hollows are windows to the sheet below, and what cannot be had
  * yet is only a dashed line to cut along.
  */
-:root[data-theme='garden'] {
+:root[data-theme][data-theme='garden'] {
   --dash: var(--cut) 0 6px, transparent 6px 10px;
   --dashes:
     repeating-linear-gradient(90deg, var(--dash)) 0 0 / 100% 1.5px no-repeat,

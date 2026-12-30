@@ -1,0 +1,29 @@
+/*
+ * The keys of a streamer are dark by day and by night. Everything on them is an ordinary
+ * control, so they get another palette, which is made in `palettes.ts`.
+ */
+:root[data-theme][data-theme='stream'][data-mode] .deck {
+  --sheet: var(--deck);
+  --surface: var(--deck-key);
+  --background: var(--deck);
+  --text: var(--deck-text);
+  --text-soft: var(--deck-soft);
+  --line: var(--deck-line);
+  --outline: var(--deck-line);
+  --danger: var(--deck-danger);
+  --accent: var(--deck-accent);
+  /* What costs charge is in the colour of charge, and that one is dark by day. */
+  --snake-accent: var(--deck-charge);
+  --stroke: var(--deck-edge);
+  --shade: rgb(0 0 0 / 45%);
+  --slot-shadow: inset 0 0 0 2px var(--deck-edge);
+  /* The slot has a line already, and two of them look like a mistake. */
+  --pick-shadow: none;
+  --slot: color-mix(in srgb, var(--deck) 62%, #000);
+  --ball: var(--deck-text);
+  --up: var(--deck-key);
+  --near: var(--deck-line);
+  --host-sky: var(--deck-line);
+
+  color: var(--text);
+}

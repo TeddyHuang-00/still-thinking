@@ -28,7 +28,7 @@
           checked={option === value}
           onchange={() => onchoose(option)}
         />
-        <img src={pictures(option)} alt="" width="72" height="72" loading="lazy" />
+        <img src={pictures(option)} alt="" width="72" height="72" />
         <span>{label}</span>
       </label>
     {/each}

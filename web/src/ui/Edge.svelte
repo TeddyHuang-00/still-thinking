@@ -28,7 +28,7 @@
     justify-content: center;
     gap: 1rem;
     height: 7rem;
-    border: var(--line-width) solid var(--line);
+    border: var(--line-width) solid var(--box, var(--line));
     border-radius: var(--radius);
     background: var(--surface);
   }

@@ -5,11 +5,13 @@ import type { Album } from './en/album'
 import type { Later } from './en/later'
 import type { MenuWords } from './en/menu'
 import type { ShellWords } from './en/shell'
+import type { StudioWords } from './en/studio'
 import { setLanguage } from './format'
 import { setLater } from './later'
 import { setMenuWords } from './menu'
 import { plainly, type Instead, type Plain, type Word } from './plain'
 import { setShellWords } from './shell'
+import { setStudio } from './studio'
 
 /** Every language by its own name. To add one, name it here and give it a folder. */
 export const languages = {
@@ -44,11 +46,11 @@ interface Voice {
   plain: boolean
 }
 
-/** Finds a file in the folder of a language. */
+/** Finds a file in the folder of a language, or in English until somebody has translated it. */
 const file =
   <Words>(name: string, files: Record<string, () => Promise<Words>>) =>
   (language: Language) =>
-    files[`./${language}/${name}.ts`]!()
+    (files[`./${language}/${name}.ts`] ?? files[`./en/${name}.ts`]!)()
 
 /** What to say instead in plain words. */
 const plain = file('plain', import.meta.glob<Plain>('./*/plain.ts', { import: 'default' }))
@@ -104,6 +106,10 @@ const parts = {
   shell: source(
     setShellWords,
     file('shell', import.meta.glob<ShellWords>('./*/shell.ts', { import: 'default' })),
+  ),
+  studio: source(
+    setStudio,
+    file('studio', import.meta.glob<StudioWords>('./*/studio.ts', { import: 'default' })),
   ),
 }
 

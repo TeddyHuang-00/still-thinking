@@ -8,6 +8,7 @@ import Film from './Film.svelte'
 import Garden from './Garden.svelte'
 import Toybox from './Toybox.svelte'
 import Random from './Random.svelte'
+import Stream from './Stream.svelte'
 import Terminal from './Terminal.svelte'
 
 /** Small pictures of all that is offered, each in its own colours. */
@@ -20,5 +21,6 @@ export const previews: Record<Choice, Component> = {
   garden: Garden,
   toybox: Toybox,
   film: Film,
+  stream: Stream,
   random: Random,
 }

@@ -117,7 +117,7 @@
     container-type: inline-size;
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    border: var(--line-width) solid var(--line);
+    border: var(--line-width) solid var(--box, var(--line));
     border-radius: var(--radius);
   }
 

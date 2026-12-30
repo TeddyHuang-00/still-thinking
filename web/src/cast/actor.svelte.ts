@@ -1,5 +1,7 @@
 import { prefersReducedMotion } from 'svelte/motion'
-import { atlasOf, propsOf, stillOf } from './art'
+import { isSparing } from '../sparing'
+import { Album } from './album'
+import { atlasOf, fineAtlasOf, propsOf, stillOf } from './art'
 import type { HostId } from './hosts'
 import { Pace } from './pace'
 import type { Cue, Face, Puppet } from './pkg/puppet'
@@ -17,27 +19,40 @@ const REACH = 430
 /** Pixels for each one of the page, and all of them together. */
 const DENSITY = { least: 1.25, most: 2 }
 const PIXELS = 1_800_000
+/** The same for a picture that is only drawn once. */
+const STILL_DENSITY = { ...DENSITY, most: 2.5 }
+const STILL_PIXELS = 6_000_000
+/** From so many pixels for each unit of a drawing on, only drawings twice as large look sharp. */
+const FINE = { from: 1.2, times: 2, size: 4096 }
+/** How long an expression stays after the last word, or if there was none, in seconds. */
+const KEEPS = 7
 
 /** Somebody who is there and can act. */
 interface Cast {
   id: HostId
   puppet: Puppet
   eyes: Eyes
-  /** Without it, there is only a picture. */
+  /** Without it, there is only one picture. */
   stage?: Stage
-  /** What can be seen of them. */
+  /** What can be seen of them while they move. */
   layer: HTMLElement
+  /** What they do while they hold still. */
+  pose: [face: Face, cue?: Cue]
+  /** Whether the large drawings are there, or on the way. */
+  fine?: boolean
 }
 
 /** Where things are in a picture, from 0 to 1 each way. */
 export type Places = Record<string, [x: number, y: number]>
 /** Finds the things around a host, in a picture that is so many times as wide as high. */
-type Things = (host: HostId, aspect: number) => Places
+export type Things = (host: HostId, aspect: number) => Places
 
-interface Place {
-  element: HTMLElement
+/** A place to be on the page */
+export interface Place {
   shot: () => Shot
-  things: Things
+  things?: Things
+  /** Whether there are only pictures, one for each expression, that fade into each other. */
+  still?: boolean
 }
 
 /** For how long a place may be gone before it counts, in ms. A new page has one at once. */
@@ -62,7 +77,8 @@ class Actor {
   line = $state('')
   said = $state('')
   #root?: HTMLElement
-  #places: Place[] = []
+  #places: (Place & { element: HTMLElement })[] = []
+  #album?: Album
   #cast?: Cast
   #wanted?: HostId
   #view?: View
@@ -71,8 +87,12 @@ class Actor {
   #seen = false
   #before = 0
   #next = 0
+  /** Whether all of a line can be read already, though it is still being spoken. */
+  #ahead = false
   /** Until when there is something to look at closely. */
   #lively = 0
+  /** Until somebody who holds still looks friendly again */
+  #rest?: ReturnType<typeof setTimeout>
   #pointer?: PointerEvent
   #gone?: AbortController
   #sight?: IntersectionObserver
@@ -83,9 +103,19 @@ class Actor {
     return this.line !== '' && this.said !== this.line
   }
 
-  /** Whether anybody can see it move. */
-  get #moves() {
-    return this.#seen && !document.hidden && !prefersReducedMotion.current
+  get #still() {
+    return !!this.#places.at(-1)?.still || prefersReducedMotion.current
+  }
+
+  /** Whether anybody can see what goes on. */
+  get #shown() {
+    return this.#seen && !document.hidden
+  }
+
+  /** What can be seen now. */
+  get #layer() {
+    const cast = this.#cast
+    return cast?.stage && this.#still ? this.#album?.element : cast?.layer
   }
 
   /** Takes the place of whoever was there. */
@@ -107,7 +137,7 @@ class Actor {
     if (id !== this.#wanted) return puppet.free()
     const [x, y, apart] = puppet.eyes as unknown as [number, number, number]
     const canvas = document.createElement('canvas')
-    const next: Cast = { id, puppet, eyes: { x, y, apart }, layer: canvas }
+    const next: Cast = { id, puppet, eyes: { x, y, apart }, layer: canvas, pose: ['smile'] }
     try {
       next.stage = new Stage(canvas, puppet, memory)
       next.stage.showHost(atlas)
@@ -120,11 +150,9 @@ class Actor {
     this.#cast = next
     this.id = id
     this.line = this.said = ''
-    this.#root?.replaceChildren(next.layer)
     if (before) this.#dismiss(before)
-    puppet.still('smile')
-    this.#fit()
-    if (before && !prefersReducedMotion.current) {
+    this.#fit(!!before)
+    if (before && !this.#still) {
       const from = { translate: '0 24%', opacity: 0 }
       next.layer.animate([from, {}], { duration: 420, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' })
     }
@@ -139,6 +167,19 @@ class Actor {
     if (props && cast === this.#cast) cast.stage?.showProps(props)
   }
 
+  /** Fetches the large drawings, once somebody is so large on the page that it makes a difference. */
+  async #refine(cast: Cast) {
+    const { stage } = cast
+    if (cast.fine || !stage || stage.most < FINE.size || isSparing()) return
+    cast.fine = true
+    const atlas = await picture(fineAtlasOf(cast.id)).catch(() => undefined)
+    // Without a connection, the usual ones have to do until the next time.
+    if (!atlas) cast.fine = false
+    if (!atlas || cast !== this.#cast || stage !== cast.stage) return
+    stage.showHost(atlas, FINE.times)
+    this.#draw(true)
+  }
+
   /** A graphics chip may forget everything, for example while a laptop sleeps. */
   #watch(cast: Cast, memory: WebAssembly.Memory) {
     const canvas = cast.stage!.canvas
@@ -146,15 +187,15 @@ class Actor {
       event.preventDefault()
       if (cast !== this.#cast) return
       this.#freeze(cast)
-      this.#root?.replaceChildren(cast.layer)
+      this.#fit()
     })
     canvas.addEventListener('webglcontextrestored', async () => {
       const atlas = await picture(atlasOf(cast.id)).catch(() => undefined)
       if (!atlas || cast !== this.#cast) return
       cast.stage = new Stage(canvas, cast.puppet, memory)
       cast.stage.showHost(atlas)
+      cast.fine = false
       cast.layer = canvas
-      this.#root?.replaceChildren(canvas)
       this.#fit()
       void this.#furnish(cast)
     })
@@ -180,34 +221,58 @@ class Actor {
     const seconds = cast ? lasts(line) : 0
     // A face alone would end what is being said.
     if (!cast || (!line && this.speaks)) return seconds
-    if (line) this.line = line
-    if (!this.#moves || !cast.stage) {
-      this.#ask()
-      this.said = this.line
-      cast.puppet.still(face)
-      this.#draw()
+    // Whoever wants to have less going on, or can't see it, gets all of the words at once.
+    const told = this.#goes(cast) && !prefersReducedMotion.current
+    if (line) {
+      this.line = line
+      this.said = told ? '' : line
+      this.#ahead = !told
+    }
+    if (told && !this.#still) {
+      cast.puppet.speak(face, cue, line)
+      cast.pose = ['smile']
+      this.#liven(seconds + SETTLES)
       return seconds
     }
-    if (line) this.said = ''
-    cast.puppet.speak(face, cue, line)
-    this.#liven(seconds + SETTLES)
+    this.#ask()
+    if (line) cast.puppet.say(line)
+    this.#pose(cast, face, cue)
+    this.#start()
+    clearTimeout(this.#rest)
+    this.#rest = setTimeout(
+      () => cast === this.#cast && this.#still && this.#pose(cast, 'smile'),
+      (seconds + KEEPS) * 1000,
+    )
     return seconds
   }
 
-  /** A place to be. An attachment, so that it ends with the element. */
-  readonly at =
-    (shot: () => Shot, things: Things = () => ({})) =>
-    (element: HTMLElement) => {
-      this.#open()
-      const place = { element, shot, things }
-      this.#places.push(place)
-      this.#settle()
-      return () => {
-        this.#places = this.#places.filter((other) => other !== place)
-        if (this.#places.length > 0) return this.#settle()
-        setTimeout(() => this.#places.length === 0 && this.#close(), LEAVES_AFTER)
-      }
+  /** Holds still, and fades from what was there before. */
+  #pose(cast: Cast, face: Face, cue?: Cue) {
+    const [before, how] = cast.pose
+    if (face === before && cue === how) return
+    cast.pose = [face, cue]
+    cast.puppet.pose(face, cue)
+    this.#draw(true)
+  }
+
+  /** Shows the rest of a line to somebody who reads faster than others speak. */
+  finish() {
+    this.#ahead = true
+    this.said = this.line
+  }
+
+  /** Goes to a place. An attachment, so that it ends with the element. */
+  readonly at = (where: Place) => (element: HTMLElement) => {
+    this.#open()
+    const place = { ...where, element }
+    this.#places.push(place)
+    this.#settle()
+    return () => {
+      this.#places = this.#places.filter((other) => other !== place)
+      if (this.#places.length > 0) return this.#settle()
+      setTimeout(() => this.#places.length === 0 && this.#close(), LEAVES_AFTER)
     }
+  }
 
   /** Goes to the last place that there is. */
   #settle() {
@@ -227,8 +292,8 @@ class Actor {
     if (this.#root) return
     this.#root = document.createElement('div')
     this.#root.className = 'actor'
+    this.#album = new Album()
     this.#root.setAttribute('aria-hidden', 'true')
-    if (this.#cast) this.#root.append(this.#cast.layer)
     this.#sight = new IntersectionObserver((entries) => {
       // Whoever moves to another place is gone and back, and may be told of both at once.
       this.#seen = entries.at(-1)!.isIntersecting
@@ -254,62 +319,81 @@ class Actor {
     this.#root?.remove()
     if (this.#request !== undefined) cancelAnimationFrame(this.#request)
     this.#request = undefined
+    clearTimeout(this.#rest)
     if (this.#cast) this.#dismiss(this.#cast)
-    this.#cast = this.#wanted = this.#root = this.#view = undefined
+    this.#cast = this.#wanted = this.#root = this.#view = this.#album = undefined
     this.#seen = false
     this.id = undefined
     this.line = this.said = ''
   }
 
   /** Finds out how large the picture is, and tells the player what can be seen in it. */
-  #fit() {
-    const [cast, place] = [this.#cast, this.#places.at(-1)]
+  #fit(fades = false) {
+    const [cast, place, layer] = [this.#cast, this.#places.at(-1), this.#layer]
+    if (layer && this.#root?.firstChild !== layer) this.#root?.replaceChildren(layer)
     const { width = 0, height = 0 } = this.#root?.getBoundingClientRect() ?? {}
     if (!cast?.stage || !place || !width || !height) return
-    const { least, most } = DENSITY
+    const { least, most } = this.#still ? STILL_DENSITY : DENSITY
     const dense = Math.min(most, Math.max(least, devicePixelRatio))
-    const all = PIXELS * this.#pace.effort.pixels
-    const ratio = Math.min(
-      dense * Math.sqrt(this.#pace.effort.pixels),
-      Math.sqrt(all / (width * height)),
-    )
+    const [all, share] = this.#still ? [STILL_PIXELS, 1] : [PIXELS, this.#pace.effort.pixels]
+    const ratio = Math.min(dense * Math.sqrt(share), Math.sqrt((all * share) / (width * height)))
     const [w, h] = [Math.round(width * ratio), Math.round(height * ratio)]
     cast.stage.resize(w, h)
     const view = framing(cast.eyes, place.shot(), w, h)
     this.#view = view
     cast.puppet.camera(-view.x / view.scale, (w - view.x) / view.scale, (h - view.y) / view.scale)
-    for (const [name, [x, y]] of Object.entries(place.things(cast.id, w / h))) {
+    for (const [name, [x, y]] of Object.entries(place.things?.(cast.id, w / h) ?? {})) {
       cast.puppet.place(name, (x * w - view.x) / view.scale, (y * h - view.y) / view.scale)
     }
-    this.#draw()
+    if (this.#still) cast.puppet.pose(...cast.pose)
+    this.#draw(fades)
+    if (view.scale > FINE.from) void this.#refine(cast)
   }
 
-  #draw() {
+  #draw(fades = false) {
     const { stage, eyes } = this.#cast ?? {}
-    if (stage && this.#view) stage.draw(this.#view, eyes!.apart)
+    if (!stage || !this.#view) return
+    stage.draw(this.#view, eyes!.apart)
+    if (this.#still) this.#album?.show(stage.canvas, fades && this.#shown)
   }
 
   #liven(seconds: number) {
     this.#lively = Math.max(this.#lively, performance.now() + seconds * 1000)
   }
 
+  /** Whether somebody can go on with anything. Words need no drawing. */
+  #goes(cast = this.#cast) {
+    return this.#shown && !!cast && (this.#still || !!cast.stage)
+  }
+
+  /** Whether there is something to do in every frame. */
+  get #busy() {
+    return this.#goes() && (!this.#still || (this.speaks && !this.#ahead))
+  }
+
   /** Begins to move, unless it does already or nobody could see it. */
   #start() {
-    if (this.#request !== undefined || !this.#moves || !this.#cast) return
+    if (this.#request !== undefined || !this.#busy) return
     this.#before = this.#next = performance.now()
     this.#request = requestAnimationFrame(this.#tick)
   }
 
   readonly #tick = (now: number) => {
     this.#request = undefined
-    if (!this.#moves || !this.#cast) {
+    if (!this.#busy) {
       // Nobody has to wait for the rest of a line.
       this.said = this.line
       return
     }
     this.#request = requestAnimationFrame(this.#tick)
+    const { puppet } = this.#cast!
+    if (this.#still) {
+      puppet.talk(Math.max(0, now - this.#before) / 1000)
+      this.#before = now
+      this.said = this.line.slice(0, puppet.said())
+      return
+    }
     if (now + 0.5 < this.#next) return
-    const { puppet } = this.#cast
     const lively = now < this.#lively || this.#pointer !== undefined || puppet.busy
     const period = 1 / Math.min(lively ? LIVELY : QUIET, this.#pace.effort.fps)
     // Counts from when it should have been drawn, or it would be late every time.
@@ -318,7 +402,7 @@ class Actor {
     this.#before = now
     this.#glance()
     puppet.step(Math.min(0.1, seconds))
-    if (this.speaks) this.said = this.line.slice(0, puppet.said())
+    if (this.speaks && !this.#ahead) this.said = this.line.slice(0, puppet.said())
     if (this.#pace.took(seconds, period)) this.#fit()
     else this.#draw()
   }

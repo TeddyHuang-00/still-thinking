@@ -154,7 +154,7 @@
   .perk b {
     margin-right: 0.25rem;
     padding: 0.05rem 0.4rem;
-    border: var(--line-width) solid var(--line);
+    border: var(--line-width) solid var(--box, var(--line));
     border-radius: var(--radius);
     font-size: 0.8rem;
   }

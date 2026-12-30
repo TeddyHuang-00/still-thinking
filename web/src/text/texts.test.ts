@@ -6,6 +6,7 @@ import type { Album } from './en/album'
 import type { Later } from './en/later'
 import type { MenuWords } from './en/menu'
 import type { ShellWords } from './en/shell'
+import type { StudioWords } from './en/studio'
 import { amount, count, duration, setLanguage } from './format'
 import { plainly, type Plain } from './plain'
 import { best, languages, tagOf, type Language } from './speech.svelte'
@@ -15,6 +16,8 @@ const others = all.filter((language) => language !== 'en')
 /** Those with letters of their own */
 const lettered = others.filter((language) => ['zh', 'ja', 'ko'].includes(language))
 
+const studios = import.meta.glob<StudioWords>('./*/studio.ts', { import: 'default', eager: true })
+
 const wordsOf = async (language: Language) => ({
   index: (await import(`./${language}/index.ts`)).default as Text,
   later: (await import(`./${language}/later.ts`)).default as Later,
@@ -22,6 +25,8 @@ const wordsOf = async (language: Language) => ({
   menu: (await import(`./${language}/menu.ts`)).default as MenuWords,
   shell: (await import(`./${language}/shell.ts`)).default as ShellWords,
   plain: (await import(`./${language}/plain.ts`)).default as Plain,
+  // It is in English until somebody has translated it.
+  studio: (studios[`./${language}/studio.ts`] ?? studios['./en/studio.ts'])!,
 })
 type Words = Awaited<ReturnType<typeof wordsOf>>
 const words = Object.fromEntries(
@@ -30,7 +35,11 @@ const words = Object.fromEntries(
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const written = (language: Language, ...parts: (keyof Words)[]) =>
-  parts.map((part) => read(`./${language}/${part}.ts`)).join('')
+  parts
+    .filter((part) => part !== 'studio' || `./${language}/studio.ts` in studios)
+    .map((part) => read(`./${language}/${part}.ts`))
+    .join('')
+
 const LETTERS = /[\u3000-\u9fff\uac00-\ud7a3\uff00-\uffef]/g
 
 test('the game speaks the first language of the device that it knows', () => {
@@ -88,7 +97,7 @@ test.each(['book/fonts.css', 'terminal/look.css', 'crt/look.css'])(
 test.each(lettered.filter((language) => language !== 'ko'))(
   '%s has none of the marks that the Latin fonts would draw too narrow',
   (language) => {
-    const texts = written(language, 'index', 'later', 'album', 'menu', 'shell', 'plain')
+    const texts = written(language, 'index', 'later', 'album', 'menu', 'shell', 'plain', 'studio')
     expect(texts.match(/[“”‘’…]|——/g)).toBeNull()
   },
 )
@@ -100,7 +109,7 @@ const places = (part: unknown, path = ''): string[] =>
     : [path]
 
 test.each(others)('there is a text for everything in %s', (language) => {
-  for (const part of ['index', 'later', 'album', 'menu', 'shell'] as const) {
+  for (const part of ['index', 'later', 'album', 'menu', 'shell', 'studio'] as const) {
     // There may be more of some things, such as ways to say yes. Every language has names of
     // its own for large numbers.
     const needed = places(words.en[part]).filter((path) => !path.startsWith('.style.'))
