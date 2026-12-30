@@ -179,8 +179,10 @@
     padding: 1.25rem;
   }
 
+  /* No line for a question mark alone */
   h2 {
     font-size: 1.6rem;
+    text-wrap: balance;
   }
 
   header {
