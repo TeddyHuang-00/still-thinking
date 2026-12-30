@@ -79,10 +79,12 @@ test('a bee follows from flower to flower', async ({ page }) => {
   await expect.poll(async () => (await page.evaluate(visible)).length).toBeGreaterThan(1)
   for (let at = 0; at < 5; at++) {
     // The page may still grow, and then they are somewhere else.
-    const heads = await page.evaluate(visible)
-    const [x, y] = heads[at % heads.length]!
-    await page.mouse.click(x, y)
-    await expect(page.locator('.bee')).toBeVisible()
+    await expect(async () => {
+      const heads = await page.evaluate(visible)
+      const [x, y] = heads[at % heads.length]!
+      await page.mouse.click(x, y)
+      await expect(page.locator('.bee')).toBeVisible({ timeout: 1000 })
+    }).toPass()
   }
   await sticker(page, 'Busy bee')
 })
