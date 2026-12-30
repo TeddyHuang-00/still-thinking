@@ -1,0 +1,206 @@
+import { expect, type Page } from '@playwright/test'
+import { busyGame, cell, loadSave, open, stock, test } from './helpers'
+
+const host = (page: Page, name = 'Whale') => page.getByRole('complementary', { name })
+const words = (page: Page) => page.locator('aside .words')
+const picture = 'canvas, .actor img'
+
+async function enter(page: Page, save = busyGame({ stock: { alloy: 0 } })) {
+  await open(page, '/?theme=stream')
+  await loadSave(page, save)
+}
+
+async function choose(page: Page, name: string) {
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.getByRole('group', { name: 'Menu' }).getByRole('button', { name: 'Look' }).click()
+  // The input itself is hidden behind its picture.
+  await page.getByRole('radio', { name, exact: true }).check({ force: true })
+  await page.getByRole('button', { name: 'Close' }).click()
+}
+
+test('a host is there and reacts to being poked', async ({ page }) => {
+  await enter(page)
+  await expect(host(page).locator(picture).first()).toBeVisible()
+  await expect(words(page)).not.toBeEmpty()
+  const before = await words(page).textContent()
+  await expect(async () => {
+    await host(page).getByRole('button', { name: 'Poke: Whale' }).click()
+    expect(await words(page).textContent()).not.toBe(before)
+  }).toPass()
+})
+
+test('on phones, neither the face nor the words are behind the button', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await enter(page)
+  await expect(words(page).locator('p')).toBeVisible()
+  const place = async (selector: string) => (await page.locator(`aside ${selector}`).boundingBox())!
+  const [poke, said, zoom] = [await place('.poke'), await place('.words p'), await place('.zoom')]
+  expect(poke.x + poke.width).toBeLessThan(zoom.x)
+  expect(said.x + said.width).toBeLessThan(zoom.x)
+})
+
+test('the menu has the faces of all hosts before it opens', async ({ page }) => {
+  const icons = new Set<string>()
+  page.on('requestfinished', (request) => {
+    if (/\/icon-.*\.avif$/.test(request.url())) icons.add(request.url())
+  })
+  await enter(page)
+  await expect.poll(() => icons.size).toBe(16)
+})
+
+test('the host can be watched in large while the game goes on', async ({ page }) => {
+  await enter(page)
+  const zoom = page.getByRole('button', { name: 'Watch in large' })
+  await zoom.click()
+  const large = page.getByRole('dialog', { name: 'Whale' })
+  await expect(large.locator(picture).first()).toBeVisible()
+  // There is only one of them, wherever they are.
+  await expect(page.locator('.actor')).toHaveCount(1)
+  const amount = large.locator('[data-stock="alloy"]')
+  const before = await amount.textContent()
+  await expect(amount).not.toHaveText(before!, { timeout: 15_000 })
+
+  await page.keyboard.press('Escape')
+  await expect(large).toBeHidden()
+  await expect(zoom).toBeFocused()
+  await expect(host(page).locator(picture).first()).toBeVisible()
+})
+
+test('another host brings other colours, and stays', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('still-thinking:theme', 'stream'))
+  await enter(page)
+  const colour = () =>
+    page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--host'))
+  await expect(host(page)).toBeVisible()
+  const before = await colour()
+  await choose(page, 'Claudia')
+  await expect(host(page, 'Claudia')).toBeVisible()
+  expect(await colour()).not.toBe(before)
+  await expect(words(page)).not.toBeEmpty()
+  await page.goto('/')
+  await expect(host(page, 'Claudia').locator(picture).first()).toBeVisible()
+})
+
+test('the colours of a host are gone in other themes', async ({ page }) => {
+  await enter(page)
+  await expect(host(page)).toBeVisible()
+  await choose(page, 'Garden')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'garden')
+  await expect(page.locator('.actor')).toHaveCount(0)
+  const own = await page.evaluate(() => document.documentElement.style.getPropertyValue('--host'))
+  expect(own).toBe('')
+})
+
+test('gifts are seen in the chat', async ({ page }) => {
+  await enter(page, busyGame({ stock: { ore: 1e6 } }))
+  const gift = page.getByRole('main').getByRole('button', { name: /^Purer quartz/ })
+  await gift.click()
+  await expect(page.locator('aside li.gift', { hasText: 'Purer quartz' })).toBeVisible()
+})
+
+test('the host greets whoever comes back', async ({ page }) => {
+  await open(page, '/?theme=stream')
+  await loadSave(page, busyGame({ clock: Date.now() - 30 * 3600 * 1000 }))
+  const report = page.getByRole('dialog', { name: 'While you were away' })
+  await expect(report.locator(picture).first()).toBeVisible()
+  await expect(report.locator('.words')).not.toBeEmpty()
+  await report.getByRole('button', { name: 'Carry on' }).click()
+  await expect(host(page).locator(picture).first()).toBeVisible()
+})
+
+test('a drawing has to do where there is no graphics chip', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string) {
+      return kind.startsWith('webgl') ? null : original.call(this, kind)
+    } as typeof original
+  })
+  await enter(page)
+  await expect(host(page).locator('.actor img')).toBeVisible()
+  await expect(words(page)).not.toBeEmpty()
+})
+
+test('the game goes on if the host is held up', async ({ page }) => {
+  await page.route(/atlas|rig|still/, (route) => route.abort())
+  await enter(page)
+  await expect(cell(page, 0)).toBeVisible()
+  const before = await stock(page, 'alloy').textContent()
+  await expect(stock(page, 'alloy')).not.toHaveText(before!, { timeout: 15_000 })
+})
+
+test('those who want less motion get all of the words at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await enter(page)
+  await expect(words(page)).not.toBeEmpty()
+  await expect(words(page).locator('.rest')).toBeEmpty()
+  const moving = () =>
+    page.evaluate(
+      () => document.getAnimations().filter(({ playState }) => playState === 'running').length,
+    )
+  await expect.poll(moving).toBe(0)
+})
+
+test('the host goes on moving after a change of language', async ({ page }) => {
+  // A busy browser may tell late that somebody was gone and is back, and both at once.
+  await page.addInitScript(() => {
+    const Real = IntersectionObserver
+    window.IntersectionObserver = class extends Real {
+      constructor(tell: IntersectionObserverCallback) {
+        super((entries) => {
+          const gone = { target: entries[0]!.target, isIntersecting: false }
+          setTimeout(() => tell([gone as IntersectionObserverEntry, ...entries], this), 100)
+        })
+      }
+    }
+  })
+  await enter(page)
+  await expect(page.locator('aside').locator(picture).first()).toBeVisible()
+  test.skip((await page.locator('aside canvas').count()) === 0, 'there is only a drawing')
+  const speaks = () =>
+    expect(async () => {
+      await page.locator('aside button.poke').click()
+      // Whoever moves says one word after another, and not all of them at once.
+      await expect(words(page).locator('.rest')).not.toBeEmpty({ timeout: 300 })
+    }).toPass({ timeout: 10_000 })
+  await speaks()
+  await page.getByRole('button', { name: 'Language', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: '简体中文' }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', /^zh/)
+  await speaks()
+})
+
+test('the host stays where it is at the end of the page', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await enter(page)
+  const top = () => host(page).evaluate((column) => Math.round(column.getBoundingClientRect().top))
+  await page.evaluate(() => scrollTo({ top: 200, behavior: 'instant' }))
+  const before = await top()
+  await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }))
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(200)
+  expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1)
+})
+
+for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
+  test(`the name of a game has room beside its number, ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await enter(page)
+    await page.goto(`${path}?theme=stream`)
+    const name = page.locator('main h2').first()
+    await expect(name).toBeVisible()
+    for (const width of [390, 360, 320]) {
+      await page.setViewportSize({ width, height: 844 })
+      const ends = await name.evaluate((heading) => {
+        const range = document.createRange()
+        range.selectNodeContents(heading)
+        const box = heading.getBoundingClientRect()
+        const place = heading.closest('.bar')!.querySelector('.place')!.getBoundingClientRect()
+        return {
+          name: box.right,
+          place: place.left,
+          cut: range.getBoundingClientRect().right - box.right,
+        }
+      })
+      expect(ends.name, `${width}`).toBeLessThanOrEqual(ends.place)
+      if (width >= 360) expect(ends.cut, `${width}`).toBeLessThanOrEqual(1)
+    }
+  })

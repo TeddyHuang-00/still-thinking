@@ -123,6 +123,8 @@ for (const [theme, colorScheme, style] of [
   ['toybox', 'dark', undefined],
   ['film', 'light', undefined],
   ['film', 'dark', undefined],
+  ['stream', 'light', undefined],
+  ['stream', 'dark', undefined],
 ] as const) {
   test(`has no accessibility faults with a layout of its own, ${[theme, style, colorScheme].filter(Boolean).join(' ')}`, async ({
     page,
@@ -229,7 +231,17 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   expect(await overflow(), 'queue').toBeLessThanOrEqual(0)
 })
 
-for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox', 'film']) {
+for (const theme of [
+  'book',
+  'terminal',
+  'crt',
+  'editor',
+  'research',
+  'garden',
+  'toybox',
+  'film',
+  'stream',
+]) {
   test(`everything has room on a tablet, ${theme}`, async ({ page }) => {
     await open(page, `/?theme=${theme}`)
     const much = { ore: 1.23e14, alloy: 9.87e25, hours: 9.87e25, charge: 9.87e25 }
@@ -243,8 +255,12 @@ for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 
             all
               .filter((one) => {
                 const { left, right } = one.getBoundingClientRect()
-                // What takes clicks may be larger than an icon.
-                const spills = one.textContent?.trim() && one.scrollWidth > one.clientWidth + 1
+                // Only letters count: a dot may sit on a corner.
+                const letters = document.createRange()
+                letters.selectNodeContents(one.querySelector('.name') ?? one)
+                const spills =
+                  one.scrollWidth > one.clientWidth + 1 &&
+                  letters.getBoundingClientRect().right > right + 0.5
                 return left < 0 || right > width + 0.5 || spills
               })
               .map((one) => one.textContent?.trim()),
@@ -409,7 +425,17 @@ const astray = () => {
     )
 }
 
-for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox', 'film']) {
+for (const theme of [
+  'book',
+  'terminal',
+  'crt',
+  'editor',
+  'research',
+  'garden',
+  'toybox',
+  'film',
+  'stream',
+]) {
   test(`every line is drawn around its own box, ${theme}`, async ({ page, isMobile }) => {
     await open(page, `/?theme=${theme}`)
     await loadSave(page, busyGame())
@@ -489,7 +515,17 @@ const faint = () => {
     .map((box) => box.textContent)
 }
 
-for (const theme of ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox', 'film']) {
+for (const theme of [
+  'book',
+  'terminal',
+  'crt',
+  'editor',
+  'research',
+  'garden',
+  'toybox',
+  'film',
+  'stream',
+]) {
   test(`every window holds together, ${theme}`, async ({ page }) => {
     // Opens every window there is.
     test.slow()

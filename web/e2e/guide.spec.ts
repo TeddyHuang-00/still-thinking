@@ -113,6 +113,8 @@ test('the shop shows the nearest tools, and says what a win has paid', async ({ 
 test('the agents stay right under the board, however long the shop is', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame())
+  const rest = page.getByRole('button', { name: /^Show \d+ more$/ })
+  await expect(rest).toBeVisible()
   // Measured on the page, because a click may scroll it.
   const edges = (selector: string) =>
     page.locator(selector).evaluate((element) => {
@@ -129,7 +131,7 @@ test('the agents stay right under the board, however long the shop is', async ({
   for (const [at, { top }] of column.slice(1).entries()) {
     expect(top, 'nothing overlaps').toBeGreaterThan(column[at]!.bottom)
   }
-  await page.getByRole('button', { name: /^Show \d+ more$/ }).click()
+  await rest.click()
   await expect(page.locator('[data-upgrade].tool').nth(5)).toBeVisible()
   expect((await edges('main .bots')).top).toBeCloseTo(before.top, 1)
 })

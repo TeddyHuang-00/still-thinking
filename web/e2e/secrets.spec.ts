@@ -89,6 +89,25 @@ test('a bee follows from flower to flower', async ({ page }) => {
   await sticker(page, 'Busy bee')
 })
 
+test('a microphone stays on when the picture is gone', async ({ page }) => {
+  await enter(page, 'stream')
+  // Small screens have it in the large view.
+  const badge = page.locator('.title button')
+  if (!(await badge.isVisible())) await page.locator('.zoom').click()
+  await expect(page.locator('.words p')).toBeVisible()
+  await badge.click()
+  await expect(badge).toHaveText('Off air')
+  await expect(page.locator('.card').getByText('Please stand by')).toBeVisible()
+  await expect(page.locator('.words p')).toContainText('Off? I knew it at once.')
+  await sticker(page, 'Hot mic')
+  // It comes back by itself, as if nothing had happened.
+  await expect(badge).toHaveText('Live', { timeout: 12_000 })
+  await expect(page.locator('.card')).toHaveCount(0)
+  await badge.click()
+  await badge.click()
+  await expect(badge).toHaveText('Live')
+})
+
 test('a printed game is nothing but the board', async ({ page }) => {
   await enter(page, 'book')
   await page.evaluate(() => dispatchEvent(new Event('beforeprint')))

@@ -12,7 +12,17 @@ function poor() {
   return pack(save)
 }
 
-const looks = ['book', 'terminal', 'crt', 'editor', 'research', 'garden', 'toybox', 'film']
+const looks = [
+  'book',
+  'terminal',
+  'crt',
+  'editor',
+  'research',
+  'garden',
+  'toybox',
+  'film',
+  'stream',
+]
 
 for (const theme of looks)
   for (const path of ['/', '/zh/', '/de/'])
