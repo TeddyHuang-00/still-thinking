@@ -6,7 +6,6 @@ use crate::{
     build::Talent,
     feats::{Feat, LUCKY, Sheet},
     gallery::Set,
-    merge::slide,
     mines::bot::Outcome,
     nonogram::NonogramSize,
     pipes::PipesSize,
@@ -55,12 +54,11 @@ impl Game {
         let bots = || crews().sum::<u32>();
         let solved = |game| self.records.all().solved[game];
         let has = |upgrade| owned.has(upgrade);
-        let best = || slide::shown(self.merge.best, owned.seeds());
         match feat {
             Feat::HelloWorld => self.records.all().boards() > 0,
             Feat::MyMachine => bots() > 0,
             Feat::Over9000 => self.stock.ore > 9000.0,
-            Feat::ThatsTheGame => best() >= 11,
+            Feat::ThatsTheGame => self.merge.best >= 11,
             Feat::Nokia => self.snake.bites() >= 50,
             Feat::ChainOfThought => self.mines.chain >= 5,
             Feat::TheAnswer => self.records.all().boards() >= 42,
@@ -96,7 +94,7 @@ impl Game {
             Feat::Deeper => self.volumes.number >= 3,
             Feat::AllOfThem => records::solved_in(&self.records.edition) >= SEVERAL,
             Feat::AllYourBase => bots() >= 100,
-            Feat::ContextWindow => best() >= 17,
+            Feat::ContextWindow => self.merge.best >= 17,
             Feat::Balanced => {
                 let alike = |size| crews().filter(|&crew| crew == size).count();
                 crews().any(|size| size >= 5 && alike(size) >= SEVERAL)
@@ -314,6 +312,18 @@ mod tests {
             game.take_stock();
             assert!(game.feats.has(feat), "{feat:?}");
         }
+    }
+
+    #[test]
+    fn the_stamp_for_a_tile_needs_the_number_that_is_on_it() {
+        let mut game = Game::new(1);
+        for _ in 0..3 {
+            game.owned.add(Upgrade::MergeSeeds);
+        }
+        game.merge.best = 10;
+        assert!(!game.deserves(Feat::ThatsTheGame));
+        game.merge.best = 11;
+        assert!(game.deserves(Feat::ThatsTheGame));
     }
 
     #[test]
