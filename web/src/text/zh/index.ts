@@ -311,8 +311,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   sudokuEraser: {
     name: '橡皮',
-    effect: (_, next) => `每题前 ${next} 次填错不算`,
-    tip: '每题最先填错的几次不算。',
+    effect: (_, next) => `每题可以多错 ${next} 次`,
+    tip: '本来错到第 3 次就结束。擦掉的错误不算次数，也不扣收益。',
   },
   sudokuHouse: {
     name: '满堂彩',
@@ -444,8 +444,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   nonogramEraser: {
     name: '橡皮',
-    effect: (_, next) => `每幅前 ${next} 次画错不算`,
-    tip: '每幅最先画错的几次不算。',
+    effect: (_, next) => `每幅可以多错 ${next} 次`,
+    tip: '本来错到第 3 次就结束。擦掉的错误不算次数，也不扣收益。',
   },
   nonogramLines: {
     name: '逐行扫描',

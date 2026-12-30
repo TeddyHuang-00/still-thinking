@@ -341,9 +341,9 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Gomme',
     effect: (_, next) =>
       next === 1
-        ? 'La première erreur par grille ne compte pas'
-        : `Les ${next} premières erreurs par grille ne comptent pas`,
-    tip: 'Tes premières erreurs dans chaque grille ne comptent pas.',
+        ? 'Permet une erreur de plus par grille'
+        : `Permet ${next} erreurs de plus par grille`,
+    tip: 'Sinon, la troisième erreur met fin à la grille. Gommées, les erreurs ne comptent pas et ne coûtent rien.',
   },
   sudokuHouse: {
     name: 'Full',
@@ -502,9 +502,9 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Gomme',
     effect: (_, next) =>
       next === 1
-        ? 'La première erreur par image ne compte pas'
-        : `Les ${next} premières erreurs par image ne comptent pas`,
-    tip: 'Tes premières erreurs dans chaque image ne comptent pas.',
+        ? 'Permet une erreur de plus par image'
+        : `Permet ${next} erreurs de plus par image`,
+    tip: 'Sinon, la troisième erreur met fin à l’image. Gommées, les erreurs ne comptent pas et ne coûtent rien.',
   },
   nonogramLines: {
     name: 'Lignes de balayage',

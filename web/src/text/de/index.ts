@@ -338,11 +338,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   sudokuEraser: {
     name: 'Radiergummi',
-    effect: (_, next) =>
-      next === 1
-        ? 'Der erste Fehler je Gitter zählt nicht'
-        : `Die ersten ${next} Fehler je Gitter zählen nicht`,
-    tip: 'Deine ersten Fehler in jedem Gitter zählen nicht.',
+    effect: (_, next) => `Erlaubt ${next === 1 ? 'einen' : next} Fehler mehr je Gitter`,
+    tip: 'Sonst ist beim dritten Fehler Schluss. Wegradierte zählen nicht mit und kosten auch nichts.',
   },
   sudokuHouse: {
     name: 'Full House',
@@ -501,11 +498,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   nonogramEraser: {
     name: 'Radiergummi',
-    effect: (_, next) =>
-      next === 1
-        ? 'Der erste Fehler je Bild zählt nicht'
-        : `Die ersten ${next} Fehler je Bild zählen nicht`,
-    tip: 'Deine ersten Fehler in jedem Bild zählen nicht.',
+    effect: (_, next) => `Erlaubt ${next === 1 ? 'einen' : next} Fehler mehr je Bild`,
+    tip: 'Sonst ist beim dritten Fehler Schluss. Wegradierte zählen nicht mit und kosten auch nichts.',
   },
   nonogramLines: {
     name: 'Bildzeilen',

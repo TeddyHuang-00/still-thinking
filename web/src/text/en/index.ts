@@ -345,9 +345,9 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Eraser',
     effect: (_, next) =>
       next === 1
-        ? 'First mistake on a grid doesn’t count'
-        : `First ${next} mistakes on a grid don’t count`,
-    tip: 'Your first mistakes on every grid don’t count.',
+        ? 'One more mistake allowed on each grid'
+        : `${next} more mistakes allowed on each grid`,
+    tip: 'The third mistake usually ends a grid. Erased ones don’t count, and don’t cost any pay.',
   },
   sudokuHouse: {
     name: 'Full house',
@@ -500,9 +500,9 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Eraser',
     effect: (_, next) =>
       next === 1
-        ? 'First mistake on a picture doesn’t count'
-        : `First ${next} mistakes on a picture don’t count`,
-    tip: 'Your first mistakes on every picture don’t count.',
+        ? 'One more mistake allowed on each picture'
+        : `${next} more mistakes allowed on each picture`,
+    tip: 'The third mistake usually ends a picture. Erased ones don’t count, and don’t cost any pay.',
   },
   nonogramLines: {
     name: 'Scan lines',

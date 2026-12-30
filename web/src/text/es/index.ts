@@ -337,10 +337,8 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuEraser: {
     name: 'Goma de borrar',
     effect: (_, next) =>
-      next === 1
-        ? 'El primer error de cada sudoku no cuenta'
-        : `Los ${next} primeros errores de cada sudoku no cuentan`,
-    tip: 'Tus primeros errores en cada sudoku no cuentan.',
+      next === 1 ? 'Permite un error más por sudoku' : `Permite ${next} errores más por sudoku`,
+    tip: 'Si no, el tercer error acaba el sudoku. Los borrados no cuentan ni bajan la paga.',
   },
   sudokuHouse: {
     name: 'Casa llena',
@@ -498,10 +496,8 @@ const upgrades: Record<Upgrade, Sold> = {
   nonogramEraser: {
     name: 'Goma de borrar',
     effect: (_, next) =>
-      next === 1
-        ? 'El primer error de cada dibujo no cuenta'
-        : `Los ${next} primeros errores de cada dibujo no cuentan`,
-    tip: 'Tus primeros errores en cada dibujo no cuentan.',
+      next === 1 ? 'Permite un error más por dibujo' : `Permite ${next} errores más por dibujo`,
+    tip: 'Si no, el tercer error acaba el dibujo. Los borrados no cuentan ni bajan la paga.',
   },
   nonogramLines: {
     name: 'Líneas de barrido',
