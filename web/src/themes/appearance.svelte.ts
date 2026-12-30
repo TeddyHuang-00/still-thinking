@@ -55,6 +55,20 @@ function pick(before = localStorage.getItem(PICKED_KEY)): ThemeId {
   return id
 }
 
+/** How long a page waits for the letters of its theme before it does without them. */
+const LETTERS_MS = 1500
+
+/**
+ * Loads the fonts of a theme before they are needed, or words would move when they come.
+ * Those for other scripts can be late, since their characters are as wide in any font.
+ */
+const loadLetters = () =>
+  Promise.allSettled(
+    [...document.fonts]
+      .filter(({ unicodeRange }) => /^U\+0*(0|20)-/i.test(unicodeRange))
+      .map((face) => face.load()),
+  )
+
 /** How much of the way it is to a theme itself. The rest goes to its files. */
 const FIRST_STEP = 0.15
 /** For how long the page says that a theme couldn't be fetched. */
@@ -100,6 +114,9 @@ class Appearance {
     const id = this.random ? pick() : isTheme(chosen) ? chosen : defaultTheme
     // Without a connection, any theme that is there will do.
     await this.#wear(id).catch(() => this.#wear(defaultTheme))
+    // This one looks much the same without its own, and nobody should wait on the first visit.
+    if (this.theme!.id === defaultTheme) return
+    await Promise.race([loadLetters(), new Promise((resolve) => setTimeout(resolve, LETTERS_MS))])
   }
 
   /**
@@ -124,6 +141,7 @@ class Appearance {
         }),
       ])
       // The player may have thought of another one in the meantime.
+      await loadLetters()
       if (wish !== this.#wish) return
       await this.#wear(id)
     } catch {
