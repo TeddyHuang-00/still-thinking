@@ -53,3 +53,7 @@ opt-level = "z"
 lto = true
 codegen-units = 1
 panic = "abort"
+
+# This one works in every frame.
+[profile.release.package.puppet]
+opt-level = 2

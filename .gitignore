@@ -2,6 +2,7 @@
 node_modules
 dist
 /web/src/engine/pkg
+/web/src/cast/pkg
 /web/src/themes/*/fonts
 /web/src/cast/pictures
 /web/test-results

@@ -6,7 +6,9 @@
   "type": "module",
   "packageManager": "pnpm@12.31.0",
   "scripts": {
-    "wasm": "RUSTFLAGS=\"--remap-path-prefix=$HOME=~\" wasm-pack build ../crates/wasm --release --target web --no-pack --out-name engine --out-dir ../../web/src/engine/pkg",
+    "wasm": "export RUSTFLAGS=\"--remap-path-prefix=$HOME=~\" && pnpm wasm:engine && pnpm wasm:puppet",
+    "wasm:engine": "wasm-pack build ../crates/wasm --release --target web --no-pack --out-name engine --out-dir ../../web/src/engine/pkg",
+    "wasm:puppet": "wasm-pack build ../crates/puppet --release --target web --no-pack --out-name puppet --out-dir ../../web/src/cast/pkg",
     "dev": "pnpm wasm && vite",
     "build": "pnpm wasm && vite build",
     "preview": "vite preview",
