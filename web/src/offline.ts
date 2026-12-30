@@ -1,5 +1,3 @@
-import engine from './engine/pkg/engine_bg.wasm?url'
-
 /** Has the browser keep the files of the game. See `offline-worker.ts`. */
 export async function keepFiles() {
   if (!('serviceWorker' in navigator)) return
@@ -10,8 +8,9 @@ export async function keepFiles() {
   await container.register(script, { updateViaCache: 'none' })
   if (!isFirst) return
   const { active } = await container.ready
-  const fetched = performance.getEntriesByType('resource').map(({ name }) => name)
-  // The engine is fetched by a worker, of which this page doesn't know.
-  const files = [...fetched, new URL(engine, location.href).href]
-  active?.postMessage({ page: location.origin + location.pathname, files })
+  active?.postMessage({ page: location.origin + location.pathname, files: [] })
+  // These were asked for before anybody could keep them, and may still be on their way.
+  new PerformanceObserver((list) => {
+    active?.postMessage({ files: list.getEntries().map(({ name }) => name) })
+  }).observe({ type: 'resource', buffered: true })
 }

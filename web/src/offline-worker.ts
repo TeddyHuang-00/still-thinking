@@ -11,7 +11,7 @@ interface Fetching extends Lasting {
   respondWith: (answer: Promise<Response>) => void
 }
 interface Telling extends Lasting {
-  data: { page: string; files: string[] }
+  data: { page?: string; files: string[] }
 }
 declare const self: {
   skipWaiting: () => Promise<void>
@@ -85,7 +85,7 @@ self.addEventListener('message', (event) => {
   const { page: address, files } = event.data
   event.waitUntil(
     Promise.all([
-      page(new Request(address)).catch(() => {}),
+      address && page(new Request(address)).catch(() => {}),
       ...files
         .filter((address) => isFixed(new URL(address)))
         .map((address) => file(new Request(address)).catch(() => {})),
