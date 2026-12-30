@@ -7,7 +7,7 @@ use crate::{
     feats::{Feat, LUCKY, Sheet},
     gallery::Set,
     merge::slide,
-    mines::{Density, bot::Outcome},
+    mines::bot::Outcome,
     nonogram::NonogramSize,
     pipes::PipesSize,
     power::Length,
@@ -124,10 +124,8 @@ impl Game {
             self.achieve(Feat::TaskFailed, burnt);
             return;
         }
-        let (early, wrong) = (self.mines.has_just_begun(), self.mines.has_wrong_flag());
         self.achieve(Feat::PressF, self.mines.chain >= 5);
-        self.achieve(Feat::Leeroy, early && outcome.density == Density::Many);
-        self.achieve(Feat::Hallucination, wrong);
+        self.achieve(Feat::Hallucination, self.mines.has_wrong_flag());
     }
 
     pub(super) fn judge_tower(&mut self) {
@@ -225,7 +223,7 @@ mod tests {
         feats::{BULK, EAGER, HURRY, MISSED, MORE_SLOTS, PATRON, POCKET_MONEY, PRESSURE},
         game::{Action, FIRST_ACCLAIM, MoveError},
         mains::Main,
-        mines::{MinesMove, MinesSize, board::MinesStatus},
+        mines::{Density, MinesMove, MinesSize, board::MinesStatus},
         nonogram::{self, NonogramMove},
         stock::Stock,
     };
@@ -340,20 +338,19 @@ mod tests {
                 size,
                 density: Density::Many,
             };
-            let area = size.board(Density::Many, false).grid().area();
-            for _ in 0..50 {
+            // Nobody knows where the mines are, so this digs anywhere, once on
+            // every board.
+            let mut boards = 0;
+            while !game.feats.has(Feat::Leeroy) {
                 game.act(Action::Mines(new)).unwrap();
-                for cell in 0..area {
-                    if game.mines.is_mine(cell) && game.mines.done().is_some() {
-                        game.act(Action::Mines(MinesMove::Dig { cell })).unwrap();
-                    }
+                let covered = game.view().mines.cells.find('.');
+                if let Some(cell) = covered.filter(|_| game.mines.done().is_some()) {
+                    game.act(Action::Mines(MinesMove::Dig { cell })).unwrap();
                 }
-                if game.feats.has(Feat::Leeroy) {
-                    break;
-                }
+                boards += 1;
+                assert!(boards < 40, "{size:?}");
             }
             assert!(game.feats.has(Feat::SkillIssue), "{size:?}");
-            assert!(game.feats.has(Feat::Leeroy), "{size:?}");
         }
     }
 

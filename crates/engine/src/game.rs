@@ -559,9 +559,12 @@ impl Game {
             matches!(action, mines::MinesMove::Dig { .. }),
             self.mines.fuses,
         );
+        let rash = self.mines.has_just_begun() && self.mines.density == mines::Density::Many;
         let played = self.mines.play(action, &tools, &mut self.rng)?;
         let lost = played.ended.is_some_and(|outcome| !outcome.won);
-        self.achieve(Feat::SkillIssue, lost || digs && self.mines.fuses < fuses);
+        let hit = lost || digs && self.mines.fuses < fuses;
+        self.achieve(Feat::SkillIssue, hit);
+        self.achieve(Feat::Leeroy, hit && rash);
         if by_hand {
             self.moved(GameId::Mines);
         }

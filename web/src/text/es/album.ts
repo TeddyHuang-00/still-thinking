@@ -278,7 +278,7 @@ const stamps: Record<Feat, Stamp> = {
   leeroy: {
     face: '¡YA!',
     name: 'Leeroy Jenkins',
-    how: 'Haz estallar nada más empezar un tablero con muchas minas.',
+    how: 'En un tablero con muchas minas, desentierra una nada más empezar a excavar.',
     quip: 'Al menos tienes pollo.',
   },
   hallucination: {

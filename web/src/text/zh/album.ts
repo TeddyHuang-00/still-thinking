@@ -278,7 +278,7 @@ const stamps: Record<Feat, Stamp> = {
   leeroy: {
     face: '莽',
     name: '莽就完了',
-    how: '在雷多的盘面上，刚开局就炸。',
+    how: '在雷多的盘面上，刚动手挖就挖到雷。',
     quip: '计划？什么计划？',
   },
   hallucination: {

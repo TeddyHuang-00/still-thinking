@@ -278,7 +278,7 @@ const stamps: Record<Feat, Stamp> = {
   leeroy: {
     face: '突撃',
     name: 'リロイ・ジェンキンス',
-    how: '地雷多めの盤面を、始めてすぐに爆発させる。',
+    how: '地雷多めの盤面で、掘り始めてすぐに地雷を掘り当てる。',
     quip: 'でもチキンはある。',
   },
   hallucination: {
