@@ -3,7 +3,7 @@
   import type { MergeDesk } from '../../engine/protocol'
   import { appearance } from '../../themes/appearance.svelte'
   import { crumble } from '../../ui/motion'
-  import { WILD } from './tile'
+  import { grew, WILD } from './tile'
 
   interface Props {
     tile: MergeDesk['board']['tiles'][number]
@@ -31,7 +31,7 @@
   $effect.pre(() => {
     const now = { power: tile.power, best, seeds }
     untrack(() => {
-      if (now.power > last.power) {
+      if (grew(last.power, now.power)) {
         growth = {
           count: growth.count + 1,
           record: now.power === best && best > last.best && best >= PROUD,
