@@ -23,6 +23,13 @@
       "groupName": null
     },
     {
+      "description": "There is a new nightly every day",
+      "matchDatasources": ["rust-version"],
+      "matchCurrentValue": "/^nightly-/",
+      "groupName": "nightly Rust",
+      "schedule": ["before 6am on the first day of the month"]
+    },
+    {
       "description": "Bump the manifest range in Cargo.toml",
       "matchManagers": ["cargo"],
       "rangeStrategy": "bump"

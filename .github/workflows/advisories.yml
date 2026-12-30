@@ -1,0 +1,21 @@
+# Looks for dependencies that have become unsafe. That happens without any change here, so it
+# says nothing about one.
+name: Advisories
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: EmbarkStudios/cargo-deny-action@v2.1.5
+        with:
+          command-arguments: advisories
