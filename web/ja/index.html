@@ -23,6 +23,37 @@
     <link rel="alternate" hreflang="de" href="https://teddyhuang.is-a.dev/still-thinking/de/" />
     <link rel="alternate" hreflang="fr" href="https://teddyhuang.is-a.dev/still-thinking/fr/" />
     <link rel="alternate" hreflang="x-default" href="https://teddyhuang.is-a.dev/still-thinking/" />
+    <script>
+      // Starts over if something is missing without which the game can't begin, which happens
+      // when a device changes its network. No other script is there yet to do so.
+      addEventListener(
+        'stuck',
+        async () => {
+          window.stuck = true
+          const KEY = 'still-thinking:tries'
+          let tries = Number(sessionStorage.getItem(KEY))
+          for (let there = false; !there;) {
+            sessionStorage.setItem(KEY, ++tries)
+            const wait = Math.min(250 * 2 ** tries, 30_000)
+            await new Promise((resolve) => setTimeout(resolve, wait))
+            // Past the cache, whose page may be older than all files.
+            const page = await fetch(location.href, { cache: 'reload' }).catch(() => {})
+            there = page?.ok
+          }
+          location.reload()
+        },
+        { once: true },
+      )
+      addEventListener(
+        'error',
+        ({ target: { localName, rel } }) => {
+          // Themes have styles as well, but come only once the page has been read.
+          const isStyle = rel === 'stylesheet' && document.readyState === 'loading'
+          if (isStyle || localName === 'script') dispatchEvent(new Event('stuck'))
+        },
+        true,
+      )
+    </script>
     <!-- The engine is the largest part of all, and a worker asks for it rather late. -->
     <link
       rel="preload"

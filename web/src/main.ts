@@ -12,15 +12,32 @@ import { update } from './ui/update.svelte'
 // Some part of the game didn't arrive.
 addEventListener('vite:preloadError', () => renew().catch(() => {}))
 
-engine.start()
-sound.start()
-update.start()
-// `?theme=` lets the tests run the game in any theme, even in one that isn't offered.
-const dressed = appearance.start(new URLSearchParams(location.search).get('theme'))
-// The theme has a say in the words.
-Promise.all([dressed, speech.start()])
-  .then(() => mount(Root, { target: document.getElementById('app')! }))
-  .then(() => document.getElementById('wait')?.remove())
+declare global {
+  interface Window {
+    /** Whether the page is about to start over, because a part of it is missing. */
+    stuck?: boolean
+  }
+}
+
+function begin() {
+  engine.start()
+  sound.start()
+  update.start()
+  // `?theme=` lets the tests run the game in any theme, even in one that isn't offered.
+  const dressed = appearance.start(new URLSearchParams(location.search).get('theme'))
+  // The theme has a say in the words.
+  Promise.all([dressed, speech.start()]).then(
+    () => {
+      mount(Root, { target: document.getElementById('app')! })
+      document.getElementById('wait')?.remove()
+      sessionStorage.removeItem('still-thinking:tries')
+    },
+    // Even without the game, the page knows what to do.
+    () => dispatchEvent(new Event('stuck')),
+  )
+}
+
+if (!window.stuck) begin()
 
 // Not while the game is still arriving.
 if (import.meta.env.PROD) {

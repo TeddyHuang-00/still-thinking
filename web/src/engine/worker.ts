@@ -317,6 +317,7 @@ function handle({ data, ports }: MessageEvent<Request>) {
 self.onunhandledrejection = ({ reason }) => post({ type: 'crashed', reason: messageOf(reason) })
 setInterval(tick, TICK_MS)
 
-const ready = init()
+// What is on its way gets lost if the device changes its network, but only once.
+const ready = init().catch(() => init())
 self.onmessage = (message: MessageEvent<Request>) => ready.then(() => handle(message))
 ready.then(() => claim({ signal: AbortSignal.timeout(LOCK_PATIENCE_MS) }))
