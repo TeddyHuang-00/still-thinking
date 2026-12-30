@@ -1,5 +1,25 @@
-/** What the pages of the languages say before the game is there. */
-export const words = {
+/** Where the game is. */
+export const SITE = 'https://teddyhuang.is-a.dev/still-thinking/'
+
+/** What the page of a language says before the game is there. */
+interface Words {
+  tag: string
+  locale: string
+  name: string
+  kind: string
+  description: string
+  summary: string
+  alt: string
+  genre: string[]
+  loading: string
+  story: string
+  terms: string
+  code: string
+}
+
+export type Language = 'en' | 'zh' | 'ja' | 'ko' | 'es' | 'de' | 'fr'
+
+export const words: Record<Language, Words> = {
   en: {
     tag: 'en',
     locale: 'en_US',
@@ -122,3 +142,8 @@ export const words = {
     code: 'Code source',
   },
 }
+
+export const languages = Object.keys(words) as Language[]
+
+/** English is at the top, and the others are in folders. */
+export const folder = (language: Language) => (language === 'en' ? '' : `${language}/`)

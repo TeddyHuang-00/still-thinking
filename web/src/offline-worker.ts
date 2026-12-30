@@ -2,6 +2,27 @@
  * Keeps the files of the game, so that each is fetched only once and the game also opens
  * without a connection. What it doesn't know about goes to the network as ever.
  */
+/** What is different here from a page. The types for both don't go together. */
+interface Lasting extends Event {
+  waitUntil: (work: Promise<unknown>) => void
+}
+interface Fetching extends Lasting {
+  request: Request
+  respondWith: (answer: Promise<Response>) => void
+}
+interface Telling extends Lasting {
+  data: { page: string; files: string[] }
+}
+declare const self: {
+  skipWaiting: () => Promise<void>
+  clients: { claim: () => Promise<void> }
+  addEventListener: {
+    (type: 'install' | 'activate', listen: (event: Lasting) => void): void
+    (type: 'fetch', listen: (event: Fetching) => void): void
+    (type: 'message', listen: (event: Telling) => void): void
+  }
+}
+
 const FILES = 'still-thinking:files'
 const PAGES = 'still-thinking:pages'
 /** Files have another name whenever they change, so old ones are only in the way. */
@@ -10,13 +31,13 @@ const DAYS = 60
 const PATIENCE_MS = 5000
 
 /** Whether the name of a file tells what is in it. */
-const isFixed = ({ origin, pathname }) =>
+const isFixed = ({ origin, pathname }: URL) =>
   origin === location.origin && /\/assets\/[^/]+-[\w-]{8}\.\w+$/.test(pathname)
 
 /** Only what arrived in one piece. */
-const isWhole = (response) => response.status === 200 && response.type === 'basic'
+const isWhole = (response: Response) => response.status === 200 && response.type === 'basic'
 
-async function file(request) {
+async function file(request: Request): Promise<Response> {
   const files = await caches.open(FILES)
   const known = await files.match(request.url)
   if (known) return known
@@ -27,7 +48,7 @@ async function file(request) {
 }
 
 /** A page is always the newest one, if there is a connection. */
-async function page(request) {
+async function page(request: Request): Promise<Response> {
   const pages = await caches.open(PAGES)
   const key = new URL(request.url).pathname
   const arriving = fetch(request).then((response) => {
@@ -36,7 +57,7 @@ async function page(request) {
   })
   const known = await pages.match(key)
   if (!known) return arriving
-  const late = new Promise((resolve) => setTimeout(resolve, PATIENCE_MS, known))
+  const late = new Promise<Response>((resolve) => setTimeout(resolve, PATIENCE_MS, known))
   return Promise.race([arriving.catch(() => known), late])
 }
 
@@ -49,10 +70,10 @@ async function tidy() {
   }
 }
 
-addEventListener('install', () => skipWaiting())
-addEventListener('activate', (event) => event.waitUntil(clients.claim().then(tidy)))
+self.addEventListener('install', () => self.skipWaiting())
+self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim().then(tidy)))
 
-addEventListener('fetch', (event) => {
+self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET') return
   if (request.mode === 'navigate') event.respondWith(page(request))
@@ -60,7 +81,7 @@ addEventListener('fetch', (event) => {
 })
 
 /** A page that was there first tells what it has fetched already. */
-addEventListener('message', (event) => {
+self.addEventListener('message', (event) => {
   const { page: address, files } = event.data
   event.waitUntil(
     Promise.all([
@@ -71,3 +92,5 @@ addEventListener('message', (event) => {
     ]),
   )
 })
+
+export {}

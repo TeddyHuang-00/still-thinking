@@ -1,5 +1,5 @@
 /* Small copies with only the characters that the game uses. The system's fonts step
-   in for all others, such as arrows. See `scripts/fonts.mjs`. */
+   in for all others, such as arrows. See `fonts.ts`. */
 
 @font-face {
   font-family: 'Besley Variable';

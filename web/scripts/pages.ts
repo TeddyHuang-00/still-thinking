@@ -4,24 +4,24 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { argv } from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { format, resolveConfig } from 'prettier'
-import { words } from './pages/words.mjs'
+import { folder, languages, SITE, words, type Language } from './pages/words.ts'
 
-const SITE = 'https://teddyhuang.is-a.dev/still-thinking/'
 const web = new URL('..', import.meta.url)
-const languages = Object.keys(words)
-const folder = (language) => (language === 'en' ? '' : `${language}/`)
 /** What search engines are to show to whom. Whoever speaks none of them gets English. */
-const versions = [...languages.map((language) => [language, language]), ['x-default', 'en']]
+const versions: [audience: string, language: Language][] = [
+  ...languages.map((language): [string, Language] => [language, language]),
+  ['x-default', 'en'],
+]
 
 const alternates = versions.map(
   ([audience, language]) =>
     `<link rel="alternate" hreflang="${audience}" href="${SITE}${folder(language)}" />`,
 )
 
-function page(template, language) {
+function page(template: string, language: Language): string {
   const { locale, name, kind, genre, ...rest } = words[language]
   const others = languages.filter((other) => other !== language)
-  const all = {
+  const all: Record<string, string> = {
     ...rest,
     name,
     alias: name === 'Still Thinking' ? words.zh.name : 'Still Thinking',
@@ -38,7 +38,7 @@ function page(template, language) {
     genre: JSON.stringify(genre),
     tags: JSON.stringify(languages.map((one) => words[one].tag)),
   }
-  return template.replace(/\{\{(\w+)\}\}/g, (_, name) => all[name])
+  return template.replace(/\{\{(\w+)\}\}/g, (_, name: string) => all[name]!)
 }
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -55,10 +55,10 @@ ${alternates.map((link) => `    ${link.replace('<link', '<xhtml:link')}`).join('
 `
 
 /** Every file with what is to be in it. */
-export async function pages() {
+export async function pages(): Promise<[path: string, content: string][]> {
   const template = await readFile(new URL('scripts/pages/template.html', web), 'utf8')
   const style = await resolveConfig(fileURLToPath(new URL('index.html', web)))
-  const written = languages.map(async (language) => [
+  const written = languages.map(async (language): Promise<[string, string]> => [
     `${folder(language)}index.html`,
     await format(page(template, language), { ...style, parser: 'html' }),
   ])

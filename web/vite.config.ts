@@ -23,11 +23,22 @@ const signed: Plugin = {
   ],
 }
 
+const OFFLINE = 'src/offline-worker.ts'
+
 export default defineConfig({
   // Relative paths, so the build works from any folder on any static host.
   base: './',
   // The same game once for each language, so that search engines find it in all of them.
-  build: { rolldownOptions: { input: globSync('{index,*/index}.html', { exclude: ['dist'] }) } },
+  build: {
+    rolldownOptions: {
+      input: [...globSync('{index,*/index}.html', { exclude: ['dist'] }), OFFLINE],
+      // Browsers know the worker by its name, so it always has the same one.
+      output: {
+        entryFileNames: ({ facadeModuleId }) =>
+          facadeModuleId?.endsWith(OFFLINE) ? 'offline.js' : 'assets/[name]-[hash].js',
+      },
+    },
+  },
   plugins: [fonts(), svelte(), signed],
   worker: { format: 'es' },
   test: { include: ['src/**/*.test.ts'] },

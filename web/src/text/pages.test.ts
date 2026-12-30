@@ -1,11 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
+import { pages } from '../../scripts/pages'
 import { languages, tagOf, type Language } from './speech.svelte'
 
 const web = new URL('../../', import.meta.url)
-const { pages }: { pages: () => Promise<[path: string, content: string][]> } = await import(
-  new URL('scripts/pages.mjs', web).href
-)
 
 test('the pages are those that the script writes', async () => {
   for (const [path, content] of await pages()) {

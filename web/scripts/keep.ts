@@ -3,19 +3,18 @@
 // Run after building and before publishing.
 import { readdir, writeFile } from 'node:fs/promises'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { folder, languages, SITE } from './pages/words.ts'
 
-const SITE = 'https://teddyhuang.is-a.dev/still-thinking/'
-const PAGES = ['', 'zh/']
 const DAYS = 30
 /** Which files are only kept, and the day on which they were replaced. */
 const LIST = 'assets/kept.json'
 
 const dist = new URL('../dist/', import.meta.url)
 const today = new Date().toISOString().slice(0, 10)
-const age = (day) => (Date.parse(today) - Date.parse(day)) / 86_400_000
+const age = (day: string) => (Date.parse(today) - Date.parse(day)) / 86_400_000
 
 /** The names of built files in some text. */
-const named = (text) =>
+const named = (text: string): string[] =>
   text.match(/(?<=["'`/(])[\w.-]+-[\w-]{8}\.(?:js|css|wasm|woff2|webp)\b/g) ?? []
 
 /**
@@ -24,7 +23,7 @@ const named = (text) =>
  */
 const START = Number(process.env.START ?? 0)
 
-async function get(path) {
+async function get(path: string): Promise<Buffer | undefined> {
   const response = await fetch(`${SITE}${path}`)
   // Caches remember for hours that something is missing.
   if (response.status === 404) return
@@ -42,8 +41,8 @@ async function get(path) {
 
 /** Every file of the release that is online, found by following their names. */
 async function online() {
-  const files = new Map()
-  const pages = await Promise.all(PAGES.map(get))
+  const files = new Map<string, Buffer>()
+  const pages = await Promise.all(languages.map((language) => get(folder(language))))
   let names = new Set(pages.flatMap((page) => named(String(page ?? ''))))
   while (names.size > 0) {
     const fresh = [...names].filter((name) => !files.has(name))
@@ -62,14 +61,14 @@ async function online() {
 const built = new Set(await readdir(new URL('assets/', dist)))
 const unknown = [...built].filter((name) => named(`/${name}`).length === 0)
 if (unknown.length > 0) throw new Error(`Older pages would lose ${unknown.join(', ')}`)
-const kept = {}
-const keep = async (name, content, day) => {
+const kept: Record<string, string> = {}
+const keep = async (name: string, content: Buffer | undefined, day: string) => {
   if (!content || built.has(name) || name in kept) return
   await writeFile(new URL(`assets/${name}`, dist), content)
   kept[name] = day
 }
 
-const before = JSON.parse(String((await get(LIST)) ?? '{}'))
+const before: Record<string, string> = JSON.parse(String((await get(LIST)) ?? '{}'))
 for (const [name, content] of await online()) await keep(name, content, today)
 for (const [name, day] of Object.entries(before)) {
   if (age(day) < DAYS) await keep(name, await get(`assets/${name}`), day)

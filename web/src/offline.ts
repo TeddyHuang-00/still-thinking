@@ -1,6 +1,6 @@
 import engine from './engine/pkg/engine_bg.wasm?url'
 
-/** Has the browser keep the files of the game. See `public/offline.js`. */
+/** Has the browser keep the files of the game. See `offline-worker.ts`. */
 export async function keepFiles() {
   if (!('serviceWorker' in navigator)) return
   // Next to the page in English, whichever one this is.

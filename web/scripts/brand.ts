@@ -3,13 +3,14 @@
 import { readFile } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
+import type { Component } from 'svelte'
 import { createServer } from 'vite'
 import { fonts } from '../fonts.ts'
-import { words } from './pages/words.mjs'
+import { languages, words, type Language } from './pages/words.ts'
 
-const file = (path) => new URL(`../${path}`, import.meta.url)
+const file = (path: string) => new URL(`../${path}`, import.meta.url)
 /** The styles that tell of the fonts of the book theme, with the fonts inside. */
-async function faces(name) {
+async function faces(name: string): Promise<string> {
   const path = `src/themes/book/${name}.css`
   const folder = path.slice(0, path.lastIndexOf('/') + 1)
   let styles = await readFile(file(path), 'utf8')
@@ -34,8 +35,8 @@ const { default: book } = await server.ssrLoadModule('/src/themes/book/index.ts'
 const { cssVariables } = await server.ssrLoadModule('/src/themes/variables.ts')
 const { readCell } = await server.ssrLoadModule('/src/games/mines/cell.ts')
 
-const styles = new Set()
-function piece(component, props) {
+const styles = new Set<string>()
+function piece<Props extends object>(component: Component<Props>, props: Props): string {
   const { head, body } = render(component, { props })
   styles.add(head)
   return body
@@ -44,7 +45,7 @@ function piece(component, props) {
 const browser = await chromium.launch()
 const page = await browser.newPage()
 
-async function draw(path, width, height, html) {
+async function draw(path: string, width: number, height: number, html: string) {
   await page.setViewportSize({ width, height })
   await page.setContent(html)
   await page.evaluate(() => document.fonts.ready)
@@ -72,7 +73,7 @@ const TILES = [
 ]
 const DISKS = 6
 
-const grid = (name, rows, cell) =>
+const grid = <Item>(name: string, rows: Iterable<Item>[], cell: (item: Item) => string) =>
   `<div class="board ${name}" style="--count:${rows.length}">${rows
     .flatMap((row) => Array.from(row, (item) => `<div class="square">${cell(item)}</div>`))
     .join('')}</div>`
@@ -117,9 +118,10 @@ const style = `${latin}
   .icon { display: block; background: none }
   .icon svg { display: block; width: 100% }`
 
-for (const [language, { tag }] of Object.entries(words)) {
+const letters: Partial<Record<Language, string>> = { zh: 'song', ja: 'mincho', ko: 'myeongjo' }
+for (const language of languages) {
   const { default: text } = await server.ssrLoadModule(`/src/text/${language}/index.ts`)
-  const font = { zh: 'song', ja: 'mincho', ko: 'myeongjo' }[language]
+  const font = letters[language]
   const variables = Object.entries(cssVariables(book, book.palettes.light, language)).map(
     ([name, value]) => `${name}:${value}`,
   )
@@ -127,7 +129,7 @@ for (const [language, { tag }] of Object.entries(words)) {
     language === 'en' ? 'preview.png' : `preview-${language}.png`,
     1200,
     630,
-    `<!doctype html><html lang="${tag}"><head>
+    `<!doctype html><html lang="${words[language].tag}"><head>
     <style>${style}${font ? await faces(`fonts/${font}`) : ''}:root { ${variables.join(';')} }</style>
     ${[...styles].join('')}</head>
     <body><h1>${text.title}<i></i><i></i><i></i></h1><p>${text.about.join('<br>')}</p>
