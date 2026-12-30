@@ -13,7 +13,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: site-${{ github.ref }}
+  # The runs of a pull request that has been merged count as the main branch's.
+  group: site-${{ github.event_name }}-${{ github.ref }}
   # A deployment that has begun is left to finish.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
