@@ -1,0 +1,51 @@
+import type { GameId } from '../engine/protocol'
+import { pictures } from '../games/pictures'
+import { appearance } from '../themes/appearance.svelte'
+import type { Miniaturist } from './miniature'
+
+/** Draws small boards of any game the way the theme does, once it is ready for that. */
+export class Artist {
+  #of = $state.raw<(game: GameId) => Miniaturist>()
+
+  /** Looks up the colours of the theme in some place. */
+  readonly follow = (place: HTMLElement) => {
+    $effect(() => {
+      const theme = appearance.theme!
+      void appearance.signature
+      let late = false
+      Promise.all([import('./miniature'), theme.miniatures()])
+        .then(async ([{ Colours, Miniaturist }, { miniatures }]) => {
+          const colours = new Colours(place)
+          const { display, body } = colours.fonts
+          // Letters are drawn once, so their fonts have to be there. The usual ones will do, too.
+          await Promise.all(
+            [display, body].map((font) => document.fonts.load(`700 1rem ${font}`, '1')),
+          ).catch(() => {})
+          const known = new Map<GameId, Miniaturist>()
+          const of = (game: GameId) => {
+            const { read = (key: number) => key } = pictures[game]
+            if (!known.has(game)) {
+              known.set(game, new Miniaturist(theme, miniatures, game, read, colours))
+            }
+            return known.get(game)!
+          }
+          if (!late) this.#of = of
+        })
+        // Without a connection, there is nothing to see.
+        .catch(() => {})
+      return () => (late = true)
+    })
+  }
+
+  /** Keeps a canvas up to date. `at` is the number of the bot, for boards that don't all look
+   * the same. */
+  draws = (game: GameId, at: number, board: () => unknown) => (canvas: HTMLCanvasElement) => {
+    $effect(() => {
+      const now = board()
+      const size = Math.round(canvas.clientWidth * devicePixelRatio)
+      if (now && this.#of && size > 0) {
+        this.#of(game).draw(canvas, pictures[game].picture(now), size, at)
+      }
+    })
+  }
+}

@@ -13,7 +13,6 @@
   import { settle } from '../../ui/settle'
   import Board, { type Tool } from './Board.svelte'
   import Lesson from './Lesson.svelte'
-  import { picture, read } from './picture'
 
   const view = $derived(engine.mines!)
 
@@ -25,10 +24,11 @@
   )
   const crews = $derived(engine.crews!)
   /** The sizes that may be played so far, by the player and by bots. */
-  const sizes = $derived(
-    Object.fromEntries(
-      Object.entries(words.sizes).slice(0, engine.level('minesPlots') + 1),
-    ) as Record<MinesSize, string>,
+  const plots = $derived(
+    Object.fromEntries(Object.entries(words.sizes).slice(0, crews.plots)) as Record<
+      MinesSize,
+      string
+    >,
   )
   const densities = $derived.by(() => {
     if (!view.densities) return
@@ -84,28 +84,18 @@
     // Boards from an earlier edition may be more than what is allowed now.
     play({
       new: {
-        size: size in sizes ? size : 'small',
+        size: size in plots ? size : 'small',
         density: view.densities ? density : 'usual',
       },
     })
   }
 
-  const next = $derived<Plot>({
-    size: engine.view!.next.mines,
-    density: engine.view!.next.density,
-  })
-  const begun = $derived(view.status === 'playing')
-
-  function ask() {
-    if (begun) wanted = next
-    else start(next)
-  }
-
-  /** Changes the next board, which comes at once if there is nothing to lose. */
-  function change(different: Partial<Plot>, now: boolean) {
-    const plot = { ...next, ...different }
-    if (now || !begun) start(plot)
-    else engine.act({ next: { mines: plot } })
+  /** Asks for the next board, except for what is different. */
+  function ask(different: Partial<Plot> = {}) {
+    const { mines, density } = engine.view!.next
+    const plot = { size: mines, density, ...different }
+    if (view.status === 'playing') wanted = plot
+    else start(plot)
   }
 
   function onkeydown(event: KeyboardEvent) {
@@ -153,15 +143,14 @@
             </Button>
           </div>
         {/if}
-        {#if Object.keys(sizes).length > 1}
+        {#if crews.plots > 1}
           <div class="sizes">
             <Choice
               legend={words.size}
               tool="minesPlots"
-              options={sizes}
+              options={plots}
               value={view.size}
-              next={next.size}
-              onchoose={(size, now) => change({ size }, now)}
+              onchoose={(size) => ask({ size })}
             />
           </div>
         {/if}
@@ -171,8 +160,7 @@
               legend={words.density}
               options={densities}
               value={view.density}
-              next={next.density}
-              onchoose={(density, now) => change({ density }, now)}
+              onchoose={(density) => ask({ density })}
             />
           </div>
         {/if}
@@ -181,11 +169,11 @@
   {/snippet}
 
   {#snippet bots()}
-    <Bots boards={crews.boards.mines} game="mines" {picture} {read} notes={botNotes('mines')}>
-      {#if Object.keys(sizes).length > 1}
+    <Bots game="mines" notes={botNotes('mines')}>
+      {#if crews.plots > 1}
         <Choice
           legend={text.bots.plots}
-          options={sizes}
+          options={plots}
           value={crews.orders.plot}
           onchoose={(plot) => engine.act({ order: { ...crews.orders, plot } })}
         />

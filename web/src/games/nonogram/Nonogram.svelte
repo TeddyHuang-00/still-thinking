@@ -14,7 +14,6 @@
   import { botNotes } from '../../ui/notes'
   import Board, { type Tool } from './Board.svelte'
   import Lesson from './Lesson.svelte'
-  import { picture } from './picture'
   import { missing } from './squares'
 
   const MOST_SLIPS = 3
@@ -146,12 +145,7 @@
   {/snippet}
 
   {#snippet bots()}
-    <Bots
-      boards={engine.crews!.boards.nonogram}
-      game="nonogram"
-      {picture}
-      notes={botNotes('nonogram')}
-    />
+    <Bots game="nonogram" notes={botNotes('nonogram')} />
   {/snippet}
 
   {#snippet system()}<Gallery />{/snippet}

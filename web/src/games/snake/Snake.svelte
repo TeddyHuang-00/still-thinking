@@ -13,7 +13,6 @@
   import { botNotes } from '../../ui/notes'
   import Board from './Board.svelte'
   import Lesson from './Lesson.svelte'
-  import { picture, read } from './picture'
 
   const desk = $derived(engine.snake!)
 
@@ -160,13 +159,7 @@
   {/snippet}
 
   {#snippet bots()}
-    <Bots
-      boards={engine.crews!.boards.snake}
-      game="snake"
-      {picture}
-      {read}
-      notes={botNotes('snake')}
-    />
+    <Bots game="snake" notes={botNotes('snake')} />
   {/snippet}
 </Desk>
 

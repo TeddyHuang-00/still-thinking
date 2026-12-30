@@ -1,62 +1,28 @@
-<script lang="ts" generics="Board">
+<script lang="ts">
   import type { Snippet } from 'svelte'
+  import { engine } from '../engine/client.svelte'
   import type { GameId } from '../engine/protocol'
   import { text } from '../text'
   import { appearance } from '../themes/appearance.svelte'
-  import type { Miniaturist, Picture } from './miniature'
+  import { Artist } from './artist.svelte'
   import { arrive } from './motion'
   import { settle } from './settle'
 
   interface Props {
     game: GameId
-    boards: Board[]
-    /** What there is to draw of a board. */
-    picture: (board: Board) => Picture
-    /** What a number on one of its squares means to a theme, if not itself. */
-    read?: (key: number) => unknown
     /** Notes on how the bots are doing. */
     notes: string[]
     /** Orders for the bots. */
     children?: Snippet
   }
 
-  let { game, boards, picture, read = (key) => key, notes, children }: Props = $props()
+  let { game, notes, children }: Props = $props()
 
   const id = $props.id()
   const Channel = $derived(appearance.theme!.layout?.channel)
-
-  let list = $state<HTMLElement>()
-  let artist = $state.raw<Miniaturist>()
-  $effect(() => {
-    const theme = appearance.theme!
-    const place = list
-    void appearance.signature
-    if (!place) return
-    let late = false
-    Promise.all([import('./miniature'), theme.miniatures()])
-      .then(async ([{ Colours, Miniaturist }, { miniatures }]) => {
-        const colours = new Colours(place)
-        const { display, body } = colours.fonts
-        // Letters are drawn once, so their fonts have to be there. The usual ones will do, too.
-        await Promise.all(
-          [display, body].map((font) => document.fonts.load(`700 1rem ${font}`, '1')),
-        ).catch(() => {})
-        if (!late) artist = new Miniaturist(theme, miniatures, game, read, colours)
-      })
-      // Without a connection, there is nothing to see.
-      .catch(() => {})
-    return () => (late = true)
-  })
-
-  function drawn(at: number) {
-    return (canvas: HTMLCanvasElement) => {
-      $effect(() => {
-        const board = boards[at]
-        const size = Math.round(canvas.clientWidth * devicePixelRatio)
-        if (board && artist && size > 0) artist.draw(canvas, picture(board), size, at)
-      })
-    }
-  }
+  const artist = new Artist()
+  const boards = $derived<unknown[]>(engine.crews!.boards[game])
+  const drawn = (at: number) => artist.draws(game, at, () => boards[at])
 </script>
 
 {#if boards.length > 0}
@@ -65,7 +31,7 @@
     {#if notes.length > 0}<p {@attach settle}>
         {#each notes as note, at (at)}{#if at > 0}{' · '}{/if}<span>{note}</span>{/each}
       </p>{/if}
-    <div class="boards" aria-hidden="true" bind:this={list}>
+    <div class="boards" aria-hidden="true" {@attach artist.follow}>
       {#each boards, at (at)}
         {#if Channel}
           <div in:arrive><Channel {at}><canvas {@attach drawn(at)}></canvas></Channel></div>
