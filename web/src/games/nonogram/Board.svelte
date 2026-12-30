@@ -6,6 +6,7 @@
   import type { NonogramView } from '../../engine/protocol'
   import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
+  import { Hold } from '../hold'
   import { above, beside, readFace, type Clue, type Face } from './squares'
 
   export type Tool = 'fill' | 'cross' | 'roller'
@@ -22,7 +23,6 @@
 
   /** Milliseconds for a wave to get one square further. */
   const WAVE = 24
-  const HOLD_MS = 350
 
   const words = $derived(later.nonogram)
   const Square = $derived(appearance.theme!.skins.nonogramSquare)
@@ -108,14 +108,13 @@
   }
 
   // Holding a finger down does whatever a tap doesn't.
-  const hold = { timer: 0, done: false }
+  const hold = new Hold()
   let mouse = false
 
   function onpointerdown(event: PointerEvent) {
     const cell = cellAt(event)
     mouse = event.pointerType === 'mouse'
-    hold.done = false
-    clearTimeout(hold.timer)
+    hold.reset()
     if (cell === undefined || !event.isPrimary) return
     if (mouse) {
       if (event.button !== 0 && event.button !== 2) return
@@ -125,11 +124,7 @@
       move(used, cell)
       if (used === 'roller') stroke = undefined
     } else {
-      hold.timer = window.setTimeout(() => {
-        hold.done = true
-        navigator.vibrate?.(12)
-        move(tool === 'roller' ? tool : opposite, cell)
-      }, HOLD_MS)
+      hold.begin(event, () => move(tool === 'roller' ? tool : opposite, cell))
     }
   }
 
@@ -138,8 +133,6 @@
     pointed = cellAt(event)
     if (pointed !== undefined) drag(pointed)
   }
-
-  const release = () => clearTimeout(hold.timer)
 
   function onclick(event: MouseEvent) {
     const cell = cellAt(event)
@@ -205,8 +198,8 @@
     aria-label={words.board(side)}
     {onclick}
     {onpointerdown}
-    onpointerup={release}
-    onpointercancel={release}
+    onpointerup={hold.end}
+    onpointercancel={hold.end}
     {onpointerover}
     onpointerleave={() => (pointed = undefined)}
     oncontextmenu={(event) => event.preventDefault()}

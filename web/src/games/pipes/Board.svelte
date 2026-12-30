@@ -3,6 +3,7 @@
   import type { PipesView } from '../../engine/protocol'
   import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
+  import { Hold } from '../hold'
   import { between, met, sides, type Ends } from './turns'
 
   interface Props {
@@ -20,7 +21,6 @@
   const WATER = 26
   const WAVE = 30
   const MOST_WATER = 700
-  const HOLD_MS = 350
 
   const words = $derived(later.pipes)
   const Tile = $derived(appearance.theme!.skins.pipesTile)
@@ -106,22 +106,16 @@
   }
 
   // Holding a finger down turns a tile the other way.
-  const hold = { timer: 0, touch: false, done: false }
+  const hold = new Hold()
+  let touch = false
 
   function onpointerdown(event: PointerEvent) {
     const cell = cellAt(event)
-    hold.touch = event.pointerType !== 'mouse'
-    hold.done = false
-    clearTimeout(hold.timer)
-    if (cell === undefined || !hold.touch || !event.isPrimary || !view.bothWays) return
-    hold.timer = window.setTimeout(() => {
-      hold.done = true
-      navigator.vibrate?.(12)
-      move(cell, true)
-    }, HOLD_MS)
+    touch = event.pointerType !== 'mouse'
+    hold.reset()
+    if (cell === undefined || !touch || !event.isPrimary || !view.bothWays) return
+    hold.begin(event, () => move(cell, true))
   }
-
-  const release = () => clearTimeout(hold.timer)
 
   function onclick(event: MouseEvent) {
     const cell = cellAt(event)
@@ -132,7 +126,7 @@
   function oncontextmenu(event: MouseEvent) {
     event.preventDefault()
     const cell = cellAt(event)
-    if (cell !== undefined && !hold.touch && view.bothWays) move(cell, true)
+    if (cell !== undefined && !touch && view.bothWays) move(cell, true)
   }
 
   function onkeydown(event: KeyboardEvent) {
@@ -196,8 +190,8 @@
     aria-label={words.board(width, view.height)}
     {onclick}
     {onpointerdown}
-    onpointerup={release}
-    onpointercancel={release}
+    onpointerup={hold.end}
+    onpointercancel={hold.end}
     {oncontextmenu}
     {onkeydown}
   >

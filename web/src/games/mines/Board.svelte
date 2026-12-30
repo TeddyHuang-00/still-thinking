@@ -3,6 +3,7 @@
   import type { MinesView } from '../../engine/protocol'
   import { text } from '../../text'
   import { appearance } from '../../themes/appearance.svelte'
+  import { Hold } from '../hold'
   import { GLITTER, readCell, type Cell } from './cell'
   import { sight } from './sight.svelte'
   import { isTurned } from './turn'
@@ -21,7 +22,6 @@
 
   let { view, tool, wraps, onmove }: Props = $props()
 
-  const HOLD_MS = 350
   const MOST_WAVES = 6
 
   const faces = $derived.by(() => {
@@ -127,30 +127,22 @@
 
   // Holding a finger down does whatever a tap doesn't. If the finger moves, the
   // browser starts scrolling and cancels the pointer.
-  const hold = { timer: 0, touch: false, done: false }
+  const hold = new Hold()
+  let touch = false
 
   function onpointerdown(event: PointerEvent) {
     const cell = cellAt(event)
-    hold.touch = event.pointerType !== 'mouse'
-    hold.done = false
-    clearTimeout(hold.timer)
-    if (cell === undefined || !hold.touch || !event.isPrimary) return
-    hold.timer = window.setTimeout(() => {
-      hold.done = true
-      navigator.vibrate?.(12)
-      move(tool === 'dig' ? 'flag' : 'dig', cell)
-    }, HOLD_MS)
-  }
-
-  function release() {
-    clearTimeout(hold.timer)
+    touch = event.pointerType !== 'mouse'
+    hold.reset()
+    if (cell === undefined || !touch || !event.isPrimary) return
+    hold.begin(event, () => move(tool === 'dig' ? 'flag' : 'dig', cell))
   }
 
   function oncontextmenu(event: MouseEvent) {
     event.preventDefault()
     const cell = cellAt(event)
     // On touch screens this event comes from holding, which is handled above.
-    if (cell === undefined || hold.touch) return
+    if (cell === undefined || touch) return
     move('flag', cell)
   }
 
@@ -194,8 +186,8 @@
     aria-label={text.mines.board(columns, height)}
     {onclick}
     {onpointerdown}
-    onpointerup={release}
-    onpointercancel={release}
+    onpointerup={hold.end}
+    onpointercancel={hold.end}
     {oncontextmenu}
     {onkeydown}
   >
