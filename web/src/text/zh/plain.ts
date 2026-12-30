@@ -82,7 +82,7 @@ const words: Plain = {
         pipesSnug: { name: '严丝合缝' },
         pipesWorks: {
           name: '更大的水网',
-          tip: '在盘面下方选大小。水网越大，收益越高。',
+          tip: (at) => `在${at}选大小。水网越大，收益越高。`,
         },
         pipesThrift: { name: '省着点转' },
         pipesPressure: { name: '一泻千里' },

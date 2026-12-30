@@ -150,6 +150,7 @@
       >
         <Choice
           legend={words.speed}
+          tool="snakeSpeed"
           options={speeds}
           value={board.speed}
           onchoose={(speed) => play({ speed: { speed } })}

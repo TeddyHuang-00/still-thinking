@@ -11,6 +11,7 @@
   import { botNotes } from '../../ui/notes'
   import { directions, shortcut } from '../../ui/keys'
   import { arrive } from '../../ui/motion'
+  import { from } from '../../ui/where.svelte'
   import Board from './Board.svelte'
   import Lesson from './Lesson.svelte'
   import { WILD } from './tile'
@@ -113,7 +114,11 @@
         </div>
         {#if engine.level('mergeUndo') > 0}
           <div class="tools" in:arrive>
-            <Button disabled={board.undos === 0} onclick={() => play('undo')}>
+            <Button
+              {@attach from('mergeUndo')}
+              disabled={board.undos === 0}
+              onclick={() => play('undo')}
+            >
               {words.undo(board.undos)}
             </Button>
             {#if engine.level('mergeHammer') > 0}

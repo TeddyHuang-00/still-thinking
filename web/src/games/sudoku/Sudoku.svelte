@@ -179,6 +179,7 @@
         {#if Object.keys(sizes).length > 1}
           <Choice
             legend={words.size}
+            tool="sudokuGrids"
             options={sizes}
             value={view.size}
             onchoose={(size) => ask({ size })}
@@ -187,6 +188,7 @@
         {#if grades}
           <Choice
             legend={words.grade}
+            tool="sudokuGrades"
             options={grades}
             value={view.grade}
             onchoose={(grade) => ask({ grade })}

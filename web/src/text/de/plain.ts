@@ -82,7 +82,7 @@ const words: Plain = {
         pipesSnug: { name: 'Passt genau' },
         pipesWorks: {
           name: 'Mehr Leitungen',
-          tip: 'Wähl die Größe unter dem Feld. Große Felder bringen weit mehr.',
+          tip: (at) => `Wähl ${at} die Größe. Große Felder bringen weit mehr.`,
         },
         pipesThrift: { name: 'Leichte Hand' },
         pipesPressure: { name: 'Flutwelle' },

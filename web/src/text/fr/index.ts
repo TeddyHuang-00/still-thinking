@@ -59,7 +59,7 @@ const upgrades: Record<Upgrade, Sold> = {
       'Grilles énormes, pour toi et tes agents',
       'Grilles expertes (16 × 30), pour toi et tes agents',
     ),
-    tip: 'Choisis la taille sous ta grille. Tes agents ont leur propre choix plus bas.',
+    tip: (at) => `Choisis la taille ${at}. Tes agents ont leur propre choix.`,
   },
   minesFuse: {
     name: 'Fusible de rechange',
@@ -132,7 +132,7 @@ const upgrades: Record<Upgrade, Sold> = {
       'Reprends 3 coups par grille',
       'Reprends 9 coups par grille',
     ),
-    tip: 'Un coup regretté ? Reprends-le avec le bouton sous la grille.',
+    tip: (at) => `Un coup regretté ? Reprends-le avec le bouton ${at}.`,
     key: 'U',
   },
   mergeCombo: {
@@ -241,7 +241,7 @@ const upgrades: Record<Upgrade, Sold> = {
   snakeSpeed: {
     name: 'Plus de vitesse',
     effect: levels('Choisis Rapide, qui paie ×1,4', 'Choisis Effréné, qui paie ×2'),
-    tip: 'Choisis la vitesse sous le terrain, quand tu veux.',
+    tip: (at) => `Choisis la vitesse ${at}, quand tu veux.`,
   },
   snakeFood: {
     name: 'Du rab',
@@ -287,7 +287,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Prise',
     effect: (_, next) =>
       next === 1 ? 'Branche des agents ou des grilles' : `${next} choses branchées à la fois`,
-    tip: 'Les autres jeux ont maintenant un interrupteur près de leurs agents et de leur grille. Essaies-en un.',
+    tip: 'Les autres jeux ont maintenant un interrupteur pour leurs agents et un pour leur grille. Essaies-en un.',
   },
   voltage: {
     name: 'Tension',
@@ -298,7 +298,7 @@ const upgrades: Record<Upgrade, Sold> = {
   surge: {
     name: 'Turbo',
     effect: (_, next) => `Un jeu paie ×${times(next)} pendant un moment`,
-    tip: 'À côté de toute autre grille, choisis la durée. Les grilles et les agents de ce jeu paient plus.',
+    tip: 'Dans tout autre jeu, choisis la durée. Ses grilles et ses agents paient alors plus.',
     key: 'C',
   },
   nights: {
@@ -335,7 +335,7 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuGrids: {
     name: 'Grilles plus grandes',
     effect: levels('6 × 6, pour toi et tes agents', '9 × 9, pour toi et tes agents'),
-    tip: 'Choisis la taille sous la grille. Les grandes rapportent bien plus.',
+    tip: (at) => `Choisis la taille ${at}. Les grandes rapportent bien plus.`,
   },
   sudokuEraser: {
     name: 'Gomme',
@@ -357,7 +357,8 @@ const upgrades: Record<Upgrade, Sold> = {
       'Les grilles difficiles rapportent plus',
       'Les grilles diaboliques rapportent le plus',
     ),
-    tip: 'Choisis en dessous la difficulté des grilles de 9 × 9. Il ne faut toujours jamais deviner.',
+    tip: (at) =>
+      `Choisis ${at} la difficulté des grilles de 9 × 9. Il ne faut toujours jamais deviner.`,
   },
   sudokuHelper: {
     name: 'Copilote',
@@ -431,7 +432,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '9 × 11, pour toi et tes agents',
       '11 × 15, pour toi et tes agents',
     ),
-    tip: 'Choisis la taille sous la grille. Les grands réseaux rapportent bien plus.',
+    tip: (at) => `Choisis la taille ${at}. Les grands réseaux rapportent bien plus.`,
   },
   pipesThrift: {
     name: 'Code golf',
@@ -496,7 +497,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '10 × 10 pour toi et tes agents, avec de nouvelles séries à accrocher',
       '15 × 15 pour toi et tes agents, avec une nouvelle série à accrocher',
     ),
-    tip: 'Choisis la taille sous la grille. Les grandes images rapportent bien plus.',
+    tip: (at) => `Choisis la taille ${at}. Les grandes images rapportent bien plus.`,
   },
   nonogramEraser: {
     name: 'Gomme',
@@ -563,7 +564,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '9 × 11, pour toi et tes agents',
       '12 × 15, pour toi et tes agents',
     ),
-    tip: 'Choisis la taille sous la grille. Les grandes rapportent bien plus.',
+    tip: (at) => `Choisis la taille ${at}. Les grandes rapportent bien plus.`,
   },
   arrowsFlush: {
     name: 'Flush',
@@ -921,7 +922,16 @@ const words: Text = {
       touch: [['Toucher', 'lancer']],
     },
   },
-  tip: { close: 'Compris' },
+  tip: {
+    close: 'Compris',
+    places: {
+      above: 'ci-dessus',
+      below: 'ci-dessous',
+      left: 'à gauche',
+      right: 'à droite',
+      near: 'sur cette page',
+    },
+  },
   helper: 'Copilote',
   power: {
     plugHand: 'Brancher mes grilles',

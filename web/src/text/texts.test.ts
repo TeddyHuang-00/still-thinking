@@ -184,3 +184,25 @@ test.each(all)('plain words have none of the trade: %s', (language) => {
 test.each(all)('every sheet of the album has a name: %s', (language) => {
   expect(words[language].album.sheets).toHaveLength(sheets.length)
 })
+
+test('tips say where something is only if the page has looked', () => {
+  const tips = Object.entries(words.en.index.shop.upgrades)
+  for (const [upgrade, { tip }] of tips) {
+    if (typeof tip === 'string')
+      expect(tip, upgrade).not.toMatch(/\b(above|below|beside|next to|further (up|down))\b/i)
+  }
+  const looking = tips.filter(([, { tip }]) => typeof tip === 'function').map(([name]) => name)
+  expect(looking.length).toBeGreaterThan(7)
+  for (const language of all) {
+    const { index, plain } = words[language]
+    for (const { shop, tip: note } of [index, plainly(index, plain.words, plain.text)]) {
+      const places = Object.values(note.places)
+      expect(new Set(places).size, language).toBe(5)
+      for (const upgrade of looking) {
+        const { tip } = shop.upgrades[upgrade as keyof typeof shop.upgrades]
+        for (const place of places)
+          expect((tip as (at: string) => string)(place), `${language} ${upgrade}`).toContain(place)
+      }
+    }
+  }
+})

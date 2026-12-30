@@ -58,7 +58,7 @@ const upgrades: Record<Upgrade, Sold> = {
       'Tableros enormes, para ti y tus agentes',
       'Tableros expertos (16 × 30), para ti y tus agentes',
     ),
-    tip: 'Elige el tamaño debajo de tu tablero. Tus agentes tienen su propia opción más abajo.',
+    tip: (at) => `Elige el tamaño ${at}. Tus agentes tienen su propia opción.`,
   },
   minesFuse: {
     name: 'Mecha de repuesto',
@@ -129,7 +129,7 @@ const upgrades: Record<Upgrade, Sold> = {
       'Deshaz 3 movimientos por tablero',
       'Deshaz 9 movimientos por tablero',
     ),
-    tip: '¿Te arrepientes? Deshazlo con el botón de debajo del tablero.',
+    tip: (at) => `¿Te arrepientes? Deshazlo con el botón que hay ${at}.`,
     key: 'U',
   },
   mergeCombo: {
@@ -238,7 +238,7 @@ const upgrades: Record<Upgrade, Sold> = {
   snakeSpeed: {
     name: 'Más velocidad',
     effect: levels('Elige Rápido, que paga ×1,4', 'Elige Frenético, que paga ×2'),
-    tip: 'Elige la velocidad debajo de la pista, cuando quieras.',
+    tip: (at) => `Elige la velocidad ${at}, cuando quieras.`,
   },
   snakeFood: {
     name: 'Repetir plato',
@@ -284,7 +284,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Enchufe',
     effect: (_, next) =>
       next === 1 ? 'Agentes o tableros con carga' : `${next} cosas enchufadas a la vez`,
-    tip: 'Los otros juegos tienen ahora un interruptor junto a sus agentes y su tablero. Prueba uno.',
+    tip: 'Los otros juegos tienen ahora un interruptor para sus agentes y otro para su tablero. Prueba uno.',
   },
   voltage: {
     name: 'Voltaje',
@@ -295,7 +295,7 @@ const upgrades: Record<Upgrade, Sold> = {
   surge: {
     name: 'Turbo',
     effect: (_, next) => `Un juego paga ×${times(next)} durante un rato`,
-    tip: 'Junto a cualquier otro tablero, elige cuánto dura. Los tableros y agentes de ese juego pagan más.',
+    tip: 'En cualquier otro juego, elige cuánto dura. Sus tableros y agentes pagan más mientras tanto.',
     key: 'C',
   },
   nights: {
@@ -332,7 +332,7 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuGrids: {
     name: 'Sudokus más grandes',
     effect: levels('6 × 6, para ti y tus agentes', '9 × 9, para ti y tus agentes'),
-    tip: 'Elige el tamaño debajo del sudoku. Los grandes pagan mucho más.',
+    tip: (at) => `Elige el tamaño ${at}. Los grandes pagan mucho más.`,
   },
   sudokuEraser: {
     name: 'Goma de borrar',
@@ -352,7 +352,7 @@ const upgrades: Record<Upgrade, Sold> = {
       'Los difíciles pagan más',
       'Los diabólicos pagan más que nadie',
     ),
-    tip: 'Elige la dificultad de los de 9 × 9 debajo. Sigues sin tener que adivinar.',
+    tip: (at) => `Elige ${at} la dificultad de los de 9 × 9. Sigues sin tener que adivinar.`,
   },
   sudokuHelper: {
     name: 'Copiloto',
@@ -426,7 +426,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '9 × 11, para ti y tus agentes',
       '11 × 15, para ti y tus agentes',
     ),
-    tip: 'Elige el tamaño debajo del tablero. Las redes grandes pagan mucho más.',
+    tip: (at) => `Elige el tamaño ${at}. Las redes grandes pagan mucho más.`,
   },
   pipesThrift: {
     name: 'Code golf',
@@ -491,7 +491,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '10 × 10 para ti y tus agentes, con nuevas series que colgar',
       '15 × 15 para ti y tus agentes, con una nueva serie que colgar',
     ),
-    tip: 'Elige el tamaño debajo del tablero. Los dibujos grandes pagan mucho más.',
+    tip: (at) => `Elige el tamaño ${at}. Los dibujos grandes pagan mucho más.`,
   },
   nonogramEraser: {
     name: 'Goma de borrar',
@@ -556,7 +556,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '9 × 11, para ti y tus agentes',
       '12 × 15, para ti y tus agentes',
     ),
-    tip: 'Elige el tamaño debajo del tablero. Los grandes pagan mucho más.',
+    tip: (at) => `Elige el tamaño ${at}. Los grandes pagan mucho más.`,
   },
   arrowsFlush: {
     name: 'Flush',
@@ -913,7 +913,16 @@ const words: Text = {
       touch: [['Tocar', 'lanzar']],
     },
   },
-  tip: { close: 'Entendido' },
+  tip: {
+    close: 'Entendido',
+    places: {
+      above: 'arriba',
+      below: 'abajo',
+      left: 'a la izquierda',
+      right: 'a la derecha',
+      near: 'en esta página',
+    },
+  },
   helper: 'Copiloto',
   power: {
     plugHand: 'Enchufar mis tableros',

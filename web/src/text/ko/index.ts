@@ -57,7 +57,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '아주 큰 판, 에이전트도 함께',
       '전문가 판: 16 × 30, 에이전트도 함께',
     ),
-    tip: '크기는 판 아래에서 고르세요. 에이전트가 쓸 크기는 더 아래에서 따로 골라요.',
+    tip: (at) => `크기는 ${at}에서 고르세요. 에이전트가 쓸 크기는 따로 골라요.`,
   },
   minesFuse: {
     name: '예비 신관',
@@ -122,7 +122,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeUndo: {
     name: '되돌리기',
     effect: levels('한 수 무르기', '판마다 3수 무르기', '판마다 9수 무르기'),
-    tip: '아차 싶으면 판 아래 버튼으로 되돌리세요.',
+    tip: (at) => `아차 싶으면 ${at}에 있는 버튼으로 되돌리세요.`,
     key: 'U',
   },
   mergeCombo: {
@@ -230,7 +230,7 @@ const upgrades: Record<Upgrade, Sold> = {
   snakeSpeed: {
     name: '더 빠른 속도',
     effect: levels('‘빠르게’를 고르면 보상 ×1.4', '‘미친 듯이’를 고르면 보상 ×2'),
-    tip: '속도는 경기장 아래에서 언제든 고를 수 있어요.',
+    tip: (at) => `속도는 ${at}에서 언제든 고를 수 있어요.`,
   },
   snakeFood: {
     name: '한 그릇 더',
@@ -276,7 +276,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '콘센트',
     effect: (_, next) =>
       next === 1 ? '에이전트나 판을 전력으로 돌려요' : `한 번에 ${next}군데까지 전력 공급`,
-    tip: '다른 게임의 에이전트와 판 옆에 스위치가 생겼어요. 한번 켜 보세요.',
+    tip: '다른 게임의 에이전트와 판에 스위치가 생겼어요. 한번 켜 보세요.',
   },
   voltage: {
     name: '전압',
@@ -287,7 +287,7 @@ const upgrades: Record<Upgrade, Sold> = {
   surge: {
     name: '터보',
     effect: (_, next) => `한동안 게임 하나의 보상 ×${times(next)}`,
-    tip: '다른 게임의 판 옆에서 시간을 고르세요. 그 게임의 판과 에이전트가 더 벌어요.',
+    tip: '다른 게임에서 시간을 고르세요. 그 게임의 판과 에이전트가 더 벌어요.',
     key: 'C',
   },
   nights: {
@@ -324,7 +324,7 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuGrids: {
     name: '더 큰 문제',
     effect: levels('6 × 6, 에이전트도 함께', '9 × 9, 에이전트도 함께'),
-    tip: '크기는 문제 아래에서 고르세요. 클수록 훨씬 많이 벌어요.',
+    tip: (at) => `크기는 ${at}에서 고르세요. 클수록 훨씬 많이 벌어요.`,
   },
   sudokuEraser: {
     name: '지우개',
@@ -343,7 +343,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '‘고급’은 더욱 많이 벌어요',
       '‘지옥’은 가장 많이 벌어요',
     ),
-    tip: '9 × 9의 난이도는 아래에서 고르세요. 그래도 찍을 일은 없어요.',
+    tip: (at) => `9 × 9의 난이도는 ${at}에서 고르세요. 그래도 찍을 일은 없어요.`,
   },
   sudokuHelper: {
     name: '코파일럿',
@@ -404,7 +404,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesWorks: {
     name: '더 큰 네트워크',
     effect: levels('7 × 9, 에이전트도 함께', '9 × 11, 에이전트도 함께', '11 × 15, 에이전트도 함께'),
-    tip: '크기는 판 아래에서 고르세요. 클수록 훨씬 많이 벌어요.',
+    tip: (at) => `크기는 ${at}에서 고르세요. 클수록 훨씬 많이 벌어요.`,
   },
   pipesThrift: {
     name: '코드 골프',
@@ -468,7 +468,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '10 × 10, 에이전트도 함께, 걸 수 있는 새 그림까지',
       '15 × 15, 에이전트도 함께, 걸 수 있는 새 그림까지',
     ),
-    tip: '크기는 판 아래에서 고르세요. 클수록 훨씬 많이 벌어요.',
+    tip: (at) => `크기는 ${at}에서 고르세요. 클수록 훨씬 많이 벌어요.`,
   },
   nonogramEraser: {
     name: '지우개',
@@ -527,7 +527,7 @@ const upgrades: Record<Upgrade, Sold> = {
   arrowsSizes: {
     name: '더 큰 판',
     effect: levels('7 × 8, 에이전트도 함께', '9 × 11, 에이전트도 함께', '12 × 15, 에이전트도 함께'),
-    tip: '크기는 판 아래에서 고르세요. 클수록 훨씬 많이 벌어요.',
+    tip: (at) => `크기는 ${at}에서 고르세요. 클수록 훨씬 많이 벌어요.`,
   },
   arrowsFlush: {
     name: '플러시',
@@ -872,7 +872,10 @@ const words: Text = {
       touch: [['탭', '날리기']],
     },
   },
-  tip: { close: '알겠어요' },
+  tip: {
+    close: '알겠어요',
+    places: { above: '위', below: '아래', left: '왼쪽', right: '오른쪽', near: '이 페이지' },
+  },
   helper: '코파일럿',
   power: {
     plugHand: '내 판에 전력 공급',

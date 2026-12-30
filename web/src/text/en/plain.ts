@@ -88,7 +88,7 @@ const words: Plain = {
         pipesSnug: { name: 'Snug fit' },
         pipesWorks: {
           name: 'Larger waterworks',
-          tip: 'Pick the size below the board. Large boards pay far more.',
+          tip: (at) => `Pick the size ${at}. Large boards pay far more.`,
         },
         pipesThrift: { name: 'Light touch' },
         pipesPressure: { name: 'Flood' },

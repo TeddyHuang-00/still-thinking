@@ -148,6 +148,7 @@
           <div class="sizes">
             <Choice
               legend={words.size}
+              tool="minesPlots"
               options={plots}
               value={view.size}
               onchoose={(size) => ask({ size })}

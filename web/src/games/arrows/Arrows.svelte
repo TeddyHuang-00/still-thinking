@@ -110,7 +110,13 @@
         {/if}
         <Button solid={view.done} onclick={() => ask()}>{words.newBoard}</Button>
         {#if Object.keys(sizes).length > 1}
-          <Choice legend={words.size} options={sizes} value={view.size} onchoose={ask} />
+          <Choice
+            legend={words.size}
+            tool="arrowsSizes"
+            options={sizes}
+            value={view.size}
+            onchoose={ask}
+          />
         {/if}
       </div>
     </Confirm>

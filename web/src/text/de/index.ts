@@ -60,7 +60,7 @@ const upgrades: Record<Upgrade, Sold> = {
       'Riesige Felder, für dich und die Agenten',
       'Expertenfelder (16 × 30), für dich und die Agenten',
     ),
-    tip: 'Wähl die Größe unter deinem Feld. Weiter unten wählst du sie für die Agenten.',
+    tip: (at) => `Wähl ${at} die Größe. Für die Agenten wählst du sie extra.`,
   },
   minesFuse: {
     name: 'Ersatzzünder',
@@ -131,7 +131,7 @@ const upgrades: Record<Upgrade, Sold> = {
       'Nimm 3 Züge je Brett zurück',
       'Nimm 9 Züge je Brett zurück',
     ),
-    tip: 'Einen Zug bereut? Nimm ihn mit dem Knopf unter dem Brett zurück.',
+    tip: (at) => `Einen Zug bereut? Nimm ihn ${at} mit dem Knopf zurück.`,
     key: 'U',
   },
   mergeCombo: {
@@ -240,7 +240,7 @@ const upgrades: Record<Upgrade, Sold> = {
   snakeSpeed: {
     name: 'Mehr Tempo',
     effect: levels('Wähl Schnell, das ×1,4 bringt', 'Wähl Irrwitzig, das ×2 bringt'),
-    tip: 'Wähl das Tempo unter dem Gehege, wann immer du willst.',
+    tip: (at) => `Wähl ${at} das Tempo, wann immer du willst.`,
   },
   snakeFood: {
     name: 'Nachschlag',
@@ -297,7 +297,7 @@ const upgrades: Record<Upgrade, Sold> = {
   surge: {
     name: 'Turbo',
     effect: (_, next) => `Ein Spiel bringt eine Weile ×${times(next)}`,
-    tip: 'Wähl neben jedem anderen Feld, wie lange. Eigene Felder und Agenten dieses Spiels bringen dann mehr.',
+    tip: 'Wähl in jedem anderen Spiel, wie lange. Eigene Felder und Agenten dieses Spiels bringen dann mehr.',
     key: 'C',
   },
   nights: {
@@ -334,7 +334,7 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuGrids: {
     name: 'Größere Gitter',
     effect: levels('6 × 6, für dich und die Agenten', '9 × 9, für dich und die Agenten'),
-    tip: 'Wähl die Größe unter dem Gitter. Große Gitter bringen weit mehr.',
+    tip: (at) => `Wähl ${at} die Größe. Große Gitter bringen weit mehr.`,
   },
   sudokuEraser: {
     name: 'Radiergummi',
@@ -353,7 +353,7 @@ const upgrades: Record<Upgrade, Sold> = {
       'Schwere Gitter bringen mehr',
       'Teuflische Gitter bringen am meisten',
     ),
-    tip: 'Wähl unten, wie schwer Gitter mit 9 × 9 sind. Raten musst du weiterhin nie.',
+    tip: (at) => `Wähl ${at}, wie schwer Gitter mit 9 × 9 sind. Raten musst du weiterhin nie.`,
   },
   sudokuHelper: {
     name: 'Copilot',
@@ -427,7 +427,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '9 × 11, für dich und die Agenten',
       '11 × 15, für dich und die Agenten',
     ),
-    tip: 'Wähl die Größe unter dem Feld. Große Netze bringen weit mehr.',
+    tip: (at) => `Wähl ${at} die Größe. Große Netze bringen weit mehr.`,
   },
   pipesThrift: {
     name: 'Code Golf',
@@ -494,7 +494,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '10 × 10 für dich und die Agenten, mit neuen Reihen zum Aufhängen',
       '15 × 15 für dich und die Agenten, mit einer neuen Reihe zum Aufhängen',
     ),
-    tip: 'Wähl die Größe unter dem Feld. Große Bilder bringen weit mehr.',
+    tip: (at) => `Wähl ${at} die Größe. Große Bilder bringen weit mehr.`,
   },
   nonogramEraser: {
     name: 'Radiergummi',
@@ -558,7 +558,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '9 × 11, für dich und die Agenten',
       '12 × 15, für dich und die Agenten',
     ),
-    tip: 'Wähl die Größe unter dem Feld. Große Felder bringen weit mehr.',
+    tip: (at) => `Wähl ${at} die Größe. Große Felder bringen weit mehr.`,
   },
   arrowsFlush: {
     name: 'Flush',
@@ -918,7 +918,16 @@ const words: Text = {
       touch: [['Tippen', 'losschicken']],
     },
   },
-  tip: { close: 'Alles klar' },
+  tip: {
+    close: 'Alles klar',
+    places: {
+      above: 'oben',
+      below: 'unten',
+      left: 'links',
+      right: 'rechts',
+      near: 'auf dieser Seite',
+    },
+  },
   helper: 'Copilot',
   power: {
     plugHand: 'Eigene Felder am Strom',

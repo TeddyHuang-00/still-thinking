@@ -48,7 +48,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '解锁特大号雷区，智能体也能用',
       '解锁专家雷区（16 × 30），智能体也能用',
     ),
-    tip: '在盘面下方选大小。智能体的大小在更下面单独选。',
+    tip: (at) => `在${at}选大小。智能体的大小单独选。`,
   },
   minesFuse: {
     name: '防爆盾',
@@ -113,7 +113,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeUndo: {
     name: '悔棋',
     effect: levels('可以收回一步', '每盘可以收回 3 步', '每盘可以收回 9 步'),
-    tip: '手滑了？用盘面下方的按钮收回来。',
+    tip: (at) => `手滑了？用${at}的按钮收回来。`,
     key: 'U',
   },
   mergeCombo: {
@@ -214,7 +214,7 @@ const upgrades: Record<Upgrade, Sold> = {
   snakeSpeed: {
     name: '更快的速度',
     effect: levels('可以选快速，收益 ×1.4', '可以选疯狂，收益 ×2'),
-    tip: '在场地下方选速度，随时能换。',
+    tip: (at) => `在${at}选速度，随时能换。`,
   },
   snakeFood: {
     name: '加餐',
@@ -259,7 +259,7 @@ const upgrades: Record<Upgrade, Sold> = {
   plug: {
     name: '插座',
     effect: (_, next) => (next === 1 ? '让智能体或你的盘面通上电' : `${next} 样东西同时通电`),
-    tip: '其他游戏的智能体和盘面旁边多了开关，去试试看。',
+    tip: '其他游戏的智能体和盘面都多了开关，去试试看。',
   },
   voltage: {
     name: '升压',
@@ -270,7 +270,7 @@ const upgrades: Record<Upgrade, Sold> = {
   surge: {
     name: '超频',
     effect: (_, next) => `让一个游戏的收益 ×${times(next)}，持续一阵`,
-    tip: '在其他游戏的盘面旁边选时长，那个游戏的盘面和智能体都会赚得更多。',
+    tip: '到其他游戏里选时长，那个游戏的盘面和智能体都会赚得更多。',
     key: 'C',
   },
   nights: {
@@ -307,7 +307,7 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuGrids: {
     name: '更大的数独',
     effect: levels('解锁 6 × 6，智能体也能用', '解锁 9 × 9，智能体也能用'),
-    tip: '在题目下方选大小。大题的收益高得多。',
+    tip: (at) => `在${at}选大小。大题的收益高得多。`,
   },
   sudokuEraser: {
     name: '橡皮',
@@ -322,7 +322,7 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuGrades: {
     name: '更难的题',
     effect: levels('费脑题收益更高', '困难题收益更高', '地狱题收益最高'),
-    tip: '在下方选 9 × 9 的难度。再难也不用靠猜。',
+    tip: (at) => `在${at}选 9 × 9 的难度。再难也不用靠猜。`,
   },
   sudokuHelper: {
     name: '副驾',
@@ -380,7 +380,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '解锁 9 × 11，智能体也能用',
       '解锁 11 × 15，智能体也能用',
     ),
-    tip: '在盘面下方选大小。网络越大，收益越高。',
+    tip: (at) => `在${at}选大小。网络越大，收益越高。`,
   },
   pipesThrift: {
     name: '代码高尔夫',
@@ -440,7 +440,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '解锁 10 × 10，智能体也能用，还有新的画集',
       '解锁 15 × 15，智能体也能用，还有新的画集',
     ),
-    tip: '在画板下方选大小。大画的收益高得多。',
+    tip: (at) => `在${at}选大小。大画的收益高得多。`,
   },
   nonogramEraser: {
     name: '橡皮',
@@ -499,7 +499,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '解锁 9 × 11，智能体也能用',
       '解锁 12 × 15，智能体也能用',
     ),
-    tip: '在盘面下方选大小。盘面越大，收益越高。',
+    tip: (at) => `在${at}选大小。盘面越大，收益越高。`,
   },
   arrowsFlush: {
     name: '清空缓冲',
@@ -840,7 +840,10 @@ const words: Text = {
       touch: [['轻点', '放走箭头']],
     },
   },
-  tip: { close: '知道了' },
+  tip: {
+    close: '知道了',
+    places: { above: '上方', below: '下方', left: '左边', right: '右边', near: '本页' },
+  },
   helper: '副驾',
   power: {
     plugHand: '给我的盘面通电',

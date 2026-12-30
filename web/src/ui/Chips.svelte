@@ -1,9 +1,13 @@
 <script module lang="ts">
+  import type { Upgrade } from '../engine/protocol'
+
   export interface Chip {
     id: string
     label: string
     /** One line, shown when the chip is pressed. */
-    about: string
+    about?: string
+    /** Has a tip that is shown instead. */
+    tool?: Upgrade
     icon?: string
     /** A key that does the same */
     key?: string
@@ -12,6 +16,7 @@
 
 <script lang="ts">
   import { text } from '../text'
+  import Advice from './Advice.svelte'
   import Icon from './Icon.svelte'
   import { arrive } from './motion'
   import { settle } from './settle'
@@ -57,7 +62,9 @@
     </ul>
     <p {id} role="status">
       {#if open}
-        {#if open.icon}<strong>{text.lead(open.label)}</strong>{/if}{open.about}
+        {#if open.icon}<strong>{text.lead(open.label)}</strong>{/if}{#if open.tool}<Advice
+            tool={open.tool}
+          />{:else}{open.about}{/if}
         {#if open.key}<kbd>{open.key}</kbd>{/if}
       {/if}
     </p>

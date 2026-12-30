@@ -123,7 +123,13 @@
           {waiting ? words.newPicture : words.newBoard}
         </Button>
         {#if Object.keys(sizes).length > 1}
-          <Choice legend={words.size} options={sizes} value={chosen} onchoose={ask} />
+          <Choice
+            legend={words.size}
+            tool="nonogramSizes"
+            options={sizes}
+            value={chosen}
+            onchoose={ask}
+          />
         {/if}
       </div>
     </Confirm>

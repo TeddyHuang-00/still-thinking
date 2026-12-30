@@ -1,14 +1,18 @@
 <script lang="ts" generics="Value extends string">
+  import type { Upgrade } from '../engine/protocol'
   import { arrive } from './motion'
+  import { from } from './where.svelte'
 
   interface Props {
     legend: string
+    /** The tool that this belongs to, so that its tip can say where this is. */
+    tool?: Upgrade
     options: Partial<Record<Value, string>>
     value: Value
     onchoose: (value: Value) => void
   }
 
-  let { legend, options, value, onchoose }: Props = $props()
+  let { legend, tool, options, value, onchoose }: Props = $props()
   const name = $props.id()
   let group: HTMLElement
   /** Roughly how wide the options are, in digits. Chinese is twice as wide. */
@@ -28,7 +32,7 @@
   }
 </script>
 
-<fieldset class="choice">
+<fieldset class="choice" {@attach from(tool)}>
   <legend>{legend}</legend>
   <div bind:this={group} class={{ four: many === 4, five: many === 5 }} style:--wide="{wide}ch">
     {#each Object.entries(options) as [option, label] (option)}

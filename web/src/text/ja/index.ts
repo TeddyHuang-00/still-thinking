@@ -57,7 +57,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '特大サイズ。エージェントも使える',
       '上級: 16 × 30。エージェントも使える',
     ),
-    tip: 'サイズは盤面の下で選べます。エージェントのサイズは、さらに下で別に選べます。',
+    tip: (at) => `サイズは${at}で選べます。エージェントのサイズは別に選べます。`,
   },
   minesFuse: {
     name: '予備の信管',
@@ -122,7 +122,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeUndo: {
     name: '元に戻す',
     effect: levels('1手戻せる', '盤面ごとに3手戻せる', '盤面ごとに9手戻せる'),
-    tip: 'しまった、と思ったら、盤面の下のボタンで戻せます。',
+    tip: (at) => `しまった、と思ったら、${at}のボタンで戻せます。`,
     key: 'U',
   },
   mergeCombo: {
@@ -231,7 +231,7 @@ const upgrades: Record<Upgrade, Sold> = {
   snakeSpeed: {
     name: 'スピードアップ',
     effect: levels('「速い」が選べる。報酬 ×1.4', '「猛烈」が選べる。報酬 ×2'),
-    tip: '速さはコートの下で、いつでも選べます。',
+    tip: (at) => `速さは${at}で、いつでも選べます。`,
   },
   snakeFood: {
     name: 'おかわり',
@@ -288,7 +288,7 @@ const upgrades: Record<Upgrade, Sold> = {
   surge: {
     name: 'ターボ',
     effect: (_, next) => `しばらくのあいだ、ゲームひとつの報酬 ×${times(next)}`,
-    tip: 'ほかの盤面の横で時間を選びます。そのゲームの盤面とエージェントの報酬が増えます。',
+    tip: 'ほかのゲームで時間を選びます。そのゲームの盤面とエージェントの報酬が増えます。',
     key: 'C',
   },
   nights: {
@@ -325,7 +325,7 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuGrids: {
     name: '大きな問題',
     effect: levels('6 × 6。エージェントも使える', '9 × 9。エージェントも使える'),
-    tip: 'サイズは問題の下で選べます。大きいほど報酬もずっと増えます。',
+    tip: (at) => `サイズは${at}で選べます。大きいほど報酬もずっと増えます。`,
   },
   sudokuEraser: {
     name: '消しゴム',
@@ -340,7 +340,7 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuGrades: {
     name: '難しい問題',
     effect: levels('中級は報酬が増える', '上級はもっと増える', '鬼級はいちばん増える'),
-    tip: '9 × 9の難しさは下で選べます。運まかせになることはありません。',
+    tip: (at) => `9 × 9の難しさは${at}で選べます。運まかせになることはありません。`,
   },
   sudokuHelper: {
     name: 'コパイロット',
@@ -411,7 +411,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '9 × 11。エージェントも使える',
       '11 × 15。エージェントも使える',
     ),
-    tip: 'サイズは盤面の下で選べます。大きいほど報酬もずっと増えます。',
+    tip: (at) => `サイズは${at}で選べます。大きいほど報酬もずっと増えます。`,
   },
   pipesThrift: {
     name: 'コードゴルフ',
@@ -475,7 +475,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '10 × 10。エージェントも使える。新しい組も飾れる',
       '15 × 15。エージェントも使える。新しい組も飾れる',
     ),
-    tip: 'サイズは盤面の下で選べます。大きいほど報酬もずっと増えます。',
+    tip: (at) => `サイズは${at}で選べます。大きいほど報酬もずっと増えます。`,
   },
   nonogramEraser: {
     name: '消しゴム',
@@ -538,7 +538,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '9 × 11。エージェントも使える',
       '12 × 15。エージェントも使える',
     ),
-    tip: 'サイズは盤面の下で選べます。大きいほど報酬もずっと増えます。',
+    tip: (at) => `サイズは${at}で選べます。大きいほど報酬もずっと増えます。`,
   },
   arrowsFlush: {
     name: 'フラッシュ',
@@ -884,7 +884,10 @@ const words: Text = {
       touch: [['タップ', '飛ばす']],
     },
   },
-  tip: { close: 'わかった' },
+  tip: {
+    close: 'わかった',
+    places: { above: '上', below: '下', left: '左', right: '右', near: 'このページ' },
+  },
   helper: 'コパイロット',
   power: {
     plugHand: '自分の盤面に給電',

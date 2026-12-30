@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { GameId } from '../engine/protocol'
   import { text } from '../text'
+  import Advice from './Advice.svelte'
   import Icon from './Icon.svelte'
   import { icons } from './icons'
   import { played } from './shop'
@@ -13,12 +14,12 @@
 </script>
 
 <div role="status">
-  {#if upgrade && sold?.tip}
+  {#if upgrade && sold}
     {#key upgrade}
       <div class="tip" data-tip={upgrade}>
         <Icon path={icons[upgrade]} />
         <p>
-          <strong>{text.lead(sold.name)}</strong>{sold.tip}
+          <strong>{text.lead(sold.name)}</strong><Advice tool={upgrade} />
           {#if sold.key}<kbd>{sold.key}</kbd>{/if}
         </p>
         <button type="button" onclick={() => tips.dismiss()}>{text.tip.close}</button>

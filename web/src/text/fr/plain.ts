@@ -94,7 +94,7 @@ const words: Plain = {
         pipesSnug: { name: 'Pile poil' },
         pipesWorks: {
           name: 'Plus de tuyauterie',
-          tip: 'Choisis la taille sous la grille. Les grandes rapportent bien plus.',
+          tip: (at) => `Choisis la taille ${at}. Les grandes rapportent bien plus.`,
         },
         pipesThrift: { name: 'Main légère' },
         pipesPressure: { name: 'Déluge' },

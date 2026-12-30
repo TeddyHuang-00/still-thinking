@@ -9,7 +9,7 @@ export interface Sold {
   /** A few words for the shop. */
   effect: Effect
   /** How to use it, shown beside the board after buying. Only for tools. */
-  tip?: string
+  tip?: string | ((at: string) => string)
   /** A key that does the same. Not shown on touch screens. */
   key?: string
 }
@@ -66,7 +66,7 @@ const upgrades: Record<Upgrade, Sold> = {
       'Huge boards, for you and your agents',
       'Expert boards (16 by 30), for you and your agents',
     ),
-    tip: 'Pick the size below your board. Your agents have their own choice further down.',
+    tip: (at) => `Pick the size ${at}. Your agents have a choice of their own.`,
   },
   minesFuse: {
     name: 'Spare fuse',
@@ -135,7 +135,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeUndo: {
     name: 'Undo',
     effect: levels('Take back a slide', 'Take back 3 slides a board', 'Take back 9 slides a board'),
-    tip: 'Regret a slide? Take it back with the button below the board.',
+    tip: (at) => `Regret a slide? Take it back with the button ${at}.`,
     key: 'U',
   },
   mergeCombo: {
@@ -244,7 +244,7 @@ const upgrades: Record<Upgrade, Sold> = {
   snakeSpeed: {
     name: 'Faster speeds',
     effect: levels('Choose Fast, which pays ×1.4', 'Choose Frantic, which pays ×2'),
-    tip: 'Pick the speed below the court, whenever you like.',
+    tip: (at) => `Pick the speed ${at}, whenever you like.`,
   },
   snakeFood: {
     name: 'Second helping',
@@ -290,7 +290,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Plug',
     effect: (_, next) =>
       next === 1 ? 'Run agents or boards on charge' : `${next} things on charge at once`,
-    tip: 'Now other games have a switch beside their agents and their board. Try one.',
+    tip: 'Now other games have a switch for their agents and one for their board. Try one.',
   },
   voltage: {
     name: 'Voltage',
@@ -301,7 +301,7 @@ const upgrades: Record<Upgrade, Sold> = {
   surge: {
     name: 'Turbo',
     effect: (_, next) => `One game pays ×${times(next)} for a while`,
-    tip: 'Beside every other board, pick how long. That game’s boards and agents pay more.',
+    tip: 'In any other game, pick how long. Its boards and agents pay more until then.',
     key: 'C',
   },
   nights: {
@@ -339,7 +339,7 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuGrids: {
     name: 'Larger grids',
     effect: levels('6 × 6, for you and your agents', '9 × 9, for you and your agents'),
-    tip: 'Pick the size below the grid. Large grids pay far more.',
+    tip: (at) => `Pick the size ${at}. Large grids pay far more.`,
   },
   sudokuEraser: {
     name: 'Eraser',
@@ -357,7 +357,7 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuGrades: {
     name: 'Harder grids',
     effect: levels('Tricky grids pay more', 'Hard grids pay more', 'Fiendish grids pay the most'),
-    tip: 'Pick the grade of 9 × 9 grids below. You still never have to guess.',
+    tip: (at) => `Pick the grade of 9 × 9 grids ${at}. You still never have to guess.`,
   },
   sudokuHelper: {
     name: 'Copilot',
@@ -428,7 +428,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '9 × 11, for you and your agents',
       '11 × 15, for you and your agents',
     ),
-    tip: 'Pick the size below the board. Large networks pay far more.',
+    tip: (at) => `Pick the size ${at}. Large networks pay far more.`,
   },
   pipesThrift: {
     name: 'Code golf',
@@ -494,7 +494,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '10 × 10 for you and your agents, with new sets to hang',
       '15 × 15 for you and your agents, with a new set to hang',
     ),
-    tip: 'Pick the size below the board. Large pictures pay far more.',
+    tip: (at) => `Pick the size ${at}. Large pictures pay far more.`,
   },
   nonogramEraser: {
     name: 'Eraser',
@@ -563,7 +563,7 @@ const upgrades: Record<Upgrade, Sold> = {
       '9 × 11, for you and your agents',
       '12 × 15, for you and your agents',
     ),
-    tip: 'Pick the size below the board. Large boards pay far more.',
+    tip: (at) => `Pick the size ${at}. Large boards pay far more.`,
   },
   arrowsFlush: {
     name: 'Flush',
@@ -931,7 +931,16 @@ const words = {
       touch: [['Tap', 'send off']],
     },
   } satisfies { open: string; close: string; tools: string } & Record<GameId, HowTo>,
-  tip: { close: 'Got it' },
+  tip: {
+    close: 'Got it',
+    places: {
+      above: 'above',
+      below: 'below',
+      left: 'on the left',
+      right: 'on the right',
+      near: 'on this page',
+    },
+  },
   helper: 'Copilot',
   power: {
     plugHand: 'Plug in my boards',

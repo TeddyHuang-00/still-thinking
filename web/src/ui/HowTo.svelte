@@ -3,6 +3,7 @@
   import { engine } from '../engine/client.svelte'
   import type { GameId } from '../engine/protocol'
   import { text } from '../text'
+  import Advice from './Advice.svelte'
   import Button from './Button.svelte'
   import Dialog from './Dialog.svelte'
   import Icon from './Icon.svelte'
@@ -56,11 +57,11 @@
       <h3>{text.howTo.tools}</h3>
       <ul class="tools" style:--accent="var(--{game}-accent)">
         {#each tools as upgrade (upgrade)}
-          {const { name, tip, key } = $derived(text.shop.upgrades[upgrade])}
+          {const { name, key } = $derived(text.shop.upgrades[upgrade])}
           <li>
             <Icon path={icons[upgrade]} />
             <p>
-              <strong>{text.lead(name)}</strong>{tip}
+              <strong>{text.lead(name)}</strong><Advice tool={upgrade} />
               {#if key}<kbd class="mouse">{key}</kbd>{/if}
             </p>
           </li>
