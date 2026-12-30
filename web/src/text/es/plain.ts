@@ -243,7 +243,7 @@ const words: Plain = {
       groundhogDay: { how: 'Empieza 100 rondas nuevas.' },
       plotTwist: { how: 'Acaba una generación con cada rareza.' },
       fridayDeploy: { how: 'Empieza una ronda nueva un viernes.' },
-      tableFlip: { how: 'Empieza una ronda nueva por un solo punto.' },
+      tableFlip: { how: 'Empieza una ronda nueva por casi nada.' },
     },
     sheets: { 0: { perk: 'Cada ronda empieza con 5000 de arena.' } },
     figures: {

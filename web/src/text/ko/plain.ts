@@ -255,7 +255,7 @@ const words: Plain = {
       groundhogDay: { how: '새 라운드를 100번 시작하기.' },
       plotTwist: { how: '모든 별난 점으로 세대 끝내기.' },
       fridayDeploy: { how: '금요일에 새 라운드 시작하기.' },
-      tableFlip: { how: '점수 1점을 받으려고 새 라운드 시작하기.' },
+      tableFlip: { how: '거의 얻는 것 없이 새 라운드 시작하기.' },
     },
     sheets: { 0: { perk: '라운드마다 모래 5,000으로 시작해요.' } },
     figures: {

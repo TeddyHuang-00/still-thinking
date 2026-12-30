@@ -124,11 +124,9 @@ impl Game {
             self.achieve(Feat::TaskFailed, burnt);
             return;
         }
-        let few = 5 * outcome.dug < outcome.size.safe_squares(outcome.density);
-        let wrong = self.mines.has_wrong_flag();
-        self.achieve(Feat::SkillIssue, true);
+        let (early, wrong) = (self.mines.has_just_begun(), self.mines.has_wrong_flag());
         self.achieve(Feat::PressF, self.mines.chain >= 5);
-        self.achieve(Feat::Leeroy, few && outcome.density == Density::Many);
+        self.achieve(Feat::Leeroy, early && outcome.density == Density::Many);
         self.achieve(Feat::Hallucination, wrong);
     }
 
@@ -168,7 +166,7 @@ impl Game {
             self.nonogram.size == NonogramSize::Huge,
             self.nonogram.slips,
         );
-        self.achieve(Feat::HappyAccident, slips > 0);
+        self.achieve(Feat::HappyAccident, self.nonogram.has_mistake());
         self.achieve(Feat::BigPicture, huge);
         self.achieve(Feat::ZeroShot, huge && slips == 0);
     }
@@ -178,7 +176,7 @@ impl Game {
         let desk = &self.arrows;
         let (huge, bumps, longest) = (desk.size == ArrowsSize::Huge, desk.bumps, desk.longest);
         self.achieve(Feat::InTheKnee, bumps > 0);
-        self.achieve(Feat::ComingTogether, longest >= 25);
+        self.achieve(Feat::ComingTogether, longest >= 15);
         self.achieve(Feat::NoScope, won && huge && bumps == 0);
     }
 
@@ -192,7 +190,9 @@ impl Game {
     pub(super) fn judge_edition(&mut self, gained: u64) {
         let quick = self.records.edition.time() <= 600.0;
         self.achieve(Feat::Speedrun, quick);
-        self.achieve(Feat::TableFlip, gained == 1);
+        // Later on, points come by the dozen from the first second.
+        let little = gained == 1 || gained <= self.editions.acclaim / 100;
+        self.achieve(Feat::TableFlip, little);
     }
 
     /// Follows how long the player has been playing without a break. It counts
@@ -226,6 +226,7 @@ mod tests {
         game::{Action, FIRST_ACCLAIM, MoveError},
         mains::Main,
         mines::{MinesMove, MinesSize, board::MinesStatus},
+        nonogram::{self, NonogramMove},
         stock::Stock,
     };
 
@@ -251,6 +252,31 @@ mod tests {
         game.open_games();
         game.main = Main::through([GameId::Mines, GameId::Merge]);
         game.cheat(1e30);
+        game
+    }
+
+    /// A game of somebody who owns everything that there is.
+    fn late(seed: u64) -> Game {
+        let mut game = Game::new(seed);
+        for perk in Perk::ALL {
+            game.volumes.turn(Some(perk), GameId::Tower);
+        }
+        game.editions.acclaim = 1_000_000_000;
+        game.editions.number = 30;
+        for talent in Talent::all() {
+            game.build.talents.insert(talent);
+        }
+        game.begin();
+        game.refit(|game| {
+            for upgrade in Upgrade::ALL {
+                let highest = upgrade.highest(game.room()).unwrap_or(150);
+                while game.owned.level(upgrade) < highest {
+                    game.owned.add(upgrade);
+                }
+            }
+            game.hire();
+        });
+        game.cheat(1e60);
         game
     }
 
@@ -304,6 +330,69 @@ mod tests {
         assert!(game.feats.has(Feat::SkillIssue));
         assert!(!game.feats.has(Feat::Hallucination));
         assert_eq!(game.records().all.lost, 1);
+    }
+
+    #[test]
+    fn tools_dont_get_in_the_way_of_stamps_for_mines() {
+        for size in MinesSize::ALL {
+            let mut game = late(size as u64);
+            let new = MinesMove::New {
+                size,
+                density: Density::Many,
+            };
+            let area = size.board(Density::Many, false).grid().area();
+            for _ in 0..50 {
+                game.act(Action::Mines(new)).unwrap();
+                for cell in 0..area {
+                    if game.mines.is_mine(cell) && game.mines.done().is_some() {
+                        game.act(Action::Mines(MinesMove::Dig { cell })).unwrap();
+                    }
+                }
+                if game.feats.has(Feat::Leeroy) {
+                    break;
+                }
+            }
+            assert!(game.feats.has(Feat::SkillIssue), "{size:?}");
+            assert!(game.feats.has(Feat::Leeroy), "{size:?}");
+        }
+    }
+
+    #[test]
+    fn mistakes_count_even_if_an_eraser_makes_up_for_them() {
+        let mut game = late(1);
+        let size = NonogramSize::Small;
+        game.act(Action::Nonogram(NonogramMove::New { size }))
+            .unwrap();
+        let cells = game.view().nonogram.unwrap().cells;
+        let mut covered = (0..cells.len()).filter(|&cell| cells.as_bytes()[cell] == b'.');
+        let paper = covered.find(|&cell| !game.nonogram.is_ink(cell)).unwrap();
+        let paint = |cell| Action::Nonogram(NonogramMove::Fill { cell });
+        game.act(paint(paper)).unwrap();
+        assert_eq!(game.nonogram.slips, 0);
+        let solved = game.records.edition.solved[GameId::Nonogram];
+        while game.records.edition.solved[GameId::Nonogram] == solved {
+            assert!(game.help_nonogram(nonogram::bot::Skill::Overview));
+        }
+        assert!(game.feats.has(Feat::HappyAccident));
+    }
+
+    #[test]
+    fn there_is_always_a_time_to_leave_for_little() {
+        for acclaim in [1e6, 1e8, 1e10] {
+            let mut game = late(1);
+            game.editions.acclaim = acclaim as u64;
+            game.editions.lifetime = FIRST_ACCLAIM * (2.0 * acclaim + 0.5_f64).powi(3);
+            game.act(Action::Publish).unwrap();
+            assert!(!game.feats.has(Feat::TableFlip), "{acclaim}");
+            let mut now = 0.0;
+            game.advance(now);
+            while game.editions.pending() == 0 {
+                now += 100.0;
+                game.advance(now);
+            }
+            game.act(Action::Publish).unwrap();
+            assert!(game.feats.has(Feat::TableFlip), "{acclaim}");
+        }
     }
 
     #[test]

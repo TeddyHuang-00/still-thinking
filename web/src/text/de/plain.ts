@@ -254,7 +254,7 @@ const words: Plain = {
       groundhogDay: { how: 'Beginn 100 neue Runden.' },
       plotTwist: { how: 'Beende je eine Generation mit jeder Macke.' },
       fridayDeploy: { how: 'Beginn an einem Freitag eine neue Runde.' },
-      tableFlip: { how: 'Beginn eine neue Runde für einen einzigen Punkt.' },
+      tableFlip: { how: 'Beginn eine neue Runde für so gut wie nichts.' },
     },
     figures: {
       spans: { edition: 'Diese Runde' },

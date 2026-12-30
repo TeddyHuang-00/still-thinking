@@ -345,9 +345,9 @@ const stamps: Record<Feat, Stamp> = {
     quip: 'Die Arbeit von jemand anderem war im Weg.',
   },
   comingTogether: {
-    face: '×25',
+    face: '×15',
     name: 'Alles fügt sich',
-    how: 'Befrei 25 Pfeile in Folge, jeden mit dem davor.',
+    how: 'Befrei 15 Pfeile in Folge, jeden mit dem davor.',
     quip: 'Oh ja.',
   },
   noScope: {
@@ -452,7 +452,7 @@ const stamps: Record<Feat, Stamp> = {
   tableFlip: {
     face: '┻━┻',
     name: 'Tisch umwerfen',
-    how: 'Trainier eine neue Version für einen einzigen Parameter.',
+    how: 'Trainier eine neue Version für so gut wie nichts.',
     quip: 'Bitte die Tische respektieren.',
   },
   oneMoreTurn: {
@@ -563,7 +563,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   tabHoarder: { hint: 'Wann hat je ein Tab gereicht?', word: 'Juggling' },
   fridayDeploy: { hint: 'An einem Tag sollte niemand etwas ausliefern.', word: 'on Call' },
   rtfm: { hint: 'Für die Regeln ist es nie zu spät.', word: 'Reading' },
-  tableFlip: { hint: 'Manchmal ist ein Parameter Grund genug zu gehen.', word: 'Fuming' },
+  tableFlip: { hint: 'Manchmal ist so gut wie nichts Grund genug zu gehen.', word: 'Fuming' },
   oneMoreTurn: { hint: 'Nur noch eins. Und noch eins.', word: 'Playing' },
   idleHands: { hint: 'Sieh den anderen bei der Arbeit zu. Ziemlich lange.', word: 'Supervising' },
   touchGrass: { hint: 'Der beste ist draußen.', word: 'Blooming' },

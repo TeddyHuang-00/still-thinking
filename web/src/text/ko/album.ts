@@ -340,9 +340,9 @@ const stamps: Record<Feat, Stamp> = {
     quip: '다른 사람의 작업이 앞을 막고 있었어요.',
   },
   comingTogether: {
-    face: '×25',
+    face: '×15',
     name: '모든 게 맞아떨어진다',
-    how: '바로 앞 화살표가 풀어 준 화살표를 25번 이어서 날리기.',
+    how: '바로 앞 화살표가 풀어 준 화살표를 15번 이어서 날리기.',
     quip: '계획대로.',
   },
   noScope: {
@@ -437,7 +437,7 @@ const stamps: Record<Feat, Stamp> = {
   tableFlip: {
     face: '┻━┻',
     name: '밥상 뒤집기',
-    how: '파라미터 1개를 받으려고 새 버전 학습하기.',
+    how: '거의 얻는 것 없이 새 버전 학습하기.',
     quip: '밥상을 소중히 합시다.',
   },
   oneMoreTurn: {
@@ -548,7 +548,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   tabHoarder: { hint: '탭 하나로 충분했던 적이 있나요?', word: '탭 정리' },
   fridayDeploy: { hint: '아무도 배포하면 안 되는 요일이 있어요.', word: '비상 대기' },
   rtfm: { hint: '하는 법을 읽기에 늦은 때란 없어요.', word: '정독' },
-  tableFlip: { hint: '파라미터 하나로도 떠날 이유는 충분해요.', word: '분노' },
+  tableFlip: { hint: '아주 조금만으로도 떠날 이유는 충분해요.', word: '분노' },
   oneMoreTurn: { hint: '딱 한 판만 더. 또 한 판만 더.', word: '한 판 더 하는' },
   idleHands: { hint: '남들이 일하는 걸 구경하세요. 꽤 오래요.', word: '감독' },
   touchGrass: { hint: '가장 좋은 건 바깥에 있어요.', word: '산책' },

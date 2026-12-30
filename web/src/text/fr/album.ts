@@ -346,9 +346,9 @@ const stamps: Record<Feat, Stamp> = {
     quip: 'Le travail de quelqu’un d’autre gênait.',
   },
   comingTogether: {
-    face: '×25',
+    face: '×15',
     name: 'Tout s’emboîte',
-    how: 'Libère 25 flèches d’affilée, chacune grâce à la précédente.',
+    how: 'Libère 15 flèches d’affilée, chacune grâce à la précédente.',
     quip: 'Oh oui.',
   },
   noScope: {
@@ -458,7 +458,7 @@ const stamps: Record<Feat, Stamp> = {
   tableFlip: {
     face: '┻━┻',
     name: 'Renverser la table',
-    how: 'Entraîne une nouvelle version pour un seul paramètre.',
+    how: 'Entraîne une nouvelle version pour presque rien.',
     quip: 'Un peu de respect pour les tables.',
   },
   oneMoreTurn: {
@@ -569,7 +569,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   tabHoarder: { hint: 'Depuis quand un seul onglet suffit-il ?', word: 'Juggling' },
   fridayDeploy: { hint: 'Il y a un jour où personne ne devrait livrer.', word: 'on Call' },
   rtfm: { hint: 'Il n’est jamais trop tard pour lire les règles.', word: 'Reading' },
-  tableFlip: { hint: 'Parfois, un paramètre suffit pour partir.', word: 'Fuming' },
+  tableFlip: { hint: 'Parfois, un rien suffit pour partir.', word: 'Fuming' },
   oneMoreTurn: { hint: 'Juste une dernière. Et encore une.', word: 'Playing' },
   idleHands: { hint: 'Regarde les autres travailler. Un bon moment.', word: 'Supervising' },
   touchGrass: { hint: 'Le meilleur est dehors.', word: 'Blooming' },

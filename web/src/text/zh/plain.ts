@@ -252,7 +252,7 @@ const words: Plain = {
       groundhogDay: { how: '重新开始 100 轮。' },
       plotTwist: { how: '每一种怪脾气，都带着它完成一代。' },
       fridayDeploy: { how: '在星期五开始新的一轮。' },
-      tableFlip: { how: '只为 1 点经验就开始新的一轮。' },
+      tableFlip: { how: '几乎没赚到经验，也照样开始新的一轮。' },
     },
     sheets: { 0: { perk: '每一轮开局自带 5,000 沙子。' } },
     figures: {

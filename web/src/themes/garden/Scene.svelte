@@ -90,7 +90,7 @@
       requestAnimationFrame(() => requestAnimationFrame(() => bee && Object.assign(bee, { x, y })))
     }
     sound.play('tick')
-    if (++visits === ENOUGH) engine.achieve('busyBee')
+    if (++visits >= ENOUGH) engine.achieve('busyBee')
     clearTimeout(leaves)
     leaves = setTimeout(() => {
       if (!bee) return

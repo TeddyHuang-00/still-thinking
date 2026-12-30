@@ -256,7 +256,7 @@ const words: Plain = {
       groundhogDay: { how: 'Start 100 new rounds.' },
       plotTwist: { how: 'Finish a generation with every quirk.' },
       fridayDeploy: { how: 'Start a new round on a Friday.' },
-      tableFlip: { how: 'Start a new round for a single point.' },
+      tableFlip: { how: 'Start a new round for next to nothing.' },
     },
     sheets: { 0: { perk: 'Every round starts with 5,000 sand.' } },
     figures: {

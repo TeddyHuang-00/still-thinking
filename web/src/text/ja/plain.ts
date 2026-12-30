@@ -244,7 +244,7 @@ const words: Plain = {
       groundhogDay: { how: '新しいラウンドを100回始める。' },
       plotTwist: { how: 'すべてのくせで世代を終える。' },
       fridayDeploy: { how: '金曜日に新しいラウンドを始める。' },
-      tableFlip: { how: 'ポイント1つのために新しいラウンドを始める。' },
+      tableFlip: { how: 'ほとんど増えないのに新しいラウンドを始める。' },
     },
     sheets: { 0: { perk: 'どのラウンドも砂5,000から始まる。' } },
     figures: {

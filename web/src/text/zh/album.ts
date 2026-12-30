@@ -350,9 +350,9 @@ const stamps: Record<Feat, Stamp> = {
     quip: '别人的提交，没了。',
   },
   comingTogether: {
-    face: '×25',
+    face: '×15',
     name: '一气呵成',
-    how: '连着放走 25 支箭头，每支都由上一支解开。',
+    how: '连着放走 15 支箭头，每支都由上一支解开。',
     quip: '如丝般顺滑。',
   },
   noScope: {
@@ -462,7 +462,7 @@ const stamps: Record<Feat, Stamp> = {
   tableFlip: {
     face: '┻━┻',
     name: '掀桌',
-    how: '只为 1 个参数就训练新版本。',
+    how: '几乎没赚到参数，也照样训练新版本。',
     quip: '请爱护桌子。',
   },
   oneMoreTurn: {
@@ -573,7 +573,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   tabHoarder: { hint: '你什么时候只开过一个标签页？', word: '反复横跳' },
   fridayDeploy: { hint: '有一天，谁都不该发版。', word: '值班' },
   rtfm: { hint: '现在看规则也不晚。', word: '查资料' },
-  tableFlip: { hint: '有时候，一点就够你走人了。', word: '掀桌' },
+  tableFlip: { hint: '有时候，就为那么一丁点，也值得走人。', word: '掀桌' },
   oneMoreTurn: { hint: '再来一把就睡。再来一把。', word: '再来一把' },
   idleHands: { hint: '看别人干活，看上很久。', word: '摸鱼' },
   touchGrass: { hint: '最好的那张在户外。', word: '晒太阳' },

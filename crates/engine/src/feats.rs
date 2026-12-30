@@ -12,7 +12,7 @@ pub enum Feat {
     HelloWorld,
     /// Hire a bot.
     MyMachine,
-    /// Dig up a mine.
+    /// Dig up a mine, even a harmless one.
     SkillIssue,
     /// Have more than 9,000 ore.
     Over9000,
@@ -129,7 +129,7 @@ pub enum Feat {
     InTheKnee,
     /// Send one off by force.
     ForcePush,
-    /// Free 25 arrows in a row, each with the one before.
+    /// Free 15 arrows in a row, each with the one before.
     ComingTogether,
     /// Clear a huge board of Arrows without a mistake.
     NoScope,
@@ -168,7 +168,7 @@ pub enum Feat {
     FridayDeploy,
     /// Read the rules of a game after solving 100 boards of it.
     Rtfm,
-    /// Start a new edition for a single point of acclaim.
+    /// Start a new edition for hardly any acclaim.
     TableFlip,
     /// Play by hand for three hours without a break.
     OneMoreTurn,

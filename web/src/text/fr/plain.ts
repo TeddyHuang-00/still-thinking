@@ -242,7 +242,7 @@ const words: Plain = {
       groundhogDay: { how: 'Commence 100 nouvelles manches.' },
       plotTwist: { how: 'Finis une génération avec chaque manie.' },
       fridayDeploy: { how: 'Commence une nouvelle manche un vendredi.' },
-      tableFlip: { how: 'Commence une nouvelle manche pour un seul point.' },
+      tableFlip: { how: 'Commence une nouvelle manche pour presque rien.' },
     },
     figures: {
       spans: { edition: 'Cette manche' },

@@ -165,6 +165,10 @@ pub struct Desk {
     blasts: u8,
     /// Glittering squares that are still covered.
     veins: Vec<usize>,
+    /// How many squares were open once the board had begun. Forgotten with the
+    /// page, which hardly matters for a single board.
+    #[serde(skip)]
+    given: usize,
 }
 
 /// What a move led to.
@@ -196,6 +200,7 @@ impl Default for Desk {
             fuses: 0,
             blasts: 0,
             veins: vec![],
+            given: 0,
         }
     }
 }
@@ -207,7 +212,11 @@ impl Desk {
         tools: &Tools,
         rng: &mut Rng,
     ) -> Result<Played, MoveError> {
-        let mut over = self.board.is_over();
+        let over = self.board.is_over();
+        let first = match action {
+            MinesMove::New { .. } => true,
+            _ => self.board.status() == MinesStatus::Fresh,
+        };
         match action {
             MinesMove::New { size, density } => {
                 let usual = density == Density::Usual;
@@ -220,8 +229,6 @@ impl Desk {
                     self.chain = 0;
                 }
                 self.lay_out(size, density, tools, rng);
-                // The tools may finish it at once, which counts like any other.
-                over = false;
             }
             MinesMove::Dig { cell } => {
                 let cell = self.check(cell)?;
@@ -266,7 +273,11 @@ impl Desk {
                 });
             }
         }
-        Ok(self.follow_up(over, tools))
+        Ok(if first {
+            self.follow_start(tools)
+        } else {
+            self.follow_up(over, tools)
+        })
     }
 
     /// Makes one move that needs no luck, or lays out the next board if the
@@ -282,7 +293,7 @@ impl Desk {
         match self.board.status() {
             MinesStatus::Fresh => {
                 self.begin(self.board.middle(), tools, rng);
-                Some(self.follow_up(false, tools))
+                Some(self.follow_start(tools))
             }
             MinesStatus::Playing => self.board.help(skill).then(|| self.follow_up(false, tools)),
             _ if !tools.next => None,
@@ -299,6 +310,12 @@ impl Desk {
     pub fn done(&self) -> Option<f64> {
         let safe = self.board.grid().area() - usize::from(self.board.mines());
         (!self.board.is_over()).then(|| self.board.dug() as f64 / safe as f64)
+    }
+
+    /// Whether hardly anything has been opened since the board began.
+    pub fn has_just_begun(&self) -> bool {
+        let own = self.board.dug().saturating_sub(self.given);
+        5 * own < self.size.safe_squares(self.density)
     }
 
     pub fn has_wrong_flag(&self) -> bool {
@@ -350,6 +367,14 @@ impl Desk {
         if fresh && areas > 0 {
             self.veins = self.board.pick_safe(tools.veins, rng);
         }
+    }
+
+    /// Lets the tools go on from the start of a board. They may finish it at
+    /// once, which counts like any other.
+    fn follow_start(&mut self, tools: &Tools) -> Played {
+        let played = self.follow_up(false, tools);
+        self.given = self.board.dug();
+        played
     }
 
     /// Lets the tools finish what a move began, and sums up what came of it.

@@ -350,9 +350,9 @@ const stamps: Record<Feat, Stamp> = {
     quip: '誰かの作業がじゃまだった。',
   },
   comingTogether: {
-    face: '×25',
+    face: '×15',
     name: 'すべてがつながった',
-    how: 'ひとつ前が自由にした矢印を、続けて25本飛ばす。',
+    how: 'ひとつ前が自由にした矢印を、続けて15本飛ばす。',
     quip: '計画どおり。',
   },
   noScope: {
@@ -452,7 +452,7 @@ const stamps: Record<Feat, Stamp> = {
   tableFlip: {
     face: '┻━┻',
     name: 'ちゃぶ台返し',
-    how: 'パラメータ1つのために新しいバージョンを学習させる。',
+    how: 'ほとんど増えないのに新しいバージョンを学習させる。',
     quip: 'ちゃぶ台は大切に。',
   },
   oneMoreTurn: {
@@ -563,7 +563,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   tabHoarder: { hint: 'タブひとつで足りたことが、あっただろうか。', word: 'タブ整理' },
   fridayDeploy: { hint: '誰もリリースしてはいけない曜日がある。', word: '待機' },
   rtfm: { hint: '遊び方を読むのに、遅すぎることはない。', word: '読書' },
-  tableFlip: { hint: 'パラメータ1つで、去る理由には十分だ。', word: '激怒' },
+  tableFlip: { hint: 'ほんのわずかでも、去る理由には十分だ。', word: '激怒' },
   oneMoreTurn: { hint: 'あと1回だけ。もう1回だけ。', word: 'プレイ' },
   idleHands: { hint: 'ほかの人が働くのを眺めよう。かなり長く。', word: '監督' },
   touchGrass: { hint: 'いちばんの1枚は、外にある。', word: '日光浴' },

@@ -555,7 +555,13 @@ impl Game {
     /// Makes a move, whether the player made it or something else did.
     fn play_mines(&mut self, action: mines::MinesMove, by_hand: bool) -> Result<(), MoveError> {
         let tools = self.mines_tools();
+        let (digs, fuses) = (
+            matches!(action, mines::MinesMove::Dig { .. }),
+            self.mines.fuses,
+        );
         let played = self.mines.play(action, &tools, &mut self.rng)?;
+        let lost = played.ended.is_some_and(|outcome| !outcome.won);
+        self.achieve(Feat::SkillIssue, lost || digs && self.mines.fuses < fuses);
         if by_hand {
             self.moved(GameId::Mines);
         }

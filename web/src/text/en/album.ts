@@ -359,9 +359,9 @@ const stamps: Record<Feat, Stamp> = {
     quip: 'Somebody else’s work was in the way.',
   },
   comingTogether: {
-    face: '×25',
+    face: '×15',
     name: 'It’s all coming together',
-    how: 'Free 25 arrows in a row, each with the one before.',
+    how: 'Free 15 arrows in a row, each with the one before.',
     quip: 'Oh yeah.',
   },
   noScope: {
@@ -471,7 +471,7 @@ const stamps: Record<Feat, Stamp> = {
   tableFlip: {
     face: '┻━┻',
     name: 'Table flip',
-    how: 'Train a new version for a single parameter.',
+    how: 'Train a new version for next to nothing.',
     quip: 'Please respect the tables.',
   },
   oneMoreTurn: {
@@ -582,7 +582,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   tabHoarder: { hint: 'When did one tab ever do?', word: 'Juggling' },
   fridayDeploy: { hint: 'There’s one day on which nobody should ship.', word: 'on Call' },
   rtfm: { hint: 'It’s never too late to read the rules.', word: 'Reading' },
-  tableFlip: { hint: 'Sometimes one parameter is reason enough to leave.', word: 'Fuming' },
+  tableFlip: { hint: 'Sometimes next to nothing is reason enough to leave.', word: 'Fuming' },
   oneMoreTurn: { hint: 'Just one more. And one more.', word: 'Playing' },
   idleHands: { hint: 'Watch the others work. For quite a while.', word: 'Supervising' },
   touchGrass: { hint: 'The best one is outside.', word: 'Blooming' },

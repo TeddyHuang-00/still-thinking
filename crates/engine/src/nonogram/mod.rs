@@ -298,6 +298,11 @@ impl Desk {
         self.picture.side == 0
     }
 
+    /// Whether some square was wrong, even if an eraser made up for it.
+    pub fn has_mistake(&self) -> bool {
+        self.wrong.count() > 0
+    }
+
     /// Lets newly bought tools work on the board that is on the desk.
     pub fn equip(&mut self, old: Tools, new: Tools, rng: &mut Rng) -> Played {
         if self.is_blank() {
