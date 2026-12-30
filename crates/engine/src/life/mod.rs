@@ -1,0 +1,456 @@
+//! A field where the player only places a few cells and then watches.
+//!
+//! It makes nothing of its own: whatever is still alive in the end lends a hand
+//! to the agents of the game whose colour it has.
+
+mod field;
+
+use serde::{Deserialize, Serialize};
+
+use self::field::Shape;
+pub use self::field::{CELLS, Field, WIDTH};
+use crate::{each::Each, game::MoveError, rng::Rng, shop::GameId};
+
+/// The volume from which on something may live here.
+pub const VOLUME: u32 = 7;
+
+/// Steps after which the living are counted.
+pub const STEPS: u32 = 100;
+
+/// What every living cell adds to the pay of its agents.
+pub const HAND: f64 = 0.02;
+
+/// Cells to place at first, and how many have to live for each one more.
+const FEW: usize = 5;
+const MORE: [u32; 7] = [12, 20, 30, 40, 50, 65, 80];
+
+/// Seconds for a step, until the next field after one is over, and until the
+/// gardener goes on where the player has stopped.
+const STEP: f64 = 0.09;
+const OPEN: f64 = 3.0;
+const PATIENCE: f64 = 30.0;
+
+/// Fields that the gardener tries at most while nobody is there.
+const TRIES: u32 = 2000;
+
+/// Seconds from one of its fields to the next. Many of them are over early.
+const FIELD: f64 = 7.0;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+#[serde(rename_all = "camelCase")]
+pub enum LifeMove {
+    /// Places a cell of this colour, or takes one away.
+    Put {
+        cell: usize,
+        game: Option<GameId>,
+    },
+    /// Takes all of them away.
+    Clear,
+    /// Puts the cells back from which those at work have grown.
+    Again,
+    Start,
+    /// Sends those to work that are alive now, instead of the others.
+    Hire,
+    /// Lets the gardener try things by itself, or not.
+    Alone(bool),
+}
+
+/// A field that is running.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+struct Run {
+    field: Field,
+    step: u32,
+    /// Whether the player has started it.
+    by_hand: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Desk {
+    /// The most cells that have ever been alive in the end. It stays for good.
+    pub best: u32,
+    pub fields: u32,
+    /// What is placed for the next run, or was for this one.
+    seeds: Field,
+    run: Option<Run>,
+    /// The cells at work, and what they have grown from.
+    crew: Each<u32>,
+    origin: Field,
+    /// Whether the gardener tries things by itself.
+    pub alone: bool,
+    /// Seconds until something happens by itself.
+    wait: f64,
+}
+
+impl Default for Desk {
+    fn default() -> Self {
+        Self {
+            best: 0,
+            fields: 0,
+            seeds: Field::default(),
+            run: None,
+            crew: Each::all(0),
+            origin: Field::default(),
+            alone: true,
+            wait: OPEN,
+        }
+    }
+}
+
+impl Desk {
+    /// How many cells may be placed.
+    fn seeds(&self) -> usize {
+        FEW + MORE.iter().filter(|&&alive| self.best >= alive).count()
+    }
+
+    /// Multiplies what the agents of a game earn, because of the cells at work
+    /// there.
+    pub fn help(&self, game: GameId) -> f64 {
+        1.0 + HAND * f64::from(self.crew[game])
+    }
+
+    fn at_work(&self) -> u32 {
+        self.crew.iter().sum()
+    }
+
+    /// Sends everybody home. What has been alive once stays a record.
+    pub fn close(&mut self) {
+        *self = Self {
+            best: self.best,
+            fields: self.fields,
+            alone: self.alone,
+            ..Self::default()
+        };
+    }
+
+    fn is_over(&self) -> bool {
+        self.run.as_ref().is_some_and(|run| run.step == STEPS)
+    }
+
+    pub fn play(&mut self, action: LifeMove, games: &[GameId]) -> Result<(), MoveError> {
+        if let LifeMove::Alone(alone) = action {
+            self.alone = alone;
+            self.wait = self.wait.min(OPEN);
+            return Ok(());
+        }
+        let is_running = self.run.is_some() && !self.is_over();
+        match action {
+            // Whoever wants to change something needn't wait for the end.
+            LifeMove::Put { .. } | LifeMove::Clear | LifeMove::Again => self.run = None,
+            LifeMove::Start if is_running => return Err(MoveError::NotNow),
+            LifeMove::Hire if !self.is_over() => return Err(MoveError::NotNow),
+            LifeMove::Start | LifeMove::Hire | LifeMove::Alone(_) => {}
+        }
+        self.wait = PATIENCE;
+        match action {
+            LifeMove::Put { cell, game } => {
+                let there = self.seeds.0.get(cell).ok_or(MoveError::NoSuchCell(cell))?;
+                let full = there.is_none() && self.seeds.count() >= self.seeds();
+                if game.is_some_and(|game| full || !games.contains(&game)) {
+                    return Err(MoveError::NotNow);
+                }
+                self.seeds.0[cell] = game;
+            }
+            LifeMove::Clear => self.seeds = Field::default(),
+            LifeMove::Again => self.seeds = self.origin.clone(),
+            LifeMove::Start => {
+                if self.seeds.count() == 0 {
+                    return Err(MoveError::NotNow);
+                }
+                self.start(true);
+            }
+            LifeMove::Hire => self.hire(),
+            LifeMove::Alone(_) => {}
+        }
+        Ok(())
+    }
+
+    fn start(&mut self, by_hand: bool) {
+        self.run = Some(Run {
+            field: self.seeds.clone(),
+            step: 0,
+            by_hand,
+        });
+        self.wait = STEP;
+    }
+
+    fn hire(&mut self) {
+        if let Some(run) = &self.run {
+            self.crew = run.field.census();
+            self.origin = self.seeds.clone();
+        }
+    }
+
+    /// Ends a run: whoever is more than those at work takes over.
+    fn finish(&mut self, alive: u32) {
+        self.fields += 1;
+        self.best = self.best.max(alive);
+        if alive > 0 && alive >= self.at_work() {
+            self.hire();
+        }
+    }
+
+    /// Lets some seconds pass while the player is there. Returns the living if
+    /// a run has just come to its end.
+    pub fn pass(&mut self, seconds: f64, games: &[GameId], rng: &mut Rng) -> Option<u32> {
+        self.wait -= seconds;
+        while self.wait <= 0.0 {
+            let Some(run) = self.run.as_mut().filter(|run| run.step < STEPS) else {
+                if !self.alone || games.is_empty() {
+                    self.wait = 0.0;
+                    return None;
+                }
+                self.seeds = self.vary(games, rng);
+                self.start(false);
+                continue;
+            };
+            let next = run.field.next();
+            // Nothing will ever happen any more where nothing has changed.
+            run.step = if next == run.field {
+                STEPS
+            } else {
+                run.step + 1
+            };
+            run.field = next;
+            self.wait += STEP;
+            if run.step == STEPS {
+                let (alive, by_hand) = (run.field.count() as u32, run.by_hand);
+                self.finish(alive);
+                self.wait = if by_hand { PATIENCE } else { OPEN };
+                return Some(alive);
+            }
+        }
+        None
+    }
+
+    /// The same while nobody is there.
+    pub fn rest(&mut self, seconds: f64, games: &[GameId], rng: &mut Rng) {
+        self.wait -= seconds;
+        if !self.alone || games.is_empty() {
+            self.wait = self.wait.max(0.0);
+            return;
+        }
+        self.run = None;
+        let tries = (-self.wait / FIELD).ceil().max(0.0);
+        self.wait += tries * FIELD;
+        for _ in 0..(tries as u32).min(TRIES) {
+            let seeds = self.vary(games, rng);
+            let alive = Shape::from(&seeds).after(STEPS) as u32;
+            self.fields += 1;
+            self.best = self.best.max(alive);
+            if alive > 0 && alive >= self.at_work() {
+                self.seeds = seeds;
+                let mut field = self.seeds.clone();
+                for _ in 0..STEPS {
+                    field = field.next();
+                }
+                self.crew = field.census();
+                self.origin = self.seeds.clone();
+            }
+        }
+    }
+
+    /// Changes a little about what has worked best, as the gardener does it.
+    fn vary(&self, games: &[GameId], rng: &mut Rng) -> Field {
+        /// How far from the others a cell is put.
+        const NEAR: usize = 2;
+        let mut field = self.origin.clone();
+        let mut living: Vec<usize> = (0..CELLS).filter(|&cell| field.0[cell].is_some()).collect();
+        // Another one if there may be more, and one or two that move.
+        let more = self.seeds().saturating_sub(living.len());
+        let moves = if more == 0 { 1 + rng.below(2) } else { 0 };
+        let mut colours: Vec<GameId> = vec![];
+        for _ in 0..moves.min(living.len() as u32) {
+            let cell = living.swap_remove(rng.below(living.len() as u32) as usize);
+            colours.extend(field.0[cell].take());
+        }
+        while living.len() < self.seeds() {
+            let middle = CELLS / 2 + WIDTH / 2;
+            let from = if living.is_empty() {
+                middle
+            } else {
+                living[rng.below(living.len() as u32) as usize]
+            };
+            let mut near = |at: usize| {
+                let low = at.saturating_sub(NEAR);
+                let high = (at + NEAR).min(WIDTH - 1);
+                low + rng.below((high - low + 1) as u32) as usize
+            };
+            let cell = near(from / WIDTH) * WIDTH + near(from % WIDTH);
+            if field.0[cell].is_some() {
+                continue;
+            }
+            let game = colours.pop();
+            field.0[cell] = Some(
+                game.filter(|game| games.contains(game))
+                    .unwrap_or_else(|| games[rng.below(games.len() as u32) as usize]),
+            );
+            living.push(cell);
+        }
+        field
+    }
+
+    pub fn is_valid(&self) -> bool {
+        self.wait.is_finite()
+            && self.crew.iter().all(|&cells| cells as usize <= CELLS)
+            && self.seeds.count() <= FEW + MORE.len()
+            && self.run.as_ref().is_none_or(|run| run.step <= STEPS)
+    }
+
+    pub fn view(&self) -> LifeView {
+        let run = self.run.as_ref();
+        LifeView {
+            width: WIDTH,
+            cells: run.map_or(&self.seeds, |run| &run.field).0.clone(),
+            step: run.map(|run| run.step),
+            steps: STEPS,
+            alive: run.map_or(&self.seeds, |run| &run.field).census(),
+            seeds: self.seeds(),
+            more: MORE.into_iter().find(|&alive| self.best < alive),
+            crew: self.crew,
+            best: self.best,
+            fields: self.fields,
+            alone: self.alone,
+        }
+    }
+}
+
+/// What the player sees of the field.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+#[serde(rename_all = "camelCase")]
+pub struct LifeView {
+    pub width: usize,
+    /// What is placed, or alive now.
+    pub cells: Vec<Option<GameId>>,
+    /// Steps of this run, if there is one, and how many there are.
+    pub step: Option<u32>,
+    pub steps: u32,
+    /// Those of them that are alive, by game.
+    pub alive: Each<u32>,
+    /// How many may be placed, and how many have to live in the end for one
+    /// more.
+    pub seeds: usize,
+    pub more: Option<u32>,
+    /// The cells at work.
+    pub crew: Each<u32>,
+    pub best: u32,
+    pub fields: u32,
+    /// Whether the gardener tries things by itself.
+    pub alone: bool,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const GAMES: [GameId; 3] = [GameId::Mines, GameId::Tower, GameId::Pipes];
+
+    /// Places cells around the middle of the field.
+    fn place(desk: &mut Desk, cells: &[(usize, usize)]) {
+        for &(row, column) in cells {
+            let put = LifeMove::Put {
+                cell: (6 + row) * WIDTH + 6 + column,
+                game: Some(GameId::Tower),
+            };
+            desk.play(put, &GAMES).unwrap();
+        }
+    }
+
+    fn run(desk: &mut Desk) -> u32 {
+        let mut rng = Rng::new(1);
+        desk.play(LifeMove::Start, &GAMES).unwrap();
+        (0..1000)
+            .find_map(|_| desk.pass(0.1, &GAMES, &mut rng))
+            .unwrap()
+    }
+
+    const GLIDER: [(usize, usize); 5] = [(0, 1), (1, 2), (2, 0), (2, 1), (2, 2)];
+    const R: [(usize, usize); 5] = [(0, 4), (1, 2), (1, 3), (1, 4), (2, 3)];
+
+    #[test]
+    fn whoever_lives_long_enough_goes_to_work() {
+        let mut desk = Desk {
+            alone: false,
+            ..Desk::default()
+        };
+        assert_eq!(desk.play(LifeMove::Start, &GAMES), Err(MoveError::NotNow));
+        place(&mut desk, &R);
+        // No more than that, and only in the colours of open games.
+        let more = LifeMove::Put {
+            cell: 0,
+            game: Some(GameId::Tower),
+        };
+        assert_eq!(desk.play(more, &GAMES), Err(MoveError::NotNow));
+        let alive = run(&mut desk);
+        assert!(alive >= MORE[0], "{alive}");
+        assert_eq!(desk.crew[GameId::Tower], alive);
+        assert_eq!((desk.best, desk.fields), (alive, 1));
+        assert!(desk.seeds() > FEW);
+        // Worse ones only take over if the player wants them to.
+        desk.play(LifeMove::Clear, &GAMES).unwrap();
+        place(&mut desk, &GLIDER);
+        let few = run(&mut desk);
+        assert!(few < alive);
+        assert_eq!(desk.crew[GameId::Tower], alive);
+        desk.play(LifeMove::Hire, &GAMES).unwrap();
+        assert_eq!(desk.crew[GameId::Tower], few);
+        assert_eq!(desk.best, alive);
+        assert!(desk.is_valid());
+    }
+
+    #[test]
+    fn a_gardener_gets_better_all_the_time() {
+        let mut rng = Rng::new(4);
+        let mut desk = Desk::default();
+        let mut last = 0;
+        for _ in 0..12 * 3600 {
+            desk.pass(0.1, &GAMES, &mut rng);
+            assert!(desk.at_work() >= last);
+            last = desk.at_work();
+        }
+        assert!(desk.fields > 300, "{}", desk.fields);
+        assert!(last > 30, "{last}");
+        assert!(desk.is_valid());
+    }
+
+    #[test]
+    fn a_gardener_is_as_good_while_nobody_looks() {
+        let median = |alone: bool| {
+            let mut all: Vec<u32> = (0..15)
+                .map(|seed| {
+                    let mut rng = Rng::new(seed);
+                    let mut desk = Desk::default();
+                    if alone {
+                        desk.rest(3600.0, &GAMES, &mut rng);
+                    } else {
+                        for _ in 0..3600 {
+                            desk.pass(1.0, &GAMES, &mut rng);
+                        }
+                    }
+                    assert!(desk.fields.abs_diff(515) < 150, "{}", desk.fields);
+                    desk.at_work()
+                })
+                .collect();
+            all.sort_unstable();
+            f64::from(all[7])
+        };
+        let (alone, watched) = (median(true), median(false));
+        assert!(
+            (alone / watched - 1.0).abs() < 0.25,
+            "{alone} and {watched}"
+        );
+    }
+
+    #[test]
+    fn nobody_touches_what_the_player_is_placing() {
+        let mut rng = Rng::new(4);
+        let mut desk = Desk::default();
+        place(&mut desk, &GLIDER);
+        let seeds = desk.seeds.clone();
+        desk.pass(PATIENCE - 1.0, &GAMES, &mut rng);
+        assert_eq!((desk.seeds.clone(), desk.run.is_none()), (seeds, true));
+        desk.pass(2.0, &GAMES, &mut rng);
+        assert!(desk.run.is_some());
+    }
+}
