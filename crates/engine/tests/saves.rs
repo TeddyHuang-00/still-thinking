@@ -151,9 +151,36 @@ fn played_long() -> Game {
     game
 }
 
+/// The third volume, in the middle of a lock.
+fn played_with_guests() -> Game {
+    let mut save: Value = serde_json::from_str(&save::write(&played_long()).unwrap()).unwrap();
+    save["game"]["editions"]["acclaim"] = json!(u64::from(u32::MAX));
+    let mut game = save::read(&save.to_string()).unwrap();
+    game.act(Action::Volume {
+        perk: Some(Perk::Masters),
+        twist: GameId::Tower,
+    })
+    .unwrap();
+    game.cheat(1e30);
+    for upgrade in Upgrade::ALL.repeat(3) {
+        let _ = game.act(Action::Buy(upgrade));
+    }
+    let mut second = 430;
+    while game
+        .view()
+        .password
+        .is_none_or(|lock| lock.guesses.is_empty() || lock.open || lock.won.is_none())
+    {
+        second += 1;
+        assert!(second < 2000, "nobody is cracking it");
+        game.advance(1e12 + f64::from(second) * 1000.0);
+    }
+    game
+}
+
 #[test]
 fn a_loaded_game_is_the_same_and_goes_on_the_same_way() {
-    for played in [played(), played_long()] {
+    for played in [played(), played_long(), played_with_guests()] {
         let mut original = save::read(&save::write(&played).unwrap()).unwrap();
         let mut loaded = save::read(&save::write(&original).unwrap()).unwrap();
         assert!(are_alike(&loaded, &original));
@@ -207,7 +234,7 @@ fn are_alike(a: &Game, b: &Game) -> bool {
 /// [`save`] says what to do about it. Never edit or replace the files.
 #[test]
 fn saves_of_this_version_still_load_and_lose_nothing() {
-    for name in ["-new", "", "-opened", "-second-volume"] {
+    for name in ["-new", "", "-opened", "-second-volume", "-guests"] {
         let path = format!("tests/saves/v{}{name}.json", save::VERSION);
         let old = std::fs::read_to_string(&path).unwrap();
         let game = save::read(&old).unwrap_or_else(|error| panic!("{path}: {error}"));
@@ -225,7 +252,7 @@ fn damaged_saves_are_refused_without_crashing() {
         String::new(),
         "{}".into(),
         good[..good.len() / 2].into(),
-        swap(r#""version":6"#, r#""version":0"#),
+        swap(r#""version":7"#, r#""version":0"#),
         swap(r#""width":10"#, r#""width":0"#),
         swap(r#""width":10"#, r#""width":200"#),
         swap(r#""size":"medium""#, r#""size":"small""#),
@@ -247,7 +274,7 @@ fn damaged_saves_are_refused_without_crashing() {
             r#""past":[{"tiles":[],"combo":99,"paid":0.0},{"#,
         ),
         swap(r#""due":[0"#, r#""due":[7"#),
-        swap(r#""news":6"#, r#""news":7"#),
+        swap(r#""news":7"#, r#""news":8"#),
         swap(r#""disks":null"#, r#""disks":200"#),
     ];
     for text in bad {
@@ -277,7 +304,7 @@ fn news_are_read_once() {
 fn saves_from_a_newer_game_are_recognised() {
     let text = save::write(&played())
         .unwrap()
-        .replace(r#""version":6"#, r#""version":99"#);
+        .replace(r#""version":7"#, r#""version":99"#);
     assert_eq!(save::read(&text), Err(LoadError::TooNew(99)));
 }
 
@@ -292,4 +319,5 @@ fn write_sample() {
     write("", &played());
     write("-opened", &opened(GameId::Mines));
     write("-second-volume", &played_long());
+    write("-guests", &played_with_guests());
 }

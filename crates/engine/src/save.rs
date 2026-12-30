@@ -1,6 +1,6 @@
 //! Versioned save files.
 //!
-//! A save is JSON: `{"version": 6, "game": {…}}`. The engine reads only the
+//! A save is JSON: `{"version": 7, "game": {…}}`. The engine reads only the
 //! current version. When the shape of [`Game`] changes, or when there is
 //! something new to tell the player, raise [`VERSION`] and add a folder to
 //! `web/src/releases`, which brings older saves up to date and holds the news.
@@ -14,7 +14,7 @@ use serde_json::Value;
 
 use crate::{game::Game, lean};
 
-pub const VERSION: u32 = 6;
+pub const VERSION: u32 = 7;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum LoadError {
