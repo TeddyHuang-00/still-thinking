@@ -3,6 +3,7 @@
 // Run after building and before publishing.
 import { readdir, writeFile } from 'node:fs/promises'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { named } from './named.ts'
 import { folder, languages, SITE } from './pages/words.ts'
 
 const DAYS = 30
@@ -13,30 +14,38 @@ const dist = new URL('../dist/', import.meta.url)
 const today = new Date().toISOString().slice(0, 10)
 const age = (day: string) => (Date.parse(today) - Date.parse(day)) / 86_400_000
 
-/** The names of built files in some text. */
-const named = (text: string): string[] =>
-  text.match(/(?<=["'`/(])[\w.-]+-[\w-]{8}\.(?:js|css|wasm|woff2|webp)\b/g) ?? []
-
 /**
  * When this run began, in seconds. The release before was online by then, but caches may
  * still have the one before that.
  */
 const START = Number(process.env.START ?? 0)
 
+/** Connections break now and then, and servers have bad moments. */
+async function answer(path: string, tries = 6): Promise<{ response: Response; body: Buffer }> {
+  try {
+    const response = await fetch(`${SITE}${path}`)
+    const body = Buffer.from(await response.arrayBuffer())
+    if (response.ok || response.status === 404) return { response, body }
+    throw new Error(`${path}: ${response.status}`)
+  } catch (error) {
+    if (tries <= 1) throw error
+    await sleep(60_000 / 2 ** tries)
+    return answer(path, tries - 1)
+  }
+}
+
 async function get(path: string): Promise<Buffer | undefined> {
-  const response = await fetch(`${SITE}${path}`)
+  const { response, body } = await answer(path)
   // Caches remember for hours that something is missing.
   if (response.status === 404) return
   const cached = Date.now() / 1000 - Number(response.headers.get('age') ?? 0)
   // Built files have another name whenever they change.
   if (cached < START && named(`/${path}`).length === 0) {
     console.log(`waiting for a newer copy of /${path}`)
-    await response.body?.cancel()
     await sleep(30_000)
     return get(path)
   }
-  if (!response.ok) throw new Error(`${path}: ${response.status}`)
-  return Buffer.from(await response.arrayBuffer())
+  return body
 }
 
 /** Every file of the release that is online, found by following their names. */
@@ -59,8 +68,6 @@ async function online() {
 }
 
 const built = new Set(await readdir(new URL('assets/', dist)))
-const unknown = [...built].filter((name) => named(`/${name}`).length === 0)
-if (unknown.length > 0) throw new Error(`Older pages would lose ${unknown.join(', ')}`)
 const kept: Record<string, string> = {}
 const keep = async (name: string, content: Buffer | undefined, day: string) => {
   if (!content || built.has(name) || name in kept) return

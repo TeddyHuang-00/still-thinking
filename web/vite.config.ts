@@ -1,10 +1,11 @@
 import { execFileSync } from 'node:child_process'
-import { globSync } from 'node:fs'
+import { globSync, readFileSync } from 'node:fs'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { fonts } from './fonts.ts'
 import { pictures } from './pictures.ts'
+import { named } from './scripts/named.ts'
 
 /** The state of the source that a build comes from. */
 function commit(): string {
@@ -24,6 +25,25 @@ const signed: Plugin = {
   ],
 }
 
+/**
+ * The next release finds the files of this one by their names, so that pages that are
+ * still open keep them. Nothing may escape it then, or look like a file and be none.
+ */
+const findable: Plugin = {
+  name: 'findable',
+  writeBundle({ dir }, bundle) {
+    const names = new Set(
+      Object.keys(bundle).flatMap((path) => (path.startsWith('assets/') ? path.slice(7) : [])),
+    )
+    const texts = Object.keys(bundle).filter((path) => /\.(js|css|html)$/.test(path))
+    const found = new Set(texts.flatMap((path) => named(readFileSync(`${dir}/${path}`, 'utf8'))))
+    const lost = [...names].filter((name) => !found.has(name))
+    const strange = [...found].filter((name) => !names.has(name))
+    if (lost.length > 0) this.error(`Nothing names ${lost.join(', ')}`)
+    if (strange.length > 0) this.error(`These are no files: ${strange.join(', ')}`)
+  },
+}
+
 const OFFLINE = 'src/offline-worker.ts'
 
 export default defineConfig({
@@ -40,7 +60,7 @@ export default defineConfig({
       },
     },
   },
-  plugins: [fonts(), pictures(), svelte(), signed],
+  plugins: [fonts(), pictures(), svelte(), signed, findable],
   worker: { format: 'es' },
   test: { include: ['src/**/*.test.ts'] },
 })
