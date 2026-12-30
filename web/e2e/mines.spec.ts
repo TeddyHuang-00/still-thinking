@@ -1,5 +1,17 @@
 import { expect } from '@playwright/test'
-import { almostSolved, board, busyGame, cell, loadSave, open, test } from './helpers'
+import {
+  almostSolved,
+  board,
+  busyGame,
+  calm,
+  cell,
+  loadSave,
+  open,
+  pass,
+  reload,
+  still,
+  test,
+} from './helpers'
 
 test('a reload restores the exact board', async ({ page }) => {
   await open(page)
@@ -9,16 +21,16 @@ test('a reload restores the exact board', async ({ page }) => {
   await expect(page.getByText('9 mines left to flag')).toBeVisible()
 
   const before = await board(page)
-  await page.reload()
+  await reload(page)
   await expect(page.locator('[data-cell]')).toHaveCount(64)
   expect(await board(page)).toEqual(before)
 })
 
 test('can be played with only a keyboard', async ({ page }) => {
   await open(page)
-  // Tab until the board is reached, as a player would.
-  for (let presses = 0; presses < 12; presses++) {
-    if (await cell(page, 0).evaluate((element) => element === document.activeElement)) break
+  // As far as a player has to go until the board is reached.
+  const reached = () => cell(page, 0).evaluate((element) => element === document.activeElement)
+  for (let presses = 0; presses < 12 && !(await reached()); presses++) {
     await page.keyboard.press('Tab')
   }
   await expect(cell(page, 0)).toBeFocused()
@@ -77,6 +89,8 @@ test('keeping an unfinished board also keeps its size', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Quarry #3' })).toBeVisible()
   await size.getByText('Large').click()
   await page.getByRole('button', { name: 'Keep playing' }).click()
+  await calm(page)
+  await expect(page.getByRole('heading', { name: 'Quarry #3' })).toBeVisible()
   await expect(size.getByRole('radio', { name: 'Medium' })).toBeChecked()
   await expect(page.locator('[data-cell]')).toHaveCount(130)
 })
@@ -130,12 +144,14 @@ test('dynamite clears nine squares, mines and all', async ({ page }) => {
   const names = await board(page)
   const inner = (index: number) => index > 10 && index < 119 && index % 10 > 0 && index % 10 < 9
   const target = names.findIndex((name, index) => inner(index) && name.endsWith('covered'))
+  expect(target).toBeGreaterThan(0)
   await cell(page, target).click()
   await clears(target)
   await expect(page.getByRole('radio', { name: 'Dig' })).toBeChecked()
   // Its place stays, and there is nothing to pick up.
   const none = page.getByRole('radio', { name: 'Blast (0)' })
   await none.click({ force: true })
+  await calm(page)
   await expect(none).not.toBeChecked()
   await expect(page.getByRole('radio', { name: 'Dig' })).toBeChecked()
   await expect(page.locator('[aria-label$="covered crystal"]').first()).toBeVisible()
@@ -186,18 +202,18 @@ test('nothing beside the board moves while the copilot rushes through boards', a
     Number((await page.getByRole('heading', { name: /#\d+/ }).innerText()).match(/#(\d+)/)![1])
   const size = page.getByRole('group', { name: 'Board size' })
   await expect(size).toBeVisible()
+  /** Lets the copilot finish so many boards. */
+  const rush = async (boards: number, look = async () => {}) => {
+    for (const start = await number(); (await number()) < start + boards; await look())
+      await pass(page, 0.5)
+  }
   // Two boards for every line to find out how much room it needs.
-  const start = await number()
-  await expect.poll(number, { timeout: 20_000 }).toBeGreaterThan(start + 1)
-  const places = await size.evaluateHandle((element) => {
-    const seen = new Set<number>()
-    const look = () => {
-      seen.add(Math.round(element.getBoundingClientRect().top + scrollY))
-      requestAnimationFrame(look)
-    }
-    look()
-    return seen
+  await rush(2)
+  await still(page)
+  const places = new Set<number>()
+  await rush(4, async () => {
+    const { y } = (await size.boundingBox())!
+    places.add(Math.round(y + (await page.evaluate(() => scrollY))))
   })
-  await expect.poll(number, { timeout: 20_000 }).toBeGreaterThan(start + 5)
-  expect(await places.evaluate((seen) => [...seen])).toHaveLength(1)
+  expect([...places]).toHaveLength(1)
 })

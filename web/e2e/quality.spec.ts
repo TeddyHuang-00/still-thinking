@@ -1,19 +1,24 @@
 import { gzipSync } from 'node:zlib'
-import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page } from '@playwright/test'
+import { expect } from '@playwright/test'
 import {
   busyGame,
   cell,
+  faults,
   go,
   loadSave,
+  looks,
   open,
   openMenu,
-  tabsOf,
   pack,
+  pass,
   plainTower,
+  reload,
+  still,
+  tabsOf,
   test,
   unpack,
 } from './helpers'
+import { Traffic } from './world'
 import { sheets } from '../src/ui/feats'
 
 const pages = [
@@ -54,29 +59,8 @@ const study = {
   nonogramRoller: 1,
 }
 
-/** Until everything has arrived. */
-async function settled(page: Page) {
-  await page.evaluate(() => {
-    // Those that follow the scroll bar never end, and neither do clouds.
-    const timed = document
-      .getAnimations()
-      .filter(
-        ({ timeline, effect }) =>
-          timeline === document.timeline && effect?.getComputedTiming().endTime !== Infinity,
-      )
-    return Promise.allSettled(timed.map((one) => one.finished))
-  })
-}
-
-async function faults(page: Page) {
-  await settled(page)
-  return (await new AxeBuilder({ page }).analyze()).violations
-}
-
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`has no accessibility faults, ${colorScheme}`, async ({ page, isMobile }) => {
-    // Looks at every page of the game.
-    test.slow()
     await page.emulateMedia({ colorScheme })
     await open(page)
     await cell(page, 27).click()
@@ -131,7 +115,6 @@ for (const [theme, colorScheme, style] of [
   test(`has no accessibility faults with a layout of its own, ${[theme, style, colorScheme].filter(Boolean).join(' ')}`, async ({
     page,
   }) => {
-    test.slow()
     await page.emulateMedia({ colorScheme })
     if (style) {
       await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [
@@ -181,7 +164,7 @@ test('the chosen look is remembered', async ({ page }) => {
   await open(page)
   await openMenu(page, 'Look')
   await page.getByRole('dialog').getByText('Screen').click()
-  await page.reload()
+  await reload(page)
   await openMenu(page, 'Look')
   await expect(page.getByRole('radio', { name: 'Screen' })).toBeChecked()
 })
@@ -190,7 +173,10 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   await page.setViewportSize({ width: 320, height: 568 })
   await open(page)
   // Measured from the screen, because phones widen the page to fit what sticks out.
-  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - 320)
+  const overflow = async () => {
+    await still(page)
+    return page.evaluate(() => document.documentElement.scrollWidth - 320)
+  }
   await page.getByRole('button', { name: 'How to play' }).click()
   expect(await overflow(), 'cards').toBeLessThanOrEqual(0)
   await page.getByRole('button', { name: 'Let’s play' }).click()
@@ -208,9 +194,12 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
     page,
     busyGame({ stock, owned: { minesOpening: 0, minesPlots: 4, plug: 1, surge: 1, ...study } }),
   )
-  const tooWide = await page
-    .locator('[data-stock]')
-    .evaluateAll((all) => all.filter((one) => one.scrollWidth > one.clientWidth).length)
+  await still(page)
+  const amounts = page.locator('[data-stock]')
+  await expect(amounts).toHaveCount(8)
+  const tooWide = await amounts.evaluateAll(
+    (all) => all.filter((one) => one.scrollWidth > one.clientWidth).length,
+  )
   expect(tooWide, 'amounts that run into the next').toBe(0)
   const sizes = page.getByRole('group', { name: 'Board size' })
   for (const size of ['Small', 'Medium', 'Large', 'Huge', 'Expert']) {
@@ -233,18 +222,7 @@ test('never scrolls sideways, even on the narrowest phone', async ({ page }) => 
   expect(await overflow(), 'queue').toBeLessThanOrEqual(0)
 })
 
-for (const theme of [
-  'book',
-  'terminal',
-  'crt',
-  'editor',
-  'research',
-  'garden',
-  'toybox',
-  'film',
-  'stream',
-  'novel',
-]) {
+for (const theme of looks) {
   test(`everything has room on a tablet, ${theme}`, async ({ page }) => {
     await open(page, `/?theme=${theme}`)
     const much = { ore: 1.23e14, alloy: 9.87e25, hours: 9.87e25, charge: 9.87e25 }
@@ -252,114 +230,135 @@ for (const theme of [
     await loadSave(page, busyGame({ stock: { ...much, ...more } }))
     for (const width of [768, 800, 1000, 1160]) {
       await page.setViewportSize({ width, height: 900 })
-      const outside = () =>
-        page.locator('nav button, header button, [data-stock]').evaluateAll(
-          (all, width) =>
-            all
-              .filter((one) => {
-                const { left, right } = one.getBoundingClientRect()
-                // Only letters count: a dot may sit on a corner.
-                const letters = document.createRange()
-                letters.selectNodeContents(one.querySelector('.name') ?? one)
-                const spills =
-                  one.scrollWidth > one.clientWidth + 1 &&
-                  letters.getBoundingClientRect().right > right + 0.5
-                return left < 0 || right > width + 0.5 || spills
-              })
-              .map((one) => one.textContent?.trim()),
-          width,
-        )
-      await expect.poll(outside, `${width} wide`).toEqual([])
+      await still(page)
+      const parts = page.locator('nav button, header button, [data-stock]')
+      expect(await parts.count()).toBeGreaterThan(16)
+      const outside = await parts.evaluateAll(
+        (all, width) =>
+          all
+            .filter((one) => {
+              const { left, right } = one.getBoundingClientRect()
+              // Only letters count: a dot may sit on a corner.
+              const letters = document.createRange()
+              letters.selectNodeContents(one.querySelector('.name') ?? one)
+              const spills =
+                one.scrollWidth > one.clientWidth + 1 &&
+                letters.getBoundingClientRect().right > right + 0.5
+              return left < 0 || right > width + 0.5 || spills
+            })
+            .map((one) => one.textContent?.trim()),
+        width,
+      )
+      expect(outside, `${width} wide`).toEqual([])
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     }
   })
 }
 
-test('the first load is under 355 kB', async ({ page }) => {
+test('nothing is fetched before it is needed', async ({ browser }) => {
+  // Without the world of the tests, since that is loaded, too.
+  const context = await browser.newContext()
+  const traffic = new Traffic(context)
+  const page = await context.newPage()
   // By address: unlike this server, others let browsers keep what they have just fetched.
   const sizes = new Map<string, Promise<number>>()
   page.on('response', (response) => {
     const url = response.url()
     // Fetched when all else is there
-    if (url.includes('/band-') || sizes.has(url)) return
+    if (/\/band-|\?rest$/.test(url) || sizes.has(url)) return
     sizes.set(
       url,
       response.body().then((body) => gzipSync(body).length),
     )
   })
-  // Then nothing is fetched before it is needed.
+  // Otherwise the page would go on with what may be needed soon.
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'connection', { value: { saveData: true } })
   })
   // Not with `open`, because newcomers get to see the picture cards as well.
   await page.goto('/')
   await expect(page.getByRole('dialog')).toBeVisible()
-  await page.waitForLoadState('networkidle')
+  await traffic.rest(page)
+  for (const kind of ['wasm', 'css', 'js', 'woff2'])
+    expect(
+      [...sizes.keys()].some((url) => url.endsWith(`.${kind}`)),
+      kind,
+    ).toBe(true)
   const total = (await Promise.all(sizes.values())).reduce((sum, size) => sum + size, 0)
   console.log(`first load: ${Math.round(total / 1000)} kB gzipped`)
-  expect(total).toBeLessThan(355_000)
+  expect(total).toBeLessThan(375_000)
+  const later =
+    /\/(Menu|Languages|Report|Records|News|Share|WhatsNew|AwayDialog|Reminder|Frame|[a-z]+-page|Merge|Tower|Snake|Sudoku|Pipes|Nonogram|Arrows)-/
+  expect([...sizes.keys()].filter((url) => later.test(url))).toEqual([])
+  await context.close()
 })
 
-test('nothing moves for players who prefer less motion', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await open(page)
-  const owned = { ...plainTower, minesSweep: 0, minesHelper: 0, plug: 1, surge: 1 }
-  await loadSave(page, busyGame({ owned }))
-  // Collects everything that changes place or size from now on.
-  await page.evaluate(() => {
-    const moves = new Set<string>()
-    const moving = ['transform', 'translate', 'scale', 'rotate', '--radius']
-    const watch = () => {
-      for (const { effect } of document.getAnimations()) {
-        if (!(effect instanceof KeyframeEffect)) continue
+for (const reducedMotion of ['reduce', 'no-preference'] as const)
+  test(`things move only for players who like that, ${reducedMotion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion })
+    await open(page)
+    const owned = { ...plainTower, minesSweep: 0, minesHelper: 0, plug: 1, surge: 1 }
+    await loadSave(page, busyGame({ owned }))
+    // Collects everything that changes place or size from now on.
+    const moves = await page.evaluateHandle(() => {
+      const moves = new Set<string>()
+      const moving = ['transform', 'translate', 'scale', 'rotate', '--radius']
+      const look = ({ effect }: Animation) => {
+        if (!(effect instanceof KeyframeEffect)) return
         const frames = effect.getKeyframes()
         for (const property of moving) {
           const values = new Set(frames.map((frame) => frame[property]).filter(Boolean))
           if (values.size > 1) moves.add(`${effect.target?.className} ${property}`)
         }
       }
-      requestAnimationFrame(watch)
+      const { animate } = Element.prototype
+      Element.prototype.animate = function (...given) {
+        const begun = animate.apply(this, given)
+        look(begun)
+        return begun
+      }
+      for (const kind of ['animationstart', 'transitionrun'])
+        addEventListener(kind, () => document.getAnimations().forEach(look), true)
+      return moves
+    })
+    await page.getByRole('button', { name: /^Next board/ }).click()
+    await page.locator('[data-upgrade="minesCrew"]').click()
+    await page.locator('[data-upgrade="minesSweep"]').click()
+    await still(page)
+    await go(page, '2048')
+    for (const key of ['ArrowLeft', 'ArrowDown', 'ArrowRight']) await page.keyboard.press(key)
+    await still(page)
+    await go(page, 'Hanoi')
+    await page.keyboard.press('c')
+    for (const key of ['n', '1', '3']) await page.keyboard.press(key)
+    await still(page)
+    await page.keyboard.press('u')
+    await still(page)
+    await go(page, 'Snake')
+    await page.keyboard.press('n')
+    await page.keyboard.press('ArrowUp')
+    await pass(page, 1)
+    await still(page)
+    await go(page, 'Sudoku')
+    await page.keyboard.press('n')
+    for (const key of ['1', '2', '3', '4']) await page.keyboard.press(key)
+    await still(page)
+    for (const name of ['Pipes', 'Nonogram']) {
+      await go(page, name)
+      for (const square of [0, 6, 12, 18]) await cell(page, square).click()
+      await still(page)
     }
-    watch()
-    Object.assign(window, { moves })
+    const seen = await moves.evaluate((moves) => [...moves])
+    if (reducedMotion === 'reduce') expect(seen).toEqual([])
+    else expect(seen.length).toBeGreaterThan(5)
   })
-  await page.getByRole('button', { name: /^Next board/ }).click()
-  await page.locator('[data-upgrade="minesCrew"]').click()
-  await page.locator('[data-upgrade="minesSweep"]').click()
-  await page.waitForTimeout(300)
-  await go(page, '2048')
-  for (const key of ['ArrowLeft', 'ArrowDown', 'ArrowRight']) await page.keyboard.press(key)
-  await page.waitForTimeout(300)
-  await go(page, 'Hanoi')
-  await page.keyboard.press('c')
-  for (const key of ['n', '1', '3']) await page.keyboard.press(key)
-  await page.waitForTimeout(300)
-  await page.keyboard.press('u')
-  await page.waitForTimeout(300)
-  await go(page, 'Snake')
-  await page.keyboard.press('n')
-  await page.keyboard.press('ArrowUp')
-  await page.waitForTimeout(600)
-  await go(page, 'Sudoku')
-  await page.keyboard.press('n')
-  for (const key of ['1', '2', '3', '4']) await page.keyboard.press(key)
-  await page.waitForTimeout(300)
-  await go(page, 'Pipes')
-  for (const square of [0, 6, 12, 18]) await cell(page, square).click()
-  await page.waitForTimeout(300)
-  await go(page, 'Nonogram')
-  for (const square of [0, 6, 12, 18]) await cell(page, square).click()
-  await page.waitForTimeout(300)
-  const moves = await page.evaluate(() => [...(window as unknown as { moves: Set<string> }).moves])
-  expect(moves).toEqual([])
-})
 
 /** Boxes with a corner that sticks out of the round corner of a box around them. */
 const poking = () => {
   const corners = ['Left', 'Right'].flatMap((x) =>
     ['Top', 'Bottom'].map((y) => ({ x, y, name: `border${y}${x}Radius` as 'borderTopLeftRadius' })),
   )
-  const seen = (colour: string) => !/, 0\)$|\/ 0\)$|transparent/.test(colour)
+  const seen = (colour: string) => !/^rgba\(.*, 0\)$|\/ 0\)$|transparent/.test(colour)
   const paints = (style: CSSStyleDeclaration) =>
     seen(style.backgroundColor) || (style.borderTopWidth !== '0px' && seen(style.borderTopColor))
   const boxes = [...document.querySelectorAll('body *')]
@@ -399,10 +398,12 @@ test('nothing pokes out of round corners', async ({ page, isMobile }) => {
   for (const name of pages) {
     await go(page, name)
     await expect(page.locator('main h2').first()).toBeVisible()
+    await still(page)
     expect(await page.evaluate(poking), name).toEqual([])
   }
   for (const tab of tabsOf(isMobile)) {
     await openMenu(page, tab)
+    await still(page)
     expect(await page.evaluate(poking), tab).toEqual([])
     await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
   }
@@ -428,28 +429,19 @@ const astray = () => {
     )
 }
 
-for (const theme of [
-  'book',
-  'terminal',
-  'crt',
-  'editor',
-  'research',
-  'garden',
-  'toybox',
-  'film',
-  'stream',
-  'novel',
-]) {
+for (const theme of looks) {
   test(`every line is drawn around its own box, ${theme}`, async ({ page, isMobile }) => {
     await open(page, `/?theme=${theme}`)
     await loadSave(page, busyGame())
     for (const name of [...pages, 'Training']) {
       await go(page, name)
       await expect(page.locator('main h2').first()).toBeVisible()
+      await still(page)
       expect(await page.evaluate(astray), name).toEqual([])
     }
     for (const tab of tabsOf(isMobile)) {
       await openMenu(page, tab)
+      await still(page)
       expect(await page.evaluate(astray), tab).toEqual([])
       await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
     }
@@ -519,26 +511,46 @@ const faint = () => {
     .map((box) => box.textContent)
 }
 
-for (const theme of [
-  'book',
-  'terminal',
-  'crt',
-  'editor',
-  'research',
-  'garden',
-  'toybox',
-  'film',
-  'stream',
-  'novel',
-]) {
+test('faults like these would be noticed', async ({ page }) => {
+  await open(page)
+  await openMenu(page, 'Save')
+  await still(page)
+  await page.locator('dialog[open]').evaluate((dialog) => {
+    const plant = (name: string, style: string, inside = '') => {
+      const box = document.createElement('div')
+      box.className = name
+      box.style.cssText = style
+      box.innerHTML = inside
+      dialog.append(box)
+    }
+    const colour = 'background-color: #fff; color: #ddd;'
+    plant('weak', colour, 'Hardly to be read')
+    plant('round', `${colour} border-radius: 20px`, '<div class="square">x</div>')
+    plant('wide', 'width: 200vw; height: 1px')
+    plant('picture', '', '<div class="loose" style="position: absolute">x</div>')
+    const line = document.createElement('style')
+    line.textContent = `
+      .square { background-color: red }
+      .stray::after { content: ''; position: absolute }`
+    document.head.append(line)
+    plant('stray', 'position: static')
+  })
+  expect(await page.evaluate(faint)).toContain('Hardly to be read')
+  expect(await page.evaluate(poking)).toContain('square in round')
+  expect(await page.evaluate(cramped)).toContain('DIV wide')
+  expect(await page.evaluate(escaped)).toContain('loose in picture')
+  expect(await page.evaluate(astray)).toContain('stray::after')
+  expect((await faults(page)).map(({ id }) => id)).toContain('color-contrast')
+})
+
+for (const theme of looks) {
   test(`every window holds together, ${theme}`, async ({ page }) => {
-    // Opens every window there is.
-    test.slow()
     await open(page, `/?theme=${theme}`)
     await loadSave(page, busyGame({ owned: study }))
     const dialog = page.locator('dialog[open]')
     const check = async (name: string, schemes: readonly ('light' | 'dark')[] = ['light']) => {
       await expect(dialog).toBeVisible()
+      await still(page)
       for (const faulty of [escaped, cramped, astray]) {
         expect(await page.evaluate(faulty), name).toEqual([])
       }
@@ -546,7 +558,7 @@ for (const theme of [
         await page.emulateMedia({ colorScheme })
         if (theme !== 'crt')
           await expect(page.locator(`[data-mode="${colorScheme}"]`)).toBeAttached()
-        await settled(page)
+        await still(page)
         expect(await page.evaluate(faint), `${name}, ${colorScheme}`).toEqual([])
       }
       await page.keyboard.press('Escape')

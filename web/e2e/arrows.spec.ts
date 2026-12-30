@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
-import { busyGame, go, loadSave, open, stock, test, unpack, pack } from './helpers'
+import { busyGame, calm, go, loadSave, open, pack, still, stock, test, unpack } from './helpers'
 
 const status = (page: Page) => page.getByRole('status').first()
 const left = (page: Page) => page.locator('[data-arrow]:not([aria-hidden])').count()
@@ -23,6 +23,7 @@ async function openArrows(page: Page, owned: Record<string, number> = {}, hooks:
   await loadSave(page, pack(save))
   await go(page, 'Arrows')
   await expect(page.getByRole('group', { name: 'Arrows, 5 by 5' })).toBeVisible()
+  await still(page)
 }
 
 const arrow = (page: Page, clear: boolean) => {
@@ -45,7 +46,8 @@ async function tap(page: Page, clear: boolean) {
 async function clear(page: Page) {
   for (let arrows = await left(page); arrows > 0; arrows = await left(page)) {
     await tap(page, true)
-    await expect.poll(() => left(page)).toBeLessThan(arrows)
+    await calm(page)
+    expect(await left(page)).toBeLessThan(arrows)
   }
 }
 
@@ -55,6 +57,7 @@ test('arrows leave if nothing is in their way', async ({ page }) => {
   await expect(status(page)).toHaveText(`${arrows} arrows left`)
   await tap(page, false)
   await expect(status(page)).toHaveText('Something is in the way.')
+  await calm(page)
   expect(await left(page)).toBe(arrows)
   await clear(page)
   await expect(status(page)).toContainText('All gone!')
@@ -66,42 +69,48 @@ test('arrows leave if nothing is in their way', async ({ page }) => {
 test('an arrow leaves as a whole, along its own way', async ({ page }) => {
   await openArrows(page, { arrowsTrace: 1 })
   await expect(arrow(page, true)).toBeVisible()
-  // Holds the arrow in the middle of its flight, or it would be gone before it is measured.
-  const flying = page.evaluate(
-    () =>
-      new Promise<{ body: number; head: number }>((resolve) => {
-        const look = () => {
-          for (const flight of document.getAnimations()) {
-            const { target } = flight.effect as KeyframeEffect
-            const [shaft, head] = ['.shaft', '.head'].map((part) => target?.querySelector(part))
-            if (!target?.matches('[data-arrow][aria-hidden]') || !shaft || !head) continue
-            flight.pause()
-            flight.currentTime = Number(flight.effect!.getComputedTiming().duration) / 2
-            const body = -parseFloat(getComputedStyle(shaft).strokeDashoffset)
-            const [, up] = getComputedStyle(head).translate.split(' ')
-            return resolve({ body, head: -parseFloat(up ?? '0') })
-          }
-          requestAnimationFrame(look)
-        }
-        look()
-      }),
-  )
+  // Whatever begins to fly stops halfway, or it would be gone before it is measured.
+  await page.evaluate(() => {
+    const { animate } = Element.prototype
+    Element.prototype.animate = function (frames, options) {
+      const flight = animate.call(this, frames, options)
+      const lasts = Number(flight.effect!.getComputedTiming().duration)
+      if (this.matches('[data-arrow]') && lasts > 0) {
+        flight.pause()
+        flight.currentTime = lasts / 2
+      }
+      return flight
+    }
+  })
   await tap(page, true)
-  const { body, head } = await flying
+  const flying = page.locator('[data-arrow][aria-hidden]')
+  await expect(flying).toHaveCount(1)
+  const { body, head } = await flying.evaluate((arrow) => {
+    const [, up] = getComputedStyle(arrow.querySelector('.head')!).translate.split(' ')
+    const { strokeDashoffset } = getComputedStyle(arrow.querySelector('.shaft')!)
+    return { body: -parseFloat(strokeDashoffset), head: -parseFloat(up ?? '0') }
+  })
   expect(head).toBeGreaterThan(0.5)
   expect(body).toBeCloseTo(head, 2)
 })
 
 test('a board can be cleared with the keyboard', async ({ page }) => {
   await openArrows(page, { arrowsTrace: 1 })
+  const focused = page.locator('[data-arrow]:focus')
+  const which = () => focused.getAttribute('data-arrow')
   await page.locator('[data-arrow][tabindex="0"]').focus()
-  await page.keyboard.press('ArrowRight')
-  await page.keyboard.press('ArrowDown')
-  await expect(page.locator('[data-arrow]:focus')).toHaveCount(1)
+  // Wherever that one is, there is another one in one of these directions.
+  const met = new Set([await which()])
+  for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) {
+    await page.keyboard.press(key)
+    met.add(await which())
+  }
+  expect(met.size).toBeGreaterThan(1)
   const arrows = await left(page)
   await arrow(page, true).focus()
   await page.keyboard.press('Enter')
-  await expect.poll(() => left(page)).toBeLessThan(arrows)
+  await calm(page)
+  expect(await left(page)).toBeLessThan(arrows)
   // The next one takes over.
   await expect(page.locator('[data-arrow]:focus')).toHaveCount(1)
 })
@@ -136,7 +145,14 @@ test('hooks know which one comes next, and games that never end are not solved',
   await hook(page, 1).getByRole('combobox', { name: 'What to do' }).selectOption('solve')
   const games = hook(page, 1).getByRole('combobox', { name: 'Game' }).last()
   await expect(games).toHaveValue('mines')
-  await expect(games.getByRole('option')).not.toContainText(['2048'])
+  await expect(games.getByRole('option')).toHaveText([
+    'Minesweeper',
+    'Hanoi',
+    'Sudoku',
+    'Pipes',
+    'Nonogram',
+    'Arrows',
+  ])
   // The same thing never sets off two hooks, so they trade places.
   await hook(page, 2).getByRole('combobox', { name: 'What happens' }).selectOption('win')
   await expect(hook(page, 1).getByRole('combobox', { name: 'What happens' })).toHaveValue('surge')

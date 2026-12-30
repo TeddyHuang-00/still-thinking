@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { busyGame, loadSave, open, openMenu, test } from './helpers'
+import { busyGame, loadSave, looks, open, openMenu, reload, still, test } from './helpers'
 
 const root = (page: Page) => page.locator('html')
 const menu = (page: Page) => page.getByRole('dialog', { name: 'Menu' })
@@ -25,12 +25,21 @@ test('each theme has options of its own and remembers them', async ({ page }) =>
   await menu(page).getByText('Squared').click()
   await expect(root(page)).toHaveAttribute('data-paper', 'squared')
 
-  await page.reload()
+  await reload(page)
   await expect(root(page)).toHaveAttribute('data-scanlines', 'off')
   expect(await amount(page, '--theme-glow')).toBe('0.2')
   await openMenu(page, 'Look')
   await expect(lines).not.toBeChecked()
   await expect(menu(page).getByRole('switch', { name: 'Dark corners' })).toBeChecked()
+})
+
+test('every look is offered', async ({ page }) => {
+  await open(page)
+  await openMenu(page, 'Look')
+  const offered = page
+    .locator('[name="theme"]')
+    .evaluateAll((all) => all.map((one) => (one as HTMLInputElement).value))
+  expect(await offered).toEqual([...looks, 'random'])
 })
 
 test('chance picks another theme every time the page loads', async ({ page }) => {
@@ -43,7 +52,7 @@ test('chance picks another theme every time the page loads', async ({ page }) =>
     const theme = (await root(page).getAttribute('data-theme'))!
     expect(theme).not.toBe(before)
     before = theme
-    await page.reload()
+    await reload(page)
     await expect(root(page)).toHaveAttribute('data-theme', /./)
   }
   await openMenu(page, 'Look')
@@ -53,7 +62,7 @@ test('chance picks another theme every time the page loads', async ({ page }) =>
   // Chance may have picked the same theme, so the page itself doesn't tell.
   const choice = () => page.evaluate(() => localStorage.getItem('still-thinking:theme'))
   await expect.poll(choice).toBe('book')
-  await page.reload()
+  await reload(page)
   await expect(root(page)).toHaveAttribute('data-theme', 'book')
 })
 
@@ -77,6 +86,7 @@ test('the page shows while somebody holds a slider that changes it', async ({ pa
   await openMenu(page, 'Look')
   const slider = menu(page).getByRole('slider', { name: 'Transparency' })
   await slider.scrollIntoViewIfNeeded()
+  await still(page)
   const { x, y, width, height } = (await slider.boundingBox())!
   await page.mouse.move(x + width * 0.4, y + height / 2)
   await page.mouse.down()
@@ -127,7 +137,16 @@ test('a window that closes late doesn’t take the next one with it', async ({ p
     button('Close').click()
     button('Language').click()
   })
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeHidden()
+  await still(page)
   await expect(page.getByRole('dialog', { name: 'Language' })).toBeVisible()
-  await page.waitForTimeout(300)
-  await expect(page.getByRole('dialog', { name: 'Language' })).toBeVisible()
+})
+
+test('a print is as wide as its picture, whatever is written below it', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, '/?theme=film')
+  const sheet = page.locator('.sheet.board')
+  const { width } = (await sheet.boundingBox())!
+  await sheet.getByRole('status').evaluate((words) => (words.textContent = 'words '.repeat(30)))
+  expect((await sheet.boundingBox())!.width).toBe(width)
 })

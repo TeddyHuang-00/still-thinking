@@ -1,17 +1,24 @@
 import { expect, type Page } from '@playwright/test'
-import { busyGame, loadSave, open, test } from './helpers'
+import { busyGame, calm, loadSave, open, pass, still, test } from './helpers'
 
 /** Opens a game in one of the looks, with room to see what lies behind it. */
 async function enter(page: Page, theme: string) {
   await page.addInitScript((theme) => localStorage.setItem('still-thinking:theme', theme), theme)
   await open(page)
+  // Until the sticker for another look has been announced.
+  await pass(page, 6)
   await loadSave(page, busyGame())
+  await still(page)
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
 }
 
 /** Waits for a sticker, which may have to wait for others. */
-const sticker = (page: Page, name: string) =>
-  expect(page.locator('.note strong', { hasText: name })).toBeVisible({ timeout: 20_000 })
+async function sticker(page: Page, name: string) {
+  const note = page.locator('.note strong', { hasText: name })
+  await calm(page)
+  for (let others = 0; others < 5 && (await note.count()) === 0; others++) await pass(page, 5)
+  await expect(note).toBeVisible()
+}
 
 const middle = async (page: Page, selector: string, along = 0.5) => {
   const { x, y, width } = (await page.locator(selector).boundingBox())!
@@ -19,7 +26,8 @@ const middle = async (page: Page, selector: string, along = 0.5) => {
 }
 
 test('trying another look brings a sticker that says there is more', async ({ page }) => {
-  await open(page, '/?theme=research')
+  await page.goto('/?theme=research')
+  await expect(page.locator('main h2').first()).toBeVisible()
   await sticker(page, 'New look, who’s this?')
 })
 
@@ -47,17 +55,21 @@ test('marbles roll off the table and come back', async ({ page }) => {
   await expect(page.locator('.bots')).not.toBeEmpty()
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
   for (const colour of ['amber', 'green', 'blue']) {
+    await still(page)
     await page.mouse.click(...(await middle(page, `.marble.${colour}`, 0.3)))
     await expect(page.locator(`.marble.${colour}`)).toHaveClass(/gone/)
   }
   await sticker(page, 'Lost my marbles')
-  await expect(page.locator('.marble.gone')).toHaveCount(0, { timeout: 10_000 })
+  await pass(page, 6)
+  await expect(page.locator('.marble')).toHaveCount(3)
+  await expect(page.locator('.marble.gone')).toHaveCount(0)
 })
 
 test('a camera takes a picture that develops', async ({ page }) => {
   await enter(page, 'film')
   await expect(page.locator('.bots')).not.toBeEmpty()
   await page.locator('.camera').scrollIntoViewIfNeeded()
+  await still(page)
   await page.mouse.click(...(await middle(page, '.camera')))
   await expect(page.locator('.instant')).toBeInViewport()
   await sticker(page, 'Say cheese')
@@ -76,15 +88,14 @@ test('a bee follows from flower to flower', async ({ page }) => {
           width > 0 && !document.elementFromPoint(x, y)?.closest('.sheet, nav, header, .place'),
       )
   }
-  await expect.poll(async () => (await page.evaluate(visible)).length).toBeGreaterThan(1)
+  const heads = await page.evaluate(visible)
+  expect(heads.length).toBeGreaterThan(1)
   for (let at = 0; at < 5; at++) {
-    // The page may still grow, and then they are somewhere else.
-    await expect(async () => {
-      const heads = await page.evaluate(visible)
-      const [x, y] = heads[at % heads.length]!
-      await page.mouse.click(x, y)
-      await expect(page.locator('.bee')).toBeVisible({ timeout: 1000 })
-    }).toPass()
+    const [x, y] = heads[at % heads.length]!
+    await page.mouse.click(x, y)
+    await still(page)
+    const { x: left, y: top, width, height } = (await page.locator('.bee').boundingBox())!
+    expect(Math.hypot(left + width / 2 - x, top + height / 2 - y), 'it is there').toBeLessThan(40)
   }
   await sticker(page, 'Busy bee')
 })
@@ -101,7 +112,8 @@ test('a microphone stays on when the picture is gone', async ({ page }) => {
   await expect(page.locator('.words p')).toContainText('Off? I knew it at once.')
   await sticker(page, 'Hot mic')
   // It comes back by itself, as if nothing had happened.
-  await expect(badge).toHaveText('Live', { timeout: 12_000 })
+  await pass(page, 9)
+  await expect(badge).toHaveText('Live')
   await expect(page.locator('.card')).toHaveCount(0)
   await badge.click()
   await badge.click()
@@ -109,17 +121,17 @@ test('a microphone stays on when the picture is gone', async ({ page }) => {
 })
 
 test('saying nothing is an answer, too', async ({ page }) => {
-  test.slow()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await enter(page, 'novel')
   const answers = page.locator('.answers button')
-  await expect(async () => {
-    if ((await answers.count()) === 0)
-      await page.getByRole('button', { name: 'Go on' }).click({ timeout: 1000 })
-    expect(await answers.count()).toBeGreaterThan(0)
-  }).toPass()
+  for (let taps = 0; taps < 40 && (await answers.count()) === 0; taps++) {
+    await page.getByRole('button', { name: 'Go on' }).click()
+    await calm(page)
+  }
+  await expect(answers).toHaveCount(2)
   await expect(page.locator('.says .words')).toContainText('Are you still thinking?')
-  await expect(answers).toHaveCount(3, { timeout: 12_000 })
+  await pass(page, 9)
+  await expect(answers).toHaveCount(3)
   await answers.last().click()
   await expect(answers).toHaveCount(0)
   await sticker(page, 'The third option')
@@ -127,6 +139,8 @@ test('saying nothing is an answer, too', async ({ page }) => {
 
 test('a printed game is nothing but the board', async ({ page }) => {
   await enter(page, 'book')
+  await expect(page.locator('.shop')).toBeVisible()
+  await expect(page.getByRole('navigation')).toBeVisible()
   await page.evaluate(() => dispatchEvent(new Event('beforeprint')))
   await sticker(page, 'PC LOAD LETTER')
   await page.emulateMedia({ media: 'print' })

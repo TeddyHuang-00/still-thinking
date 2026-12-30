@@ -1,19 +1,18 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const port = 4173
-
-/** Where it is about noon now, because some things happen only at certain hours. */
-const ahead = 12 - new Date().getUTCHours()
-const timezoneId = ahead === 0 ? 'Etc/GMT' : `Etc/GMT${ahead > 0 ? '-' : '+'}${Math.abs(ahead)}`
+const port = Number(process.env.PORT ?? 4173)
 
 export default defineConfig({
   testDir: 'e2e',
+  testMatch: '**/*.spec.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
+  // Only to end what would never end. How fast it is depends on the machine.
+  timeout: 180_000,
+  expect: { timeout: Number(process.env.PATIENCE ?? 30_000) },
   use: {
     baseURL: `http://localhost:${port}`,
-    timezoneId,
+    timezoneId: 'UTC',
     trace: 'retain-on-failure',
     // Tests tell the network what to do, which a cache in between wouldn't notice.
     serviceWorkers: 'block',

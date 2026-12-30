@@ -9,6 +9,9 @@ import {
   open,
   openMenu,
   pack,
+  pass,
+  reload,
+  still,
   test,
   unpack,
 } from './helpers'
@@ -52,9 +55,10 @@ for (const [width, height, theme] of [
     await cell(page, 63).click()
     const note = page.getByRole('button', { name: /New sticker/ }).locator('..')
     await expect(note).toBeVisible()
-    await page.waitForTimeout(500)
+    await still(page)
     const box = (await note.boundingBox())!
     const others = page.locator('nav button, [data-cell], main [data-upgrade]')
+    expect(await others.count()).toBeGreaterThan(8)
     const covered = await others.evaluateAll(
       (all, { x, y, width, height }) =>
         all
@@ -80,6 +84,7 @@ test('nothing is given away before its time', async ({ page }) => {
   await open(page)
   await loadSave(page, almostSolved())
   await cell(page, 63).click()
+  await pass(page, 6)
   await page.getByRole('button', { name: 'Log', exact: true }).click()
   const log = page.getByRole('dialog', { name: 'Log' })
   await expect(log.getByRole('heading', { level: 3 })).toHaveText([/Cold start/, /Secret/])
@@ -87,6 +92,7 @@ test('nothing is given away before its time', async ({ page }) => {
   const conflict = log.locator('[data-feat="mergeConflict"]')
   await expect(conflict).toHaveText(/^\s*\?\s*\?\?\?\s*$/)
   await conflict.click()
+  await expect(log.getByRole('status')).toContainText('???')
   await expect(log.getByRole('status')).not.toContainText('2048')
 
   await log.getByRole('button', { name: 'Statistics' }).click()
@@ -102,7 +108,9 @@ test('statistics follow the game', async ({ page }) => {
   await page.getByRole('button', { name: 'Log', exact: true }).click()
   await page.getByRole('button', { name: 'Statistics' }).click()
   const opened = page.getByText('Game open').locator('..')
-  await expect(opened).toContainText(/[1-9]\d*s/)
+  const text = await opened.innerText()
+  await pass(page, 5)
+  await expect(opened).not.toHaveText(text)
   await page.getByText('This version').click()
   await expect(page.getByRole('radio', { name: 'This version' })).toBeChecked()
   await expect(opened).toContainText(/[1-9]\d*s/)
@@ -117,7 +125,7 @@ test('everything can be read in Chinese, and stays that way', async ({ page }) =
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page.getByRole('heading', { name: '汉诺塔' })).toBeVisible()
   await expect(page).toHaveTitle('思考中 - 放置解谜游戏')
-  await page.reload()
+  await reload(page)
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
   await expect(page.getByRole('button', { name: '菜单' })).toBeVisible()
 })

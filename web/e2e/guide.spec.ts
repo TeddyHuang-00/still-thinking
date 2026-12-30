@@ -1,12 +1,17 @@
 import { expect } from '@playwright/test'
 import {
   almostSolved,
+  board,
   busyGame,
+  calm,
   cell,
   go,
   loadSave,
   open,
   openMenu,
+  pass,
+  reload,
+  still,
   stock,
   test,
   upgrade,
@@ -21,8 +26,7 @@ test('picture cards explain each game once, and again when asked', async ({ page
   await cell(page, 27).click()
   await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
 
-  await page.reload()
-  await expect(cell(page, 27)).toBeVisible()
+  await reload(page)
   await expect(cards).toBeHidden()
   await page.getByRole('button', { name: 'How to play' }).click()
   await expect(cards).toBeVisible()
@@ -41,16 +45,16 @@ test('the cards can be seen at once, however many tools are explained below', as
   await page.getByRole('button', { name: 'How to play' }).click()
   const cards = page.getByRole('dialog', { name: 'Minesweeper' })
   await expect(cards.getByRole('listitem').first()).toBeInViewport()
+  await still(page)
   await expect(cards.getByRole('button', { name: 'Let’s play' })).toBeInViewport({ ratio: 1 })
   expect(await cards.evaluate((dialog) => dialog.scrollTop)).toBe(0)
 })
 
 test('a new tool comes with one tip', async ({ page }) => {
+  const stock = { ore: 0, alloy: 1e9, hours: 0, charge: 0 }
+  const few = busyGame({ owned: { mergeHammer: 1 }, stock })
   await open(page)
-  await loadSave(
-    page,
-    busyGame({ owned: { mergeHammer: 1 }, stock: { ore: 0, alloy: 1e9, hours: 0, charge: 0 } }),
-  )
+  await loadSave(page, few)
   await go(page, '2048')
   await upgrade(page, 'mergeHammer').click()
   const tip = page.locator('[data-tip="mergeHammer"]')
@@ -67,6 +71,15 @@ test('a new tool comes with one tip', async ({ page }) => {
   await upgrade(page, 'mergeSeeds').click()
   await expect(page.locator('[data-tip="mergeSeeds"]')).toBeVisible()
   await page.getByRole('button', { name: 'Got it' }).click()
+  await expect(page.locator('[data-tip]')).toHaveCount(0)
+
+  // Whoever has to buy them again knows them already, also after a reload.
+  await loadSave(page, few)
+  await reload(page)
+  await go(page, '2048')
+  await upgrade(page, 'mergeHammer').click()
+  await upgrade(page, 'mergeSeeds').click()
+  await calm(page)
   await expect(page.locator('[data-tip]')).toHaveCount(0)
 })
 
@@ -88,26 +101,33 @@ test('a helper plays the board on its own, until it is switched off', async ({ p
   await expect(page.getByRole('heading', { name: 'Quarry #2' })).toBeVisible()
   const helper = page.getByRole('switch', { name: 'Copilot' })
   await expect(helper).not.toBeChecked()
+  await pass(page, 10)
+  await expect(page.getByRole('heading', { name: 'Quarry #2' }), 'nobody plays').toBeVisible()
   await helper.click()
   await expect(helper).toBeChecked()
-  // It may finish board 3 before anyone looks.
+  await pass(page, 20)
   await expect(page.getByRole('heading', { name: /Quarry #([3-9]|\d\d)/ })).toBeVisible()
-  await expect(page.locator('[aria-label*="clear"]').first()).toBeAttached()
   await helper.click()
   await expect(helper).not.toBeChecked()
+  const left = await board(page)
+  await pass(page, 20)
+  expect(await board(page)).toEqual(left)
 })
 
 test('the shop shows the nearest tools, and says what a win has paid', async ({ page }) => {
   await open(page)
   await loadSave(page, almostSolved())
   await cell(page, 63).click()
-  await expect(page.locator('[data-gain="ore"]')).toHaveText(/^\+\d+ sand$/)
-  await expect(stock(page, 'ore')).not.toHaveText('0')
+  const gain = page.locator('[data-gain="ore"]')
+  await expect(gain).toHaveText('+216 sand')
+  await expect(stock(page, 'ore')).toHaveText('216')
+  await pass(page, 2)
+  await expect(gain).toBeHidden()
   await loadSave(page, busyGame())
   const tools = page.locator('[data-upgrade].tool')
   await expect(tools).toHaveCount(4)
   await page.getByRole('button', { name: /^Show \d+ more$/ }).click()
-  expect(await tools.count()).toBeGreaterThan(4)
+  await expect(tools.nth(4)).toBeVisible()
 })
 
 test('the agents stay right under the board, however long the shop is', async ({ page }) => {
@@ -115,6 +135,7 @@ test('the agents stay right under the board, however long the shop is', async ({
   await loadSave(page, busyGame())
   const rest = page.getByRole('button', { name: /^Show \d+ more$/ })
   await expect(rest).toBeVisible()
+  await still(page)
   // Measured on the page, because a click may scroll it.
   const edges = (selector: string) =>
     page.locator(selector).evaluate((element) => {
@@ -133,6 +154,7 @@ test('the agents stay right under the board, however long the shop is', async ({
   }
   await rest.click()
   await expect(page.locator('[data-upgrade].tool').nth(5)).toBeVisible()
+  await still(page)
   expect((await edges('main .bots')).top).toBeCloseTo(before.top, 1)
 })
 
@@ -143,7 +165,9 @@ test('a dialog stays where it was scrolled to while the game goes on', async ({ 
   await page.setViewportSize({ width: 800, height: 420 })
   await openMenu(page, 'About')
   const menu = page.getByRole('dialog', { name: 'Menu' })
+  await still(page)
   await menu.evaluate((dialog) => (dialog.scrollTop = 200))
-  await page.waitForTimeout(1000)
+  await pass(page, 20)
+  await still(page)
   expect(await menu.evaluate((dialog) => dialog.scrollTop)).toBe(200)
 })

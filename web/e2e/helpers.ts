@@ -1,32 +1,119 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { deflateSync, inflateSync } from 'node:zlib'
-import { test as base, expect, type Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { test as base, expect, type BrowserContext, type Page } from '@playwright/test'
+import { calm, enter, NOW, pass } from './world'
 
-/** A test that also fails if the page throws an error at any time. */
-export const test = base.extend<{ watch: void }>({
-  watch: [
-    async ({ page }, use) => {
-      let errors: { error: Error; at: number }[] = []
-      page.on('pageerror', (error) => errors.push({ error, at: Date.now() }))
-      // Browsers call it an error if a page is left while it still loads something.
-      page.on('framenavigated', (frame) => {
-        if (frame !== page.mainFrame()) return
-        const cut = ({ error, at }: (typeof errors)[number]) =>
-          /^(error loading dynamically imported module|Failed to fetch dynamically imported module|Unable to preload CSS)/.test(
-            error.message,
-          ) && Date.now() - at < 1000
-        errors = errors.filter((one) => !cut(one))
-      })
+export { calm, NOW, pass, sleep } from './world'
+
+interface Settings {
+  /** Whether time waits for the test. */
+  held: boolean
+  /** The shortest timers of the page that wait as well, in milliseconds. */
+  least: number
+}
+
+/**
+ * Lets the pages of a browser take place in the world of the tests. Resolves to a function
+ * that fails if any of them has thrown an error at any time.
+ */
+async function settle(context: BrowserContext, settings: Settings) {
+  const errors: Error[] = []
+  const cut = new Set<string>()
+  context.on('weberror', (error) => errors.push(error.error()))
+  context.on('requestfailed', (request) => {
+    if (/ABORT/i.test(request.failure()?.errorText ?? '')) cut.add(request.url())
+  })
+  await enter(context, settings)
+  return () => {
+    // Browsers call it an error if a page is left while it still loads something.
+    const own = errors.filter(({ message }) => ![...cut].some((url) => message.includes(url)))
+    expect(own, 'errors on the page').toEqual([])
+  }
+}
+
+export const test = base.extend<Settings & { world: void; stranger: Page }>({
+  held: [true, { option: true }],
+  least: [1000, { option: true }],
+  world: [
+    async ({ context, held, least }, use) => {
+      const check = await settle(context, { held, least })
       await use()
-      expect(
-        errors.map(({ error }) => error),
-        'errors on the page',
-      ).toEqual([])
+      check()
     },
     { auto: true },
   ],
+  /** A page in another browser, which knows nothing of the first. */
+  stranger: async ({ browser, held, least }, use) => {
+    const context = await browser.newContext()
+    const check = await settle(context, { held, least })
+    await use(await context.newPage())
+    check()
+    await context.close()
+  },
 })
+
+/** Brings everything that moves to its end, so that things can be measured. */
+export async function still(page: Page) {
+  await calm(page)
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    for (let quiet = 0; quiet < 2; quiet++) {
+      await window.frame()
+      for (const one of document.getAnimations()) {
+        // Those that follow the scroll bar never end, and neither do clouds.
+        const ends = one.effect?.getComputedTiming().endTime !== Infinity
+        if (one.timeline !== document.timeline || one.playState !== 'running' || !ends) continue
+        one.finish()
+        quiet = -1
+      }
+    }
+  })
+}
+
+/** What people who can't see well would trip over. */
+export async function faults(page: Page) {
+  await still(page)
+  const { violations, passes } = await new AxeBuilder({ page }).analyze()
+  expect(passes.length, 'rules that have been checked').toBeGreaterThan(10)
+  return violations
+}
+
+/**
+ * Notes everything that certain elements ever say from now on, however soon they are gone.
+ * Resolves to a function that tells what they have said.
+ */
+export async function overheard(page: Page, selector: string) {
+  const heard = await page.evaluateHandle((selector) => {
+    const heard: string[] = []
+    const listen = () => {
+      for (const one of document.querySelectorAll(selector)) {
+        const words = one.textContent.trim()
+        if (words && !heard.includes(words)) heard.push(words)
+      }
+    }
+    listen()
+    const changes = { childList: true, subtree: true, characterData: true }
+    new MutationObserver(listen).observe(document, changes)
+    return heard
+  }, selector)
+  return () => heard.jsonValue()
+}
+
+/** Every look that the menu offers. */
+export const looks = [
+  'book',
+  'terminal',
+  'crt',
+  'editor',
+  'research',
+  'garden',
+  'toybox',
+  'film',
+  'stream',
+  'novel',
+]
 
 export const cell = (page: Page, index: number) => page.locator(`[data-cell="${index}"]`)
 
@@ -61,7 +148,24 @@ export async function open(page: Page, path = '/', { asksForFile = false } = {})
   }
   await page.goto(path)
   await expect(cell(page, 0)).toBeVisible()
+  await calm(page)
+  // Until the sticker for another look has been announced.
+  if (path.includes('theme=')) await pass(page, 6)
 }
+
+const arrive = async (page: Page, go: () => Promise<unknown>) => {
+  // Everything is written down by then.
+  await calm(page)
+  await go()
+  await expect(page.locator('main h2').first()).toBeVisible()
+  await calm(page)
+}
+
+/** Loads the page again, as somebody who comes back at once. */
+export const reload = (page: Page) => arrive(page, () => page.reload())
+
+/** Goes on with the same game at another address. */
+export const visit = (page: Page, path: string) => arrive(page, () => page.goto(path))
 
 /** One of the saves that the engine is tested with. */
 function sample(name = '') {
@@ -82,7 +186,7 @@ export function almostSolved(): string {
   const safe = Array.from({ length: 63 }, (_, index) => index).filter((i) => !mined.includes(i))
   const save = sample('-new')
   const grid = { ...save.game.mines.board.grid, width: 8, height: 8 }
-  Object.assign(save.game, { clock: Date.now() })
+  Object.assign(save.game, { clock: NOW })
   Object.assign(save.game.mines, {
     size: 'small',
     board: {
@@ -110,10 +214,10 @@ export async function openMenu(page: Page, tab: Tab) {
   await page.getByRole('group', { name: 'Menu' }).getByRole('button', { name: tab }).click()
 }
 
+/** Goes on with another game. The menu does the same with what is pasted there. */
 export async function loadSave(page: Page, save: string) {
-  await openMenu(page, 'Save')
-  await page.getByLabel('Paste a save here').fill(save)
-  await page.getByRole('button', { name: 'Replace my game with this' }).click()
+  await page.evaluate((save) => window.hand(save), save)
+  await calm(page)
 }
 
 type Resource = 'ore' | 'alloy' | 'hours' | 'charge' | 'insight' | 'flow' | 'plates' | 'signals'
@@ -147,7 +251,7 @@ export function busyGame({
     editions,
   )
   save.game.records.finished = save.game.editions.number - 1
-  Object.assign(save.game, { clock: Date.now() }, changes)
+  Object.assign(save.game, { clock: NOW }, changes)
   Object.assign(save.game.stock, stock)
   save.game.helpers.on.fill(helping)
   // Other themes would announce it on top of the page.
@@ -188,12 +292,15 @@ export const plainSnake = {
 
 export const upgrade = (page: Page, id: string) => page.locator(`[data-upgrade="${id}"]`)
 
-export const go = (page: Page, name: string) =>
-  page
+export async function go(page: Page, name: string) {
+  const button = page
     .getByRole('navigation')
     // In plain words, it has another name.
     .getByRole('button', { name: name === 'Training' ? /Training|Progress/ : name })
-    .click()
+  await button.click()
+  await expect(button).toHaveAttribute('aria-current', 'page')
+  await calm(page)
+}
 
 /** What the page says is in stock, such as "1.33M". */
 export const stock = (page: Page, name: Resource) => page.locator(`[data-stock="${name}"]`)

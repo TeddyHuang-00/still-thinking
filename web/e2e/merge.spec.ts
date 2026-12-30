@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { busyGame, go, loadSave, open, test } from './helpers'
+import { busyGame, calm, go, loadSave, open, reload, test } from './helpers'
 
 const rows = (page: Page) => page.locator('[data-row]').allTextContents()
 
@@ -15,13 +15,12 @@ test('arrow keys slide the tiles, and a reload keeps them', async ({ page }) => 
   const before = await rows(page)
   for (const key of ['ArrowDown', 'ArrowRight', 'ArrowDown', 'a', 's'])
     await page.keyboard.press(key)
-  await expect.poll(() => rows(page)).not.toEqual(before)
-  // The bots also trigger saves, so wait for the moves to settle first.
-  await page.waitForTimeout(300)
+  await calm(page)
   const after = await rows(page)
-  await page.reload()
+  expect(after).not.toEqual(before)
+  await reload(page)
   await go(page, '2048')
-  expect(await rows(page)).toEqual(after)
+  await expect.poll(() => rows(page)).toEqual(after)
 })
 
 test('a new board asks before discarding this one, and grows with the grid', async ({ page }) => {
@@ -29,6 +28,7 @@ test('a new board asks before discarding this one, and grows with the grid', asy
   await expect(page.locator('[data-row]')).toHaveCount(4)
   await page.keyboard.press('n')
   await page.getByRole('button', { name: 'Keep playing' }).click()
+  await calm(page)
   await expect(page.getByRole('heading', { name: 'Refinery #1' })).toBeVisible()
   await page.keyboard.press('n')
   await page.getByRole('button', { name: 'Discard it' }).click()
@@ -49,6 +49,7 @@ test('slides can be taken back and tiles smashed, but only so often', async ({ p
   await page.getByRole('button', { name: 'Hammer (2)' }).click()
   await expect(page.getByText('Pick a tile to smash.')).toBeVisible()
   const targets = page.locator('[data-smash]')
+  await expect(targets.first()).toBeVisible()
   const tiles = await targets.count()
   await targets.first().click()
   await expect(targets).toHaveCount(0)

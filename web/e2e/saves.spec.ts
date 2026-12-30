@@ -3,13 +3,17 @@ import {
   almostSolved,
   board,
   busyGame,
+  calm,
   cell,
   go,
   loadSave,
+  NOW,
   open,
   openMenu,
   pack,
+  pass,
   release,
+  reload,
   test,
   unpack,
 } from './helpers'
@@ -20,6 +24,8 @@ const stored = (page: Page, value?: string) =>
     (value) =>
       new Promise<string>((resolve, reject) => {
         const opening = indexedDB.open('still-thinking', 1)
+        // Only the game makes one, and it would find this one empty.
+        opening.onupgradeneeded = () => opening.transaction!.abort()
         opening.onerror = () => reject(opening.error)
         opening.onsuccess = () => {
           const transaction = opening.result.transaction('saves', 'readwrite')
@@ -35,26 +41,34 @@ const stored = (page: Page, value?: string) =>
     value,
   )
 
-test('a copied save can be loaded in another browser', async ({ browser, browserName }) => {
-  // Without a window, Chromium needs to be told that copying is fine.
-  const permissions = browserName === 'chromium' ? ['clipboard-write'] : []
-  const first = await (await browser.newContext({ permissions })).newPage()
-  await open(first)
-  await cell(first, 20).click()
-  await expect(cell(first, 20)).toHaveAccessibleName(/clear/)
-  const expected = await board(first)
-  await openMenu(first, 'Save')
-  await first.getByRole('button', { name: 'Copy save' }).click()
-  await expect(first.getByRole('button', { name: 'Copied' })).toBeVisible()
-  // Pasting is the one way to read the clipboard that every browser allows.
-  await first.getByLabel('Paste a save here').press('ControlOrMeta+v')
-  const save = await first.getByLabel('Paste a save here').inputValue()
+/** Pastes a save into the menu, and asks for it. */
+async function paste(page: Page, save: string) {
+  await openMenu(page, 'Save')
+  await page.getByLabel('Paste a save here').fill(save)
+  await page.getByRole('button', { name: 'Replace my game with this' }).click()
+}
 
-  const other = await (await browser.newContext()).newPage()
-  await open(other)
-  await loadSave(other, save)
-  await expect(cell(other, 20)).toHaveAccessibleName(/clear/)
-  expect(await board(other)).toEqual(expected)
+test('a copied save can be loaded in another browser', async ({ page, stranger, browserName }) => {
+  // Without a window, Chromium needs to be told that copying is fine.
+  if (browserName === 'chromium') await page.context().grantPermissions(['clipboard-write'])
+  await open(page)
+  await cell(page, 20).click()
+  await expect(cell(page, 20)).toHaveAccessibleName(/clear/)
+  const expected = await board(page)
+  await openMenu(page, 'Save')
+  await page.getByRole('button', { name: 'Copy save' }).click()
+  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
+  // Pasting is the one way to read the clipboard that every browser allows.
+  const field = page.getByLabel('Paste a save here')
+  await field.press('ControlOrMeta+v')
+  await expect(field).not.toHaveValue('')
+
+  await open(stranger)
+  expect(await board(stranger)).not.toEqual(expected)
+  await paste(stranger, await field.inputValue())
+  await expect(stranger.getByRole('dialog')).toBeHidden()
+  await expect(cell(stranger, 20)).toHaveAccessibleName(/clear/)
+  expect(await board(stranger)).toEqual(expected)
 })
 
 test('a bad save is refused and the game is kept', async ({ page }) => {
@@ -63,10 +77,14 @@ test('a bad save is refused and the game is kept', async ({ page }) => {
   await expect(cell(page, 62)).toHaveAccessibleName(/clear/)
   const before = await board(page)
   for (const bad of ['not a save!', pack({}), almostSolved().slice(0, 200)]) {
-    await loadSave(page, bad)
+    await paste(page, bad)
     await expect(page.getByRole('alert')).toContainText('Nothing was replaced')
     await page.getByRole('button', { name: 'Close' }).click()
+    await expect(page.getByRole('dialog')).toBeHidden()
+    await calm(page)
+    expect(await board(page)).toEqual(before)
   }
+  await reload(page)
   expect(await board(page)).toEqual(before)
 })
 
@@ -90,7 +108,8 @@ test('the game goes on saving after the browser has cut the connection', async (
   const origin = new URL(page.url()).origin
   await debug.send('Storage.clearDataForOrigin', { origin, storageTypes: 'indexeddb' })
   await cell(page, 0).click()
-  await expect(async () => expect(await stored(page)).toContain('stock')).toPass()
+  await calm(page)
+  expect(await stored(page)).toContain('stock')
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
@@ -105,19 +124,23 @@ test('starting over asks first', async ({ page }) => {
   await expect(page.getByText(/\d solved/)).toBeHidden()
 })
 
-test('only one tab plays at a time, and progress moves with it', async ({ context }) => {
-  const first = await context.newPage()
-  await open(first)
-  await cell(first, 27).click()
-  await expect(cell(first, 27)).toHaveAccessibleName(/clear/)
-  const expected = await board(first)
+test('only one tab plays at a time, and progress moves with it', async ({ page, context }) => {
+  await open(page)
+  await cell(page, 27).click()
+  await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
+  const expected = await board(page)
 
   const second = await context.newPage()
   await second.goto('/')
-  await second.getByRole('button', { name: 'Play here instead' }).click()
+  const take = second.getByRole('button', { name: 'Play here instead' })
+  await expect(second.locator('#wait')).toHaveCount(0)
+  await pass(second, 1)
+  await expect(take, 'the first one may be about to leave').toBeHidden()
+  await pass(second, 1)
+  await take.click()
   await expect(cell(second, 27)).toBeVisible()
   expect(await board(second)).toEqual(expected)
-  await expect(first.getByText('Already open in another tab')).toBeVisible()
+  await expect(page.getByText('Already open in another tab')).toBeVisible()
 })
 
 test.describe('a copy in a file', () => {
@@ -153,9 +176,17 @@ test.describe('a copy in a file', () => {
     expect(unpack(await inFile(page)).game.mines.number).toBe(5)
     await page.getByRole('button', { name: 'Close' }).click()
     await cell(page, 63).click()
-    await page.reload()
-    await expect(cell(page, 0)).toBeVisible()
-    await expect.poll(async () => unpack(await inFile(page)).game.mines.solved).toBe(4)
+    await calm(page)
+    const solved = async () => unpack(await inFile(page)).game.mines.solved
+    expect(await solved(), 'not after every move').toBe(3)
+    await pass(page, 31)
+    await expect.poll(solved).toBe(4)
+
+    // Without waiting for the next one.
+    await page.getByRole('button', { name: 'New board' }).click()
+    await calm(page)
+    await reload(page)
+    await expect.poll(async () => unpack(await inFile(page)).game.mines.number).toBe(6)
     await expect(page.getByRole('dialog')).toBeHidden()
   })
 
@@ -164,7 +195,9 @@ test.describe('a copy in a file', () => {
     await open(page)
     await loadSave(page, almostSolved())
     await cell(page, 63).click()
-    const other = busyGame({ clock: Date.now() - 86_400_000 })
+    // Until the sticker for it has been announced.
+    await pass(page, 6)
+    const other = busyGame({ clock: NOW - 86_400_000 })
     await inFile(page, other)
     await openMenu(page, 'Save')
     await page.getByRole('button', { name: 'Use a file I have' }).click()
@@ -177,6 +210,7 @@ test.describe('a copy in a file', () => {
 
     // Whoever is not sure yet loses nothing.
     await dialog.getByRole('button', { name: 'Close' }).click()
+    await pass(page, 60)
     expect(await inFile(page)).toBe(other)
     await openMenu(page, 'Save')
     await page.getByRole('button', { name: 'Choose' }).click()
@@ -195,8 +229,7 @@ test.describe('a copy in a file', () => {
     await loadSave(page, busyGame())
     await offer.getByRole('button', { name: 'Not now' }).click()
     await expect(offer).toBeHidden()
-    await page.reload()
-    await expect(cell(page, 0)).toBeVisible()
+    await reload(page)
     await expect(offer).toBeHidden()
   })
 })
@@ -250,16 +283,15 @@ test('a page that is gone since a new release comes with that release', async ({
   await expect(page.getByRole('heading', { name: 'This page didn’t arrive' })).toBeVisible()
 
   // The page has looked for one by now.
-  await page.waitForLoadState('networkidle')
+  await calm(page)
   await page.unroute(/assets\/Pipes-.*\.js/)
   await page.route(/assets\/Pipes-.*\.js$/, (route) => route.fulfill({ status: 404 }))
   await release(page, () => page.unroute(/assets\/Pipes-.*\.js$/))
   await go(page, 'Minesweeper')
-  // The page may start again at any moment, and then a click gets lost.
-  await expect(async () => {
-    await go(page, 'Pipes')
-    await expect(page.getByRole('heading', { name: 'Switchboard #1' })).toBeVisible({
-      timeout: 2000,
-    })
-  }).toPass()
+  // Starts the page again.
+  await page.getByRole('navigation').getByRole('button', { name: 'Pipes' }).click()
+  await expect(page.locator('script[src*="../assets/main-"]')).toBeAttached()
+  await expect(page.locator('main h2').first()).toBeVisible()
+  await go(page, 'Pipes')
+  await expect(page.getByRole('heading', { name: 'Switchboard #1' })).toBeVisible()
 })

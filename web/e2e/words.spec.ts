@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { busyGame, loadSave, open, openMenu, test } from './helpers'
+import { busyGame, loadSave, open, openMenu, reload, test } from './helpers'
 
 /** The last page, which has another name in plain words. Dialogs may hide it from readers. */
 const last = (page: Page) => page.locator('nav button').last()
@@ -18,7 +18,7 @@ test('some themes do without the words of the trade, unless they are wanted', as
   await page.getByRole('button', { name: 'Close' }).click()
   await expect(page.locator('main')).toContainText(/agent/i)
 
-  await page.reload()
+  await reload(page)
   await expect(last(page)).toHaveText('Training')
 })
 

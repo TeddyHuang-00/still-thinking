@@ -1,15 +1,17 @@
 import { readFileSync } from 'node:fs'
 import { expect, type Page } from '@playwright/test'
-import { busyGame, loadSave, open, openMenu, tabsOf, test } from './helpers'
+import { busyGame, calm, loadSave, open, openMenu, still, tabsOf, test } from './helpers'
 
 const menu = (page: Page) => page.getByRole('dialog', { name: 'Menu' })
 
 test('the menu keeps its size and its place, whatever is shown', async ({ page, isMobile }) => {
   await open(page)
   await openMenu(page, 'Look')
+  await still(page)
   const before = await menu(page).boundingBox()
   for (const tab of tabsOf(isMobile)) {
     await menu(page).getByRole('button', { name: tab }).click()
+    await still(page)
     expect(await menu(page).boundingBox(), tab).toEqual(before)
   }
   await page.getByRole('button', { name: 'Close' }).click()
@@ -33,6 +35,7 @@ test('the game can be shared without anything from other sites', async ({ page, 
   const home = 'https://teddyhuang.is-a.dev/still-thinking/'
   const links = menu(page).getByRole('link', { name: /^Share on/ })
   await expect(links).toHaveCount(8)
+  await still(page)
   for (const link of await links.all()) {
     const href = (await link.getAttribute('href'))!
     expect(href).toMatch(/^https:/)
@@ -77,7 +80,10 @@ test('devices that can share get the picture as well', async ({ page }) => {
   await openMenu(page, 'About')
   await expect(page.getByRole('button', { name: 'Save picture' })).toBeEnabled()
   await page.getByRole('button', { name: 'Share', exact: true }).click()
-  expect(await page.evaluate(() => (window as unknown as { shared: unknown }).shared)).toEqual([
+  const shared = () => page.evaluate(() => (window as unknown as { shared: unknown[] }).shared)
+  await expect.poll(shared).toHaveLength(1)
+  await calm(page)
+  expect(await shared()).toEqual([
     {
       text: 'Something to play while your AI is still thinking.',
       url: 'https://teddyhuang.is-a.dev/still-thinking/',

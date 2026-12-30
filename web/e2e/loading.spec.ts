@@ -1,5 +1,28 @@
-import { expect, test, type Page } from '@playwright/test'
-import { busyGame, loadSave, open, openMenu, tabsOf } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import {
+  busyGame,
+  calm,
+  go,
+  loadSave,
+  looks,
+  open,
+  openMenu,
+  pass,
+  reload,
+  tabsOf,
+  test,
+} from './helpers'
+
+/** Something that has moved by itself. */
+interface Shift extends PerformanceEntry {
+  sources: { node: Node | null; previousRect: DOMRect; currentRect: DOMRect }[]
+}
+
+declare global {
+  interface Window {
+    shifts: Shift[]
+  }
+}
 
 const theme = (page: Page) => page.locator('html').getAttribute('data-theme')
 
@@ -30,22 +53,87 @@ test('everything stays as it is without a connection', async ({ page }) => {
   await choose(page, 'Toy box')
   await expect(page.getByText('The theme didn’t arrive.')).toBeVisible()
   await expect(page.getByRole('radio', { name: 'Printout' })).toBeChecked()
+  await calm(page)
   expect(await theme(page)).toBe('book')
+})
+
+test.describe('a start that is cut off', () => {
+  // The page waits a little longer every time.
+  test.use({ least: 5000 })
+
+  // Two of these are asked for twice before the page gives up.
+  for (const [part, files, times] of [
+    ['script', /\/assets\/main-[^/]+\.js$/, 2],
+    ['style', /\/assets\/main-[^/]+\.css$/, 2],
+    ['theme', /\/assets\/book-[^/]+\.js$/, 6],
+    ['worker', /\/assets\/worker-[^/]+\.js$/, 2],
+    ['engine', /\/assets\/engine_bg-[^/]+\.wasm$/, 2],
+  ] as const)
+    test(`begins again by itself without the ${part}`, async ({ page }) => {
+      let left: number = times
+      await page.route(files, (route) => (left-- > 0 ? route.abort() : route.fallback()))
+      await open(page)
+      expect(left).toBeLessThan(0)
+      expect(await page.evaluate(() => sessionStorage.getItem('still-thinking:tries'))).toBeNull()
+    })
+
+  test('waits until there is a connection again', async ({ page, baseURL }) => {
+    const script = /\/assets\/main-[^/]+\.js$/
+    await page.route(script, (route) => route.abort())
+    await page.goto('/')
+    let left = 2
+    await page.unroute(script)
+    await page.route(`${baseURL}/`, (route) => (left-- > 0 ? route.abort() : route.fallback()))
+    await expect(page.locator('[data-cell="0"]')).toBeVisible()
+    expect(left).toBeLessThan(0)
+  })
+})
+
+/** Opens a game of whose pages one can't be fetched. */
+async function withoutMerge(page: Page) {
+  const files = /\/assets\/Merge-[^/]+\.js$/
+  await page.route(files, (route) => route.abort())
+  await open(page)
+  await loadSave(page, busyGame())
+  await go(page, '2048')
+  await expect(page.getByRole('heading', { name: 'This page didn’t arrive' })).toBeVisible()
+  await page.unroute(files)
+}
+const board = (page: Page) => page.getByRole('heading', { name: /Refinery #/ })
+
+test('a game that didn’t arrive says so, and comes after a reload', async ({ page }) => {
+  await withoutMerge(page)
+  await page.getByRole('button', { name: 'Reload' }).click()
+  await expect(board(page)).toBeVisible()
+})
+
+test('a game that didn’t arrive is fetched again when it is opened again', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === 'firefox', 'Never fetches a script again that has failed')
+  await withoutMerge(page)
+  await go(page, 'Minesweeper')
+  await go(page, '2048')
+  await expect(board(page)).toBeVisible()
 })
 
 test('the last wish counts', async ({ page }) => {
   await open(page)
   let arrive = () => {}
   const arrived = new Promise<void>((resolve) => (arrive = resolve))
+  let held = 0
   await page.route(/(wood|felt).*\.webp$/, async (route) => {
+    held++
     await arrived
     await route.continue()
   })
   await choose(page, 'Toy box')
   await page.getByRole('radio', { name: 'Garden' }).check({ force: true })
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'garden')
+  expect(held, 'the first one is still on its way').toBeGreaterThan(0)
   arrive()
-  await page.waitForTimeout(500)
+  await calm(page)
   expect(await theme(page)).toBe('garden')
 })
 
@@ -77,10 +165,10 @@ test('whatever opens on top of the page is there before anybody asks', async ({
   await expect(page.getByRole('navigation').getByRole('button', { name: 'Arrows' })).toBeVisible()
   // As a player who comes back, with everything to fetch from the start.
   asked.length = 0
-  await page.reload()
-  // The last one of them.
-  await expect.poll(() => asked.some((url) => url.includes('/Edge-'))).toBe(true)
-  await page.waitForLoadState('networkidle')
+  await reload(page)
+  await page.waitForFunction(() => performance.getEntriesByName('all here').length > 0)
+  const known = asked.length
+  expect(known).toBeGreaterThan(0)
   asked.length = 0
   const shut = async () => {
     await page.keyboard.press('Escape')
@@ -95,21 +183,145 @@ test('whatever opens on top of the page is there before anybody asks', async ({
     await openMenu(page, tab)
     await shut()
   }
-  expect(asked).toEqual([])
+  await calm(page)
+  expect(asked.filter((url) => !url.endsWith('?rest'))).toEqual([])
+})
+
+/**
+ * Lets parts of the game arrive one after the other, and the page draw in between. Fonts
+ * come only when they are let through, which is the last that can happen.
+ */
+async function trickle(page: Page) {
+  let letThrough = () => {}
+  const fonts = new Promise<void>((resolve) => (letThrough = resolve))
+  let before = Promise.resolve()
+  await page.route(/\/assets\//, async (route) => {
+    if (route.request().url().endsWith('.woff2')) await fonts
+    before = before.then(async () => {
+      const [response] = await Promise.all([route.request().response(), route.continue()])
+      await response?.finished()
+      await page.evaluate(async () => {
+        if (!document.querySelector('[data-cell]')) return
+        for (let frames = 0; frames < 4; frames++) await window.frame()
+      })
+    })
+  })
+  return letThrough
+}
+
+test.describe('on a slow connection', () => {
+  test.skip(({ browserName }) => browserName !== 'chromium', 'Only Chromium tells what moves')
+
+  for (const look of looks) {
+    for (const width of [1440, 390]) {
+      test(`nothing jumps when more of the game arrives, ${look} ${width}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 })
+        await page.addInitScript(() => {
+          window.shifts = []
+          new PerformanceObserver((list) => {
+            window.shifts.push(...(list.getEntries() as Shift[]))
+          }).observe({ type: 'layout-shift' })
+          // From when the board has settled.
+          const board = new MutationObserver(async () => {
+            if (!document.querySelector('[data-cell]')) return
+            board.disconnect()
+            for (let frames = 0; frames < 4; frames++) await window.frame()
+            performance.mark('settled')
+          })
+          board.observe(document, { childList: true, subtree: true })
+        })
+        await open(page, `/?theme=${look}`)
+        await loadSave(page, busyGame({ owned: { plug: 1, surge: 1, queue: 1 } }))
+        const letFontsThrough = await trickle(page)
+        await page.reload()
+        await calm(page, /\.woff2$/)
+        // Most themes had better wait for theirs.
+        await expect(page.locator('[data-cell]').first()).toBeVisible({ visible: look === 'book' })
+        letFontsThrough()
+        await calm(page)
+        await expect(page.getByRole('heading', { name: 'Queue' })).toBeAttached()
+        await expect(page.getByRole('group', { name: /^Turbo/ }).first()).toBeAttached()
+        const jumps = await page.evaluate(async () => {
+          await document.fonts.ready
+          for (let frames = 0; frames < 2; frames++) await window.frame()
+          const [settled] = performance.getEntriesByName('settled')
+          // Letters that stand in for others are a little wider or narrower.
+          const far = (one: number, other: number) => Math.abs(one - other) > 24
+          return window.shifts
+            .filter(({ startTime }) => startTime > settled!.startTime)
+            .flatMap(({ sources }) => sources)
+            .filter(({ previousRect: a, currentRect: b }) => far(a.x, b.x) || far(a.y, b.y))
+            .map(({ node }) => (node instanceof Element ? node : node?.parentElement)?.className)
+        })
+        expect(jumps).toEqual([])
+      })
+    }
+  }
+})
+
+test('a theme does without its fonts if they take too long', async ({ page }) => {
+  await open(page)
+  await page.route(/\.woff2$/, () => {})
+  // Firefox isn't through with a page before its fonts are there.
+  await page.goto('/?theme=film', { waitUntil: 'domcontentloaded' })
+  await calm(page, /\.woff2$/)
+  await expect(page.locator('[data-cell]')).toHaveCount(0)
+  await page.evaluate(() => window.pass(1500))
+  await expect(page.locator('[data-cell]').first()).toBeVisible()
 })
 
 test.describe('with a cache of its own', () => {
   test.use({ serviceWorkers: 'allow' })
 
-  test('the game opens without a connection', async ({ page, context }) => {
-    await open(page)
-    const files = () =>
+  /** What has been kept, and what still has to be. */
+  const files = (page: Page) =>
+    page.evaluate(async () => {
+      const files = await (await caches.open('still-thinking:files')).keys()
+      const pages = await (await caches.open('still-thinking:pages')).keys()
+      const kept = files.map(({ url }) => url)
+      const fetched = performance.getEntriesByType('resource').map(({ name }) => name)
+      return {
+        wasm: kept.some((url) => url.endsWith('.wasm')),
+        pages: pages.length,
+        missing: fetched.filter((url) => url.includes('/assets/') && !kept.includes(url)),
+      }
+    })
+
+  test('files are kept that were on their way before there was a cache', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName === 'firefox', 'Has no cache as long as a test holds files back')
+    let arrive = () => {}
+    const kept = new Promise<void>((resolve) => (arrive = resolve))
+    await page.route(/\/assets\/Menu-[^/]+\.js$/, async (route) => {
+      await kept
+      await route.fallback()
+    })
+    const menu = page.waitForRequest(/\/assets\/Menu-[^/]+\.js$/)
+    await page.goto('/')
+    await menu
+    await page.evaluate(() => window.pass(3000))
+    await expect.poll(async () => (await files(page)).wasm).toBe(true)
+    const names = () =>
       page.evaluate(async () => {
-        const kept = await (await caches.open('still-thinking:files')).keys()
-        const pages = await (await caches.open('still-thinking:pages')).keys()
-        return { wasm: kept.some(({ url }) => url.endsWith('.wasm')), pages: pages.length }
+        const files = await (await caches.open('still-thinking:files')).keys()
+        return files.map(({ url }) => url).filter((url) => /\/Menu-[^/]+\.js$/.test(url)).length
       })
-    await expect.poll(files, { timeout: 15_000 }).toEqual({ wasm: true, pages: 1 })
+    expect(await names()).toBe(0)
+    arrive()
+    await expect.poll(names).toBe(1)
+  })
+
+  test('the game opens without a connection', async ({ page, context, browserName }) => {
+    test.skip(
+      !!process.env.SLOW && browserName === 'firefox',
+      'Has no cache as long as a test holds files back',
+    )
+    await open(page)
+    // Not while the game is still arriving.
+    await pass(page, 3)
+    await expect.poll(() => files(page)).toEqual({ wasm: true, pages: 1, missing: [] })
     await context.setOffline(true)
     const asked: string[] = []
     page.on('requestfailed', (request) => asked.push(request.url()))

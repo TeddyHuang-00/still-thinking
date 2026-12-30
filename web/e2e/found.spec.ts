@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { cell, open, test } from './helpers'
+import { calm, cell, open, test } from './helpers'
 
 const SITE = 'https://teddyhuang.is-a.dev/still-thinking/'
 const pages = [
@@ -59,8 +59,9 @@ test('the Chinese page has the same game as the English one', async ({ page }) =
   await open(page)
   await cell(page, 27).click()
   await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
+  await calm(page)
   const known = await page.locator('[data-cell][aria-label*="clear"]').count()
-  await page.waitForTimeout(300)
+  expect(known).toBeGreaterThan(0)
   await open(page, '/zh/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
   await expect(page.locator('[data-cell][aria-label*="空"]')).toHaveCount(known)

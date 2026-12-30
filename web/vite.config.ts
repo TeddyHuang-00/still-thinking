@@ -62,5 +62,5 @@ export default defineConfig({
   },
   plugins: [fonts(), pictures(), svelte(), signed, findable],
   worker: { format: 'es' },
-  test: { include: ['src/**/*.test.ts'] },
+  test: { include: ['src/**/*.test.ts', 'e2e/*.test.ts'] },
 })

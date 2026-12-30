@@ -91,6 +91,7 @@ test('pencil marks can be crossed out and brought back', async ({ page }) => {
   await openSudoku(page, { sudokuMarks: 1 })
   const names = await board(page)
   const at = names.findIndex((name) => /may be \d, \d/.test(name))
+  expect(at).toBeGreaterThanOrEqual(0)
   const digit = /may be (\d)/.exec(names[at]!)![1]!
   await cell(page, at).click()
   await page.keyboard.press('x')

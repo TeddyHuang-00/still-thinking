@@ -1,16 +1,45 @@
 import { expect, type Page } from '@playwright/test'
-import { busyGame, cell, go, loadSave, open, plainSnake, test } from './helpers'
+import {
+  busyGame,
+  calm,
+  cell,
+  go,
+  loadSave,
+  open,
+  openMenu,
+  pass,
+  plainSnake,
+  still,
+  test,
+} from './helpers'
+
+// Holding is a matter of time.
+test.use({ least: 300 })
+
+type Kind = 'touchStart' | 'touchMove' | 'touchEnd'
+
+/** A finger that says when it did what, so many seconds after it began. */
+async function finger(page: Page) {
+  const session = await page.context().newCDPSession(page)
+  const begin = Date.now() / 1000
+  return (type: Kind, touchPoints: { x: number; y: number }[], after = 0) =>
+    session.send('Input.dispatchTouchEvent', { type, touchPoints, timestamp: begin + after })
+}
+
+async function middle(page: Page, index: number) {
+  await still(page)
+  const box = (await cell(page, index).boundingBox())!
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+}
 
 async function hold(page: Page, index: number, moveBy = 0) {
-  const box = (await cell(page, index).boundingBox())!
-  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
-  const session = await page.context().newCDPSession(page)
-  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: object[]) =>
-    session.send('Input.dispatchTouchEvent', { type, touchPoints: touchPoints as [] })
+  const point = await middle(page, index)
+  const send = await finger(page)
   await send('touchStart', [point])
   if (moveBy) await send('touchMove', [{ x: point.x, y: point.y + moveBy }])
-  await page.waitForTimeout(600)
-  await send('touchEnd', [])
+  await pass(page, 0.6)
+  await send('touchEnd', [], 0.6)
+  await calm(page)
 }
 
 test('tapping digs and holding flags', async ({ page }) => {
@@ -18,11 +47,22 @@ test('tapping digs and holding flags', async ({ page }) => {
   await hold(page, 0)
   await expect(cell(page, 0)).toHaveAccessibleName(/flagged/)
   await cell(page, 0).tap()
-  // A dig would show by then.
-  await page.waitForTimeout(200)
+  await calm(page)
   await expect(cell(page, 0), 'a flag protects against taps').toHaveAccessibleName(/flagged/)
   await cell(page, 36).tap()
   await expect(cell(page, 36)).toHaveAccessibleName(/clear/)
+})
+
+test('holding works even if the page is too busy to notice in time', async ({ page }) => {
+  await open(page)
+  const point = await middle(page, 0)
+  const send = await finger(page)
+  await send('touchStart', [point])
+  await send('touchEnd', [], 0.4)
+  await expect(cell(page, 0)).toHaveAccessibleName(/flagged/)
+  // The timer that was due by then has nothing to do any more.
+  await pass(page, 1)
+  await expect(cell(page, 0)).toHaveAccessibleName(/flagged/)
 })
 
 test('a keyboard still works right after holding', async ({ page }) => {
@@ -42,6 +82,19 @@ test('the flag tool swaps what tapping and holding do', async ({ page }) => {
   await expect(cell(page, 36)).toHaveAccessibleName(/clear/)
 })
 
+test('some browsers send a click after holding, which does nothing more', async ({ page }) => {
+  await open(page)
+  await hold(page, 0)
+  await expect(cell(page, 0)).toHaveAccessibleName(/flagged/)
+  await hold(page, 0)
+  await cell(page, 0).dispatchEvent('click', { detail: 1 })
+  await calm(page)
+  await expect(cell(page, 0)).toHaveAccessibleName(/covered/)
+  await cell(page, 0).tap()
+  await calm(page)
+  await expect(cell(page, 0), 'the next tap is a tap again').not.toHaveAccessibleName(/covered/)
+})
+
 test('dragging to scroll does not flag', async ({ page }) => {
   await open(page)
   await hold(page, 28, -60)
@@ -57,11 +110,10 @@ test('dragging does not flag when there is nothing to scroll', async ({ page }) 
 
 /** Drags a finger from the middle of something. */
 async function swipe(page: Page, selector: string, ways: (readonly [number, number])[]) {
+  await still(page)
   const box = (await page.locator(selector).boundingBox())!
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
-  const session = await page.context().newCDPSession(page)
-  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: object[]) =>
-    session.send('Input.dispatchTouchEvent', { type, touchPoints: touchPoints as [] })
+  const send = await finger(page)
   for (const [dx, dy] of ways) {
     await send('touchStart', [{ x, y }])
     for (const part of [0.3, 0.6, 1]) {
@@ -69,6 +121,7 @@ async function swipe(page: Page, selector: string, ways: (readonly [number, numb
     }
     await send('touchEnd', [])
   }
+  await calm(page)
 }
 
 test('a snake can be steered by swiping, stopped with a tap and turned with buttons', async ({
@@ -83,12 +136,16 @@ test('a snake can be steered by swiping, stopped with a tap and turned with butt
   const head = async () => Number(await page.locator('[data-head]').getAttribute('data-head'))
   await expect.poll(head).toBe(45)
   await swipe(page, '.court', [[0, 40]])
-  await expect.poll(head).toBeGreaterThanOrEqual(55)
+  await pass(page, 0.5)
+  expect(await head()).toBeGreaterThanOrEqual(55)
   await page.locator('.court').tap()
   await expect(page.getByText('Paused. Any turn goes on.')).toBeVisible()
   const stopped = await head()
+  await pass(page, 2)
+  expect(await head()).toBe(stopped)
   await page.getByRole('button', { name: 'Turn left' }).tap()
-  await expect.poll(head).toBeLessThan(stopped)
+  await pass(page, 0.5)
+  expect(await head()).toBeLessThan(stopped)
   expect(await page.evaluate(() => scrollY)).toBe(0)
 })
 
@@ -116,7 +173,7 @@ test('holding crosses out a square of a picture', async ({ page }) => {
   await hold(page, 6)
   await expect(cell(page, 6)).toHaveAccessibleName(/crossed out by you/)
   await cell(page, 6).tap()
-  // By the time that another square has changed, this one would have, too.
+  await calm(page)
   await cell(page, 7).tap()
   await expect(cell(page, 7)).not.toHaveAccessibleName(/open/)
   await expect(cell(page, 6), 'a cross protects against taps').toHaveAccessibleName(/crossed out/)
@@ -139,11 +196,9 @@ for (const theme of ['terminal', 'crt', 'editor']) {
 
 test('fingers can enter the old code', async ({ page }) => {
   await open(page)
-  const session = await page.context().newCDPSession(page)
   const { width, height } = page.viewportSize()!
   const [x, y] = [width / 2, height - 200]
-  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: object[]) =>
-    session.send('Input.dispatchTouchEvent', { type, touchPoints: touchPoints as [] })
+  const send = await finger(page)
   const swipes = [
     [0, -1],
     [0, -1],
@@ -164,4 +219,18 @@ test('fingers can enter the old code', async ({ page }) => {
     await send('touchEnd', [])
   }
   await expect(page.locator('.note strong', { hasText: 'Up, up, down, down' })).toBeVisible()
+})
+
+test('phones whose silent mode mutes the game say so', async ({ page }) => {
+  const note = page.getByText('Silent mode mutes the game as well.')
+  await open(page)
+  await openMenu(page, 'Sound')
+  await expect(page.getByRole('slider', { name: 'Music' })).toBeVisible()
+  await expect(note).toBeHidden()
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } }),
+  )
+  await open(page)
+  await openMenu(page, 'Sound')
+  await expect(note).toBeVisible()
 })

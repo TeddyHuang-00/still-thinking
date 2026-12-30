@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { busyGame, go, loadSave, open, plainTower, test } from './helpers'
+import { busyGame, calm, go, loadSave, open, pass, plainTower, still, test } from './helpers'
 
 const peg = (page: Page, number: number) => page.locator(`[data-peg="${number - 1}"]`)
 
@@ -44,6 +44,7 @@ test('a tower can be moved with the mouse', async ({ page }) => {
     await peg(page, lift).click()
     await expect(peg(page, lift)).toHaveAttribute('aria-pressed', 'true')
     await peg(page, drop).click()
+    await calm(page)
     await expect(peg(page, lift)).toHaveAttribute('aria-pressed', 'false')
   }
   await expect(page.getByText('Perfect: done in 7 moves')).toBeVisible()
@@ -75,7 +76,6 @@ test('a disk is never put on a smaller one', async ({ page }) => {
   const { from, spare } = await way(page)
   await page.keyboard.press(`${from}`)
   await page.keyboard.press(`${spare}`)
-  // Nobody types faster than the board answers, but tests do.
   await expect(peg(page, spare)).toHaveAccessibleName(/disks 1 from the bottom/)
   await page.keyboard.press(`${from}`)
   await page.keyboard.press(`${spare}`)
@@ -119,19 +119,33 @@ test('a disk that moves by itself goes over the pegs, not through them', async (
   await page.keyboard.press(`${from}`)
   await page.keyboard.press(`${to}`)
   await expect(page.getByText('1 of 7 moves')).toBeVisible()
-  await page.waitForTimeout(300)
-  // Follows the smallest disk from now on.
-  const highest = page.evaluate(async () => {
-    const disk = document.querySelector('.disk')!
-    const tops: number[] = []
-    const end = performance.now() + 1000
-    while (performance.now() < end) {
-      await new Promise(requestAnimationFrame)
-      tops.push(disk.getBoundingClientRect().top)
+  await still(page)
+  // What moves right after the player's own move isn't by itself.
+  await pass(page, 1)
+  // Whatever begins to move stops at once, to be looked at on every part of its way.
+  await page.evaluate(() => {
+    const { animate } = Element.prototype
+    Element.prototype.animate = function (...given) {
+      const flight = animate.apply(this, given)
+      if (this.matches('.disk')) flight.pause()
+      return flight
     }
-    return Math.min(...tops) - document.querySelector('.tower')!.getBoundingClientRect().top
   })
   await page.keyboard.press('u')
   await expect(page.getByText('0 of 7 moves')).toBeVisible()
-  expect(await highest).toBeLessThan(48)
+  await calm(page)
+  const tops = await page
+    .locator('.disk')
+    .first()
+    .evaluate((disk) => {
+      const ways = disk.getAnimations()
+      const ends = Math.max(...ways.map(({ effect }) => Number(effect!.getTiming().duration)))
+      const top = document.querySelector('.tower')!.getBoundingClientRect().top
+      return Array.from({ length: 21 }, (_, step) => {
+        for (const way of ways) way.currentTime = (ends * step) / 20
+        return disk.getBoundingClientRect().top - top
+      })
+    })
+  expect(Math.min(...tops)).toBeLessThan(48)
+  expect(tops.at(-1), 'it lands').toBeGreaterThan(100)
 })

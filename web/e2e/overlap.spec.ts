@@ -1,5 +1,18 @@
 import { expect } from '@playwright/test'
-import { almostSolved, cell, go, loadSave, open, pack, test } from './helpers'
+import {
+  almostSolved,
+  calm,
+  cell,
+  go,
+  loadSave,
+  looks,
+  NOW,
+  open,
+  pack,
+  still,
+  test,
+  visit,
+} from './helpers'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -8,22 +21,9 @@ function poor() {
   const path = join(import.meta.dirname, '../../crates/engine/tests/saves/v6-second-volume.json')
   const save = JSON.parse(readFileSync(path, 'utf8'))
   for (const name in save.game.stock) save.game.stock[name] = 1000
-  save.game.clock = Date.now()
+  save.game.clock = NOW
   return pack(save)
 }
-
-const looks = [
-  'book',
-  'terminal',
-  'crt',
-  'editor',
-  'research',
-  'garden',
-  'toybox',
-  'film',
-  'stream',
-  'novel',
-]
 
 for (const theme of looks)
   for (const path of ['/', '/zh/', '/de/'])
@@ -33,10 +33,10 @@ for (const theme of looks)
       await expect(
         page.getByRole('navigation').getByRole('button', { name: 'Sudoku' }),
       ).toBeVisible()
-      // The game writes itself down when the page is left.
-      await page.goto(`${path}?theme=${theme}`)
+      await visit(page, `${path}?theme=${theme}`)
       await go(page, path === '/zh/' ? '数独' : 'Sudoku')
       await expect(page.locator('.sale.dear .extra').first()).toBeVisible()
+      await still(page)
       const overlaps = await page.locator('.sale').evaluateAll((sales) =>
         sales.flatMap((sale) => {
           const lines = [...sale.querySelectorAll('.name, .price b, .effect, .extra')].map(
@@ -64,67 +64,76 @@ for (const theme of looks)
     await open(page)
     await loadSave(page, poor())
     await expect(page.getByRole('navigation').getByRole('button', { name: 'Sudoku' })).toBeVisible()
-    await page.goto(`/?theme=${theme}`)
+    await visit(page, `/?theme=${theme}`)
     const rates = page.locator('dd:has([data-stock]) small', { hasText: '/s' })
     await expect(rates.first()).toBeVisible()
+    await still(page)
     for (const rate of await rates.all()) await expect(rate).toBeInViewport({ ratio: 1 })
   })
 
-for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
-  test(`no page is wider than its window, ${path}`, async ({ page }) => {
-    test.setTimeout(120_000)
-    await open(page)
-    await loadSave(page, poor())
-    await expect(page.getByRole('navigation').getByRole('button', { name: 'Sudoku' })).toBeVisible()
-    const wide: string[] = []
-    for (const theme of looks) {
-      await page.goto(`${path}?theme=${theme}`)
-      await expect(page.locator('nav button').last()).toBeVisible()
-      for (const width of [320, 768, 1152]) {
-        await page.setViewportSize({ width, height: 900 })
-        for (const which of ['first', 'last']) {
-          await page.evaluate((which) => {
-            const pages = [...document.querySelectorAll<HTMLElement>('nav button:not(.help)')]
-            pages.at(which === 'first' ? 0 : -1)!.click()
-          }, which)
-          const over = () =>
-            page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth))
-          await expect
-            .poll(over, { timeout: 2000 })
-            .toBe(0)
-            .catch(async () => wide.push(`${theme} ${width} ${which}: ${await over()}`))
+for (const theme of looks)
+  for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
+    test(`no page is wider than its window, ${theme} ${path}`, async ({ page }) => {
+      await open(page)
+      await loadSave(page, poor())
+      await expect(
+        page.getByRole('navigation').getByRole('button', { name: 'Sudoku' }),
+      ).toBeVisible()
+      await visit(page, `${path}?theme=${theme}`)
+      const wide: string[] = []
+      for (const which of ['last', 'first']) {
+        const pages = page.locator('nav button:not(.help):visible')
+        const button = which === 'first' ? pages.first() : pages.last()
+        await button.evaluate((one: HTMLElement) => one.click())
+        await expect(button).toHaveAttribute('aria-current', 'page')
+        for (const width of [320, 768, 1152]) {
+          await page.setViewportSize({ width, height: 900 })
+          await still(page)
+          const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+          if (over > 0) wide.push(`${width} ${which}: ${over}`)
         }
       }
-    }
-    expect(wide).toEqual([])
-  })
+      expect(wide).toEqual([])
+    })
 
 for (const theme of looks)
   test(`what a win pays rises behind the header, ${theme}`, async ({ page }) => {
-    // Small enough to scroll, even with a single board and nothing in the shop.
     await page.setViewportSize({ width: 1280, height: 420 })
     await open(page, `/?theme=${theme}`)
     await loadSave(page, almostSolved())
     await expect(cell(page, 63)).toBeVisible()
     await cell(page, 63).click()
     await expect(page.locator('[data-gain]')).toBeAttached()
+    await calm(page)
     const above = await page.evaluate(() => {
       const gain = document.querySelector<HTMLElement>('[data-gain]')!
-      for (const animation of gain.getAnimations()) animation.pause()
+      for (const rise of gain.getAnimations()) {
+        rise.pause()
+        rise.currentTime = 300
+      }
       gain.style.pointerEvents = 'auto'
-      const amounts = document.querySelector('[data-stock]')!
-      const place = () => gain.getBoundingClientRect()
-      const middle = (box: DOMRect) => box.top + box.height / 2
-      scrollBy({
-        top: middle(place()) - middle(amounts.getBoundingClientRect()),
-        behavior: 'instant',
+      // Enough to scroll, even with a single board and nothing in the shop.
+      document.body.style.paddingBottom = '100vh'
+      const { left, width } = gain.getBoundingClientRect()
+      const x = left + width / 2
+      const headers = [...document.querySelectorAll('body *')].filter((one) => {
+        const { position, top } = getComputedStyle(one)
+        const { left, right } = one.getBoundingClientRect()
+        return position === 'sticky' && parseFloat(top) < 40 && left < x && x < right
       })
-      const y = middle(amounts.getBoundingClientRect())
-      // Some looks scroll their panes, or have the amounts elsewhere.
-      if (Math.abs(middle(place()) - y) > 4) return []
-      const { left, width } = place()
-      const at = document.elementFromPoint(left + width / 2, y)
-      return at && gain.contains(at) ? [at.outerHTML] : []
+      const middle = (of: Element) => {
+        const { top, height } = of.getBoundingClientRect()
+        return top + height / 2
+      }
+      return headers.map((header) => {
+        const apart = () => middle(gain) - middle(header)
+        // It may come along until it reaches the top.
+        for (let time = 0; time < 9; time++) scrollBy({ top: apart(), behavior: 'instant' })
+        if (Math.abs(apart()) > 4) return 'nothing'
+        const at = document.elementFromPoint(x, middle(header))
+        return at && gain.contains(at) ? 'the gain' : 'the header'
+      })
     })
-    expect(above).toEqual([])
+    // The editor scrolls its panes instead.
+    expect(above).toEqual(theme === 'editor' ? [] : ['the header'])
   })

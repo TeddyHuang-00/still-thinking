@@ -2,11 +2,15 @@ import { expect, type Page } from '@playwright/test'
 import {
   almostSolved,
   busyGame,
+  calm,
   cell,
   go,
   loadSave,
+  NOW,
   open,
   openMenu,
+  pass,
+  reload,
   stock,
   test,
   upgrade,
@@ -24,6 +28,7 @@ test('a solved board leads to a first upgrade', async ({ page }) => {
   // Too dear, so nothing happens. Playwright has to be forced to try.
   await expect(upgrade(page, 'minesChord')).toHaveAttribute('aria-disabled', 'true')
   await upgrade(page, 'minesChord').click({ force: true })
+  await calm(page)
   await expect(stock(page, 'ore')).toHaveText('216')
 
   await upgrade(page, 'minesYield').click()
@@ -40,7 +45,7 @@ test('a chain of wins can be banked', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Bank/ })).toBeHidden()
 })
 
-test('agents play real boards and earn while you watch', async ({ page }) => {
+test('agents play real boards and earn while time passes', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame({ stock: { ore: 0, alloy: 0, hours: 0, charge: 0 } }))
   await expect(page.getByRole('heading', { name: 'Your 2 agents' })).toBeVisible()
@@ -48,15 +53,30 @@ test('agents play real boards and earn while you watch', async ({ page }) => {
   const bot = page.locator('canvas').first()
   const picture = () => bot.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())
   const before = await picture()
+  await pass(page, 2)
   await expect.poll(picture).not.toBe(before)
   // Merges pay at once, but Minesweeper only when a board ends.
-  await expect(stock(page, 'alloy')).not.toHaveText('0', { timeout: 15_000 })
+  await pass(page, 10)
+  await expect(stock(page, 'alloy')).not.toHaveText('0')
+})
+
+test.describe('on a real clock', () => {
+  test.use({ held: false })
+
+  test('time passes by itself', async ({ page }) => {
+    await open(page)
+    const nothing = { ore: 0, alloy: 0, hours: 0, charge: 0 }
+    await loadSave(page, busyGame({ clock: Date.now(), stock: nothing }))
+    await expect(stock(page, 'alloy')).not.toHaveText('0')
+    const earned = await stock(page, 'alloy').innerText()
+    await expect(stock(page, 'alloy')).not.toHaveText(earned)
+  })
 })
 
 test('time away is worked and reported', async ({ page }) => {
   await open(page)
   const hours = 3600 * 1000
-  await loadSave(page, busyGame({ clock: Date.now() - 30 * hours }))
+  await loadSave(page, busyGame({ clock: NOW - 30 * hours }))
   const report = page.getByRole('dialog', { name: 'While you were away' })
   await expect(report).toContainText('You were gone for 1d 6h. Your agents worked for 12h of it.')
   await expect(report).toContainText('Silicon')
@@ -66,8 +86,12 @@ test('time away is worked and reported', async ({ page }) => {
 
 test('a short absence is not reported', async ({ page }) => {
   await open(page)
-  await loadSave(page, busyGame({ clock: Date.now() - 60 * 1000 }))
-  await expect(page.getByRole('navigation')).toBeVisible()
+  await loadSave(page, busyGame({ clock: NOW - 121 * 1000 }))
+  const report = page.getByRole('dialog', { name: 'While you were away' })
+  await expect(report).toContainText('You were gone for 2m')
+  await report.getByRole('button', { name: 'Carry on' }).click()
+  await expect(report).toBeHidden()
+  await loadSave(page, busyGame({ clock: NOW - 119 * 1000 }))
   await expect(page.getByRole('dialog')).toBeHidden()
 })
 
@@ -116,7 +140,10 @@ test('boards grow by themselves, unless that is switched off', async ({ page }) 
   await loadSave(page, busyGame({ editions: skilled, owned: { minesPlots: 4, minesOpening: 0 } }))
   const size = (name: string) =>
     page.getByRole('group', { name: 'Board size' }).getByRole('radio', { name })
-  const next = () => page.keyboard.press('n')
+  const next = async () => {
+    await page.keyboard.press('n')
+    await calm(page)
+  }
   await next()
   await expect(size('Medium')).toBeChecked()
 
@@ -167,6 +194,6 @@ test('large numbers are written the way the player likes', async ({ page }) => {
     await page.getByRole('radio', { name: new RegExp(`^${name}`) }).check({ force: true })
     await expect(stock(page, 'ore')).toHaveText(written)
   }
-  await page.reload()
+  await reload(page)
   await expect(stock(page, 'ore')).toHaveText('150ab')
 })

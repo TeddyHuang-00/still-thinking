@@ -1,7 +1,20 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, type Page } from '@playwright/test'
-import { busyGame, cell, go, loadSave, open, openMenu, plainTower, stock, test } from './helpers'
+import {
+  busyGame,
+  calm,
+  cell,
+  go,
+  loadSave,
+  open,
+  openMenu,
+  plainTower,
+  reload,
+  still,
+  stock,
+  test,
+} from './helpers'
 
 const prompt = (page: Page) => page.getByRole('textbox', { name: 'Command line' })
 const output = (page: Page) => page.getByRole('log')
@@ -13,7 +26,7 @@ async function type(page: Page, ...lines: string[]) {
     await prompt(page).fill(line)
     await prompt(page).press('Enter')
     // Nobody is faster, and the engine has to answer first.
-    await page.waitForTimeout(100)
+    await calm(page)
   }
 }
 
@@ -62,16 +75,15 @@ test('cells are called what is written beside the board', async ({ page }) => {
   await start(page)
   const covered = page.getByRole('gridcell', { name: /covered$/ })
   // With so many tools, some boards are solved at once.
-  await expect(async () => {
+  for (let boards = 0; boards < 20 && (await covered.count()) === 0; boards++)
     await type(page, 'new -f')
-    expect(await covered.count()).toBeGreaterThan(0)
-  }).toPass()
   const name = (await covered.last().getAttribute('aria-label'))!
   const [row, column] = name.match(/\d+/g)!
   const letter = 'abcdefghijklm'[Number(column) - 1]!
   await type(page, `flag ${letter}${row}`)
   const mark = (text: string) => page.locator('.rulers i').getByText(text, { exact: true })
   const flag = page.getByRole('gridcell', { name: name.replace('covered', 'flagged') })
+  await still(page)
   const box = (await flag.boundingBox())!
   const above = (await mark(letter).boundingBox())!
   const beside = (await mark(row!).boundingBox())!
@@ -241,7 +253,7 @@ test('an old terminal has another colour, for those who know', async ({ page }) 
   await expect(output(page)).not.toContainText(/amber/i)
   await type(page, 'amber')
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'amber')
-  await page.reload()
+  await reload(page)
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'amber')
 })
 

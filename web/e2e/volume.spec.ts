@@ -1,6 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
-import { busyGame, cell, go, loadSave, open, pack, stock, test, unpack } from './helpers'
+import { busyGame, cell, faults, go, loadSave, open, pack, stock, test, unpack } from './helpers'
 
 const finished = { number: 40, acclaim: 1_200_000_000, lifetime: 1.2e35, can_forget: true }
 const perk = (page: Page, id: string) => page.locator(`[data-perk="${id}"]`)
@@ -40,7 +39,7 @@ test('a finished generation passes on a trait and a bug', async ({ page }) => {
   await perk(page, 'renown').click()
   await expect(start).toBeDisabled()
   await twist(page, 'mines').click()
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  expect(await faults(page)).toEqual([])
   await start.click()
   await page.getByRole('button', { name: 'Not yet' }).click()
   await expect(page.getByRole('heading', { name: 'Generation 1' })).toBeVisible()
@@ -88,7 +87,7 @@ test('players are told where the game ends for now', async ({ page }) => {
   await start.click()
   const told = page.getByRole('dialog', { name: 'This is as far as it goes, for now' })
   await expect(told.getByRole('button', { name: 'Open GitHub' })).toBeVisible()
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  expect(await faults(page)).toEqual([])
   await told.getByRole('button', { name: 'Keep going' }).click()
   await expect(told).toBeHidden()
   await expect(page.getByText('Slow on purpose')).toBeVisible()

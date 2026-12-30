@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { board, busyGame, cell, go, loadSave, open, stock, test, upgrade } from './helpers'
+import { board, busyGame, calm, cell, go, loadSave, open, stock, test, upgrade } from './helpers'
 
 const SIDE = 5
 const names = ['up', 'right', 'down', 'left']
@@ -93,12 +93,24 @@ test('tiles turn left, and an adapter fits anywhere', async ({ page }) => {
   })
   const before = await tiles(page)
   const corner = before.findIndex((ends) => [3, 6, 12, 9].includes(ends))
+  expect(corner).toBeGreaterThanOrEqual(0)
   await cell(page, corner).click()
   // Others may turn by themselves, but this one stays the way it was put.
-  const lies = async () => (await tiles(page))[corner]
-  await expect.poll(lies).toBe(turned(before[corner]!))
+  const lies = async () => {
+    await calm(page)
+    return (await tiles(page))[corner]
+  }
+  expect(await lies()).toBe(turned(before[corner]!))
   await page.keyboard.press('q')
-  await expect.poll(lies).toBe(before[corner])
+  expect(await lies()).toBe(before[corner])
+  // The other button of the mouse always does the opposite of the tool.
+  await cell(page, corner).click({ button: 'right' })
+  expect(turned((await lies())!)).toBe(before[corner])
+  await page.locator('label', { hasText: 'Left' }).click()
+  await cell(page, corner).click({ button: 'right' })
+  expect(await lies()).toBe(before[corner])
+  await cell(page, corner).click()
+  expect(turned((await lies())!)).toBe(before[corner])
   await expect(page.getByText('Adapter (1)')).toBeVisible()
   await page.keyboard.press('r')
   await cell(page, corner).click()

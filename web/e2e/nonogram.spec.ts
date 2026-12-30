@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { board, busyGame, cell, go, loadSave, open, stock, test } from './helpers'
+import { board, busyGame, calm, cell, go, loadSave, open, still, stock, test } from './helpers'
 
 const SIDE = 5
 const status = (page: Page) => page.getByRole('status').first()
@@ -14,6 +14,7 @@ async function openNonogram(page: Page, owned: Record<string, number> = {}, plat
 }
 
 async function clues(page: Page) {
+  await calm(page)
   const names = (role: 'rowheader' | 'columnheader') =>
     page.getByRole(role).evaluateAll((all) => all.map((clue) => clue.getAttribute('aria-label')!))
   const blocks = (name: string) => (name.split(': ')[1]!.match(/\d+/g) ?? []).map(Number)
@@ -69,14 +70,13 @@ test('a picture can be painted with the keyboard', async ({ page }) => {
 })
 
 test('the board stays where it is when another picture comes', async ({ page }) => {
-  test.slow()
   await page.setViewportSize({ width: 390, height: 844 })
   await openNonogram(page, { nonogramCrosses: 1, nonogramSizes: 2 })
   for (const size of ['5 × 5', '8 × 8', '10 × 10']) {
     await page.getByRole('group', { name: 'Picture size' }).getByText(size).click()
     const places = new Set<string>()
     for (let picture = 0; picture < 12; picture++) {
-      await page.waitForTimeout(250)
+      await still(page)
       const { x, y, width } = (await cell(page, 0).boundingBox())!
       places.add([x, y, width].map(Math.round).join(' '))
       await page.getByRole('button', { name: 'New picture' }).click()
@@ -127,8 +127,7 @@ test('a roller paints a whole line', async ({ page }) => {
     .getByRole('button', { name: /^Roll over Row/ })
     .first()
     .click()
-  await expect
-    .poll(async () => (await board(page)).filter((name) => /painted/.test(name)).length)
-    .toBeGreaterThan(0)
+  await calm(page)
+  expect((await board(page)).filter((name) => /painted/.test(name))).not.toEqual([])
   await expect(page.getByText('Roller (')).toBeHidden()
 })

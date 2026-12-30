@@ -1,21 +1,21 @@
-import { expect, test, type Page } from '@playwright/test'
-import { busyGame, cell, loadSave, open } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { busyGame, go, loadSave, open, reload, still, test } from './helpers'
 
 test.use({ viewport: { width: 1440, height: 900 } })
 
 const height = (page: Page, name: string) =>
   page.locator(name).evaluate((element) => element.getBoundingClientRect().height)
 
-test.beforeEach(async ({ page, isMobile }) => {
-  test.skip(isMobile, 'only where there is room for it')
+test.beforeEach(async ({ page }) => {
   await open(page, '/?theme=editor')
   await loadSave(page, busyGame())
 })
 
 test('the editor is one window that never scrolls as a whole', async ({ page }) => {
   for (const name of ['Minesweeper', '2048', 'Hanoi']) {
-    await page.locator('nav').getByRole('button', { name }).click()
-    await expect(page.locator('main h2').first()).toBeVisible()
+    await go(page, name)
+    await expect(page.locator('main h2').first()).toContainText(name)
+    await still(page)
     const { scroll, client } = await page.evaluate(() => ({
       scroll: document.documentElement.scrollHeight,
       client: document.documentElement.clientHeight,
@@ -29,12 +29,13 @@ test('a pane stays folded away until the player wants it back', async ({ page })
   await expect(page.getByRole('heading', { name: 'Tools' })).toBeVisible()
   await fold('Extensions').click()
   await expect(page.getByRole('heading', { name: 'Tools' })).toBeHidden()
+  await still(page)
   const before = await height(page, '.explorer')
   await fold('Explorer').click()
+  await still(page)
   expect(await height(page, '.explorer')).toBeLessThan(before / 2)
 
-  await page.reload()
-  await expect(cell(page, 0)).toBeVisible()
+  await reload(page)
   await expect(page.getByRole('heading', { name: 'Tools' })).toBeHidden()
   // The icons beside them do the same.
   await page.locator('.bar').getByRole('button', { name: 'Extensions' }).click()
@@ -48,7 +49,7 @@ test('files open pages, and the output stays hidden once it was', async ({ page 
   await expect(output).toBeVisible()
   await page.getByRole('button', { name: 'Hide the output' }).click()
   await expect(output).toBeHidden()
-  await page.reload()
+  await reload(page)
   await expect(page.getByRole('heading', { name: /Hanoi/ })).toBeVisible()
   await expect(output).toBeHidden()
 })
@@ -66,8 +67,7 @@ test('style and colours are two choices, and the colours follow the device', asy
   await expect(root).toHaveAttribute('data-mode', 'dark')
 
   await page.getByRole('radio', { name: 'Light' }).check({ force: true })
-  await page.reload()
-  await expect(cell(page, 0)).toBeVisible()
+  await reload(page)
   await expect(root).toHaveAttribute('data-style', 'islands')
   await expect(root).toHaveAttribute('data-mode', 'light')
 })

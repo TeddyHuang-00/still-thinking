@@ -1,7 +1,8 @@
 import { expect, type Page } from '@playwright/test'
-import { busyGame, go, loadSave, open, stock, test } from './helpers'
+import { busyGame, calm, go, loadSave, open, pass, stock, test } from './helpers'
 
 const rate = async (page: Page, name: Parameters<typeof stock>[1]) => {
+  await calm(page)
   const text = await stock(page, name).locator('xpath=following-sibling::small').textContent()
   return Number(text!.replace('−', '-').replace('/s', ''))
 }
@@ -19,7 +20,7 @@ test('agents that are plugged in work faster for charge', async ({ page }) => {
   const [hours, charge] = [await rate(page, 'hours'), await rate(page, 'charge')]
   await bots.click()
   await expect(bots).toBeChecked()
-  await expect.poll(async () => (await rate(page, 'hours')) / hours).toBeCloseTo(1.5, 1)
+  expect((await rate(page, 'hours')) / hours).toBeCloseTo(1.5, 1)
   expect(await rate(page, 'charge')).toBeLessThan(charge)
 
   // With one socket, the plug goes from one thing to the next.
@@ -35,7 +36,7 @@ test('a plug works at full power however little charge there is', async ({ page 
   await openPowered(page, { plug: 1 }, 0)
   const hours = await rate(page, 'hours')
   await page.getByRole('switch', { name: /^Plug in these agents/ }).click()
-  await expect.poll(async () => (await rate(page, 'hours')) / hours).toBeCloseTo(1.5, 1)
+  expect((await rate(page, 'hours')) / hours).toBeCloseTo(1.5, 1)
 })
 
 const surge = (page: Page) => page.getByRole('group', { name: /^Turbo ×3/ })
@@ -47,19 +48,24 @@ test('a surge makes one game pay three times as much for a while', async ({ page
   const hours = await rate(page, 'hours')
   await expect(surge(page)).toContainText('for charge')
   await choice(page, '1 min').click()
-  await expect(surge(page)).toContainText(/5\ds left/)
+  await expect(surge(page)).toContainText('1m left')
   // The first one also brings a sticker, which pays a little.
-  await expect.poll(async () => (await rate(page, 'hours')) / hours).toBeCloseTo(3, 0)
+  expect((await rate(page, 'hours')) / hours).toBeCloseTo(3, 0)
+  await pass(page, 5)
+  await expect(surge(page)).toContainText('55s left')
   // The key adds a little more.
   await page.keyboard.press('c')
-  await expect(surge(page)).toContainText(/1m \ds left/)
+  await expect(surge(page)).toContainText('1m 5s left')
   // It belongs to this game alone, and the tab shows it from anywhere.
   await go(page, '2048')
   await expect(surge(page)).toContainText('for charge')
   await page.keyboard.press('c')
-  await expect(surge(page)).toContainText(/\ds left/)
+  await expect(surge(page)).toContainText('10s left')
   await go(page, 'Hanoi')
-  await expect(surge(page)).toContainText(/(1m \d|\d\d)s left/)
+  await expect(surge(page)).toContainText('1m 5s left')
+  await pass(page, 65)
+  await expect(surge(page)).toContainText('for charge')
+  expect((await rate(page, 'hours')) / hours).toBeLessThan(1.5)
 })
 
 test('whoever has little charge can still afford a short surge', async ({ page }) => {
@@ -74,8 +80,9 @@ test('whoever has little charge can still afford a short surge', async ({ page }
   await expect(choice(page, '10 s')).toHaveAttribute('aria-disabled', 'false')
   await expect(choice(page, '1 min')).toHaveAttribute('aria-disabled', 'true')
   await choice(page, '1 min').click({ force: true })
+  await calm(page)
   await expect(surge(page)).toContainText('for charge')
   await choice(page, '10 s').click()
-  await expect(surge(page)).toContainText(/\ds left/)
+  await expect(surge(page)).toContainText('10s left')
   await expect(choice(page, '10 s')).toHaveAttribute('aria-disabled', 'true')
 })
