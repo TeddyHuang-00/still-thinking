@@ -5,8 +5,9 @@ const HOUR = 3_600_000
 const nothing = { ore: 0, alloy: 0, hours: 0, charge: 0 }
 
 test('what is too dear waits in the queue until there is enough', async ({ page }) => {
+  test.slow()
   await open(page)
-  const hours = 1383 // The next level of the calendar costs 1,400.
+  const hours = 1340 // The next level of the calendar costs 1,400, which takes a while.
   await loadSave(page, busyGame({ stock: { ...nothing, hours }, owned: { queue: 1 } }))
   await go(page, 'Hanoi')
   const list = page.getByRole('region', { name: 'Queue' })
@@ -20,7 +21,7 @@ test('what is too dear waits in the queue until there is enough', async ({ page 
   // The queue is full.
   await expect(upgrade(page, 'towerCrew')).toHaveAttribute('aria-disabled', 'true')
 
-  await expect(soon).toContainText('×1.3 → ×1.4', { timeout: 15_000 })
+  await expect(soon).toContainText('×1.3 → ×1.4', { timeout: 40_000 })
   // Numbers wait for their next level.
   await expect(soon).toContainText('Keeps buying')
   await list.getByRole('button', { name: /Queue, Hanoi/ }).click()
