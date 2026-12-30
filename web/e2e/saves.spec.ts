@@ -60,6 +60,7 @@ test('a copied save can be loaded in another browser', async ({ browser, browser
 test('a bad save is refused and the game is kept', async ({ page }) => {
   await open(page)
   await loadSave(page, almostSolved())
+  await expect(cell(page, 62)).toHaveAccessibleName(/clear/)
   const before = await board(page)
   for (const bad of ['not a save!', pack({}), almostSolved().slice(0, 200)]) {
     await loadSave(page, bad)
