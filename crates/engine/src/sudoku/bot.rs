@@ -91,6 +91,11 @@ impl Bot {
         pay::insight(self.size, self.puzzle.grade, cells, written, self.slips)
     }
 
+    /// Whether the board that has just ended is a win.
+    pub const fn wins(&self) -> bool {
+        self.slips < MOST_SLIPS
+    }
+
     /// A digit that must be right, or a guess where there is the least choice.
     fn choose(&self, technique: Technique, rng: &mut Rng) -> Find {
         let mut notes = Notes::new(self.size.rules(self.twisted), &self.digits);

@@ -2,6 +2,7 @@
 
 mod errands;
 mod feats;
+mod guests;
 mod routine;
 mod signals;
 
@@ -23,7 +24,7 @@ use crate::{
     hooks::{Hook, HookEvent, Hooks, HooksView},
     lean,
     mains::{Main, MainView},
-    merge, mines, nonogram, pay, pipes,
+    merge, mines, nonogram, password, pay, pipes,
     power::{self, Length, Plug, Power, SURGES, Surge},
     records::{Bests, Records, RecordsView},
     rng::Rng,
@@ -49,6 +50,7 @@ pub enum Action {
     Pipes(pipes::PipesMove),
     Nonogram(nonogram::NonogramMove),
     Arrows(arrows::ArrowsMove),
+    Password(password::PasswordMove),
     /// Writes a rule for what happens, or removes it.
     Hook {
         at: usize,
@@ -159,9 +161,6 @@ const fn from_each_bot(game: GameId) -> f64 {
     }
 }
 
-/// 2048 boards count as won at each new tile from 256 up.
-const FIRST_WIN: u8 = 8;
-
 /// The share of the pay for a board that helpers play while nobody is there.
 const ALONE: f64 = 0.25;
 
@@ -267,6 +266,7 @@ pub struct Game {
     pub main: Main,
     pub nonogram: nonogram::Desk,
     pub arrows: arrows::Desk,
+    pub password: password::Desk,
     /// They stay as they were written.
     pub hooks: Hooks,
     /// Stays for good.
@@ -330,6 +330,7 @@ impl Game {
             main: Main::default(),
             nonogram: nonogram::Desk::default(),
             arrows: arrows::Desk::default(),
+            password: password::Desk::default(),
             hooks: Hooks::default(),
             gallery: Gallery::default(),
             helpers: Helpers {
@@ -362,6 +363,7 @@ impl Game {
             Action::Pipes(action) => self.play_pipes(action, true)?,
             Action::Nonogram(action) => self.play_nonogram(action, true)?,
             Action::Arrows(action) => self.play_arrows(action, true)?,
+            Action::Password(action) => self.play_password(action)?,
             Action::Hook { at, hook } => self.hook(at, hook)?,
             Action::Frame(set) => {
                 self.frame(set)?;
@@ -626,7 +628,7 @@ impl Game {
         let alloy = alloy * played.combo * self.worth(GameId::Merge);
         let alloy = self.merge.paid(alloy);
         self.pay(Stock::alloy(alloy));
-        if played.new_top.is_some_and(|top| top >= FIRST_WIN) {
+        if played.new_top.is_some_and(|top| top >= merge::FIRST_WIN) {
             self.win(GameId::Merge);
         }
         let stuck = !self.feats.has(Feat::MergeConflict) && self.merge.tiles().is_stuck();
@@ -1030,6 +1032,7 @@ impl Game {
             self.earn(earned);
         }
         self.build.won(game);
+        self.password.note(game);
         self.records.edition.solved[game] += 1;
         let streak = self.build.form.streak;
         self.records.longest_streak = self.records.longest_streak.max(streak);
@@ -1304,6 +1307,7 @@ impl Game {
         self.editions = Editions::default();
         self.build.forget();
         self.main = Main::default();
+        self.password.close();
         self.clear();
         self.begin();
         Ok(())
@@ -1506,6 +1510,9 @@ impl Game {
             .work(seconds, &self.owned, drive, &easel, stock, rng);
         self.records.edition.by_bots += worked.earned;
         self.count(worked.earned);
+        for game in GameId::ALL.into_iter().filter(|&game| worked.won[game]) {
+            self.password.note(game);
+        }
         if let Some(number) = worked.hung {
             self.hang(number);
         }
@@ -1516,6 +1523,7 @@ impl Game {
         self.watch(seconds);
         self.print_unseen();
         self.watch_hooks(seconds);
+        self.host(seconds);
         self.take_stock();
         self.keep_in_form();
         None
@@ -1577,6 +1585,7 @@ impl Game {
             bought.extend(self.do_chores(slice));
             self.print();
             self.watch_hooks(slice);
+            self.host_alone(slice);
         }
         self.away = false;
         total += self.hooks.brought;
@@ -1680,6 +1689,7 @@ impl Game {
             main: self.main.view(&self.owned, self.pressure()),
             nonogram: self.nonogram_desk(),
             arrows: self.arrows_desk(),
+            password: self.password.view(),
             hooks: self.hooks.view(&self.reach()),
             gallery: self.gallery_view(),
             volume: self.volume_view(),
@@ -1879,6 +1889,7 @@ impl Game {
             && self.main.is_valid()
             && self.nonogram.is_valid()
             && self.arrows.is_valid()
+            && self.password.is_valid()
             && self.hooks.is_valid()
             && self.gallery.is_valid()
             && self.power.is_valid(self.owned.sockets())
@@ -1907,6 +1918,7 @@ impl Game {
     /// Restores what isn't saved. Call it once after loading.
     pub fn wake(&mut self) {
         self.hire();
+        self.password.remember();
         // A new version of the game may have brought another one.
         self.open_games();
     }
@@ -1948,6 +1960,8 @@ pub struct View {
     pub nonogram: Option<nonogram::NonogramView>,
     /// Missing until Arrows is open.
     pub arrows: Option<arrows::ArrowsView>,
+    /// Missing until there is a lock.
+    pub password: Option<password::PasswordView>,
     /// Missing until there is a hook to write.
     pub hooks: Option<HooksView>,
     /// Missing until a picture hangs or could.

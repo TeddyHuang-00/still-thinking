@@ -122,7 +122,7 @@ impl Game {
     }
 
     /// Pays what the bots of a game earn in some seconds.
-    fn work_ahead(&mut self, game: GameId, seconds: f64) -> bool {
+    pub(super) fn work_ahead(&mut self, game: GameId, seconds: f64) -> bool {
         let earned = Stock::from(game, self.rates().earned.made_in(game) * seconds);
         self.records.edition.by_bots += earned;
         self.earn(earned);

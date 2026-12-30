@@ -19,6 +19,7 @@ pub mod mains;
 pub mod merge;
 pub mod mines;
 pub mod nonogram;
+pub mod password;
 pub mod pay;
 pub mod pipes;
 pub mod power;

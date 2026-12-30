@@ -64,6 +64,7 @@ pub struct Done {
     pub plates: f64,
     /// The number of a picture for the gallery.
     pub hung: Option<u8>,
+    pub won: bool,
 }
 
 impl Bot {
@@ -156,6 +157,7 @@ impl Bot {
         Some(Done {
             plates: pay::plates(self.side, painted, self.slips),
             hung: self.easel.filter(|_| won),
+            won,
         })
     }
 

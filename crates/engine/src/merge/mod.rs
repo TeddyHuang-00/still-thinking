@@ -48,6 +48,14 @@ const fn new_tiles(twisted: bool) -> u8 {
     if twisted { 2 } else { 1 }
 }
 
+/// Boards count as won at each new tile from 256 up.
+pub const FIRST_WIN: u8 = 8;
+
+/// Whether a merged tile is large enough to count as a win.
+pub const fn is_large(power: u8) -> bool {
+    power >= FIRST_WIN
+}
+
 /// One new tile in this many is wild.
 const WILD_CHANCE: u32 = 8;
 /// Each slide that merges adds this much to what the next one pays.

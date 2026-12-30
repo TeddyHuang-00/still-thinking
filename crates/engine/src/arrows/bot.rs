@@ -154,6 +154,11 @@ impl Bot {
         signals
     }
 
+    /// Whether nothing is left on the board.
+    pub fn wins(&self) -> bool {
+        self.board.is_empty()
+    }
+
     pub fn picture(&self) -> ArrowsPicture {
         ArrowsPicture::from(&self.board)
     }

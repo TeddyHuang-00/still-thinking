@@ -7,6 +7,9 @@ use serde::{Deserialize, Serialize};
 use super::court::{Court, LARGEST_SIDE, Mask, SHORTEST};
 use crate::{grid::Direction, pay, rng::Rng};
 
+/// Bites that count as a win.
+const FEW: u32 = 3;
+
 /// Moves spent looking at a run that is over.
 pub const PAUSE: u32 = 6;
 
@@ -269,6 +272,12 @@ impl Bot {
             return earned + pay::full_court(self.eaten, self.court.side);
         }
         earned
+    }
+
+    /// Whether the last bite counts as a win. Bots don't get as far as players,
+    /// so they need fewer bites for one.
+    pub fn wins(&self) -> bool {
+        self.eaten.is_multiple_of(FEW) || self.court.is_full()
     }
 
     pub fn is_valid(&self) -> bool {

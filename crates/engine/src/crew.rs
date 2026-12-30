@@ -41,17 +41,20 @@ impl<Bot> Default for Crew<Bot> {
 const MOST_MOVES: f64 = 10.0;
 
 impl<Bot> Crew<Bot> {
-    /// Makes every move that falls within some seconds.
-    fn work(&mut self, moves: f64, mut step: impl FnMut(&mut Bot)) {
+    /// Makes every move that falls within some seconds. A step tells whether it
+    /// has won a board, and this whether the first bot has.
+    fn work(&mut self, moves: f64, mut step: impl FnMut(&mut Bot) -> bool) -> bool {
+        let mut won = false;
         if self.bots.is_empty() {
-            return;
+            return won;
         }
         self.due += moves;
         while self.due >= 1.0 {
             self.due -= 1.0;
             self.turn = (self.turn + 1) % self.bots.len();
-            step(&mut self.bots[self.turn]);
+            won |= step(&mut self.bots[self.turn]) && self.turn == 0;
         }
+        won
     }
 
     fn is_valid(&self, count: u32) -> bool {
@@ -173,22 +176,26 @@ impl Crews {
         let weight = |game: GameId| (pace(game) / MOST_MOVES).max(1.0);
         let worth = |game: GameId| owned.pay(game) * drive.pay[game] * weight(game);
         let mut earned = Stock::default();
+        let mut won = Each::all(false);
 
         let (skill, plot) = (owned.mines_skill(), self.orders.plot);
-        self.mines.work(moves(GameId::Mines), |bot| {
-            if let Some(outcome) = bot.step(skill, plot, rng) {
+        won[GameId::Mines] = self.mines.work(moves(GameId::Mines), |bot| {
+            let outcome = bot.step(skill, plot, rng);
+            if let Some(outcome) = outcome {
                 earned.ore += pay::ore(outcome) * worth(GameId::Mines);
             }
+            outcome.is_some_and(|outcome| outcome.won)
         });
         stock.ore += earned.ore;
 
         let skill = owned.merge_skill();
         let price = owned.board_price() * weight(GameId::Merge);
-        self.merge
-            .work(moves(GameId::Merge), |bot| match bot.step(skill, rng) {
+        won[GameId::Merge] = self.merge.work(moves(GameId::Merge), |bot| {
+            match bot.step(skill, rng) {
                 Step::Merged(merged) => {
                     let alloy: f64 = merged.iter().map(pay::alloy).sum();
                     earned.alloy += alloy * worth(GameId::Merge);
+                    return merged.iter().any(merge::is_large);
                 }
                 Step::Pausing => {}
                 Step::NeedsBoard => {
@@ -197,51 +204,65 @@ impl Crews {
                         bot.deal(owned.side(), rng);
                     }
                 }
-            });
+            }
+            false
+        });
         stock.alloy += earned.alloy;
 
         let next = owned.tower_shape(drive.twist == Some(GameId::Tower));
-        self.tower.work(moves(GameId::Tower), |bot| {
-            if let Some(done) = bot.step(next) {
+        won[GameId::Tower] = self.tower.work(moves(GameId::Tower), |bot| {
+            let done = bot.step(next);
+            if let Some(done) = done {
                 earned.hours += pay::hours(done, done.fewest_moves()) * worth(GameId::Tower);
             }
+            done.is_some()
         });
         stock.hours += earned.hours;
 
         let (skill, side) = (owned.snake_skill(), owned.court());
-        self.snake.work(moves(GameId::Snake), |bot| {
-            earned.charge += bot.step(skill, side, rng) * worth(GameId::Snake);
+        won[GameId::Snake] = self.snake.work(moves(GameId::Snake), |bot| {
+            let charge = bot.step(skill, side, rng);
+            earned.charge += charge * worth(GameId::Snake);
+            charge > 0.0 && bot.wins()
         });
         stock.charge += earned.charge;
 
         let (technique, size) = (owned.sudoku_skill(), owned.grid());
-        self.sudoku.work(moves(GameId::Sudoku), |bot| {
-            earned.insight += bot.step(technique, size, rng) * worth(GameId::Sudoku);
+        won[GameId::Sudoku] = self.sudoku.work(moves(GameId::Sudoku), |bot| {
+            let insight = bot.step(technique, size, rng);
+            earned.insight += insight * worth(GameId::Sudoku);
+            insight > 0.0 && bot.wins()
         });
         stock.insight += earned.insight;
 
         let (skill, size) = (owned.pipes_skill(), owned.works());
-        self.pipes.work(moves(GameId::Pipes), |bot| {
-            earned.flow += bot.step(skill, size, rng) * worth(GameId::Pipes);
+        won[GameId::Pipes] = self.pipes.work(moves(GameId::Pipes), |bot| {
+            let flow = bot.step(skill, size, rng);
+            earned.flow += flow * worth(GameId::Pipes);
+            flow > 0.0
         });
         stock.flow += earned.flow;
 
         let (skill, size) = (owned.nonogram_skill(), owned.pictures());
         let mut hung = None;
-        self.nonogram.work(moves(GameId::Nonogram), |bot| {
-            if let Some(done) = bot.step(skill, size, easel, rng) {
+        won[GameId::Nonogram] = self.nonogram.work(moves(GameId::Nonogram), |bot| {
+            let done = bot.step(skill, size, easel, rng);
+            if let Some(done) = done {
                 earned.plates += done.plates * worth(GameId::Nonogram);
                 hung = hung.or(done.hung);
             }
+            done.is_some_and(|done| done.won)
         });
         stock.plates += earned.plates;
 
         let (skill, size) = (owned.arrows_skill(), owned.arrows());
-        self.arrows.work(moves(GameId::Arrows), |bot| {
-            earned.signals += bot.step(skill, size, rng) * worth(GameId::Arrows);
+        won[GameId::Arrows] = self.arrows.work(moves(GameId::Arrows), |bot| {
+            let signals = bot.step(skill, size, rng);
+            earned.signals += signals * worth(GameId::Arrows);
+            signals > 0.0 && bot.wins()
         });
         stock.signals += earned.signals;
-        Worked { earned, hung }
+        Worked { earned, hung, won }
     }
 
     /// What the bots earn and spend in a second, on average, if ore never runs
@@ -291,6 +312,12 @@ impl Crews {
             },
             ore_used: merging.boards * moves(GameId::Merge) * owned.board_price() * working,
         }
+    }
+
+    /// Moves that a bot of each game makes in a second, as far as anybody can
+    /// see.
+    pub fn pace(owned: &Owned, drive: Drive) -> Each<f64> {
+        Each::new(|game| (owned.pace(game) * drive.speed[game]).min(MOST_MOVES))
     }
 
     pub fn is_valid(&self, owned: &Owned) -> bool {
@@ -365,6 +392,8 @@ pub struct Worked {
     pub earned: Stock,
     /// The number of a picture for the gallery that one of them has finished.
     pub hung: Option<u8>,
+    /// Whether the first bot of a game has won a board.
+    pub won: Each<bool>,
 }
 
 /// Income and upkeep for each second.
