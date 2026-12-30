@@ -9,11 +9,11 @@ export const test = base.extend<{ watch: void }>({
     async ({ page }, use) => {
       let errors: { error: Error; at: number }[] = []
       page.on('pageerror', (error) => errors.push({ error, at: Date.now() }))
-      // Firefox calls it an error if a page is left while it still loads something.
+      // Browsers call it an error if a page is left while it still loads something.
       page.on('framenavigated', (frame) => {
         if (frame !== page.mainFrame()) return
         const cut = ({ error, at }: (typeof errors)[number]) =>
-          /^(error loading dynamically imported module|Unable to preload CSS)/.test(
+          /^(error loading dynamically imported module|Failed to fetch dynamically imported module|Unable to preload CSS)/.test(
             error.message,
           ) && Date.now() - at < 1000
         errors = errors.filter((one) => !cut(one))
