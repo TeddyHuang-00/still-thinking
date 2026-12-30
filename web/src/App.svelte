@@ -29,7 +29,7 @@
   import UsualFrame from './ui/UsualFrame.svelte'
   import { shortcut } from './ui/keys'
   import { met } from './ui/memory'
-  import { admire, listen, print } from './ui/secrets'
+  import { admire, lift, listen, print, touch } from './ui/secrets'
   import { soldOn } from './ui/shop'
   import { update } from './ui/update.svelte'
   import { fetchAhead, windows } from './windows'
@@ -175,7 +175,7 @@
   })
 </script>
 
-<svelte:window {onkeydown} onbeforeprint={print} />
+<svelte:window {onkeydown} ontouchstart={touch} ontouchend={lift} onbeforeprint={print} />
 
 {#if appearance.theme}
   {const Frame = $derived(appearance.theme.layout?.frame ?? UsualFrame)}

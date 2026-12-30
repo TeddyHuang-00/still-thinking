@@ -4,42 +4,69 @@ import type { Feat } from '../engine/protocol'
 import { defaultTheme } from '../themes'
 import { appearance } from '../themes/appearance.svelte'
 
-const CODES: Partial<Record<Feat, string[]>> = {
-  konami: [
-    'arrowup',
-    'arrowup',
-    'arrowdown',
-    'arrowdown',
-    'arrowleft',
-    'arrowright',
-    'arrowleft',
-    'arrowright',
-    'b',
-    'a',
-  ],
-  quitVim: [':', 'q'],
-}
+const WAYS = [
+  'arrowup',
+  'arrowup',
+  'arrowdown',
+  'arrowdown',
+  'arrowleft',
+  'arrowright',
+  'arrowleft',
+  'arrowright',
+]
+
+const CODES: [Feat, string[]][] = [
+  ['konami', [...WAYS, 'b', 'a']],
+  // Fingers have no letters.
+  ['konami', [...WAYS, 'tap', 'tap']],
+  ['quitVim', [':', 'q']],
+]
 
 const LONGEST = 10
+/** How far a finger may slip and still tap, in pixels. */
+const SLIP = 24
 const SMALL_HOURS = [3, 4]
 const FRIDAY = 5
 
 /** The codes that some keys end with. */
 export function entered(keys: string[]): Feat[] {
-  const all = Object.entries(CODES) as [Feat, string[]][]
-  return all
-    .filter(([, code]) => code.join(' ') === keys.slice(-code.length).join(' '))
-    .map(([feat]) => feat)
+  return CODES.filter(([, code]) => code.join(' ') === keys.slice(-code.length).join(' ')).map(
+    ([feat]) => feat,
+  )
+}
+
+/** What a finger did that has moved so far, in the words for keys. */
+export function gesture(x: number, y: number): string {
+  if (Math.hypot(x, y) < SLIP) return 'tap'
+  if (Math.abs(x) > Math.abs(y)) return x < 0 ? 'arrowleft' : 'arrowright'
+  return y < 0 ? 'arrowup' : 'arrowdown'
 }
 
 let keys: string[] = []
+
+function add(key: string) {
+  keys = [...keys, key].slice(-LONGEST)
+  for (const feat of entered(keys)) engine.achieve(feat)
+}
 
 /** Follows what is typed anywhere but in a field. */
 export function listen({ key, target, repeat }: KeyboardEvent) {
   const typing = (target as Element).closest?.('input[type="text"], textarea')
   if (typing || repeat || key === 'Shift') return
-  keys = [...keys, key.toLowerCase()].slice(-LONGEST)
-  for (const feat of entered(keys)) engine.achieve(feat)
+  add(key.toLowerCase())
+}
+
+/** Where the only finger went down. */
+let from: Touch | undefined
+
+export function touch({ touches }: TouchEvent) {
+  from = touches.length === 1 ? touches[0] : undefined
+}
+
+/** Follows swipes and taps anywhere. */
+export function lift({ changedTouches: [to] }: TouchEvent) {
+  if (from && to) add(gesture(to.clientX - from.clientX, to.clientY - from.clientY))
+  from = undefined
 }
 
 /** Follows how the page looks. Call from an effect. */

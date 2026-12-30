@@ -136,3 +136,32 @@ for (const theme of ['terminal', 'crt', 'editor']) {
     expect(wide).toBeLessThanOrEqual(0)
   })
 }
+
+test('fingers can enter the old code', async ({ page }) => {
+  await open(page)
+  const session = await page.context().newCDPSession(page)
+  const { width, height } = page.viewportSize()!
+  const [x, y] = [width / 2, height - 200]
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: object[]) =>
+    session.send('Input.dispatchTouchEvent', { type, touchPoints: touchPoints as [] })
+  const swipes = [
+    [0, -1],
+    [0, -1],
+    [0, 1],
+    [0, 1],
+    [-1, 0],
+    [1, 0],
+    [-1, 0],
+    [1, 0],
+    [0, 0],
+    [0, 0],
+  ]
+  for (const [across, down] of swipes) {
+    await send('touchStart', [{ x, y }])
+    for (const part of [30, 60, 90]) {
+      if (across || down) await send('touchMove', [{ x: x + across! * part, y: y + down! * part }])
+    }
+    await send('touchEnd', [])
+  }
+  await expect(page.locator('.note strong', { hasText: 'Up, up, down, down' })).toBeVisible()
+})
