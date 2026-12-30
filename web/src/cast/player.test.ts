@@ -1,0 +1,129 @@
+import { readFileSync } from 'node:fs'
+import sharp from 'sharp'
+import { beforeAll, describe, expect, test } from 'vitest'
+import { expressions, faces } from './faces'
+import { gestures } from './gestures'
+import { hostIds, type HostId } from './hosts'
+import {
+  initSync,
+  Puppet,
+  type Acting,
+  type Cue,
+  type Prop,
+  type Rig,
+  type Sheets,
+} from './pkg/puppet'
+import { thingsIn } from './rooms'
+
+const rigs = import.meta.glob<Rig>('./art/*/rig.json', { eager: true, import: 'default' })
+const sheets = import.meta.glob<Sheets>('./art/*/sheets.json', { eager: true, import: 'default' })
+const actings = import.meta.glob<Acting>('./acting/*.ts', { eager: true, import: 'default' })
+
+let memory: WebAssembly.Memory
+beforeAll(() => {
+  const module = readFileSync(new URL('./pkg/puppet_bg.wasm', import.meta.url))
+  memory = initSync({ module }).memory
+})
+
+const actingOf = (id: HostId) => actings[`./acting/${id}.ts`]!
+const rigOf = (id: HostId) => rigs[`./art/${id}/rig.json`]!
+
+function wake(id: HostId): Puppet {
+  const host = { rig: rigOf(id), sheets: sheets[`./art/${id}/sheets.json`]!, acting: actingOf(id) }
+  const puppet = new Puppet(host, { faces: expressions, gestures }, 1)
+  puppet.camera(-200, 1200, 1400)
+  for (const [name, [x, y]] of Object.entries(thingsIn(id, 'room', 1))) {
+    puppet.place(name, 1000 * x, 1000 * y)
+  }
+  return puppet
+}
+
+/** Everything has to stay where a picture could be. */
+function look(puppet: Puppet, when: string) {
+  const all = new Float32Array(memory.buffer, puppet.vertices, 3 * puppet.verticesInUse)
+  const wrong = all.findIndex((value, index) =>
+    index % 3 === 2 ? !(value >= 0 && value <= 1.001) : !(Math.abs(value) < 20_000),
+  )
+  if (wrong >= 0) throw new Error(`${all[wrong]} at ${wrong}, ${when}`)
+}
+
+/** Lets time pass. Returns whether any props have come. */
+function watch(puppet: Puppet, seconds: number, step = 1 / 30): { props: boolean } {
+  let props = false
+  for (let time = 0; time < seconds; time += step) {
+    puppet.step(step)
+    look(puppet, `after ${time.toFixed(2)} s`)
+    props ||= puppet.verticesInUse > puppet.firstProp
+  }
+  return { props }
+}
+
+const propsOf = ({ props = [], idles, win }: Acting): Prop[] => [
+  ...props,
+  ...[...idles, win].flatMap((take) => take.props ?? []),
+]
+
+describe.each(hostIds)('%s', (id) => {
+  test('makes every face, and has a gesture for each occasion', () => {
+    const puppet = wake(id)
+    const cues = Object.keys(actingOf(id).cues) as Cue[]
+    for (const face of faces) {
+      for (const cue of [undefined, ...cues]) {
+        puppet.pose(face, cue)
+        look(puppet, `${face}, ${cue}`)
+      }
+    }
+    for (const cue of cues) {
+      puppet.speak('smile', cue, 'And this is how it looks.')
+      watch(puppet, 2.5, 1 / 15)
+    }
+    puppet.free()
+  })
+
+  test('takes the same pose every time, whatever happened before', () => {
+    const puppet = wake(id)
+    const all = () => new Float32Array(memory.buffer, puppet.vertices, 3 * puppet.firstProp).slice()
+    puppet.pose('wow', 'think')
+    const before = all()
+    puppet.speak('laugh', 'win', 'And something else in between.')
+    watch(puppet, 1.3)
+    puppet.pose('sad')
+    expect(all()).not.toEqual(before)
+    puppet.pose('wow', 'think')
+    expect(all()).toEqual(before)
+    puppet.free()
+  })
+
+  test('plays every scene to its end', () => {
+    const { idles, win, props } = actingOf(id)
+    const puppet = wake(id)
+    for (const [index, idle] of idles.entries()) {
+      watch(puppet, 3, 1 / 15)
+      puppet.idle(index)
+      expect(watch(puppet, idle.lasts).props, `idle ${index}`).toBe(!!(props ?? idle.props))
+    }
+    watch(puppet, 3, 1 / 15)
+    puppet.speak('laugh', 'win', 'Done.')
+    expect(watch(puppet, win.lasts).props).toBe(true)
+    puppet.free()
+  })
+
+  test('knows everything that props are fastened to', () => {
+    const pieces = rigOf(id).pieces.map((piece) => piece.id)
+    const known = [...pieces, ...Object.keys(thingsIn(id, 'room', 1)), 'left', 'right']
+    for (const { tile, path } of propsOf(actingOf(id))) {
+      for (const [, , from] of Object.values(path)) {
+        if (from) expect(known, tile).toContain(from.replace(/\.tip$/, ''))
+      }
+    }
+  })
+})
+
+test.each(hostIds)('the drawings of %s are twice as large as their sheets say', async (id) => {
+  const { host, props } = sheets[`./art/${id}/sheets.json`]!
+  for (const [name, { size }] of Object.entries({ atlas: host, props })) {
+    const file = new URL(`./art/${id}/${name}.avif`, import.meta.url)
+    const { width, height } = await sharp(readFileSync(file)).metadata()
+    expect([width, height]).toEqual(size.map((length) => 2 * length))
+  }
+})

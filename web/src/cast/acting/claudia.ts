@@ -1,0 +1,105 @@
+import type { Acting } from '../pkg/puppet'
+import { comes, each, glimmer } from '../props'
+
+export default {
+  tempo: 0.81,
+  energy: 0.58,
+  side: 1,
+  lids: 0.09,
+  rest: 'read',
+  cues: {
+    hello: 'incline',
+    back: 'greet',
+    think: 'study',
+    win: 'heart',
+    boom: 'sink',
+    buy: 'avert',
+    poke: 'arch',
+  },
+  idles: [
+    {
+      lasts: 5.85,
+      looks: {
+        0: [0.29, 0.47],
+        0.67: [0.36, 1, 0.17],
+        1.59: [-0.34, 0.97, 0.21],
+        1.8: [0.36, 0.95, 0.18],
+        2.39: [-0.42, 1, 0.2],
+        2.69: [-0.36, 0.8, 0.14],
+        3.24: [0.31, 0.89, 0.15],
+        3.48: [0.33, 0.96, 0.19],
+        4.24: [-0.3, 0.99, 0.24],
+        4.98: [0, 0],
+      },
+      beats: {
+        0: { face: 'calm', gesture: 'read' },
+        2.43: { face: 'serious', gesture: 'arch', weight: 0.41 },
+        4.45: { face: 'smile', gesture: 'incline', weight: 0.46 },
+      },
+      dials: {
+        book: { 0.08: 0, 0.94: 1, 4.67: 1, 5.67: 0 },
+        page: { 2.4: 0, 3.48: 1, 5.85: 1 },
+        grip: { 1.78: 0, 2.36: 1, 2.89: 1, 3.32: 0 },
+        brace: { 1.79: 0, 2.43: 1, 3.07: 1, 3.68: 0 },
+      },
+    },
+    {
+      lasts: 4.12,
+      looks: {
+        0: [0.38, 0.36],
+        0.67: [0.28, 0.45],
+        1.13: [-0.59, -0.42],
+        2.66: [-0.43, -0.33],
+        3.2: [0, 0],
+      },
+      beats: {
+        0: { face: 'serious', gesture: 'ponder', weight: 0.48 },
+        1.16: { face: 'calm' },
+        3: { face: 'smile', gesture: 'incline', weight: 0.52 },
+      },
+    },
+  ],
+  win: {
+    lasts: 5.36,
+    looks: {
+      0.64: [0, 0],
+      1.14: [0.13, 0.66],
+      1.5: [0.21, 0.63],
+      2.03: [0.75, 0.37],
+      2.36: [0.85, -0.08],
+      2.94: [0.73, -0.81],
+      3.24: [0.62, -0.75],
+      3.6: [0.56, -0.54],
+      4: [0, 0],
+      4.32: [0.02, 0.23, 1],
+      4.59: [0.01, 0.32, 1],
+      4.96: [0, 0],
+    },
+    beats: {
+      0.93: { face: 'shy' },
+      1.87: { face: 'smile' },
+      2.19: { face: 'smile', gesture: 'listen', weight: 0.5 },
+      3.93: { face: 'smile', gesture: 'thank', weight: 1 },
+    },
+    props: [
+      glimmer('brooch', 0.75),
+      {
+        tile: 'butterfly',
+        frames: [8, 15],
+        path: {
+          1: [0, 0, 'brooch'],
+          1.7: [0.62, 0.95],
+          2.3: [1.12, 0.35],
+          2.8: [1.02, -0.6],
+          3.25: [0.86, -1.05],
+          3.7: [0, 0, 'pinwheel'],
+          3.9: [0, 0, 'pinwheel'],
+        },
+        size: { 1: 0, 1.35: 1.25, 3.5: 1.25, 3.9: 0.3 },
+        turn: { 1.3: 0.1, 2: 0.55, 2.7: 0.1, 3.4: -0.45 },
+        fade: comes(1, 1.25, 3.6, 3.9),
+      },
+      ...each(5, (i) => glimmer('pinwheel', 3.5 + 0.17 * i, 1.1 - 0.17 * i)),
+    ],
+  },
+} satisfies Acting

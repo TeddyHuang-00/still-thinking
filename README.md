@@ -43,23 +43,38 @@ pnpm e2e                   # the whole game in real browsers
 
 ## Where things are
 
-| Folder             | Contents                                         |
-| ------------------ | ------------------------------------------------ |
-| `crates/engine`    | All game rules, with no browser code             |
-| `crates/wasm`      | Thin bindings between the engine and the browser |
-| `web/src/engine`   | Worker that runs the engine and owns the save    |
-| `web/src/games`    | One folder per puzzle                            |
-| `web/src/themes`   | Everything that differs between looks            |
-| `web/src/shell`    | The command line of the terminal themes          |
-| `web/src/releases` | News of each version, and its step for old saves |
-| `web/src/sound`    | The synthesiser, the effects and the music       |
-| `web/src/text`     | All wording, in each language                    |
+| Folder             | Contents                                            |
+| ------------------ | --------------------------------------------------- |
+| `crates/engine`    | All game rules, with no browser code                |
+| `crates/wasm`      | Thin bindings between the engine and the browser    |
+| `crates/puppet`    | Moves the hosts: bones, springs, speech, gestures   |
+| `web/src/engine`   | Worker that runs the engine and owns the save       |
+| `web/src/games`    | One folder per puzzle                               |
+| `web/src/themes`   | Everything that differs between looks               |
+| `web/src/cast`     | The hosts: drawings, what they do and what they say |
+| `web/src/shell`    | The command line of the terminal themes             |
+| `web/src/releases` | News of each version, and its step for old saves    |
+| `web/src/sound`    | The synthesiser, the effects and the music          |
+| `web/src/text`     | All wording, in each language                       |
 
 Building the game also makes small copies of the fonts, with only the letters that its texts use. `pnpm brand` draws the pictures that other sites show for the game, and `pnpm pages` writes the page that each language has.
+
+## Change a host
+
+Each host of the livestream theme is a script and a folder in `web/src/cast`. The dev server shows changes at once, and `pnpm test` plays every scene of everybody.
+
+- **What they do**: `acting/<host>.ts` has their tempo, a gesture for each occasion, their pastimes and the scene after a win. Gestures are shared, in `gestures.ts`, and what a face asks for is in `faces.ts`.
+- **What they say**: `lines/<language>/<host>.ts`.
+- **How they are put together**: `art/<host>/rig.json` says where each piece belongs and what it hangs on.
+- **Where they are**: `rooms.ts` names the things in a room, so that props can be fastened to them.
+
+A new host needs these files and an entry in `hosts.ts`; the types tell what is missing.
 
 Whatever lands on `main` is checked and then published by [a workflow](.github/workflows/site.yml).
 
 ## License
 
-[MIT](LICENSE). The bundled fonts and some icons are by others, under licences of their own:
-see [NOTICE.md](NOTICE.md).
+[MIT](LICENSE), but for the drawings of the hosts, which are under
+[CC BY-NC-SA 4.0](web/src/cast/art/LICENSE.md) and may not be used commercially. The
+bundled fonts and some icons are by others, too, under licences of their own: see
+[NOTICE.md](NOTICE.md).
