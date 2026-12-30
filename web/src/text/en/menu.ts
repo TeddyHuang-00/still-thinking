@@ -174,10 +174,11 @@ const words = {
     page: (at: number, all: number) => `${at} of ${all}`,
   },
   report: {
-    tabs: { problem: 'A problem', words: 'Better words' },
+    tabs: { problem: 'A problem', idea: 'An idea', words: 'Better words' },
     problem:
       'This opens a form on GitHub, where you need an account. The page you are on and your save are filled in, so that others can see just what you see.',
     long: 'Your save is too long for a link, so it will be copied. Paste it into the form.',
+    idea: 'What would make the game better? This opens a form on GitHub, where you need an account. The page you are on is filled in.',
     words:
       'Does something read oddly, or is it simply wrong? This opens a form on GitHub, where you need an account. The language and the page are filled in.',
     /** In the list of languages */

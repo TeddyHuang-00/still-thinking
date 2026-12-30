@@ -181,10 +181,11 @@ const words: MenuWords = {
     page: (at, all) => `${at} de ${all}`,
   },
   report: {
-    tabs: { problem: 'Un problema', words: 'Mejor dicho' },
+    tabs: { problem: 'Un problema', idea: 'Una idea', words: 'Mejor dicho' },
     problem:
       'Se abrirá un formulario en GitHub, donde necesitas una cuenta. Ya incluye tu página y tu partida, para que otros vean lo mismo que tú.',
     long: 'Tu partida es demasiado larga para un enlace, así que se copiará. Pégala en el formulario.',
+    idea: '¿Qué haría mejor el juego? Se abrirá un formulario en GitHub, donde necesitas una cuenta. Ya incluye tu página.',
     words:
       'Esta traducción es nueva y nadie que hable español de nacimiento la ha revisado aún. ¿Algo suena raro o está mal? Se abrirá un formulario en GitHub, donde necesitas una cuenta. Ya incluye el idioma y la página.',
     suggest: '¿Algo suena raro?',

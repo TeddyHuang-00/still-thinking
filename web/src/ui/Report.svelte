@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  export type ReportTab = 'problem' | 'words'
+  export type ReportTab = 'problem' | 'idea' | 'words'
 </script>
 
 <script lang="ts">
@@ -10,7 +10,7 @@
   import { languages, speech, tagOf } from '../text/speech.svelte'
   import Button from './Button.svelte'
   import Dialog from './Dialog.svelte'
-  import { linkOf, saveOf, setupOf, versionOf, wordsLinkOf } from './report'
+  import { ideaLinkOf, linkOf, saveOf, setupOf, versionOf, wordsLinkOf } from './report'
   import Tabs from './Tabs.svelte'
 
   interface Props {
@@ -39,11 +39,12 @@
   const problem = $derived(
     save === undefined ? undefined : linkOf({ page: where, version, setup, save }),
   )
-  const link = $derived(
-    tab === 'problem'
-      ? problem
-      : { href: wordsLinkOf({ language, page: where, version }), short: true },
-  )
+  const link = $derived.by(() => {
+    if (tab === 'problem') return problem
+    const about = { page: where, version }
+    const href = tab === 'idea' ? ideaLinkOf(about) : wordsLinkOf({ language, ...about })
+    return { href, short: true }
+  })
 
   function go() {
     if (!link) return
@@ -68,8 +69,8 @@
       value={tab}
       onchoose={(chosen) => (tab = chosen)}
     />
-    <!-- Both take their room, so that nothing moves when the other one is read. -->
-    <div class="both">
+    <!-- All of them take their room, so that nothing moves when another one is read. -->
+    <div class="all">
       <div class={{ off: tab !== 'problem' }}>
         <p>{words.problem}</p>
         <dl>
@@ -78,6 +79,10 @@
           <dd class="setup">{setup}</dd>
         </dl>
         {#if problem && !problem.short}<p><strong>{words.long}</strong></p>{/if}
+      </div>
+      <div class={{ off: tab !== 'idea' }}>
+        <p>{words.idea}</p>
+        <dl>{@render facts()}</dl>
       </div>
       <div class={{ off: tab !== 'words' }}>
         <p>{words.words}</p>
@@ -104,11 +109,11 @@
 </Dialog>
 
 <style>
-  .both {
+  .all {
     display: grid;
   }
 
-  .both > div {
+  .all > div {
     display: grid;
     grid-area: 1 / 1;
     align-content: start;

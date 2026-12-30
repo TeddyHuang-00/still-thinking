@@ -179,10 +179,11 @@ const words: MenuWords = {
     page: (at, all) => `${at} sur ${all}`,
   },
   report: {
-    tabs: { problem: 'Un problème', words: 'Mieux dit' },
+    tabs: { problem: 'Un problème', idea: 'Une idée', words: 'Mieux dit' },
     problem:
       'Ceci ouvre un formulaire sur GitHub, où il te faut un compte. Ta page et ta sauvegarde y sont déjà, pour que les autres voient exactement ce que tu vois.',
     long: 'Ta sauvegarde est trop longue pour un lien, elle sera donc copiée. Colle-la dans le formulaire.',
+    idea: 'Qu’est-ce qui rendrait le jeu meilleur ? Ceci ouvre un formulaire sur GitHub, où il te faut un compte. Ta page y est déjà.',
     words:
       'Cette traduction est nouvelle, et personne dont le français est la langue maternelle ne l’a encore relue. Quelque chose sonne bizarre, ou c’est carrément faux ? Ceci ouvre un formulaire sur GitHub, où il te faut un compte. La langue et la page y sont déjà.',
     suggest: 'Quelque chose sonne bizarre ?',

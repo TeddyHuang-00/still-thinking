@@ -222,6 +222,23 @@ test('a report comes with the page, the version and the save', async ({ page, co
   await expect(page.getByRole('dialog')).toBeHidden()
 })
 
+test('an idea has a form of its own, without the save', async ({ page, context }) => {
+  await context.route('https://github.com/**', (route) => route.fulfill({ body: 'a form' }))
+  await open(page)
+  await page.getByRole('button', { name: 'Feedback' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'An idea' }).click()
+  await expect(page.getByRole('dialog')).toContainText('What would make the game better?')
+  const [form] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: 'Go to GitHub' }).click(),
+  ])
+  await form.waitForURL('https://github.com/**')
+  const fields = new URL(form.url()).searchParams
+  expect(fields.get('template')).toBe('idea.yml')
+  expect(fields.get('page')).toBe('Minesweeper')
+  expect(fields.has('save')).toBe(false)
+})
+
 test('a page that is gone since a new release comes with that release', async ({ page }) => {
   await page.route(/assets\/Pipes-.*\.js/, (route) => route.fulfill({ status: 404 }))
   await open(page)

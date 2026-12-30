@@ -26,6 +26,9 @@ export function linkOf({ save, ...rest }: Report): { href: string; short: boolea
   return { href: form('problem.yml', { ...rest, save: '' }), short: false }
 }
 
+/** About something that would make the game better */
+export const ideaLinkOf = (about: { page: string; version: string }) => form('idea.yml', about)
+
 /** About words that could be better */
 export const wordsLinkOf = (about: { language: string; page: string; version: string }) =>
   form('words.yml', about)
