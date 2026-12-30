@@ -1,10 +1,5 @@
-<script lang="ts" module>
-  import type { GameId } from '../engine/protocol'
-
-  export type PageId = GameId | 'progress'
-</script>
-
 <script lang="ts">
+  import { accentOf, type PageId } from '../engine/games'
   import { appearance } from '../themes/appearance.svelte'
   import type { PageLink } from '../themes/types'
   import Drain from './Drain.svelte'
@@ -34,7 +29,7 @@
       type="button"
       aria-current={id === current ? 'page' : undefined}
       title={id === current ? undefined : name}
-      style:--accent={id === 'progress' ? 'var(--text)' : `var(--${id}-accent)`}
+      style:--accent={accentOf(id)}
       in:arrive
       onclick={() => onchoose(id)}
     >
@@ -211,7 +206,8 @@
     }
 
     .many button {
-      padding: 0.45rem 0.1rem;
+      min-width: 0;
+      padding: 0.45rem min(0.1rem, 0.5vw - 0.1rem);
     }
 
     .many [aria-current] {

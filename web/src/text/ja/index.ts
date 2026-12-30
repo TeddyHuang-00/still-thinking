@@ -1,3 +1,4 @@
+import type { Play } from '../../engine/games'
 import type { GameId, SaveProblem, Upgrade } from '../../engine/protocol'
 import type { Effect, Sold, Text } from '../en'
 import { amount, count, duration, price, times } from '../format'
@@ -625,7 +626,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
 }
 
-const games: Record<GameId, string> = {
+const games: Record<Play, string> = {
   mines: 'マインスイーパ',
   merge: '2048',
   tower: 'ハノイ',
@@ -634,9 +635,10 @@ const games: Record<GameId, string> = {
   pipes: 'パイプ',
   nonogram: 'ノノグラム',
   arrows: '矢印',
+  password: 'パスワード',
 }
 
-const places: Record<GameId, string> = {
+const places: Record<Play, string> = {
   mines: '採石場',
   merge: '精錬所',
   tower: '半導体工場',
@@ -645,6 +647,7 @@ const places: Record<GameId, string> = {
   pipes: '交換局',
   nonogram: '暗室',
   arrows: '管制室',
+  password: '資料室',
 }
 
 /** Why a save can't be opened. */
@@ -892,6 +895,27 @@ const words: Text = {
         ['N', '新しい盤面'],
       ],
       touch: [['タップ', '飛ばす']],
+    },
+    password: {
+      cards: [
+        'パスワードはゲームの並び順。同じゲームは2回出てこない。',
+        '並べたゲームがすべて一勝するまで、錠は何も言わない。手伝ってもいい。',
+        '点はゲームも場所も正解。輪はゲームだけ正解で、場所がちがう。',
+      ],
+      mouse: [
+        ['クリック', '枠を選び、ゲームを選ぶ'],
+        ['ドラッグ', 'ゲームを動かす'],
+        ['盤面をクリック', '手伝いに行く'],
+      ],
+      keys: [
+        ['1–8', 'ゲームを入れる'],
+        ['←→', '枠を選ぶ'],
+        ['Enter', '試す'],
+      ],
+      touch: [
+        ['タップ', '枠を選び、ゲームを選ぶ'],
+        ['盤面をタップ', '手伝いに行く'],
+      ],
     },
   },
   tip: {

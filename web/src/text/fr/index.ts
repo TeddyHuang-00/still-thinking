@@ -1,3 +1,4 @@
+import type { Play } from '../../engine/games'
 import type { GameId, SaveProblem, Upgrade } from '../../engine/protocol'
 import type { Effect, Sold, Text } from '../en'
 import { amount, count, duration, price, times } from '../format'
@@ -655,7 +656,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
 }
 
-const games: Record<GameId, string> = {
+const games: Record<Play, string> = {
   mines: 'Démineur',
   merge: '2048',
   tower: 'Hanoï',
@@ -664,9 +665,10 @@ const games: Record<GameId, string> = {
   pipes: 'Tuyaux',
   nonogram: 'Nonogramme',
   arrows: 'Flèches',
+  password: 'Mot de passe',
 }
 
-const places: Record<GameId, string> = {
+const places: Record<Play, string> = {
   mines: 'Carrière',
   merge: 'Raffinerie',
   tower: 'Usine à puces',
@@ -675,6 +677,7 @@ const places: Record<GameId, string> = {
   pipes: 'Central',
   nonogram: 'Chambre noire',
   arrows: 'Salle de contrôle',
+  password: 'Archives',
 }
 
 /** Why a save can't be opened. */
@@ -930,6 +933,27 @@ const words: Text = {
         ['N', 'nouvelle grille'],
       ],
       touch: [['Toucher', 'lancer']],
+    },
+    password: {
+      cards: [
+        'Le mot de passe est un ordre de jeux. Aucun n’y figure deux fois.',
+        'La serrure ne dit rien tant que chaque jeu de ton essai n’a pas gagné une grille. Tu peux aider.',
+        'Un point : bon jeu, bonne place. Un anneau : bon jeu, mauvaise place.',
+      ],
+      mouse: [
+        ['Clic', 'choisir une case, puis un jeu'],
+        ['Glisser', 'déplacer un jeu'],
+        ['Clic sur une grille', 'aller aider'],
+      ],
+      keys: [
+        ['1–8', 'placer un jeu'],
+        ['←→', 'choisir une case'],
+        ['Entrée', 'essayer'],
+      ],
+      touch: [
+        ['Toucher', 'choisir une case, puis un jeu'],
+        ['Toucher une grille', 'aller aider'],
+      ],
     },
   },
   tip: {

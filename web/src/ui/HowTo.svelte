@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { engine } from '../engine/client.svelte'
-  import type { GameId } from '../engine/protocol'
+  import { accentOf, isGame, type Play } from '../engine/games'
   import { text } from '../text'
   import Advice from './Advice.svelte'
   import Button from './Button.svelte'
@@ -11,7 +11,7 @@
   import { toolsOf } from './keys'
 
   interface Props {
-    game: GameId
+    game: Play
     /** Draws the picture on one of the three cards. */
     lesson: Snippet<[number]>
     onclose: () => void
@@ -34,7 +34,7 @@
 
 <Dialog heading={text.games[game]} {onclose} size="wide">
   {#snippet children(close)}
-    <ol style:--accent="var(--{game}-accent)">
+    <ol style:--accent={accentOf(game)}>
       {#each words.cards as caption, at (at)}
         <li>
           <div class="picture" aria-hidden="true">{@render lesson(at)}</div>
@@ -42,7 +42,7 @@
         </li>
       {/each}
     </ol>
-    {#if engine.isTwisted(game)}
+    {#if isGame(game) && engine.isTwisted(game)}
       {const { name, about } = $derived(text.twists[game])}
       <p class="twist" style:--accent="var(--{game}-accent)">
         <strong>{text.lead(text.chips.twist(name, about).label)}</strong>{about}

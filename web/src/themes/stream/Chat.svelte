@@ -6,7 +6,7 @@
   import { studio } from '../../text/studio'
   import Icon from '../../ui/Icon.svelte'
   import { icons } from '../../ui/icons'
-  import type { PageId } from '../../ui/Nav.svelte'
+  import type { PageId } from '../../engine/games'
   import { played } from '../../ui/shop'
   import { speech } from '../../text/speech.svelte'
   import { chosen, itsHost } from '../hosted/chosen'

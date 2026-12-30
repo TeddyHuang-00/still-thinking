@@ -149,7 +149,7 @@
   /* A sheet only for what is there: the first board has none of this yet. */
   .notes:not(:has(:global(:is(button, li)))),
   .bots:not(:has(:global(:is(canvas, button, p)))),
-  .shop:not(:has(:global(button))) {
+  .shop:not(:has(:global(:is(button, section)))) {
     display: none;
   }
 

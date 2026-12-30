@@ -1,5 +1,12 @@
 import type { GameId, Plug, Stock } from './protocol'
 
+/** Games that make nothing of their own and lean on all the others. */
+export type Guest = 'password'
+
+export type Play = GameId | Guest
+
+export type PageId = Play | 'progress'
+
 /** Every game, in the order that the engine lists them. */
 export const games: GameId[] = [
   'mines',
@@ -11,6 +18,14 @@ export const games: GameId[] = [
   'nonogram',
   'arrows',
 ]
+
+/** Those that make nothing, in the order in which they come. */
+export const guests: Guest[] = ['password']
+
+export const isGame = (page: PageId): page is GameId => games.some((game) => game === page)
+
+/** The colour of a page. Who makes nothing has none, and is as plain as the text. */
+export const accentOf = (page: PageId) => (isGame(page) ? `var(--${page}-accent)` : 'var(--text)')
 
 /** Everything that can be plugged in, in the order that the engine lists it. */
 export const plugs: Plug[] = [

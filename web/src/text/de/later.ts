@@ -265,6 +265,67 @@ const words: Later = {
     link: 'setzt die Kette fort',
     tied: 'hängt an einem anderen',
   },
+  password: {
+    thinking: (left) =>
+      left === 1 ? 'Nur noch 1 Code kann stimmen' : `${count(left)} Codes können noch stimmen`,
+    takes: (slots) => `Es braucht ${slots} verschiedene Spiele.`,
+    tried: 'Das hast du schon probiert.',
+    trying: (won, of) => `${won} von ${of} Feldern gewonnen`,
+    opened: (guesses) =>
+      guesses === 1
+        ? 'Beim ersten Versuch offen. Reines Können!'
+        : `Nach ${guesses} Versuchen offen!`,
+    stamp: 'Offen',
+    try: 'Ausprobieren',
+    next: 'Nächstes Schloss',
+    slots: 'Dein Tipp',
+    slot: (number, game) => `Platz ${number}: ${game}`,
+    empty: 'leer',
+    help: (game) => `${game}, läuft noch. Hingehen und helfen`,
+    won: (game) => `${game}, gewonnen`,
+    shelf: 'Spiele',
+    past: 'Frühere Tipps',
+    guess: (games, right, near) =>
+      `${games.join(', ')}: ${right} am richtigen Platz, ${near} am falschen`,
+    breaker: 'Codeknacker',
+    skills: {
+      careless: 'Merkt sich seine letzten zwei Tipps. Sudoku-Forschung würde helfen.',
+      careful: 'Merkt sich jeden Tipp. Mit Sudoku-Forschung dächte er auch voraus.',
+      clever: 'Merkt sich jeden Tipp und denkt voraus.',
+    },
+    par: (guesses) => ({
+      label: `Par: ${guesses} Versuche`,
+      about:
+        'Je weniger Versuche, desto mehr liegt hinter dem Schloss, bis zum Doppelten. Je mehr, desto weniger, bis zur Hälfte.',
+    }),
+    alone: {
+      label: 'Ohne Hilfe: ×4',
+      about:
+        'Knack ein Schloss, bevor der Codeknacker etwas probiert, und dahinter liegt das Vierfache.',
+    },
+    behind: 'Hinter dem Schloss',
+    files: 'Dateien',
+    skies: {
+      clear: 'klar',
+      cloudy: 'bewölkt',
+      lightRain: 'leichter Regen',
+      rain: 'Regen',
+      storm: 'Gewitter',
+      fog: 'Nebel',
+      wind: 'starker Wind',
+      snow: 'Schnee',
+    },
+    file: (degrees, sky, read) => `06:00. ${degrees}°, ${sky}. Gelesen ${read}.`,
+    more: (locks) =>
+      locks === 1
+        ? 'Hinter dem nächsten Schloss liegt noch eine.'
+        : `Noch ${locks} Schlösser bis zur nächsten.`,
+    wants: {
+      playing: 'Das Passwort wartet auf dieses Feld',
+      won: 'Das Passwort hat sein Feld von hier',
+      idle: 'Das Passwort braucht hier gerade nichts',
+    },
+  },
   hooks: {
     heading: 'Hooks',
     about: 'Was ein Hook tut, kann den nächsten auslösen.',

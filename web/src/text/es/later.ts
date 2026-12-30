@@ -271,6 +271,65 @@ const words: Later = {
     link: 'sigue la cadena',
     tied: 'atada a otra',
   },
+  password: {
+    thinking: (left) =>
+      left === 1 ? 'Solo queda 1 código posible' : `Quedan ${count(left)} códigos posibles`,
+    takes: (slots) => `Hacen falta ${slots} juegos distintos.`,
+    tried: 'Ese ya lo has probado.',
+    trying: (won, of) => `${won} de ${of} tableros ganados`,
+    opened: (guesses) =>
+      guesses === 1 ? 'Abierta al primer intento. ¡Pura maña!' : `¡Abierta en ${guesses} intentos!`,
+    stamp: 'Abierta',
+    try: 'Probar',
+    next: 'Otra cerradura',
+    slots: 'Tu intento',
+    slot: (number, game) => `Hueco ${number}: ${game}`,
+    empty: 'vacío',
+    help: (game) => `${game}, aún en juego. Ir a ayudar`,
+    won: (game) => `${game}, ganado`,
+    shelf: 'Juegos',
+    past: 'Intentos anteriores',
+    guess: (games, right, near) =>
+      `${games.join(', ')}: ${right} en su sitio, ${near} fuera de sitio`,
+    breaker: 'Descifrador',
+    skills: {
+      careless: 'Recuerda sus dos últimos intentos. Investigar sudokus le vendría bien.',
+      careful: 'Recuerda cada intento. Investigando sudokus aprendería a adelantarse.',
+      clever: 'Recuerda cada intento y piensa por adelantado.',
+    },
+    par: (guesses) => ({
+      label: `Par: ${guesses} intentos`,
+      about:
+        'Con menos intentos hay más tras la cerradura, hasta el doble. Con más hay menos, hasta la mitad.',
+    }),
+    alone: {
+      label: 'Sin ayuda: ×4',
+      about:
+        'Abre una cerradura antes de que el descifrador pruebe nada y habrá cuatro veces más detrás.',
+    },
+    behind: 'Tras la cerradura',
+    files: 'Archivos',
+    skies: {
+      clear: 'despejado',
+      cloudy: 'nublado',
+      lightRain: 'llovizna',
+      rain: 'lluvia',
+      storm: 'tormenta',
+      fog: 'niebla',
+      wind: 'viento fuerte',
+      snow: 'nieve',
+    },
+    file: (degrees, sky, read) => `06:00. ${degrees}°, ${sky}. Leído a las ${read}.`,
+    more: (locks) =>
+      locks === 1
+        ? 'Hay otro tras la próxima cerradura.'
+        : `Faltan ${locks} cerraduras para el siguiente.`,
+    wants: {
+      playing: 'La contraseña espera este tablero',
+      won: 'La contraseña ya tiene su tablero de aquí',
+      idle: 'La contraseña no necesita nada de aquí',
+    },
+  },
   hooks: {
     heading: 'Ganchos',
     about: 'Lo que hace un gancho puede activar el siguiente.',

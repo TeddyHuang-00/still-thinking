@@ -1,6 +1,6 @@
 <script lang="ts">
   import { engine } from '../../engine/client.svelte'
-  import { games } from '../../engine/games'
+  import { games, guests, isGame } from '../../engine/games'
   import { text } from '../../text'
   import { menuWords } from '../../text/menu'
   import { settle } from '../../ui/settle'
@@ -23,14 +23,17 @@
     notes,
     bots,
     shop,
+    found,
   }: DeskProps = $props()
 
   const words = $derived(menuWords.looks.research.panes)
   /** As in the navigation, where only the open games count. */
-  const number = $derived(games.filter((each) => engine.isOpen(each)).indexOf(game) + 1)
+  const number = $derived(
+    [...games, ...guests].filter((each) => engine.isOpen(each)).indexOf(game) + 1,
+  )
 
   /** Before that, there is nothing to see. */
-  const earning = $derived((engine.crews?.boards[game]?.length ?? 0) > 0)
+  const earning = $derived(isGame(game) && (engine.crews?.boards[game]?.length ?? 0) > 0)
 
   /** Where the board is within its figure, for what is written around it. */
   function measured(figure: HTMLElement) {
@@ -85,12 +88,12 @@
     <h3 class="heading">{words.controls}</h3>
     {@render controls()}
   </div>
-  {#if earning && appearance.option('curve')}
+  {#if isGame(game) && earning && appearance.option('curve')}
     <div class="curve"><Curve {game} label="{words.figure} {number}b{words.lead}" /></div>
   {/if}
   <div class="notes">{@render notes()}</div>
-  <div class="shop">
-    <p class="title">{words.table} {number}{words.lead}{words.shop}</p>
+  <div class={['shop', { titled: found }]}>
+    <p class="title">{words.table} {number}{words.lead}{found ?? words.shop}</p>
     {@render shop()}
   </div>
 </section>

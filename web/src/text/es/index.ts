@@ -1,3 +1,4 @@
+import type { Play } from '../../engine/games'
 import type { GameId, SaveProblem, Upgrade } from '../../engine/protocol'
 import type { Effect, Sold, Text } from '../en'
 import { amount, count, duration, price, times } from '../format'
@@ -647,7 +648,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
 }
 
-const games: Record<GameId, string> = {
+const games: Record<Play, string> = {
   mines: 'Buscaminas',
   merge: '2048',
   tower: 'Hanói',
@@ -656,9 +657,10 @@ const games: Record<GameId, string> = {
   pipes: 'Tuberías',
   nonogram: 'Nonograma',
   arrows: 'Flechas',
+  password: 'Contraseña',
 }
 
-const places: Record<GameId, string> = {
+const places: Record<Play, string> = {
   mines: 'Cantera',
   merge: 'Refinería',
   tower: 'Fábrica de chips',
@@ -667,6 +669,7 @@ const places: Record<GameId, string> = {
   pipes: 'Centralita',
   nonogram: 'Cuarto oscuro',
   arrows: 'Sala de control',
+  password: 'Archivo',
 }
 
 /** Why a save can't be opened. */
@@ -921,6 +924,27 @@ const words: Text = {
         ['N', 'tablero nuevo'],
       ],
       touch: [['Tocar', 'lanzar']],
+    },
+    password: {
+      cards: [
+        'La contraseña es un orden de juegos. Ninguno aparece dos veces.',
+        'La cerradura no dice nada hasta que cada juego de tu intento gana un tablero. Puedes echar una mano.',
+        'Un punto: juego y sitio correctos. Un aro: juego correcto, sitio equivocado.',
+      ],
+      mouse: [
+        ['Clic', 'elegir un hueco y luego un juego'],
+        ['Arrastrar', 'mover un juego'],
+        ['Clic en un tablero', 'ir a ayudar'],
+      ],
+      keys: [
+        ['1–8', 'poner un juego'],
+        ['←→', 'elegir un hueco'],
+        ['Intro', 'probar'],
+      ],
+      touch: [
+        ['Tocar', 'elegir un hueco y luego un juego'],
+        ['Tocar un tablero', 'ir a ayudar'],
+      ],
     },
   },
   tip: {

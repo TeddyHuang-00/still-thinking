@@ -112,3 +112,20 @@ kbd {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* A small board grows into the one on its desk, while all the rest just changes. */
+.visiting {
+  view-transition-name: none;
+}
+
+::view-transition-group(board) {
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+::view-transition-old(board),
+::view-transition-new(board) {
+  height: 100%;
+  animation-duration: 340ms;
+  object-fit: cover;
+}

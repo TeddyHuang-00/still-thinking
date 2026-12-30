@@ -169,7 +169,7 @@ fn played_with_guests() -> Game {
     while game
         .view()
         .password
-        .is_none_or(|lock| lock.guesses.is_empty() || lock.open || lock.won.is_none())
+        .is_none_or(|lock| lock.guesses.is_empty() || lock.won.is_none())
     {
         second += 1;
         assert!(second < 2000, "nobody is cracking it");

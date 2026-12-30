@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { MediaQuery } from 'svelte/reactivity'
-  import type { PageId } from '../../ui/Nav.svelte'
+  import type { PageId } from '../../engine/games'
   import { appearance } from '../appearance.svelte'
   import { CLEAR, Light, type Colour, type Lamps } from './light'
 
@@ -21,6 +21,7 @@
     pipes: ['#10c9bd', '#2a62f5'],
     nonogram: ['#ff4f9a', '#8743ff'],
     arrows: ['#a4dc1c', '#0aa878'],
+    password: ['#8fa3c7', '#4a6bd8'],
     progress: ['#6f7dff', '#e05ac0'],
   }
 

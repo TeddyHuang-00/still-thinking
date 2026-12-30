@@ -1,7 +1,7 @@
 import type { GameId, Upgrade, View } from '../engine/protocol'
 import type { Effect } from '../sound/effects'
 import { around, onBoard } from '../sound/cues'
-import type { PageId } from '../ui/Nav.svelte'
+import { isGame, type PageId } from '../engine/games'
 
 /** What a host has something to say about. */
 export type Moment =
@@ -77,7 +77,7 @@ export function happenings(before: View, after: View, page: PageId): Happening[]
   if (page === 'progress') return found
   for (const { effect, size } of onBoard(page, before, after)) {
     const moment = board[effect]
-    if (moment) found.push({ moment, size, game: page })
+    if (moment) found.push({ moment, size, game: isGame(page) ? page : undefined })
   }
   return found
 }

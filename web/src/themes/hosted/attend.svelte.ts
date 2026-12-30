@@ -2,7 +2,7 @@ import { host } from '../../cast/host.svelte'
 import type { Talk } from '../../cast/manners'
 import type { Moment } from '../../cast/moments'
 import { speech } from '../../text/speech.svelte'
-import type { PageId } from '../../ui/Nav.svelte'
+import type { PageId } from '../../engine/games'
 import { appearance } from '../appearance.svelte'
 import { chosen } from './chosen'
 

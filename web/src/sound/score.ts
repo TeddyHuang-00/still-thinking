@@ -6,10 +6,10 @@
  * eight eighths, each a note such as `g4`. A `.` holds the last note and `-` is silence,
  * and a comma puts two sixteenths into one eighth.
  */
-import type { GameId } from '../engine/protocol'
+import type { PageId } from '../engine/games'
 import type { Wave } from './chip'
 
-export type Page = GameId | 'progress'
+export type Page = PageId
 
 export const STEPS = 16
 /** Bars in a verse or a chorus. */
@@ -324,6 +324,32 @@ export const pieces: Record<Page, Piece> = {
     snare: '....x.......x...',
     chords: '..x...x...x...x.',
     figure: [0, 1, 3, 2],
+  },
+
+  // Three knocks, and somebody listens whether anything gives.
+  password: {
+    tempo: 100,
+    verse: section(
+      'thin',
+      'Am | Am | Dm | E | Am | F | Bdim | E',
+      `a4 a4 a4 -  e5 .  -  d5 | e5 .  -  c5 -  a4 -  -  |
+       d5 d5 d5 -  a5 .  -  f5 | g#5 . -  e5 -  b4 -  -  |
+       a4 a4 a4 -  e5 .  -  c5 | f5 .  -  c5 -  a4 -  -  |
+       b4 .  d5 .  f5 .  .  d5 | e5 .  .  -  e4 e4 e4 -`,
+    ),
+    chorus: section(
+      'square',
+      'F | G | C | Am | F | G | E | E',
+      `a5 .  c5 .  f5 .  .  e5 | b5 .  d5 .  g5 .  .  f5 |
+       e5 .  g4 .  c5 .  e5 g5 | a5 .  .  -  e5 d5 c5 b4 |
+       a4 .  c5 .  f5 .  a5 .  | g5 .  d5 .  b4 .  d5 .  |
+       g#4 . b4 .  e5 .  g#5 . | b5 .  .  -  e5 e5 e5 -`,
+    ),
+    bass: 'r.......5.r...>.',
+    kick: 'x.....x.........',
+    snare: '........x.......',
+    chords: '..x...x.....x...',
+    figure: [0, 2, 1, 2],
   },
 
   // The same idea as in the quarry, with all the time in the world.

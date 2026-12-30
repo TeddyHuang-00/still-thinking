@@ -1,8 +1,7 @@
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity'
   import { engine } from '../../engine/client.svelte'
-  import { makes } from '../../engine/games'
-  import type { GameId } from '../../engine/protocol'
+  import { accentOf, isGame, makes } from '../../engine/games'
   import Console from '../../shell/Console.svelte'
   import { folders, HOME, short } from '../../shell/folders'
   import Palette from '../../shell/Palette.svelte'
@@ -45,14 +44,13 @@
   const scrolled = $derived(scrollY > stockHeight / 2)
   /** What lies beside the folders of the pages. */
   const files = $derived(atHome(pages).filter((node) => node.is === 'file'))
-  const accent = (id: PageLink['id']) =>
-    id === 'progress' ? 'var(--text-soft)' : `var(--${id}-accent)`
+  const accent = (id: PageLink['id']) => (isGame(id) ? accentOf(id) : 'var(--text-soft)')
   const rate = (id: PageLink['id']) => {
-    const each = id === 'progress' ? 0 : (engine.view?.rates[makes[id as GameId]] ?? 0)
+    const each = isGame(id) ? (engine.view?.rates[makes[id]] ?? 0) : 0
     return each > 0 ? text.rate(each) : ''
   }
   const affordable = $derived(
-    page === 'progress' ? 0 : (engine.offers?.filter((offer) => offer.affordable).length ?? 0),
+    !isGame(page) ? 0 : (engine.offers?.filter((offer) => offer.affordable).length ?? 0),
   )
 
   function onkeydown(event: KeyboardEvent) {

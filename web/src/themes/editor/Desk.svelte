@@ -25,6 +25,7 @@
     notes,
     bots,
     shop,
+    found,
   }: DeskProps = $props()
 
   type Pane = 'controls' | 'agents' | 'notes' | 'shop'
@@ -37,9 +38,9 @@
     })
 </script>
 
-{#snippet pane(view: Pane, content: Snippet, more?: string)}
+{#snippet pane(view: Pane, content: Snippet, more?: string, title?: string)}
   <div class={['pane', view, more, { folded: !views.isOpen(view) }]}>
-    <Fold {view} inIslands={view === 'shop' ? 'plugins' : view} />
+    <Fold {view} inIslands={view === 'shop' ? 'plugins' : view} {title} />
     <div class="in">{@render content()}</div>
   </div>
 {/snippet}
@@ -73,7 +74,7 @@
     {@render pane('agents', bots, plugged ? 'plugged' : '')}
     {@render pane('notes', notes)}
   </div>
-  {@render pane('shop', shop)}
+  {@render pane('shop', shop, found && 'titled', found)}
 </section>
 
 <style>

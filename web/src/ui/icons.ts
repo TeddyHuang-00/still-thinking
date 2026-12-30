@@ -1,6 +1,6 @@
 import type { Upgrade } from '../engine/protocol'
 import { live } from '../text/live.svelte'
-import type { PageId } from './Nav.svelte'
+import type { PageId } from '../engine/games'
 
 export const more =
   'M12 4c4 0 7 1 7 3s-3 3-7 3-7-1-7-3 3-3 7-3zM5 7v5c0 2 3 3 7 3s7-1 7-3V7M5 12v5c0 2 3 3 7 3s7-1 7-3v-5'
@@ -32,6 +32,8 @@ export const pageIcons: Record<PageId, string> = {
   pipes: 'M3 6h8a7 7 0 0 1 7 7v5M3 11h7a3 3 0 0 1 3 3v4M11 18h9v3h-9zM3 4v9',
   nonogram: 'M8 8h13v13H8zM12 3v2M17 3v2M3 12h2M3 17h2M11 11h3.5v3.5H11zM14.5 14.5H18V18h-3.5z',
   arrows: 'M4 20V9h9M10 5.5L13.5 9 10 12.5M20 4v11h-8M15 11.5L11.5 15l3.5 3.5',
+  // Slots for something, and a lock
+  password: 'M8 10V7a4 4 0 0 1 8 0v3M3 10h18v10H3zM7 15h.01M12 15h.01M17 15h.01',
   progress:
     'M5 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6.6 7.4l3.8 3.3M6.6 16.6l3.8-3.3M17.4 7.4l-3.8 3.3M17.4 16.6l-3.8-3.3',
 }

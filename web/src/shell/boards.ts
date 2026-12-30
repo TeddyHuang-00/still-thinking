@@ -1,5 +1,6 @@
 /** The commands that play the board on the page. */
 import { engine } from '../engine/client.svelte'
+import { games, type Play } from '../engine/games'
 import { obstacle } from '../games/arrows/way'
 import { sight } from '../games/mines/sight.svelte'
 import type {
@@ -19,6 +20,7 @@ import { later } from '../text/later'
 import { shellWords as say } from '../text/shell'
 import { cellAt, cellName, cellsAt, columnAt } from './cells'
 import { choose, find, plain } from './choose'
+import { folders } from './folders'
 import { line, refuse, rows, type Command, type Reply } from './reply'
 
 /** For those who mean it. */
@@ -437,7 +439,7 @@ function pipes(): Command[] {
   const connected = (game: GameId) => main?.stops.some((stop) => stop.game === game)
   const open = () =>
     Object.fromEntries(
-      Object.entries(text.games).filter(([game]) => engine.isOpen(game as GameId)),
+      games.filter((game) => engine.isOpen(game)).map((game) => [game, text.games[game]]),
     ) as Partial<Record<GameId, string>>
   return [
     {
@@ -650,7 +652,84 @@ function arrows(): Command[] {
   ]
 }
 
-const all: Record<GameId, () => Command[]> = {
+function password(): Command[] {
+  const view = engine.password!
+  const words = later.password
+  const named = Object.fromEntries(view.choices.map((game) => [folders[game], text.games[game]]))
+  const pick = (word = '') => {
+    const name = choose(word, named)
+    return view.choices.find((game) => folders[game] === name)!
+  }
+  const put = (at: number, game: GameId | null) => engine.act({ password: { put: { at, game } } })
+  /** Nothing can be moved then. */
+  const settled = () => {
+    if (view.prize) refuse(say.over)
+    if (view.won) refuse(words.trying(view.won.filter(Boolean).length, view.won.length))
+  }
+  return [
+    {
+      name: 'try',
+      also: ['guess', 'crack', 'login'],
+      takes: view.choices
+        .slice(0, view.slots.length)
+        .map((game) => folders[game])
+        .join(' '),
+      about: say.about.try,
+      known: () => !view.prize,
+      complete: (before) => Object.keys(named).filter((name) => !before.includes(name)),
+      run: (all) => {
+        settled()
+        const guess = all.length > 0 ? all.map((word) => pick(word)) : view.slots
+        const several = new Set(guess.filter(Boolean)).size
+        if (several !== view.slots.length || several !== guess.length) {
+          refuse(words.takes(view.slots.length))
+        }
+        if (view.guesses.some(({ games }) => games.join() === guess.join())) refuse(words.tried)
+        if (all.length > 0) {
+          view.slots.forEach((_, at) => put(at, null))
+          guess.forEach((game, at) => put(at, game))
+        }
+        engine.act({ password: 'try' })
+      },
+    },
+    {
+      name: 'put',
+      takes: `1 ${folders[view.choices[0]!]}`,
+      about: say.about.put,
+      known: () => !view.prize && !view.won,
+      complete: (words) =>
+        words.length === 0 ? view.slots.map((_, at) => `${at + 1}`) : Object.keys(named),
+      run: ([place, word]) => {
+        settled()
+        const at = Number(place) - 1
+        if (!view.slots[at] && view.slots[at] !== null) {
+          refuse(say.oneOf(view.slots.map((_, at) => `${at + 1}`)))
+        }
+        put(at, pick(word))
+      },
+    },
+    {
+      name: 'next',
+      also: ['new'],
+      about: say.about.next,
+      known: () => view.prize !== null,
+      run: () => (view.prize ? engine.act({ password: 'next' }) : refuse(say.notYet)),
+    },
+    {
+      name: 'codebreaker',
+      also: ['breaker', 'copilot', 'helper'],
+      about: say.about.codebreaker,
+      complete: () => ['on', 'off'],
+      run: ([word]) => {
+        const on = word === undefined ? !view.alone : word === 'on'
+        engine.act({ password: { alone: on } })
+        return on ? say.on : say.off
+      },
+    },
+  ]
+}
+
+const all: Record<Play, () => Command[]> = {
   mines,
   merge,
   tower,
@@ -659,7 +738,8 @@ const all: Record<GameId, () => Command[]> = {
   pipes,
   nonogram,
   arrows,
+  password,
 }
 
 /** What the board of a game understands right now. */
-export const boardCommands = (game: GameId): Command[] => (engine.isOpen(game) ? all[game]() : [])
+export const boardCommands = (game: Play): Command[] => (engine.isOpen(game) ? all[game]() : [])

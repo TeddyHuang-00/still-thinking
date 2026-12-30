@@ -1,7 +1,7 @@
 import { engine } from '../engine/client.svelte'
 import type { View } from '../engine/protocol'
 import type { Language } from '../text/speech.svelte'
-import type { PageId } from '../ui/Nav.svelte'
+import type { PageId } from '../engine/games'
 import { actor } from './actor.svelte'
 import type { HostId } from './hosts'
 import { linesOf, type Line } from './lines'

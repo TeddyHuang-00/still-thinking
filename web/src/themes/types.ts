@@ -4,7 +4,7 @@ import type { Cell } from '../games/mines/cell'
 import type { Face } from '../games/nonogram/squares'
 import type { Language } from '../text/speech.svelte'
 import type { Miniatures } from '../ui/miniature'
-import type { PageId } from '../ui/Nav.svelte'
+import type { PageId, Play } from '../engine/games'
 import type { Option, Value } from './options'
 
 /**
@@ -133,7 +133,7 @@ export interface FrameProps {
 }
 
 export interface DeskProps {
-  game: GameId
+  game: Play
   /** The id for the heading. */
   id: string
   name: string
@@ -152,6 +152,8 @@ export interface DeskProps {
   notes: Snippet
   bots: Snippet
   shop: Snippet
+  /** What is in the place of the shop, if a game has none. */
+  found?: string
 }
 
 export interface Skins {

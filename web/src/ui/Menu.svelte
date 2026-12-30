@@ -1,6 +1,6 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
-  import { games } from '../engine/games'
+  import { accentOf, games, guests } from '../engine/games'
   import { text } from '../text'
   import { menuWords } from '../text/menu'
   import { latest, newest } from '../releases/news'
@@ -57,7 +57,7 @@
     )
     return Object.fromEntries(known.map(([id]) => [id, appearance.names.palettes[id] ?? id]))
   })
-  const known = $derived(games.filter((game) => engine.isOpen(game)))
+  const known = $derived([...games, ...guests].filter((game) => engine.isOpen(game)))
 
   /** Moving one of them while all is off brings back only that one. */
   function loud(change: { music?: number; effects?: number }) {
@@ -168,7 +168,7 @@
       <div class="lists">
         {@render keys(words.anywhere, words.global, 'var(--text)')}
         {#each known as game (game)}
-          {@render keys(text.games[game], keysOf(game), `var(--${game}-accent)`)}
+          {@render keys(text.games[game], keysOf(game), accentOf(game))}
         {/each}
       </div>
     {:else if menu.tab === 'save'}

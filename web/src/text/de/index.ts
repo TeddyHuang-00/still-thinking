@@ -1,3 +1,4 @@
+import type { Play } from '../../engine/games'
 import type { GameId, SaveProblem, Upgrade } from '../../engine/protocol'
 import type { Effect, Sold, Text } from '../en'
 import { amount, count, duration, price, times } from '../format'
@@ -650,7 +651,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
 }
 
-const games: Record<GameId, string> = {
+const games: Record<Play, string> = {
   mines: 'Minesweeper',
   merge: '2048',
   tower: 'Hanoi',
@@ -659,9 +660,10 @@ const games: Record<GameId, string> = {
   pipes: 'Rohre',
   nonogram: 'Nonogramm',
   arrows: 'Pfeile',
+  password: 'Passwort',
 }
 
-const places: Record<GameId, string> = {
+const places: Record<Play, string> = {
   mines: 'Steinbruch',
   merge: 'Raffinerie',
   tower: 'Chipfabrik',
@@ -670,6 +672,7 @@ const places: Record<GameId, string> = {
   pipes: 'Vermittlung',
   nonogram: 'Dunkelkammer',
   arrows: 'Leitstand',
+  password: 'Archiv',
 }
 
 /** Why a save can't be opened. */
@@ -926,6 +929,27 @@ const words: Text = {
         ['N', 'neues Feld'],
       ],
       touch: [['Tippen', 'losschicken']],
+    },
+    password: {
+      cards: [
+        'Das Passwort ist eine Reihenfolge von Spielen. Keins kommt doppelt vor.',
+        'Das Schloss sagt nichts, bis jedes Spiel in deinem Tipp ein Feld gewonnen hat. Hilf ruhig mit.',
+        'Ein Punkt: richtiges Spiel, richtiger Platz. Ein Ring: richtiges Spiel, falscher Platz.',
+      ],
+      mouse: [
+        ['Klick', 'erst einen Platz wählen, dann ein Spiel'],
+        ['Ziehen', 'ein Spiel verschieben'],
+        ['Klick auf ein Feld', 'hingehen und helfen'],
+      ],
+      keys: [
+        ['1–8', 'ein Spiel einsetzen'],
+        ['←→', 'einen Platz wählen'],
+        ['Enter', 'ausprobieren'],
+      ],
+      touch: [
+        ['Tippen', 'erst einen Platz wählen, dann ein Spiel'],
+        ['Auf ein Feld tippen', 'hingehen und helfen'],
+      ],
     },
   },
   tip: {

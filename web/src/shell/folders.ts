@@ -1,4 +1,4 @@
-import type { PageId } from '../ui/Nav.svelte'
+import type { PageId } from '../engine/games'
 
 /** What each page is called here, in every language. */
 export const folders: Record<PageId, string> = {
@@ -10,6 +10,7 @@ export const folders: Record<PageId, string> = {
   pipes: 'pipes',
   nonogram: 'nonogram',
   arrows: 'arrows',
+  password: 'password',
   progress: 'training',
 }
 

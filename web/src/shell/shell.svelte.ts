@@ -1,5 +1,5 @@
 import { untrack } from 'svelte'
-import type { PageId } from '../ui/Nav.svelte'
+import type { PageId } from '../engine/games'
 import { remembered } from '../ui/memory'
 import type { PageLink, Tool } from '../themes/types'
 import { shellWords as say } from '../text/shell'

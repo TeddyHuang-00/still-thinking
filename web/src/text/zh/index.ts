@@ -1,3 +1,4 @@
+import type { Play } from '../../engine/games'
 import type { GameId, SaveProblem, Upgrade } from '../../engine/protocol'
 import type { Effect, Sold, Text } from '../en'
 import { amount, count, duration, price, times } from '../format'
@@ -586,7 +587,7 @@ const upgrades: Record<Upgrade, Sold> = {
 }
 
 /** Where each game is played, as far as anybody can tell. */
-const places: Record<GameId, string> = {
+const places: Record<Play, string> = {
   mines: '采石场',
   merge: '精炼厂',
   tower: '晶圆厂',
@@ -595,6 +596,7 @@ const places: Record<GameId, string> = {
   pipes: '交换机房',
   nonogram: '暗房',
   arrows: '中控室',
+  password: '档案室',
 }
 
 /** Why a save can't be opened. */
@@ -666,6 +668,7 @@ const words: Text = {
     pipes: '接水管',
     nonogram: '数织',
     arrows: '箭头',
+    password: '密码',
   },
   place: (game, number) => `${places[game]} #${number}`,
   lead: (name) => `${name}：`,
@@ -848,6 +851,27 @@ const words: Text = {
         ['N', '新的一盘'],
       ],
       touch: [['轻点', '放走箭头']],
+    },
+    password: {
+      cards: [
+        '密码是几个游戏的先后顺序，同一个游戏不会出现两次。',
+        '猜的每个游戏都得先赢一盘，锁才肯开口。你可以搭把手。',
+        '实心点：游戏对，位置也对。空心圈：游戏对，位置不对。',
+      ],
+      mouse: [
+        ['点击', '先选格子，再选游戏'],
+        ['拖动', '移动游戏'],
+        ['点击盘面', '过去帮忙'],
+      ],
+      keys: [
+        ['1–8', '放入游戏'],
+        ['←→', '选格子'],
+        ['Enter', '试一试'],
+      ],
+      touch: [
+        ['轻点', '先选格子，再选游戏'],
+        ['轻点盘面', '过去帮忙'],
+      ],
     },
   },
   tip: {

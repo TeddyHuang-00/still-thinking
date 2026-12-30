@@ -14,7 +14,7 @@ const LOCKS: [(usize, usize); 5] = [(3, 4), (3, 6), (4, 6), (4, 8), (5, 8)];
 /// How many have to be cracked before the next kind comes.
 const STEPS: [u32; 4] = [1, 2, 4, 7];
 /// Guesses that a good player needs for each kind.
-const PAR: [f64; 5] = [3.0, 3.8, 3.7, 4.9, 5.1];
+const PAR: [u8; 5] = [3, 4, 4, 5, 5];
 /// Moves of every agent of its games that are behind each kind.
 const PRIZE: [f64; 5] = [40.0, 60.0, 80.0, 110.0, 150.0];
 /// How much more is behind a lock that the player cracks without help.
@@ -69,15 +69,17 @@ pub struct Answer {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 pub struct Guess {
-    pub games: Code,
+    pub games: Vec<GameId>,
     #[serde(flatten)]
     pub answer: Answer,
 }
 
 /// How good the codebreaker is.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+#[serde(rename_all = "camelCase")]
 pub enum Skill {
-    /// Tries anything that it hasn't tried before.
+    /// Remembers no more than two guesses.
     Careless,
     /// Only tries what may still be right.
     Careful,
@@ -380,6 +382,9 @@ impl Desk {
         const SOME: usize = 48;
         if skill == Skill::Careless {
             let mut all = orders(self.code.len(), &self.choices);
+            for guess in self.guesses.iter().rev().take(2) {
+                all.retain(|code| compare(code, &guess.games) == guess.answer);
+            }
             all.retain(|code| self.guesses.iter().all(|guess| guess.games != *code));
             return all.swap_remove(rng.below(all.len() as u32) as usize);
         }
@@ -415,7 +420,7 @@ impl Desk {
         self.cracked += 1;
         self.open = true;
         self.wait = OPEN;
-        let quick = (PAR[kind] / guesses as f64).clamp(0.5, 2.0);
+        let quick = (f64::from(PAR[kind]) / guesses as f64).clamp(0.5, 2.0);
         Some(Prize {
             games: self.code.clone(),
             moves: PRIZE[kind] * quick * if self.helped { 1.0 } else { ALONE },
@@ -497,7 +502,7 @@ impl Desk {
                     .is_some_and(|last| last.games == self.code))
     }
 
-    pub fn view(&self) -> Option<PasswordView> {
+    pub fn view(&self, skill: Skill) -> Option<PasswordView> {
         self.is_there().then(|| PasswordView {
             cracked: self.cracked,
             choices: self.choices.clone(),
@@ -505,8 +510,10 @@ impl Desk {
             won: self.won.clone(),
             guesses: self.guesses.clone(),
             left: self.fitting.len() as u32,
+            par: PAR[self.kind() - usize::from(self.open && STEPS.contains(&self.cracked))],
+            helped: self.helped,
+            skill,
             can_try: !self.is_trying() && !self.open && self.guess().is_some(),
-            open: self.open,
             prize: self.open.then_some(self.prize),
             alone: self.alone,
         })
@@ -526,8 +533,12 @@ pub struct PasswordView {
     pub guesses: Vec<Guess>,
     /// How many codes may still be the right one.
     pub left: u32,
+    /// Guesses for which there is neither more nor less behind it.
+    pub par: u8,
+    /// Whether the codebreaker has tried anything on this lock.
+    pub helped: bool,
+    pub skill: Skill,
     pub can_try: bool,
-    pub open: bool,
     /// What was behind the lock, once it is open.
     pub prize: Option<Stock>,
     /// Whether the codebreaker is at work.
@@ -656,10 +667,14 @@ mod tests {
         };
         let [careless, careful, clever] =
             [Skill::Careless, Skill::Careful, Skill::Clever].map(|skill| average(skill, 2));
-        assert!(careless > 5.0 * careful, "{careless} and {careful}");
+        assert!(careless > 1.15 * careful, "{careless} and {careful}");
+        assert!(careless < 2.0 * careful, "{careless} and {careful}");
         for (kind, cracked) in [0, 1, 2, 4, 7].into_iter().enumerate() {
             let guesses = average(Skill::Clever, cracked);
-            assert!((guesses - PAR[kind]).abs() < 0.3, "{kind} takes {guesses}");
+            assert!(
+                (guesses - f64::from(PAR[kind])).abs() < 0.5,
+                "{kind} takes {guesses}"
+            );
         }
         assert!(clever <= careful + 0.1, "{clever} and {careful}");
     }
@@ -735,13 +750,13 @@ mod tests {
         let mut rng = Rng::new(5);
         let mut desk = Desk::default();
         desk.furnish(&GameId::ALL[..3], &mut rng);
-        assert_eq!(desk.view(), None);
+        assert_eq!(desk.view(Skill::Clever), None);
         assert!(desk.is_valid());
         desk.furnish(&GameId::ALL[..4], &mut rng);
         let code = desk.code.clone();
         desk.furnish(&GameId::ALL, &mut rng);
         assert_eq!(desk.code, code);
         desk.close();
-        assert!(desk.view().is_none() && desk.is_valid());
+        assert!(desk.view(Skill::Clever).is_none() && desk.is_valid());
     }
 }

@@ -1,6 +1,6 @@
 /** The commands that work everywhere. */
 import { engine } from '../engine/client.svelte'
-import { games, makes, plugs } from '../engine/games'
+import { games, isGame, makes, plugs } from '../engine/games'
 import type { GameId, MinesSize, Offer, Plug, Stock, Upgrade } from '../engine/protocol'
 import { sound } from '../sound/sound.svelte'
 import { text } from '../text'
@@ -13,7 +13,7 @@ import { appearance } from '../themes/appearance.svelte'
 import { offered, RANDOM, type Choice } from '../themes'
 import type { Tool } from '../themes/types'
 import { menu, type MenuTab } from '../ui/menu.svelte'
-import type { PageId } from '../ui/Nav.svelte'
+import type { PageId } from '../engine/games'
 import { costs, soldOn } from '../ui/shop'
 import { tips } from '../ui/tips.svelte'
 import { update } from '../ui/update.svelte'
@@ -88,7 +88,7 @@ const lengthName = (seconds: number) => (seconds < 60 ? `${seconds}s` : `${secon
 
 export function general(shell: Shell): Command[] {
   const { pages, page, tools } = shell.around!
-  const game = page === 'progress' ? undefined : page
+  const game = isGame(page) ? page : undefined
   const saleNames = () => onSale(page).map(({ upgrade }) => shortName(upgrade))
   const folderNames = () => pages.map(({ id }) => folders[id])
   const surge = engine.power?.surge

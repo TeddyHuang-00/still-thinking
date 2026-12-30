@@ -280,6 +280,67 @@ const words: Later = {
     link: 'poursuit la chaîne',
     tied: 'liée à une autre',
   },
+  password: {
+    thinking: (left) =>
+      left === 1 ? 'Plus qu’un seul code possible' : `Encore ${count(left)} codes possibles`,
+    takes: (slots) => `Il faut ${slots} jeux différents.`,
+    tried: 'Celui-là, tu l’as déjà essayé.',
+    trying: (won, of) => `${won} grilles gagnées sur ${of}`,
+    opened: (guesses) =>
+      guesses === 1
+        ? 'Ouverte du premier coup. Le talent, rien d’autre !'
+        : `Ouverte en ${guesses} essais !`,
+    stamp: 'Ouverte',
+    try: 'Essayer',
+    next: 'Autre serrure',
+    slots: 'Ton essai',
+    slot: (number, game) => `Case ${number} : ${game}`,
+    empty: 'vide',
+    help: (game) => `${game}, encore en jeu. Aller aider`,
+    won: (game) => `${game}, gagné`,
+    shelf: 'Jeux',
+    past: 'Essais précédents',
+    guess: (games, right, near) =>
+      `${games.join(', ')} : ${right} à la bonne place, ${near} à la mauvaise`,
+    breaker: 'Décodeur',
+    skills: {
+      careless: 'Se souvient de ses deux derniers essais. Étudier les sudokus l’aiderait.',
+      careful: 'Se souvient de chaque essai. Étudier les sudokus l’aiderait à anticiper.',
+      clever: 'Se souvient de chaque essai et anticipe.',
+    },
+    par: (guesses) => ({
+      label: `Par : ${guesses} essais`,
+      about:
+        'Moins d’essais, et il y a plus derrière la serrure, jusqu’au double. Plus d’essais, et il y a moins, jusqu’à la moitié.',
+    }),
+    alone: {
+      label: 'Sans aide : ×4',
+      about:
+        'Ouvre une serrure avant que le décodeur n’essaie quoi que ce soit, et il y a quatre fois plus derrière.',
+    },
+    behind: 'Derrière la serrure',
+    files: 'Fichiers',
+    skies: {
+      clear: 'ciel clair',
+      cloudy: 'nuageux',
+      lightRain: 'pluie fine',
+      rain: 'pluie',
+      storm: 'orage',
+      fog: 'brouillard',
+      wind: 'vent fort',
+      snow: 'neige',
+    },
+    file: (degrees, sky, read) => `06:00. ${degrees}°, ${sky}. Lu à ${read}.`,
+    more: (locks) =>
+      locks === 1
+        ? 'Un autre attend derrière la prochaine serrure.'
+        : `Encore ${locks} serrures avant le suivant.`,
+    wants: {
+      playing: 'Le mot de passe attend cette grille',
+      won: 'Le mot de passe a sa grille d’ici',
+      idle: 'Le mot de passe n’a besoin de rien ici',
+    },
+  },
   hooks: {
     heading: 'Hooks',
     about: 'Ce que fait un hook peut en déclencher un autre.',

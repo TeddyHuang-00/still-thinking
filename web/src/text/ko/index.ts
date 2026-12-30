@@ -1,3 +1,4 @@
+import type { Play } from '../../engine/games'
 import type { GameId, SaveProblem, Upgrade } from '../../engine/protocol'
 import type { Effect, Sold, Text } from '../en'
 import { amount, count, duration, price, times } from '../format'
@@ -613,7 +614,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
 }
 
-const games: Record<GameId, string> = {
+const games: Record<Play, string> = {
   mines: '지뢰 찾기',
   merge: '2048',
   tower: '하노이',
@@ -622,9 +623,10 @@ const games: Record<GameId, string> = {
   pipes: '파이프',
   nonogram: '노노그램',
   arrows: '화살표',
+  password: '비밀번호',
 }
 
-const places: Record<GameId, string> = {
+const places: Record<Play, string> = {
   mines: '채석장',
   merge: '제련소',
   tower: '반도체 공장',
@@ -633,6 +635,7 @@ const places: Record<GameId, string> = {
   pipes: '교환국',
   nonogram: '암실',
   arrows: '관제실',
+  password: '기록실',
 }
 
 /** Why a save can't be opened. */
@@ -880,6 +883,27 @@ const words: Text = {
         ['N', '새 판'],
       ],
       touch: [['탭', '날리기']],
+    },
+    password: {
+      cards: [
+        '비밀번호는 게임의 순서예요. 같은 게임은 두 번 나오지 않아요.',
+        '고른 게임이 모두 한 판씩 이겨야 자물쇠가 입을 열어요. 거들어도 돼요.',
+        '점은 게임도 자리도 맞음. 고리는 게임만 맞고 자리는 틀림.',
+      ],
+      mouse: [
+        ['클릭', '칸을 고르고 게임 고르기'],
+        ['드래그', '게임 옮기기'],
+        ['판 클릭', '가서 거들기'],
+      ],
+      keys: [
+        ['1–8', '게임 넣기'],
+        ['←→', '칸 고르기'],
+        ['Enter', '시도'],
+      ],
+      touch: [
+        ['탭', '칸을 고르고 게임 고르기'],
+        ['판 탭', '가서 거들기'],
+      ],
     },
   },
   tip: {

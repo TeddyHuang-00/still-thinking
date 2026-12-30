@@ -5,7 +5,7 @@
   import type { Stock } from '../../engine/protocol'
   import { text } from '../../text'
   import { studio } from '../../text/studio'
-  import type { PageId } from '../../ui/Nav.svelte'
+  import type { PageId } from '../../engine/games'
   import StockBar from '../../ui/StockBar.svelte'
   import { itsName } from '../hosted/chosen'
   import Chat from './Chat.svelte'

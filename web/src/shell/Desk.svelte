@@ -19,12 +19,13 @@
     notes,
     bots,
     shop,
+    found,
   }: DeskProps = $props()
 </script>
 
-{#snippet pane(name: string, content: Snippet, more?: string)}
+{#snippet pane(name: string, content: Snippet, more?: string, title = name)}
   <div class={['pane', name, more]}>
-    <span class="title" aria-hidden="true">{name}</span>
+    <span class="title" aria-hidden="true">{title}</span>
     <div class="in">{@render content()}</div>
   </div>
 {/snippet}
@@ -53,7 +54,7 @@
   </div>
   {@render pane('controls', controls)}
   {@render pane('notes', notes)}
-  {@render pane('shop', shop)}
+  {@render pane('shop', shop, found && 'titled', found && 'files')}
 </section>
 
 <style>

@@ -1,6 +1,7 @@
 /** Finds out what there is to hear, by comparing the game before and after. */
 import { games } from '../engine/games'
-import type { GameId, View } from '../engine/protocol'
+import type { Play } from '../engine/games'
+import type { View } from '../engine/protocol'
 import type { Effect } from './effects'
 
 export interface Cue {
@@ -25,7 +26,7 @@ const HIGHEST = 15
 /** Compares one board with what became of it. Nothing is said about new boards. */
 type Listen<Desk> = (before: Desk, after: Desk, hear: Hear) => void
 
-const listeners: { [Game in GameId]: Listen<NonNullable<View[Game]>> } = {
+const listeners: { [Game in Play]: Listen<NonNullable<View[Game]>> } = {
   mines(before, after, hear) {
     if (after.number !== before.number) return hear('deal')
     if (after.status === 'lost' && before.status !== 'lost') return hear('boom')
@@ -124,6 +125,19 @@ const listeners: { [Game in GameId]: Listen<NonNullable<View[Game]>> } = {
     if (gone(after) > gone(before)) return hear('launch', after.chain)
     if (after.bumps > before.bumps) hear(after.chain < before.chain ? 'snap' : 'bump')
   },
+
+  password(before, after, hear) {
+    if (after.prize && !before.prize) return hear('win', after.slots.length)
+    if (after.prize) return
+    if (before.prize) return hear('deal')
+    if (after.guesses.length > before.guesses.length) {
+      return hear('line', 1 + after.guesses.at(-1)!.right)
+    }
+    const won = ({ won }: typeof after) => won?.filter(Boolean).length ?? 0
+    if (won(after) > won(before)) return hear('write', won(after))
+    const at = after.slots.findIndex((game, at) => game && game !== before.slots[at])
+    if (at >= 0) hear('drop', at + 1)
+  },
 }
 
 const gather = (listen: (hear: Hear) => void): Cue[] => {
@@ -133,7 +147,7 @@ const gather = (listen: (hear: Hear) => void): Cue[] => {
 }
 
 /** What happened on the board of a game. */
-export const onBoard = (game: GameId, before: View, after: View): Cue[] =>
+export const onBoard = (game: Play, before: View, after: View): Cue[] =>
   gather((hear) => {
     const [was, is] = [before[game], after[game]]
     if (!was || !is || was === is) return

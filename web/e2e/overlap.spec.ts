@@ -27,7 +27,7 @@ function owning(name: string, ...amounts: number[]) {
 }
 
 /** A game with a lot on offer and nothing to pay for it, so that every wait is long. */
-const poor = () => owning('v6-second-volume', 1000)
+const poor = () => owning('v7-second-volume', 1000)
 
 for (const theme of looks)
   for (const path of ['/', '/zh/', '/de/'])
@@ -70,7 +70,7 @@ for (const theme of looks)
 // The languages with the longest names for large numbers
 for (const theme of looks)
   for (const path of ['/zh/', '/de/'])
-    for (const save of ['v6', 'v6-second-volume'])
+    for (const save of ['v7', 'v7-second-volume'])
       test(`amounts stay in their places, ${theme} ${path} ${save}`, async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 })
         await open(page, `${path}?theme=${theme}`, {

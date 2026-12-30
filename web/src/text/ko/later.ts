@@ -248,6 +248,62 @@ const words: Later = {
     link: '연쇄가 이어짐',
     tied: '다른 화살표와 묶임',
   },
+  password: {
+    thinking: (left) => (left === 1 ? '남은 가능성은 하나' : `남은 가능성 ${count(left)}가지`),
+    takes: (slots) => `서로 다른 게임 ${slots}개가 필요해요.`,
+    tried: '이미 시도한 순서예요.',
+    trying: (won, of) => `${of}판 중 ${won}판 승리`,
+    opened: (guesses) =>
+      guesses === 1 ? '한 번에 열렸어요. 순전히 실력이죠!' : `${guesses}번 만에 열렸어요!`,
+    stamp: '열림',
+    try: '시도하기',
+    next: '다음 자물쇠',
+    slots: '이번 추측',
+    slot: (number, game) => `${number}번 칸: ${game}`,
+    empty: '비어 있음',
+    help: (game) => `${game}, 아직 진행 중. 가서 거들기`,
+    won: (game) => `${game}, 승리`,
+    shelf: '게임',
+    past: '지난 추측',
+    guess: (games, right, near) =>
+      `${games.join(', ')}: 자리까지 맞음 ${right}, 자리만 틀림 ${near}`,
+    breaker: '해독기',
+    skills: {
+      careless: '최근 두 번만 기억해요. 스도쿠 연구가 도움이 돼요.',
+      careful: '모든 추측을 기억해요. 스도쿠를 연구하면 앞도 내다봐요.',
+      clever: '모든 추측을 기억하고 앞도 내다봐요.',
+    },
+    par: (guesses) => ({
+      label: `기준: ${guesses}번`,
+      about: '적게 추측할수록 안에 든 것이 많아져 최대 두 배. 많이 할수록 줄어 최소 절반이에요.',
+    }),
+    alone: {
+      label: '도움 없이: ×4',
+      about: '해독기가 손대기 전에 자물쇠를 열면 안에 든 것이 네 배예요.',
+    },
+    behind: '자물쇠 안',
+    files: '파일',
+    skies: {
+      clear: '맑음',
+      cloudy: '흐림',
+      lightRain: '약한 비',
+      rain: '비',
+      storm: '뇌우',
+      fog: '안개',
+      wind: '강풍',
+      snow: '눈',
+    },
+    file: (degrees, sky, read) => `06:00. ${degrees}°, ${sky}. ${read} 읽음.`,
+    more: (locks) =>
+      locks === 1
+        ? '다음 자물쇠 안에 하나 더 있어요.'
+        : `자물쇠 ${locks}개를 더 열면 하나 더 있어요.`,
+    wants: {
+      playing: '비밀번호가 이 판을 기다려요',
+      won: '비밀번호가 여기 한 판을 챙겼어요',
+      idle: '비밀번호는 여기에 볼일이 없어요',
+    },
+  },
   hooks: {
     heading: '훅',
     about: '훅 하나가 한 일이 다음 훅을 깨울 수 있어요.',

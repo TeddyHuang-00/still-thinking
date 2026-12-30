@@ -1,3 +1,4 @@
+import type { Play } from '../../engine/games'
 import type { GameId, SaveProblem, Upgrade } from '../../engine/protocol'
 import { amount, count, duration, english, price, times } from '../format'
 
@@ -652,7 +653,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
 }
 
-const games: Record<GameId, string> = {
+const games: Record<Play, string> = {
   mines: 'Minesweeper',
   merge: '2048',
   tower: 'Hanoi',
@@ -661,10 +662,11 @@ const games: Record<GameId, string> = {
   pipes: 'Pipes',
   nonogram: 'Nonogram',
   arrows: 'Arrows',
+  password: 'Password',
 }
 
 /** Where each game is played, as far as anybody can tell. */
-const places: Record<GameId, string> = {
+const places: Record<Play, string> = {
   mines: 'Quarry',
   merge: 'Refinery',
   tower: 'Fab',
@@ -673,6 +675,7 @@ const places: Record<GameId, string> = {
   pipes: 'Switchboard',
   nonogram: 'Darkroom',
   arrows: 'Control room',
+  password: 'Archive',
 }
 
 /** Why a save can't be opened. */
@@ -755,7 +758,7 @@ const words = {
     failed: 'The theme didn’t arrive. Are you offline?',
   },
   games,
-  place: (game: GameId, number: number) => `${places[game]} #${number}`,
+  place: (game: Play, number: number) => `${places[game]} #${number}`,
   /** Leads up to a sentence about something. */
   lead: (name: string) => `${name}. `,
   /** A name in the middle of a line. German has capitals there, too. */
@@ -942,7 +945,28 @@ const words = {
       ],
       touch: [['Tap', 'send off']],
     },
-  } satisfies { open: string; close: string; tools: string } & Record<GameId, HowTo>,
+    password: {
+      cards: [
+        'The password is an order of games. None of them is in it twice.',
+        'The lock says nothing until every game in your guess has won a board. Feel free to help.',
+        'A dot: right game, right slot. A ring: right game, wrong slot.',
+      ],
+      mouse: [
+        ['Click', 'pick a slot, then a game'],
+        ['Drag', 'move a game'],
+        ['Click a board', 'go there and help'],
+      ],
+      keys: [
+        ['1–8', 'put in a game'],
+        ['←→', 'pick a slot'],
+        ['Enter', 'try it'],
+      ],
+      touch: [
+        ['Tap', 'pick a slot, then a game'],
+        ['Tap a board', 'go there and help'],
+      ],
+    },
+  } satisfies { open: string; close: string; tools: string } & Record<Play, HowTo>,
   tip: {
     close: 'Got it',
     places: {

@@ -1,4 +1,12 @@
-import type { HookEffect, HookEvent, Perk, SetView, Talent, Upgrade } from '../../engine/protocol'
+import type {
+  HookEffect,
+  HookEvent,
+  Perk,
+  SetView,
+  Skill,
+  Talent,
+  Upgrade,
+} from '../../engine/protocol'
 import { multiplies, type Effect } from '.'
 import { count, duration, price, times } from '../format'
 
@@ -241,6 +249,64 @@ const words = {
     free: 'the way is clear',
     link: 'carries on the chain',
     tied: 'tied to another',
+  },
+  password: {
+    thinking: (left: number) =>
+      left === 1 ? 'Only 1 code can still be right' : `${count(left)} codes can still be right`,
+    takes: (slots: number) => `It takes ${slots} different games.`,
+    tried: 'You have tried that one already.',
+    trying: (won: number, of: number) => `${won} of ${of} boards won`,
+    opened: (guesses: number) =>
+      guesses === 1 ? 'Open after 1 guess. Pure skill!' : `Open after ${guesses} guesses!`,
+    stamp: 'Open',
+    try: 'Try it',
+    next: 'Next lock',
+    slots: 'Your guess',
+    slot: (number: number, game: string) => `Slot ${number}: ${game}`,
+    empty: 'empty',
+    help: (game: string) => `${game}, still playing. Go and help`,
+    won: (game: string) => `${game}, won`,
+    shelf: 'Games',
+    past: 'Earlier guesses',
+    guess: (games: string[], right: number, near: number) =>
+      `${games.join(', ')}: ${right} in the right slot, ${near} in the wrong one`,
+    breaker: 'Codebreaker',
+    skills: {
+      careless: 'Remembers its last two guesses. Sudoku research would help.',
+      careful: 'Remembers every guess. Sudoku research would help it think ahead.',
+      clever: 'Remembers every guess, and thinks ahead.',
+    } satisfies Record<Skill, string>,
+    par: (guesses: number) => ({
+      label: `Par: ${guesses} guesses`,
+      about:
+        'Fewer guesses mean more behind the lock, up to twice as much. More mean less, down to half.',
+    }),
+    alone: {
+      label: 'No help: ×4',
+      about:
+        'Crack a lock before the codebreaker tries anything on it, and there is four times as much behind it.',
+    },
+    behind: 'Behind the lock',
+    files: 'Files',
+    skies: {
+      clear: 'clear',
+      cloudy: 'cloudy',
+      lightRain: 'light rain',
+      rain: 'rain',
+      storm: 'thunderstorm',
+      fog: 'fog',
+      wind: 'strong wind',
+      snow: 'snow',
+    },
+    file: (degrees: number, sky: string, read: string) =>
+      `06:00. ${degrees}°, ${sky}. Read ${read}.`,
+    more: (locks: number) =>
+      locks === 1 ? 'Another one is behind the next lock.' : `Another one is ${locks} locks away.`,
+    wants: {
+      playing: 'The password is waiting for this board',
+      won: 'The password has its board from here',
+      idle: 'The password needs nothing from here',
+    },
   },
   hooks: {
     heading: 'Hooks',

@@ -1,5 +1,5 @@
 /** Plays the music bar after bar, and every sound effect. Fetched when first needed. */
-import { games } from '../engine/games'
+import { games, isGame } from '../engine/games'
 import type { View } from '../engine/protocol'
 import { Chip, type Blip, type Wave } from './chip'
 import { around, onBoard, type Cue } from './cues'
@@ -181,8 +181,7 @@ export class Band {
       ({ upgrade, level }) => upgrade === `${page}Helper` && level > 0,
     )
     const byHand =
-      !copilot ||
-      !after.helping[games.indexOf(page)] ||
+      !(isGame(page) ? copilot && after.helping[games.indexOf(page)] : after[page]?.alone) ||
       since < (page === 'snake' ? BY_HAND_SNAKE_MS : BY_HAND_MS)
     for (const cue of onBoard(page, before, after)) {
       if (byHand) this.play(cue.effect, cue.size)

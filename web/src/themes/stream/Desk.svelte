@@ -19,6 +19,7 @@
     notes,
     bots,
     shop,
+    found,
   }: DeskProps = $props()
 </script>
 
@@ -49,8 +50,8 @@
     </div>
     <div class={['sheet', 'bots', { plugged }]}>{@render bots()}</div>
   </div>
-  <div class="shop">
-    <Window kind="gifts" title={studio.gifts}>
+  <div class={['shop', { titled: found }]}>
+    <Window kind="gifts" title={found ?? studio.gifts}>
       <div class="goods">{@render shop()}</div>
     </Window>
   </div>
@@ -160,7 +161,7 @@
   /* Only what is there: the first board has none of this yet. */
   .notes:not(:has(:global(:is(button, li)))),
   .bots:not(:has(:global(:is(canvas, button, p)))),
-  .shop:not(:has(.goods :global(button))) {
+  .shop:not(:has(.goods :global(:is(button, section)))) {
     display: none;
   }
 
@@ -193,7 +194,7 @@
       grid-template-columns: minmax(0, 1fr) 20.5rem;
     }
 
-    section:not(:has(.goods :global(button))) {
+    section:not(:has(.goods :global(:is(button, section)))) {
       grid-template-columns: minmax(0, 1fr);
     }
   }

@@ -181,7 +181,17 @@ export async function open(page: Page, path = '/', start: Start = {}) {
   await page.addInitScript(() => {
     localStorage.setItem(
       'still-thinking:met',
-      JSON.stringify(['mines', 'merge', 'tower', 'snake', 'sudoku', 'pipes', 'nonogram', 'arrows']),
+      JSON.stringify([
+        'mines',
+        'merge',
+        'tower',
+        'snake',
+        'sudoku',
+        'pipes',
+        'nonogram',
+        'arrows',
+        'password',
+      ]),
     )
   })
   // A tab that has been here before would go on where it was.
@@ -212,7 +222,7 @@ export const visit = (page: Page, path: string) => arrive(page, () => page.goto(
 
 /** One of the saves that the engine is tested with. */
 function sample(name = '') {
-  const path = join(import.meta.dirname, `../../crates/engine/tests/saves/v6${name}.json`)
+  const path = join(import.meta.dirname, `../../crates/engine/tests/saves/v7${name}.json`)
   return JSON.parse(readFileSync(path, 'utf8'))
 }
 
@@ -329,6 +339,15 @@ export function busyGame({
   pipes.rubber = owned?.pipesRubber ?? 0
   nonogram.erasers = owned?.nonogramEraser ?? 0
   nonogram.rollers = owned?.nonogramRoller ?? 0
+  return pack(save)
+}
+
+/** A lock with this state, in a game where agents play everything that it needs. */
+export function locked(desk: Record<string, unknown> = {}): string {
+  const save = sample('-guests')
+  save.game.clock = NOW
+  save.game.feats.got.push('reskin')
+  Object.assign(save.game.password, { alone: false, guesses: [], won: null }, desk)
   return pack(save)
 }
 

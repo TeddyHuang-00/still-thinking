@@ -2,11 +2,11 @@
   import type { Snippet } from 'svelte'
   import { tick } from 'svelte'
   import { engine } from '../engine/client.svelte'
-  import type { GameId } from '../engine/protocol'
+  import type { Play } from '../engine/games'
   import { column } from './cells'
 
   /** Writes beside a board how its columns and rows are called. */
-  let { game, children }: { game: GameId; children: Snippet } = $props()
+  let { game, children }: { game: Play; children: Snippet } = $props()
 
   interface Mark {
     name: string

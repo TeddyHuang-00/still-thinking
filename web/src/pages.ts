@@ -1,7 +1,7 @@
 import type { Component } from 'svelte'
 import { speech } from './text/speech.svelte'
 import { needIcons } from './ui/icons'
-import type { PageId } from './ui/Nav.svelte'
+import type { PageId } from './engine/games'
 
 /** The pages that nobody needs in the first minutes, so that the game starts quickly. */
 const later = {
@@ -12,6 +12,7 @@ const later = {
   pipes: () => import('./games/pipes/Pipes.svelte'),
   nonogram: () => import('./games/nonogram/Nonogram.svelte'),
   arrows: () => import('./games/arrows/Arrows.svelte'),
+  password: () => import('./games/password/Password.svelte'),
   progress: () => import('./ui/Progress.svelte'),
 } satisfies Record<Exclude<PageId, 'mines'>, () => Promise<{ default: Component }>>
 

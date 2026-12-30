@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { games } from '../../engine/games'
+  import { games, guests } from '../../engine/games'
   import { text } from '../../text'
   import { tale } from '../../text/tale'
   import { settle } from '../../ui/settle'
@@ -27,7 +27,7 @@
   <div class="middle">
     <div class="sheet play">
       <div class="title">
-        <small>{tale.chapter(games.indexOf(game) + 1)}</small>
+        <small>{tale.chapter([...games, ...guests].indexOf(game) + 1)}</small>
         <h2 {id}>{name}</h2>
         <span class="place">{place}</span>
         <button
@@ -168,7 +168,7 @@
   /* Only what is there: the first board has none of this yet. */
   .notes:not(:has(:global(:is(button, li)))),
   .bots:not(:has(:global(:is(canvas, button, p)))),
-  .shop:not(:has(:global(button))) {
+  .shop:not(:has(:global(:is(button, section)))) {
     display: none;
   }
 
@@ -215,7 +215,7 @@
       grid-template-columns: minmax(0, 1fr) 20.5rem;
     }
 
-    section:not(:has(.shop :global(button))) {
+    section:not(:has(.shop :global(:is(button, section)))) {
       grid-template-columns: minmax(0, 1fr);
     }
   }

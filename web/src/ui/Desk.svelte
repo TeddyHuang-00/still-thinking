@@ -134,6 +134,7 @@
       <beside.Surge {game} surge={engine.power.surge} />
     {/if}
   {/if}
+  {#if engine.password && beside.Wanted}<beside.Wanted {game} view={engine.password} />{/if}
   <Chips chips={notes} label={text.games[game]} />
 {/snippet}
 

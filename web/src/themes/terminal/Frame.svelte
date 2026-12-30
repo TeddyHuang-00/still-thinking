@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { accentOf, isGame } from '../../engine/games'
   import { untrack } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
   import { MediaQuery } from 'svelte/reactivity'
@@ -65,7 +66,7 @@
 
 <div
   class={['window', { gone: stage.gone }]}
-  style:--tint="var(--{page === 'progress' ? 'sudoku' : page}-accent)"
+  style:--tint="var(--{isGame(page) ? page : 'sudoku'}-accent)"
 >
   <header class={{ many: pages.length > 8, scrolled: scrollY > 4 }}>
     <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -77,7 +78,7 @@
             type="button"
             aria-current={id === page ? 'page' : undefined}
             title={id === page ? undefined : name}
-            style:--accent={id === 'progress' ? 'var(--text)' : `var(--${id}-accent)`}
+            style:--accent={accentOf(id)}
             onclick={() => onturn(id)}
           >
             {#if id === page}<span class="lens" bind:this={lens} {@attach slide}></span>{/if}

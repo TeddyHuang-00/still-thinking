@@ -8,11 +8,12 @@
 
   /** Panes are called differently in the two families of palettes. */
   type Pane = keyof MenuWords['looks']['editor']['panes']
-  let { view, inIslands = view }: { view: Pane; inIslands?: Pane } = $props()
+  let { view, inIslands = view, title }: { view: Pane; inIslands?: Pane; title?: string } = $props()
 
   const open = $derived(views.isOpen(view))
   const name = $derived(
-    menuWords.looks.editor.panes[appearance.option('style') === 'islands' ? inIslands : view],
+    title ??
+      menuWords.looks.editor.panes[appearance.option('style') === 'islands' ? inIslands : view],
   )
 </script>
 

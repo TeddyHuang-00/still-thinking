@@ -1,3 +1,4 @@
+import type { Play } from './games'
 import { untrack } from 'svelte'
 import type {
   Absence,
@@ -5,7 +6,6 @@ import type {
   ExportReply,
   Feat,
   FileState,
-  GameId,
   ImportReply,
   RecordsView,
   Request,
@@ -42,6 +42,7 @@ class EngineClient {
   pipes = $derived(this.view?.pipes)
   nonogram = $derived(this.view?.nonogram)
   arrows = $derived(this.view?.arrows)
+  password = $derived(this.view?.password)
   hooks = $derived(this.view?.hooks)
   gallery = $derived(this.view?.gallery)
   volume = $derived(this.view?.volume)
@@ -124,12 +125,12 @@ class EngineClient {
     if (feats && !feats.got.includes(feat)) this.#send({ type: 'act', action: { achieve: feat } })
   }
 
-  isOpen(game: GameId): boolean {
+  isOpen(game: Play): boolean {
     return Boolean(this[game])
   }
 
   /** Whether another rule goes for a game in this volume. */
-  isTwisted(game: GameId): boolean {
+  isTwisted(game: Play): boolean {
     return this.volume?.twist === game
   }
 
