@@ -82,6 +82,12 @@ jobs:
           path: web/node_modules/.cache/fonts
           key: fonts-${{ hashFiles('web/fonts.ts', 'web/pnpm-lock.yaml', 'web/src/text/**', 'web/src/releases/**') }}
           restore-keys: fonts-
+      # The same for the pictures of the hosts.
+      - uses: actions/cache@v6.1.0
+        with:
+          path: web/node_modules/.cache/pictures
+          key: pictures-${{ hashFiles('web/pictures.ts', 'web/pnpm-lock.yaml', 'web/src/cast/art/**') }}
+          restore-keys: pictures-
       - run: pnpm build
       - run: pnpm check
       - run: pnpm test

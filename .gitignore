@@ -3,6 +3,7 @@ node_modules
 dist
 /web/src/engine/pkg
 /web/src/themes/*/fonts
+/web/src/cast/pictures
 /web/test-results
 /web/playwright-report
 .DS_Store

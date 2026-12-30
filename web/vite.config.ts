@@ -4,6 +4,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { fonts } from './fonts.ts'
+import { pictures } from './pictures.ts'
 
 /** The state of the source that a build comes from. */
 function commit(): string {
@@ -39,7 +40,7 @@ export default defineConfig({
       },
     },
   },
-  plugins: [fonts(), svelte(), signed],
+  plugins: [fonts(), pictures(), svelte(), signed],
   worker: { format: 'es' },
   test: { include: ['src/**/*.test.ts'] },
 })

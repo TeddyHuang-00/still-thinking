@@ -1,5 +1,6 @@
 dist
 src/themes/*/fonts
+src/cast/pictures
 pnpm-lock.yaml
 src/engine/pkg
 test-results

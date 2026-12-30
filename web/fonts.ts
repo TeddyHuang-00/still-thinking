@@ -3,19 +3,14 @@
  * with. They are made from the texts whenever the game is built, and again while somebody
  * changes a text. The licence of all fonts allows this, and stays with the copies.
  */
-import { createHash, randomUUID } from 'node:crypto'
-import { globSync, readFileSync } from 'node:fs'
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { dirname, relative } from 'node:path'
+import { globSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import subsetFont from 'subset-font'
-import { runnerImport, type Plugin } from 'vite'
+import { runnerImport } from 'vite'
+import { at, making, read, Store, versionOf, web, write } from './making.ts'
 
 type Options = NonNullable<Parameters<typeof subsetFont>[2]>
-
-const web = new URL('.', import.meta.url)
-const at = (path: string) => new URL(path, web)
-const read = (path: string) => readFileSync(at(path), 'utf8')
 
 /** Everything that the fonts depend on. */
 const INPUTS = ['src/text/*/*.ts', 'src/text/speech.svelte.ts', 'src/releases/*/news.ts']
@@ -108,26 +103,7 @@ function captions(texts: Texts): string[] {
 
 /** Where a font says who made it and how it is licensed. */
 const COPYRIGHT_AND_LICENCE = [0, 13, 14]
-const CACHE = 'node_modules/.cache/fonts/'
-
-const hashOf = (...parts: unknown[]) =>
-  createHash('sha256').update(JSON.stringify(parts)).digest('hex').slice(0, 32)
-
-const versionOf = (name: string) =>
-  (JSON.parse(read(`node_modules/${name}/package.json`)) as { version: string }).version
-
-/** Others may read the same file, or make it at the same time. */
-async function write(path: string, content: Buffer | string) {
-  const old = await readFile(at(path)).catch(() => undefined)
-  if (old?.equals(Buffer.from(content))) return
-  await mkdir(at(dirname(path)), { recursive: true })
-  const draft = at(`${path}.${randomUUID()}`)
-  await writeFile(draft, content)
-  await rename(draft, at(path))
-}
-
-/** The copies that this version of the texts needs. */
-const used = new Set<string>()
+const store = new Store('fonts', 'woff2')
 
 /**
  * Makes a small copy of a font, unless there is one from before. Each has a hash of its own, so
@@ -141,13 +117,9 @@ async function copy(path: string, source: string, letters: string, some: Options
   }
   const [scope, name] = source.split('/')
   const versions = [versionOf(`${scope}/${name}`), versionOf('subset-font')]
-  const cached = `${CACHE}${hashOf(source, versions, letters, options)}.woff2`
-  used.add(cached)
-  let small: Buffer | undefined = await readFile(at(cached)).catch(() => undefined)
-  if (!small) {
-    small = await subsetFont(await readFile(at(`node_modules/${source}`)), letters, options)
-    await write(cached, small)
-  }
+  const small = await store.get([source, versions, letters, options], async () =>
+    subsetFont(await readFile(at(`node_modules/${source}`)), letters, options),
+  )
   await write(`src/themes/${path}.woff2`, small)
 }
 
@@ -301,24 +273,8 @@ async function shared() {
   ])
 }
 
-/** Makes whatever is missing, which is nothing if no text has needed another letter. */
-async function make() {
-  used.clear()
-  await Promise.all([shared(), ...(['zh', 'ja', 'ko'] as const).map(lettered)])
-  const old = globSync(`${CACHE}*.woff2`, { cwd: web }).filter((path) => !used.has(path))
-  await Promise.all(old.map((path) => rm(at(path), { force: true })))
-}
-
-export const fonts = (): Plugin => ({
-  name: 'fonts',
-  async config(_, { isPreview }) {
-    if (!isPreview) await make()
-  },
-  configureServer({ watcher, config }) {
-    let last = Promise.resolve()
-    watcher.on('change', (path) => {
-      if (!inputs().includes(relative(web.pathname, path))) return
-      last = last.then(make).catch((error: Error) => config.logger.error(error.message))
-    })
-  },
-})
+export const fonts = () =>
+  making('fonts', inputs, async () => {
+    await Promise.all([shared(), ...(['zh', 'ja', 'ko'] as const).map(lettered)])
+    await store.tidy()
+  })
