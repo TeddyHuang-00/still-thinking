@@ -6,12 +6,14 @@ import type { Later } from './en/later'
 import type { MenuWords } from './en/menu'
 import type { ShellWords } from './en/shell'
 import type { StudioWords } from './en/studio'
+import type { TaleWords } from './en/tale'
 import { setLanguage } from './format'
 import { setLater } from './later'
 import { setMenuWords } from './menu'
 import { plainly, type Instead, type Plain, type Word } from './plain'
 import { setShellWords } from './shell'
 import { setStudio } from './studio'
+import { setTale } from './tale'
 
 /** Every language by its own name. To add one, name it here and give it a folder. */
 export const languages = {
@@ -110,6 +112,10 @@ const parts = {
   studio: source(
     setStudio,
     file('studio', import.meta.glob<StudioWords>('./*/studio.ts', { import: 'default' })),
+  ),
+  tale: source(
+    setTale,
+    file('tale', import.meta.glob<TaleWords>('./*/tale.ts', { import: 'default' })),
   ),
 }
 

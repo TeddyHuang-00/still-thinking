@@ -24,6 +24,10 @@ export const themes = {
     Promise.all([import('./stream'), speech.need('studio'), speech.need('menu')]).then(
       ([module]) => module.default,
     ),
+  novel: () =>
+    Promise.all([import('./novel'), speech.need('tale'), speech.need('menu')]).then(
+      ([module]) => module.default,
+    ),
   plain: () => import('./plain').then((module) => module.default),
 } satisfies Record<string, () => Promise<Theme>>
 
@@ -40,6 +44,7 @@ export const offered = [
   'toybox',
   'film',
   'stream',
+  'novel',
 ] as const satisfies ThemeId[]
 
 export type Offered = (typeof offered)[number]

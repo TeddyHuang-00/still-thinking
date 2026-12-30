@@ -6,6 +6,8 @@ declare module 'subset-font' {
     variationAxes?: Record<string, number | { min: number; max: number }>
     /** Leaves out what letters may be replaced by, such as fractions. */
     noLayoutClosure?: boolean
+    /** What letters may do, if not everything that the font knows. */
+    keepFeatures?: string[]
   }
   export default function subsetFont(
     font: Buffer,

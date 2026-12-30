@@ -154,6 +154,23 @@ test('everything can be read on the keys of a streamer', async () => {
   }
 })
 
+test('everything can be read on the plates of a novel', async () => {
+  const { palettes, styles } = await themes.novel!()
+  for (const { own, surface, background, text, textSoft } of [
+    palettes,
+    ...Object.values(styles!),
+  ].flatMap(Object.values)) {
+    for (const ground of [surface, background, own['--slot']]) {
+      for (const ink of [text, textSoft, own['--gold-ink']]) {
+        expect(contrast(ink, ground), `${ink} on ${ground}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+    expect(contrast(own['--host-ink'], surface)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(own['--on-host'], own['--host'])).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(own['--on-second'], own['--second'])).toBeGreaterThanOrEqual(4.5)
+  }
+})
+
 test('nothing else takes the names of the variables that themes set', async () => {
   const theme = await themes.book!()
   const names = Object.keys(cssVariables(theme, Object.values(theme.palettes)[0]!, 'en'))
@@ -171,7 +188,7 @@ test('what a theme says for itself wins over what it shares, in any order', () =
   // A build may load the two files in another order than they are named in.
   const shared = readFileSync(join(import.meta.dirname, 'cosy/look.css'), 'utf8')
   const sharing = [...shared.matchAll(/data-theme='(\w+)'/g)].map(([, id]) => id!)
-  expect(sharing).toContain('stream')
+  expect(sharing).toEqual(expect.arrayContaining(['stream', 'novel']))
   for (const id of new Set(sharing)) {
     const folder = join(import.meta.dirname, id)
     for (const file of readdirSync(folder).filter((name) => /\.(css|svelte)$/.test(name))) {

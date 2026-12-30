@@ -576,6 +576,12 @@ const stamps: Record<Feat, Stamp> = {
     how: 'Take the stream off the air.',
     quip: 'The picture was off. The microphone wasn’t.',
   },
+  silence: {
+    face: '...',
+    name: 'The third option',
+    how: 'Leave a question hanging.',
+    quip: 'Silence was an answer, too.',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -606,6 +612,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   lostMarbles: { hint: 'What lies on the table wants to play, too.', word: 'Rolling' },
   sayCheese: { hint: 'Somebody left something behind, and it is loaded.', word: 'Developing' },
   hotMic: { hint: 'What does a host say when nobody is watching?', word: 'Recording' },
+  silence: { hint: 'Not every question is in a hurry.', word: 'Silent' },
 }
 
 /** The words for achievements and statistics. */

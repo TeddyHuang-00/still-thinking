@@ -1,6 +1,27 @@
 import type { SaveProblem } from '../../engine/protocol'
 import { problems, type Control } from '.'
 
+/** They are in two themes. */
+const hosts = {
+  whale: 'Whale',
+  claudia: 'Claudia',
+  gipity: 'Gipity',
+  twin: 'Twin',
+  wen: 'Miss Wen',
+  moon: 'Moon',
+  axe: 'Axe',
+  fennec: 'Fennec',
+  ernestine: 'Ernestine',
+  sprout: 'Sprout',
+  conch: 'Conch',
+  gale: 'Gale',
+  bunny: 'Bunny',
+  woolly: 'Woolly',
+  noodle: 'Noodle',
+  callie: 'Callie',
+}
+const talk = { name: 'Talks', of: { chatty: 'Often', usual: 'Sometimes', quiet: 'Rarely' } }
+
 /** The words of the menu, of reports and news, and of what is about saves. */
 const words = {
   theme: 'Theme',
@@ -14,6 +35,7 @@ const words = {
     toybox: 'Toy box',
     film: 'Film',
     stream: 'Livestream',
+    novel: 'Visual novel',
     random: 'Random',
   },
   look: 'Colours',
@@ -135,29 +157,17 @@ const words = {
     stream: {
       palettes: { light: 'Day', dark: 'Night' },
       options: {
-        host: {
-          name: 'Host',
-          of: {
-            whale: 'Whale',
-            claudia: 'Claudia',
-            gipity: 'Gipity',
-            twin: 'Twin',
-            wen: 'Miss Wen',
-            moon: 'Moon',
-            axe: 'Axe',
-            fennec: 'Fennec',
-            ernestine: 'Ernestine',
-            sprout: 'Sprout',
-            conch: 'Conch',
-            gale: 'Gale',
-            bunny: 'Bunny',
-            woolly: 'Woolly',
-            noodle: 'Noodle',
-            callie: 'Callie',
-          },
-        },
-        talk: { name: 'Talks', of: { chatty: 'Often', usual: 'Sometimes', quiet: 'Rarely' } },
+        host: { name: 'Host', of: hosts },
+        talk,
         ticker: { name: 'Ticker' },
+      },
+    },
+    novel: {
+      palettes: { light: 'Day', dark: 'Night' },
+      options: {
+        host: { name: 'Companion', of: hosts },
+        talk,
+        paper: { name: 'Paper', of: { solid: 'Solid', sheer: 'Sheer' } },
       },
     },
   },

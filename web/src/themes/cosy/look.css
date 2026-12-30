@@ -10,7 +10,12 @@
  * --coin, --on-coin         a price that can be paid, with --coin-shadow
  * --round                   how round the corners of a sheet are, and --bend of a button
  */
-:root:is([data-theme='garden'], [data-theme='toybox'], [data-theme='stream']) {
+:root:is(
+  [data-theme='garden'],
+  [data-theme='toybox'],
+  [data-theme='stream'],
+  [data-theme='novel']
+) {
   & body {
     font-weight: 500;
   }

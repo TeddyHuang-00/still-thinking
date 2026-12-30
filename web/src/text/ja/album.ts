@@ -557,6 +557,12 @@ const stamps: Record<Feat, Stamp> = {
     how: '配信を止める。',
     quip: '映像は切れた。マイクは切れていない。',
   },
+  silence: {
+    face: '...',
+    name: '沈黙は金',
+    how: '質問にすぐ答えない。',
+    quip: '黙っているのも、答えのうち。',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -587,6 +593,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   lostMarbles: { hint: '机の上のものも遊びたがっている。', word: 'ころころ' },
   sayCheese: { hint: '誰かの忘れ物。フィルムが入ったままだ。', word: '現像' },
   hotMic: { hint: '誰も見ていないとき、配信者は何と言う？', word: '録画' },
+  silence: { hint: '急いで答えなくていい質問もある。', word: '沈黙' },
 }
 
 const words: Album = {

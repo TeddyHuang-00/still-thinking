@@ -563,6 +563,12 @@ const stamps: Record<Feat, Stamp> = {
     how: 'Coupe le direct.',
     quip: 'L’image était coupée. Le son, non.',
   },
+  silence: {
+    face: '...',
+    name: 'Qui ne dit mot',
+    how: 'Laisse une question en suspens.',
+    quip: 'Se taire, c’est aussi répondre.',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -593,6 +599,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   lostMarbles: { hint: 'Ce qui traîne sur la table veut jouer aussi.', word: 'Rolling' },
   sayCheese: { hint: 'Quelqu’un a oublié quelque chose, et c’est chargé.', word: 'Developing' },
   hotMic: { hint: 'Que dit-on face caméra quand personne ne regarde ?', word: 'Recording' },
+  silence: { hint: 'Toutes les questions ne sont pas pressées.', word: 'Silent' },
 }
 
 const words: Album = {

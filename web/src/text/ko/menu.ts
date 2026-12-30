@@ -5,6 +5,26 @@ const cursor = { name: '커서', of: { block: '블록', bar: '세로줄', unders
 const lightAndDark = { light: '밝게', dark: '어둡게' }
 const plainWords = { name: '쉬운 말' }
 
+const hosts = {
+  whale: '고래',
+  claudia: '클로디아',
+  gipity: '지피티',
+  twin: '쌍둥이',
+  wen: '미스 원',
+  moon: '달님',
+  axe: '액스',
+  fennec: '페넥',
+  ernestine: '어니스틴',
+  sprout: '새싹',
+  conch: '소라',
+  gale: '게일',
+  bunny: '토끼',
+  woolly: '복슬이',
+  noodle: '누들',
+  callie: '칼리오페',
+}
+const talk = { name: '말하는 빈도', of: { chatty: '자주', usual: '가끔', quiet: '드물게' } }
+
 const words: MenuWords = {
   theme: '테마',
   themes: {
@@ -17,6 +37,7 @@ const words: MenuWords = {
     toybox: '장난감 상자',
     film: '필름',
     stream: '라이브 방송',
+    novel: '비주얼 노벨',
     random: '랜덤',
   },
   look: '색상',
@@ -130,29 +151,17 @@ const words: MenuWords = {
     stream: {
       palettes: { light: '낮', dark: '밤' },
       options: {
-        host: {
-          name: '방송인',
-          of: {
-            whale: '고래',
-            claudia: '클로디아',
-            gipity: '지피티',
-            twin: '쌍둥이',
-            wen: '미스 원',
-            moon: '달님',
-            axe: '액스',
-            fennec: '페넥',
-            ernestine: '어니스틴',
-            sprout: '새싹',
-            conch: '소라',
-            gale: '게일',
-            bunny: '토끼',
-            woolly: '복슬이',
-            noodle: '누들',
-            callie: '칼리오페',
-          },
-        },
-        talk: { name: '말하는 빈도', of: { chatty: '자주', usual: '가끔', quiet: '드물게' } },
+        host: { name: '방송인', of: hosts },
+        talk,
         ticker: { name: '자막 띠' },
+      },
+    },
+    novel: {
+      palettes: { light: '낮', dark: '밤' },
+      options: {
+        host: { name: '등장인물', of: hosts },
+        talk,
+        paper: { name: '종이', of: { solid: '불투명', sheer: '반투명' } },
       },
     },
   },

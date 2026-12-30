@@ -5,11 +5,9 @@ import besleyAccents from './fonts/besley-accents.woff2?url'
 import besley from './fonts/besley.woff2?url'
 import franklinAccents from './fonts/libre-franklin-accents.woff2?url'
 import franklin from './fonts/libre-franklin.woff2?url'
-import mincho from './fonts/mincho-1.woff2?url'
-import myeongjo from './fonts/myeongjo-1.woff2?url'
-import song from './fonts/song-1.woff2?url'
 import type { Theme } from '../types'
 import Award from './Award.svelte'
+import { serifs } from './letters'
 import MergeTile from './MergeTile.svelte'
 import MinesCell from './MinesCell.svelte'
 import NonogramSquare from './NonogramSquare.svelte'
@@ -24,13 +22,13 @@ import TowerDisk from './TowerDisk.svelte'
 /** Where there is something beside the page. */
 const wide = new MediaQuery('(min-width: 72rem)')
 
+/** What some languages add to the letters of English. */
+const accents = [besleyAccents, franklinAccents]
+
 /**
  * Puzzles from a printer that fills endless paper: black ink and one spot colour per
  * game. At night, the same on a screen.
  */
-/** What some languages add to the letters of English. */
-const accents = [besleyAccents, franklinAccents]
-
 const book: Theme = {
   id: 'book',
   fonts: {
@@ -103,17 +101,7 @@ const book: Theme = {
     stamp: Stamp,
   },
   letters: {
-    zh: { family: "'Still Thinking Song'", load: () => import('./fonts/song.css'), files: [song] },
-    ja: {
-      family: "'Still Thinking Mincho'",
-      load: () => import('./fonts/mincho.css'),
-      files: [mincho],
-    },
-    ko: {
-      family: "'Still Thinking Myeongjo'",
-      load: () => import('./fonts/myeongjo.css'),
-      files: [myeongjo],
-    },
+    ...serifs,
     es: { files: accents },
     de: { files: accents },
     fr: { files: accents },

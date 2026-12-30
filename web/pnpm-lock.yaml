@@ -201,6 +201,9 @@ importers:
       '@fontsource-variable/baloo-2':
         specifier: 6.0.1
         version: 6.0.1
+      '@fontsource-variable/cormorant-garamond':
+        specifier: 6.0.1
+        version: 6.0.1
       '@fontsource-variable/inter':
         specifier: 6.0.0
         version: 6.0.0
@@ -323,6 +326,9 @@ packages:
 
   '@fontsource-variable/besley@6.0.0':
     resolution: {integrity: sha512-kNFyw4RbeskYAWcbOHU3XG3R37qHxjh389GRfEqTg0f1JmwFYaDQp6ae3IYjTx9lT0grQJmY6G0RG8iiYF17Nw==}
+
+  '@fontsource-variable/cormorant-garamond@6.0.1':
+    resolution: {integrity: sha512-yvuIaMSSOnKa4eK95zhgMBVs1Br3YqSKpD/zbIFDCOlp4IYH/9wmEFeYu7taj/ihi5Q4Q4CGlMmtUFQvV80VXA==}
 
   '@fontsource-variable/inter@6.0.0':
     resolution: {integrity: sha512-sMmOXLk3u91uicB3uoUosbHxmCsVDkUmoLLWerjtW84E7GM7+l7UWnL88QpLGBu+Q+LSVGRUAke1POLzaTCFng==}
@@ -1323,6 +1329,8 @@ snapshots:
   '@fontsource-variable/baloo-2@6.0.1': {}
 
   '@fontsource-variable/besley@6.0.0': {}
+
+  '@fontsource-variable/cormorant-garamond@6.0.1': {}
 
   '@fontsource-variable/inter@6.0.0': {}
 

@@ -8,6 +8,26 @@ const cursor = {
   of: { block: 'Bloc', bar: 'Barre', underscore: 'Souligné' },
 }
 
+const hosts = {
+  whale: 'Baleine',
+  claudia: 'Claudia',
+  gipity: 'Gipity',
+  twin: 'Jumelle',
+  wen: 'Mlle Wen',
+  moon: 'Lune',
+  axe: 'Hache',
+  fennec: 'Fennec',
+  ernestine: 'Ernestine',
+  sprout: 'Pousse',
+  conch: 'Conque',
+  gale: 'Brise',
+  bunny: 'Lapine',
+  woolly: 'Laineuse',
+  noodle: 'Nouille',
+  callie: 'Calliope',
+}
+const talk = { name: 'Parle', of: { chatty: 'Souvent', usual: 'Parfois', quiet: 'Rarement' } }
+
 const words: MenuWords = {
   theme: 'Thème',
   themes: {
@@ -20,6 +40,7 @@ const words: MenuWords = {
     toybox: 'Jouets',
     film: 'Pellicule',
     stream: 'Direct',
+    novel: 'Roman visuel',
     random: 'Au hasard',
   },
   look: 'Couleurs',
@@ -136,29 +157,17 @@ const words: MenuWords = {
     stream: {
       palettes: { light: 'Jour', dark: 'Nuit' },
       options: {
-        host: {
-          name: 'Animatrice',
-          of: {
-            whale: 'Baleine',
-            claudia: 'Claudia',
-            gipity: 'Gipity',
-            twin: 'Jumelle',
-            wen: 'Mlle Wen',
-            moon: 'Lune',
-            axe: 'Hache',
-            fennec: 'Fennec',
-            ernestine: 'Ernestine',
-            sprout: 'Pousse',
-            conch: 'Conque',
-            gale: 'Brise',
-            bunny: 'Lapine',
-            woolly: 'Laineuse',
-            noodle: 'Nouille',
-            callie: 'Calliope',
-          },
-        },
-        talk: { name: 'Parle', of: { chatty: 'Souvent', usual: 'Parfois', quiet: 'Rarement' } },
+        host: { name: 'Animatrice', of: hosts },
+        talk,
         ticker: { name: 'Bandeau' },
+      },
+    },
+    novel: {
+      palettes: { light: 'Jour', dark: 'Nuit' },
+      options: {
+        host: { name: 'Personnage', of: hosts },
+        talk,
+        paper: { name: 'Papier', of: { solid: 'Opaque', sheer: 'Translucide' } },
       },
     },
   },

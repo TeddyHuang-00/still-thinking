@@ -542,6 +542,12 @@ const stamps: Record<Feat, Stamp> = {
     how: '방송 끊기.',
     quip: '화면은 꺼졌어요. 마이크는 아니고요.',
   },
+  silence: {
+    face: '...',
+    name: '침묵은 금',
+    how: '질문에 바로 대답하지 않기.',
+    quip: '침묵도 대답이에요.',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -572,6 +578,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   lostMarbles: { hint: '책상 위에 있는 것들도 놀고 싶어 해요.', word: '데굴데굴 구르는' },
   sayCheese: { hint: '누가 물건을 두고 갔어요. 필름도 들어 있네요.', word: '현상' },
   hotMic: { hint: '아무도 안 볼 때 진행자는 무슨 말을 할까요?', word: '녹화' },
+  silence: { hint: '서두르지 않아도 되는 질문이 있어요.', word: '침묵하는' },
 }
 
 const words: Album = {

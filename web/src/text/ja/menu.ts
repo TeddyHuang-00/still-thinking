@@ -5,6 +5,26 @@ const cursor = { name: 'カーソル', of: { block: 'ブロック', bar: '縦線
 const lightAndDark = { light: 'ライト', dark: 'ダーク' }
 const plainWords = { name: 'やさしい言葉' }
 
+const hosts = {
+  whale: 'くじら',
+  claudia: 'クローディア',
+  gipity: 'ジピティ',
+  twin: 'ふたご',
+  wen: 'ウェン嬢',
+  moon: 'つきの',
+  axe: 'アックス',
+  fennec: 'フェネック',
+  ernestine: 'アーネスティン',
+  sprout: 'ふたば',
+  conch: 'ほら貝',
+  gale: 'ゲイル',
+  bunny: 'うさぎ',
+  woolly: 'もこもこ',
+  noodle: 'ヌードル',
+  callie: 'カリオペ',
+}
+const talk = { name: '話す頻度', of: { chatty: 'よく', usual: 'ときどき', quiet: 'たまに' } }
+
 const words: MenuWords = {
   theme: 'テーマ',
   themes: {
@@ -17,6 +37,7 @@ const words: MenuWords = {
     toybox: 'おもちゃ箱',
     film: 'フィルム',
     stream: 'ライブ配信',
+    novel: 'ノベルゲーム',
     random: 'ランダム',
   },
   look: '配色',
@@ -127,29 +148,17 @@ const words: MenuWords = {
     stream: {
       palettes: { light: '昼', dark: '夜' },
       options: {
-        host: {
-          name: '配信者',
-          of: {
-            whale: 'くじら',
-            claudia: 'クローディア',
-            gipity: 'ジピティ',
-            twin: 'ふたご',
-            wen: 'ウェン嬢',
-            moon: 'つきの',
-            axe: 'アックス',
-            fennec: 'フェネック',
-            ernestine: 'アーネスティン',
-            sprout: 'ふたば',
-            conch: 'ほら貝',
-            gale: 'ゲイル',
-            bunny: 'うさぎ',
-            woolly: 'もこもこ',
-            noodle: 'ヌードル',
-            callie: 'カリオペ',
-          },
-        },
-        talk: { name: '話す頻度', of: { chatty: 'よく', usual: 'ときどき', quiet: 'たまに' } },
+        host: { name: '配信者', of: hosts },
+        talk,
         ticker: { name: 'テロップ' },
+      },
+    },
+    novel: {
+      palettes: { light: '昼', dark: '夜' },
+      options: {
+        host: { name: 'ヒロイン', of: hosts },
+        talk,
+        paper: { name: '紙', of: { solid: '不透明', sheer: '半透明' } },
       },
     },
   },

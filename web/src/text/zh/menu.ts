@@ -1,6 +1,26 @@
 import type { MenuWords } from '../en/menu'
 import { problems } from '.'
 
+const hosts = {
+  whale: '鲸鲸',
+  claudia: '小克',
+  gipity: '吉皮提',
+  twin: '双双',
+  wen: '问小姐',
+  moon: '月月',
+  axe: '斧姐',
+  fennec: '小狐',
+  ernestine: '言言',
+  sprout: '豆豆',
+  conch: '小螺',
+  gale: '小风',
+  bunny: '兔兔',
+  woolly: '绵绵',
+  noodle: '猫条',
+  callie: '缪缪',
+}
+const talk = { name: '话多不多', of: { chatty: '话痨', usual: '偶尔', quiet: '安静' } }
+
 const words: MenuWords = {
   theme: '主题',
   themes: {
@@ -13,6 +33,7 @@ const words: MenuWords = {
     toybox: '玩具箱',
     film: '胶片',
     stream: '直播间',
+    novel: '视觉小说',
     random: '随机',
   },
   look: '配色',
@@ -130,29 +151,17 @@ const words: MenuWords = {
     stream: {
       palettes: { light: '白天', dark: '夜晚' },
       options: {
-        host: {
-          name: '主播',
-          of: {
-            whale: '鲸鲸',
-            claudia: '小克',
-            gipity: '吉皮提',
-            twin: '双双',
-            wen: '问小姐',
-            moon: '月月',
-            axe: '斧姐',
-            fennec: '小狐',
-            ernestine: '言言',
-            sprout: '豆豆',
-            conch: '小螺',
-            gale: '小风',
-            bunny: '兔兔',
-            woolly: '绵绵',
-            noodle: '猫条',
-            callie: '缪缪',
-          },
-        },
-        talk: { name: '话多不多', of: { chatty: '话痨', usual: '偶尔', quiet: '安静' } },
+        host: { name: '主播', of: hosts },
+        talk,
         ticker: { name: '滚动字幕' },
+      },
+    },
+    novel: {
+      palettes: { light: '白天', dark: '夜晚' },
+      options: {
+        host: { name: '角色', of: hosts },
+        talk,
+        paper: { name: '纸张', of: { solid: '不透明', sheer: '半透明' } },
       },
     },
   },

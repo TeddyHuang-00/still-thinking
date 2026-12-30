@@ -7,6 +7,7 @@ import type { Later } from './en/later'
 import type { MenuWords } from './en/menu'
 import type { ShellWords } from './en/shell'
 import type { StudioWords } from './en/studio'
+import type { TaleWords } from './en/tale'
 import { amount, count, duration, setLanguage } from './format'
 import { plainly, type Plain } from './plain'
 import { best, languages, tagOf, type Language } from './speech.svelte'
@@ -17,6 +18,7 @@ const others = all.filter((language) => language !== 'en')
 const lettered = others.filter((language) => ['zh', 'ja', 'ko'].includes(language))
 
 const studios = import.meta.glob<StudioWords>('./*/studio.ts', { import: 'default', eager: true })
+const tales = import.meta.glob<TaleWords>('./*/tale.ts', { import: 'default', eager: true })
 
 const wordsOf = async (language: Language) => ({
   index: (await import(`./${language}/index.ts`)).default as Text,
@@ -25,8 +27,9 @@ const wordsOf = async (language: Language) => ({
   menu: (await import(`./${language}/menu.ts`)).default as MenuWords,
   shell: (await import(`./${language}/shell.ts`)).default as ShellWords,
   plain: (await import(`./${language}/plain.ts`)).default as Plain,
-  // It is in English until somebody has translated it.
+  // These are in English until somebody has translated them.
   studio: (studios[`./${language}/studio.ts`] ?? studios['./en/studio.ts'])!,
+  tale: (tales[`./${language}/tale.ts`] ?? tales['./en/tale.ts'])!,
 })
 type Words = Awaited<ReturnType<typeof wordsOf>>
 const words = Object.fromEntries(
@@ -37,6 +40,7 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf
 const written = (language: Language, ...parts: (keyof Words)[]) =>
   parts
     .filter((part) => part !== 'studio' || `./${language}/studio.ts` in studios)
+    .filter((part) => part !== 'tale' || `./${language}/tale.ts` in tales)
     .map((part) => read(`./${language}/${part}.ts`))
     .join('')
 
@@ -97,7 +101,17 @@ test.each(['book/fonts.css', 'terminal/look.css', 'crt/look.css'])(
 test.each(lettered.filter((language) => language !== 'ko'))(
   '%s has none of the marks that the Latin fonts would draw too narrow',
   (language) => {
-    const texts = written(language, 'index', 'later', 'album', 'menu', 'shell', 'plain', 'studio')
+    const texts = written(
+      language,
+      'index',
+      'later',
+      'album',
+      'menu',
+      'shell',
+      'plain',
+      'studio',
+      'tale',
+    )
     expect(texts.match(/[“”‘’…]|——/g)).toBeNull()
   },
 )
@@ -109,7 +123,7 @@ const places = (part: unknown, path = ''): string[] =>
     : [path]
 
 test.each(others)('there is a text for everything in %s', (language) => {
-  for (const part of ['index', 'later', 'album', 'menu', 'shell', 'studio'] as const) {
+  for (const part of ['index', 'later', 'album', 'menu', 'shell', 'studio', 'tale'] as const) {
     // There may be more of some things, such as ways to say yes. Every language has names of
     // its own for large numbers.
     const needed = places(words.en[part]).filter((path) => !path.startsWith('.style.'))

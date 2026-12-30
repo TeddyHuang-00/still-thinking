@@ -201,7 +201,8 @@ async function lettered(language: Language) {
     family: serifs,
     weight: '400 900',
     source: file(songFile),
-    all: lettersIn(...texts),
+    // The novel has the same.
+    all: lettersIn(...texts, said(language, 'tale')),
   }
   const [happy, merries, happyFile] = merry[language]
   const cosy: Letters = {
@@ -236,6 +237,10 @@ async function shared() {
     plain('fusion-pixel-12px-monospaced-sc', `fusion-pixel-12px-monospaced-sc-${part}-400`)
   const rounded = (weight: number) =>
     plain('m-plus-rounded-1c', `m-plus-rounded-1c-latin-${weight}`)
+  const cormorant = (style: string) =>
+    variable('cormorant-garamond', `cormorant-garamond-latin-wght-${style}.woff2`)
+  // Its usual figures go up and down, which is hard to compare.
+  const upper = { ...weights(500, 700), keepFeatures: ['kern', 'lnum', 'locl', 'mark'] }
   // Languages are listed in every language.
   const names = lettersIn(read('src/text/speech.svelte.ts')).join('')
   // Without fractions and joined letters, which look the same as separate ones here.
@@ -271,6 +276,9 @@ async function shared() {
     copy('stream/fonts/rounded-500', rounded(500), latin, { noLayoutClosure: true }),
     copy('stream/fonts/rounded-700', rounded(700), latin, { noLayoutClosure: true }),
     copy('stream/fonts/rounded-800', rounded(800), latin, { noLayoutClosure: true }),
+    copy('novel/fonts/cormorant', cormorant('normal'), latin, upper),
+    copy('novel/fonts/cormorant-italic', cormorant('italic'), latin, upper),
+
     copy('stream/fonts/pop', plain('mochiy-pop-one', 'mochiy-pop-one-latin-400'), latin),
 
     copy('crt/fonts/vt323', plain('vt323', 'vt323-latin-400'), latin + signs),
