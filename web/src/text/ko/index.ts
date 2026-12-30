@@ -328,7 +328,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   sudokuEraser: {
     name: '지우개',
-    effect: (_, next) => `문제마다 실수 ${next}번은 봐줘요`,
+    effect: (_, next) => `문제마다 처음 실수 ${next}번은 세지 않아요`,
     tip: '문제마다 첫 실수는 세지 않아요.',
   },
   sudokuHouse: {
@@ -472,7 +472,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   nonogramEraser: {
     name: '지우개',
-    effect: (_, next) => `그림마다 실수 ${next}번은 봐줘요`,
+    effect: (_, next) => `그림마다 처음 실수 ${next}번은 세지 않아요`,
     tip: '그림마다 첫 실수는 세지 않아요.',
   },
   nonogramLines: {

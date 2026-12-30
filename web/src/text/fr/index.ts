@@ -339,7 +339,10 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   sudokuEraser: {
     name: 'Gomme',
-    effect: (_, next) => `Pardonne ${next === 1 ? 'une erreur' : `${next} erreurs`} par grille`,
+    effect: (_, next) =>
+      next === 1
+        ? 'La première erreur par grille ne compte pas'
+        : `Les ${next} premières erreurs par grille ne comptent pas`,
     tip: 'Tes premières erreurs dans chaque grille ne comptent pas.',
   },
   sudokuHouse: {
@@ -497,7 +500,10 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   nonogramEraser: {
     name: 'Gomme',
-    effect: (_, next) => `Pardonne ${next === 1 ? 'une erreur' : `${next} erreurs`} par image`,
+    effect: (_, next) =>
+      next === 1
+        ? 'La première erreur par image ne compte pas'
+        : `Les ${next} premières erreurs par image ne comptent pas`,
     tip: 'Tes premières erreurs dans chaque image ne comptent pas.',
   },
   nonogramLines: {

@@ -343,7 +343,10 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   sudokuEraser: {
     name: 'Eraser',
-    effect: (_, next) => `Forgives ${next === 1 ? 'a wrong digit' : `${next} wrong digits`} a grid`,
+    effect: (_, next) =>
+      next === 1
+        ? 'First mistake on a grid doesn’t count'
+        : `First ${next} mistakes on a grid don’t count`,
     tip: 'Your first mistakes on every grid don’t count.',
   },
   sudokuHouse: {
@@ -495,7 +498,10 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   nonogramEraser: {
     name: 'Eraser',
-    effect: (_, next) => `Forgives ${next === 1 ? 'a mistake' : `${next} mistakes`} a picture`,
+    effect: (_, next) =>
+      next === 1
+        ? 'First mistake on a picture doesn’t count'
+        : `First ${next} mistakes on a picture don’t count`,
     tip: 'Your first mistakes on every picture don’t count.',
   },
   nonogramLines: {

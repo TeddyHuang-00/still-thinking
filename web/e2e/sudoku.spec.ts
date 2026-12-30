@@ -84,7 +84,7 @@ test('three mistakes end a grid, unless they are erased', async ({ page }) => {
     if (turn === 0) await expect(page.getByRole('button', { name: '1 eraser' })).toBeHidden()
     if (turn === 1) await expect(status(page)).toHaveText(/1 of 3 mistakes/)
   }
-  await expect(status(page)).toHaveText(/^Three mistakes/)
+  await expect(status(page)).toHaveText(/^Too many mistakes/)
 })
 
 test('pencil marks can be crossed out and brought back', async ({ page }) => {

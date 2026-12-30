@@ -311,7 +311,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   sudokuEraser: {
     name: '橡皮',
-    effect: (_, next) => `每题原谅 ${next} 次填错`,
+    effect: (_, next) => `每题前 ${next} 次填错不算`,
     tip: '每题最先填错的几次不算。',
   },
   sudokuHouse: {
@@ -444,7 +444,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   nonogramEraser: {
     name: '橡皮',
-    effect: (_, next) => `每幅原谅 ${next} 次画错`,
+    effect: (_, next) => `每幅前 ${next} 次画错不算`,
     tip: '每幅最先画错的几次不算。',
   },
   nonogramLines: {

@@ -329,7 +329,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   sudokuEraser: {
     name: '消しゴム',
-    effect: (_, next) => `問題ごとに間違いを${next}回許す`,
+    effect: (_, next) => `問題ごとに最初の間違い${next}回は数えない`,
     tip: 'どの問題でも、最初の間違いは数えません。',
   },
   sudokuHouse: {
@@ -479,7 +479,7 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   nonogramEraser: {
     name: '消しゴム',
-    effect: (_, next) => `絵ごとに間違いを${next}回許す`,
+    effect: (_, next) => `絵ごとに最初の間違い${next}回は数えない`,
     tip: 'どの絵でも、最初の間違いは数えません。',
   },
   nonogramLines: {

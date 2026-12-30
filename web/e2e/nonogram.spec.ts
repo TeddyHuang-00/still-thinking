@@ -98,7 +98,7 @@ test('three wrong squares end a picture', async ({ page }) => {
     await cell(page, at).click()
     await expect(cell(page, at)).toHaveAccessibleName(/painted by mistake/)
   }
-  await expect(status(page)).toHaveText(/^Three mistakes/)
+  await expect(status(page)).toHaveText(/^Too many mistakes/)
 })
 
 test('a memory stays for good', async ({ page }) => {
