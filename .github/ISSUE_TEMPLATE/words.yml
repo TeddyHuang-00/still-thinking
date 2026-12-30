@@ -2,6 +2,16 @@ name: Better words
 description: Something reads oddly in one of the languages
 labels: [translation]
 body:
+  - type: checkboxes
+    id: searched
+    attributes:
+      label: Is it new?
+      description: >-
+        Please [search what others wrote](https://github.com/TeddyHuang-00/still-thinking/issues?q=is%3Aissue)
+        first, open or closed. If it is there already, a 👍 or a comment helps more than a new issue.
+      options:
+        - label: I searched, and nobody has written about this yet
+          required: true
   - type: textarea
     id: now
     attributes:

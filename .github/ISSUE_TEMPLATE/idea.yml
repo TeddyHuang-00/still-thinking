@@ -2,6 +2,16 @@ name: An idea
 description: Something that would make the game better
 labels: [enhancement]
 body:
+  - type: checkboxes
+    id: searched
+    attributes:
+      label: Is it new?
+      description: >-
+        Please [search what others wrote](https://github.com/TeddyHuang-00/still-thinking/issues?q=is%3Aissue)
+        first, open or closed. If it is there already, a 👍 or a comment helps more than a new issue.
+      options:
+        - label: I searched, and nobody has written about this yet
+          required: true
   - type: textarea
     id: idea
     attributes:
@@ -9,3 +19,15 @@ body:
       description: And what would it make better?
     validations:
       required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: Filled in if you come from the game
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: >-
+        The commit that the game was built from. Filled in if you come from the game, and
+        otherwise in the source of the page, as “commit”
