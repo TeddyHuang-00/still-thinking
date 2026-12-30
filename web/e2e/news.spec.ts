@@ -15,18 +15,17 @@ test('somebody who comes back is told once what is new', async ({ page }) => {
   await loadSave(page, old())
   await expect(page.getByRole('navigation').getByRole('button', { name: 'Snake' })).toBeVisible()
   await page.reload()
-  await expect(news(page)).toContainText('1 of 11')
+  await expect(news(page)).toContainText('1 of 14')
   const next = news(page).getByRole('button', { name: 'Next' })
-  await next.click()
-  await next.click()
+  for (let at = 1; at < 6; at++) await next.click()
   await news(page).getByRole('button', { name: 'Try it' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'toybox')
   // Even where the words change with the theme, the news stay where they are.
-  await expect(news(page)).toContainText('3 of 11')
+  await expect(news(page)).toContainText('6 of 14')
   await expect(page.locator('main')).toContainText('robots')
   await news(page).getByRole('button', { name: 'Change back' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'book')
-  for (let at = 3; at < 11; at++) await next.click()
+  for (let at = 6; at < 14; at++) await next.click()
   await news(page).getByRole('button', { name: 'Let’s play' }).click()
   await expect(news(page)).toBeHidden()
   // The game writes itself down when the page is left.
@@ -40,9 +39,9 @@ test('a new game is told of and opens where its time has come', async ({ page })
   await loadSave(page, old('v2-second-volume'))
   await expect(page.getByRole('navigation').getByRole('button', { name: 'Arrows' })).toBeVisible()
   await page.reload()
-  await expect(news(page)).toContainText('1 of 9')
+  await expect(news(page)).toContainText('1 of 12')
   const next = news(page).getByRole('button', { name: 'Next' })
-  for (let at = 1; at < 8; at++) await next.click()
+  for (let at = 1; at < 11; at++) await next.click()
   await expect(news(page)).toContainText('A new game: Arrows')
 })
 
@@ -52,9 +51,9 @@ test('nobody is told of a game that is still to come', async ({ page }) => {
   await expect(page.getByRole('navigation').getByRole('button', { name: 'Snake' })).toBeVisible()
   await expect(page.getByRole('navigation').getByRole('button', { name: 'Arrows' })).toBeHidden()
   await page.reload()
-  await expect(news(page)).toContainText('1 of 7')
+  await expect(news(page)).toContainText('1 of 10')
   const next = news(page).getByRole('button', { name: 'Next' })
-  for (let at = 1; at < 7; at++) {
+  for (let at = 1; at < 10; at++) {
     await expect(news(page)).not.toContainText('Arrows')
     await next.click()
   }
@@ -92,5 +91,5 @@ test('the news can be read again', async ({ page }) => {
   await page.getByRole('button', { name: 'What’s new' }).click()
   await expect(news(page).getByRole('heading', { name: 'A much older terminal' })).toBeVisible()
   // Two versions may well go out on the same day.
-  await expect(news(page).getByRole('heading', { level: 3 })).toHaveCount(4)
+  await expect(news(page).getByRole('heading', { level: 3 })).toHaveCount(5)
 })

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 /** A game with a lot on offer and nothing to pay for it, so that every wait is long. */
 function poor() {
-  const path = join(import.meta.dirname, '../../crates/engine/tests/saves/v5-second-volume.json')
+  const path = join(import.meta.dirname, '../../crates/engine/tests/saves/v6-second-volume.json')
   const save = JSON.parse(readFileSync(path, 'utf8'))
   for (const name in save.game.stock) save.game.stock[name] = 1000
   save.game.clock = Date.now()
