@@ -76,6 +76,8 @@ class EngineClient {
   onbought?: (upgrade: Upgrade) => void
   /** Hears of new achievements. */
   onfeat?: (feat: Feat) => void
+  /** Fetches what a game needs before anything of it can be shown. */
+  prepare?: (view: View) => Promise<unknown>
   /** Those who hear of everything that changes in a game, but not of another game. */
   readonly onchange = new Set<(before: View, after: View) => void>()
   /** Whether the game was taken from another tab just now. */
@@ -85,7 +87,11 @@ class EngineClient {
   start() {
     this.#worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
     this.#worker.onmessage = ({ data }: MessageEvent<Update>) => this.#receive(data)
-    this.#worker.onerror = ({ message }) => this.#crash(message)
+    this.#worker.onerror = ({ message }) => {
+      if (message) this.#crash(message)
+      // There is nothing to say about an engine that hasn't arrived. See `index.html`.
+      else dispatchEvent(new Event('stuck'))
+    }
     document.addEventListener('visibilitychange', () => {
       this.#send({ type: 'hidden', on: document.hidden })
     })
@@ -173,7 +179,7 @@ class EngineClient {
         const view = { ...(update.anew ? {} : this.view), ...update.parts } as View
         if (!update.anew) this.#follow(view)
         this.#show(view, update.anew)
-        if (this.phase.name !== 'playing') this.phase = { name: 'playing' }
+        if (this.phase.name !== 'playing') void this.#begin(view)
         if (this.#hoards) this.achieve('tabHoarder')
         this.#hoards = false
         break
@@ -203,6 +209,13 @@ class EngineClient {
         this.#crash(update.reason)
         break
     }
+  }
+
+  async #begin(view: View) {
+    const { phase } = this
+    await this.prepare?.(view)
+    // The engine may have said something else in the meantime.
+    if (phase === this.phase) this.phase = { name: 'playing' }
   }
 
   #show(next: View, anew = false) {

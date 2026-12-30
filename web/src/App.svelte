@@ -21,6 +21,7 @@
   import { speech } from './text/speech.svelte'
   import { appearance } from './themes/appearance.svelte'
   import type { Tool } from './themes/types'
+  import { furnish } from './ui/beside.svelte'
   import Button from './ui/Button.svelte'
   import CopyButton from './ui/CopyButton.svelte'
   import { edge } from './ui/edge.svelte'
@@ -166,6 +167,8 @@
   $effect(() => {
     if (news.waiting.length > 0) announced = true
   })
+
+  $effect(() => void furnish(engine))
 
   // By the time that the player opens something, it should be there.
   $effect(() => {

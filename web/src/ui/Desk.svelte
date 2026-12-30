@@ -6,7 +6,8 @@
   import type { GameId } from '../engine/protocol'
   import { text } from '../text'
   import { appearance } from '../themes/appearance.svelte'
-  import Chips, { type Chip } from './Chips.svelte'
+  import { beside } from './beside.svelte'
+  import Chips from './Chips.svelte'
   import Gain from './Gain.svelte'
   import HowTo from './HowTo.svelte'
   import { shortcut } from './keys'
@@ -29,7 +30,7 @@
     /** Draws the picture on one of the three cards about the rules. */
     lesson: Snippet<[number]>
     /** Notes about this board, besides those that every game has. */
-    chips?: Omit<Chip, 'id'>[]
+    chips?: { label: string; about: string }[]
     bots: Snippet
     /** What the game does for all the others. */
     system?: Snippet
@@ -127,9 +128,8 @@
   <!-- Charge does nothing for the game that makes it. -->
   {#if engine.power && game !== 'snake'}
     <Plug plug="hand" />
-    {#if engine.power.surge}
-      {const surge = $derived(engine.power.surge)}
-      {#await import('./Surge.svelte') then { default: Surge }}<Surge {game} {surge} />{/await}
+    {#if engine.power.surge && beside.Surge}
+      <beside.Surge {game} surge={engine.power.surge} />
     {/if}
   {/if}
   <Chips chips={notes} label={text.games[game]} />

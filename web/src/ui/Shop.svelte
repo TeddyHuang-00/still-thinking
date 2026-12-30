@@ -2,6 +2,7 @@
   import { engine } from '../engine/client.svelte'
   import type { GameId, Offer, Stock } from '../engine/protocol'
   import { text } from '../text'
+  import { beside } from './beside.svelte'
   import BuyAll from './BuyAll.svelte'
   import Chips, { type Chip } from './Chips.svelte'
   import { icons } from './icons'
@@ -36,16 +37,14 @@
     here.flatMap(({ upgrade, level }) => {
       const { name, tip, key } = words.upgrades[upgrade]
       return level > 0 && tip
-        ? [{ id: upgrade, label: name, about: tip, icon: icons[upgrade], key }]
+        ? [{ id: upgrade, label: name, tool: upgrade, icon: icons[upgrade], key }]
         : []
     }),
   )
 </script>
 
 <div class="all"><BuyAll /></div>
-{#if queue}
-  {#await import('./Queue.svelte') then { default: Queue }}<Queue {queue} />{/await}
-{/if}
+{#if queue && beside.Queue}<beside.Queue {queue} />{/if}
 {#each shelves as { name: shelf, items }, at (shelf)}
   {#if items.length > 0}
     <section aria-labelledby="{id}-{at}">

@@ -251,5 +251,10 @@
       max-width: 100%;
       justify-self: center;
     }
+
+    /* Whatever is written on it, and in whatever font */
+    .caption {
+      contain: inline-size;
+    }
   }
 </style>

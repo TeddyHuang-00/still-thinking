@@ -3,6 +3,7 @@ import { languages, withAlbum, withMenu } from './text/speech.svelte'
 import { isSparing } from './sparing'
 import { ahead } from './themes/ahead'
 import { appearance } from './themes/appearance.svelte'
+import { furnishAhead } from './ui/beside.svelte'
 
 /**
  * What opens on top of the page, those first that are likely to open first. The game
@@ -46,6 +47,9 @@ const fetchPictures = () =>
     }),
   )
 
+/** What the browser's own timeline calls the moment from which nothing is missing. */
+const ALL_HERE = 'all here'
+
 let begun = false
 
 /**
@@ -55,10 +59,11 @@ let begun = false
 export async function fetchAhead() {
   if (begun || isSparing()) return
   begun = true
-  for (const fetchOne of Object.values(windows)) {
+  for (const fetchOne of [furnishAhead, ...Object.values(windows)]) {
     await idle()
     await fetchOne()
   }
   await fetchPictures()
   await fetchLetters()
+  performance.mark(ALL_HERE)
 }
