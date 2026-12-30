@@ -167,8 +167,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeWild: {
     name: 'Wildcards',
-    effect: () => 'Some new tiles merge with any other',
-    tip: 'A star merges with any tile but the very highest. Save it for a big one.',
+    effect: () => 'Some new tiles are stars, which get along with most numbers',
+    tip: 'A star merges with any number up to its limit, but never with another star. It’s an ego thing.',
   },
   mergeNext: {
     name: 'while (true)',
@@ -988,6 +988,11 @@ const words = {
     rescue: (rescues: number) => ({
       label: rescues === 1 ? '1 clean-up' : `${rescues} clean-ups`,
       about: 'When this board is stuck, its smaller tiles vanish and you play on.',
+    }),
+    stars: (highest: number) => ({
+      label: `Stars up to ${highest}`,
+      about:
+        'Stars merge with numbers up to this one. Bigger is out of their league, and they can’t stand each other.',
     }),
     flawless: (by: number) => ({
       label: `Flawless ×${times(by)}`,

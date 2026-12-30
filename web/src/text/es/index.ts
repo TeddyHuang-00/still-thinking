@@ -161,8 +161,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeWild: {
     name: 'Comodines',
-    effect: () => 'Algunas fichas nuevas combinan con cualquiera',
-    tip: 'Una estrella combina con cualquier ficha menos la más alta. Guárdala para una grande.',
+    effect: () => 'Algunas fichas nuevas son estrellas y se llevan bien con casi todas',
+    tip: 'Una estrella combina con cualquier número hasta su límite, pero nunca con otra estrella. Cosas del ego.',
   },
   mergeNext: {
     name: 'while (true)',
@@ -970,6 +970,11 @@ const words: Text = {
     rescue: (rescues) => ({
       label: rescues === 1 ? '1 limpieza' : `${rescues} limpiezas`,
       about: 'Si este tablero se atasca, desaparecen las fichas pequeñas y sigues jugando.',
+    }),
+    stars: (highest) => ({
+      label: `Estrellas hasta ${highest}`,
+      about:
+        'Las estrellas combinan hasta este número. Lo demás les queda grande, y entre ellas no se soportan.',
     }),
     flawless: (by) => ({
       label: `Impecable ×${times(by)}`,

@@ -13,7 +13,7 @@ pub const WILD: u8 = 31;
 
 /// Without a limit, spending every wild tile on the largest one would double it
 /// again and again.
-const WILD_LIMIT: u8 = 7;
+pub const WILD_LIMIT: u8 = 7;
 const AREA: usize = LARGEST_SIDE * LARGEST_SIDE;
 
 /// A new tile is a 4 one time in this many, and otherwise a 2.
@@ -213,6 +213,35 @@ mod tests {
         let after = before.slide(Direction::Left).unwrap().after;
         assert_eq!(after, tiles(&[&[4, 0, 0], &[6, 0, 0], &[WILD, WILD, 0]]));
         assert_eq!(before.top(), 5);
+    }
+
+    #[test]
+    fn it_makes_no_difference_whether_a_wild_tile_moves_or_waits() {
+        for power in 1..=12 {
+            let pairs = tiles(&[&[WILD, power], &[power, WILD]]);
+            let slid = pairs.slide(Direction::Left).map(|slide| slide.after);
+            let both = tiles(&[&[power + 1, 0], &[power + 1, 0]]);
+            let expected = (power <= WILD_LIMIT).then_some(both);
+            assert_eq!(slid, expected, "2 to the power of {power}");
+        }
+    }
+
+    #[test]
+    fn wild_tiles_are_taken_one_at_a_time_from_the_wall_on() {
+        let large = WILD_LIMIT + 2;
+        let before = tiles(&[&[WILD, 3, WILD, large], &[0; 4], &[0; 4], &[0; 4]]);
+        let row = |direction| before.slide(direction).unwrap().after.cells[..4].to_vec();
+        assert_eq!(row(Direction::Left), [4, WILD, large, 0]);
+        assert_eq!(row(Direction::Right), [0, WILD, 4, large]);
+    }
+
+    #[test]
+    fn a_full_board_goes_on_as_long_as_a_wild_tile_can_merge() {
+        let large = WILD_LIMIT + 1;
+        assert!(!tiles(&[&[1, WILD], &[2, large]]).is_stuck());
+        assert!(!tiles(&[&[WILD, large], &[WILD_LIMIT, 1]]).is_stuck());
+        assert!(tiles(&[&[large, WILD], &[2, large]]).is_stuck());
+        assert!(tiles(&[&[WILD, WILD], &[large, large + 1]]).is_stuck());
     }
 
     #[test]

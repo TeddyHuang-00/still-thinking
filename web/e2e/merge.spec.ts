@@ -1,13 +1,29 @@
 import { expect, type Page } from '@playwright/test'
-import { busyGame, calm, go, loadSave, open, reload, test } from './helpers'
+import { busyGame, calm, go, loadSave, open, pack, reload, test, unpack } from './helpers'
 
 const rows = (page: Page) => page.locator('[data-row]').allTextContents()
 
-async function openMerge(page: Page) {
+async function openMerge(page: Page, save = busyGame()) {
   await open(page)
-  await loadSave(page, busyGame())
+  await loadSave(page, save)
   await go(page, '2048')
   await expect(page.getByRole('heading', { name: 'Refinery #1' })).toBeVisible()
+}
+
+const STAR = 31
+
+/** A game with these powers of two on the board. Tiles start as 2s. */
+function laidOut(rows: number[][]) {
+  const save = unpack(busyGame({ owned: { mergeWild: 1, mergeSeeds: 1 } }))
+  const cells = rows.flat()
+  const tiles = cells.map((power, cell) => ({ id: cell, cell, power }))
+  Object.assign(save.game.merge, {
+    side: rows.length,
+    tiles: tiles.filter(({ power }) => power > 0),
+    next_id: cells.length,
+    past: [],
+  })
+  return pack(save)
 }
 
 test('arrow keys slide the tiles, and a reload keeps them', async ({ page }) => {
@@ -58,4 +74,25 @@ test('slides can be taken back and tiles smashed, but only so often', async ({ p
   await expect(targets).toHaveCount(tiles - 1)
   await page.keyboard.press('Escape')
   await expect(targets).toHaveCount(0)
+})
+
+test('stars merge up to the number that is noted, whether they move or wait', async ({ page }) => {
+  const rows = [
+    [STAR, 3, 0, 0],
+    [3, STAR, 0, 0],
+    [STAR, 7, STAR, 8],
+    [8, STAR, 0, 0],
+  ]
+  await openMerge(page, laidOut(rows))
+  await page.keyboard.press('ArrowLeft')
+  await calm(page)
+  const row = (at: number) => page.locator(`[data-row="${at}"]`)
+  await expect(row(0)).toHaveText(/^Row 1: 32,/)
+  await expect(row(1)).toHaveText(/^Row 2: 32,/)
+  await expect(row(2)).toHaveText(/^Row 3: 512, star, 512,/)
+  await expect(row(3)).toHaveText(/^Row 4: 512, star,/)
+  await expect(page.locator('.tile:not(.gone) .grown'), 'every merge shows').toHaveCount(3)
+
+  await page.getByRole('button', { name: 'Stars up to 256' }).click()
+  await expect(page.getByText('they can’t stand each other')).toBeVisible()
 })

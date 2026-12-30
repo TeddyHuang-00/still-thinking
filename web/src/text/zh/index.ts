@@ -144,8 +144,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeWild: {
     name: '通配符',
-    effect: () => '新方块里会混进万能块',
-    tip: '星星能和任何方块合并，最大的那个除外。留给大家伙用。',
+    effect: () => '新方块里会混进星星，跟大多数数字都合得来',
+    tip: '只要不超过上限，星星跟哪个数字都合得来，唯独跟别的星星合不来。大明星都这样。',
   },
   mergeNext: {
     name: 'while (true)',
@@ -887,6 +887,10 @@ const words: Text = {
     rescue: (rescues) => ({
       label: `垃圾回收 ×${rescues}`,
       about: '这一盘走进死局时，小方块会消失，你接着玩。',
+    }),
+    stars: (highest) => ({
+      label: `星星上限 ${highest}`,
+      about: '星星最大能和这个数合并，再大就高攀不起了。至于两颗星星，谁也不服谁。',
     }),
     flawless: (by) => ({
       label: `一步不差 ×${times(by)}`,

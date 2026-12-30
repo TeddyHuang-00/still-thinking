@@ -78,6 +78,8 @@ pub struct MergeView {
     pub number: u32,
     /// The highest power ever made by hand.
     pub best: u8,
+    /// The highest power that a wild tile merges with.
+    pub reach: u8,
     /// What the combo multiplies the next merge by.
     pub combo: f64,
     /// Slides that can be taken back right now.
@@ -340,6 +342,7 @@ impl Desk {
             stuck: self.tiles().is_stuck(),
             number: self.number,
             best: self.best,
+            reach: slide::shown(slide::WILD_LIMIT, seeds),
             combo: self.bonus(),
             undos: self.undos.min(self.past.len() as u8),
             hammers: self.hammers,
@@ -514,5 +517,6 @@ mod tests {
         let powers = |seeds| desk.view(seeds).tiles.into_iter().map(|tile| tile.power);
         let lifted: Vec<u8> = powers(0).map(|power| power + 2).collect();
         assert!(powers(2).eq(lifted));
+        assert_eq!(desk.view(2).reach, desk.view(0).reach + 2);
     }
 }

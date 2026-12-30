@@ -30,6 +30,7 @@
   const chips = $derived([
     ...(board.combo > 1 ? [text.chips.combo(board.combo)] : []),
     ...(board.rescues > 0 ? [text.chips.rescue(board.rescues)] : []),
+    ...(engine.level('mergeWild') > 0 ? [text.chips.stars(2 ** board.reach)] : []),
     ...(board.best > 0 ? [text.chips.best(2 ** board.best)] : []),
   ])
 

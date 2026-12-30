@@ -153,8 +153,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeWild: {
     name: '와일드카드',
-    effect: () => '무엇과도 합쳐지는 타일이 가끔 나와요',
-    tip: '별은 가장 큰 타일만 빼고 무엇과도 합쳐져요. 큰 것을 위해 아껴 두세요.',
+    effect: () => '웬만한 수와는 다 잘 합쳐지는 별이 가끔 나와요',
+    tip: '별은 한도까지의 수라면 누구와도 합쳐지지만, 별끼리는 절대 안 합쳐져요. 스타는 자존심이 세거든요.',
   },
   mergeNext: {
     name: 'while (true)',
@@ -919,6 +919,10 @@ const words: Text = {
     rescue: (rescues) => ({
       label: `청소 ${rescues}번`,
       about: '이 판이 막히면 작은 타일이 사라지고 계속할 수 있어요.',
+    }),
+    stars: (highest) => ({
+      label: `별은 ${highest}까지`,
+      about: '별은 이 수까지만 합쳐져요. 더 큰 수는 넘볼 수 없고, 별끼리는 서로 양보를 안 해요.',
     }),
     flawless: (by) => ({
       label: `완벽 ×${times(by)}`,

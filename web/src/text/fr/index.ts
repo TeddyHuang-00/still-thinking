@@ -164,8 +164,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeWild: {
     name: 'Jokers',
-    effect: () => 'Certaines nouvelles tuiles fusionnent avec toutes les autres',
-    tip: 'Une étoile fusionne avec n’importe quelle tuile, sauf la plus haute. Garde-la pour une grosse.',
+    effect: () => 'Des étoiles apparaissent et s’entendent avec presque tous les nombres',
+    tip: 'Une étoile fusionne avec tout nombre jusqu’à sa limite, mais jamais avec une autre étoile. Question d’ego.',
   },
   mergeNext: {
     name: 'while (true)',
@@ -978,6 +978,11 @@ const words: Text = {
     rescue: (rescues) => ({
       label: rescues === 1 ? '1 nettoyage' : `${rescues} nettoyages`,
       about: 'Si cette grille se bloque, ses petites tuiles disparaissent et tu continues.',
+    }),
+    stars: (highest) => ({
+      label: `Étoiles jusqu’à ${highest}`,
+      about:
+        'Les étoiles fusionnent jusqu’à ce nombre. Au-delà, elles ne font pas le poids, et entre elles, c’est la guerre.',
     }),
     flawless: (by) => ({
       label: `Sans faute ×${times(by)}`,

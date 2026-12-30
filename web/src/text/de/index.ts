@@ -163,8 +163,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeWild: {
     name: 'Joker',
-    effect: () => 'Manche neuen Kacheln passen zu jeder anderen',
-    tip: 'Ein Stern verbindet sich mit jeder Kachel außer der allerhöchsten. Heb ihn für eine große auf.',
+    effect: () => 'Manche Kacheln sind Sterne und vertragen sich mit fast jeder Zahl',
+    tip: 'Ein Stern verbindet sich mit jeder Zahl bis zu seiner Grenze, aber nie mit einem anderen Stern. Starallüren eben.',
   },
   mergeNext: {
     name: 'while (true)',
@@ -975,6 +975,11 @@ const words: Text = {
       label: rescues === 1 ? '1 Aufräumen' : `${rescues} × Aufräumen`,
       about:
         'Geht auf diesem Brett nichts mehr, verschwinden die kleinen Kacheln und du spielst weiter.',
+    }),
+    stars: (highest) => ({
+      label: `Sterne bis ${highest}`,
+      about:
+        'Bis zu dieser Zahl verbinden sich Sterne. Alles darüber spielt in einer anderen Liga, und einander können sie nicht leiden.',
     }),
     flawless: (by) => ({
       label: `Makellos ×${times(by)}`,

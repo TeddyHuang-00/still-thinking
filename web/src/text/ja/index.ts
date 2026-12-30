@@ -154,8 +154,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   mergeWild: {
     name: 'ワイルドカード',
-    effect: () => '何とでもくっつくタイルが、ときどき出る',
-    tip: '星はいちばん大きなタイル以外の何とでもくっつきます。大物のためにとっておきましょう。',
+    effect: () => 'たいていの数と仲よくくっつく星が、ときどき出る',
+    tip: '星は、上限までの数なら誰とでもくっつきますが、星どうしはくっつきません。スターはプライドが高いのです。',
   },
   mergeNext: {
     name: 'while (true)',
@@ -931,6 +931,11 @@ const words: Text = {
     rescue: (rescues) => ({
       label: `掃除 ${rescues}回`,
       about: 'この盤面で動けなくなると、小さいタイルが消えて続けられます。',
+    }),
+    stars: (highest) => ({
+      label: `星は${highest}まで`,
+      about:
+        '星がくっつくのは、この数までです。それより上は高嶺の花。星どうしはライバルなので、くっつきません。',
     }),
     flawless: (by) => ({
       label: `完璧 ×${times(by)}`,
