@@ -108,6 +108,23 @@ test('a microphone stays on when the picture is gone', async ({ page }) => {
   await expect(badge).toHaveText('Live')
 })
 
+test('saying nothing is an answer, too', async ({ page }) => {
+  test.slow()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await enter(page, 'novel')
+  const answers = page.locator('.answers button')
+  await expect(async () => {
+    if ((await answers.count()) === 0)
+      await page.getByRole('button', { name: 'Go on' }).click({ timeout: 1000 })
+    expect(await answers.count()).toBeGreaterThan(0)
+  }).toPass()
+  await expect(page.locator('.says .words')).toContainText('Are you still thinking?')
+  await expect(answers).toHaveCount(3, { timeout: 12_000 })
+  await answers.last().click()
+  await expect(answers).toHaveCount(0)
+  await sticker(page, 'The third option')
+})
+
 test('a printed game is nothing but the board', async ({ page }) => {
   await enter(page, 'book')
   await page.evaluate(() => dispatchEvent(new Event('beforeprint')))

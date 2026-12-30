@@ -22,6 +22,7 @@ const looks = [
   'toybox',
   'film',
   'stream',
+  'novel',
 ]
 
 for (const theme of looks)

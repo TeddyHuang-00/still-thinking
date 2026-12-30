@@ -125,6 +125,8 @@ for (const [theme, colorScheme, style] of [
   ['film', 'dark', undefined],
   ['stream', 'light', undefined],
   ['stream', 'dark', undefined],
+  ['novel', 'light', undefined],
+  ['novel', 'dark', undefined],
 ] as const) {
   test(`has no accessibility faults with a layout of its own, ${[theme, style, colorScheme].filter(Boolean).join(' ')}`, async ({
     page,
@@ -241,6 +243,7 @@ for (const theme of [
   'toybox',
   'film',
   'stream',
+  'novel',
 ]) {
   test(`everything has room on a tablet, ${theme}`, async ({ page }) => {
     await open(page, `/?theme=${theme}`)
@@ -435,6 +438,7 @@ for (const theme of [
   'toybox',
   'film',
   'stream',
+  'novel',
 ]) {
   test(`every line is drawn around its own box, ${theme}`, async ({ page, isMobile }) => {
     await open(page, `/?theme=${theme}`)
@@ -525,6 +529,7 @@ for (const theme of [
   'toybox',
   'film',
   'stream',
+  'novel',
 ]) {
   test(`every window holds together, ${theme}`, async ({ page }) => {
     // Opens every window there is.
