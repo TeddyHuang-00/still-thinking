@@ -118,6 +118,7 @@ const words = {
     try: 'try an order of games as the password',
     put: 'put a game into a slot of the password',
     next: 'go on to the next lock',
+    autofill: 'fill in a code that can still be right',
     codebreaker: 'switch the codebreaker on or off',
     disc: 'put a disc on a square',
     autoplay: 'let this version play by itself, or not',
@@ -160,6 +161,19 @@ const words = {
     readable: 'text',
     open: 'open',
     locked: '1 line, locked',
+    /** What the sky was like */
+    skies: {
+      clear: 'clear',
+      cloudy: 'cloudy',
+      lightRain: 'light rain',
+      rain: 'rain',
+      storm: 'thunderstorm',
+      fog: 'fog',
+      wind: 'strong wind',
+      snow: 'snow',
+    },
+    report: (degrees: number, sky: string, read: string) =>
+      `06:00. ${degrees}°, ${sky}. Read ${read}.`,
   },
 
   /** Answers to those who ask a little more than help tells. */

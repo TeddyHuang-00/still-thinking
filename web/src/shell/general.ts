@@ -1,6 +1,6 @@
 /** The commands that work everywhere. */
 import { engine } from '../engine/client.svelte'
-import { games, isGame, makes, plugs } from '../engine/games'
+import { games, guests, isGame, makes, plugs } from '../engine/games'
 import type { GameId, MinesSize, Offer, Plug, Stock, Upgrade } from '../engine/protocol'
 import { sound } from '../sound/sound.svelte'
 import { text } from '../text'
@@ -27,15 +27,21 @@ import { follow, README, type Node } from './tree'
 import { amber } from './tricks.svelte'
 
 /** Things that players know by another word */
-const called: Record<string, string> = { crew: 'agent', helper: 'copilot' }
+const called: Record<string, string> = {
+  crew: 'agent',
+  helper: 'copilot',
+  passwordHelper: 'codebreaker',
+  reversiHelper: 'autoplay',
+  lifeHelper: 'gardener',
+}
 
 /** A short name for something on sale: what is left of `minesYield` on that page. */
 export function shortName(upgrade: Upgrade): string {
   const opens = /^(merge|tower|snake)Desk$/.exec(upgrade)?.[1]
   if (opens) return folders[opens as GameId]
-  const start = [...games, 'study'].find((game) => upgrade.startsWith(game))
+  const start = [...games, ...guests, 'study'].find((game) => upgrade.startsWith(game))
   const rest = ((start && upgrade.slice(start.length)) || upgrade).toLowerCase()
-  return called[rest] ?? rest
+  return called[upgrade] ?? called[rest] ?? rest
 }
 
 const isAll = (word: string) => ['all', '全部'].includes(plain(word))

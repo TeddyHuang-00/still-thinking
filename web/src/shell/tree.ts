@@ -8,6 +8,7 @@ import { find, plain } from './choose'
 import { folderOf, folders, HOME } from './folders'
 import { line, refuse, type Piece } from './reply'
 import { numberOf } from './typist'
+import { reports } from './weather'
 
 export const README = 'readme.txt'
 export const QUESTION = 'question.txt'
@@ -79,9 +80,18 @@ export const atHome = (pages: PageLink[]): Node[] => [
   file(`${HOME}/${QUESTION}`, say.files.locked, () => refuse(say.denied(QUESTION)), true),
 ]
 
+/** Somebody else lives here, too. */
+function nextDoor(): Node[] {
+  const path = '/home/guest/weather'
+  const found = reports().map(({ name, says }) =>
+    file(`${path}/${name}`, say.files.readable, () => [line(says)]),
+  )
+  return found.length > 0 ? [folder(path, () => found)] : []
+}
+
 const everything = (pages: PageLink[]): Folder =>
   folder('/', () => [
-    folder('/home', () => [folder('/home/guest', () => []), folder(HOME, () => atHome(pages))]),
+    folder('/home', () => [folder('/home/guest', nextDoor), folder(HOME, () => atHome(pages))]),
   ])
 
 /** What lies at the end of a path, if there is anything. */

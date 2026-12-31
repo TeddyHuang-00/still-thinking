@@ -7,6 +7,7 @@ import {
   cell,
   go,
   loadSave,
+  locked,
   open,
   openMenu,
   plainTower,
@@ -201,6 +202,31 @@ test('skills are learnt, switched and used', async ({ page }) => {
   await expect(output(page)).toContainText(/Bought \d+ things/)
   await type(page, 'plug hand')
   await expect(output(page)).toContainText('Decided by the load balancer')
+})
+
+test('what is behind the locks is only found by those who look around', async ({ page }) => {
+  await start(page, 'terminal', locked({ cracked: 3 }))
+  const file = (name: RegExp) => output(page).getByRole('button', { name })
+  await type(page, 'ls', 'ls ..')
+  await expect(file(/^guest\//)).toBeVisible()
+  await expect(output(page)).not.toContainText('weather')
+  await type(page, 'cd ../guest', 'ls')
+  await file(/^weather\//).click()
+  await expect(file(/^\d{4}\.txt/)).toHaveCount(3)
+  await file(/^0001\.txt/).click()
+  await expect(output(page)).toContainText('06:00. 14°, light rain. Read 06:12.')
+  await type(page, 'cat 0007.txt')
+  await expect(output(page)).toContainText('0007.txt: no such file.')
+  await prompt(page).fill('cat /home/guest/weather/0002')
+  await prompt(page).press('Tab')
+  await expect(prompt(page)).toHaveValue('cat /home/guest/weather/0002.txt ')
+})
+
+test('there is no such folder before the first lock is open', async ({ page }) => {
+  await start(page, 'terminal', locked({ cracked: 0 }))
+  await type(page, 'ls /home/guest', 'cat ~guest/weather/0001.txt')
+  await expect(output(page)).toContainText('Nothing here.')
+  await expect(output(page)).toContainText('~guest/weather/0001.txt: no such file.')
 })
 
 test('the line completes, remembers and forgives', async ({ page }) => {

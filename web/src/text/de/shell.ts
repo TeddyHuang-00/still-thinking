@@ -111,6 +111,7 @@ const words: ShellWords = {
     try: 'eine Reihenfolge von Spielen als Passwort probieren',
     put: 'ein Spiel an einen Platz im Passwort setzen',
     next: 'weiter zum nächsten Schloss',
+    autofill: 'einen Code einsetzen, der noch stimmen kann',
     codebreaker: 'den Codeknacker ein- oder ausschalten',
     disc: 'einen Stein auf ein Feld legen',
     autoplay: 'diese Version allein spielen lassen oder nicht',
@@ -153,6 +154,17 @@ const words: ShellWords = {
     readable: 'Text',
     open: 'offen',
     locked: '1 Zeile, gesperrt',
+    skies: {
+      clear: 'klar',
+      cloudy: 'bewölkt',
+      lightRain: 'leichter Regen',
+      rain: 'Regen',
+      storm: 'Gewitter',
+      fog: 'Nebel',
+      wind: 'starker Wind',
+      snow: 'Schnee',
+    },
+    report: (degrees, sky, read) => `06:00. ${degrees}°, ${sky}. Gelesen ${read}.`,
   },
 
   tricks: {

@@ -108,6 +108,7 @@ const words: ShellWords = {
     try: '拿一串游戏当密码试试',
     put: '把游戏放进密码的格子',
     next: '去开下一把锁',
+    autofill: '填入一个仍有可能的密码',
     codebreaker: '开关破译器',
     disc: '在格子上落子',
     autoplay: '让这个版本自己下，或者不让',
@@ -149,6 +150,17 @@ const words: ShellWords = {
     readable: '文本',
     open: '已打开',
     locked: '1 行，已锁',
+    skies: {
+      clear: '晴',
+      cloudy: '多云',
+      lightRain: '小雨',
+      rain: '中雨',
+      storm: '雷阵雨',
+      fog: '有雾',
+      wind: '大风',
+      snow: '小雪',
+    },
+    report: (degrees, sky, read) => `06:00，${degrees}°，${sky}。${read} 已读。`,
   },
 
   tricks: {

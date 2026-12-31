@@ -109,6 +109,7 @@ const words: ShellWords = {
     try: '게임 순서를 비밀번호로 시도하기',
     put: '비밀번호 칸에 게임 넣기',
     next: '다음 자물쇠로 가기',
+    autofill: '아직 맞을 수 있는 순서 넣기',
     codebreaker: '해독기 켜기, 끄기',
     disc: '칸에 돌 놓기',
     autoplay: '이 버전에게 맡기기, 맡기지 않기',
@@ -150,6 +151,17 @@ const words: ShellWords = {
     readable: '텍스트',
     open: '열림',
     locked: '1줄, 잠김',
+    skies: {
+      clear: '맑음',
+      cloudy: '흐림',
+      lightRain: '약한 비',
+      rain: '비',
+      storm: '뇌우',
+      fog: '안개',
+      wind: '강풍',
+      snow: '눈',
+    },
+    report: (degrees, sky, read) => `06:00. ${degrees}°, ${sky}. ${read} 읽음.`,
   },
 
   tricks: {

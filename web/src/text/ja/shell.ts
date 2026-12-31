@@ -109,6 +109,7 @@ const words: ShellWords = {
     try: 'ゲームの並びをパスワードとして試す',
     put: 'パスワードの枠にゲームを入れる',
     next: '次の錠へ進む',
+    autofill: 'まだありえる並びを入れる',
     codebreaker: '解読係のオンとオフ',
     disc: 'マスに石を置く',
     autoplay: 'このバージョンにまかせる、まかせない',
@@ -151,6 +152,17 @@ const words: ShellWords = {
     readable: 'テキスト',
     open: '使用中',
     locked: '1行、ロック中',
+    skies: {
+      clear: '晴れ',
+      cloudy: 'くもり',
+      lightRain: '小雨',
+      rain: '雨',
+      storm: '雷雨',
+      fog: '霧',
+      wind: '強風',
+      snow: '雪',
+    },
+    report: (degrees, sky, read) => `06:00、${degrees}°、${sky}。${read} 既読。`,
   },
 
   tricks: {
