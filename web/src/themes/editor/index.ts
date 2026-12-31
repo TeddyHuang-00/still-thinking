@@ -1,4 +1,5 @@
 import './look.css'
+import './guests.css'
 import { cursor } from '../options'
 import mono from '../terminal/fonts/mono.woff2?url'
 import type { Theme } from '../types'

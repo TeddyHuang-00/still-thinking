@@ -1,0 +1,220 @@
+/* A password is a form to fill in, with a sheet of coupons to cut out and paste. */
+:root[data-theme='book'] .lock {
+  --gap: 0px;
+  --row: 2.3rem;
+  --margin: 1.6rem;
+  --cut: 1.5px dashed var(--text-soft);
+
+  & .past {
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  & .past li {
+    position: relative;
+    border-bottom: 1px solid var(--line);
+    counter-increment: guess;
+  }
+
+  & .past .blank {
+    counter-increment: none;
+  }
+
+  & .past li:not(.blank)::before {
+    position: absolute;
+    left: 0;
+    color: var(--text-soft);
+    font: 700 0.95rem/1 var(--font-display);
+    content: counter(guess) '.' / '';
+  }
+
+  & .game {
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    opacity: 1;
+  }
+
+  & .past li > :last-child {
+    height: 100%;
+    border-left: 3px double var(--text-soft);
+  }
+
+  & .past .blank > :last-child {
+    border-left-color: var(--line);
+  }
+
+  & .game svg {
+    width: 1.45rem;
+    height: 1.45rem;
+  }
+
+  /* One frame for all of them, as where a printer leaves room for pictures */
+  & .slot {
+    border: 2px solid var(--text);
+    border-radius: 0;
+  }
+
+  & .slot + .slot {
+    margin-left: -2px;
+  }
+
+  & .slot .sign {
+    border-top: 1px solid var(--text);
+  }
+
+  & .slot.empty .window {
+    margin: 0.4rem;
+    border: var(--cut);
+  }
+
+  & .slot.empty .window b {
+    font-size: 1.7rem;
+  }
+
+  & .slot.empty .sign {
+    border-top-color: transparent;
+  }
+
+  & .slot:is(.chosen, .below) {
+    box-shadow: none;
+  }
+
+  /* The mark that tells where to go on */
+  & .slot:is(.chosen, .below)::before {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 50%;
+    border: 0.5rem solid transparent;
+    border-top-color: var(--text);
+    border-bottom: 0;
+    translate: -50% 0;
+    content: '';
+  }
+
+  & .slot.won .sign {
+    background: var(--colour);
+  }
+
+  & .shackle {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  & .picks {
+    position: relative;
+    margin-top: 0.35rem;
+  }
+
+  /* Scissors at the start of the line */
+  & .picks::before {
+    position: absolute;
+    z-index: 1;
+    top: -0.62rem;
+    left: 0.9rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    background: var(--text);
+    box-shadow: 0 0 0 0.2rem var(--background);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='6' cy='6.5' r='2.7'/%3E%3Ccircle cx='6' cy='17.5' r='2.7'/%3E%3Cpath d='M8.3 8.1L20.500 16.500M8.3 15.900L20.500 7.500'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    pointer-events: none;
+    content: '';
+  }
+
+  & .games {
+    border: var(--cut);
+    overflow: clip;
+  }
+
+  & .games button {
+    margin: -1.5px 0 0 -1.5px;
+    padding-block: 0.55rem 0.45rem;
+    border: 0;
+    border-top: var(--cut);
+    border-left: var(--cut);
+    border-radius: 0;
+  }
+
+  /* Somebody has cut it out. */
+  & .games .used {
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--line) 60%, transparent) 0 1px,
+      transparent 1px 7px
+    );
+  }
+}
+
+/* A diagram as in a column about games */
+:root[data-theme='book'] .all.reversi {
+  & .fit {
+    padding: 1.5rem 1.6rem 0;
+  }
+
+  /* Letters and numbers around the board, as diagrams have them */
+  & .row {
+    position: relative;
+    counter-increment: down;
+    counter-reset: across;
+  }
+
+  & .row::before {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 0.55rem);
+    translate: 0 -50%;
+    content: counter(down) / '';
+  }
+
+  & .row:first-child button {
+    counter-increment: across;
+  }
+
+  & .row:first-child button::after {
+    position: absolute;
+    bottom: calc(100% + 0.4rem);
+    content: counter(across, lower-alpha) / '';
+  }
+
+  & :is(.row::before, .row:first-child button::after) {
+    color: var(--text-soft);
+    font: italic 400 0.95rem/1 var(--font-body);
+  }
+
+  & .bar {
+    height: 0.7rem;
+    border-radius: 0;
+  }
+}
+
+/* Counters on squared paper, and crayons in a row */
+:root[data-theme='book'] .all.life {
+  & [data-cell] {
+    background-image: radial-gradient(circle closest-side, transparent 78%, var(--surface) 86%);
+  }
+
+  & .placing [data-cell] {
+    background-image: radial-gradient(circle closest-side, transparent 88%, var(--surface) 92%);
+  }
+
+  & .alive.later::after {
+    margin: 15%;
+  }
+
+  & .colours {
+    gap: 0;
+  }
+
+  & .colours button {
+    margin-left: -1.5px;
+    border-color: var(--text);
+    border-radius: 0;
+  }
+
+  & .colours [aria-checked='true'] {
+    box-shadow: inset 0 0 0 3px var(--surface);
+  }
+}

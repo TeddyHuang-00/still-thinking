@@ -1,6 +1,7 @@
 import '../cosy/fonts.css'
 import '../cosy/look.css'
 import './look.css'
+import './guests.css'
 import { BODY, letters, words } from '../cosy'
 import Desk from '../cosy/Desk.svelte'
 import baloo from '../cosy/fonts/baloo.woff2?url'

@@ -1,0 +1,350 @@
+/* A password is a contact sheet with marks of a wax pencil, slides to put in order, and tape
+   with names on it. */
+:root[data-theme='film'] .lock {
+  --row: 2.3rem;
+  --pip: 0.95rem;
+  --apart: 0.15rem;
+  --gap: 0px;
+  --sprocket: 0.32rem;
+
+  & .past {
+    gap: 0.3rem;
+    height: calc(5 * var(--row) + 4 * 0.3rem);
+  }
+
+  /* Each frame brings its own holes, as many as fit. */
+  & .game {
+    --row-of-holes: linear-gradient(
+      90deg,
+      transparent 25%,
+      var(--through) 25% 75%,
+      transparent 75%
+    );
+    --through: var(--sheet);
+
+    border: 0;
+    border-radius: 0;
+    background:
+      var(--row-of-holes) 0 0.2rem / 0.66rem var(--sprocket) round no-repeat,
+      var(--row-of-holes) 0 calc(100% - 0.2rem) / 0.66rem var(--sprocket) round no-repeat,
+      linear-gradient(
+          90deg,
+          var(--strip) 0.12rem,
+          transparent 0.12rem calc(100% - 0.12rem),
+          var(--strip) 0
+        )
+        0 0.7rem / 100% calc(100% - 1.4rem) no-repeat,
+      linear-gradient(var(--strip-lit) 0 0) 0 0.7rem / 100% calc(100% - 1.4rem) no-repeat,
+      var(--strip);
+    background-repeat:
+      round no-repeat,
+      round no-repeat,
+      no-repeat,
+      no-repeat,
+      repeat;
+    color: color-mix(in srgb, var(--colour) 40%, #fff);
+    opacity: 1;
+  }
+
+  & .past li > .game:first-child {
+    border-radius: 2px 0 0 2px;
+  }
+
+  & .past li > .game:nth-last-child(2) {
+    border-radius: 0 2px 2px 0;
+  }
+
+  & .game svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  /* Not exposed yet */
+  & .blank .game {
+    --strip: color-mix(in srgb, var(--text) 13%, var(--sheet));
+    --strip-lit: color-mix(in srgb, var(--text) 5%, var(--sheet));
+  }
+
+  /* A tick and a ring from the wax pencil */
+  & :is(.answer, .legend) i:is(.right, .near) {
+    border: 0;
+    border-radius: 0;
+    background: var(--wax);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='3.200' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11.500C4.800 13 6.200 14.800 7.300 17C9.500 11.500 12.500 7 17.500 2.800'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  & :is(.answer, .legend) i.near {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.800' stroke-linecap='round'%3E%3Cpath d='M12.500 3.300C7 2.200 3 5.500 3 10.200C3 14.800 6.500 17.300 10.400 17C14.800 16.700 17.300 13.600 17 9.700C16.700 5.900 13.800 3.700 9.600 4.200'/%3E%3C/svg%3E");
+  }
+
+  & .answer {
+    row-gap: 0.1rem;
+  }
+
+  /* Slides in their mounts, with a name in ink */
+  & .slots {
+    --gap: 0.6rem;
+  }
+
+  & .slot {
+    padding: 0.5rem 0.5rem 0;
+    border: 1px solid var(--mount-edge);
+    border-radius: 6px;
+    background: var(--mount);
+    box-shadow: var(--card-shadow);
+  }
+
+  & .slot .window {
+    border-radius: 3px;
+    background: var(--sheet);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 30%);
+    overflow: hidden;
+  }
+
+  & .slot.empty .window {
+    background: color-mix(in srgb, var(--text) 12%, var(--sheet));
+  }
+
+  & .slot .sign {
+    height: 1.7rem;
+    border: 0;
+    /* As dark as film, since a mount is light even in the darkroom. */
+    color: var(--strip);
+    font: 400 1.05rem/1 var(--pen);
+  }
+
+  & .slot.won .sign {
+    background: none;
+    color: var(--wax);
+  }
+
+  & .slot.won .sign svg {
+    stroke-width: 3.4;
+  }
+
+  & .slot:is(.chosen, .below) {
+    box-shadow: var(--card-shadow);
+  }
+
+  & .slot:is(.chosen, .below)::after {
+    position: absolute;
+    inset: 0.15rem 0.15rem 1.35rem;
+    background: var(--wax);
+    mask: url('./materials/ring.svg') 0 0 / 100% 100% no-repeat;
+    pointer-events: none;
+    content: '';
+  }
+
+  & .window b {
+    color: var(--date-print);
+    font: 400 1.5rem/1 var(--date);
+    opacity: 1;
+  }
+
+  & .slot .note {
+    inset: 0.55rem 0.55rem auto auto;
+    border-radius: 0;
+    background: linear-gradient(#ffe88a, #f6d65b);
+    color: #3b2f0c;
+    rotate: 4deg;
+  }
+
+  & .games {
+    gap: 0.5rem 0.6rem;
+  }
+
+  & .games button {
+    position: relative;
+    isolation: isolate;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--on-tape);
+  }
+
+  & .games button::before {
+    position: absolute;
+    z-index: -1;
+    inset: 1px 0;
+    background: var(--tape);
+    clip-path: polygon(
+      0 4%,
+      5px 16%,
+      1px 30%,
+      5px 47%,
+      0 61%,
+      4px 78%,
+      1px 100%,
+      calc(100% - 3px) 98%,
+      100% 84%,
+      calc(100% - 5px) 69%,
+      calc(100% - 1px) 52%,
+      calc(100% - 5px) 36%,
+      100% 20%,
+      calc(100% - 2px) 0
+    );
+    content: '';
+  }
+
+  & .games svg {
+    color: color-mix(in srgb, var(--colour) 78%, #000);
+  }
+
+  & .games .used {
+    color: var(--text-soft);
+  }
+
+  & .games .used::before {
+    background: var(--tape-dull);
+  }
+
+  @container (min-width: 28rem) {
+    & .slot:not(.won, .playing) .sign svg {
+      display: none;
+    }
+
+    & .slot:not(.won, .playing) .name {
+      display: block;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    & .games button:not([aria-disabled='true']):hover {
+      background: none;
+    }
+
+    & .games button:not([aria-disabled='true']):hover::before {
+      opacity: 0.82;
+    }
+  }
+}
+
+/* Tins for film from above: some black, some white, all with a spool inside */
+:root[data-theme='film'] {
+  --full: #24211f;
+  --pale: #f4f0e6;
+  --disc-edge: rgb(60 50 40 / 45%);
+}
+
+:root[data-theme='film'] .all.reversi {
+  & .disc {
+    border: 0;
+    background:
+      radial-gradient(
+        circle closest-side,
+        transparent 40%,
+        rgb(128 120 108 / 55%) 42% 48%,
+        transparent 50% 78%,
+        rgb(128 120 108 / 45%) 80% 85%,
+        transparent 87%
+      ),
+      var(--face);
+    box-shadow:
+      0 0 0 1px rgb(60 50 40 / 45%),
+      0 2px 4px rgb(0 0 0 / 35%);
+  }
+
+  & .latest::after,
+  & .turning::after {
+    background: var(--wax);
+  }
+
+  & .turning::after {
+    scale: 1.5;
+  }
+
+  & .bar {
+    height: 0.85rem;
+    border: 0;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgb(60 50 40 / 45%);
+  }
+
+  & .score b {
+    font: 400 1.35rem/1 var(--pen);
+  }
+}
+
+/* Lights at night, out of focus */
+:root[data-theme='film'] .all.life {
+  & .bed {
+    border: 0;
+    border-radius: 3px;
+    background: var(--strip);
+    box-shadow: 0 0 0 6px var(--strip);
+  }
+
+  & .open {
+    outline: 2px dashed var(--wax);
+    outline-offset: 9px;
+  }
+
+  & .grid,
+  & .placing .grid {
+    background: rgb(255 255 255 / 6%);
+  }
+
+  & [data-cell] {
+    background: var(--strip);
+  }
+
+  & [data-cell]:not(.alive) {
+    transition: none;
+  }
+
+  & .alive {
+    --light: color-mix(in oklab, var(--colour) 58%, #fff0cf);
+
+    background:
+      radial-gradient(
+        circle closest-side,
+        color-mix(in srgb, var(--light) 78%, transparent) 72%,
+        var(--light) 84% 92%,
+        transparent 100%
+      ),
+      var(--strip);
+  }
+
+  & .later:not(.alive)::after {
+    background: color-mix(in oklab, var(--later) 58%, #fff0cf);
+  }
+
+  & .alive.later::after {
+    margin: 15%;
+  }
+
+  & .placing .alive {
+    color: #fff;
+  }
+
+  & .colours {
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  /* Colour filters */
+  & .colours button {
+    position: relative;
+    border: 0;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--colour) 80%, #fff 12%);
+    box-shadow: var(--card-shadow);
+    color: var(--on-colour);
+  }
+
+  & .colours [aria-checked='true']::after {
+    position: absolute;
+    inset: -0.3rem;
+    background: var(--wax);
+    mask: url('./materials/ring.svg') 0 0 / 100% 100% no-repeat;
+    pointer-events: none;
+    content: '';
+  }
+}
+
+/* Black can't be seen in a darkroom. */
+:root[data-theme='film'][data-mode='dark'] {
+  --full: #a3402d;
+  --pale: #ffdccf;
+}

@@ -1,4 +1,5 @@
 import './look.css'
+import './guests.css'
 import Desk from '../../shell/Desk.svelte'
 import { MediaQuery } from 'svelte/reactivity'
 import { prefersReducedMotion } from 'svelte/motion'

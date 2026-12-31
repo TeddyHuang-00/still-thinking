@@ -1017,7 +1017,7 @@ const words: Text = {
       cards: [
         'En esta cerradura se esconde un orden de juegos, ninguno repetido. Adivínalo y sus agentes harán un montón de trabajo de golpe.',
         'Elige un juego para cada hueco y prueba. Primero, cada uno tiene que ganar un tablero. De eso se encargan tus agentes, o vas tú a ayudar.',
-        'Entonces la cerradura te dice cuánto te has acercado. Un punto: juego y sitio correctos. Un aro: juego correcto, sitio equivocado.',
+        'Entonces la cerradura te dice cuántos están en su sitio y cuántos van en otro. Cuáles son no lo suelta: por algo es una cerradura.',
       ],
       mouse: [
         ['Clic', 'elegir un hueco y luego un juego'],

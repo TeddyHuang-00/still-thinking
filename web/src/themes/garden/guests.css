@@ -1,0 +1,209 @@
+/* A password is made of seeds: strips with what was sown and what has grown, packets for the
+   next try, and labels to choose from. */
+:root[data-theme][data-theme='garden'] .lock {
+  --row: 2.2rem;
+  --pip: 0.9rem;
+  --apart: 0.2rem;
+  --margin: 0.6rem;
+  --gap: 0.6rem;
+  --sprig-paint: var(--sprout);
+  --blossom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='4.700' r='4.300'/%3E%3Ccircle cx='15' cy='8.400' r='4.300'/%3E%3Ccircle cx='13.100' cy='14.300' r='4.300'/%3E%3Ccircle cx='6.900' cy='14.300' r='4.300'/%3E%3Ccircle cx='5' cy='8.400' r='4.300'/%3E%3C/svg%3E");
+  --sprig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 19V10' stroke='%23000' stroke-width='2.400' stroke-linecap='round'/%3E%3Cpath d='M10 12C4 12 1.500 8.500 1.500 3.500C7 3.500 10 6.500 10 12ZM10 10C10 5.500 13 2.500 18.500 2.500C18.500 7.500 15.500 10 10 10Z'/%3E%3C/svg%3E");
+
+  & .past {
+    height: calc(5 * var(--row) + 4 * 0.25rem + 6px);
+    padding: 0 2px 4px;
+  }
+
+  & .past li {
+    border-radius: 2px;
+    background: var(--up);
+    box-shadow: var(--chip-shadow);
+  }
+
+  /* Nobody has cut these yet. */
+  & .past .blank {
+    background: var(--dashes);
+    box-shadow: none;
+  }
+
+  & .game {
+    border: 0;
+    background: none;
+    color: var(--on-colour);
+  }
+
+  & .game svg {
+    width: 1.7rem;
+    height: 1.7rem;
+    padding: 0.28rem;
+    border-radius: 50%;
+    background: var(--grain), var(--colour);
+    box-shadow: var(--leaf-shadow);
+  }
+
+  /* What has bloomed, and what is only green */
+  & :is(.answer, .legend) i:is(.right, .near) {
+    border: 0;
+    border-radius: 0;
+    background: radial-gradient(circle, #f7cb48 22%, var(--go-paint) 25%);
+    mask: var(--blossom) center / contain no-repeat;
+  }
+
+  & :is(.answer, .legend) i.near {
+    background: var(--sprig-paint);
+    mask-image: var(--sprig);
+  }
+
+  & .answer {
+    row-gap: 0.1rem;
+  }
+
+  & .slot {
+    padding: 0.35rem 0.35rem 0;
+    border: 0;
+    border-radius: 2px;
+    background: var(--up);
+    box-shadow: var(--up-shadow);
+  }
+
+  & .slot canvas {
+    border-radius: 1px;
+  }
+
+  & .slot .sign {
+    margin: 0.35rem -0.35rem 0;
+    height: 1.55rem;
+    border: 0;
+    background: var(--grain), var(--colour);
+    color: var(--on-colour);
+  }
+
+  & .slot.empty {
+    background: var(--dashes);
+    box-shadow: none;
+  }
+
+  & .slot.empty .sign {
+    background: none;
+  }
+
+  & .slot:is(.chosen, .below) {
+    background: var(--grain), var(--young);
+    box-shadow:
+      0 0 0 2.5px var(--ring),
+      var(--up-shadow);
+  }
+
+  & .window b {
+    font-size: 1.9rem;
+    font-weight: 400;
+  }
+
+  & .slot .note {
+    border-radius: 2px;
+    background: var(--grain), var(--coin);
+    box-shadow: var(--leaf-shadow);
+    color: var(--on-coin);
+    rotate: 4deg;
+  }
+
+  & .shackle {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  & .shackle .body {
+    fill: var(--coin);
+  }
+
+  /* Labels on a string, with a hole for it */
+  & .games button {
+    position: relative;
+    padding: 0.8rem 0.1rem 0.4rem;
+    border: 0;
+    border-radius: 9px 9px 2px 2px;
+    background: var(--up);
+    box-shadow: var(--up-shadow);
+  }
+
+  & .games button::before {
+    position: absolute;
+    top: 0.26rem;
+    left: 50%;
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background: var(--under-1);
+    box-shadow: inset 0.5px 1px 0 rgb(80 40 10 / 45%);
+    translate: -50% 0;
+    content: '';
+  }
+
+  & .games .used {
+    border-radius: 2px;
+    background: var(--dashes);
+    box-shadow: none;
+  }
+
+  & .games .used::before {
+    content: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    & .games button:not([aria-disabled='true'], .used):hover {
+      background: var(--grain), var(--young);
+    }
+  }
+}
+
+:root[data-theme][data-theme='garden'][data-mode='dark'] .lock {
+  --sprig-paint: #8fc97f;
+}
+
+/* What lives here grows here. */
+:root[data-theme][data-theme='garden'] .all.life {
+  --petals: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='4.700' r='4.500'/%3E%3Ccircle cx='15' cy='8.400' r='4.500'/%3E%3Ccircle cx='13.100' cy='14.300' r='4.500'/%3E%3Ccircle cx='6.900' cy='14.300' r='4.500'/%3E%3Ccircle cx='5' cy='8.400' r='4.500'/%3E%3C/svg%3E");
+
+  & .alive {
+    background: var(--square, var(--hole));
+    box-shadow: none;
+  }
+
+  & .alive::before {
+    grid-area: 1 / 1;
+    width: 92%;
+    height: 92%;
+    background: radial-gradient(circle, #f7cb48 17%, var(--colour) 20%);
+    mask: var(--petals) center / contain no-repeat;
+    content: '';
+  }
+
+  & .placing .alive::before {
+    background: var(--colour);
+  }
+
+  & .alive svg {
+    z-index: 1;
+    width: 58%;
+    height: 58%;
+  }
+
+  & .colours button {
+    border: 0;
+    border-radius: 50%;
+    background: var(--grain), var(--colour);
+    box-shadow: var(--leaf-shadow);
+    color: var(--on-colour);
+  }
+
+  & .colours [aria-checked='true'] {
+    box-shadow:
+      0 0 0 2.5px var(--surface),
+      0 0 0 5px var(--ring);
+  }
+}
+
+:root[data-theme][data-theme='garden'][data-mode='dark'] {
+  --full: #5da983;
+}

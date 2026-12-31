@@ -1,0 +1,238 @@
+/* A password is a page of verses between lines of gold, and pictures in frames. */
+:root[data-theme][data-theme='novel'] .lock {
+  --row: 2.25rem;
+  --pip: 0.5rem;
+  --apart: 0.5rem;
+  --margin: 0.8rem;
+  --gap: 0.7rem;
+
+  & .past {
+    gap: 0;
+    height: calc(5 * var(--row));
+  }
+
+  & .past li {
+    background: linear-gradient(90deg, transparent, var(--gold) 16% 84%, transparent) 0 100% / 100%
+      1px no-repeat;
+  }
+
+  & .past .blank {
+    background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in srgb, var(--gold) 45%, transparent) 16% 84%,
+        transparent
+      )
+      0 100% / 100% 1px no-repeat;
+  }
+
+  & .game {
+    border: 0;
+    background: none;
+  }
+
+  & .blank .game {
+    opacity: 1;
+  }
+
+  & .blank .game::before {
+    width: 5px;
+    height: 5px;
+    background: color-mix(in srgb, var(--gold) 60%, transparent);
+    rotate: 45deg;
+    content: '';
+  }
+
+  & .game svg {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  /* Diamonds, like everywhere in these pages */
+  & :is(.answer, .legend) i {
+    border-radius: 0;
+    rotate: 45deg;
+  }
+
+  & :is(.answer, .legend) .right {
+    background: var(--host);
+    box-shadow: 0 0 0 1px var(--gold);
+  }
+
+  & :is(.answer, .legend) .near {
+    border: 1px solid var(--gold-ink);
+    background: none;
+  }
+
+  & .answer i:not(.right, .near) {
+    background: linear-gradient(var(--line) 0 0) center / 0.18rem 0.18rem no-repeat;
+  }
+
+  & .answer {
+    row-gap: 0.4rem;
+  }
+
+  & .slot {
+    padding: 0.5rem 0.5rem 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    border-image: var(--plate-small);
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  & .slot.empty {
+    border-image: var(--plate-slot);
+  }
+
+  & .slot canvas {
+    box-shadow: 0 0 0 1px var(--gold);
+  }
+
+  & .slot .sign {
+    height: 1.9rem;
+    border: 0;
+    font: 700 0.95rem/1 var(--font-display);
+  }
+
+  & .slot.won .sign {
+    background: none;
+    color: var(--host-ink);
+  }
+
+  /* The diamond that marks an open page */
+  & .slot:is(.chosen, .below) .sign::after {
+    width: 9px;
+    height: 9px;
+    background: var(--host);
+    box-shadow: 0 0 0 1px var(--gold);
+    rotate: 45deg;
+    content: '';
+  }
+
+  & .slot:is(.chosen, .below):not(.empty) .sign > * {
+    display: none;
+  }
+
+  & .slot:is(.chosen, .below) .window {
+    background: color-mix(in srgb, var(--host-sky) 60%, transparent);
+    box-shadow: 0 0 0 1px var(--gold);
+  }
+
+  & .window b {
+    color: var(--host-ink);
+    font-size: 1.9rem;
+    opacity: 1;
+  }
+
+  & .slot .note {
+    inset: 0.6rem 0.6rem auto auto;
+    border-radius: 0;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--gold);
+    color: var(--gold-ink);
+  }
+
+  @container (max-width: 24rem) {
+    & .slot .note {
+      inset: 0.4rem 0.4rem auto auto;
+      padding: 0.1rem;
+    }
+  }
+
+  & .shackle {
+    width: 3rem;
+    height: 3rem;
+    stroke: var(--gold);
+    stroke-linejoin: miter;
+    stroke-width: 1.5;
+  }
+
+  & .shackle .body {
+    fill: var(--host);
+  }
+
+  & .shackle .hole {
+    stroke: var(--bright);
+  }
+
+  & .games button {
+    border: 0;
+    border-radius: 0;
+    background: var(--up);
+    font-family: var(--font-display);
+    font-size: clamp(0.72rem, 3.4cqi, 1.02rem);
+    font-weight: 700;
+  }
+
+  & .games .used {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--slot) 1.1rem calc(100% - 1.1rem),
+      transparent
+    );
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    & .games button:not([aria-disabled='true']):hover {
+      background:
+        var(--edges),
+        linear-gradient(
+          90deg,
+          transparent,
+          color-mix(in srgb, var(--host) 20%, var(--slot)) 1.1rem calc(100% - 1.1rem),
+          transparent
+        );
+    }
+  }
+}
+
+/* Jewels in a setting of gold */
+:root[data-theme][data-theme='novel'] .all.life {
+  & [data-cell] {
+    --off: var(--square, var(--hole));
+
+    background-image:
+      linear-gradient(45deg, var(--off) 25%, transparent 25% 75%, var(--off) 75%),
+      linear-gradient(-45deg, var(--off) 25%, transparent 25% 75%, var(--off) 75%);
+    box-shadow: none;
+  }
+
+  & .alive {
+    background-image:
+      linear-gradient(45deg, var(--off) 25%, transparent 25% 75%, var(--off) 75%),
+      linear-gradient(-45deg, var(--off) 25%, transparent 25% 75%, var(--off) 75%),
+      linear-gradient(135deg, rgb(255 255 255 / 45%) 50%, transparent 50%);
+  }
+
+  & .placing .alive {
+    background-image: linear-gradient(135deg, rgb(255 255 255 / 22%) 50%, transparent 50%);
+    box-shadow: inset 0 0 0 1px var(--gold);
+  }
+
+  & .colours {
+    gap: 0.6rem;
+  }
+
+  & .colours button {
+    border: 0;
+    border-radius: 0;
+    background: var(--surface);
+    box-shadow:
+      0 0 0 1px var(--gold),
+      0 0 0 3px var(--surface),
+      0 0 0 4px color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+
+  & .colours [aria-checked='true'] {
+    background: var(--colour);
+  }
+}
+
+:root[data-theme][data-theme='novel'] .all.reversi .bar {
+  height: 0.6rem;
+  border: 1px solid var(--gold);
+  border-radius: 0;
+}

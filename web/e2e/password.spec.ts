@@ -1,5 +1,18 @@
 import { expect, type Page } from '@playwright/test'
-import { calm, faults, go, loadSave, locked, open, pass, passUntil, test, upgrade } from './helpers'
+import {
+  calm,
+  faults,
+  go,
+  loadSave,
+  locked,
+  looks,
+  open,
+  pass,
+  passUntil,
+  still,
+  test,
+  upgrade,
+} from './helpers'
 
 const status = (page: Page) => page.getByRole('status').first()
 const shelf = (page: Page) => page.getByRole('group', { name: 'Games', exact: true })
@@ -194,6 +207,30 @@ test('a password can be typed', async ({ page }) => {
   await expect(status(page)).toHaveText('3 games still have to win a board')
   expect(await page.locator('[data-at]').count()).toBe(3)
 })
+
+for (const theme of looks)
+  test(`every answer has room beside its guess, ${theme}`, async ({ page }) => {
+    const games = ['mines', 'arrows', 'tower', 'snake', 'merge']
+    const guess = { games: ['arrows', 'mines', 'snake', 'tower', 'merge'], right: 1, near: 4 }
+    const desk = {
+      choices: ['mines', 'merge', 'tower', 'snake', 'sudoku', 'pipes', 'nonogram', 'arrows'],
+      code: games,
+      slots: games.map(() => null),
+      guesses: [guess],
+    }
+    await openLock(page, desk, { passwordNotes: 1, passwordSizes: 4 }, `/?theme=${theme}`)
+    for (const width of [320, 390, 1100]) {
+      await page.setViewportSize({ width, height: 800 })
+      await still(page)
+      const outside = await guesses(page).evaluate((row) => {
+        const lock = row.closest('.lock')!.getBoundingClientRect()
+        const last = [...row.querySelectorAll('.game')].at(-1)!.getBoundingClientRect()
+        const marks = [...row.querySelectorAll('.answer i')].map((i) => i.getBoundingClientRect())
+        return marks.map(({ left, right }) => left < last.right || right > lock.right)
+      })
+      expect(outside, `at ${width}`).toEqual(games.map(() => false))
+    }
+  })
 
 test('everybody can use a lock', async ({ page }) => {
   await openLock(page, {

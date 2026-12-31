@@ -1,0 +1,170 @@
+/* A password is what it was on every shelf with games: a board with pegs, and blocks that
+   belong into the holes. */
+:root[data-theme][data-theme='toybox'] .lock {
+  --row: 2.15rem;
+  --pip: 0.72rem;
+  --margin: 0.7rem;
+  --gap: 0.6rem;
+
+  & .past {
+    height: calc(5 * var(--row) + 4 * 0.2rem + 1rem);
+    gap: 0.2rem;
+    padding: 0.5rem 0;
+    border-radius: 14px;
+    background: var(--tray);
+    box-shadow: var(--tray-shadow);
+  }
+
+  & .game {
+    border: 0;
+    background: none;
+    color: var(--on-colour);
+  }
+
+  & .game svg {
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0.3rem;
+    border-radius: 50%;
+    background: var(--cover), var(--colour);
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / 40%),
+      inset 0 -2.5px 0 rgb(0 0 0 / 24%),
+      var(--cube-shadow);
+  }
+
+  & .blank .game {
+    opacity: 1;
+  }
+
+  & .blank .game::before {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 50%;
+    background: var(--drill);
+    box-shadow: var(--hole-shadow);
+    content: '';
+  }
+
+  /* Small pegs: red for the right hole, white for another one */
+  & :is(.answer, .legend) i:is(.right, .near) {
+    border: 0;
+    background: var(--cover), #c5452e;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 40%),
+      0 1.5px 2px rgb(30 12 2 / 60%);
+  }
+
+  & :is(.answer, .legend) i.near {
+    background: var(--cover), #f4e2bf;
+  }
+
+  & .answer i:not(.right, .near) {
+    background: radial-gradient(circle, var(--drill) 36%, transparent 42%);
+  }
+
+  & .slot {
+    padding: 0.4rem 0.4rem 0;
+    border: 0;
+    border-radius: 14px;
+    background: var(--up);
+    box-shadow: var(--up-shadow);
+  }
+
+  & .slot canvas {
+    border-radius: 8px;
+  }
+
+  & .slot .sign {
+    height: 1.9rem;
+    padding-bottom: 0.2rem;
+    border: 0;
+  }
+
+  /* A hole that waits for a block */
+  & .slot.empty {
+    background: var(--slot);
+    box-shadow: var(--slot-shadow);
+  }
+
+  & .slot:is(.chosen, .below) {
+    box-shadow:
+      0 0 0 3px var(--ring),
+      var(--slot-shadow);
+  }
+
+  & .slot.won .sign {
+    margin: 0 -0.4rem;
+    background: var(--cover), var(--colour);
+  }
+
+  & .slot .note {
+    border-radius: 3px;
+    background: linear-gradient(#ffe27a, #f7cd4c);
+    box-shadow: 0 2px 3px rgb(50 22 5 / 45%);
+    color: #4a3410;
+    rotate: 5deg;
+  }
+
+  /* Brass and steel */
+  & .shackle {
+    width: 3.2rem;
+    height: 3.2rem;
+    stroke-width: 1.6;
+    filter: none;
+  }
+
+  & .shackle .bow {
+    stroke: #8d949b;
+    stroke-width: 2.6;
+  }
+
+  & .shackle .body {
+    fill: #dba741;
+    stroke: #8f621b;
+  }
+
+  & .shackle .hole {
+    stroke: #56380d;
+    stroke-width: 2.2;
+  }
+
+  & .games button {
+    border: 0;
+    border-radius: 12px;
+    background: var(--up);
+    box-shadow: var(--up-shadow);
+  }
+
+  /* Where the block was */
+  & .games .used {
+    background: var(--slot);
+    box-shadow: var(--slot-shadow);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    & .games button:not([aria-disabled='true']):hover {
+      background: var(--up);
+      filter: brightness(1.04);
+    }
+  }
+}
+
+:root[data-theme][data-theme='toybox'] .all.life .colours {
+  & button {
+    border: 0;
+    border-radius: 10px;
+    background: var(--cover), var(--colour);
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / 40%),
+      inset 0 -3px 0 rgb(0 0 0 / 22%),
+      var(--cube-shadow);
+    color: var(--on-colour);
+  }
+
+  & [aria-checked='true'] {
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / 40%),
+      0 0 0 3px var(--ring);
+  }
+}

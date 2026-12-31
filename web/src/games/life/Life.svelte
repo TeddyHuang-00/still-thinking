@@ -59,7 +59,7 @@
 
 <Guest game="life" number={view.fields + (over ? 0 : 1)} {status} {chips} company={words.work}>
   {#snippet surface()}
-    <div class="all">
+    <div class="all life">
       <Field
         {view}
         {colour}

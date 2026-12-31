@@ -1,4 +1,5 @@
 import './look.css'
+import './guests.css'
 import Desk from '../../shell/Desk.svelte'
 import { cursor } from '../options'
 import pixelJp from './fonts/pixel-jp.woff2?url'

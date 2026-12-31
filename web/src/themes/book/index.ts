@@ -1,5 +1,6 @@
 import './fonts.css'
 import './look.css'
+import './guests.css'
 import { MediaQuery } from 'svelte/reactivity'
 import besleyAccents from './fonts/besley-accents.woff2?url'
 import besley from './fonts/besley.woff2?url'

@@ -17,6 +17,15 @@ const status = (page: Page) => page.getByRole('status').first()
 const opponent = (page: Page) => page.getByRole('region', { name: 'Opponent' })
 const score = (page: Page) => page.getByRole('img', { name: /discs are yours/ })
 
+const units: Record<string, number> = { K: 1e3, M: 1e6, B: 1e9, T: 1e12 }
+
+/** What there is to win, in the order of the games. */
+const amounts = async (page: Page) =>
+  (await opponent(page).getByRole('definition').allInnerTexts()).map((amount) => {
+    const [, number, unit] = /^\+([\d.,]+)(\w?)$/.exec(amount)!
+    return Number(number!.replaceAll(',', '')) * (units[unit!] ?? 1)
+  })
+
 const START = `
   ......
   ......
@@ -80,12 +89,14 @@ test('whatever is between two of your discs turns over', async ({ page }) => {
 test('a win brings home every disc on the board', async ({ page }) => {
   await openBoard(page, LAST, { won: 2, played: 2 })
   await expect(opponent(page)).toContainText('2 of 2 boards won')
-  await expect(opponent(page)).toContainText('+191M')
+  const worth = await amounts(page)
+  expect(worth.length).toBeGreaterThan(4)
   await cell(page, 35).click()
   await expect(status(page)).toHaveText('30 to 6. You win!')
   await expect(opponent(page)).toContainText('3 of 3 boards won')
   // 36 seconds of the version before, although 6 discs are still theirs.
-  await expect(opponent(page)).toContainText('+6.89B')
+  const times = async () => (await amounts(page)).map((all, at) => Math.round(all / worth[at]!))
+  await expect.poll(times).toEqual(worth.map(() => 36))
   await page.getByRole('button', { name: 'Next board' }).click()
   await expect(page.getByRole('heading', { name: 'Arena #4' })).toBeVisible()
   await expect(page.locator('[data-cell]')).toHaveCount(36)

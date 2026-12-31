@@ -1025,7 +1025,7 @@ const words: Text = {
       cards: [
         'In diesem Schloss steckt eine Reihenfolge von Spielen, keins davon doppelt. Errate sie, und ihre Agenten erledigen auf einen Schlag einen Berg Arbeit.',
         'Wähl für jeden Platz ein Spiel und probier es aus. Erst muss jedes davon ein Feld gewinnen. Das machen deine Agenten, oder du hilfst mit.',
-        'Dann sagt das Schloss, wie nah du dran bist. Ein Punkt: richtiges Spiel, richtiger Platz. Ein Ring: richtiges Spiel, falscher Platz.',
+        'Dann sagt das Schloss, wie viele am richtigen Platz sind und wie viele an einen anderen gehören. Welche das sind, sagt es nicht. Es ist da eher verschlossen.',
       ],
       mouse: [
         ['Klick', 'erst einen Platz wählen, dann ein Spiel'],

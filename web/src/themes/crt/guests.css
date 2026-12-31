@@ -1,0 +1,339 @@
+/* All that a screen of letters has for a lock are lines, blocks and the other way round. */
+:root[data-theme='crt'] .lock {
+  /* The note is at the bottom. */
+  --dodge: -14%;
+  --row: 2.1rem;
+  --margin: 2.4rem;
+
+  & .past {
+    gap: 0;
+    height: calc(5 * var(--row) + 1rem);
+    padding: 0.5rem 0;
+    border-block: 1px solid var(--line);
+  }
+
+  & .past li {
+    position: relative;
+    counter-increment: guess;
+  }
+
+  & .past .blank {
+    counter-increment: none;
+  }
+
+  & .past li:not(.blank)::before {
+    position: absolute;
+    left: 0;
+    color: var(--text-soft);
+    content: counter(guess, decimal-leading-zero) '>' / '';
+  }
+
+  & .game {
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    opacity: 1;
+  }
+
+  & .past li > :last-child {
+    height: 100%;
+    border-left: 1px solid var(--line);
+  }
+
+  & .blank .game::before {
+    color: var(--line);
+    content: '--' / '';
+  }
+
+  /* Points are square here. */
+  & :is(.answer, .legend) i {
+    border-radius: 0;
+  }
+
+  & .answer i:not(.right, .near) {
+    background: linear-gradient(var(--line) 0 0) center / 0.2rem 0.2rem no-repeat;
+  }
+
+  & .slot {
+    border: 3px double var(--outline, var(--text));
+    border-radius: 0;
+    background: none;
+  }
+
+  & .slot.empty {
+    border: 1px solid var(--line);
+    padding: 2px;
+  }
+
+  & .slot:is(.chosen, .below) {
+    border: 3px solid var(--text);
+    padding: 0;
+    box-shadow: none;
+  }
+
+  & .slot .sign {
+    order: -1;
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+  }
+
+  & .slot:is(.chosen, .below) .sign,
+  & .slot.won .sign {
+    background: var(--text);
+    color: var(--background);
+  }
+
+  & .slot .note {
+    inset: auto 0 0 auto;
+    border-radius: 0;
+    background: var(--text);
+    color: var(--background);
+  }
+
+  & .window b {
+    font-size: 2.2rem;
+    opacity: 1;
+  }
+
+  & .shackle {
+    stroke-linecap: butt;
+    stroke-linejoin: miter;
+  }
+
+  /* Keys with a number before the name, as at the end of the screen */
+  & .games {
+    gap: 0.4rem;
+    counter-reset: key;
+  }
+
+  & .games button {
+    border: 0;
+    border-radius: 0;
+    background: color-mix(in srgb, var(--text) 18%, var(--background));
+    text-transform: uppercase;
+    counter-increment: key;
+  }
+
+  & .games svg {
+    color: inherit;
+  }
+
+  & .games .used {
+    background: repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--text) 14%, transparent) 0 1px,
+      transparent 1px 4px
+    );
+  }
+
+  @container (min-width: 28rem) {
+    & .slot .name {
+      display: block;
+    }
+
+    & .slot .sign svg {
+      width: 0.9rem;
+      height: 0.9rem;
+    }
+
+    & .games button {
+      grid-template-columns: auto auto minmax(0, 1fr);
+      justify-items: start;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0 0.2rem 0 0;
+      font-size: 0.8rem;
+    }
+
+    & .games button::before {
+      align-self: stretch;
+      padding: 0.5rem 0.25rem 0.5rem 0;
+      background: var(--background);
+      color: var(--text-soft);
+      content: counter(key) / '';
+    }
+
+    & .games svg {
+      width: 1.1rem;
+      height: 1.1rem;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    & .games button:not([aria-disabled='true']):hover {
+      background: var(--text);
+      color: var(--background);
+    }
+  }
+}
+
+/* Dots of a grid of eight by eight, since there are no round ones */
+:root[data-theme='crt'] {
+  --dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M3 0H7V1H8V2H9V3H10V7H9V8H8V9H7V10H3V9H2V8H1V7H0V3H1V2H2V1H3Z'/%3E%3C/svg%3E");
+  --ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath fill-rule='evenodd' d='M3 0H7V1H8V2H9V3H10V7H9V8H8V9H7V10H3V9H2V8H1V7H0V3H1V2H2V1H3ZM3 1V2H2V3H1V7H2V8H3V9H7V8H8V7H9V3H8V2H7V1Z'/%3E%3C/svg%3E");
+
+  & :is(.you, .them)::before {
+    border: 0;
+    border-radius: 0;
+    background: var(--text);
+    mask: var(--dot) center / contain no-repeat;
+  }
+
+  & .them::before {
+    mask-image: var(--ring);
+  }
+}
+
+:root[data-theme='crt'] .all.reversi {
+  & .fit {
+    padding: 1.5rem 1.6rem 0;
+  }
+
+  /* Letters and numbers around the board, as diagrams have them */
+  & .row {
+    position: relative;
+    counter-increment: down;
+    counter-reset: across;
+  }
+
+  & .row::before {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 0.55rem);
+    translate: 0 -50%;
+    content: counter(down) / '';
+  }
+
+  & .row:first-child button {
+    counter-increment: across;
+  }
+
+  & .row:first-child button::after {
+    position: absolute;
+    bottom: calc(100% + 0.4rem);
+    content: counter(across, lower-alpha) / '';
+  }
+
+  & :is(.row::before, .row:first-child button::after) {
+    color: var(--text-soft);
+    font: 400 0.95rem/1 var(--font-body);
+  }
+
+  & .disc {
+    border: 0;
+    border-radius: 0;
+    background: var(--text);
+    mask: var(--dot) center / contain no-repeat;
+  }
+
+  & .them {
+    mask-image: var(--ring);
+  }
+
+  /* Only what the mask leaves can be seen. */
+  & .them:is(.latest, .turning) {
+    --core: 26%;
+
+    mask:
+      var(--ring) center / contain no-repeat,
+      linear-gradient(#000 0 0) center / var(--core) var(--core) no-repeat;
+  }
+
+  & .them.turning {
+    --core: 50%;
+  }
+
+  & .them::after,
+  & .free::before {
+    border-radius: 0;
+    background: var(--text);
+  }
+
+  & .hinted::before {
+    width: 78%;
+    border: 0;
+    background: repeating-conic-gradient(var(--text) 0 24deg, transparent 0 45deg);
+    mask: var(--ring) center / contain no-repeat;
+  }
+
+  & .bar {
+    height: 1rem;
+    padding: 2px;
+    border: 1px solid var(--text);
+    border-radius: 0;
+    background: none;
+  }
+
+  & .bar span {
+    background: repeating-linear-gradient(90deg, var(--text) 0 8px, transparent 8px 10px);
+  }
+}
+
+/* One colour has to do for all, so that each game has a pattern of its own. */
+:root[data-theme='crt'] .all.life {
+  --ink: var(--colour);
+  --gap: var(--background);
+
+  & .alive[data-game='merge'] {
+    background-image: linear-gradient(var(--gap) 0 0);
+    background-position: center;
+    background-size: 40% 40%;
+    background-repeat: no-repeat;
+  }
+
+  & .alive[data-game='tower'] {
+    background-image: repeating-linear-gradient(transparent 0 4px, var(--gap) 4px 7px);
+  }
+
+  & .alive[data-game='snake'] {
+    background-image: conic-gradient(
+      var(--gap) 25%,
+      transparent 0 50%,
+      var(--gap) 0 75%,
+      transparent 0
+    );
+    background-size: 8px 8px;
+  }
+
+  & .alive[data-game='sudoku'] {
+    background-image: linear-gradient(var(--gap) 0 0), linear-gradient(var(--gap) 0 0);
+    background-position: center;
+    background-size:
+      100% 22%,
+      22% 100%;
+    background-repeat: no-repeat;
+  }
+
+  & .alive[data-game='pipes'] {
+    background-image: repeating-linear-gradient(90deg, transparent 0 4px, var(--gap) 4px 7px);
+  }
+
+  & .alive[data-game='nonogram'] {
+    background-image: radial-gradient(var(--gap) 38%, transparent 42%);
+    background-size: 6px 6px;
+  }
+
+  & .alive[data-game='arrows'] {
+    background-image: repeating-linear-gradient(45deg, transparent 0 4px, var(--gap) 4px 7px);
+  }
+
+  & .placing .alive {
+    background-image: none;
+  }
+
+  & .colours {
+    gap: 0;
+  }
+
+  & .colours button {
+    margin-left: -1px;
+    border: 1px solid var(--line);
+  }
+}

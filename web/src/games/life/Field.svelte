@@ -95,6 +95,7 @@
                 role="gridcell"
                 class={{ inside: isInside(cell), alive: game, later }}
                 data-cell={cell}
+                data-game={game}
                 tabindex={placing && cell === current ? 0 : -1}
                 aria-hidden={!isInside(cell)}
                 aria-label={isInside(cell) ? describe(cell, game) : undefined}
@@ -119,7 +120,9 @@
   }
 
   .bed {
-    --room: calc(100cqi - 2 * var(--frame-width) - (var(--columns) - 1) * var(--line-width));
+    /* The lines between the squares are as wide as everywhere, unless a theme says otherwise. */
+    --lane: var(--path, var(--line-width));
+    --room: calc(100cqi - 2 * var(--frame-width) - (var(--columns) - 1) * var(--lane));
     --down: calc((100dvh - var(--around-board, 12rem) - 3.5rem) / var(--columns));
     --cell: round(down, min(var(--room) / var(--columns), max(var(--down), 18px), 30px), 1px);
 
@@ -140,7 +143,7 @@
 
   .grid {
     display: grid;
-    gap: var(--line-width);
+    gap: var(--lane);
     background: color-mix(in srgb, var(--line) 45%, var(--surface));
     touch-action: manipulation;
     user-select: none;
@@ -157,7 +160,7 @@
   .row {
     display: grid;
     grid-template-columns: repeat(var(--columns), var(--cell));
-    gap: var(--line-width);
+    gap: var(--lane);
   }
 
   button {

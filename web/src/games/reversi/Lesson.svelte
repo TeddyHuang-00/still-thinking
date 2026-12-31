@@ -44,6 +44,7 @@
   .next::before {
     border: 0.12rem solid var(--disc-edge, var(--text));
     background: var(--material, none), var(--face);
+    box-shadow: var(--disc-shadow, none);
     content: '';
   }
 
@@ -58,5 +59,6 @@
   .next::before {
     border: 0.12rem dashed var(--text);
     background: none;
+    box-shadow: none;
   }
 </style>

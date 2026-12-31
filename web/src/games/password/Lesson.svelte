@@ -15,7 +15,8 @@
   const { games, won, right, near } = $derived(lessons[card]!)
 </script>
 
-<div>
+<!-- Themes draw marks in here as they do on the lock itself. -->
+<div class="lock">
   {#each games as game, at (game)}
     <span
       class={{ won: won !== undefined && at < won }}
@@ -26,9 +27,9 @@
     </span>
   {/each}
   {#if right !== undefined && near !== undefined}
-    <p>
+    <p class="legend">
       {#each { length: right }, at (at)}<i class="right"></i>{/each}
-      {#each { length: near }, at (at)}<i></i>{/each}
+      {#each { length: near }, at (at)}<i class="near"></i>{/each}
     </p>
   {/if}
 </div>
@@ -68,8 +69,8 @@
   }
 
   i {
-    width: 0.75rem;
-    height: 0.75rem;
+    width: var(--pip, 0.75rem);
+    height: var(--pip, 0.75rem);
     border: 0.16rem solid var(--text);
     border-radius: 50%;
   }

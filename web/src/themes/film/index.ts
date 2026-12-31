@@ -1,5 +1,6 @@
 import './fonts.css'
 import './look.css'
+import './guests.css'
 import './boards.css'
 import { words } from '../cosy'
 import type { Palette, Theme } from '../types'

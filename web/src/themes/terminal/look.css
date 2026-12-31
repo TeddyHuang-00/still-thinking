@@ -217,24 +217,24 @@
 
 :root[data-theme='terminal'] .surface [role='row']:first-child {
   > :first-child,
-  > :first-child > * {
+  > :first-child > :where(:not(.disc)) {
     border-top-left-radius: calc(var(--corner) - 1px);
   }
 
   > :last-child,
-  > :last-child > * {
+  > :last-child > :where(:not(.disc)) {
     border-top-right-radius: calc(var(--corner) - 1px);
   }
 }
 
 :root[data-theme='terminal'] .surface [role='row']:nth-last-child(1 of [role='row']) {
   > :first-child,
-  > :first-child > * {
+  > :first-child > :where(:not(.disc)) {
     border-bottom-left-radius: calc(var(--corner) - 1px);
   }
 
   > :last-child,
-  > :last-child > * {
+  > :last-child > :where(:not(.disc)) {
     border-bottom-right-radius: calc(var(--corner) - 1px);
   }
 }

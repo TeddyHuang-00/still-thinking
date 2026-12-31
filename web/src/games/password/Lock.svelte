@@ -186,7 +186,11 @@
         )}
       >
         {#each games as game (game)}
-          <span class="game" style:--colour="var(--{game}-accent)">
+          <span
+            class="game"
+            style:--colour="var(--{game}-accent)"
+            style:--on-colour="var(--{game}-on-accent)"
+          >
             <Icon path={pageIcons[game]} />
           </span>
         {/each}
@@ -248,6 +252,7 @@
           {:else if game}
             <Icon path={pageIcons[game]} />
           {/if}
+          <span class="name">{game ? text.games[game] : ''}</span>
         </span>
       </button>
     {/each}
@@ -262,7 +267,7 @@
     </svg>
   </div>
 
-  <div class="shelf">
+  <div class="picks">
     <div
       class="games"
       role="group"
@@ -275,6 +280,7 @@
           type="button"
           class={{ used: slots.includes(game), out: !settled && isOut(game) }}
           style:--colour="var(--{game}-accent)"
+          style:--on-colour="var(--{game}-on-accent)"
           aria-disabled={settled || game === noted}
           aria-label={isOut(game) ? words.out(text.games[game], chosen + 1) : undefined}
           onpointerdown={carry(game)}
@@ -313,6 +319,10 @@
   .lock {
     --gap: 0.5rem;
     --row: 2.1rem;
+    /* How large the marks of an answer are, how far apart, and the room they all need. */
+    --pip: 0.6rem;
+    --apart: 0.25rem;
+    --pips: max(2.6rem, calc(var(--across) * (var(--pip) + var(--apart)) + 0.4rem));
 
     position: relative;
     display: grid;
@@ -339,9 +349,11 @@
   .past li,
   .slots {
     display: grid;
-    grid-template-columns: repeat(var(--slots), minmax(0, 1fr)) minmax(2.6rem, 0.6fr);
+    grid-template-columns: repeat(var(--slots), minmax(0, 1fr)) minmax(var(--pips), 0.6fr);
     gap: var(--gap);
     align-items: center;
+    /* Where a theme may number the rows. */
+    padding-left: var(--margin, 0);
   }
 
   .past li {
@@ -390,8 +402,8 @@
   .answer i {
     display: block;
     flex: none;
-    width: 0.6rem;
-    height: 0.6rem;
+    width: var(--pip);
+    height: var(--pip);
     border-radius: 50%;
   }
 
@@ -408,9 +420,9 @@
 
   .answer {
     display: grid;
-    grid-template-columns: repeat(var(--across), 0.6rem);
+    grid-template-columns: repeat(var(--across), var(--pip));
     place-content: center;
-    gap: 0.25rem;
+    gap: var(--apart);
   }
 
   .answer i:not(.right, .near) {
@@ -442,6 +454,7 @@
   .slot {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     border: calc(var(--line-width) * 1.5) solid var(--colour, var(--line));
     border-radius: var(--radius);
     background: var(--surface);
@@ -509,8 +522,18 @@
   }
 
   .sign :global(svg) {
+    flex: none;
     width: 1.1rem;
     height: 1.1rem;
+  }
+
+  /* For themes in which a slot is a window with a title */
+  .name {
+    display: none;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .won .sign {
@@ -542,11 +565,11 @@
     transform: rotate(24deg);
   }
 
-  .shelf {
+  .picks {
     display: grid;
   }
 
-  .shelf > * {
+  .picks > * {
     grid-area: 1 / 1;
   }
 

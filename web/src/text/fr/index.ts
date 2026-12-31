@@ -1029,7 +1029,7 @@ const words: Text = {
       cards: [
         'Cette serrure cache un ordre de jeux, aucun en double. Devine-le, et leurs agents abattent d’un coup une montagne de travail.',
         'Choisis un jeu pour chaque case, puis essaie. D’abord, chacun doit gagner une grille. Tes agents s’en chargent, ou tu vas les aider.',
-        'La serrure te dit alors si tu chauffes. Un point : bon jeu, bonne place. Un anneau : bon jeu, mauvaise place.',
+        'La serrure te dit alors combien sont à la bonne place, et combien vont ailleurs. Lesquels ? Là-dessus, elle reste fermée.',
       ],
       mouse: [
         ['Clic', 'choisir une case, puis un jeu'],

@@ -1037,7 +1037,7 @@ const words = {
       cards: [
         'Somewhere in this lock is an order of games, none of them twice. Guess it, and their agents get a pile of work done at once.',
         'Pick a game for every slot, then try it. First, each of them has to win a board. Your agents see to that, or you go and help.',
-        'Then the lock tells you how close you are. A dot: right game, right slot. A ring: right game, wrong slot.',
+        'Then the lock tells you how many are in the right slot, and how many belong in another one. Which ones? It keeps that locked up.',
       ],
       mouse: [
         ['Click', 'pick a slot, then a game'],

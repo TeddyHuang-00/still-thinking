@@ -1,5 +1,6 @@
 import './fonts.css'
 import './look.css'
+import './guests.css'
 import './controls.css'
 import { MediaQuery } from 'svelte/reactivity'
 import stix from './fonts/stix.woff2?url'
