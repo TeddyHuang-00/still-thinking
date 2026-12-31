@@ -3,8 +3,11 @@
 use super::{Game, MoveError};
 use crate::{
     crew::Crews,
+    life::{self, LifeMove, LifeView},
     password::{self, PasswordMove, Prize, Skill},
+    reversi::{self, ReversiMove, ReversiView},
     shop::GameId,
+    stock::Stock,
 };
 
 impl Game {
@@ -21,6 +24,21 @@ impl Game {
 
     /// Lets some seconds pass in these games while the player is there.
     pub(super) fn host(&mut self, seconds: f64) {
+        self.host_lock(seconds);
+        if self.find_opponent() {
+            let edition = self.editions.number;
+            let discs = self.reversi.pass(seconds, edition, &mut self.rng);
+            if let Some(discs) = discs {
+                self.reward(discs as f64);
+            }
+        }
+        if self.is_alive() {
+            let games = self.staffed();
+            self.life.pass(seconds, &games, &mut self.rng);
+        }
+    }
+
+    fn host_lock(&mut self, seconds: f64) {
         if self.volumes.number < password::VOLUME {
             return;
         }
@@ -34,6 +52,17 @@ impl Game {
 
     /// The same while nobody is there.
     pub(super) fn host_alone(&mut self, seconds: f64) {
+        let before = self.stock;
+        self.host_lock_alone(seconds);
+        if self.find_opponent() {
+            let discs = self.reversi.rest(seconds);
+            self.reward(discs);
+        }
+        self.hooks.brought += self.stock;
+        self.hooks.brought -= before;
+    }
+
+    fn host_lock_alone(&mut self, seconds: f64) {
         if self.volumes.number < password::VOLUME {
             return;
         }
@@ -43,15 +72,12 @@ impl Game {
         let prizes = self
             .password
             .rest(seconds, &pace, skill, &games, &mut self.rng);
-        let before = self.stock;
         for prize in &prizes {
             self.open_lock(prize);
         }
-        self.hooks.brought += self.stock;
-        self.hooks.brought -= before;
     }
 
-    fn codebreaker(&self) -> Skill {
+    pub(super) fn codebreaker(&self) -> Skill {
         self.owned.sudoku_skill().into()
     }
 
@@ -64,6 +90,89 @@ impl Game {
         self.password.prize = self.stock;
         self.password.prize -= before;
     }
+
+    pub(super) fn play_reversi(&mut self, action: ReversiMove) -> Result<(), MoveError> {
+        if let Some(discs) = self.reversi.play(action)? {
+            self.reward(discs as f64);
+        }
+        Ok(())
+    }
+
+    pub(super) fn play_life(&mut self, action: LifeMove) -> Result<(), MoveError> {
+        if !self.is_alive() {
+            return Err(MoveError::NotNow);
+        }
+        let games = self.staffed();
+        self.life.play(action, &games)
+    }
+
+    /// Lets the gardener work for all the time in which nobody was there.
+    pub(super) fn grow_alone(&mut self, seconds: f64) {
+        if self.is_alive() {
+            let games = self.staffed();
+            self.life.rest(seconds, &games, &mut self.rng);
+        }
+    }
+
+    /// Whether anything can live in this volume.
+    const fn is_alive(&self) -> bool {
+        self.volumes.number >= life::VOLUME
+    }
+
+    pub(super) fn life_view(&self) -> Option<LifeView> {
+        self.is_alive().then(|| self.life.view(self.staffed()))
+    }
+
+    /// Puts up a board as soon as there is an edition to play against.
+    fn find_opponent(&mut self) -> bool {
+        let is_there = self.volumes.number >= reversi::VOLUME && self.editions.number > 1;
+        if is_there {
+            // Nobody has written it down for an edition from before there was
+            // this game.
+            if self.reversi.last.value() <= 0.0 {
+                self.reversi.last = self.earning();
+            }
+            self.reversi.furnish();
+        }
+        is_there
+    }
+
+    /// What the bots make in a second, without any Charge.
+    fn earning(&self) -> Stock {
+        self.crews.rates(&self.owned, self.plain_drive()).earned
+    }
+
+    /// Lets the next edition know what this one could do.
+    pub(super) fn hand_over(&mut self) {
+        if self.volumes.number >= reversi::VOLUME {
+            self.reversi.last = self.earning();
+        }
+    }
+
+    pub(super) fn reversi_view(&self) -> Option<ReversiView> {
+        self.reversi.view(self.editions.number, self.moments(1.0))
+    }
+
+    /// What discs are worth, in whatever the open games make.
+    fn moments(&self, discs: f64) -> Stock {
+        let moment = discs * reversi::MOMENT;
+        let mut worth = Stock::default();
+        for game in GameId::ALL
+            .into_iter()
+            .filter(|&game| self.owned.is_open(game))
+        {
+            worth += Stock::from(game, self.reversi.last.made_in(game) * moment);
+        }
+        worth
+    }
+
+    /// Pays for discs.
+    fn reward(&mut self, discs: f64) {
+        let prize = self.moments(discs);
+        self.records.edition.by_bots += prize;
+        self.earn(prize);
+        self.reversi.prize = prize;
+    }
 }
 
 #[cfg(test)]
@@ -71,13 +180,20 @@ mod tests {
     use super::*;
     use crate::{game::Action, save, shop::Upgrade, volume::Perk};
 
-    /// Somebody in the third volume with every tool and some bots.
-    fn guest() -> Game {
+    /// Somebody in this volume with every tool and some bots.
+    fn guest_in(volume: u32) -> Game {
         let mut game = Game::new(7);
         for (perk, twist) in [
             (Perk::OpenDoors, GameId::Tower),
             (Perk::Masters, GameId::Snake),
-        ] {
+            (Perk::Keepsakes, GameId::Mines),
+            (Perk::Guild, GameId::Merge),
+            (Perk::InForm, GameId::Sudoku),
+            (Perk::Renown, GameId::Pipes),
+        ]
+        .into_iter()
+        .take(volume as usize - 1)
+        {
             game.editions.acclaim = game.volumes.needs();
             let perk = Some(perk);
             game.act(Action::Volume { perk, twist }).unwrap();
@@ -95,6 +211,16 @@ mod tests {
         })
         .unwrap();
         game
+    }
+
+    /// Hands the next edition over, whatever this one has earned.
+    fn publish(game: &mut Game) {
+        game.editions.lifetime += 1e18;
+        game.act(Action::Publish).unwrap();
+    }
+
+    fn guest() -> Game {
+        guest_in(password::VOLUME)
     }
 
     /// Plays for some seconds. Returns what the bots have earned meanwhile, and
@@ -170,14 +296,112 @@ mod tests {
         play(&mut game, &mut 0.0, 600.0);
         let cracked = game.password.cracked;
         assert!(cracked > 0 && game.view().password.is_some());
-        let lock = game.view().password;
+        let lock = |game: &Game| game.view().password.map(|lock| (lock.guesses, lock.slots));
+        let before = lock(&game);
         game.act(Action::Publish).unwrap();
-        assert_eq!(game.view().password, lock);
+        assert_eq!(lock(&game), before);
         game.editions.acclaim = game.volumes.needs();
         let (perk, twist) = (Some(Perk::Renown), GameId::Pipes);
         game.act(Action::Volume { perk, twist }).unwrap();
         assert_eq!(game.view().password, None);
         assert_eq!(game.password.cracked, cracked);
         assert!(game.is_valid());
+    }
+
+    #[test]
+    fn the_last_edition_is_somebody_to_play_against() {
+        let mut game = guest_in(reversi::VOLUME);
+        let mut now = 0.0;
+        play(&mut game, &mut now, 1.0);
+        assert_eq!(game.view().reversi, None);
+        let rates = game.earning();
+        publish(&mut game);
+        assert_eq!(game.reversi.last, rates);
+        play(&mut game, &mut now, 0.1);
+        game.act(Action::Reversi(ReversiMove::Alone(false)))
+            .unwrap();
+        // The others only answer.
+        while let Some(view) = game.view().reversi.filter(|view| view.turn.is_some()) {
+            if let Some(first) = view.moves.first() {
+                let put = ReversiMove::Put { cell: first.cell };
+                game.act(Action::Reversi(put)).unwrap();
+            } else {
+                play(&mut game, &mut now, 0.1);
+            }
+        }
+        let view = game.view().reversi.unwrap();
+        assert_eq!(view.played, 1);
+        // Whoever has the most gets as much as if every disc were theirs.
+        let own = view.discs.iter().flatten();
+        let own = own.filter(|&&side| side == reversi::Side::You).count();
+        let discs = if view.won == 1 { 36 } else { own };
+        let worth = discs as f64 * reversi::MOMENT * rates.value();
+        let prize = view.prize.unwrap().value();
+        assert!(prize > 0.0 && (prize / worth - 1.0).abs() < 1e-9);
+        assert!(game.stock.value() >= prize);
+        // Nobody of the next volume remembers this one.
+        game.editions.acclaim = game.volumes.needs();
+        let (perk, twist) = (Some(Perk::Renown), GameId::Pipes);
+        game.act(Action::Volume { perk, twist }).unwrap();
+        play(&mut game, &mut now, 1.0);
+        assert_eq!(game.view().reversi, None);
+        assert_eq!(game.reversi.last, Stock::default());
+        assert!(game.is_valid());
+    }
+
+    #[test]
+    fn boards_against_oneself_go_on_while_nobody_is_there() {
+        let mut game = guest_in(reversi::VOLUME);
+        publish(&mut game);
+        play(&mut game, &mut 0.0, 1.0);
+        let absence = game.leave(3600.0);
+        assert!(game.reversi.played > 30, "{}", game.reversi.played);
+        assert!(absence.earned.value() > 1000.0 * game.reversi.last.value());
+        assert!(game.is_valid());
+    }
+
+    #[test]
+    fn whatever_lives_lends_a_hand_to_the_bots_of_its_colour() {
+        let mut game = guest_in(life::VOLUME);
+        let mut now = 0.0;
+        play(&mut game, &mut now, 0.1);
+        game.act(Action::Life(LifeMove::Alone(false))).unwrap();
+        // A block stays as it is.
+        for cell in [100, 101, 118, 119] {
+            let put = LifeMove::Put {
+                cell,
+                game: Some(GameId::Tower),
+            };
+            game.act(Action::Life(put)).unwrap();
+        }
+        game.act(Action::Life(LifeMove::Start)).unwrap();
+        while game.life.best == 0 {
+            play(&mut game, &mut now, 0.1);
+        }
+        let view = game.view().life.unwrap();
+        assert_eq!((view.best, view.step), (4, Some(life::STEPS)));
+        let earning = game.earning();
+        let mut idle = game.clone();
+        idle.life.close();
+        let help = |game: GameId| earning.made_in(game) / idle.earning().made_in(game);
+        assert!((help(GameId::Tower) - 1.0 - 4.0 * life::HAND).abs() < 1e-9);
+        assert_eq!(help(GameId::Mines), 1.0);
+        // They stay for the next edition, but not for the next volume.
+        publish(&mut game);
+        assert_eq!(game.view().life.unwrap().crew[GameId::Tower], 4);
+        game.act(Action::Life(LifeMove::Alone(true))).unwrap();
+        game.cheat(1e9);
+        for upgrade in Upgrade::ALL {
+            let _ = game.act(Action::Buy(upgrade));
+        }
+        game.leave(3600.0);
+        assert!(game.view().life.unwrap().fields > 200);
+        assert!(game.is_valid());
+        game.editions.acclaim = game.volumes.needs();
+        let (perk, twist) = (Some(Perk::Echo), GameId::Nonogram);
+        game.act(Action::Volume { perk, twist }).unwrap();
+        let view = game.view().life.unwrap();
+        assert_eq!(view.crew.iter().sum::<u32>(), 0);
+        assert!(view.best >= 4);
     }
 }

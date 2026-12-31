@@ -22,11 +22,12 @@ use crate::{
     gallery::{Gallery, GalleryView, Set},
     grid::Direction,
     hooks::{Hook, HookEvent, Hooks, HooksView},
-    lean,
+    lean, life,
     mains::{Main, MainView},
     merge, mines, nonogram, password, pay, pipes,
     power::{self, Length, Plug, Power, SURGES, Surge},
     records::{Bests, Records, RecordsView},
+    reversi,
     rng::Rng,
     save,
     settings::{NextBoards, Pick, Settings},
@@ -51,6 +52,8 @@ pub enum Action {
     Nonogram(nonogram::NonogramMove),
     Arrows(arrows::ArrowsMove),
     Password(password::PasswordMove),
+    Reversi(reversi::ReversiMove),
+    Life(life::LifeMove),
     /// Writes a rule for what happens, or removes it.
     Hook {
         at: usize,
@@ -267,6 +270,8 @@ pub struct Game {
     pub nonogram: nonogram::Desk,
     pub arrows: arrows::Desk,
     pub password: password::Desk,
+    pub reversi: reversi::Desk,
+    pub life: life::Desk,
     /// They stay as they were written.
     pub hooks: Hooks,
     /// Stays for good.
@@ -331,6 +336,8 @@ impl Game {
             nonogram: nonogram::Desk::default(),
             arrows: arrows::Desk::default(),
             password: password::Desk::default(),
+            reversi: reversi::Desk::default(),
+            life: life::Desk::default(),
             hooks: Hooks::default(),
             gallery: Gallery::default(),
             helpers: Helpers {
@@ -364,6 +371,8 @@ impl Game {
             Action::Nonogram(action) => self.play_nonogram(action, true)?,
             Action::Arrows(action) => self.play_arrows(action, true)?,
             Action::Password(action) => self.play_password(action)?,
+            Action::Reversi(action) => self.play_reversi(action)?,
+            Action::Life(action) => self.play_life(action)?,
             Action::Hook { at, hook } => self.hook(at, hook)?,
             Action::Frame(set) => {
                 self.frame(set)?;
@@ -1262,6 +1271,7 @@ impl Game {
         if gained == 0 {
             return Err(MoveError::NotNow);
         }
+        self.hand_over();
         self.judge_edition(gained);
         self.records.finish_edition(self.editions.number, gained);
         self.editions.acclaim += gained;
@@ -1308,6 +1318,8 @@ impl Game {
         self.build.forget();
         self.main = Main::default();
         self.password.close();
+        self.reversi.close();
+        self.life.close();
         self.clear();
         self.begin();
         Ok(())
@@ -1450,7 +1462,8 @@ impl Game {
             pay: Each::new(|game| {
                 let learnt = self.owned.example(game) * self.owned.reasoning(game);
                 let twist = self.volumes.twist_pay(game);
-                all * learnt * self.build.bots(game) * main[game] * pictures * twist
+                let hands = self.life.help(game);
+                all * learnt * self.build.bots(game) * main[game] * pictures * twist * hands
             }),
             speed: Each::all(self.feats.hurry()),
             twist: self.volumes.twist,
@@ -1588,6 +1601,7 @@ impl Game {
             self.host_alone(slice);
         }
         self.away = false;
+        self.grow_alone(worked);
         total += self.hooks.brought;
         self.build.pass_idle(seconds - worked);
         self.keep_in_form();
@@ -1689,7 +1703,9 @@ impl Game {
             main: self.main.view(&self.owned, self.pressure()),
             nonogram: self.nonogram_desk(),
             arrows: self.arrows_desk(),
-            password: self.password.view(),
+            password: self.password.view(self.codebreaker()),
+            reversi: self.reversi_view(),
+            life: self.life_view(),
             hooks: self.hooks.view(&self.reach()),
             gallery: self.gallery_view(),
             volume: self.volume_view(),
@@ -1890,6 +1906,8 @@ impl Game {
             && self.nonogram.is_valid()
             && self.arrows.is_valid()
             && self.password.is_valid()
+            && self.reversi.is_valid()
+            && self.life.is_valid()
             && self.hooks.is_valid()
             && self.gallery.is_valid()
             && self.power.is_valid(self.owned.sockets())
@@ -1962,6 +1980,8 @@ pub struct View {
     pub arrows: Option<arrows::ArrowsView>,
     /// Missing until there is a lock.
     pub password: Option<password::PasswordView>,
+    pub reversi: Option<reversi::ReversiView>,
+    pub life: Option<life::LifeView>,
     /// Missing until there is a hook to write.
     pub hooks: Option<HooksView>,
     /// Missing until a picture hangs or could.

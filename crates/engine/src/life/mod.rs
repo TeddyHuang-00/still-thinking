@@ -20,6 +20,9 @@ pub const STEPS: u32 = 100;
 /// What every living cell adds to the pay of its agents.
 pub const HAND: f64 = 0.02;
 
+/// Cells are placed in the middle, in as many rows and columns as this.
+pub const PLOT: usize = 12;
+
 /// Cells to place at first, and how many have to live for each one more.
 const FEW: usize = 5;
 const MORE: [u32; 7] = [12, 20, 30, 40, 50, 65, 80];
@@ -47,6 +50,8 @@ pub enum LifeMove {
     },
     /// Takes all of them away.
     Clear,
+    /// Goes back from a run to what was placed for it.
+    Stop,
     /// Puts the cells back from which those at work have grown.
     Again,
     Start,
@@ -80,6 +85,13 @@ pub struct Desk {
     pub alone: bool,
     /// Seconds until something happens by itself.
     wait: f64,
+}
+
+/// Whether something may be placed there.
+const fn is_in_plot(cell: usize) -> bool {
+    let edge = (WIDTH - PLOT) / 2;
+    let (row, column) = (cell / WIDTH, cell % WIDTH);
+    row >= edge && row < edge + PLOT && column >= edge && column < edge + PLOT
 }
 
 impl Default for Desk {
@@ -136,7 +148,9 @@ impl Desk {
         let is_running = self.run.is_some() && !self.is_over();
         match action {
             // Whoever wants to change something needn't wait for the end.
-            LifeMove::Put { .. } | LifeMove::Clear | LifeMove::Again => self.run = None,
+            LifeMove::Put { .. } | LifeMove::Clear | LifeMove::Stop | LifeMove::Again => {
+                self.run = None;
+            }
             LifeMove::Start if is_running => return Err(MoveError::NotNow),
             LifeMove::Hire if !self.is_over() => return Err(MoveError::NotNow),
             LifeMove::Start | LifeMove::Hire | LifeMove::Alone(_) => {}
@@ -144,6 +158,9 @@ impl Desk {
         self.wait = PATIENCE;
         match action {
             LifeMove::Put { cell, game } => {
+                if !is_in_plot(cell) {
+                    return Err(MoveError::NoSuchCell(cell));
+                }
                 let there = self.seeds.0.get(cell).ok_or(MoveError::NoSuchCell(cell))?;
                 let full = there.is_none() && self.seeds.count() >= self.seeds();
                 if game.is_some_and(|game| full || !games.contains(&game)) {
@@ -160,7 +177,7 @@ impl Desk {
                 self.start(true);
             }
             LifeMove::Hire => self.hire(),
-            LifeMove::Alone(_) => {}
+            LifeMove::Stop | LifeMove::Alone(_) => {}
         }
         Ok(())
     }
@@ -271,13 +288,10 @@ impl Desk {
             } else {
                 living[rng.below(living.len() as u32) as usize]
             };
-            let mut near = |at: usize| {
-                let low = at.saturating_sub(NEAR);
-                let high = (at + NEAR).min(WIDTH - 1);
-                low + rng.below((high - low + 1) as u32) as usize
-            };
+            // The plot is far enough from the edge of the field.
+            let mut near = |at: usize| at - NEAR + rng.below(2 * NEAR as u32 + 1) as usize;
             let cell = near(from / WIDTH) * WIDTH + near(from % WIDTH);
-            if field.0[cell].is_some() {
+            if field.0[cell].is_some() || !is_in_plot(cell) {
                 continue;
             }
             let game = colours.pop();
@@ -297,10 +311,13 @@ impl Desk {
             && self.run.as_ref().is_none_or(|run| run.step <= STEPS)
     }
 
-    pub fn view(&self) -> LifeView {
+    pub fn view(&self, games: Vec<GameId>) -> LifeView {
         let run = self.run.as_ref();
         LifeView {
             width: WIDTH,
+            plot: PLOT,
+            games,
+            hand: HAND,
             cells: run.map_or(&self.seeds, |run| &run.field).0.clone(),
             step: run.map(|run| run.step),
             steps: STEPS,
@@ -316,11 +333,17 @@ impl Desk {
 }
 
 /// What the player sees of the field.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
 pub struct LifeView {
     pub width: usize,
+    /// Rows and columns in the middle where cells may be placed, in the colours
+    /// of these games.
+    pub plot: usize,
+    pub games: Vec<GameId>,
+    /// What each cell at work adds to the pay of its agents.
+    pub hand: f64,
     /// What is placed, or alive now.
     pub cells: Vec<Option<GameId>>,
     /// Steps of this run, if there is one, and how many there are.
@@ -377,11 +400,13 @@ mod tests {
         assert_eq!(desk.play(LifeMove::Start, &GAMES), Err(MoveError::NotNow));
         place(&mut desk, &R);
         // No more than that, and only in the colours of open games.
-        let more = LifeMove::Put {
-            cell: 0,
+        let more = |cell| LifeMove::Put {
+            cell,
             game: Some(GameId::Tower),
         };
-        assert_eq!(desk.play(more, &GAMES), Err(MoveError::NotNow));
+        assert_eq!(desk.play(more(60), &GAMES), Err(MoveError::NotNow));
+        // Nobody can start from the edge.
+        assert_eq!(desk.play(more(0), &GAMES), Err(MoveError::NoSuchCell(0)));
         let alive = run(&mut desk);
         assert!(alive >= MORE[0], "{alive}");
         assert_eq!(desk.crew[GameId::Tower], alive);

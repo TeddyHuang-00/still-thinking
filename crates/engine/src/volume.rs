@@ -17,6 +17,8 @@ const LATER_NEEDS: f64 = 2.5;
 
 /// Multiplies all pay for each finished volume.
 const PAY: f64 = 3.0;
+/// Numbers stay numbers, however long somebody plays.
+const MOST_PAY: f64 = 1e100;
 
 /// Multiplies what the twisted game pays, because it is harder.
 pub const TWIST_PAY: f64 = 3.0;
@@ -130,7 +132,7 @@ impl Volumes {
 
     /// Multiplies all pay, thanks to the volumes before this one.
     pub fn pay(&self) -> f64 {
-        PAY.powi(self.number as i32 - 1)
+        PAY.powi(self.number as i32 - 1).min(MOST_PAY)
     }
 
     /// Multiplies what a game pays.
@@ -144,7 +146,8 @@ impl Volumes {
 
     pub fn is_valid(&self) -> bool {
         let finished = self.number.wrapping_sub(1) as usize;
-        (1..=100).contains(&self.number)
+        // More than anybody will ever finish.
+        (1..=1_000_000).contains(&self.number)
             && self.perks.len() <= finished
             && self.twist.is_none() == (self.number == 1)
             && self.twist.is_none_or(|game| self.twisted.contains(&game))

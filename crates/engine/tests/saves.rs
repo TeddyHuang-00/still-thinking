@@ -4,7 +4,7 @@
 use engine::{
     arrows::{ArrowsMove, ArrowsSize},
     gallery::Set,
-    game::{Action, Game},
+    game::{Action, Game, View},
     grid::Direction,
     hooks::{Hook, HookEffect, HookEvent},
     merge::MergeMove,
@@ -151,28 +151,50 @@ fn played_long() -> Game {
     game
 }
 
-/// The third volume, in the middle of a lock.
+/// The same with something else in the part about editions.
+fn with_edition(game: &Game, key: &str, value: Value) -> Game {
+    let mut save: Value = serde_json::from_str(&save::write(game).unwrap()).unwrap();
+    save["game"]["editions"][key] = value;
+    save::read(&save.to_string()).unwrap()
+}
+
+/// The seventh volume, in the middle of a lock, of a board against the last
+/// edition, and of a field.
 fn played_with_guests() -> Game {
-    let mut save: Value = serde_json::from_str(&save::write(&played_long()).unwrap()).unwrap();
-    save["game"]["editions"]["acclaim"] = json!(u64::from(u32::MAX));
-    let mut game = save::read(&save.to_string()).unwrap();
-    game.act(Action::Volume {
-        perk: Some(Perk::Masters),
-        twist: GameId::Tower,
-    })
-    .unwrap();
-    game.cheat(1e30);
-    for upgrade in Upgrade::ALL.repeat(3) {
-        let _ = game.act(Action::Buy(upgrade));
+    let mut game = played_long();
+    let hire = |game: &mut Game| {
+        game.cheat(1e30);
+        for upgrade in Upgrade::ALL.repeat(3) {
+            let _ = game.act(Action::Buy(upgrade));
+        }
+    };
+    for (perk, twist) in [
+        (Perk::Masters, GameId::Tower),
+        (Perk::Keepsakes, GameId::Mines),
+        (Perk::Guild, GameId::Merge),
+        (Perk::InForm, GameId::Snake),
+        (Perk::Renown, GameId::Pipes),
+    ] {
+        game = with_edition(&game, "acclaim", json!(1_000_000_000_000_u64));
+        let perk = Some(perk);
+        game.act(Action::Volume { perk, twist }).unwrap();
+        hire(&mut game);
     }
+    game = with_edition(&game, "lifetime", json!(1e20));
+    game.act(Action::Publish).unwrap();
+    hire(&mut game);
+    let is_busy = |view: &View| {
+        let lock = view.password.as_ref();
+        let board = view.reversi.as_ref();
+        let field = view.life.as_ref();
+        lock.is_some_and(|lock| !lock.guesses.is_empty() && lock.won.is_some())
+            && board.is_some_and(|board| board.latest.is_some() && board.turn.is_some())
+            && field.is_some_and(|field| field.step.is_some_and(|step| step < field.steps))
+    };
     let mut second = 430;
-    while game
-        .view()
-        .password
-        .is_none_or(|lock| lock.guesses.is_empty() || lock.won.is_none())
-    {
+    while !is_busy(&game.view()) {
         second += 1;
-        assert!(second < 2000, "nobody is cracking it");
+        assert!(second < 5000, "nobody is doing anything");
         game.advance(1e12 + f64::from(second) * 1000.0);
     }
     game
