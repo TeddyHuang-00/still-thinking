@@ -5,7 +5,7 @@
   import { later } from '../text/later'
   import Button from './Button.svelte'
   import Confirm from './Confirm.svelte'
-  import { edge } from './edge.svelte'
+  import { edge, LAST } from './edge.svelte'
   import Icon from './Icon.svelte'
   import { pageIcons } from './icons'
   import PaneTitle from './PaneTitle.svelte'
@@ -25,7 +25,7 @@
 
   function turn() {
     asking = false
-    edge.reached = volume.number === 4
+    edge.reached = volume.number === LAST
     engine.act({ volume: { perk: perk ?? null, twist: twist! } })
     perk = twist = undefined
   }
@@ -122,7 +122,7 @@
     </Confirm>
   {:else}
     <p>{words.about}</p>
-    {#if volume.number > 4}
+    {#if volume.number > LAST}
       <p class="slow">
         {later.edge.slow}
         <a href={SOURCE} target="_blank" rel="noopener">{later.edge.more}</a>

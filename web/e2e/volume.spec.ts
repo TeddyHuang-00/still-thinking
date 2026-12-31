@@ -74,15 +74,15 @@ test('a finished generation passes on a trait and a bug', async ({ page }) => {
 
 test('players are told where the game ends for now', async ({ page }) => {
   await open(page)
-  const save = unpack(busyGame({ editions: { ...finished, acclaim: 2_000_000_000 } }))
-  const perks = ['openDoors', 'renown', 'masters']
-  const twisted = ['merge', 'tower', 'mines']
-  save.game.volumes = { number: 4, perks, twist: 'mines', twisted }
+  const save = unpack(busyGame({ editions: { ...finished, acclaim: 500_000_000_000 } }))
+  const perks = ['keepsakes', 'openDoors', 'masters', 'guild', 'inForm', 'renown', 'echo']
+  const twisted = ['merge', 'tower', 'snake', 'sudoku', 'pipes', 'nonogram', 'mines']
+  save.game.volumes = { number: 8, perks, twist: 'mines', twisted }
   await loadSave(page, pack(save))
   await go(page, 'Training')
-  await perk(page, 'echo').click()
+  await expect(page.getByText('Slow on purpose')).toBeHidden()
   await twist(page, 'arrows').click()
-  const start = page.getByRole('button', { name: 'Hand over to Generation 5' })
+  const start = page.getByRole('button', { name: 'Hand over to Generation 9' })
   await start.click()
   await start.click()
   const told = page.getByRole('dialog', { name: 'This is as far as it goes, for now' })
