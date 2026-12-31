@@ -132,6 +132,7 @@ for (const theme of looks)
         save: lateGames({ password: {}, reversi: {}, life: {} }),
         copied: true,
       })
+      // The copy in a file has a button of its own.
       await expect(page.getByRole('button', { name: /mine\.txt/ })).toBeVisible()
       const problems: string[] = []
       for (const which of [8, 9, 10]) {

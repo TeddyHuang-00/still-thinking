@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+  import { MediaQuery } from 'svelte/reactivity'
   import { engine } from './engine/client.svelte'
   import { games, guests, isGame, makes } from './engine/games'
   import Mines from './games/mines/Mines.svelte'
@@ -17,6 +18,7 @@
   import { restart } from './renew'
   import { sound } from './sound/sound.svelte'
   import { text } from './text'
+  import { clock } from './text/format'
   import { speech } from './text/speech.svelte'
   import { appearance } from './themes/appearance.svelte'
   import type { Tool } from './themes/types'
@@ -29,6 +31,7 @@
   import UsualFrame from './ui/UsualFrame.svelte'
   import { shortcut } from './ui/keys'
   import { met } from './ui/memory'
+  import { menu as parts } from './ui/menu.svelte'
   import { pager } from './ui/turn'
   import { admire, lift, listen, print, touch } from './ui/secrets'
   import { soldOn } from './ui/shop'
@@ -41,6 +44,9 @@
   /** A letter of two alphabets, for those who can read only one. */
   const LANGUAGES =
     'M3 5.5h10.5M8.2 3v2.5M11.6 5.5c-.7 4-3.6 7.2-8.1 8.8M5.2 8.5c1 2.4 3 4.4 5.6 5.5M12 21l4.5-10.5L21 21M13.6 17.4h5.8'
+  const PAGE = 'M6 3h8l4 4v14H6zM14 3v4h4'
+  const COPIED = `${PAGE}M9 14l2.2 2.2L15 12`
+  const NOT_COPIED = `${PAGE}M12 11v4M12 17.8v.01`
   const PROBLEM = 'M4 4.5h16v11.5h-8.5L7 20v-4H4zM12 7.5v3.5M12 13.3v.01'
 
   /** Shorter absences aren't worth a report. */
@@ -105,7 +111,6 @@
   $effect(() => {
     if (engine.file.is !== 'differs') undecided = false
   })
-  const fileNeedsHelp = $derived(!['none', 'kept'].includes(engine.file.is))
 
   /** Newcomers have nothing to lose yet. */
   const mayRemind = $derived(
@@ -116,6 +121,9 @@
 
   $effect(() => appearance.apply())
   $effect(admire)
+
+  /** Phones have room for five buttons beside the title. */
+  const narrow = new MediaQuery('(max-width: 30rem)')
 
   const tools = $derived.by((): Tool[] => {
     const { menu, records } = text
@@ -134,7 +142,16 @@
         icon: LANGUAGES,
         press: () => (dialog = 'languages'),
       },
-      { id: 'report', name: menu.report, icon: PROBLEM, press: () => (dialog = 'report') },
+      ...(narrow.current && engine.file.is !== 'none'
+        ? []
+        : [
+            {
+              id: 'report' as const,
+              name: menu.report,
+              icon: PROBLEM,
+              press: () => (dialog = 'report'),
+            },
+          ]),
       ...(hasLog
         ? [
             {
@@ -145,10 +162,28 @@
             },
           ]
         : []),
+      // Nobody should have to wonder whether the copy is still being made.
+      ...(engine.file.is === 'none'
+        ? []
+        : [
+            {
+              id: 'file' as const,
+              name:
+                engine.file.is === 'kept'
+                  ? menu.copied(engine.file.file, clock(engine.file.at))
+                  : menu.notCopied(engine.file.file),
+              icon: engine.file.is === 'kept' ? COPIED : NOT_COPIED,
+              hint: engine.file.is !== 'kept',
+              press: () => {
+                parts.tab = 'save'
+                dialog = 'menu'
+              },
+            },
+          ]),
       {
         id: 'menu',
         name: menu.open,
-        hint: fileNeedsHelp || update.ready,
+        hint: update.ready,
         press: () => (dialog = 'menu'),
       },
     ]
@@ -238,6 +273,7 @@
         onclose={() => dialog === 'menu' && (dialog = undefined)}
         oncompare={() => (undecided = false)}
         onnews={() => (dialog = 'changes')}
+        onreport={() => (dialog = 'report')}
       />
     {/await}
   {:else if dialog === 'report' || dialog === 'words'}
