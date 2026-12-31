@@ -120,7 +120,8 @@ jobs:
     # Has the browsers that this version is made for, and everything that they need.
     container:
       image: mcr.microsoft.com/playwright:v${{ needs.web.outputs.playwright }}-resolute
-      options: --ipc=host
+      # With a first process that clears up after others, or servers seem to run on forever.
+      options: --ipc=host --init
     strategy:
       fail-fast: false
       matrix:
