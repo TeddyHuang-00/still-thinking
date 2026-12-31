@@ -50,7 +50,16 @@ export interface Command {
   about?: string
   /** Whether it is of any use yet. */
   known?: () => boolean
+  /**
+   * What it makes something of: so many words, one name, which may have spaces in it, or
+   * whatever comes. Nothing at all, unless it says so.
+   */
+  follows?: number | 'name' | 'anything'
+  /** The letters that it knows behind a dash. */
+  flags?: string
+  /** Whether a folder is enough for it. */
+  enters?: boolean
   /** What may come next, given the words after the name. The last may be unfinished. */
   complete?: (words: string[]) => string[]
-  run: (words: string[], name: string) => Reply
+  run: (words: string[], name: string, flags: string) => Reply
 }

@@ -18,15 +18,11 @@ import { text } from '../text'
 import { later } from '../text/later'
 import { shellWords as say } from '../text/shell'
 import { cellAt, cellName, cellsAt, columnAt } from './cells'
-import { choose, find } from './choose'
+import { choose, find, plain } from './choose'
 import { line, refuse, rows, type Command, type Reply } from './reply'
 
-const FORCE = '-f'
-
-/** Whether somebody means it, and the other words. */
-function forced(words: string[]): [force: boolean, rest: string[]] {
-  return [words.includes(FORCE), words.filter((word) => word !== FORCE)]
-}
+/** For those who mean it. */
+const FORCE = 'f'
 
 /** Starts another board, but asks first if that would waste one. */
 function another(begun: boolean, force: boolean, start: () => void): Reply {
@@ -38,6 +34,8 @@ function another(begun: boolean, force: boolean, start: () => void): Reply {
 function fresh<Board>(game: {
   /** Whatever there is to choose from. Nothing if all boards are the same. */
   options: object
+  /** So many things can be asked for at once. */
+  most?: number
   begun: boolean
   /** What somebody asks for. Whatever they don't mention stays as it is. */
   read: (words: string[]) => Board
@@ -45,16 +43,18 @@ function fresh<Board>(game: {
   wait: (board: Board) => void
 }): Command[] {
   const options = Object.keys(game.options)
+  const follows = game.most ?? 1
   return [
     {
       name: 'new',
       takes: options[0],
       about: say.about.new,
+      follows,
+      flags: FORCE,
       complete: options.length > 0 ? () => options : undefined,
-      run: (all) => {
-        const [force, words] = forced(all)
+      run: (words, _, flags) => {
         const board = game.read(words)
-        return another(game.begun, force, () => game.start(board))
+        return another(game.begun, flags.includes(FORCE), () => game.start(board))
       },
     },
     {
@@ -63,6 +63,7 @@ function fresh<Board>(game: {
       takes: options[0],
       about: say.about.size,
       known: () => options.length > 0,
+      follows,
       complete: () => options,
       run: (words) => {
         if (words.length === 0) refuse(say.needsMore(`size ${options[0]}`))
@@ -70,6 +71,24 @@ function fresh<Board>(game: {
       },
     },
   ]
+}
+
+/** What is asked for of two kinds of things, in any order, but never two of a kind. */
+function pick<A extends string, B extends string>(
+  words: string[],
+  some: Partial<Record<A, string>>,
+  others: Partial<Record<B, string>>,
+): [A | undefined, B | undefined] {
+  let one: A | undefined
+  let other: B | undefined
+  for (const word of words) {
+    const second: B | undefined = other === undefined ? find(word, others) : undefined
+    if (second) other = second
+    else if (one === undefined) {
+      one = choose(word, other === undefined ? { ...some, ...others } : some) as A
+    } else refuse(say.oneOf(other === undefined ? Object.keys(others) : []))
+  }
+  return [one, other]
 }
 
 /** The options, as long as there is more than one. */
@@ -102,8 +121,11 @@ const steering = (go: (direction: Direction) => void): Command[] =>
     name,
     also: Object.keys(directions).filter((other) => other !== name && directions[other] === name),
     about: say.about.steer,
+    follows: 'anything',
     run: (words, called) => {
-      const way = [called, ...words].map((word) => directions[word] ?? refuse(say.noWay(word)))
+      const way = [called, ...words].map(
+        (word) => directions[plain(word)] ?? refuse(say.noWay(word)),
+      )
       way.forEach(go)
     },
   }))
@@ -120,7 +142,7 @@ function mines(): Command[] {
   const over = view.status === 'won' || view.status === 'lost'
   const plots = engine.level('minesPlots') + 1
   const sizes = first<MinesSize>(text.mines.sizes, plots)
-  const densities = view.densities ? text.mines.densities : {}
+  const densities: Partial<Record<Density, string>> = view.densities ? text.mines.densities : {}
   const each = (words: string[], run: (cell: number, seen: number) => void) => {
     if (over) refuse(say.over)
     cellsAt(words, grid).forEach((seen) => run(real(seen), seen))
@@ -130,6 +152,7 @@ function mines(): Command[] {
       name: 'dig',
       takes: 'c4',
       about: say.about.dig,
+      follows: 'anything',
       run: (words) =>
         each(words, (cell, seen) => {
           const face = view.cells[cell]
@@ -142,12 +165,14 @@ function mines(): Command[] {
       name: 'flag',
       takes: 'c4',
       about: say.about.flag,
+      follows: 'anything',
       run: (words) => each(words, (cell) => engine.act({ mines: { flag: { cell } } })),
     },
     {
       name: 'blast',
       takes: 'c4',
       about: say.about.blast,
+      follows: 1,
       known: () => view.blasts > 0,
       run: ([word]) => {
         if (over) refuse(say.over)
@@ -167,17 +192,12 @@ function mines(): Command[] {
     },
     ...fresh({
       options: { ...several(sizes), ...densities },
+      most: view.densities ? 2 : 1,
       begun: view.status === 'playing',
       read: (words) => {
         const { next } = engine.view!
-        let size = next.mines
-        let density: Density = view.densities ? next.density : 'usual'
-        for (const word of words) {
-          const other = find(word, densities)
-          if (other) density = other as Density
-          else size = choose(word, sizes)
-        }
-        return { size, density }
+        const [size = next.mines, density] = pick(words, sizes, densities)
+        return { size, density: density ?? (view.densities ? next.density : 'usual') }
       },
       start: (board) => engine.act({ mines: { new: board } }),
       wait: (board) => engine.act({ next: { mines: board } }),
@@ -206,6 +226,7 @@ function merge(): Command[] {
       name: 'smash',
       takes: 'c4',
       about: say.about.smash,
+      follows: 1,
       known: () => engine.level('mergeHammer') > 0,
       run: ([word]) => {
         if (board.hammers === 0) refuse(say.noneLeft)
@@ -217,10 +238,11 @@ function merge(): Command[] {
     {
       name: 'new',
       about: say.about.new,
-      run: (words) => {
+      flags: FORCE,
+      run: (_, __, flags) => {
         const missing = price - engine.view!.stock.ore
         if (missing > 0) refuse(say.missing(missing, text.stock.ore))
-        return another(!empty && !board.stuck, words.includes(FORCE), () =>
+        return another(!empty && !board.stuck, flags.includes(FORCE), () =>
           engine.act({ merge: 'new' }),
         )
       },
@@ -243,9 +265,10 @@ function tower(): Command[] {
       also: ['mv'],
       takes: '1 3',
       about: say.about.move,
+      follows: 2,
+      flags: FORCE,
       complete: () => board.pegs.map((_, at) => String(at + 1)),
-      run: (all) => {
-        const [force, words] = forced(all)
+      run: (words, _, flags) => {
         if (board.done) refuse(say.over)
         const [from, to] = [peg(words[0]), peg(words[1])]
         const [disk, under] = [top(from), top(to)]
@@ -254,7 +277,7 @@ function tower(): Command[] {
         if (board.near && Math.abs(from - to) > 1) refuse(say.tooFar)
         if (disk < (under ?? Infinity)) return engine.act({ tower: { carry: { from, to } } })
         if (board.loose === 0) refuse(say.tooSmall)
-        if (!force) refuse(say.force(`move ${FORCE} ${from + 1} ${to + 1}`))
+        if (!flags.includes(FORCE)) refuse(say.force(`move -${FORCE} ${from + 1} ${to + 1}`))
         engine.act({ tower: { force: { from, to } } })
       },
     },
@@ -314,11 +337,12 @@ function snake(): Command[] {
       name: 'speed',
       takes: Object.keys(options)[0],
       about: say.about.speed,
+      follows: 'name',
       complete: names(options),
       run: ([word]) =>
         engine.act({ snake: { speed: { speed: choose<Speed>(word ?? '', options) } } }),
     },
-    { name: 'new', about: say.about.new, run: () => engine.act({ snake: 'new' }) },
+    { name: 'new', about: say.about.new, flags: FORCE, run: () => engine.act({ snake: 'new' }) },
   ]
 }
 
@@ -356,6 +380,7 @@ function sudoku(): Command[] {
       also: ['put', 'set'],
       takes: 'c4 7',
       about: say.about.write,
+      follows: 'anything',
       run: (words) =>
         cells(words, (cell, digit) => engine.act({ sudoku: { write: { cell, digit } } })),
     },
@@ -364,6 +389,7 @@ function sudoku(): Command[] {
       also: ['note'],
       takes: 'c4 7',
       about: say.about.crossDigit,
+      follows: 'anything',
       known: () => view.marks !== null,
       run: (words) => {
         if (!view.marks) refuse(say.notYet)
@@ -374,6 +400,7 @@ function sudoku(): Command[] {
       name: 'stamp',
       takes: '7',
       about: say.about.stamp,
+      follows: 1,
       known: () => view.stamps > 0,
       run: ([word]) => {
         if (over) refuse(say.over)
@@ -383,17 +410,15 @@ function sudoku(): Command[] {
     },
     ...fresh({
       options: { ...several(sizes), ...(view.grades ? techniques : {}) },
+      most: 2,
       begun: !over && view.digits.some((digit, cell) => digit > 0 && !view.given[cell]),
       read: (words) => {
         const { next } = engine.view!
-        let size = next.sudoku
-        let grade: Technique = next.grade
-        for (const word of words) {
-          const other = find(word, techniques)
-          // Only the largest grids come in several grades.
-          if (other) [size, grade] = ['large', other]
-          else size = choose(word, sizes)
-        }
+        const [wanted, technique] = pick(words, sizes, techniques)
+        // Only the largest grids come in several grades.
+        const size = technique ? 'large' : (wanted ?? next.sudoku)
+        const grade = technique ?? next.grade
+        if (wanted && wanted !== size) refuse(say.oneOf([size]))
         if (!(size in sizes)) refuse(say.notYet)
         const fits = size === 'large' && grade in techniques
         return { size, grade: fits ? grade : 'singles' }
@@ -419,12 +444,16 @@ function pipes(): Command[] {
       name: 'turn',
       takes: 'c4',
       about: say.about.turn,
+      follows: 'anything',
       complete: ([, ...more]) => (more.length > 0 && view.bothWays ? ['left', 'right'] : []),
       run: (all) => {
         if (view.done) refuse(say.over)
-        const left = all.some((word) => word === 'left' || word === 'l')
+        const isWay = (word: string) => ['left', 'right'].includes(directions[plain(word)]!)
+        const [way, ...others] = all.filter(isWay)
+        if (others.length > 0) refuse(say.surplus('turn', others.join(' ')))
+        const left = way !== undefined && directions[plain(way)] === 'left'
         if (left && !view.bothWays) refuse(say.notYet)
-        const words = all.filter((word) => !(word in directions))
+        const words = all.filter((word) => !isWay(word))
         for (const cell of cellsAt(words, grid)) engine.act({ pipes: { turn: { cell, left } } })
       },
     },
@@ -432,6 +461,7 @@ function pipes(): Command[] {
       name: 'loosen',
       takes: 'c4',
       about: say.about.loosen,
+      follows: 1,
       known: () => view.rubber > 0,
       run: ([word]) => {
         if (view.done) refuse(say.over)
@@ -443,6 +473,7 @@ function pipes(): Command[] {
       name: 'lay',
       takes: 'mines 1',
       about: say.about.lay,
+      follows: 2,
       known: () => main !== null,
       complete: (words) => (words.length < 2 ? Object.keys(open()) : ['off']),
       run: ([word, place]) => {
@@ -502,18 +533,21 @@ function nonogram(): Command[] {
       also: ['paint'],
       takes: 'c4',
       about: say.about.fill,
+      follows: 'anything',
       run: (words) => each(words, (cell) => engine.act({ nonogram: { fill: { cell } } })),
     },
     {
       name: 'cross',
       takes: 'c4',
       about: say.about.crossSquare,
+      follows: 'anything',
       run: (words) => each(words, (cell) => engine.act({ nonogram: { cross: { cell } } })),
     },
     {
       name: 'roll',
       takes: 'c',
       about: say.about.roll,
+      follows: 1,
       known: () => view.rollers > 0,
       run: ([word]) => {
         if (over) refuse(say.over)
@@ -528,6 +562,7 @@ function nonogram(): Command[] {
       name: 'frame',
       takes: 'odds',
       about: say.about.frame,
+      follows: 'name',
       known: () => gallery.price !== null,
       complete: names(sets),
       run: ([word]) => {
@@ -576,6 +611,7 @@ function arrows(): Command[] {
       also: ['launch', 'tap', 'go'],
       takes: 'c4',
       about: say.about.send,
+      follows: 'anything',
       run: (words) => {
         if (view.done) refuse(say.over)
         const cells = cellsAt(words, view)
@@ -592,6 +628,7 @@ function arrows(): Command[] {
       also: ['force'],
       takes: 'c4',
       about: say.about.override,
+      follows: 1,
       known: () => view.force > 0,
       run: ([word]) => {
         if (view.done) refuse(say.over)

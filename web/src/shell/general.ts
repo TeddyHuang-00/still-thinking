@@ -11,28 +11,20 @@ import { menuWords } from '../text/menu'
 import { languages, speech } from '../text/speech.svelte'
 import { appearance } from '../themes/appearance.svelte'
 import { offered, RANDOM, type Choice } from '../themes'
-import type { PageLink, Tool } from '../themes/types'
+import type { Tool } from '../themes/types'
 import { menu, type MenuTab } from '../ui/menu.svelte'
 import type { PageId } from '../ui/Nav.svelte'
 import { costs, soldOn } from '../ui/shop'
 import { tips } from '../ui/tips.svelte'
 import { update } from '../ui/update.svelte'
 import { choose, find, plain } from './choose'
-import { folders } from './folders'
+import { folders, resolve } from './folders'
 import { hookCommands } from './hooks'
+import { turned } from './obey'
 import { line, refuse, rows, type Command, type Reply, type Row } from './reply'
 import type { Shell } from './shell.svelte'
+import { follow, README, type Node } from './tree'
 import { amber } from './tricks.svelte'
-
-export const QUESTION = 'question.txt'
-export const README = 'readme.txt'
-
-export function pageOf(word: string, pages: PageLink[]): PageId | undefined {
-  const names = pages.map(({ id, name }) => [id, name])
-  const wanted = word.replace(/^~?\/|\/$/g, '')
-  const folder = pages.find(({ id }) => folders[id] === plain(wanted))
-  return folder?.id ?? find(wanted, Object.fromEntries(names) as Partial<Record<PageId, string>>)
-}
 
 /** Things that players know by another word */
 const called: Record<string, string> = { crew: 'agent', helper: 'copilot' }
@@ -46,7 +38,7 @@ export function shortName(upgrade: Upgrade): string {
   return called[rest] ?? rest
 }
 
-const isAll = ([word]: string[]) => word !== undefined && ['all', '全部'].includes(plain(word))
+const isAll = (word: string) => ['all', '全部'].includes(plain(word))
 
 /** What is written next to a skill that somebody has. */
 const learnt = (on: boolean | null) =>
@@ -62,17 +54,17 @@ const priceOf = (price: Stock) =>
     .map((name) => `${text.price(price[name])} ${text.within(text.stock[name])}`)
     .join(' + ') || text.shop.free
 
-/** Finds something on sale by its short name, or by the one on its button. */
-function offerFor(words: string[], here: PageId, pages: PageLink[]): Offer {
-  const whole = words.join(' ')
-  const [folder, rest] = whole.includes('/') ? whole.split('/', 2) : [undefined, whole]
-  const page = folder === undefined ? here : pageOf(folder, pages)
-  if (!page) return refuse(say.noFolder(folder!))
+/** Finds something on sale by its short name, or by the one on its button: `hanoi/yield`. */
+function offerFor(whole: string, shell: Shell): Offer {
+  const cut = whole.lastIndexOf('/')
+  const [folder, rest] = [whole.slice(0, Math.max(0, cut)), whole.slice(cut + 1)]
+  const page = cut < 0 ? shell.around!.page : shell.page(folder)
+  if (!page) return refuse(say.noFolder(folder))
   const offers = onSale(page)
   const names = Object.fromEntries(
     offers.map(({ upgrade }) => [shortName(upgrade), text.shop.upgrades[upgrade].name]),
   )
-  const name = find(rest!, names)
+  const name = find(rest, names)
   const offer = offers.find(({ upgrade }) => shortName(upgrade) === name)
   return offer ?? refuse(say.notOnSale(whole))
 }
@@ -81,6 +73,17 @@ const seconds = (word: string) => {
   const [, digits, unit] = /^(\d+)\s*(s|m|min)?$/i.exec(word) ?? []
   return digits ? Number(digits) * (unit && unit.toLowerCase() !== 's' ? 60 : 1) : undefined
 }
+
+/** What somebody can do about something that lies in a folder, which is reached by `way`. */
+function rowOf(node: Node, way: string): Row {
+  const { name, about } = node
+  const there = way + name
+  if (node.is === 'file') return { run: `cat ${there}`, name, about, soft: node.locked }
+  // A page shows what is in it. Anywhere else, somebody has to look.
+  if (!node.page) return { run: `cd ${there}; ls`, name: `${name}/`, about }
+  return { run: `cd ${there}`, name: `${name}/`, about, note: node.hint ? '*' : '' }
+}
+
 const lengthName = (seconds: number) => (seconds < 60 ? `${seconds}s` : `${seconds / 60}m`)
 
 export function general(shell: Shell): Command[] {
@@ -97,9 +100,29 @@ export function general(shell: Shell): Command[] {
     run: () => tools.find((tool) => tool.id === id)?.press(),
   })
 
+  /** What a path could become. In every folder but the first, there is a way out. */
+  const paths = (word = '', files = true, elsewhere: string[] = []) => {
+    const way = word.slice(0, word.lastIndexOf('/') + 1)
+    const there = shell.at(way || '.')
+    if (there?.is !== 'folder') return []
+    const inside = there
+      .holds()
+      .filter(({ is, name }) => (files || is === 'folder') && !name.includes(' '))
+      .map(({ is, name }) => (is === 'folder' ? `${name}/` : name))
+    const others = way === '' ? elsewhere.map((name) => `${name}/`) : []
+    const up = there.path === '/' ? [] : ['../']
+    return [...new Set([...inside, ...others, ...up])].map((name) => way + name)
+  }
+  /** A file to read, for those who don't name one. */
+  const example = () => {
+    const here = shell.at('.')
+    const file = here?.is === 'folder' && here.holds().find(({ is }) => is === 'file')
+    return `cat ${file ? file.name : `~/${README}`}`
+  }
+
   const openMenu = (tab?: MenuTab) => {
     if (tab) menu.tab = tab
-    press('menu').run([], '')
+    press('menu').run([], '', '')
   }
 
   const pluggable = () => {
@@ -126,20 +149,23 @@ export function general(shell: Shell): Command[] {
       }),
     ),
   ]
-  const plug = (on: boolean) => (words: string[]) => {
-    if (!engine.power) return refuse(say.notYet)
-    if (words.length === 0) return plugged()
-    if (engine.power.balanced) return refuse(text.power.balanced)
-    const name = choose(words[0]!, pluggable())
-    const plug = plugs.find((plug) => (plug === 'hand' ? plug : folders[plug]) === name) as Plug
-    engine.act({ plug: { plug, on } })
-  }
+  const plug =
+    (on: boolean) =>
+    ([word]: string[]) => {
+      if (!engine.power) return refuse(say.notYet)
+      if (word === undefined) return plugged()
+      if (engine.power.balanced) return refuse(text.power.balanced)
+      const name = choose(word, pluggable())
+      const plug = plugs.find((plug) => (plug === 'hand' ? plug : folders[plug]) === name) as Plug
+      engine.act({ plug: { plug, on } })
+    }
 
   return [
     {
       name: 'help',
       also: ['man', '?', 'commands', '帮助', 'ヘルプ', '도움말', 'ayuda', 'hilfe', 'aide'],
       about: say.about.help,
+      follows: 1,
       complete: () => shell.known.map(({ name }) => name),
       run: ([word]) => {
         if (word !== undefined) {
@@ -163,18 +189,24 @@ export function general(shell: Shell): Command[] {
       name: 'ls',
       also: ['dir', 'll'],
       about: say.about.ls,
-      run: () => [
-        rows([
-          ...pages.map(({ id, name, hint }) => ({
-            run: `cd ${folders[id]}`,
-            name: `${folders[id]}/`,
-            about: name,
-            note: hint ? '*' : '',
-          })),
-          { run: `cat ${README}`, name: README, about: say.files.readable },
-          { run: `cat ${QUESTION}`, name: QUESTION, about: say.files.locked, soft: true },
-        ]),
-      ],
+      follows: 'name',
+      flags: 'alh',
+      enters: true,
+      complete: ([word]) => paths(word),
+      run: ([word], _, flags) => {
+        const node = shell.at(word ?? '.')
+        if (!node) return refuse(say.noFile(word!))
+        if (node.is === 'file') return [rows([rowOf(node, word!.slice(0, -node.name.length))])]
+        const way = word === undefined ? '' : word.replace(/\/*$/, '/')
+        const dots = [`${way}.`, `${way}..`].map((there) => ({
+          run: `cd ${there}; ls`,
+          name: `${there.slice(way.length)}/`,
+          about: '',
+        }))
+        const inside = node.holds().map((each) => rowOf(each, way))
+        const all = flags.includes('a') ? [...dots, ...inside] : inside
+        return [all.length > 0 ? rows(all) : line(say.empty, true)]
+      },
     },
     {
       name: 'cd',
@@ -182,32 +214,41 @@ export function general(shell: Shell): Command[] {
       takes: folderNames().at(-1),
       about: say.about.cd,
       known: () => pages.length > 1,
-      complete: folderNames,
-      run: ([word]) => {
-        if (word === undefined || word === '~' || word === '.') return
-        if (word === '..' || word === '/') refuse(say.outsideHere)
-        if (word === QUESTION || word === README) refuse(say.noFolder(word))
-        if (!shell.turn(word)) refuse(say.noFolder(word))
+      follows: 'name',
+      enters: true,
+      // Pages are found from everywhere.
+      complete: ([word]) => paths(word, false, folderNames()),
+      run: ([word = '~']) => {
+        const path = word === '-' ? shell.before : resolve(word, shell.path)
+        if (word !== '-' && path === undefined) refuse(say.outsideHere)
+        const node = path === undefined ? undefined : follow(path, pages)
+        if (node?.is === 'folder') shell.enter(node)
+        else if (!shell.turn(word)) refuse(say.noFolder(word))
       },
     },
     {
       name: 'cat',
       also: ['less', 'more', 'type', 'head', 'tail'],
-      takes: README,
+      takes: example().slice('cat '.length),
       about: say.about.cat,
-      complete: () => [README, QUESTION],
-      run: ([word]) => {
-        if (word === undefined) return refuse(say.needsMore(`cat ${README}`))
-        const file = word.replace(/^~?\/|^\.\//, '')
-        if (file === README) return say.files.readme
-        if (file === QUESTION) return refuse(say.denied(QUESTION))
-        return refuse(pageOf(file, pages) ? say.isFolder(file) : say.noFile(file))
+      follows: 'anything',
+      complete: (words) => paths(words.at(-1)),
+      run: (words) => {
+        if (words.length === 0) return refuse(say.needsMore(example()))
+        // Boards have a space in their names.
+        const whole = words.join(' ')
+        return (shell.at(whole) ? [whole] : words).flatMap((word) => {
+          const node = shell.at(word)
+          if (!node) return refuse(say.noFile(word))
+          return node.is === 'folder' ? refuse(say.isFolder(word)) : node.read()
+        })
       },
     },
     {
       name: 'stock',
       also: ['df', 'free', 'status', 'du'],
       about: say.about.stock,
+      flags: 'h',
       known: () => engine.hasStarted,
       run: () => {
         const { stock, rates } = engine.view!
@@ -229,9 +270,10 @@ export function general(shell: Shell): Command[] {
       also: ['store', 'apt'],
       about: say.about.shop,
       known: () => engine.hasStarted,
+      follows: 'name',
       complete: folderNames,
       run: ([word]) => {
-        const there = word === undefined ? page : pageOf(word, pages)
+        const there = word === undefined ? page : shell.page(word)
         if (!there) return refuse(say.noFolder(word!))
         const offers = onSale(there)
         if (offers.length === 0) return say.nothingOnSale
@@ -258,16 +300,17 @@ export function general(shell: Shell): Command[] {
       takes: saleNames()[0],
       about: say.about.buy,
       known: () => engine.hasStarted,
+      follows: 'name',
       complete: () => [...saleNames(), ...(engine.view!.bulk === null ? [] : ['all'])],
-      run: (words) => {
+      run: ([word]) => {
+        if (word === undefined) return refuse(say.needsMore(`buy ${saleNames()[0] ?? 'yield'}`))
         const things = engine.view!.bulk
-        if (things !== null && isAll(words)) {
+        if (things !== null && isAll(word)) {
           if (things === 0) refuse(say.tooDear)
           engine.act('buyAll')
           return say.bought(things)
         }
-        if (words.length === 0) return refuse(say.needsMore(`buy ${saleNames()[0] ?? 'yield'}`))
-        const offer = offerFor(words, page, pages)
+        const offer = offerFor(word, shell)
         if (!offer.affordable) {
           const { stock } = engine.view!
           const short = costs(offer.price!).find((name) => stock[name] < offer.price![name])
@@ -284,11 +327,12 @@ export function general(shell: Shell): Command[] {
       takes: undefined,
       about: say.about.queue,
       known: () => Boolean(engine.queue),
+      follows: 'name',
       complete: saleNames,
-      run: (words) => {
+      run: ([word]) => {
         const { queue } = engine
         if (!queue) return refuse(say.notYet)
-        if (words.length === 0) {
+        if (word === undefined) {
           if (queue.upgrades.length === 0) return [line(say.empty, true)]
           return [
             rows(
@@ -299,7 +343,7 @@ export function general(shell: Shell): Command[] {
             ),
           ]
         }
-        const { upgrade } = offerFor(words, page, pages)
+        const { upgrade } = offerFor(word, shell)
         const on = !queue.upgrades.includes(upgrade)
         if (on && queue.upgrades.length >= queue.slots) refuse(say.queueFull)
         engine.act({ queue: { upgrade, on } })
@@ -312,6 +356,7 @@ export function general(shell: Shell): Command[] {
       also: ['surge', 'boost'],
       about: say.about.turbo,
       known: () => Boolean(surge) && game !== undefined && game !== 'snake',
+      follows: 'name',
       complete: () => surge?.choices.map((choice) => lengthName(choice.seconds)) ?? [],
       run: ([word]) => {
         if (!surge || !game || game === 'snake') return refuse(say.notYet)
@@ -345,6 +390,7 @@ export function general(shell: Shell): Command[] {
       name: 'plug',
       about: say.about.plug,
       known: () => Boolean(engine.power),
+      follows: 'name',
       complete: () => Object.keys(pluggable()),
       run: plug(true),
     },
@@ -352,6 +398,7 @@ export function general(shell: Shell): Command[] {
       name: 'unplug',
       about: say.about.unplug,
       known: () => Boolean(engine.power?.plugged.some(Boolean)),
+      follows: 'name',
       complete: () => Object.keys(pluggable()),
       run: plug(false),
     },
@@ -360,10 +407,11 @@ export function general(shell: Shell): Command[] {
       also: ['helper'],
       about: say.about.copilot,
       known: () => game !== undefined && engine.level(`${game}Helper`) > 0,
+      follows: 1,
       complete: () => ['on', 'off'],
       run: ([word]) => {
         if (!game || engine.level(`${game}Helper`) === 0) return refuse(say.notYet)
-        const on = word === undefined ? !engine.view!.helping[games.indexOf(game)]! : word === 'on'
+        const on = turned(word, engine.view!.helping[games.indexOf(game)]!)
         engine.act({ help: { game, on } })
         return on ? say.on : say.off
       },
@@ -373,13 +421,14 @@ export function general(shell: Shell): Command[] {
       also: ['bots', 'crew'],
       about: say.about.agents,
       known: () => games.some((game) => engine.level(`${game}Crew`) > 0),
+      follows: 1,
       complete: () =>
         game === 'mines'
           ? Object.keys(text.mines.sizes).slice(0, engine.crews!.plots)
           : game === 'merge'
             ? ['on', 'off']
             : [],
-      run: ([word]) => {
+      run: ([word], name) => {
         const { boards, orders, plots } = engine.crews!
         if (word === undefined) {
           const { rates } = engine.view!
@@ -400,7 +449,7 @@ export function general(shell: Shell): Command[] {
           engine.act({ order: { ...orders, plot: choose(word, sizes) as MinesSize } })
         } else if (game === 'merge') {
           engine.act({ order: { ...orders, merging: choose(word, { on: '', off: '' }) === 'on' } })
-        } else refuse(say.needsMore('agents'))
+        } else refuse(say.surplus(name, word))
       },
     },
     {
@@ -424,9 +473,10 @@ export function general(shell: Shell): Command[] {
         const all = talents.filter(({ canLearn }) => canLearn).length > 1 ? ['all'] : []
         return [...open.map(({ talent }) => plain(talent)), ...all]
       },
-      run: (words) => {
+      follows: 'name',
+      run: ([word]) => {
         const { talents, unspent } = engine.build!
-        if (words.length === 0) {
+        if (word === undefined) {
           const row = ({ talent, price, known, canLearn, on }: (typeof talents)[number]): Row => ({
             run: `learn ${plain(talent)}`,
             name: plain(talent),
@@ -436,14 +486,14 @@ export function general(shell: Shell): Command[] {
           })
           return [line(later.progress.unspent(unspent), true), rows(talents.map(row))]
         }
-        if (isAll(words)) {
+        if (isAll(word)) {
           if (!talents.some(({ canLearn }) => canLearn)) refuse(say.tooDear)
           return void engine.act('learnAll')
         }
         const names = Object.fromEntries(
           talents.map(({ talent }) => [plain(talent), later.progress.talent[talent].name]),
         )
-        const wanted = choose(words.join(' '), names)
+        const wanted = choose(word, names)
         const skill = talents.find(({ talent }) => plain(talent) === wanted)!
         const { talent, known, canLearn, on } = skill
         if (known && on !== null) {
@@ -486,6 +536,7 @@ export function general(shell: Shell): Command[] {
     {
       ...press('menu', ['settings', 'config']),
       takes: 'sound',
+      follows: 'name',
       complete: () => Object.keys(menuWords.tabs),
       run: ([word]) => openMenu(word === undefined ? undefined : choose(word, menuWords.tabs)),
     },
@@ -496,6 +547,7 @@ export function general(shell: Shell): Command[] {
       name: 'theme',
       takes: 'book',
       about: say.about.theme,
+      follows: 'name',
       complete: () => [...offered, RANDOM],
       run: ([word]) => {
         if (word === undefined) refuse(say.oneOf([...offered, RANDOM]))
@@ -506,6 +558,7 @@ export function general(shell: Shell): Command[] {
       name: 'mode',
       also: ['color', 'colour'],
       about: say.about.mode,
+      follows: 'name',
       known: () => Object.keys(looks()).length > 1,
       complete: () => Object.keys(looks()),
       run: ([word]) => {
@@ -519,22 +572,24 @@ export function general(shell: Shell): Command[] {
     {
       name: 'set',
       about: say.about.set,
+      follows: 'anything',
       known: () => appearance.offered.length > 0,
       complete: ([id, value]) => {
         if (value === undefined) return appearance.offered.map(([id]) => id)
         const option = appearance.theme!.options?.[id!]
         return option?.is === 'choice' ? [...option.of] : option?.is === 'switch' ? SWITCH : []
       },
-      run: ([id, value]) => (id === undefined ? listOptions() : setOption(id, value)),
+      run: ([id, ...value]) => (id === undefined ? listOptions() : setOption(id, value.join(' '))),
     },
     {
       name: 'lang',
       also: ['language', 'locale'],
       takes: speech.language === 'en' ? 'zh' : 'en',
       about: say.about.lang,
+      follows: 'name',
       complete: () => Object.keys(languages),
       run: ([word]) => {
-        if (word === undefined) return press('language').run([], '')
+        if (word === undefined) return press('language').run([], '', '')
         void speech.choose(choose(word!, languages))
       },
     },
@@ -543,20 +598,33 @@ export function general(shell: Shell): Command[] {
       also: ['notation', 'format'],
       takes: 'names',
       about: say.about.numbers,
+      follows: 'name',
       complete: () => [...notations],
       run: ([word]) => {
         if (word === undefined) refuse(say.oneOf([...notations]))
         numbers.choose(choose(word!, menuWords.notations))
       },
     },
-    { name: 'mute', also: ['unmute', 'sound'], about: say.about.mute, run: () => sound.toggle() },
+    {
+      name: 'mute',
+      also: ['unmute', 'sound'],
+      about: say.about.mute,
+      follows: 1,
+      run: ([word], name) => {
+        // Only one of these names says what `on` would mean.
+        if (name !== 'sound' && word !== undefined) refuse(say.surplus(name, word))
+        const on = name === 'unmute' || turned(word, !sound.muted)
+        if (on === sound.muted) sound.toggle()
+      },
+    },
     {
       name: 'bg',
       also: ['background'],
       about: say.about.bg,
+      follows: 1,
       complete: () => ['on', 'off'],
       run: ([word]) => {
-        const background = word === undefined ? !sound.volumes.background : word === 'on'
+        const background = turned(word, sound.volumes.background)
         sound.set({ background })
         return background ? say.on : say.off
       },
@@ -613,22 +681,19 @@ const listOptions = (): Reply => [
   ),
 ]
 
-function setOption(word: string, value?: string): Reply {
+function setOption(word: string, value: string): Reply {
   const names = Object.fromEntries(
     appearance.offered.map(([id]) => [id, appearance.names.options![id]!.name]),
   )
   const id = choose(word, names)
   const option = appearance.theme!.options![id]!
   if (option.is === 'switch') {
-    if (value !== undefined && !SWITCH.includes(value)) refuse(say.oneOf(SWITCH))
-    appearance.change(id, value === undefined ? !appearance.option(id) : value === 'on')
+    appearance.change(id, turned(value || undefined, Boolean(appearance.option(id))))
   } else if (option.is === 'choice') {
-    const answers = appearance.names.options![id]!.of!
-    if (value === undefined) refuse(say.oneOf(Object.keys(answers)))
-    appearance.change(id, choose(value!, answers))
+    appearance.change(id, choose(value, appearance.names.options![id]!.of!))
   } else {
-    const percent = Number.parseFloat(value ?? '')
-    if (!(percent >= 0 && percent <= 100)) refuse(say.oneOf(['0%', '50%', '100%']))
+    const percent = /^\d+(\.\d+)?%?$/.test(value) ? Number.parseFloat(value) : Infinity
+    if (percent > 100) refuse(say.oneOf(['0%', '50%', '100%']))
     appearance.change(id, percent / 100)
   }
   return `${id} ${written(id)}`

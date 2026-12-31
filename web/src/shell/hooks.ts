@@ -60,6 +60,7 @@ function read(words: string[]): Hook {
   if (left[0] === 'then') left.shift()
   const effect = back(effects, choose(next(), knownEffects()))
   const to = isFor(effect) ? back(folders, choose(next(), openGames(effect))) : 'arrows'
+  if (left.length > 0) refuse(say.surplus('when', left.join(' ')))
   return { event, from: from as GameId, effect, to: to as GameId, on: true }
 }
 
@@ -115,6 +116,7 @@ export const hookCommands = (): Command[] => [
     takes: EXAMPLE.slice(5),
     about: say.about.when,
     known: isThere,
+    follows: 'anything',
     complete,
     run: (words) => {
       if (!engine.hooks) return refuse(say.notYet)
@@ -136,6 +138,7 @@ export const hookCommands = (): Command[] => [
     takes: '1 off',
     about: say.about.hooks,
     known: isThere,
+    follows: 2,
     complete: (words) =>
       words.length < 2
         ? engine.hooks!.hooks.flatMap(({ hook }, at) => (hook ? [`${at + 1}`] : []))

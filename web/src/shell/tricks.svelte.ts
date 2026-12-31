@@ -7,9 +7,9 @@ import { shellWords as say } from '../text/shell'
 import { appearance } from '../themes/appearance.svelte'
 import { plain } from './choose'
 import { folders } from './folders'
-import { QUESTION } from './general'
 import { art, line, refuse, rows, type Command, type Piece, type Reply } from './reply'
 import type { Shell } from './shell.svelte'
+import { QUESTION } from './tree'
 
 const DAY_MS = 86_400_000
 /** Where the count of days begins. Nobody remembers why. */
@@ -155,6 +155,11 @@ export function hidden(shell: Shell): Command[] {
     also,
     run: () => what,
   })
+  /** The same for what nobody types on its own. */
+  const shrugs = (...all: Parameters<typeof says>): Command => ({
+    ...says(...all),
+    follows: 'anything',
+  })
   const { tricks } = say
   const agents = () => games.filter((game) => engine.crews!.boards[game].length > 0)
   const thinks = (name: string, about: string, run = 'ps') => ({ run, name, about })
@@ -162,6 +167,7 @@ export function hidden(shell: Shell): Command[] {
     {
       name: 'sudo',
       also: ['su', 'doas'],
+      follows: 'anything',
       run: (words) => {
         const [name, ...rest] = words
         if (name === 'make' && isSandwich(rest)) {
@@ -169,7 +175,7 @@ export function hidden(shell: Shell): Command[] {
           return tricks.sudoSandwich
         }
         if (name === 'rm' && isAll(rest)) return removeAll(shell)
-        if (words.some((word) => word.endsWith(QUESTION))) {
+        if (words.some((word) => shell.at(word)?.name === QUESTION)) {
           engine.achieve('unanswered')
           return refuse(tricks.sudoQuestion)
         }
@@ -178,11 +184,13 @@ export function hidden(shell: Shell): Command[] {
     },
     {
       name: 'make',
+      follows: 'anything',
       run: (words) => refuse(isSandwich(words) ? tricks.sandwich : tricks.make),
     },
     {
       name: 'rm',
       also: ['del', 'format'],
+      follows: 'anything',
       run: (words) => (isAll(words) ? removeAll(shell) : refuse(tricks.rm)),
     },
     {
@@ -199,8 +207,9 @@ export function hidden(shell: Shell): Command[] {
     },
     {
       name: 'play',
-      run: (words) => {
-        const wanted = plain(words.join(' '))
+      follows: 'name',
+      run: ([word = '']) => {
+        const wanted = plain(word)
         if (/war|战争/.test(wanted)) {
           return { ask: tricks.warQuestion, yes: () => tricks.chess, no: () => war(shell) }
         }
@@ -208,24 +217,39 @@ export function hidden(shell: Shell): Command[] {
         if (!shell.turn(wanted)) refuse(say.noFolder(wanted))
       },
     },
-    { name: 'global', also: ['war'], run: () => shell.find('play')!.run(['war'], 'play') },
+    {
+      name: 'global',
+      also: ['war'],
+      follows: 'anything',
+      run: () => shell.find('play')!.run(['war'], 'play', ''),
+    },
     { name: 'amber', run: amber },
-    { name: 'vim', also: ['vi', 'nvim', 'emacs', 'nano', 'ed'], run: () => vim(shell) },
+    {
+      name: 'vim',
+      also: ['vi', 'nvim', 'emacs', 'nano', 'ed'],
+      follows: 'anything',
+      run: () => vim(shell),
+    },
     {
       name: 'ps',
       also: ['top', 'htop', 'jobs'],
-      run: () => [
-        rows([
-          thinks('1', `think       ${tricks.ps.think}`),
-          ...agents().map((game, at) =>
-            thinks(
-              String(at + 2),
-              `${folders[game].padEnd(11)} ${tricks.ps.agent}`,
-              `cd ${folders[game]}`,
+      follows: 1,
+      flags: 'aef',
+      run: ([word], name) => {
+        if (word !== undefined && word !== 'aux') refuse(say.surplus(name, word))
+        return [
+          rows([
+            thinks('1', `think       ${tricks.ps.think}`),
+            ...agents().map((game, at) =>
+              thinks(
+                String(at + 2),
+                `${folders[game].padEnd(11)} ${tricks.ps.agent}`,
+                `cd ${folders[game]}`,
+              ),
             ),
-          ),
-        ]),
-      ],
+          ]),
+        ]
+      },
     },
     {
       name: 'uptime',
@@ -234,6 +258,7 @@ export function hidden(shell: Shell): Command[] {
     {
       name: 'uname',
       also: ['version', 'ver'],
+      flags: 'amnrsv',
       run: () => tricks.uname(engine.volume?.number ?? 1, engine.build!.edition),
     },
     { name: 'neofetch', also: ['fastfetch', 'screenfetch'], run: fetchInfo },
@@ -241,6 +266,7 @@ export function hidden(shell: Shell): Command[] {
     {
       name: 'cowsay',
       also: ['cow'],
+      follows: 'anything',
       run: (words) => [art(COW(words.join(' ').slice(0, 30) || tricks.cow))],
     },
     {
@@ -256,19 +282,27 @@ export function hidden(shell: Shell): Command[] {
       name: 'fortune',
       run: () => tricks.fortunes[Math.floor(Math.random() * tricks.fortunes.length)]!,
     },
-    { name: 'echo', run: (words) => words.join(' ') || tricks.echo },
-    { name: 'pwd', run: () => `~/${shell.folder}` },
-    says('who', tricks.who, ['w', 'users']),
+    { name: 'echo', follows: 'anything', run: (words) => words.join(' ') || tricks.echo },
+    { name: 'pwd', run: () => shell.path },
+    {
+      name: 'who',
+      also: ['w', 'users'],
+      follows: 'name',
+      run: ([word], name) => {
+        if (word === undefined) return tricks.who
+        return plain(word) === 'am i' ? tricks.whoami : refuse(say.surplus(name, word))
+      },
+    },
     says('last', tricks.last, ['lastlog']),
     says('whoami', tricks.whoami, ['id']),
     says('date', tricks.date, ['time', 'cal']),
-    says('ping', tricks.ping),
-    says('mail', tricks.mail),
-    says('talk', tricks.talk, ['wall', 'chat', 'ask']),
-    says('git', tricks.git, ['jj', 'svn', 'hg']),
-    says('ssh', tricks.ssh, ['curl', 'wget', 'telnet', 'ftp', 'nc']),
-    says('coffee', tricks.coffee, ['brew', 'tea']),
-    says('hello', tricks.hello, ['hi', 'hey', '你好']),
+    shrugs('ping', tricks.ping),
+    shrugs('mail', tricks.mail),
+    shrugs('talk', tricks.talk, ['wall', 'chat', 'ask']),
+    shrugs('git', tricks.git, ['jj', 'svn', 'hg']),
+    shrugs('ssh', tricks.ssh, ['curl', 'wget', 'telnet', 'ftp', 'nc']),
+    shrugs('coffee', tricks.coffee, ['brew', 'tea']),
+    shrugs('hello', tricks.hello, ['hi', 'hey', '你好']),
     says('xyzzy', tricks.xyzzy, ['plugh']),
   ]
   return commands
