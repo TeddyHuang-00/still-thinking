@@ -4,6 +4,7 @@
   import { games, madeBy } from '../../engine/games'
   import type { Stock } from '../../engine/protocol'
   import { text } from '../../text'
+  import { shapeOf, shrinkNames } from '../../ui/shrink'
 
   /** Everything in stock, as the legend of all figures. */
   let { known }: { known: (keyof Stock)[] } = $props()
@@ -25,9 +26,17 @@
   const many = $derived(phone.current && known.length > 4)
   const stock = $derived(engine.view!.stock)
   const rates = $derived(engine.view!.rates)
+
+  const amounts = $derived(shapeOf(known.map((name) => text.amount(stock[name]))))
+  const income = $derived(shapeOf(known.map((name) => text.rate(rates[name]))))
 </script>
 
-<dl class={{ many: known.length > 4, five: known.length === 5 }} style:--count={known.length}>
+<dl
+  class={{ many: known.length > 4, five: known.length === 5 }}
+  style:--count={known.length}
+  {@attach shrinkNames([amounts], 'strong', 'strong span')}
+  {@attach shrinkNames([income], 'small', 'small span')}
+>
   {#each known as name (name)}
     {const game = $derived(madeBy[name])}
     <div style:--accent="var(--{game}-accent)">
@@ -36,8 +45,8 @@
       </svg>
       <dt>{text.stock[name]}</dt>
       <dd>
-        <strong data-stock={name}>{text.amount(stock[name])}</strong>
-        <small>{text.rate(rates[name])}</small>
+        <strong data-stock={name}><span>{text.amount(stock[name])}</span></strong>
+        <small><span>{text.rate(rates[name])}</span></small>
       </dd>
     </div>
   {/each}
@@ -87,6 +96,11 @@
   strong {
     font-size: 1.05rem;
     font-weight: 700;
+  }
+
+  /* Smaller letters don't make lines higher or lower. */
+  span {
+    line-height: 0;
   }
 
   small {

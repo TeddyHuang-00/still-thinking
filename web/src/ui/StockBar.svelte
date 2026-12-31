@@ -2,6 +2,7 @@
   import { madeBy } from '../engine/games'
   import type { Stock } from '../engine/protocol'
   import { text } from '../text'
+  import { shapeOf, shrinkNames } from './shrink'
 
   interface Props {
     stock: Stock
@@ -12,15 +13,22 @@
   }
 
   let { stock, rates, known }: Props = $props()
+
+  const amounts = $derived(shapeOf(known.map((name) => text.amount(stock[name]))))
+  const income = $derived(shapeOf(known.map((name) => text.rate(rates[name]))))
 </script>
 
-<dl class={{ many: known.length > 4, five: known.length === 5, most: known.length > 6 }}>
+<dl
+  class={{ many: known.length > 4, five: known.length === 5, most: known.length > 6 }}
+  {@attach shrinkNames([amounts], 'strong', 'strong span')}
+  {@attach shrinkNames([income], 'small', 'small span')}
+>
   {#each known as name (name)}
     <div style:--accent="var(--{madeBy[name]}-accent)">
       <dt>{text.stock[name]}</dt>
       <dd>
-        <strong data-stock={name}>{text.amount(stock[name])}</strong>
-        <small>{text.rate(rates[name])}</small>
+        <strong data-stock={name}><span>{text.amount(stock[name])}</span></strong>
+        <small><span>{text.rate(rates[name])}</span></small>
       </dd>
     </div>
   {/each}
@@ -63,6 +71,24 @@
     min-height: 1.15em;
     color: var(--text-soft);
     font-size: min(0.8rem, 3.1vw);
+  }
+
+  /* Smaller letters don't make lines higher or lower. */
+  span {
+    line-height: 0;
+  }
+
+  /* As wide as the longest amount needs, times their number */
+  @media (min-width: 48rem) and (max-width: 71.99rem) {
+    dl {
+      display: grid;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+    }
+
+    .many {
+      grid-auto-flow: row;
+    }
   }
 
   /* On phones there is just enough room for four amounts beside each other,

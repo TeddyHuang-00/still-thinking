@@ -15,14 +15,19 @@ import {
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-/** A game with a lot on offer and nothing to pay for it, so that every wait is long. */
-function poor() {
-  const path = join(import.meta.dirname, '../../crates/engine/tests/saves/v6-second-volume.json')
+/** A saved game with other amounts, which take turns. */
+function owning(name: string, ...amounts: number[]) {
+  const path = join(import.meta.dirname, `../../crates/engine/tests/saves/${name}.json`)
   const save = JSON.parse(readFileSync(path, 'utf8'))
-  for (const name in save.game.stock) save.game.stock[name] = 1000
+  Object.keys(save.game.stock).forEach((resource, at) => {
+    save.game.stock[resource] = amounts[at % amounts.length]
+  })
   save.game.clock = NOW
   return pack(save)
 }
+
+/** A game with a lot on offer and nothing to pay for it, so that every wait is long. */
+const poor = () => owning('v6-second-volume', 1000)
 
 for (const theme of looks)
   for (const path of ['/', '/zh/', '/de/'])
@@ -61,6 +66,44 @@ for (const theme of looks)
     await still(page)
     for (const rate of await rates.all()) await expect(rate).toBeInViewport({ ratio: 1 })
   })
+
+// The languages with the longest names for large numbers
+for (const theme of looks)
+  for (const path of ['/zh/', '/de/'])
+    for (const save of ['v6', 'v6-second-volume'])
+      test(`amounts stay in their places, ${theme} ${path} ${save}`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 })
+        await open(page, `${path}?theme=${theme}`, {
+          save: owning(save, 1.234e9, 9.876e8, 8.765e13),
+        })
+        const over: string[] = []
+        for (const width of [320, 360, 390, 768, 1024, 1152, 1440]) {
+          await page.setViewportSize({ width, height: 900 })
+          await still(page)
+          const found = await page.locator('dl > div:has([data-stock])').evaluateAll((places) =>
+            places.flatMap((place) => {
+              const end = place.getBoundingClientRect().right
+              const edge = parseFloat(getComputedStyle(place).borderRightWidth)
+              return [...place.querySelectorAll('strong, small')].flatMap((amount) => {
+                const range = document.createRange()
+                range.selectNodeContents(amount)
+                const beyond = range.getBoundingClientRect().right - (end - edge)
+                return beyond > 0.5 ? [`${amount.textContent} by ${beyond.toFixed(1)}`] : []
+              })
+            }),
+          )
+          over.push(...found.map((one) => `${width}: ${one}`))
+
+          // Smaller amounts must not pull up what follows.
+          const pulled = await page.locator('dl:has(> div [data-stock])').evaluate((row) => {
+            const before = row.getBoundingClientRect().height
+            for (const one of row.querySelectorAll<HTMLElement>('[style]')) one.style.fontSize = ''
+            return Math.round(row.getBoundingClientRect().height - before)
+          })
+          if (pulled) over.push(`${width}: ${pulled} less high`)
+        }
+        expect(over).toEqual([])
+      })
 
 for (const theme of looks)
   for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
