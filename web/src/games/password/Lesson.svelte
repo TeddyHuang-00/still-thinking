@@ -69,8 +69,8 @@
   }
 
   i {
-    width: var(--pip, 0.75rem);
-    height: var(--pip, 0.75rem);
+    width: round(var(--pip, 0.75rem), 1px);
+    height: round(var(--pip, 0.75rem), 1px);
     border: 0.16rem solid var(--text);
     border-radius: 50%;
   }

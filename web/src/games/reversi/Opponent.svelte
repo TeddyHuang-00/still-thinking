@@ -14,7 +14,7 @@
 
 <section aria-labelledby={id}>
   <h3 {id}>{words.opponent}</h3>
-  <strong><i aria-hidden="true"></i>{text.steps.edition(version)}</strong>
+  <strong><i class="them" aria-hidden="true"></i>{text.steps.edition(version)}</strong>
   <p>{words.styles[view.theirs]}</p>
   <div class="worth">
     <Either labels={[words.worth, words.prize(version)]} at={view.prize ? 1 : 0} />
@@ -47,13 +47,19 @@
     font-weight: 700;
   }
 
-  i {
+  .them {
     width: 1.5rem;
     height: 1.5rem;
-    border: calc(var(--line-width) * 1.5) solid var(--disc-edge, var(--text));
+  }
+
+  .them::before {
+    display: block;
+    height: 100%;
+    border: var(--disc-rim, calc(var(--line-width) * 1.5)) solid var(--disc-edge, var(--text));
     border-radius: 50%;
     background: var(--material, none), var(--pale, var(--surface));
     box-shadow: var(--disc-shadow, none);
+    content: '';
   }
 
   p {
@@ -61,7 +67,7 @@
   }
 
   .worth {
-    --side: start;
+    --lean: start;
 
     display: grid;
     gap: 0.4rem;

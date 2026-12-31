@@ -66,7 +66,7 @@
       </div>
       <div class="score" role="img" aria-label={words.score(yours, theirs)}>
         <b>{yours}</b>
-        <span class="bar"><span style:scale="{yours / (yours + theirs)} 1"></span></span>
+        <span class="bar" style:--yours={yours / (yours + theirs)}><span></span></span>
         <b>{theirs}</b>
       </div>
     </div>
@@ -151,7 +151,12 @@
     height: 0.8rem;
     border: calc(var(--line-width) * 1.5) solid var(--text);
     border-radius: 1rem;
-    background: var(--pale, var(--surface));
+    /* Nothing pale shines through the round end of what is yours. */
+    background: linear-gradient(
+      90deg,
+      transparent calc(var(--yours) * 50%),
+      var(--pale, var(--surface)) 0
+    );
     overflow: hidden;
   }
 
@@ -159,6 +164,7 @@
     display: block;
     height: 100%;
     background: var(--full, var(--text));
+    scale: var(--yours) 1;
     transform-origin: left;
     transition: scale 300ms cubic-bezier(0.23, 1, 0.32, 1);
   }

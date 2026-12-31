@@ -203,9 +203,9 @@
     cursor: pointer;
   }
 
-  /* Where a disc may go. */
+  /* Where a disc may go. All sizes here are whole pixels, or else circles aren't round. */
   .free::before {
-    width: 24%;
+    width: calc(100% - 2 * round(38%, 1px));
     aspect-ratio: 1;
     border-radius: 50%;
     background: var(--free, var(--text));
@@ -215,8 +215,8 @@
   }
 
   .hinted::before {
-    width: 66%;
-    border: max(2px, calc(var(--cell) * 0.06)) dashed var(--free, var(--text));
+    width: calc(100% - 2 * round(17%, 1px));
+    border: max(2px, round(down, var(--cell) * 0.06, 1px)) dashed var(--free, var(--text));
     background: none;
     opacity: 0.75;
   }
@@ -224,9 +224,10 @@
   .disc {
     display: grid;
     place-items: center;
-    width: 78%;
+    width: calc(100% - 2 * round((100% - var(--disc-size, 78%)) / 2, 1px));
     aspect-ratio: 1;
-    border: max(2px, calc(var(--cell) * 0.06)) solid var(--disc-edge, var(--text));
+    border: var(--disc-rim, max(2px, round(down, var(--cell) * 0.06, 1px))) solid
+      var(--disc-edge, var(--text));
     border-radius: 50%;
     background: var(--material, none), var(--face);
     box-shadow: var(--disc-shadow, none);
@@ -249,7 +250,7 @@
 
   /* The last disc that somebody has put here, and those that would turn over. */
   .disc::after {
-    width: 26%;
+    width: calc(100% - 2 * round(37%, 1px));
     aspect-ratio: 1;
     border-radius: 50%;
     background: var(--back);

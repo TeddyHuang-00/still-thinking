@@ -11,7 +11,7 @@
   const cells = $derived(Array.from(lessons[card]!.join('')))
 </script>
 
-<div>
+<div class="turf">
   {#each cells as cell, at (at)}
     <span class={{ you: cell === 'x', them: cell === 'o', next: cell === '+' }}></span>
   {/each}
@@ -42,7 +42,7 @@
   .you::before,
   .them::before,
   .next::before {
-    border: 0.12rem solid var(--disc-edge, var(--text));
+    border: var(--disc-rim, 0.12rem) solid var(--disc-edge, var(--text));
     background: var(--material, none), var(--face);
     box-shadow: var(--disc-shadow, none);
     content: '';
