@@ -138,6 +138,30 @@ const listeners: { [Game in Play]: Listen<NonNullable<View[Game]>> } = {
     const at = after.slots.findIndex((game, at) => game && game !== before.slots[at])
     if (at >= 0) hear('drop', at + 1)
   },
+
+  reversi(before, after, hear) {
+    if (!after.turn && before.turn) {
+      const yours = after.discs.filter((side) => side === 'you').length
+      return hear(yours * 2 > after.discs.filter(Boolean).length ? 'win' : 'lose', 3)
+    }
+    if (after.turn && !before.turn) return hear('deal')
+    const turned = after.discs.filter((side, at) => side && before.discs[at] !== side).length
+    if (turned > 0) hear('drop', Math.min(8, turned))
+  },
+
+  life(before, after, hear) {
+    const placed = ({ cells }: typeof after) => cells.filter(Boolean).length
+    if (after.step === null) {
+      const more = placed(after) - placed(before)
+      if (before.step === null && more !== 0) hear(more > 0 ? 'drop' : 'cross', 2)
+      return
+    }
+    // The gardener works quietly.
+    if (after.step === before.step || !after.byHand) return
+    if (after.step < after.steps) return before.step === null ? hear('deal') : undefined
+    const alive = placed(after)
+    hear(alive > 0 ? 'win' : 'lose', Math.min(5, 1 + Math.floor(alive / 12)))
+  },
 }
 
 const gather = (listen: (hear: Hear) => void): Cue[] => {

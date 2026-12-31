@@ -24,6 +24,8 @@ const words: Plain = {
     [/带宽/g, '水'],
     [/晶圆厂/g, '芯片厂'],
     [/交换机房/g, '水泵房'],
+    [/上个版本/g, '上一轮'],
+    [/版本 (\d+) ?/g, '第 $1 轮的机器人'],
   ],
   text: {
     steps: {
@@ -174,6 +176,9 @@ const words: Plain = {
     },
   },
   later: {
+    reversi: {
+      duel: (version) => `第 ${version} 轮的机器人对上一轮的，随时可以插手`,
+    },
     tower: { loose: (left) => `破例，还剩 ${left} 次` },
     arrows: { tools: { force: (left) => `推一把（${left}）` } },
     hooks: {

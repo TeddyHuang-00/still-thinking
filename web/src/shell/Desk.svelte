@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import type { Guest } from '../engine/games'
   import { text } from '../text'
   import type { DeskProps } from '../themes/types'
   import Rulers from './Rulers.svelte'
@@ -21,6 +22,9 @@
     shop,
     found,
   }: DeskProps = $props()
+
+  /** What there is instead of a shop. Panes have the same names in every language. */
+  const finds: Record<Guest, string> = { password: 'files', reversi: 'opponent', life: 'crew' }
 </script>
 
 {#snippet pane(name: string, content: Snippet, more?: string, title = name)}
@@ -54,7 +58,7 @@
   </div>
   {@render pane('controls', controls)}
   {@render pane('notes', notes)}
-  {@render pane('shop', shop, found && 'titled', found && 'files')}
+  {@render pane('shop', shop, found && 'titled', found && finds[game as Guest])}
 </section>
 
 <style>

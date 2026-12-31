@@ -11,6 +11,8 @@ export const folders: Record<PageId, string> = {
   nonogram: 'nonogram',
   arrows: 'arrows',
   password: 'password',
+  reversi: 'reversi',
+  life: 'life',
   progress: 'training',
 }
 

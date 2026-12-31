@@ -34,6 +34,11 @@ export const pageIcons: Record<PageId, string> = {
   arrows: 'M4 20V9h9M10 5.5L13.5 9 10 12.5M20 4v11h-8M15 11.5L11.5 15l3.5 3.5',
   // Slots for something, and a lock
   password: 'M8 10V7a4 4 0 0 1 8 0v3M3 10h18v10H3zM7 15h.01M12 15h.01M17 15h.01',
+  // Two discs, of which one is turned over
+  reversi:
+    'M8.5 3a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM16.2 10.2a5.5 5.5 0 1 1-6 6M6 6.5l5 5M8.3 5.6l3.6 3.6M5 8.6l3.5 3.5',
+  // The five cells that never stop
+  life: 'M9.5 3.5h5v5h-5zM15.5 9.5h5v5h-5zM3.5 15.5h5v5h-5zM9.5 15.5h5v5h-5zM15.5 15.5h5v5h-5z',
   progress:
     'M5 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6.6 7.4l3.8 3.3M6.6 16.6l3.8-3.3M17.4 7.4l-3.8 3.3M17.4 16.6l-3.8-3.3',
 }

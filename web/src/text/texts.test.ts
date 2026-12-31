@@ -142,7 +142,7 @@ function* said(part: unknown, path = ''): Generator<[path: string, text: string]
       [0, 1, 1, 1],
       [1, 2, 1, 1],
       [3, 4, 1, 1],
-      ['', '', '', []],
+      ['9', '9', '9', []],
     ]) {
       let told: unknown
       try {

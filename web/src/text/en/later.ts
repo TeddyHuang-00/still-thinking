@@ -4,6 +4,7 @@ import type {
   Perk,
   SetView,
   Skill,
+  Style,
   Talent,
   Upgrade,
 } from '../../engine/protocol'
@@ -307,6 +308,74 @@ const words = {
       won: 'The password has its board from here',
       idle: 'The password needs nothing from here',
     },
+  },
+  reversi: {
+    yours: 'Your move',
+    duel: (version: number) => `Version ${version} plays version ${version - 1}. Join in any time.`,
+    thinking: (version: number) => `Version ${version} is still thinking`,
+    /** Who couldn't move, so that the other goes again. */
+    passed: (version: number) => `Version ${version} can’t move. Your move again.`,
+    stuck: (version: number) => `You can’t move. Version ${version} goes again.`,
+    won: (yours: number, theirs: number) => `${yours} to ${theirs}. You win!`,
+    lost: (yours: number, theirs: number) =>
+      `${yours} to ${theirs}. They don’t make them like that any more.`,
+    drawn: (each: number) => `${each} each. Nobody wins, and nobody minds.`,
+    stamps: { won: 'Won', lost: 'Lost', drawn: 'Draw' },
+    next: 'Next board',
+    you: 'your disc',
+    them: 'their disc',
+    empty: 'empty',
+    turns: (discs: number) => (discs === 1 ? 'turns over 1 disc' : `turns over ${discs} discs`),
+    score: (yours: number, theirs: number) => `${yours} discs are yours, ${theirs} are theirs`,
+    plays: (version: number) => `Version ${version} plays`,
+    styles: {
+      any: 'Puts its discs wherever there is room.',
+      many: 'Always turns over as many as it can.',
+      corners: 'Loves corners. Nobody ever takes them back.',
+      ahead: 'Thinks a few moves ahead.',
+    } satisfies Record<Style, string>,
+    opponent: 'Opponent',
+    tally: (won: number, played: number) => `${count(won)} of ${count(played)} boards won`,
+    worth: 'Each disc is worth a second of its work',
+    about: 'If you win, every disc on the board counts as yours.',
+    prize: (version: number) => `Version ${version} hands over`,
+  },
+  life: {
+    empty: 'Nothing lives here unless you put it there.',
+    left: (cells: number) =>
+      cells === 1 ? '1 more cell to place' : `${cells} more cells to place`,
+    ready: 'All of them placed. Let them live!',
+    running: (step: number, of: number, alive: number) => `Step ${step} of ${of}, ${alive} alive`,
+    over: (alive: number, steps: number) =>
+      alive === 0 ? 'Nobody made it.' : `${alive} alive after ${steps} steps`,
+    start: 'Let them live',
+    stop: 'Stop',
+    edit: 'Back to the start',
+    clear: 'Clear',
+    again: 'Last winners',
+    hire: 'Hire these instead',
+    cell: (game: string) => `a cell of ${game}`,
+    empties: 'empty',
+    colours: 'Colour of the next cell',
+    gardener: {
+      label: 'Gardener',
+      about: 'Takes the last winners, moves or adds a cell or two, and hopes.',
+    },
+    seeds: (cells: number, more?: number) => ({
+      label: `Cells: ${cells}`,
+      about: more
+        ? `Have ${more} of them alive in the end, and you may place one more.`
+        : 'You may not place any more than that. They need the room.',
+    }),
+    hand: (percent: number) => ({
+      label: `A survivor: +${times(percent)}%`,
+      about: `For each cell that is alive in the end, the agents of its game earn ${times(percent)}% more. The largest crew so far stays at work.`,
+    }),
+    work: 'At work',
+    nobody: 'Nobody yet.',
+    cells: (cells: number) => (cells === 1 ? '1 cell' : `${cells} cells`),
+    more: (percent: number) => `+${times(percent)}%`,
+    best: (alive: number) => `Most that ever lived: ${alive}`,
   },
   hooks: {
     heading: 'Hooks',

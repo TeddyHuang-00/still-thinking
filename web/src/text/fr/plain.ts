@@ -38,6 +38,9 @@ const words: Plain = {
     [/\bnouvelle version/g, 'nouvelle manche'],
     [/\bnouvelles versions/g, 'nouvelles manches'],
     [/\bChaque version/g, 'Chaque manche'],
+    [/\bdernière version/g, 'dernière manche'],
+    [/\bla version (\d+)/g, 'le robot de la manche $1'],
+    [/\bLa version (\d+)/g, 'Le robot de la manche $1'],
   ],
   text: {
     steps: {
@@ -162,6 +165,10 @@ const words: Plain = {
     },
   },
   later: {
+    reversi: {
+      duel: (version) =>
+        `Le robot de la manche ${version} contre celui de la ${version - 1}. Prends la main quand tu veux.`,
+    },
     tower: { loose: (left) => (left === 1 ? '1 triche' : `${left} triches`) },
     arrows: { tools: { force: (left) => `Pousser (${left})` } },
     hooks: {

@@ -26,6 +26,9 @@ const words: Plain = {
     [/\bVermittlung\b/g, 'Pumpwerk'],
     // The game itself has versions as well, and those stay what they are.
     [/\b(neuen?|Jede) Version\b/g, '$1 Runde'],
+    [/\bletzten Version\b/g, 'letzten Runde'],
+    [/(^|\. )Version (\d+)/g, '$1Der Roboter aus Runde $2'],
+    [/\bVersion (\d+)/g, 'der Roboter aus Runde $1'],
   ],
   text: {
     steps: {
@@ -168,6 +171,11 @@ const words: Plain = {
     },
   },
   later: {
+    reversi: {
+      worth: 'Jeder Stein ist eine Sekunde seiner Arbeit wert',
+      duel: (version) =>
+        `Der Roboter aus Runde ${version} gegen den aus Runde ${version - 1}. Misch dich ruhig ein.`,
+    },
     tower: { loose: (left) => `${left}\u00a0Mal schummeln` },
     pipes: { stamp: 'Wasser marsch' },
     arrows: { tools: { force: (left) => `Schubsen (${left})` } },

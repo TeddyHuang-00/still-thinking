@@ -32,6 +32,9 @@ const words: Plain = {
     // The game itself has versions as well, and those stay what they are.
     [/\bversión nueva/g, 'ronda nueva'],
     [/\bCada versión/g, 'Cada ronda'],
+    [/\bversión anterior/g, 'ronda anterior'],
+    [/\bla versión (\d+)/g, 'el robot de la ronda $1'],
+    [/\bLa versión (\d+)/g, 'El robot de la ronda $1'],
   ],
   text: {
     steps: {
@@ -163,6 +166,10 @@ const words: Plain = {
     },
   },
   later: {
+    reversi: {
+      duel: (version) =>
+        `El robot de la ronda ${version} contra el de la ${version - 1}. Métete cuando quieras.`,
+    },
     tower: { loose: (left) => (left === 1 ? '1 trampa' : `${left} trampas`) },
     arrows: { tools: { force: (left) => `Empujar (${left})` } },
     hooks: {

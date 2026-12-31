@@ -1,7 +1,7 @@
 import type { GameId, Plug, Stock } from './protocol'
 
 /** Games that make nothing of their own and lean on all the others. */
-export type Guest = 'password'
+export type Guest = 'password' | 'reversi' | 'life'
 
 export type Play = GameId | Guest
 
@@ -20,7 +20,7 @@ export const games: GameId[] = [
 ]
 
 /** Those that make nothing, in the order in which they come. */
-export const guests: Guest[] = ['password']
+export const guests: Guest[] = ['password', 'reversi', 'life']
 
 export const isGame = (page: PageId): page is GameId => games.some((game) => game === page)
 

@@ -30,6 +30,9 @@ const words: Plain = {
     [/\bBandwidth/g, 'Water'],
     [/\bFab\b/g, 'Factory'],
     [/\bSwitchboard\b/g, 'Pump house'],
+    [/\blast version’s\b/g, 'last round’s'],
+    [/\bversion (\d+)/g, 'the robot from round $1'],
+    [/\bVersion (\d+)/g, 'The robot from round $1'],
   ],
   text: {
     steps: {
@@ -175,6 +178,10 @@ const words: Plain = {
     },
   },
   later: {
+    reversi: {
+      duel: (version) =>
+        `The robot from round ${version} plays the one from round ${version - 1}. Join in any time.`,
+    },
     tower: { loose: (left) => (left === 1 ? 'Bend 1 rule' : `Bend ${left} rules`) },
     arrows: { tools: { force: (left) => `Push (${left})` } },
     hooks: {

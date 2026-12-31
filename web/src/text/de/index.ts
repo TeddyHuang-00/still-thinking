@@ -661,6 +661,8 @@ const games: Record<Play, string> = {
   nonogram: 'Nonogramm',
   arrows: 'Pfeile',
   password: 'Passwort',
+  reversi: 'Reversi',
+  life: 'Leben',
 }
 
 const places: Record<Play, string> = {
@@ -673,6 +675,8 @@ const places: Record<Play, string> = {
   nonogram: 'Dunkelkammer',
   arrows: 'Leitstand',
   password: 'Archiv',
+  reversi: 'Arena',
+  life: 'Gewächshaus',
 }
 
 /** Why a save can't be opened. */
@@ -950,6 +954,38 @@ const words: Text = {
         ['Tippen', 'erst einen Platz wählen, dann ein Spiel'],
         ['Auf ein Feld tippen', 'hingehen und helfen'],
       ],
+    },
+    reversi: {
+      cards: [
+        'Leg einen Stein so, dass fremde Steine in einer Reihe zwischen ihm und einem anderen von dir liegen.',
+        'Alles dazwischen dreht sich um und gehört dir. Auch schräg.',
+        'Am Ende ist jeder deiner Steine eine Sekunde Arbeit der letzten Version wert. Wenn du gewinnst, gehören dir alle.',
+      ],
+      mouse: [
+        ['Klick', 'einen Stein legen'],
+        ['Darüberfahren', 'sehen, was sich umdreht'],
+      ],
+      keys: [
+        ['←↑↓→', 'bewegen'],
+        ['Enter', 'einen Stein legen'],
+        ['N', 'nächstes Brett'],
+      ],
+      touch: [['Tippen', 'einen Stein legen']],
+    },
+    life: {
+      cards: [
+        'Setz ein paar Zellen. Jede hat die Farbe eines Spiels.',
+        'Mit zwei oder drei Nachbarn lebt eine Zelle weiter. Mit genau drei entsteht auf einem leeren Platz eine neue.',
+        'Wer nach 100 Schritten noch lebt, geht zur Arbeit und hilft den Agenten seines Spiels.',
+      ],
+      mouse: [['Klick', 'eine Zelle setzen oder wegnehmen']],
+      keys: [
+        ['←↑↓→', 'bewegen'],
+        ['1–8', 'eine Farbe wählen'],
+        ['Enter', 'eine Zelle setzen'],
+        ['S', 'leben lassen oder anhalten'],
+      ],
+      touch: [['Tippen', 'eine Zelle setzen oder wegnehmen']],
     },
   },
   tip: {

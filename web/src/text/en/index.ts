@@ -663,6 +663,8 @@ const games: Record<Play, string> = {
   nonogram: 'Nonogram',
   arrows: 'Arrows',
   password: 'Password',
+  reversi: 'Reversi',
+  life: 'Life',
 }
 
 /** Where each game is played, as far as anybody can tell. */
@@ -676,6 +678,8 @@ const places: Record<Play, string> = {
   nonogram: 'Darkroom',
   arrows: 'Control room',
   password: 'Archive',
+  reversi: 'Arena',
+  life: 'Greenhouse',
 }
 
 /** Why a save can't be opened. */
@@ -965,6 +969,38 @@ const words = {
         ['Tap', 'pick a slot, then a game'],
         ['Tap a board', 'go there and help'],
       ],
+    },
+    reversi: {
+      cards: [
+        'Put a disc where their discs lie in a row between it and another one of yours.',
+        'Everything in between turns over and is yours. Diagonals count too.',
+        'In the end, each of your discs is worth a second of the last version’s work. If you win, all of them are yours.',
+      ],
+      mouse: [
+        ['Click', 'put a disc'],
+        ['Hover', 'see what turns over'],
+      ],
+      keys: [
+        ['←↑↓→', 'move'],
+        ['Enter', 'put a disc'],
+        ['N', 'next board'],
+      ],
+      touch: [['Tap', 'put a disc']],
+    },
+    life: {
+      cards: [
+        'Place a few cells. Each has the colour of a game.',
+        'With two or three neighbours, a cell lives on. With exactly three, an empty square comes to life.',
+        'Whoever is alive after 100 steps goes to work, and helps the agents of its game.',
+      ],
+      mouse: [['Click', 'place a cell, or take it away']],
+      keys: [
+        ['←↑↓→', 'move'],
+        ['1–8', 'pick a colour'],
+        ['Enter', 'place a cell'],
+        ['S', 'let them live, or stop'],
+      ],
+      touch: [['Tap', 'place a cell, or take it away']],
     },
   } satisfies { open: string; close: string; tools: string } & Record<Play, HowTo>,
   tip: {

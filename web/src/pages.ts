@@ -13,6 +13,8 @@ const later = {
   nonogram: () => import('./games/nonogram/Nonogram.svelte'),
   arrows: () => import('./games/arrows/Arrows.svelte'),
   password: () => import('./games/password/Password.svelte'),
+  reversi: () => import('./games/reversi/Reversi.svelte'),
+  life: () => import('./games/life/Life.svelte'),
   progress: () => import('./ui/Progress.svelte'),
 } satisfies Record<Exclude<PageId, 'mines'>, () => Promise<{ default: Component }>>
 

@@ -1,11 +1,11 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { engine } from '../../engine/client.svelte'
-  import { makes } from '../../engine/games'
   import type { GameId, PasswordMove, PasswordView } from '../../engine/protocol'
   import { text } from '../../text'
   import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
+  import Amounts from '../../ui/Amounts.svelte'
   import { Artist } from '../../ui/artist.svelte'
   import Icon from '../../ui/Icon.svelte'
   import { pageIcons } from '../../ui/icons'
@@ -155,10 +155,6 @@
     void view.guesses.length
     untrack(() => past)?.scrollTo({ top: 1e6 })
   })
-
-  const amounts = $derived(
-    Object.entries(makes).filter(([, stock]) => (view.prize?.[stock] ?? 0) > 0),
-  )
 </script>
 
 <svelte:window {onkeydown} />
@@ -275,16 +271,9 @@
       {/each}
     </div>
     {#if view.prize}
-      {const prize = $derived(view.prize)}
       <div class="prize">
         <h3>{words.behind}</h3>
-        <ul>
-          {#each amounts as [game, stock] (stock)}
-            <li style:--colour="var(--{game}-accent)">
-              {text.gained(text.within(text.stock[stock]), prize[stock])}
-            </li>
-          {/each}
-        </ul>
+        <Amounts of={view.prize} />
       </div>
     {/if}
   </div>
@@ -572,7 +561,7 @@
 
   .prize {
     display: grid;
-    place-content: center;
+    align-content: center;
     gap: 0.4rem;
     text-align: center;
     animation: appear 250ms ease-out both;
@@ -580,22 +569,6 @@
 
   h3 {
     font: 700 1.05rem/1.2 var(--font-display);
-  }
-
-  .prize ul {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.3rem 0.9rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .prize li {
-    color: var(--colour);
   }
 
   .stamp {

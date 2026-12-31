@@ -24,6 +24,8 @@ const words: Plain = {
     [/ターボ/g, '全力モード'],
     [/半導体工場/g, 'チップ工場'],
     [/交換局/g, 'ポンプ場'],
+    [/前のバージョン/g, '前のラウンド'],
+    [/バージョン(\d+)/g, '第$1ラウンドのロボット'],
   ],
   text: {
     steps: {
@@ -163,6 +165,10 @@ const words: Plain = {
     },
   },
   later: {
+    reversi: {
+      duel: (version) =>
+        `第${version}ラウンドのロボット対前のラウンドのロボット。いつでも代われます。`,
+    },
     tower: { loose: (left) => `特別ルール ${left}回` },
     arrows: { tools: { force: (left) => `ひと押し（${left}）` } },
     hooks: {

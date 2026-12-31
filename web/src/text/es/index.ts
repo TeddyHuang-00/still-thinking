@@ -658,6 +658,8 @@ const games: Record<Play, string> = {
   nonogram: 'Nonograma',
   arrows: 'Flechas',
   password: 'Contraseña',
+  reversi: 'Reversi',
+  life: 'Vida',
 }
 
 const places: Record<Play, string> = {
@@ -670,6 +672,8 @@ const places: Record<Play, string> = {
   nonogram: 'Cuarto oscuro',
   arrows: 'Sala de control',
   password: 'Archivo',
+  reversi: 'Arena',
+  life: 'Invernadero',
 }
 
 /** Why a save can't be opened. */
@@ -945,6 +949,38 @@ const words: Text = {
         ['Tocar', 'elegir un hueco y luego un juego'],
         ['Tocar un tablero', 'ir a ayudar'],
       ],
+    },
+    reversi: {
+      cards: [
+        'Pon una ficha donde encierres una fila de las suyas entre ella y otra tuya.',
+        'Todas las de en medio se dan la vuelta y son tuyas. En diagonal también vale.',
+        'Al final, cada ficha tuya vale un segundo del trabajo de la versión anterior. Si ganas, son tuyas todas.',
+      ],
+      mouse: [
+        ['Clic', 'poner una ficha'],
+        ['Pasar el ratón', 'ver cuáles giran'],
+      ],
+      keys: [
+        ['←↑↓→', 'moverse'],
+        ['Intro', 'poner una ficha'],
+        ['N', 'otro tablero'],
+      ],
+      touch: [['Tocar', 'poner una ficha']],
+    },
+    life: {
+      cards: [
+        'Coloca unas pocas células. Cada una tiene el color de un juego.',
+        'Con dos o tres vecinas, una célula sigue viva. Con tres justas, en una casilla vacía nace otra.',
+        'Las que sigan vivas tras 100 pasos van a trabajar y ayudan a los agentes de su juego.',
+      ],
+      mouse: [['Clic', 'poner o quitar una célula']],
+      keys: [
+        ['←↑↓→', 'moverse'],
+        ['1–8', 'elegir un color'],
+        ['Intro', 'poner una célula'],
+        ['S', 'dejarlas vivir o parar'],
+      ],
+      touch: [['Tocar', 'poner o quitar una célula']],
     },
   },
   tip: {

@@ -29,6 +29,8 @@ const words: Plain = {
     [/터보/g, '전력 질주'],
     [/반도체 공장/g, '칩 공장'],
     [/교환국/g, '펌프장'],
+    [/지난 버전/g, '지난 라운드'],
+    [/버전 (\d+)/g, '$1라운드 로봇'],
   ],
   text: {
     steps: {
@@ -171,6 +173,10 @@ const words: Plain = {
     },
   },
   later: {
+    reversi: {
+      worth: '돌 하나는 그 로봇의 1초 수입',
+      duel: (version) => `${version}라운드 로봇 대 지난 라운드 로봇. 언제든 끼어들어도 돼요.`,
+    },
     tower: { loose: (left) => `반칙 ${left}번` },
     arrows: { tools: { force: (left) => `밀기 (${left})` } },
     hooks: {

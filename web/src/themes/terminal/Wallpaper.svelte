@@ -22,6 +22,8 @@
     nonogram: ['#ff4f9a', '#8743ff'],
     arrows: ['#a4dc1c', '#0aa878'],
     password: ['#8fa3c7', '#4a6bd8'],
+    reversi: ['#a9b4c4', '#5a6f8c'],
+    life: ['#7fd08a', '#5b7fe0'],
     progress: ['#6f7dff', '#e05ac0'],
   }
 

@@ -59,6 +59,13 @@
   --letters: 1px 1px 0 rgb(35 64 47 / 22%);
 
   /* Boards */
+  --full: #2f6b4f;
+  --pale: #f6e2b4;
+  --disc-edge: transparent;
+  --material: var(--grain);
+  --disc-shadow: var(--leaf-shadow);
+  --cover: var(--grain);
+  --cover-shadow: var(--leaf-shadow);
   --square: #fffaec;
   --bed-paint: #f6ead0;
   --bed: var(--grain), var(--bed-paint);

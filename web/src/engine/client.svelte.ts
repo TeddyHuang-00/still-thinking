@@ -43,6 +43,8 @@ class EngineClient {
   nonogram = $derived(this.view?.nonogram)
   arrows = $derived(this.view?.arrows)
   password = $derived(this.view?.password)
+  reversi = $derived(this.view?.reversi)
+  life = $derived(this.view?.life)
   hooks = $derived(this.view?.hooks)
   gallery = $derived(this.view?.gallery)
   volume = $derived(this.view?.volume)

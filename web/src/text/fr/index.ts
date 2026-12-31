@@ -666,6 +666,8 @@ const games: Record<Play, string> = {
   nonogram: 'Nonogramme',
   arrows: 'Flèches',
   password: 'Mot de passe',
+  reversi: 'Reversi',
+  life: 'Vie',
 }
 
 const places: Record<Play, string> = {
@@ -678,6 +680,8 @@ const places: Record<Play, string> = {
   nonogram: 'Chambre noire',
   arrows: 'Salle de contrôle',
   password: 'Archives',
+  reversi: 'Arène',
+  life: 'Serre',
 }
 
 /** Why a save can't be opened. */
@@ -954,6 +958,38 @@ const words: Text = {
         ['Toucher', 'choisir une case, puis un jeu'],
         ['Toucher une grille', 'aller aider'],
       ],
+    },
+    reversi: {
+      cards: [
+        'Pose un pion là où une rangée adverse se retrouve entre lui et un autre des tiens.',
+        'Tous ceux du milieu se retournent et sont à toi. En diagonale aussi.',
+        'À la fin, chacun de tes pions vaut une seconde du travail de la dernière version. Si tu gagnes, ils sont tous à toi.',
+      ],
+      mouse: [
+        ['Clic', 'poser un pion'],
+        ['Survol', 'voir ce qui se retourne'],
+      ],
+      keys: [
+        ['←↑↓→', 'se déplacer'],
+        ['Entrée', 'poser un pion'],
+        ['N', 'autre plateau'],
+      ],
+      touch: [['Toucher', 'poser un pion']],
+    },
+    life: {
+      cards: [
+        'Place quelques cellules. Chacune a la couleur d’un jeu.',
+        'Avec deux ou trois voisines, une cellule survit. Avec trois tout juste, une case vide prend vie.',
+        'Celles qui vivent encore après 100 étapes vont travailler et aident les agents de leur jeu.',
+      ],
+      mouse: [['Clic', 'placer ou enlever une cellule']],
+      keys: [
+        ['←↑↓→', 'se déplacer'],
+        ['1–8', 'choisir une couleur'],
+        ['Entrée', 'placer une cellule'],
+        ['S', 'laisser vivre, ou arrêter'],
+      ],
+      touch: [['Toucher', 'placer ou enlever une cellule']],
     },
   },
   tip: {

@@ -624,7 +624,7 @@
   }
 
   & .board :is(.mines, .merge, .sudoku, .pipes) .grid::before,
-  & .board:is(.mines, .merge, .sudoku, .pipes) .grid::before,
+  & .board:is(.mines, .merge, .sudoku, .pipes, .reversi) .grid::before,
   & .board.nonogram .grid::before {
     position: absolute;
     z-index: -1;
@@ -685,6 +685,42 @@
     border-radius: var(--tile);
     background: var(--hole);
     box-shadow: var(--hole-shadow);
+  }
+
+  & .board.reversi [role='gridcell'] {
+    border-radius: var(--tile);
+    background: var(--square, var(--hole));
+    box-shadow: var(--hole-shadow);
+  }
+
+  & .board.life .bed {
+    padding: 6px;
+    border-radius: 16px;
+    background: var(--bed);
+    box-shadow: var(--bed-shadow);
+  }
+
+  & .board.life .window {
+    border-radius: 10px;
+  }
+
+  & .board.life [role='gridcell'] {
+    border-radius: var(--tile);
+  }
+
+  & .board.life [role='gridcell']:not(.alive) {
+    background-color: var(--square, var(--hole));
+  }
+
+  & .board.life .alive {
+    background: var(--cover, none), var(--colour);
+    box-shadow: var(--cover-shadow, none);
+  }
+
+  /* Beds are larger than their boards. */
+  & .board.reversi .score,
+  & .board.life .colours {
+    margin-top: 0.7rem;
   }
 
   & .board.sudoku .near {

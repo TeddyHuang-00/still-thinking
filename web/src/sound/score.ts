@@ -352,6 +352,58 @@ export const pieces: Record<Page, Piece> = {
     figure: [0, 2, 1, 2],
   },
 
+  // Whatever one side plays, the other turns upside down.
+  reversi: {
+    tempo: 112,
+    verse: section(
+      'quarter',
+      'Em | Em | Am | B | Em | C | Am | B',
+      `e5 .  g5 .  b5 .  .  -  | b4 .  g4 .  e4 .  .  -  |
+       a4 .  c5 .  e5 .  .  -  | f#5 . d#5 . b4 .  .  -  |
+       e5 .  g5 .  b5 .  a5 g5 | g4 .  e5 .  c5 .  d5 e5 |
+       a5 .  e5 .  c5 .  .  -  | b4 .  d#5 . b4 b4 b4 -`,
+    ),
+    chorus: section(
+      'square',
+      'C | G | Am | Em | C | G | B | B',
+      `e5 .  g5 .  c6 .  .  b5 | b5 .  g5 .  d5 .  .  e5 |
+       c5 .  e5 .  a5 .  .  g5 | g5 .  e5 .  b4 .  .  -  |
+       e5 g5 c6 .  g5 e5 c5 .  | d5 g5 b5 .  g5 d5 b4 .  |
+       f#5 . d#5 . b4 .  d#5 . | f#5 . .  -  b4 b4 b4 -`,
+    ),
+    bass: 'r...5...r...5.>.',
+    kick: 'x...x...x...x...',
+    snare: '....x.......x..x',
+    chords: '..x...x...x...x.',
+    figure: [0, 1, 2, 3],
+  },
+
+  // Three notes, and what becomes of them.
+  life: {
+    tempo: 88,
+    verse: section(
+      'triangle',
+      'G | G | Em | Em | C | C | D | D',
+      `g4 .  b4 .  d5 .  .  -  | g4 .  b4 .  e5 .  .  -  |
+       g4 .  b4 .  e5 .  g5 .  | e5 .  b4 .  g4 .  .  -  |
+       c5 .  e5 .  g5 .  .  -  | c5 .  e5 .  a5 .  .  -  |
+       d5 .  f#5 . a5 .  f#5 . | d5 .  .  -  f#4 f#4 f#4 -`,
+    ),
+    chorus: section(
+      'quarter',
+      'C | D | G | Em | C | D | G | G',
+      `e5 .  g5 .  e5 .  c5 .  | f#5 . a5 .  f#5 . d5 .  |
+       g5 .  b5 .  g5 .  d5 .  | e5 .  g5 .  b5 .  .  a5 |
+       g5 .  e5 .  c5 .  e5 g5 | a5 .  f#5 . d5 .  f#5 a5 |
+       b5 .  a5 .  g5 .  d5 .  | g5 .  .  -  g4 b4 d5 -`,
+    ),
+    bass: 'r.......r...5...',
+    kick: 'x.......x.......',
+    snare: '............x...',
+    chords: '..x...x...x...x.',
+    figure: [0, 2, 3, 1],
+  },
+
   // The same idea as in the quarry, with all the time in the world.
   progress: {
     tempo: 72,

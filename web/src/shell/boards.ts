@@ -8,6 +8,7 @@ import type {
   Density,
   Direction,
   GameId,
+  LifeMove,
   MinesSize,
   NonogramSize,
   PipesSize,
@@ -715,17 +716,140 @@ function password(): Command[] {
       known: () => view.prize !== null,
       run: () => (view.prize ? engine.act({ password: 'next' }) : refuse(say.notYet)),
     },
+    switched(
+      'codebreaker',
+      ['breaker', 'copilot', 'helper'],
+      say.about.codebreaker,
+      () => view.alone,
+      (alone) => engine.act({ password: { alone } }),
+    ),
+  ]
+}
+
+/** Switches something on or off, whichever it isn't. */
+const switched = (
+  name: string,
+  also: string[],
+  about: string,
+  on: () => boolean,
+  turn: (on: boolean) => void,
+): Command => ({
+  name,
+  also,
+  about,
+  complete: () => ['on', 'off'],
+  run: ([word]) => {
+    const next = word === undefined ? !on() : word === 'on'
+    turn(next)
+    return next ? say.on : say.off
+  },
+})
+
+function reversi(): Command[] {
+  const view = engine.reversi!
+  const words = later.reversi
+  return [
     {
-      name: 'codebreaker',
-      also: ['breaker', 'copilot', 'helper'],
-      about: say.about.codebreaker,
-      complete: () => ['on', 'off'],
+      name: 'put',
+      also: ['place', 'move'],
+      takes: view.moves[0] ? cellName(view.moves[0].cell, view.width) : 'c4',
+      about: say.about.disc,
+      known: () => view.turn !== null,
+      complete: () => view.moves.map(({ cell }) => cellName(cell, view.width)),
       run: ([word]) => {
-        const on = word === undefined ? !view.alone : word === 'on'
-        engine.act({ password: { alone: on } })
-        return on ? say.on : say.off
+        if (!view.turn) refuse(say.over)
+        const cell = cellAt(word, { width: view.width, height: view.width })
+        if (view.turn === 'them') refuse(words.thinking(engine.view!.build.edition - 1))
+        if (!view.moves.some((move) => move.cell === cell)) {
+          refuse(say.oneOf(view.moves.map(({ cell }) => cellName(cell, view.width))))
+        }
+        engine.act({ reversi: { put: { cell } } })
       },
     },
+    {
+      name: 'new',
+      also: ['next'],
+      about: say.about.new,
+      known: () => view.turn === null,
+      run: () => (view.turn ? refuse(say.notYet) : engine.act({ reversi: 'next' })),
+    },
+    switched(
+      'autoplay',
+      ['auto', 'copilot', 'helper'],
+      say.about.autoplay,
+      () => view.alone,
+      (alone) => engine.act({ reversi: { alone } }),
+    ),
+  ]
+}
+
+function life(): Command[] {
+  const view = engine.life!
+  const named = Object.fromEntries(view.games.map((game) => [folders[game], text.games[game]]))
+  const edge = (view.width - view.plot) / 2
+  const plot = { width: view.plot, height: view.plot }
+  const alive = view.cells.filter(Boolean).length
+  const atWork = view.crew.some((cells) => cells > 0)
+  const play = (move: LifeMove) => engine.act({ life: move })
+  return [
+    {
+      name: 'plant',
+      also: ['put', 'cell'],
+      takes: `f6 ${folders[view.games[0] ?? 'mines']}`,
+      about: say.about.plant,
+      complete: (words) => (words.length > 0 ? Object.keys(named) : []),
+      run: (words) => {
+        const last = words.at(-1) ?? ''
+        const name = find(last, named)
+        const game = view.games.find((game) => folders[game] === name) ?? view.games[0]!
+        const placed = view.step === null
+        let room = view.seeds - (placed ? alive : 0)
+        for (const at of cellsAt(name ? words.slice(0, -1) : words, plot)) {
+          const cell = (Math.floor(at / view.plot) + edge) * view.width + (at % view.plot) + edge
+          const there = placed ? view.cells[cell] : null
+          if (!there && room-- <= 0) refuse(say.noneLeft)
+          play({ put: { cell, game: there === game ? null : game } })
+        }
+      },
+    },
+    {
+      name: 'grow',
+      also: ['run', 'start'],
+      about: say.about.grow,
+      known: () => view.step === null,
+      run: () => {
+        if (view.step !== null) refuse(say.notYet)
+        if (alive === 0) refuse(later.life.empty)
+        play('start')
+      },
+    },
+    {
+      name: 'stop',
+      about: say.about.stop,
+      known: () => view.step !== null,
+      run: () => play('stop'),
+    },
+    { name: 'weed', about: say.about.weed, run: () => play('clear') },
+    {
+      name: 'replant',
+      also: ['again'],
+      about: say.about.replant,
+      known: () => atWork,
+      run: () => (atWork ? play('again') : refuse(later.life.nobody)),
+    },
+    {
+      name: 'hire',
+      about: say.about.hire,
+      known: () => view.step === view.steps,
+      run: () => (view.step === view.steps ? play('hire') : refuse(say.notYet)),
+    },
+    switched(
+      'gardener',
+      ['auto', 'copilot', 'helper'],
+      say.about.gardener,
+      () => view.alone,
+      (alone) => play({ alone }),
+    ),
   ]
 }
 
@@ -739,6 +863,8 @@ const all: Record<Play, () => Command[]> = {
   nonogram,
   arrows,
   password,
+  reversi,
+  life,
 }
 
 /** What the board of a game understands right now. */

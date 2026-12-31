@@ -58,6 +58,12 @@
   --bed-shadow: 0 0 0 1px var(--gold), 0 0 0 4px var(--surface), 0 0 0 5px var(--gold);
   --hole: var(--surface);
   --hole-shadow: none;
+  --full: var(--host);
+  --pale: var(--surface);
+  --disc-edge: var(--gold);
+  --material: var(--sheen);
+  --cover: var(--sheen);
+  --cover-shadow: inset 0 0 0 1px var(--gold);
   --near: color-mix(in srgb, var(--host-sky) 60%, var(--surface));
   --lit: color-mix(in srgb, var(--gold) 46%, var(--surface));
   --ring: var(--host-ink);
@@ -614,7 +620,7 @@
 
   /* Boards */
   & .board :is(.mines, .merge, .sudoku, .pipes) .grid::before,
-  & .board:is(.mines, .merge, .sudoku, .pipes) .grid::before,
+  & .board:is(.mines, .merge, .sudoku, .pipes, .reversi) .grid::before,
   & .board.nonogram .grid::before {
     inset: -4px;
     border-radius: 0;
@@ -630,6 +636,12 @@
 
   & .board.arrows .fit > .board,
   & .board .court {
+    border-radius: 0;
+  }
+
+  & .board.life .bed,
+  & .board.life .window {
+    padding: 0;
     border-radius: 0;
   }
 
