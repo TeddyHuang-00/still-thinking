@@ -177,7 +177,7 @@ test('a game tells what the lock wants from it', async ({ page }) => {
   )
   await go(page, 'Hanoi')
   await expect(page.getByRole('button', { name: /^The password/ })).toHaveText(
-    'The password has its win from here',
+    'The password already has its win from here',
   )
 })
 

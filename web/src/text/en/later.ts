@@ -323,7 +323,7 @@ const words = {
       merge: 'The password needs a tile of 256 or more',
       snake: (bites: number) =>
         bites === 1 ? 'The password needs one more bite' : `The password needs ${bites} more bites`,
-      won: 'The password has its win from here',
+      won: 'The password already has its win from here',
       idle: 'The password needs nothing from here',
     },
   },
@@ -356,7 +356,7 @@ const words = {
     } satisfies Record<Style, string>,
     opponent: 'Opponent',
     tally: (won: number, played: number) => `${count(won)} of ${count(played)} boards won`,
-    worth: 'Each disc is worth a second of its work',
+    worth: 'Each disc is worth a second of the opponent’s work',
     about: 'If you win, every disc on the board counts as yours.',
     prize: (version: number) => `Version ${version} hands over`,
   },

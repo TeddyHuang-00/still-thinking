@@ -199,7 +199,8 @@ const words: Later = {
     pick: (empty, slots) =>
       empty === slots ? `选 ${slots} 个不同的游戏，每格放一个` : `还差 ${empty} 个游戏`,
     ready: '说不定就是它，试一试！',
-    waiting: (left) => (left === 0 ? '都赢了，听听锁怎么说' : `还差 ${left} 盘，点开盘面就能帮忙`),
+    waiting: (left) =>
+      left === 0 ? '都赢了，听听锁怎么说' : `还要赢 ${left} 盘，点开盘面就能帮忙`,
     answer: (right, near) =>
       right + near === 0
         ? '一个都不在密码里。这也算线索。'
@@ -250,7 +251,7 @@ const words: Later = {
       win: '密码需要这里赢一盘',
       merge: '密码需要一个 256 或更大的方块',
       snake: (bites) => `密码需要这条蛇再吃 ${bites} 口`,
-      won: '这里赢的一盘，密码已经收下了',
+      won: '密码要的那一盘，这里已经赢到了',
       idle: '密码眼下用不着这里',
     },
   },

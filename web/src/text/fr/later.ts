@@ -354,7 +354,7 @@ const words: Later = {
         bites === 1
           ? 'Le mot de passe attend encore une bouchée'
           : `Le mot de passe attend encore ${bites} bouchées`,
-      won: 'Le mot de passe a eu sa victoire ici',
+      won: 'Le mot de passe a déjà eu sa victoire ici',
       idle: 'Le mot de passe n’a besoin de rien ici',
     },
   },
@@ -386,7 +386,7 @@ const words: Later = {
     },
     opponent: 'Adversaire',
     tally: (won, played) => `${count(won)} plateaux gagnés sur ${count(played)}`,
-    worth: 'Chaque pion vaut une seconde de son travail',
+    worth: 'Chaque pion vaut une seconde de travail de l’adversaire',
     about: 'Si tu gagnes, tous les pions du plateau comptent comme les tiens.',
     prize: (version) => `La version ${version} te cède`,
   },

@@ -339,7 +339,7 @@ const words: Later = {
         bites === 1
           ? 'Das Passwort braucht noch einen Bissen'
           : `Das Passwort braucht noch ${bites} Bissen`,
-      won: 'Das Passwort hat seinen Sieg von hier',
+      won: 'Das Passwort hat seinen Sieg von hier schon',
       idle: 'Das Passwort braucht hier gerade nichts',
     },
   },
@@ -370,7 +370,7 @@ const words: Later = {
     },
     opponent: 'Gegner',
     tally: (won, played) => `${count(won)} von ${count(played)} Brettern gewonnen`,
-    worth: 'Jeder Stein ist eine Sekunde ihrer Arbeit wert',
+    worth: 'Jeder Stein bringt, was der Gegner in einer Sekunde verdient',
     about: 'Wenn du gewinnst, zählen alle Steine auf dem Brett als deine.',
     prize: (version) => `Version ${version} rückt heraus`,
   },
