@@ -354,6 +354,30 @@
   border-radius: 6px;
 }
 
+/* What is in a corner has it, too. */
+:root[data-theme='editor'] .board:not(.nonogram) .grid > [role='row']:first-child {
+  > :first-child {
+    border-top-left-radius: 5px;
+  }
+
+  > :last-child {
+    border-top-right-radius: 5px;
+  }
+}
+
+:root[data-theme='editor']
+  .board:not(.nonogram)
+  .grid
+  > [role='row']:nth-last-child(1 of [role='row']) {
+  > :first-child {
+    border-bottom-left-radius: 5px;
+  }
+
+  > :last-child {
+    border-bottom-right-radius: 5px;
+  }
+}
+
 @media (min-width: 72rem) {
   :root[data-theme='editor']
     .surface

@@ -1,6 +1,7 @@
 /* A password is a contact sheet with marks of a wax pencil, slides to put in order, and tape
    with names on it. */
 :root[data-theme='film'] .lock {
+  --number: 1.5rem;
   --row: 2.3rem;
   --pip: 0.95rem;
   --apart: 0.15rem;
@@ -55,8 +56,8 @@
   }
 
   & .game svg {
-    width: 1.15rem;
-    height: 1.15rem;
+    width: 0.95rem;
+    height: 0.95rem;
   }
 
   /* Not exposed yet */
@@ -108,10 +109,16 @@
 
   & .slot .sign {
     height: 1.7rem;
+    margin: 0 -0.35rem;
     border: 0;
     /* As dark as film, since a mount is light even in the darkroom. */
     color: var(--strip);
     font: 400 1.05rem/1 var(--pen);
+  }
+
+  /* Letters by hand reach beyond their boxes. */
+  & .slot .name {
+    padding: 0 0.15em;
   }
 
   & .slot.won .sign {
@@ -138,7 +145,8 @@
 
   & .window b {
     color: var(--date-print);
-    font: 400 1.5rem/1 var(--date);
+    font-family: var(--date);
+    font-weight: 400;
     opacity: 1;
   }
 
@@ -200,7 +208,7 @@
   }
 
   @container (min-width: 28rem) {
-    & .slot:not(.won, .playing) .sign svg {
+    & .slot .place {
       display: none;
     }
 

@@ -445,7 +445,11 @@
   }
 
   .answer i:not(.right, .near) {
-    background: radial-gradient(circle, var(--line) 28%, transparent 34%);
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--text) 32%, transparent) 28%,
+      transparent 34%
+    );
   }
 
   .answer i {

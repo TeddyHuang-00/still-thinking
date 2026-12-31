@@ -1,6 +1,7 @@
 /* A password is made of seeds: strips with what was sown and what has grown, packets for the
    next try, and labels to choose from. */
 :root[data-theme][data-theme='garden'] .lock {
+  --number: 1.9rem;
   --row: 2.2rem;
   --pip: 0.9rem;
   --apart: 0.2rem;
@@ -21,9 +22,8 @@
     box-shadow: var(--chip-shadow);
   }
 
-  /* Nobody has cut these yet. */
   & .past .blank {
-    background: var(--dashes);
+    background: none;
     box-shadow: none;
   }
 
@@ -80,12 +80,21 @@
   }
 
   & .slot.empty {
-    background: var(--dashes);
+    background: none;
     box-shadow: none;
   }
 
   & .slot.empty .sign {
     background: none;
+  }
+
+  /* Nothing else is in there. */
+  & .slot.empty b {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inset: 0;
   }
 
   & .slot:is(.chosen, .below) {
@@ -96,7 +105,6 @@
   }
 
   & .window b {
-    font-size: 1.9rem;
     font-weight: 400;
   }
 
@@ -131,8 +139,8 @@
     position: absolute;
     top: 0.26rem;
     left: 50%;
-    width: 0.42rem;
-    height: 0.42rem;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--under-1);
     box-shadow: inset 0.5px 1px 0 rgb(80 40 10 / 45%);
@@ -142,7 +150,7 @@
 
   & .games .used {
     border-radius: 2px;
-    background: var(--dashes);
+    background: none;
     box-shadow: none;
   }
 
@@ -161,22 +169,107 @@
   --sprig-paint: #8fc97f;
 }
 
-/* What lives here grows here. */
-:root[data-theme][data-theme='garden'] .all.life {
-  --petals: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='4.700' r='4.500'/%3E%3Ccircle cx='15' cy='8.400' r='4.500'/%3E%3Ccircle cx='13.100' cy='14.300' r='4.500'/%3E%3Ccircle cx='6.900' cy='14.300' r='4.500'/%3E%3Ccircle cx='5' cy='8.400' r='4.500'/%3E%3C/svg%3E");
+/* Discs lie on a lawn that somebody has mown in squares. */
+:root[data-theme][data-theme='garden'] :is(.board.reversi, .turf) {
+  --bed: var(--grain), var(--turf-1);
+  --mown: rgb(38 92 46 / 17%);
+}
 
-  & .alive {
-    background: var(--square, var(--hole));
+:root[data-theme][data-theme='garden'] .turf {
+  gap: 0;
+  border: 0;
+  background: var(--bed);
+  box-shadow: var(--chip-shadow);
+
+  & span {
+    background: none;
+  }
+
+  & :nth-child(even) {
+    background: var(--mown);
+  }
+}
+
+:root[data-theme][data-theme='garden'] .board.reversi {
+  & :is(.grid, .row) {
+    gap: 0;
+  }
+
+  & [role='gridcell'] {
+    border-radius: 0;
+    background: none;
     box-shadow: none;
   }
 
-  & .alive::before {
+  & .row:nth-child(odd) > :nth-child(even),
+  & .row:nth-child(even) > :nth-child(odd) {
+    background: var(--mown);
+  }
+
+  /* Two strips of paper */
+  & .bar {
+    height: 0.7rem;
+    border: 0;
+    border-radius: 2px;
+    background: var(--grain), var(--pale);
+    box-shadow: var(--chip-shadow);
+  }
+
+  & .bar span {
+    background: var(--grain), var(--full);
+  }
+}
+
+/* What lives here grows here, on a sheet with printed lines. */
+:root[data-theme][data-theme='garden'] :is(.all.life, .plot) {
+  --petals: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='4.700' r='4.500'/%3E%3Ccircle cx='15' cy='8.400' r='4.500'/%3E%3Ccircle cx='13.100' cy='14.300' r='4.500'/%3E%3Ccircle cx='6.900' cy='14.300' r='4.500'/%3E%3Ccircle cx='5' cy='8.400' r='4.500'/%3E%3C/svg%3E");
+
+  & .alive:not(.born)::before {
     grid-area: 1 / 1;
     width: 92%;
     height: 92%;
     background: radial-gradient(circle, #f7cb48 17%, var(--colour) 20%);
     mask: var(--petals) center / contain no-repeat;
     content: '';
+  }
+}
+
+:root[data-theme][data-theme='garden'] .plot {
+  border: 0;
+  background: var(--print);
+  box-shadow: 0 0 0 1px var(--print);
+
+  & .alive:not(.born) {
+    display: grid;
+    place-items: center;
+    background: var(--surface);
+  }
+}
+
+:root[data-theme][data-theme='garden'] .all.life {
+  & .bed {
+    --path: 1px;
+  }
+
+  & .grid {
+    --lines: transparent var(--cell), var(--print) 0;
+
+    background:
+      linear-gradient(90deg, var(--lines)) 0 0 / calc(var(--cell) + var(--lane)) 100%,
+      linear-gradient(var(--lines)) 0 0 / 100% calc(var(--cell) + var(--lane));
+  }
+
+  & [role='gridcell'] {
+    border-radius: 0;
+  }
+
+  & [role='gridcell']:not(.alive) {
+    background-color: transparent;
+  }
+
+  & .alive {
+    background: none;
+    box-shadow: none;
   }
 
   & .placing .alive::before {
@@ -205,5 +298,10 @@
 }
 
 :root[data-theme][data-theme='garden'][data-mode='dark'] {
-  --full: #5da983;
+  --full: #74c194;
+
+  & :is(.board.reversi, .turf) {
+    --bed: var(--grain), #2f5f49;
+    --mown: rgb(8 30 26 / 26%);
+  }
 }

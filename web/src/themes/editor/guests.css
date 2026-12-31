@@ -93,6 +93,10 @@
     font-size: 0.85rem;
   }
 
+  & [data-crowded] .sign {
+    padding: 0 0.25rem;
+  }
+
   & .slot:is(.chosen, .below) .sign {
     border-color: transparent;
     background: none;
@@ -101,6 +105,14 @@
   & .slot .name {
     display: block;
     color: var(--text);
+  }
+
+  & .slot .kind {
+    display: contents;
+  }
+
+  & .slot .place {
+    display: none;
   }
 
   & .slot.won .sign {
@@ -115,7 +127,8 @@
   }
 
   & .window b {
-    font: 400 1.4rem/1 var(--mono);
+    font-family: var(--mono);
+    font-weight: 400;
   }
 
   & .shackle {
@@ -172,20 +185,21 @@
     }
   }
 
-  /* There is room for one of them. */
+  /* There is only room for a number. */
   @container (max-width: 24rem) {
-    & .slot:not(.won, .playing) .sign svg,
-    & .slot:is(.won, .playing) .name {
+    & .slot :is(.kind, .name) {
       display: none;
     }
 
-    & .slot:is(.won, .playing) .sign {
-      justify-content: center;
+    & .slot .place {
+      display: block;
+      font-family: var(--mono);
+      font-weight: 400;
     }
 
     & .slot .sign {
-      padding: 0 0.25rem;
-      font-size: 0.7rem;
+      justify-content: center;
+      padding: 0;
     }
   }
 }
@@ -237,7 +251,7 @@
   }
 
   & .disc {
-    width: 62%;
+    --disc-size: 62%;
   }
 
   & .bar {

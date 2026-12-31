@@ -61,13 +61,13 @@
   /* Boards */
   --full: #2f6b4f;
   --pale: #f6e2b4;
-  --disc-edge: transparent;
+  --disc-rim: 0px;
   --material: var(--grain);
   --disc-shadow: var(--leaf-shadow);
   --cover: var(--grain);
   --cover-shadow: var(--leaf-shadow);
-  --square: #fffaec;
   --bed-paint: #f6ead0;
+  --square: #fffaec;
   --bed: var(--grain), var(--bed-paint);
   --bed-shadow:
     inset 2px 2.5px 0 rgb(96 72 24 / 40%), inset 5px 7px 8px -4px rgb(96 72 24 / 42%),

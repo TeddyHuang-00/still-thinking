@@ -14,7 +14,7 @@
   const cells = $derived(Array.from(lessons[card]!.join('')))
 </script>
 
-<div>
+<div class="plot">
   {#each cells as cell, at (at)}
     {const game = $derived(cell === '+' ? 'mines' : games[cell])}
     <span

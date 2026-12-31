@@ -61,6 +61,15 @@
     box-shadow: var(--shine);
   }
 
+  /* Nothing else is in there. */
+  & .slot.empty b {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inset: 0;
+  }
+
   & .slot:is(.chosen, .below) {
     box-shadow: 0 0 0 2px var(--text);
   }
@@ -117,6 +126,14 @@
       display: block;
     }
 
+    & .slot .kind {
+      display: contents;
+    }
+
+    & .slot .place {
+      display: none;
+    }
+
     & .slot .sign svg {
       width: 0.9rem;
       height: 0.9rem;
@@ -147,8 +164,12 @@
 /* Beads of glass on a slab of it */
 :root[data-theme='terminal'] {
   --full: var(--mines-accent);
-  --pale: color-mix(in srgb, var(--text) 13%, var(--surface));
-  --disc-edge: transparent;
+  --pale: color-mix(in srgb, var(--text) 19%, var(--surface));
+  --disc-rim: 0px;
+}
+
+:root[data-theme='terminal'][data-mode='dark'] {
+  --pale: color-mix(in srgb, var(--text) 32%, var(--surface));
 }
 
 :root[data-theme='terminal'] .all.reversi {
@@ -189,7 +210,6 @@
   }
 
   & .disc {
-    border: 0;
     box-shadow:
       inset 0 1.5px 0 var(--bright),
       inset 0 -6px 12px -6px rgb(0 0 0 / 35%),

@@ -1,5 +1,6 @@
 /* A password is a form to fill in, with a sheet of coupons to cut out and paste. */
 :root[data-theme='book'] .lock {
+  --number: 1.7rem;
   --gap: 0px;
   --row: 2.3rem;
   --margin: 1.6rem;
@@ -56,8 +57,9 @@
     border-radius: 0;
   }
 
-  & .slot + .slot {
-    margin-left: -2px;
+  /* Neighbours share a line, and all of them are as wide. */
+  & .slot {
+    margin-right: -2px;
   }
 
   & .slot .sign {
@@ -67,10 +69,6 @@
   & .slot.empty .window {
     margin: 0.4rem;
     border: var(--cut);
-  }
-
-  & .slot.empty .window b {
-    font-size: 1.7rem;
   }
 
   & .slot.empty .sign {
@@ -141,7 +139,7 @@
   /* Somebody has cut it out. */
   & .games .used {
     background: repeating-linear-gradient(
-      -45deg,
+      -45deg in srgb,
       color-mix(in srgb, var(--line) 60%, transparent) 0 1px,
       transparent 1px 7px
     );

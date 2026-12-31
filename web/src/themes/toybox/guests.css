@@ -1,6 +1,7 @@
 /* A password is what it was on every shelf with games: a board with pegs, and blocks that
    belong into the holes. */
 :root[data-theme][data-theme='toybox'] .lock {
+  --number: 1.8rem;
   --row: 2.15rem;
   --pip: 0.72rem;
   --margin: 0.7rem;
@@ -87,6 +88,15 @@
     box-shadow: var(--slot-shadow);
   }
 
+  /* Nothing else is in there. */
+  & .slot.empty b {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inset: 0;
+  }
+
   & .slot:is(.chosen, .below) {
     box-shadow:
       0 0 0 3px var(--ring),
@@ -167,4 +177,55 @@
       inset 0 1.5px 0 rgb(255 255 255 / 40%),
       0 0 0 3px var(--ring);
   }
+}
+
+/* The cards about the rules lie on the same felt, and in the same tray. */
+:root[data-theme][data-theme='toybox'] dialog {
+  & .picture:has(.plot) {
+    background: var(--tray);
+  }
+
+  & :is(.turf, .plot) {
+    gap: 2px;
+    border: 0;
+    background: none;
+  }
+
+  & :is(.turf, .plot) span {
+    border-radius: 16%;
+    background: var(--hole);
+    box-shadow: var(--hole-shadow);
+  }
+
+  & .plot .alive:not(.born) {
+    background: var(--cover), var(--colour);
+    box-shadow: var(--cube-shadow);
+  }
+
+  & .turf .next::before,
+  & .plot .born {
+    border-color: var(--pale);
+  }
+}
+
+/* A stick of two kinds of wood */
+:root[data-theme][data-theme='toybox'] .all.reversi {
+  --lathe: linear-gradient(rgb(255 255 255 / 30%), transparent 40%, rgb(0 0 0 / 22%));
+
+  & .bar {
+    height: 0.75rem;
+    border: 0;
+    background:
+      var(--lathe), linear-gradient(90deg, transparent calc(var(--yours) * 50%), var(--pale) 0);
+    box-shadow: var(--cube-shadow);
+  }
+
+  & .bar span {
+    background: var(--lathe), var(--full);
+  }
+}
+
+/* Dark wood on dark wood */
+:root[data-theme][data-theme='toybox'][data-mode='dark'] .all.reversi .bar {
+  outline: 1px solid var(--line);
 }

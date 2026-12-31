@@ -1,5 +1,6 @@
 /* A password is a chat with hearts, windows for guests, and stickers to send. */
 :root[data-theme][data-theme='stream'] .lock {
+  --number: 2rem;
   /* The note is at the bottom. */
   --dodge: -14%;
   --row: 2.15rem;
@@ -98,6 +99,15 @@
     background: none;
   }
 
+  /* Nothing else is in there. */
+  & .slot.empty b {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inset: 0;
+  }
+
   & .slot.empty {
     outline: 2px dashed color-mix(in srgb, var(--text) 34%, transparent);
     background: none;
@@ -113,7 +123,6 @@
   }
 
   & .window b {
-    font-size: 2rem;
     font-weight: 400;
     opacity: 1;
   }
@@ -160,7 +169,7 @@
   }
 
   @container (min-width: 28rem) {
-    & .slot:not(.won, .playing) .sign svg {
+    & .slot .place {
       display: none;
     }
 
@@ -187,7 +196,8 @@
 
 :root[data-theme][data-theme='stream'] .all.reversi {
   & .disc {
-    width: 80%;
+    --disc-size: 80%;
+
     border-width: 2.5px;
     box-shadow: 0 2.5px 0 var(--shade);
   }

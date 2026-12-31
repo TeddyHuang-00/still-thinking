@@ -1,5 +1,6 @@
 /* A password is a page of verses between lines of gold, and pictures in frames. */
 :root[data-theme][data-theme='novel'] .lock {
+  --number: 1.9rem;
   --row: 2.25rem;
   --pip: 0.5rem;
   --apart: 0.5rem;
@@ -65,7 +66,8 @@
   }
 
   & .answer i:not(.right, .near) {
-    background: linear-gradient(var(--line) 0 0) center / 0.18rem 0.18rem no-repeat;
+    --empty: color-mix(in srgb, var(--text) 40%, transparent);
+    background: linear-gradient(var(--empty) 0 0) center / 0.2rem 0.2rem no-repeat;
   }
 
   & .answer {
@@ -115,14 +117,17 @@
     display: none;
   }
 
+  /* Light falls on it. */
   & .slot:is(.chosen, .below) .window {
-    background: color-mix(in srgb, var(--host-sky) 60%, transparent);
-    box-shadow: 0 0 0 1px var(--gold);
+    background: radial-gradient(
+      circle closest-side,
+      color-mix(in srgb, var(--host) 24%, transparent),
+      transparent
+    );
   }
 
   & .window b {
     color: var(--host-ink);
-    font-size: 1.9rem;
     opacity: 1;
   }
 
@@ -134,10 +139,13 @@
     color: var(--gold-ink);
   }
 
+  /* No frame within a frame where there is no room for it. */
   @container (max-width: 24rem) {
     & .slot .note {
-      inset: 0.4rem 0.4rem auto auto;
-      padding: 0.1rem;
+      inset: 0.4rem 0.35rem auto auto;
+      padding: 0;
+      background: none;
+      box-shadow: none;
     }
   }
 

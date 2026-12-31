@@ -4,12 +4,18 @@
  * yet is only a dashed line to cut along.
  */
 :root[data-theme][data-theme='garden'] {
-  --dash: var(--cut) 0 6px, transparent 6px 10px;
-  --dashes:
-    repeating-linear-gradient(90deg in srgb, var(--dash)) 0 0 / 100% 1.5px no-repeat,
-    repeating-linear-gradient(90deg in srgb, var(--dash)) 0 100% / 100% 1.5px no-repeat,
-    repeating-linear-gradient(0deg in srgb, var(--dash)) 0 0 / 1.5px 100% no-repeat,
-    repeating-linear-gradient(0deg in srgb, var(--dash)) 100% 0 / 1.5px 100% no-repeat;
+  /* Nobody has cut these out yet. */
+  & .button:disabled,
+  & .sale.dear:not(:focus-visible),
+  & .branch button[aria-disabled='true']:not(.known, :focus-visible),
+  & [data-hook].off,
+  & .gallery li:not(.hung, .easel),
+  & .lock .past .blank,
+  & .lock .slot.empty:not(.chosen, .below, :focus-visible),
+  & .lock .games .used:not(:focus-visible) {
+    outline: 1.5px dashed var(--cut);
+    outline-offset: -1.5px;
+  }
 
   & :is(h1, h2, h3, h4) {
     font-weight: 400;
@@ -159,7 +165,7 @@
   }
 
   & .button:disabled {
-    background: var(--dashes);
+    background: none;
   }
 
   & .choice > div,
@@ -222,8 +228,28 @@
   & .sale.dear:hover:not([aria-disabled='true']),
   & .branch button[aria-disabled='true']:not(.known),
   & [data-hook].off {
-    background: var(--dashes);
+    background: none;
     box-shadow: none;
+  }
+
+  /* An album: pictures are glued in, and the other places are marked. */
+  & .gallery li {
+    border-radius: 2px;
+  }
+
+  & .gallery li:not(.easel) {
+    border: 0;
+  }
+
+  & .gallery .hung {
+    padding: 14%;
+    background: var(--up);
+    box-shadow: var(--up-shadow);
+    rotate: -1.5deg;
+  }
+
+  & .gallery .hung:nth-child(2n) {
+    rotate: 1.5deg;
   }
 
   /* What somebody knows is glued in. */
@@ -267,7 +293,8 @@
   }
 
   /* A window in the sheet, and squared paper below */
-  & .board:is(.mines, .merge, .sudoku, .pipes, .nonogram) .grid::before {
+  & .board:is(.mines, .merge, .sudoku, .pipes, .nonogram, .reversi) .grid::before,
+  & .board.life :is(.bed, .window) {
     border-radius: 2px;
   }
 
