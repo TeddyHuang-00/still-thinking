@@ -79,7 +79,7 @@ pub struct HandArc {
 
 impl HandArc {
     const fn usual_there() -> f32 {
-        0.49
+        0.54
     }
 
     const fn usual_sweep() -> f32 {

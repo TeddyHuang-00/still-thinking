@@ -36,7 +36,7 @@ pub struct Play {
 /// A hand below this is out of sight.
 const DOWN: f32 = 0.06;
 /// How long it takes to put a hand down for another drawing
-const LOWERING: f32 = 0.245;
+const LOWERING: f32 = 0.36;
 /// When a hand begins to move
 const START: f32 = 0.032;
 
@@ -255,7 +255,6 @@ impl Hands {
         dials[Dial::Sway] = self.weight.to(sign * shift, seconds);
         let fold = 0.77 - 0.73 * lift + 0.35 * wave.abs();
         dials[Dial::Fold] = self.fold.to(fold, seconds).clamp(0.0, 1.0);
-        dials[self.drawing.dial()] = 1.0;
         if self.drawing == Drawing::Point {
             dials[Dial::Push] = smooth(0.918, 0.947, lift);
         }
@@ -265,10 +264,6 @@ impl Hands {
     fn read(&mut self, dials: &mut Dials) {
         let lift = smooth(0.0, 0.28, dials[Dial::Book]);
         self.drawing = Drawing::Knuckles;
-        for drawing in Drawing::ALL {
-            dials[drawing.dial()] = 0.0;
-        }
-        dials[Dial::Knuckles] = 1.0;
         dials[Dial::Support] = lift;
         dials[Dial::Gather] = 0.61 * lift;
         dials[Dial::Fold] = 0.3 - 0.24 * dials[Dial::Grip];
