@@ -72,6 +72,7 @@ const words: ShellWords = {
     blast: '用炸药',
     bank: '存下连胜所得',
     new: '再来一局',
+    size: '选下一盘的大小',
     steer: '往那边走，可以连着写几步',
     undo: '撤回一步',
     smash: '用锤子',

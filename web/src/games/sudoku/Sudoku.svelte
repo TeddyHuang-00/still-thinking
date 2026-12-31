@@ -112,13 +112,24 @@
     play({ new: { size: known, grade: fits ? grade : 'singles' } })
   }
 
-  /** Asks for the next grid, except for what is different. */
-  function ask(different: Partial<Grid> = {}) {
-    const { sudoku, grade } = engine.view!.next
-    const grid = { size: sudoku, grade, ...different }
-    const begun = view.digits.some((digit, cell) => digit > 0 && !view.given[cell])
-    if (view.status === 'playing' && begun) wanted = grid
-    else start(grid)
+  const next = $derived<Grid>({
+    size: engine.view!.next.sudoku,
+    grade: engine.view!.next.grade,
+  })
+  const begun = $derived(
+    view.status === 'playing' && view.digits.some((digit, cell) => digit > 0 && !view.given[cell]),
+  )
+
+  function ask() {
+    if (begun) wanted = next
+    else start(next)
+  }
+
+  /** Changes the next grid, which comes at once if there is nothing to lose. */
+  function change(different: Partial<Grid>, now: boolean) {
+    const grid = { ...next, ...different }
+    if (now || !begun) start(grid)
+    else engine.act({ next: { sudoku: grid } })
   }
 
   const toggle = (other: Mode) => (wish = mode === other || !(other in modes) ? 'write' : other)
@@ -182,7 +193,8 @@
             tool="sudokuGrids"
             options={sizes}
             value={view.size}
-            onchoose={(size) => ask({ size })}
+            next={next.size}
+            onchoose={(size, now) => change({ size }, now)}
           />
         {/if}
         {#if grades}
@@ -191,7 +203,8 @@
             tool="sudokuGrades"
             options={grades}
             value={view.grade}
-            onchoose={(grade) => ask({ grade })}
+            next={next.size === 'large' ? next.grade : undefined}
+            onchoose={(grade, now) => change({ size: 'large', grade }, now)}
           />
         {/if}
       </div>

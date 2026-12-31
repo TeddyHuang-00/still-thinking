@@ -22,9 +22,8 @@
   const board = $derived(desk.board)
 
   let lifted = $state<number>()
-  /** The height of the next tower, once the player has changed it. */
-  let wanted = $state<number>()
-  const disks = $derived(wanted ?? engine.view!.next.disks)
+  const { disks } = $derived(engine.view!.next)
+  const height = $derived(board.pegs.flat().length)
 
   const canUndo = $derived(engine.level('towerUndo') > 0)
   const chips = $derived([
@@ -74,7 +73,12 @@
   function start() {
     lifted = undefined
     play({ new: { disks } })
-    wanted = undefined
+  }
+
+  /** Changes the next tower, which comes at once if there is nothing to lose. */
+  function change(disks: number) {
+    if (board.done || board.moves === 0) play({ new: { disks } })
+    else engine.act({ next: { tower: { disks } } })
   }
 
   function onkeydown(event: KeyboardEvent) {
@@ -112,15 +116,17 @@
           <Button
             aria-label={words.fewer}
             disabled={disks <= desk.shortest}
-            onclick={() => (wanted = disks - 1)}
+            onclick={() => change(disks - 1)}
           >
             −
           </Button>
-          <output>{words.disks(disks)}</output>
+          <output>
+            {disks === height ? words.disks(disks) : text.next.board(words.disks(disks))}
+          </output>
           <Button
             aria-label={words.more}
             disabled={disks >= desk.tallest}
-            onclick={() => (wanted = disks + 1)}
+            onclick={() => change(disks + 1)}
           >
             +
           </Button>

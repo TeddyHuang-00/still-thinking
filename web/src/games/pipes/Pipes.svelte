@@ -66,9 +66,18 @@
     play({ new: { size } })
   }
 
-  function ask(size = engine.view!.next.pipes) {
-    if (!view.done && view.turns > 0) wanted = size
-    else start(size)
+  const next = $derived(engine.view!.next.pipes)
+  const begun = $derived(!view.done && view.turns > 0)
+
+  function ask() {
+    if (begun) wanted = next
+    else start(next)
+  }
+
+  /** Changes the next board, which comes at once if there is nothing to lose. */
+  function change(size: PipesSize, now: boolean) {
+    if (now || !begun) start(size)
+    else engine.act({ next: { pipes: { size } } })
   }
 
   function onkeydown(event: KeyboardEvent) {
@@ -118,7 +127,8 @@
             tool="pipesWorks"
             options={sizes}
             value={view.size}
-            onchoose={ask}
+            {next}
+            onchoose={change}
           />
         {/if}
       </div>

@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import {
   almostSolved,
   board,
@@ -78,21 +78,57 @@ test('digging a mine shows where the others were', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Quarry #6' })).toBeVisible()
 })
 
-test('keeping an unfinished board also keeps its size', async ({ page }) => {
+/** A board that has only just begun, and the choice of the next one. */
+async function begun(page: Page, owned: Record<string, number> = {}) {
   await open(page)
   await expect(page.getByRole('group', { name: 'Board size' }), 'not for beginners').toBeHidden()
   // Without the tools that might finish the board at once.
-  await loadSave(page, busyGame({ owned: { minesSweep: 0, minesHelper: 0 } }))
-  const size = page.getByRole('group', { name: 'Board size' })
+  await loadSave(page, busyGame({ owned: { minesSweep: 0, minesHelper: 0, ...owned } }))
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /^Next board/ }).click()
   await expect(page.getByRole('heading', { name: 'Quarry #3' })).toBeVisible()
+  return page.getByRole('group', { name: 'Board size' })
+}
+
+test('another size waits for the next board, or for a second tap', async ({ page }) => {
+  const size = await begun(page)
+  const cells = page.locator('[data-cell]')
+  await expect(cells).toHaveCount(130)
   await size.getByText('Large').click()
-  await page.getByRole('button', { name: 'Keep playing' }).click()
+  await expect(size).toContainText('Next: Large')
+  await expect(size.getByRole('radio', { name: 'Now? Large' })).toBeChecked()
   await calm(page)
   await expect(page.getByRole('heading', { name: 'Quarry #3' })).toBeVisible()
+  await expect(cells).toHaveCount(130)
+
+  // Whoever changes their mind takes it back, and nothing happens to the board.
+  await size.getByText('Medium').click()
+  await expect(size).not.toContainText('Next')
   await expect(size.getByRole('radio', { name: 'Medium' })).toBeChecked()
-  await expect(page.locator('[data-cell]')).toHaveCount(130)
+  await size.getByText('Medium').click()
+  await calm(page)
+  await expect(page.getByRole('heading', { name: 'Quarry #3' })).toBeVisible()
+
+  await size.getByText('Large').click()
+  await size.getByText('Now?').and(page.locator(':visible')).click()
+  await expect(page.getByRole('heading', { name: 'Quarry #4' })).toBeVisible()
+  await expect(cells).toHaveCount(216)
+  await expect(size).not.toContainText('Next')
+})
+
+test('the keyboard only chooses, until it is told twice', async ({ page }) => {
+  const size = await begun(page)
+  await size.getByRole('radio', { name: 'Medium' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(size.getByRole('radio', { name: 'Now? Large' })).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(size.getByRole('radio', { name: 'Medium' })).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await calm(page)
+  await expect(page.getByRole('heading', { name: 'Quarry #3' })).toBeVisible()
+  await expect(size.getByRole('radio', { name: 'Now? Large' })).toBeFocused()
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('heading', { name: 'Quarry #4' })).toBeVisible()
 })
 
 test('the player picks how many mines there are', async ({ page }) => {
@@ -109,15 +145,16 @@ test('the player picks how many mines there are', async ({ page }) => {
   await choice.getByText('Many ×').click()
   await expect.poll(mines).toBe(28)
   // The next board has just as many, unless the player changes that.
-  const discard = page.getByRole('button', { name: 'Discard it' })
   await page.keyboard.press('n')
-  await discard.click()
+  await page.getByRole('button', { name: 'Discard it' }).click()
   await expect(page.getByRole('heading', { name: 'Quarry #4' })).toBeVisible()
   await expect.poll(mines).toBe(28)
   await choice.getByText('Few ×').click()
-  await discard.click()
-  await expect(choice.getByRole('radio', { name: /^Few/ })).toBeChecked()
+  await calm(page)
+  await expect.poll(mines).toBe(28)
+  await choice.getByRole('radio', { name: /^Now\? Few/ }).click({ force: true })
   await expect.poll(mines).toBe(14)
+  await expect(choice.getByRole('radio', { name: /^Few/ })).toBeChecked()
 })
 
 test('dynamite clears nine squares, mines and all', async ({ page }) => {

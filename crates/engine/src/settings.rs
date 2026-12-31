@@ -29,6 +29,19 @@ pub struct NextBoards {
     pub arrows: ArrowsSize,
 }
 
+/// What the next board of one game should be like.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+#[serde(rename_all = "camelCase")]
+pub enum Pick {
+    Mines { size: MinesSize, density: Density },
+    Tower { disks: u8 },
+    Sudoku { size: SudokuSize, grade: Technique },
+    Pipes { size: PipesSize },
+    Nonogram { size: NonogramSize },
+    Arrows { size: ArrowsSize },
+}
+
 /// Boards that the player asked for. Whatever is missing may grow.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Picks {

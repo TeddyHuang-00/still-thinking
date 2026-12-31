@@ -757,6 +757,7 @@ const words: Text = {
     confirm: 'Abandonner',
     cancel: 'Continuer',
   },
+  next: { board: (label) => `Ensuite : ${label}`, now: 'Illico' },
   stock: {
     ore: 'Sable',
     alloy: 'Silicium',

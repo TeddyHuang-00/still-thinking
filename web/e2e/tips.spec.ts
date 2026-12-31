@@ -59,7 +59,10 @@ for (const look of looks) {
       await expect(note).toBeVisible()
       if (tool === 'sudokuGrades') {
         await expect(note, 'not yet').toContainText('on this page')
-        await page.getByRole('group', { name: 'Grid size' }).getByText('9 × 9').click()
+        await page
+          .getByRole('group', { name: 'Grid size' })
+          .locator('label', { hasText: '9 × 9' })
+          .click()
       }
       await expect(thing).toBeVisible()
       for (const width of [1440, 1000, 768, 390]) {

@@ -753,6 +753,7 @@ const words: Text = {
     confirm: 'Verwerfen',
     cancel: 'Weiterspielen',
   },
+  next: { board: (label) => `Als Nächstes: ${label}`, now: 'Jetzt?' },
   stock: {
     ore: 'Sand',
     alloy: 'Silizium',

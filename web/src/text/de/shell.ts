@@ -75,6 +75,7 @@ const words: ShellWords = {
     blast: 'Dynamit benutzen',
     bank: 'die Beute sichern',
     new: 'ein neues Feld beginnen',
+    size: 'das nächste Feld wählen',
     steer: 'dorthin, auf Wunsch mehrmals',
     undo: 'einen Zug zurücknehmen',
     smash: 'den Hammer benutzen',

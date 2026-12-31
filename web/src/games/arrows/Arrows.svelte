@@ -63,9 +63,18 @@
     play({ new: { size } })
   }
 
-  function ask(size = engine.view!.next.arrows) {
-    if (!view.done && left < view.arrows.length) wanted = size
-    else start(size)
+  const next = $derived(engine.view!.next.arrows)
+  const begun = $derived(!view.done && left < view.arrows.length)
+
+  function ask() {
+    if (begun) wanted = next
+    else start(next)
+  }
+
+  /** Changes the next board, which comes at once if there is nothing to lose. */
+  function change(size: ArrowsSize, now: boolean) {
+    if (now || !begun) start(size)
+    else engine.act({ next: { arrows: { size } } })
   }
 
   function onkeydown(event: KeyboardEvent) {
@@ -115,7 +124,8 @@
             tool="arrowsSizes"
             options={sizes}
             value={view.size}
-            onchoose={ask}
+            {next}
+            onchoose={change}
           />
         {/if}
       </div>

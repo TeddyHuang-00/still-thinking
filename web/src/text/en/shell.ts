@@ -81,6 +81,7 @@ const words = {
     blast: 'use dynamite',
     bank: 'take the haul',
     new: 'start another board',
+    size: 'choose the next board',
     steer: 'go that way, several times if you like',
     undo: 'take back a move',
     smash: 'use the hammer',

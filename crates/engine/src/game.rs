@@ -28,7 +28,7 @@ use crate::{
     records::{Bests, Records, RecordsView},
     rng::Rng,
     save,
-    settings::{NextBoards, Settings},
+    settings::{NextBoards, Pick, Settings},
     shop::{GameId, Owned, SHORTEST, Upgrade},
     snake,
     stock::Stock,
@@ -79,6 +79,9 @@ pub enum Action {
         upgrade: Upgrade,
         on: bool,
     },
+    /// Changes what the next board of a game is like. The one on the desk
+    /// stays.
+    Next(Pick),
     /// Changes what the bots do.
     Order(Orders),
     /// Switches the helper of one game on or off.
@@ -387,6 +390,11 @@ impl Game {
             Action::BuyAll => self.buy_all()?,
             Action::Queue { upgrade, on: true } => self.enqueue(upgrade)?,
             Action::Queue { upgrade, on: false } => self.dequeue(upgrade),
+            Action::Next(pick) => {
+                if !self.can_pick(pick) {
+                    return Err(MoveError::NotNow);
+                }
+            }
             Action::Order(orders) => {
                 if orders.plot as u32 > self.owned.level(Upgrade::MinesPlots) {
                     return Err(MoveError::NotNow);

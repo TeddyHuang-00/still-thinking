@@ -765,6 +765,8 @@ const words = {
     confirm: 'Discard it',
     cancel: 'Keep playing',
   },
+  /** For the size of a board, while the last one isn't over */
+  next: { board: (label: string) => `Next: ${label}`, now: 'Now?' },
   stock: {
     ore: 'Sand',
     alloy: 'Silicon',

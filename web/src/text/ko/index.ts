@@ -707,6 +707,7 @@ const words: Text = {
     confirm: '버리기',
     cancel: '계속하기',
   },
+  next: { board: (label) => `다음: ${label}`, now: '지금' },
   stock: {
     ore: '모래',
     alloy: '실리콘',

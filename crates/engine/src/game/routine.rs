@@ -11,7 +11,7 @@ use crate::{
     nonogram::{self, NonogramSize},
     pipes::{self, PipesMove},
     power::{Length, Plug, surge_price},
-    settings::{NextBoards, Settings, Wishes, join},
+    settings::{NextBoards, Pick, Settings, Wishes, join},
     shop::{GameId, SHORTEST, Upgrade},
     snake::SnakeMove,
     sudoku::{SudokuMove, rules::SudokuSize, solver::Technique},
@@ -111,47 +111,79 @@ impl Game {
             .unwrap_or(MinesSize::Small)
     }
 
+    /// Whether the player may have a board like this.
+    pub(super) fn can_pick(&self, pick: Pick) -> bool {
+        let owned = &self.owned;
+        match pick {
+            Pick::Mines { size, density } => {
+                let tools = owned.mines_tools();
+                size <= tools.largest && (tools.density || density == Density::Usual)
+            }
+            Pick::Tower { disks } => (SHORTEST..=owned.tallest()).contains(&disks),
+            Pick::Sudoku { size, grade } => {
+                let tools = owned.sudoku_tools();
+                size <= tools.largest && grade <= tools.hardest
+            }
+            Pick::Pipes { size } => size <= owned.works(),
+            Pick::Nonogram { size } => size <= owned.pictures(),
+            Pick::Arrows { size } => size <= owned.arrows(),
+        }
+    }
+
     /// Remembers what the player asked for with a move that has just been made.
-    /// Whoever picks what comes by itself wants it to go on growing.
     pub(super) fn note(&mut self, action: Action) {
-        let mut grown = self.settings.picks;
-        grown.let_grow();
-        let picks = std::mem::replace(&mut self.settings.picks, grown);
+        let pick = match action {
+            Action::Next(pick) => pick,
+            Action::Mines(mines::MinesMove::New { size, density }) => Pick::Mines { size, density },
+            Action::Tower(crate::tower::TowerMove::New { disks }) => Pick::Tower { disks },
+            Action::Sudoku(SudokuMove::New { size, grade }) => Pick::Sudoku { size, grade },
+            Action::Pipes(PipesMove::New { size }) => Pick::Pipes { size },
+            Action::Nonogram(nonogram::NonogramMove::New { size }) => Pick::Nonogram { size },
+            Action::Arrows(ArrowsMove::New { size }) => Pick::Arrows { size },
+            Action::Order(Orders { plot, .. }) => {
+                let grown = self.build.uses(Talent::Growth) && plot == self.best_plot();
+                self.settings.picks.plot = (!grown).then_some(plot);
+                return;
+            }
+            Action::Snake(SnakeMove::Speed { .. }) => return self.settings.wishes.speed = None,
+            Action::Plug { .. } => return self.settings.wishes.plugs.clear(),
+            Action::Queue { .. } => return self.settings.wishes.queue.clear(),
+            _ => return,
+        };
+        self.pick(pick);
+    }
+
+    /// Whoever picks what comes by itself wants it to go on growing.
+    fn pick(&mut self, pick: Pick) {
+        let before = self.settings.picks;
+        self.settings.picks.let_grow();
         let next = self.next_boards();
-        let plot = self.best_plot();
-        self.settings.picks = picks;
         let grows = self.build.uses(Talent::Growth);
         let picks = &mut self.settings.picks;
-        match action {
-            Action::Mines(mines::MinesMove::New { size, density }) => {
+        *picks = before;
+        match pick {
+            Pick::Mines { size, density } => {
                 picks.mines = (!grows || size != next.mines).then_some(size);
                 picks.density = Some(density);
             }
-            Action::Tower(crate::tower::TowerMove::New { disks }) => {
+            Pick::Tower { disks } => {
                 picks.disks = (!grows || disks != next.disks).then_some(disks);
             }
-            Action::Sudoku(SudokuMove::New { size, grade }) => {
+            Pick::Sudoku { size, grade } => {
                 picks.sudoku = (!grows || size != next.sudoku).then_some(size);
                 if size == SudokuSize::Large {
                     picks.grade = (!grows || grade != next.grade).then_some(grade);
                 }
             }
-            Action::Pipes(PipesMove::New { size }) => {
+            Pick::Pipes { size } => {
                 picks.pipes = (!grows || size != next.pipes).then_some(size);
             }
-            Action::Nonogram(nonogram::NonogramMove::New { size }) => {
+            Pick::Nonogram { size } => {
                 picks.nonogram = (!grows || size != next.nonogram).then_some(size);
             }
-            Action::Arrows(ArrowsMove::New { size }) => {
+            Pick::Arrows { size } => {
                 picks.arrows = (!grows || size != next.arrows).then_some(size);
             }
-            Action::Order(Orders { plot: pick, .. }) => {
-                picks.plot = (!grows || pick != plot).then_some(pick);
-            }
-            Action::Snake(SnakeMove::Speed { .. }) => self.settings.wishes.speed = None,
-            Action::Plug { .. } => self.settings.wishes.plugs.clear(),
-            Action::Queue { .. } => self.settings.wishes.queue.clear(),
-            _ => {}
         }
     }
 
@@ -443,7 +475,10 @@ impl Game {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{game::MoveError, mines::MinesMove, snake::Speed, stock::Stock, tower::TowerMove};
+    use crate::{
+        game::MoveError, mines::MinesMove, pipes::PipesSize, snake::Speed, stock::Stock,
+        tower::TowerMove,
+    };
 
     /// Late enough for every upgrade.
     const LATER: u32 = 20;
@@ -523,6 +558,38 @@ mod tests {
         game.act(switch(true)).unwrap();
         assert_eq!(game.crews.orders.plot, game.best_plot());
         assert!(game.is_valid());
+    }
+
+    #[test]
+    fn the_next_board_can_be_another_one() {
+        let mut game = knowing(1, &[]);
+        for _ in 0..2 {
+            game.owned.add(Upgrade::PipesWorks);
+        }
+        let huge = Pick::Pipes {
+            size: PipesSize::Huge,
+        };
+        game.act(Action::Next(huge)).unwrap();
+        assert_eq!(game.next_boards().pipes, PipesSize::Huge);
+        assert_eq!(game.pipes.size, PipesSize::Small, "the board stays");
+        assert!(game.is_valid());
+
+        let far = Pick::Mines {
+            size: MinesSize::Expert,
+            density: Density::Usual,
+        };
+        let few = Pick::Mines {
+            size: MinesSize::Small,
+            density: Density::Few,
+        };
+        let towers = [SHORTEST - 1, game.owned.tallest() + 1];
+        let towers = towers.map(|disks| Pick::Tower { disks });
+        for pick in std::iter::once(far).chain(towers) {
+            assert_eq!(game.act(Action::Next(pick)), Err(MoveError::NotNow));
+        }
+        game.act(Action::Next(few)).unwrap();
+        let mut newcomer = Game::new(5);
+        assert_eq!(newcomer.act(Action::Next(few)), Err(MoveError::NotNow));
     }
 
     /// Larger boards, but no tools that solve a part of them.

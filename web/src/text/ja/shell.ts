@@ -73,6 +73,7 @@ const words: ShellWords = {
     blast: 'ダイナマイトを使う',
     bank: '収穫を確定する',
     new: '次の盤面を始める',
+    size: '次の盤面を選ぶ',
     steer: 'その向きへ。続けて書いてもよい',
     undo: '1手戻す',
     smash: 'ハンマーを使う',

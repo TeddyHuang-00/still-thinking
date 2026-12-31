@@ -14,6 +14,7 @@ import {
   still,
   stock,
   test,
+  unpack,
 } from './helpers'
 
 const prompt = (page: Page) => page.getByRole('textbox', { name: 'Command line' })
@@ -114,18 +115,25 @@ test('every game can be played by typing', async ({ page }) => {
   await type(page, 'cd arrows', 'send a1:e5')
   await expect(status(page)).not.toContainText('Something is in the way')
 
-  await type(page, 'cd snake', 'down')
+  // It may be on its way up, and then it can't turn round.
+  await type(page, 'cd snake', 'down; left')
   await expect(status(page)).not.toContainText('Paused')
 })
 
 test('a board that is solved by typing alone is remembered', async ({ page }) => {
+  const { solution, given } = unpack(busyGame()).game.sudoku
+  const missing = solution.flatMap((digit: number, at: number) =>
+    given[at] ? [] : [`${'abcd'[at % 4]}${1 + Math.floor(at / 4)} ${digit}`],
+  )
+  const write = (cells: string[]) => cells.map((cell) => `write ${cell}`).join('; ')
+  const last = missing.pop()
   await start(page)
-  await type(page, 'cd sudoku', 'write a1 3; write b1 1; write d1 2; write b2 4; write c2 1')
-  await expect(status(page)).toContainText('6 cells left')
-  await type(page, 'write d2 3; write b3 2; write d3 1; write a4 1; write c4 2; d4 4')
-  await expect(output(page)).toContainText('d4: no such command')
+  await type(page, 'cd sudoku', write(missing.slice(0, 5)))
+  await expect(status(page)).toContainText(`${missing.length - 4} cells left`)
+  await type(page, `${write(missing.slice(5))}; ${last}`)
+  await expect(output(page)).toContainText(`${last.split(' ')[0]}: no such command`)
   await expect(status(page)).toContainText('1 cell left')
-  await type(page, 'write d4 4')
+  await type(page, `write ${last}`)
   await expect(status(page)).toContainText('Solved')
   await page.getByRole('button', { name: 'Log' }).click()
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Mouseless' })).toBeVisible()

@@ -1,5 +1,6 @@
 <script lang="ts" generics="Value extends string">
   import type { Upgrade } from '../engine/protocol'
+  import { text } from '../text'
   import { arrive } from './motion'
   import { from } from './where.svelte'
 
@@ -9,10 +10,18 @@
     tool?: Upgrade
     options: Partial<Record<Value, string>>
     value: Value
-    onchoose: (value: Value) => void
+    /** What the next board gets, if that may be something else than what this one has. */
+    next?: Value
+    /** With `now`, the player doesn't want to wait for the next board. */
+    onchoose: (value: Value, now: boolean) => void
   }
 
-  let { legend, tool, options, value, onchoose }: Props = $props()
+  let { legend, tool, options, value, next, onchoose }: Props = $props()
+  const coming = $derived(next ?? value)
+  const waits = $derived(coming !== value)
+  const upcoming = $derived(text.next.board(options[coming] ?? legend))
+  /** Whether another tap on this one means that the player can't wait. */
+  const again = (option: string) => waits && option === coming
   const name = $props.id()
   let group: HTMLElement
   /** Roughly how wide the options are, in digits. Chinese is twice as wide. */
@@ -25,27 +34,46 @@
 
   const many = $derived(Object.keys(options).length)
 
+  /** Some browsers only click on an option that isn't chosen yet. */
+  function onkeyup(event: KeyboardEvent, option: string) {
+    if (event.key !== ' ' || !again(option)) return
+    event.preventDefault()
+    onchoose(coming, true)
+  }
+
   function choose(option: Value) {
-    onchoose(option)
+    onchoose(option, false)
     // The owner may refuse or delay the choice, so show what it has decided.
-    group.querySelector<HTMLInputElement>(`[value="${value}"]`)!.checked = true
+    const input = group.querySelector<HTMLInputElement>(`[value="${coming}"]`)
+    if (input) input.checked = true
   }
 </script>
 
-<fieldset class="choice" {@attach from(tool)}>
-  <legend>{legend}</legend>
+<fieldset
+  class={['choice', { ahead: next !== undefined }]}
+  aria-label={waits ? `${legend} · ${upcoming}` : undefined}
+  {@attach from(tool)}
+>
+  <legend>{waits ? upcoming : legend}</legend>
   <div bind:this={group} class={{ four: many === 4, five: many === 5 }} style:--wide="{wide}ch">
     {#each Object.entries(options) as [option, label] (option)}
       <label in:arrive>
+        <!-- A second tap changes nothing, so there is only a click. -->
         <input
           class="visually-hidden"
           type="radio"
           {name}
           value={option}
-          checked={option === value}
+          checked={option === coming}
+          aria-label={again(option) ? `${text.next.now} ${label}` : undefined}
+          onclick={() => again(option) && onchoose(coming, true)}
+          onkeyup={(event) => onkeyup(event, option)}
           onchange={() => choose(option as Value)}
         />
-        {label}
+        <span class={{ away: again(option), here: waits && option === value }}>{label}</span>
+        {#if next !== undefined}
+          <span class={{ away: !again(option) }} aria-hidden="true">{text.next.now}</span>
+        {/if}
       </label>
     {/each}
   </div>
@@ -79,6 +107,21 @@
   div:has(:focus-visible) {
     outline: 3px solid var(--text);
     outline-offset: 2px;
+  }
+
+  /* Both texts take their room, so that nothing moves when they swap. */
+  span {
+    grid-area: 1 / 1;
+  }
+
+  .away {
+    visibility: hidden;
+  }
+
+  /* The one on the desk, while another one waits */
+  .here {
+    text-decoration: underline 0.12em;
+    text-underline-offset: 0.3em;
   }
 
   label {

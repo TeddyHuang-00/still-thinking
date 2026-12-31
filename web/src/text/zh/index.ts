@@ -675,6 +675,7 @@ const words: Text = {
     confirm: '放弃',
     cancel: '继续玩',
   },
+  next: { board: (label) => `下一盘：${label}`, now: '立即' },
   stock: {
     ore: '沙子',
     alloy: '硅料',

@@ -75,6 +75,7 @@ const words: ShellWords = {
     blast: 'utiliser la dynamite',
     bank: 'encaisser le butin',
     new: 'commencer une autre grille',
+    size: 'choisir la prochaine grille',
     steer: 'aller par là, plusieurs fois si tu veux',
     undo: 'reprendre un coup',
     smash: 'utiliser le marteau',

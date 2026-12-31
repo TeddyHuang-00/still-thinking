@@ -719,6 +719,7 @@ const words: Text = {
     confirm: '捨てる',
     cancel: '続ける',
   },
+  next: { board: (label) => `次は${label}`, now: '今すぐ' },
   stock: {
     ore: '砂',
     alloy: 'シリコン',

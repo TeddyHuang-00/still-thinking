@@ -34,6 +34,47 @@ function another(begun: boolean, force: boolean, start: () => void): Reply {
   return { ask: text.discard.question, yes: start }
 }
 
+/** `new` and `size`, for games whose boards aren't all alike. */
+function fresh<Board>(game: {
+  /** Whatever there is to choose from. Nothing if all boards are the same. */
+  options: object
+  begun: boolean
+  /** What somebody asks for. Whatever they don't mention stays as it is. */
+  read: (words: string[]) => Board
+  start: (board: Board) => void
+  wait: (board: Board) => void
+}): Command[] {
+  const options = Object.keys(game.options)
+  return [
+    {
+      name: 'new',
+      takes: options[0],
+      about: say.about.new,
+      complete: options.length > 0 ? () => options : undefined,
+      run: (all) => {
+        const [force, words] = forced(all)
+        const board = game.read(words)
+        return another(game.begun, force, () => game.start(board))
+      },
+    },
+    {
+      name: 'size',
+      also: ['pick'],
+      takes: options[0],
+      about: say.about.size,
+      known: () => options.length > 0,
+      complete: () => options,
+      run: (words) => {
+        if (words.length === 0) refuse(say.needsMore(`size ${options[0]}`))
+        game.wait(game.read(words))
+      },
+    },
+  ]
+}
+
+/** The options, as long as there is more than one. */
+const several = (options: object) => (Object.keys(options).length > 1 ? options : {})
+
 /** The first few of the options in their order. */
 const first = <Id extends string>(options: Record<Id, string>, many: number) =>
   Object.fromEntries(Object.entries(options).slice(0, many)) as Partial<Record<Id, string>>
@@ -77,7 +118,7 @@ function mines(): Command[] {
   const real = (seen: number) =>
     turned ? (seen % grid.width) * view.width + Math.floor(seen / grid.width) : seen
   const over = view.status === 'won' || view.status === 'lost'
-  const { plots } = engine.crews!
+  const plots = engine.level('minesPlots') + 1
   const sizes = first<MinesSize>(text.mines.sizes, plots)
   const densities = view.densities ? text.mines.densities : {}
   const each = (words: string[], run: (cell: number, seen: number) => void) => {
@@ -124,26 +165,23 @@ function mines(): Command[] {
         engine.act({ mines: 'bank' })
       },
     },
-    {
-      name: 'new',
-      takes: plots > 1 ? 'small' : undefined,
-      about: say.about.new,
-      complete: names({ ...(plots > 1 ? sizes : {}), ...densities }),
-      run: (all) => {
-        const [force, words] = forced(all)
+    ...fresh({
+      options: { ...several(sizes), ...densities },
+      begun: view.status === 'playing',
+      read: (words) => {
         const { next } = engine.view!
-        let size = next.mines in sizes ? next.mines : 'small'
+        let size = next.mines
         let density: Density = view.densities ? next.density : 'usual'
         for (const word of words) {
           const other = find(word, densities)
           if (other) density = other as Density
           else size = choose(word, sizes)
         }
-        return another(view.status === 'playing', force, () =>
-          engine.act({ mines: { new: { size, density } } }),
-        )
+        return { size, density }
       },
-    },
+      start: (board) => engine.act({ mines: { new: board } }),
+      wait: (board) => engine.act({ next: { mines: board } }),
+    }),
   ]
 }
 
@@ -229,19 +267,27 @@ function tower(): Command[] {
         engine.act({ tower: 'undo' })
       },
     },
-    {
-      name: 'new',
-      takes: tallest > shortest ? String(tallest) : undefined,
-      about: say.about.new,
-      run: (words) => {
-        const [, [word]] = forced(words)
+    ...fresh({
+      options:
+        tallest > shortest
+          ? Object.fromEntries(
+              Array.from({ length: tallest - shortest + 1 }, (_, at) => [
+                tallest - at,
+                '',
+              ]).reverse(),
+            )
+          : {},
+      begun: false,
+      read: ([word]) => {
         const disks = word === undefined ? engine.view!.next.disks : Number(word)
         if (!(disks >= shortest && disks <= tallest && Number.isInteger(disks))) {
           refuse(say.between(shortest, tallest))
         }
-        engine.act({ tower: { new: { disks } } })
+        return { disks }
       },
-    },
+      start: (board) => engine.act({ tower: { new: board } }),
+      wait: (board) => engine.act({ next: { tower: board } }),
+    }),
   ]
 }
 
@@ -335,18 +381,12 @@ function sudoku(): Command[] {
         engine.act({ sudoku: { stamp: { digit: digitAt(word, view.side) } } })
       },
     },
-    {
-      name: 'new',
-      takes: Object.keys(sizes).length > 1 ? 'small' : undefined,
-      about: say.about.new,
-      complete: names({
-        ...(Object.keys(sizes).length > 1 ? sizes : {}),
-        ...(view.grades ? techniques : {}),
-      }),
-      run: (all) => {
-        const [force, words] = forced(all)
+    ...fresh({
+      options: { ...several(sizes), ...(view.grades ? techniques : {}) },
+      begun: !over && view.digits.some((digit, cell) => digit > 0 && !view.given[cell]),
+      read: (words) => {
         const { next } = engine.view!
-        let size = next.sudoku in sizes ? next.sudoku : ('small' as SudokuSize)
+        let size = next.sudoku
         let grade: Technique = next.grade
         for (const word of words) {
           const other = find(word, techniques)
@@ -356,12 +396,11 @@ function sudoku(): Command[] {
         }
         if (!(size in sizes)) refuse(say.notYet)
         const fits = size === 'large' && grade in techniques
-        const begun = view.digits.some((digit, cell) => digit > 0 && !view.given[cell])
-        return another(!over && begun, force, () =>
-          engine.act({ sudoku: { new: { size, grade: fits ? grade : 'singles' } } }),
-        )
+        return { size, grade: fits ? grade : 'singles' }
       },
-    },
+      start: (board) => engine.act({ sudoku: { new: board } }),
+      wait: (board) => engine.act({ next: { sudoku: board } }),
+    }),
   ]
 }
 
@@ -432,19 +471,15 @@ function pipes(): Command[] {
         engine.act({ lay: { game, at: at - 1 } })
       },
     },
-    {
-      name: 'new',
-      takes: Object.keys(sizes).length > 1 ? 'small' : undefined,
-      about: say.about.new,
-      complete: Object.keys(sizes).length > 1 ? names(sizes) : undefined,
-      run: (all) => {
-        const [force, [word]] = forced(all)
-        const size = word === undefined ? engine.view!.next.pipes : choose(word, sizes)
-        return another(!view.done && view.turns > 0, force, () =>
-          engine.act({ pipes: { new: { size } } }),
-        )
-      },
-    },
+    ...fresh({
+      options: several(sizes),
+      begun: !view.done && view.turns > 0,
+      read: ([word]) => ({
+        size: word === undefined ? engine.view!.next.pipes : choose(word, sizes),
+      }),
+      start: (board) => engine.act({ pipes: { new: board } }),
+      wait: (board) => engine.act({ next: { pipes: board } }),
+    }),
   ]
 }
 
@@ -518,19 +553,15 @@ function nonogram(): Command[] {
         engine.act({ frame: wanted })
       },
     },
-    {
-      name: 'new',
-      takes: Object.keys(sizes).length > 1 ? 'small' : undefined,
-      about: say.about.new,
-      complete: Object.keys(sizes).length > 1 ? names(sizes) : undefined,
-      run: (all) => {
-        const [force, [word]] = forced(all)
-        const size = word === undefined ? engine.view!.next.nonogram : choose(word, sizes)
-        return another(!over && view.cells.includes('#'), force, () =>
-          engine.act({ nonogram: { new: { size } } }),
-        )
-      },
-    },
+    ...fresh({
+      options: several(sizes),
+      begun: !over && view.cells.includes('#'),
+      read: ([word]) => ({
+        size: word === undefined ? engine.view!.next.nonogram : choose(word, sizes),
+      }),
+      start: (board) => engine.act({ nonogram: { new: board } }),
+      wait: (board) => engine.act({ next: { nonogram: board } }),
+    }),
   ]
 }
 
@@ -570,18 +601,15 @@ function arrows(): Command[] {
         engine.act({ arrows: { force: { cell } } })
       },
     },
-    {
-      name: 'new',
-      takes: Object.keys(sizes).length > 1 ? 'small' : undefined,
-      about: say.about.new,
-      complete: Object.keys(sizes).length > 1 ? names(sizes) : undefined,
-      run: (all) => {
-        const [force, [word]] = forced(all)
-        const size = word === undefined ? engine.view!.next.arrows : choose(word, sizes)
-        const begun = !view.done && view.arrows.some(({ gone }) => gone)
-        return another(begun, force, () => engine.act({ arrows: { new: { size } } }))
-      },
-    },
+    ...fresh({
+      options: several(sizes),
+      begun: !view.done && view.arrows.some(({ gone }) => gone),
+      read: ([word]) => ({
+        size: word === undefined ? engine.view!.next.arrows : choose(word, sizes),
+      }),
+      start: (board) => engine.act({ arrows: { new: board } }),
+      wait: (board) => engine.act({ next: { arrows: board } }),
+    }),
   ]
 }
 

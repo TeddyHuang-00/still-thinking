@@ -76,9 +76,18 @@
     play({ new: { size: next } })
   }
 
-  function ask(next = engine.view!.next.nonogram) {
-    if (!over && view.cells.includes('#')) wanted = next
+  const next = $derived(engine.view!.next.nonogram)
+  const begun = $derived(!over && view.cells.includes('#'))
+
+  function ask() {
+    if (begun) wanted = next
     else start(next)
+  }
+
+  /** Changes the next board, which comes at once if there is nothing to lose. */
+  function change(size: NonogramSize, now: boolean) {
+    if (now || !begun) start(size)
+    else engine.act({ next: { nonogram: { size } } })
   }
 
   function onkeydown(event: KeyboardEvent) {
@@ -128,7 +137,8 @@
             tool="nonogramSizes"
             options={sizes}
             value={chosen}
-            onchoose={ask}
+            {next}
+            onchoose={change}
           />
         {/if}
       </div>
