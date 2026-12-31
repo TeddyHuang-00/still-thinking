@@ -34,13 +34,23 @@ export interface View {
 /** Below this, ears or horns would touch the edge. */
 const HEADROOM = 0.025
 
-/** Puts the eyes where a shot wants them. Whoever has high ears moves down or away a little. */
-export function framing(eyes: Eyes, shot: Shot, width: number, height: number): View {
+/**
+ * Puts the eyes where a shot wants them. Whoever has high ears moves down or away a little, and
+ * in a tall picture everybody moves down until the drawing, which ends at `foot`, fills it.
+ */
+export function framing(
+  eyes: Eyes,
+  shot: Shot,
+  width: number,
+  height: number,
+  foot = Infinity,
+): View {
   const { level, apart, narrow, left, across = 0.5 } = shot
   const most = narrow ? (narrow * width) / height : Infinity
   const ratio = Math.min(Math.min(apart, most) / eyes.apart, level / eyes.y)
   const line = Math.max(level, eyes.y * ratio + HEADROOM)
   const scale = ratio * height
   const face = left ? left * height : across * width
-  return { scale, x: face - eyes.x * scale, y: line * height - eyes.y * scale }
+  const y = Math.max(line * height - eyes.y * scale, height - foot * scale)
+  return { scale, x: face - eyes.x * scale, y }
 }

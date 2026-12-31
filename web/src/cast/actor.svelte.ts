@@ -339,7 +339,7 @@ class Actor {
     const ratio = Math.min(dense * Math.sqrt(share), Math.sqrt((all * share) / (width * height)))
     const [w, h] = [Math.round(width * ratio), Math.round(height * ratio)]
     cast.stage.resize(w, h)
-    const view = framing(cast.eyes, place.shot(), w, h)
+    const view = framing(cast.eyes, place.shot(), w, h, cast.puppet.foot)
     this.#view = view
     cast.puppet.camera(-view.x / view.scale, (w - view.x) / view.scale, (h - view.y) / view.scale)
     for (const [name, [x, y]] of Object.entries(place.things?.(cast.id, w / h) ?? {})) {

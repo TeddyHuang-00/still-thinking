@@ -142,6 +142,12 @@ impl Handle {
         vec![centre.x, centre.y, apart]
     }
 
+    /// How far down the drawing goes at least, whatever somebody does
+    #[wasm_bindgen(getter)]
+    pub fn foot(&self) -> f32 {
+        self.0.foot
+    }
+
     /// Three numbers for each vertex: where it is, and how much can be seen
     #[wasm_bindgen(getter)]
     pub fn vertices(&self) -> *const f32 {

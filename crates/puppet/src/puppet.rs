@@ -46,6 +46,8 @@ pub struct Puppet {
     page: Option<Page>,
     reach: Reach,
     around: Surroundings,
+    /// The drawing goes down to here at least, whatever somebody does.
+    pub foot: f32,
     /// Nothing below this can be seen.
     bottom: f32,
     pub performer: Performer,
@@ -63,6 +65,7 @@ impl Puppet {
         } = host;
         let mut builder = Builder::body(rig, sheets, acting.side)?;
         builder.lengthen();
+        let foot = builder.foot()?;
         builder.face()?;
         let mut takes = acting.idles.iter().chain([&acting.win]);
         let reads = takes.any(|take| take.dials.contains_key(&Dial::Book));
@@ -111,6 +114,7 @@ impl Puppet {
                 beside: 2.25,
                 ..Surroundings::default()
             },
+            foot,
             bottom: f32::INFINITY,
             rested: performer.clone(),
             performer,

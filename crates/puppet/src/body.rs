@@ -89,6 +89,15 @@ impl<'a> Builder<'a> {
         right.at.x - left.at.x
     }
 
+    /// How far down somebody can be seen, even while leaning or breathing in.
+    pub fn foot(&self) -> Result<f32, Missing> {
+        let bodice = self.tile("bodice")?;
+        let parts = self.parts.iter().filter(|part| part.tile == bodice);
+        let points = parts.flat_map(|part| &part.mesh.points);
+        let end = points.map(|point| point.y).fold(f32::MIN, f32::max);
+        Ok(0.25f32.mul_add(-self.span(), end))
+    }
+
     /// The waist takes the weight first, and chest and shoulders follow. The
     /// head turns mostly by what is drawn on it, or the neck would show.
     fn spine(&mut self) {

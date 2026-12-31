@@ -14,6 +14,7 @@ import {
   type Sheets,
 } from './pkg/puppet'
 import { thingsIn } from './rooms'
+import { framing, WHOLE } from './shots'
 
 const rigs = import.meta.glob<Rig>('./art/*/rig.json', { eager: true, import: 'default' })
 const sheets = import.meta.glob<Sheets>('./art/*/sheets.json', { eager: true, import: 'default' })
@@ -98,6 +99,43 @@ describe.each(hostIds)('%s', (id) => {
         }
       }
       expect([...sides].sort(), cue).toEqual(['left', 'right'])
+    }
+    puppet.free()
+  })
+
+  test.each([0.3, 0.38, 0.56])('fills a picture that is %d times as wide as high', (aspect) => {
+    const { size, tiles } = sheets[`./art/${id}/sheets.json`]!.host
+    const [left, top, width, height] = tiles.bodice!
+    const puppet = wake(id)
+    const [x, y, apart] = puppet.eyes as unknown as [number, number, number]
+    const view = framing({ x, y, apart }, WHOLE, 1000 * aspect, 1000, puppet.foot)
+    const bottom = (1000 - view.y) / view.scale
+    puppet.camera(-view.x / view.scale, (1000 * aspect - view.x) / view.scale, bottom)
+    const texture = new Float32Array(memory.buffer, puppet.texture, 2 * puppet.firstProp)
+    const corners = [...Array(puppet.firstProp).keys()].filter((at) => {
+      const [u, v] = [texture[2 * at]! * size[0]!, texture[2 * at + 1]! * size[1]!]
+      return Math.abs(v - top! - height!) < 0.5 && u > left! - 0.5 && u < left! + width! + 0.5
+    })
+    expect(corners).toHaveLength(2)
+    /** Where the lower edge of the clothes is the highest */
+    const edge = () => {
+      const all = new Float32Array(memory.buffer, puppet.vertices, 3 * puppet.firstProp)
+      return Math.min(...corners.map((at) => all[3 * at + 1]!))
+    }
+    const { cues, idles } = actingOf(id)
+    const goOn = (seconds: number, when: string) => {
+      for (let time = 0; time < seconds; time += 1 / 15) {
+        puppet.step(1 / 15)
+        expect(edge(), when).toBeGreaterThanOrEqual(bottom)
+      }
+    }
+    for (const cue of Object.keys(cues) as Cue[]) {
+      puppet.speak('laugh', cue, 'And this is how it looks.')
+      goOn(2.5, cue)
+    }
+    for (const [index, { lasts }] of idles.entries()) {
+      puppet.idle(index)
+      goOn(lasts, `idle ${index}`)
     }
     puppet.free()
   })
