@@ -27,7 +27,7 @@
   /* In columns, so that nothing moves when a number gets longer. */
   dl {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(28ch, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
     gap: 0.1rem 1rem;
     font-variant-numeric: tabular-nums;
   }
