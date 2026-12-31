@@ -10,6 +10,7 @@
   import Icon from '../../ui/Icon.svelte'
   import { icons, pageIcons } from '../../ui/icons'
   import { shortcut } from '../../ui/keys'
+  import { shrinkNames } from '../../ui/shrink'
   import { visit } from '../../ui/turn'
   import { pictures } from '../pictures'
 
@@ -204,7 +205,16 @@
     <span><i class="near"></i>{words.legend.near}</span>
   </p>
 
-  <div class="slots" role="group" aria-label={words.slots}>
+  <div
+    class="slots"
+    role="group"
+    aria-label={words.slots}
+    {@attach shrinkNames(
+      slots.map((game) => (game ? text.games[game] : '')),
+      '.name',
+      '.sign',
+    )}
+  >
     {#each slots as game, at (at)}
       {const won = $derived(view.won?.[at] ?? false)}
       {const playing = $derived(trying && !won)}
@@ -250,7 +260,8 @@
           {:else if playing}
             <Icon path="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5" />
           {:else if game}
-            <Icon path={pageIcons[game]} />
+            <span class="kind"><Icon path={pageIcons[game]} /></span>
+            <b class="place">{at + 1}</b>
           {/if}
           <span class="name">{game ? text.games[game] : ''}</span>
         </span>
@@ -274,6 +285,10 @@
       aria-label={words.shelf}
       style:--columns={view.choices.length > 4 ? Math.ceil(view.choices.length / 2) : 4}
       inert={view.prize !== null}
+      {@attach shrinkNames(
+        view.choices.map((game) => text.games[game]),
+        'span',
+      )}
     >
       {#each view.choices as game (game)}
         <button
@@ -323,6 +338,8 @@
     --pip: 0.6rem;
     --apart: 0.25rem;
     --pips: max(2.6rem, calc(var(--across) * (var(--pip) + var(--apart)) + 0.4rem));
+    /* Whole pixels, or else circles aren't round. */
+    --whole: round(var(--pip), 1px);
 
     position: relative;
     display: grid;
@@ -377,9 +394,11 @@
     opacity: 0.7;
   }
 
+  /* Themes put pictures on round plates, which must not cut their corners off. */
   .game :global(svg) {
     width: 1.25rem;
     height: 1.25rem;
+    overflow: visible;
   }
 
   .legend {
@@ -402,8 +421,8 @@
   .answer i {
     display: block;
     flex: none;
-    width: var(--pip);
-    height: var(--pip);
+    width: var(--whole);
+    height: var(--whole);
     border-radius: 50%;
   }
 
@@ -420,7 +439,7 @@
 
   .answer {
     display: grid;
-    grid-template-columns: repeat(var(--across), var(--pip));
+    grid-template-columns: repeat(var(--across), var(--whole));
     place-content: center;
     gap: var(--apart);
   }
@@ -478,6 +497,8 @@
     display: grid;
     place-items: center;
     aspect-ratio: 1;
+    /* Large numbers don't make it taller. */
+    min-height: 0;
     color: var(--colour, var(--text-soft));
   }
 
@@ -487,7 +508,7 @@
   }
 
   .window b {
-    font: 700 1.4rem/1 var(--font-display);
+    font: 700 min(var(--number, 1.4rem), 38cqi / var(--slots)) / 1 var(--font-display);
     opacity: 0.6;
   }
 
@@ -539,10 +560,24 @@
     height: 1.1rem;
   }
 
+  .place {
+    font: 700 1rem/1 var(--font-display);
+  }
+
+  .kind {
+    display: none;
+  }
+
+  /* The same picture is in the window, only larger. */
+  :global([data-crowded]) .kind :global(svg) {
+    display: none;
+  }
+
   /* For themes in which a slot is a window with a title */
   .name {
     display: none;
     min-width: 0;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -622,6 +657,9 @@
 
   .games span {
     max-width: 100%;
+    /* Room for letters that hang below the line */
+    margin-block: -0.15em;
+    padding-block: 0.15em;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

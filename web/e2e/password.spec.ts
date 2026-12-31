@@ -277,6 +277,38 @@ test('a password can be typed', async ({ page }) => {
 })
 
 for (const theme of looks)
+  test(`games in slots, on the shelf and in guesses can be recognized, ${theme}`, async ({
+    page,
+  }) => {
+    const desk = {
+      choices: ['mines', 'merge', 'tower', 'snake', 'sudoku', 'pipes', 'nonogram', 'arrows'],
+      code: ['mines', 'arrows', 'tower', 'snake', 'merge'],
+      slots: ['mines', 'merge', 'nonogram', 'arrows', null],
+      guesses: [{ games: ['arrows', 'mines', 'snake', 'tower', 'merge'], right: 1, near: 4 }],
+    }
+    await openLock(page, desk, { passwordNotes: 1, passwordSizes: 4 }, `/?theme=${theme}`)
+    for (const width of [390, 1100]) {
+      await page.setViewportSize({ width, height: 800 })
+      await still(page)
+      const cut = await page.locator('.lock').evaluate((lock) => {
+        const names = [...lock.querySelectorAll('.sign .name, .games span')].filter((name) => {
+          const letters = document.createRange()
+          letters.selectNodeContents(name)
+          const [box, all] = [name.getBoundingClientRect(), letters.getBoundingClientRect()]
+          // Where a look has no room for names, it doesn't show them at all.
+          return box.width > 0 && all.width > box.width + 0.05
+        })
+        const pictures = [...lock.querySelectorAll('.past .game svg')].filter((picture) => {
+          const { overflow, borderTopLeftRadius } = getComputedStyle(picture)
+          return overflow !== 'visible' && borderTopLeftRadius !== '0px'
+        })
+        return [...names.map(({ textContent }) => textContent), ...pictures.map(() => 'a picture')]
+      })
+      expect(cut, `at ${width}`).toEqual([])
+    }
+  })
+
+for (const theme of looks)
   test(`every answer has room beside its guess, ${theme}`, async ({ page }) => {
     const games = ['mines', 'arrows', 'tower', 'snake', 'merge']
     const guess = { games: ['arrows', 'mines', 'snake', 'tower', 'merge'], right: 1, near: 4 }
