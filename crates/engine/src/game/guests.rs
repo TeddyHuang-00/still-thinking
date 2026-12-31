@@ -88,13 +88,13 @@ impl Game {
 
     fn open_lock(&mut self, prize: &Prize) {
         self.achieve(Feat::Hunter2, prize.mastered);
-        let before = self.stock;
         let pace = Crews::pace(&self.owned, self.drive());
+        // The stock may be so large that it doesn't show any difference.
+        self.password.prize = Stock::default();
         for &game in &prize.games {
-            self.work_ahead(game, prize.moves / pace[game].max(0.01));
+            let made = self.work_ahead(game, prize.moves / pace[game].max(0.01));
+            self.password.prize += made;
         }
-        self.password.prize = self.stock;
-        self.password.prize -= before;
     }
 
     pub(super) fn play_reversi(&mut self, action: ReversiMove) -> Result<(), MoveError> {
@@ -437,6 +437,7 @@ mod tests {
             game.act(Action::Password(PasswordMove::Alone(false)))
                 .unwrap();
             assert!(!game.deserves(Feat::CorrectHorse));
+            game.stock = game.stock.map(|_| 1e200);
             game.password.miss(wrong);
             game.password.crack(helped);
             while !game.password.open {
@@ -446,6 +447,10 @@ mod tests {
                 play(&mut game, &mut now, 0.1);
             }
             assert!(game.feats.has(Feat::CorrectHorse));
+            assert!(
+                game.password.prize.value() > 0.0,
+                "however rich somebody is"
+            );
             game.feats.has(Feat::Hunter2)
         };
         assert!(crack(false, 0) && crack(false, 2));

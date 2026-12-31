@@ -77,7 +77,7 @@ impl Game {
         let before = self.stock;
         let done = match hook.effect {
             HookEffect::Solve => self.solve(game, amount),
-            HookEffect::Work => self.work_ahead(game, amount),
+            HookEffect::Work => self.work_ahead(game, amount).made_in(game) > 0.0,
             HookEffect::Surge => self.surge_for(game, amount),
             HookEffect::Buy => {
                 let before = self.records.edition.bought;
@@ -122,11 +122,11 @@ impl Game {
     }
 
     /// Pays what the bots of a game earn in some seconds.
-    pub(super) fn work_ahead(&mut self, game: GameId, seconds: f64) -> bool {
+    pub(super) fn work_ahead(&mut self, game: GameId, seconds: f64) -> Stock {
         let earned = Stock::from(game, self.rates().earned.made_in(game) * seconds);
         self.records.edition.by_bots += earned;
         self.earn(earned);
-        earned.made_in(game) > 0.0
+        earned
     }
 
     /// Starts a surge that costs nothing. While nobody is there, bots get what
