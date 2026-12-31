@@ -302,7 +302,9 @@ const words = {
     file: (degrees: number, sky: string, read: string) =>
       `06:00. ${degrees}°, ${sky}. Read ${read}.`,
     more: (locks: number) =>
-      locks === 1 ? 'Another one is behind the next lock.' : `Another one is ${locks} locks away.`,
+      locks === 1
+        ? 'Another one is behind the next lock.'
+        : `Another one is ${count(locks)} locks away.`,
     wants: {
       playing: 'The password is waiting for this board',
       won: 'The password has its board from here',

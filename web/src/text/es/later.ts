@@ -323,7 +323,7 @@ const words: Later = {
     more: (locks) =>
       locks === 1
         ? 'Hay otro tras la próxima cerradura.'
-        : `Faltan ${locks} cerraduras para el siguiente.`,
+        : `Faltan ${count(locks)} cerraduras para el siguiente.`,
     wants: {
       playing: 'La contraseña espera este tablero',
       won: 'La contraseña ya tiene su tablero de aquí',

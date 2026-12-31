@@ -297,7 +297,7 @@ const words: Later = {
     more: (locks) =>
       locks === 1
         ? '다음 자물쇠 안에 하나 더 있어요.'
-        : `자물쇠 ${locks}개를 더 열면 하나 더 있어요.`,
+        : `자물쇠 ${count(locks)}개를 더 열면 하나 더 있어요.`,
     wants: {
       playing: '비밀번호가 이 판을 기다려요',
       won: '비밀번호가 여기 한 판을 챙겼어요',

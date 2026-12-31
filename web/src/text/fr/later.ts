@@ -334,7 +334,7 @@ const words: Later = {
     more: (locks) =>
       locks === 1
         ? 'Un autre attend derrière la prochaine serrure.'
-        : `Encore ${locks} serrures avant le suivant.`,
+        : `Encore ${count(locks)} serrures avant le suivant.`,
     wants: {
       playing: 'Le mot de passe attend cette grille',
       won: 'Le mot de passe a sa grille d’ici',

@@ -286,7 +286,8 @@ const words: Later = {
       snow: '雪',
     },
     file: (degrees, sky, read) => `06:00、${degrees}°、${sky}。${read} 既読。`,
-    more: (locks) => (locks === 1 ? '次の錠の中にもう1通。' : `あと${locks}個開けると、もう1通。`),
+    more: (locks) =>
+      locks === 1 ? '次の錠の中にもう1通。' : `あと${count(locks)}個開けると、もう1通。`,
     wants: {
       playing: 'パスワードがこの盤面を待っています',
       won: 'ここの一勝はパスワードに届きました',
