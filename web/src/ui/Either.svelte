@@ -13,7 +13,7 @@
   span {
     display: grid;
     align-items: center;
-    justify-items: var(--side, center);
+    justify-items: var(--lean, center);
   }
 
   span > span {
