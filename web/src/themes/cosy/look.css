@@ -396,6 +396,8 @@
   }
 
   & .sale {
+    --bleed: 0rem;
+
     padding: 0.55rem 0.65rem;
     background: var(--up);
     box-shadow: var(--up-shadow);

@@ -326,7 +326,6 @@ const words: Later = {
     heading: '记忆',
     about: '想起一幅画，自己画，或者交给智能体。画好就再也不会忘。',
     next: '下一段记忆',
-    price: (plates) => `${price(plates)} 像素`,
     of: (set) => `${set}系列`,
     easel: '正在想起',
     empty: '忘了',

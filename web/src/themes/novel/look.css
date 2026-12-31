@@ -419,6 +419,8 @@
 
   & .sale,
   & .sale:hover:not([aria-disabled='true']) {
+    --bleed: 0.4rem;
+
     padding: 0.7rem 0.4rem;
     background: none;
     filter: none;

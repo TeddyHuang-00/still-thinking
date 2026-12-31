@@ -404,7 +404,6 @@ const words: Later = {
     about:
       'Ruf dir ein Bild in Erinnerung und mal es, oder überlass es einem Agenten. Es bleibt für immer.',
     next: 'Nächste Erinnerung',
-    price: (plates) => `${price(plates)} Pixel`,
     of: (set) => `aus ${set}`,
     easel: 'Kommt zurück',
     empty: 'Vergessen',

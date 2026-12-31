@@ -320,6 +320,8 @@
 }
 
 :root[data-theme='research'] .sale {
+  --bleed: 0rem;
+
   padding: 0.4rem 0;
   gap: 0 0.75rem;
 }

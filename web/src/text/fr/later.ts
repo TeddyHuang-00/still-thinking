@@ -428,7 +428,6 @@ const words: Later = {
     about:
       'Rappelle-toi une image, puis peins-la ou confie-la à un agent. Elle reste pour toujours.',
     next: 'Souvenir suivant',
-    price: (plates) => `${price(plates)} pixels`,
     of: (set) => `de ${set}`,
     easel: 'En train de revenir',
     empty: 'Oublié',

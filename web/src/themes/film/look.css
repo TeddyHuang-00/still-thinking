@@ -733,6 +733,8 @@
   }
 
   & .sale {
+    --bleed: 0rem;
+
     column-gap: 0.65rem;
     padding: 0.5rem 0.75rem 0.55rem;
     background: var(--sheet);

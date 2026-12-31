@@ -382,7 +382,6 @@ const words: Later = {
     heading: '기억',
     about: '그림을 떠올린 다음, 직접 그리거나 에이전트에게 맡기세요. 영원히 남아요.',
     next: '다음 기억',
-    price: (plates) => `픽셀 ${price(plates)}`,
     of: (set) => `‘${set}’ 중에서`,
     easel: '떠오르는 중',
     empty: '잊음',

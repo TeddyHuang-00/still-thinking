@@ -289,6 +289,19 @@
     }
   }
 
+  /* Hollows for pictures, and pictures on blocks */
+  & .gallery li:not(.easel) {
+    border: 0;
+    background: var(--slot);
+    box-shadow: var(--slot-shadow);
+  }
+
+  & .gallery .hung:not(.easel) {
+    padding: 14%;
+    background: var(--up);
+    box-shadow: var(--up-shadow);
+  }
+
   /* What can be bought has a painted badge. */
   & .sale:not(.dear) .icon {
     background:

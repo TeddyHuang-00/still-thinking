@@ -418,7 +418,6 @@ const words: Later = {
     heading: 'Memoria',
     about: 'Recuerda un dibujo y píntalo, o déjaselo a un agente. Se queda para siempre.',
     next: 'Siguiente recuerdo',
-    price: (plates) => `${price(plates)} píxeles`,
     of: (set) => `de ${set}`,
     easel: 'Está volviendo',
     empty: 'Olvidado',

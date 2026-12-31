@@ -381,7 +381,6 @@ const words = {
     heading: 'Memory',
     about: 'Recall a picture, then paint it or leave it to an agent. It stays for good.',
     next: 'Next memory',
-    price: (plates: number) => `${price(plates)} pixels`,
     of: (set: string) => `of ${set}`,
     easel: 'Coming back',
     empty: 'Forgotten',

@@ -245,6 +245,10 @@
     box-shadow: none;
   }
 
+  & .gallery li:not(.hung, .easel) {
+    border: 2px dashed color-mix(in srgb, var(--text) 24%, transparent);
+  }
+
   & .queue li:has(button) {
     border: 0;
   }

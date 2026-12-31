@@ -378,7 +378,6 @@ const words: Later = {
     heading: '記憶',
     about: '絵を思い出し、自分で描くか、エージェントに任せましょう。ずっと残ります。',
     next: '次の記憶',
-    price: (plates) => `ピクセル ${price(plates)}`,
     of: (set) => `「${set}」より`,
     easel: '思い出し中',
     empty: '忘れた',

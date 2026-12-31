@@ -3,6 +3,7 @@
   import type { SetView } from '../engine/protocol'
   import { outline } from '../games/nonogram/squares'
   import { later } from '../text/later'
+  import Deal from './Deal.svelte'
   import { arrive } from './motion'
 
   const words = $derived(later.gallery)
@@ -18,6 +19,7 @@
 
 {#if gallery}
   <section
+    class="gallery"
     aria-labelledby={id}
     style:--accent="var(--nonogram-accent)"
     style:--on-accent="var(--nonogram-on-accent)"
@@ -53,14 +55,15 @@
           </ul>
           <p class={{ rule: true, full }}>{words.all(all)}</p>
           {#if open && set.onOffer && gallery.price !== null}
-            <button
-              type="button"
+            <Deal
+              name={words.next}
+              of={words.of(name)}
+              price={[['plates', gallery.price]]}
+              dear={!gallery.affordable}
+              level={set.pictures.length}
               aria-disabled={!gallery.affordable}
               onclick={() => gallery.affordable && engine.act({ frame: set.set })}
-            >
-              <span>{words.next}<span class="visually-hidden"> {words.of(name)}</span></span>
-              <b>{words.price(gallery.price)}</b>
-            </button>
+            />
           {:else if open && !full && !set.onEasel && gallery.price !== null}
             <small>{words.needs(later.nonogram.sizes[set.size])}</small>
           {/if}
@@ -87,7 +90,7 @@
   }
 
   h4 {
-    font: 700 1rem/1.3 var(--font-body);
+    font: 700 1rem/1.3 var(--font-display);
   }
 
   .sets {
@@ -152,51 +155,15 @@
     font-weight: 600;
   }
 
+  /* Where offers aren't cards, their names are in line with everything else. */
+  .set > :global(.sale) {
+    width: auto;
+    margin-inline: calc(-1 * var(--bleed, 0.4rem));
+  }
+
   small {
     color: var(--text-soft);
     font-size: 0.85rem;
-  }
-
-  button {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem;
-    min-height: 2.6rem;
-    align-items: center;
-    padding: 0.3rem 0.75rem;
-    border: calc(var(--line-width) * 1.5) solid var(--accent);
-    border-radius: var(--radius);
-    background: var(--accent);
-    color: var(--on-accent);
-    font-weight: 600;
-    cursor: pointer;
-    touch-action: manipulation;
-    user-select: none;
-    -webkit-user-select: none;
-    transition: scale 120ms ease-out;
-  }
-
-  b {
-    white-space: nowrap;
-  }
-
-  button[aria-disabled='true'] {
-    border-color: var(--line);
-    background: none;
-    color: var(--text-soft);
-    cursor: default;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    button[aria-disabled='false']:active {
-      scale: 0.97;
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    button[aria-disabled='false']:hover {
-      background: color-mix(in srgb, var(--accent) 88%, var(--text));
-    }
   }
 
   @media (min-width: 48rem) {
