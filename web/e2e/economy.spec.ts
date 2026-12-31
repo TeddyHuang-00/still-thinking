@@ -60,6 +60,20 @@ test('agents play real boards and earn while time passes', async ({ page }) => {
   await expect(stock(page, 'alloy')).not.toHaveText('0')
 })
 
+test('the boards of agents stay square at any size', async ({ page }) => {
+  await open(page)
+  // A canvas starts out 300 pixels wide, so one of that size looks as if it had been set up.
+  const width = await page.evaluate(() => 300 / devicePixelRatio)
+  await page.addStyleTag({ content: `canvas { width: ${width}px !important }` })
+  await loadSave(page, busyGame())
+  const pixels = () =>
+    page
+      .locator('canvas')
+      .first()
+      .evaluate((canvas: HTMLCanvasElement) => [canvas.width, canvas.height])
+  await expect.poll(pixels).toEqual([300, 300])
+})
+
 test.describe('on a real clock', () => {
   test.use({ held: false })
 
