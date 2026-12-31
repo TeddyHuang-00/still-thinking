@@ -255,13 +255,48 @@ fn are_alike(a: &Game, b: &Game) -> bool {
     keeps(&a, &b) && keeps(&b, &a)
 }
 
+/// Turns a game into a sample, which is not a save: the game refuses it, and
+/// there is nothing in it to spend. So nobody skips ahead with these files.
+fn sample(game: &Game) -> String {
+    let mut save: Value = serde_json::from_str(&save::write(game).unwrap()).unwrap();
+    for amount in save["game"]["stock"].as_object_mut().unwrap().values_mut() {
+        let rich = amount.as_f64().unwrap();
+        if rich >= 10.0 {
+            *amount = json!(rich / 10_f64.powf(rich.log10().floor()));
+        }
+    }
+    json!({ "version": save::VERSION, "sample": save["game"].take() }).to_string()
+}
+
+/// The save that a sample was made from, but for its riches.
+fn from_sample(text: &str) -> String {
+    let mut sample: Value = serde_json::from_str(text).unwrap();
+    json!({ "version": sample["version"], "game": sample["sample"].take() }).to_string()
+}
+
+#[test]
+fn nobody_skips_ahead_with_a_sample() {
+    for file in std::fs::read_dir("tests/saves").unwrap() {
+        let path = file.unwrap().path();
+        let text = std::fs::read_to_string(&path).unwrap();
+        let refused = matches!(save::read(&text), Err(LoadError::Damaged(_)));
+        assert!(refused, "{path:?} is a save");
+        let sample: Value = serde_json::from_str(&text).unwrap();
+        let stock = sample["sample"]["stock"].as_object().unwrap();
+        let is_poor = stock
+            .values()
+            .all(|amount| amount.as_f64().unwrap() <= 10.0);
+        assert!(is_poor, "{path:?} has something to spend");
+    }
+}
+
 /// Players have saves like these. If this fails, the format has changed, and
 /// [`save`] says what to do about it. Never edit or replace the files.
 #[test]
 fn saves_of_this_version_still_load_and_lose_nothing() {
     for name in ["-new", "", "-opened", "-second-volume", "-guests"] {
         let path = format!("tests/saves/v{}{name}.json", save::VERSION);
-        let old = std::fs::read_to_string(&path).unwrap();
+        let old = from_sample(&std::fs::read_to_string(&path).unwrap());
         let game = save::read(&old).unwrap_or_else(|error| panic!("{path}: {error}"));
         let new = content(&save::write(&game).unwrap());
         let old = content(&old);
@@ -338,7 +373,7 @@ fn saves_from_a_newer_game_are_recognised() {
 fn write_sample() {
     let write = |name: &str, game: &Game| {
         let path = format!("tests/saves/v{}{name}.json", save::VERSION);
-        std::fs::write(path, save::write(game).unwrap() + "\n").unwrap();
+        std::fs::write(path, sample(game) + "\n").unwrap();
     };
     write("-new", &Game::new(2026));
     write("", &played());

@@ -1,13 +1,10 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, type Page } from '@playwright/test'
-import { loadSave, open, openMenu, pack, reload, test } from './helpers'
+import { loadSave, open, openMenu, pack, reload, sample, test } from './helpers'
 
 /** A game from before there were any news. */
-const old = (name = 'v1') => {
-  const path = join(import.meta.dirname, `../../crates/engine/tests/saves/${name}.json`)
-  return pack(JSON.parse(readFileSync(path, 'utf8')))
-}
+const old = (version = 1, name = '') => pack(sample(name, version))
 const news = (page: Page) => page.getByRole('dialog', { name: 'What’s new' })
 
 /** Every version there has been. */
@@ -53,10 +50,10 @@ test('somebody who comes back is told once what is new', async ({ page }) => {
 test('news of a game are for those who have come to it', async ({ page }) => {
   await open(page)
   for (const [save, knows] of [
-    ['v2', false],
-    ['v2-second-volume', true],
+    ['', false],
+    ['-second-volume', true],
   ] as const) {
-    await loadSave(page, old(save))
+    await loadSave(page, old(2, save))
     const arrows = page.getByRole('navigation').getByRole('button', { name: 'Arrows' })
     await expect(arrows).toBeVisible({ visible: knows })
     await reload(page)

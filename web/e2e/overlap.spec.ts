@@ -5,6 +5,7 @@ import {
   cell,
   go,
   lateGames,
+  sample,
   looks,
   NOW,
   open,
@@ -12,22 +13,19 @@ import {
   still,
   test,
 } from './helpers'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import type { Stock } from '../src/engine/protocol'
 
 /** A saved game with other amounts, which take turns. */
 function owning(name: string, ...amounts: number[]) {
-  const path = join(import.meta.dirname, `../../crates/engine/tests/saves/${name}.json`)
-  const save = JSON.parse(readFileSync(path, 'utf8'))
-  Object.keys(save.game.stock).forEach((resource, at) => {
-    save.game.stock[resource] = amounts[at % amounts.length]
-  })
+  const save = sample(name)
+  for (const [at, resource] of (Object.keys(save.game.stock) as (keyof Stock)[]).entries())
+    save.game.stock[resource] = amounts[at % amounts.length]!
   save.game.clock = NOW
   return pack(save)
 }
 
 /** A game with a lot on offer and nothing to pay for it, so that every wait is long. */
-const poor = () => owning('v7-second-volume', 1000)
+const poor = () => owning('-second-volume', 1000)
 
 for (const theme of looks)
   for (const path of ['/', '/zh/', '/de/'])
@@ -70,8 +68,8 @@ for (const theme of looks)
 // The languages with the longest names for large numbers
 for (const theme of looks)
   for (const path of ['/zh/', '/de/'])
-    for (const save of ['v7', 'v7-second-volume'])
-      test(`amounts stay in their places, ${theme} ${path} ${save}`, async ({ page }) => {
+    for (const save of ['', '-second-volume'])
+      test(`amounts stay in their places, ${theme} ${path} v7${save}`, async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 })
         await open(page, `${path}?theme=${theme}`, {
           save: owning(save, 1.234e9, 9.876e8, 8.765e13),

@@ -29,7 +29,11 @@ test('anything but an older save is left alone', async () => {
 })
 
 const saves = join(import.meta.dirname, '../../../crates/engine/tests/saves')
-const read = (file: string) => JSON.parse(readFileSync(join(saves, file), 'utf8'))
+/** What is in a sample, as the save that it was made from. */
+const read = (file: string) => {
+  const { version, sample } = JSON.parse(readFileSync(join(saves, file), 'utf8'))
+  return { version, game: sample }
+}
 const files = readdirSync(saves)
 const latest = Math.max(...files.map((file) => Number(/^v(\d+)/.exec(file)![1])))
 

@@ -4,7 +4,8 @@
 //! current version. When the shape of [`Game`] changes, or when there is
 //! something new to tell the player, raise [`VERSION`] and add a folder to
 //! `web/src/releases`, which brings older saves up to date and holds the news.
-//! Then write new files to `tests/saves`. The page fetches only what a player
+//! Then write new samples to `tests/saves`, which aren't saves themselves, so
+//! that nobody skips ahead with them. The page fetches only what a player
 //! needs.
 
 use std::fmt;
