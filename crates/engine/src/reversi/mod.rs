@@ -118,6 +118,18 @@ impl Desk {
         self.wait = if first == Side::You { THINK } else { ANSWER };
     }
 
+    /// How many discs a move of the player turns over.
+    pub fn turns(&self, action: ReversiMove) -> usize {
+        let ReversiMove::Put { cell } = action else {
+            return 0;
+        };
+        let moves = self.board.iter().flat_map(|board| board.moves(Side::You));
+        let turned = moves
+            .filter(|&(at, _)| at == cell)
+            .map(|(_, discs)| discs.len());
+        turned.sum()
+    }
+
     /// Returns the discs that count if this was the last move.
     pub fn play(&mut self, action: ReversiMove) -> Result<Option<usize>, MoveError> {
         let board = self.board.as_mut().ok_or(MoveError::NotNow)?;
@@ -201,6 +213,19 @@ impl Desk {
         self.won += u32::midpoint(self.played, boards) - self.played / 2;
         self.played += boards;
         f64::from(boards) * cells * SHARE
+    }
+
+    /// Puts these discs on the board, for the player to move.
+    #[cfg(test)]
+    pub fn arrange(&mut self, rows: &[&str]) {
+        let board = serde_json::json!({
+            "discs": rows.concat(),
+            "width": rows.len(),
+            "turn": "you",
+            "latest": null,
+            "passed": false,
+        });
+        self.board = serde_json::from_value(board).unwrap();
     }
 
     pub fn is_valid(&self) -> bool {

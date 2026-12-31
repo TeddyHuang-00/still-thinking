@@ -8,7 +8,16 @@ use crate::{each::Each, shop::GameId};
 pub const WIDTH: usize = 18;
 pub const CELLS: usize = WIDTH * WIDTH;
 
-/// What lives where. Nothing lives beyond the edge.
+/// What is beyond the edge of a field.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Edge {
+    /// Nothing that lives.
+    Fence,
+    /// The other side of the same field.
+    Open,
+}
+
+/// What lives where.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Field(pub Vec<Option<GameId>>);
 
@@ -50,11 +59,15 @@ impl<'de> Deserialize<'de> for Field {
 }
 
 /// The cells around one, as far as there are any.
-fn around(cell: usize) -> impl Iterator<Item = usize> {
-    let (row, column) = (cell / WIDTH, cell % WIDTH);
-    let near = |at: usize| at.saturating_sub(1)..=(at + 1).min(WIDTH - 1);
-    near(row)
-        .flat_map(move |row| near(column).map(move |column| row * WIDTH + column))
+fn around(cell: usize, edge: Edge) -> impl Iterator<Item = usize> {
+    let near = move |at: usize| {
+        let open = edge == Edge::Open;
+        (at + WIDTH - 1..=at + WIDTH + 1)
+            .filter(move |&next| open || (WIDTH..2 * WIDTH).contains(&next))
+            .map(|next| next % WIDTH)
+    };
+    near(cell / WIDTH)
+        .flat_map(move |row| near(cell % WIDTH).map(move |column| row * WIDTH + column))
         .filter(move |&other| other != cell)
 }
 
@@ -75,11 +88,11 @@ impl Field {
     /// The field a step later. A new cell takes after most of its three
     /// parents, or after the first of them.
     #[must_use]
-    pub fn next(&self) -> Self {
+    pub fn next(&self, edge: Edge) -> Self {
         let grow = |cell: usize| {
             let mut parents = [None; 3];
             let mut living = 0;
-            for game in around(cell).filter_map(|other| self.0[other]) {
+            for game in around(cell, edge).filter_map(|other| self.0[other]) {
                 if living < 3 {
                     parents[living] = Some(game);
                 }
@@ -124,11 +137,25 @@ impl Shape {
         self.0.iter().map(|row| row.count_ones() as usize).sum()
     }
 
+    /// The same with a copy of the opposite side beyond each edge.
+    fn wrap(mut self) -> Self {
+        self.0[0] = self.0[WIDTH];
+        self.0[WIDTH + 1] = self.0[1];
+        for row in &mut self.0 {
+            *row |= (*row >> WIDTH & 1) | (*row & 2) << WIDTH;
+        }
+        self
+    }
+
     #[must_use]
-    pub(super) fn next(&self) -> Self {
+    pub(super) fn next(&self, edge: Edge) -> Self {
+        let now = match edge {
+            Edge::Fence => *self,
+            Edge::Open => self.wrap(),
+        };
         let mut rows = [0; WIDTH + 2];
         for at in 1..=WIDTH {
-            let (above, own, below) = (self.0[at - 1], self.0[at], self.0[at + 1]);
+            let (above, own, below) = (now.0[at - 1], now.0[at], now.0[at + 1]);
             let (mut ones, mut twos, mut more) = (0, 0, 0);
             for side in [
                 above << 1,
@@ -151,9 +178,9 @@ impl Shape {
     }
 
     /// How many are alive after some steps.
-    pub(super) fn after(mut self, steps: u32) -> usize {
+    pub(super) fn after(mut self, steps: u32, edge: Edge) -> usize {
         for _ in 0..steps {
-            let next = self.next();
+            let next = self.next(edge);
             // What doesn't change any more never will.
             if next == self {
                 break;
@@ -182,9 +209,9 @@ mod tests {
         use GameId::{Mines, Snake};
         let row = field(&[(5, 4, Mines), (5, 5, Snake), (5, 6, Snake)]);
         let turned = field(&[(4, 5, Snake), (5, 5, Snake), (6, 5, Snake)]);
-        assert_eq!(row.next(), turned);
+        assert_eq!(row.next(Edge::Fence), turned);
         let mixed = field(&[(5, 4, Mines), (5, 5, GameId::Tower), (5, 6, GameId::Arrows)]);
-        assert_eq!(mixed.next().census()[Mines], 2);
+        assert_eq!(mixed.next(Edge::Fence).census()[Mines], 2);
     }
 
     #[test]
@@ -195,10 +222,24 @@ mod tests {
         };
         for (row, column) in [(0, 0), (0, 16), (16, 0), (16, 16), (7, 7)] {
             let still = field(&block(row, column));
-            assert_eq!(still.next(), still);
+            assert_eq!(still.next(Edge::Fence), still);
+            assert_eq!(still.next(Edge::Open), still);
         }
         let lonely = field(&[(0, 0, GameId::Mines), (17, 17, GameId::Mines)]);
-        assert_eq!(lonely.next().count(), 0);
+        assert_eq!(lonely.next(Edge::Fence).count(), 0);
+    }
+
+    #[test]
+    fn whoever_leaves_an_open_field_comes_back_on_the_other_side() {
+        let three = |columns: [usize; 3]| {
+            let cells = columns.map(|column| (0, column, GameId::Mines));
+            field(&cells)
+        };
+        let row = three([16, 17, 0]);
+        assert_eq!(row.next(Edge::Fence).count(), 0);
+        let turned = [17, 0, 1].map(|row| (row, 17, GameId::Mines));
+        assert_eq!(row.next(Edge::Open), field(&turned));
+        assert_eq!(row.next(Edge::Open).next(Edge::Open), row);
     }
 
     #[test]
@@ -209,10 +250,14 @@ mod tests {
             for _ in 0..90 {
                 field.0[rng.below(CELLS as u32) as usize] = Some(GameId::Pipes);
             }
-            let start = Shape::from(&field);
-            for steps in 1..60 {
-                field = field.next();
-                assert_eq!(start.after(steps), field.count(), "after {steps} steps");
+            let start = (Shape::from(&field), field);
+            for edge in [Edge::Fence, Edge::Open] {
+                let (shape, mut field) = start.clone();
+                for steps in 1..60 {
+                    field = field.next(edge);
+                    let alive = shape.after(steps, edge);
+                    assert_eq!(alive, field.count(), "after {steps} steps, {edge:?}");
+                }
             }
         }
     }

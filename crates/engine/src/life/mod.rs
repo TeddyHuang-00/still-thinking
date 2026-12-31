@@ -8,7 +8,7 @@ mod field;
 use serde::{Deserialize, Serialize};
 
 use self::field::Shape;
-pub use self::field::{CELLS, Field, WIDTH};
+pub use self::field::{CELLS, Edge, Field, WIDTH};
 use crate::{each::Each, game::MoveError, rng::Rng, shop::GameId};
 
 /// The volume from which on something may live here.
@@ -94,6 +94,43 @@ const fn is_in_plot(cell: usize) -> bool {
     let edge = (WIDTH - PLOT) / 2;
     let (row, column) = (cell / WIDTH, cell % WIDTH);
     row >= edge && row < edge + PLOT && column >= edge && column < edge + PLOT
+}
+
+/// Five cells that move on by one row and one column in every four steps.
+fn is_glider(field: &Field) -> bool {
+    /// How far each cell is from the first, in the two forms that it takes on
+    /// its way.
+    const FORMS: [[(isize, isize); 5]; 2] = [
+        [(0, 0), (1, 1), (2, -1), (2, 0), (2, 1)],
+        [(0, 0), (0, 2), (1, 1), (1, 2), (2, 1)],
+    ];
+    let place = |cell: usize| ((cell / WIDTH) as isize, (cell % WIDTH) as isize);
+    let living = field
+        .0
+        .iter()
+        .enumerate()
+        .filter(|(_, game)| game.is_some());
+    let cells: Vec<_> = living.map(|(cell, _)| place(cell)).collect();
+    // It may be turned around, or be seen in a mirror.
+    let turned = (0..8).map(|way| {
+        let turn = |&(row, column): &(isize, isize)| {
+            let (row, column) = if way & 4 == 0 {
+                (row, column)
+            } else {
+                (column, row)
+            };
+            let flip = |at, by| if way & by == 0 { at } else { -at };
+            (flip(row, 1), flip(column, 2))
+        };
+        let mut cells: Vec<_> = cells.iter().map(turn).collect();
+        cells.sort_unstable();
+        cells
+    });
+    let mut forms = turned.map(|cells| {
+        let from_first = |&(row, column)| (row - cells[0].0, column - cells[0].1);
+        cells.iter().map(from_first).collect::<Vec<_>>()
+    });
+    forms.any(|form| FORMS.iter().any(|known| known[..] == form[..]))
 }
 
 impl Default for Desk {
@@ -211,7 +248,13 @@ impl Desk {
 
     /// Lets some seconds pass while the player is there. Returns the living if
     /// a run has just come to its end.
-    pub fn pass(&mut self, seconds: f64, games: &[GameId], rng: &mut Rng) -> Option<u32> {
+    pub fn pass(
+        &mut self,
+        seconds: f64,
+        edge: Edge,
+        games: &[GameId],
+        rng: &mut Rng,
+    ) -> Option<u32> {
         self.wait -= seconds;
         while self.wait <= 0.0 {
             let Some(run) = self.run.as_mut().filter(|run| run.step < STEPS) else {
@@ -223,7 +266,7 @@ impl Desk {
                 self.start(false);
                 continue;
             };
-            let next = run.field.next();
+            let next = run.field.next(edge);
             // Nothing will ever happen any more where nothing has changed.
             run.step = if next == run.field {
                 STEPS
@@ -243,7 +286,7 @@ impl Desk {
     }
 
     /// The same while nobody is there.
-    pub fn rest(&mut self, seconds: f64, games: &[GameId], rng: &mut Rng) {
+    pub fn rest(&mut self, seconds: f64, edge: Edge, games: &[GameId], rng: &mut Rng) {
         self.wait -= seconds;
         if !self.alone || games.is_empty() {
             self.wait = self.wait.max(0.0);
@@ -254,14 +297,14 @@ impl Desk {
         self.wait += tries * FIELD;
         for _ in 0..(tries as u32).min(TRIES) {
             let seeds = self.vary(games, rng);
-            let alive = Shape::from(&seeds).after(STEPS) as u32;
+            let alive = Shape::from(&seeds).after(STEPS, edge) as u32;
             self.fields += 1;
             self.best = self.best.max(alive);
             if alive > 0 && alive >= self.at_work() {
                 self.seeds = seeds;
                 let mut field = self.seeds.clone();
                 for _ in 0..STEPS {
-                    field = field.next();
+                    field = field.next(edge);
                 }
                 self.crew = field.census();
                 self.origin = self.seeds.clone();
@@ -313,12 +356,19 @@ impl Desk {
             && self.run.as_ref().is_none_or(|run| run.step <= STEPS)
     }
 
-    pub fn view(&self, games: Vec<GameId>) -> LifeView {
+    /// Whether what is placed is a glider and nothing else, whichever way it
+    /// flies.
+    pub fn has_glider(&self) -> bool {
+        is_glider(&self.seeds)
+    }
+
+    pub fn view(&self, edge: Edge, games: Vec<GameId>) -> LifeView {
         let run = self.run.as_ref();
         LifeView {
             width: WIDTH,
             plot: PLOT,
             games,
+            is_open: edge == Edge::Open,
             hand: HAND,
             cells: run.map_or(&self.seeds, |run| &run.field).0.clone(),
             step: run.map(|run| run.step),
@@ -345,6 +395,8 @@ pub struct LifeView {
     /// of these games.
     pub plot: usize,
     pub games: Vec<GameId>,
+    /// Whether whoever leaves on one side comes back on the other.
+    pub is_open: bool,
     /// What each cell at work adds to the pay of its agents.
     pub hand: f64,
     /// What is placed, or alive now.
@@ -389,7 +441,7 @@ mod tests {
         let mut rng = Rng::new(1);
         desk.play(LifeMove::Start, &GAMES).unwrap();
         (0..1000)
-            .find_map(|_| desk.pass(0.1, &GAMES, &mut rng))
+            .find_map(|_| desk.pass(0.1, Edge::Fence, &GAMES, &mut rng))
             .unwrap()
     }
 
@@ -435,7 +487,7 @@ mod tests {
         let mut desk = Desk::default();
         let mut last = 0;
         for _ in 0..12 * 3600 {
-            desk.pass(0.1, &GAMES, &mut rng);
+            desk.pass(0.1, Edge::Fence, &GAMES, &mut rng);
             assert!(desk.at_work() >= last);
             last = desk.at_work();
         }
@@ -452,10 +504,10 @@ mod tests {
                     let mut rng = Rng::new(seed);
                     let mut desk = Desk::default();
                     if alone {
-                        desk.rest(3600.0, &GAMES, &mut rng);
+                        desk.rest(3600.0, Edge::Fence, &GAMES, &mut rng);
                     } else {
                         for _ in 0..3600 {
-                            desk.pass(1.0, &GAMES, &mut rng);
+                            desk.pass(1.0, Edge::Fence, &GAMES, &mut rng);
                         }
                     }
                     assert!(desk.fields.abs_diff(515) < 150, "{}", desk.fields);
@@ -478,9 +530,38 @@ mod tests {
         let mut desk = Desk::default();
         place(&mut desk, &GLIDER);
         let seeds = desk.seeds.clone();
-        desk.pass(PATIENCE - 1.0, &GAMES, &mut rng);
+        desk.pass(PATIENCE - 1.0, Edge::Fence, &GAMES, &mut rng);
         assert_eq!((desk.seeds.clone(), desk.run.is_none()), (seeds, true));
-        desk.pass(2.0, &GAMES, &mut rng);
+        desk.pass(2.0, Edge::Fence, &GAMES, &mut rng);
         assert!(desk.run.is_some());
+    }
+
+    #[test]
+    fn a_glider_is_one_whichever_way_it_flies() {
+        let mut field = Field::default();
+        for (row, column) in [(8, 9), (9, 10), (10, 8), (10, 9), (10, 10)] {
+            field.0[row * WIDTH + column] = Some(GameId::Mines);
+        }
+        for _ in 0..4 {
+            assert!(is_glider(&field), "{field:?}");
+            let turned = |turn: fn(usize, usize) -> usize| {
+                let cell = |at: usize| field.0[turn(at / WIDTH, at % WIDTH)];
+                Field((0..CELLS).map(cell).collect())
+            };
+            assert!(is_glider(&turned(|row, column| column * WIDTH + row)));
+            assert!(is_glider(
+                &turned(|row, column| (17 - row) * WIDTH + column)
+            ));
+            assert!(is_glider(&turned(|row, column| row * WIDTH + 17 - column)));
+            field = field.next(Edge::Fence);
+        }
+        assert!(!is_glider(&Field::default()));
+        let other = field.0.iter().rposition(Option::is_none).unwrap();
+        field.0[other] = Some(GameId::Mines);
+        assert!(!is_glider(&field), "somebody else is there");
+        field.0[other] = None;
+        let last = field.0.iter().rposition(Option::is_some).unwrap();
+        field.0.swap(last, last + 1);
+        assert!(!is_glider(&field));
     }
 }

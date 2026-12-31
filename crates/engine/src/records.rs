@@ -174,6 +174,13 @@ pub struct Bests {
     pub bites: u32,
     /// The most hooks that a signal has passed.
     pub signal: u32,
+    /// Passwords cracked.
+    pub cracked: u32,
+    /// Boards of Reversi won, and played.
+    pub outplayed: u32,
+    pub rematches: u32,
+    /// The most cells that were alive in the end.
+    pub alive: u32,
 }
 
 /// What the player sees of it.

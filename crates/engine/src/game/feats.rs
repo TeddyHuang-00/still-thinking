@@ -99,6 +99,9 @@ impl Game {
                 let alike = |size| crews().filter(|&crew| crew == size).count();
                 crews().any(|size| size >= 5 && alike(size) >= SEVERAL)
             }
+            Feat::CorrectHorse => self.password.cracked > 0,
+            Feat::Boomer => self.reversi.won > 0,
+            Feat::ItsAlive => self.life.best > 0,
             Feat::Avogadro => GameId::ALL
                 .into_iter()
                 .any(|game| self.stock.made_in(game) >= 6.02e23),

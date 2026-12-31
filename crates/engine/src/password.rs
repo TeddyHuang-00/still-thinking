@@ -104,6 +104,8 @@ pub struct Prize {
     /// Moves of every agent of these games.
     pub moves: f64,
     pub guesses: usize,
+    /// Whether nobody has helped, and it has taken no more guesses than usual.
+    pub mastered: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -425,6 +427,7 @@ impl Desk {
             games: self.code.clone(),
             moves: PRIZE[kind] * quick * if self.helped { 1.0 } else { ALONE },
             guesses,
+            mastered: !self.helped && guesses <= PAR[kind] as usize,
         })
     }
 
@@ -465,6 +468,14 @@ impl Desk {
             self.wait = left + slowest + THINK + LOOK;
         }
         prizes
+    }
+
+    /// Notes some guesses that weren't right.
+    #[cfg(test)]
+    pub fn miss(&mut self, times: usize) {
+        let games: Code = self.code.iter().rev().copied().collect();
+        let answer = compare(&self.code, &games);
+        self.guesses = vec![Guess { games, answer }; times];
     }
 
     /// Tries the right code.

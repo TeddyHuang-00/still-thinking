@@ -138,6 +138,19 @@ pub enum Feat {
     /// Send a signal through five hooks.
     RubeGoldberg,
 
+    /// Crack a password.
+    CorrectHorse,
+    /// Crack one without help and with no more guesses than usual.
+    Hunter2,
+    /// Win a board of Reversi against the last edition.
+    Boomer,
+    /// Turn over ten discs with one move by hand.
+    Move37,
+    /// Have a cell that is alive in the end.
+    ItsAlive,
+    /// Let a glider fly.
+    Glider,
+
     /// Have 6.02e23 of something.
     Avogadro,
     /// Have all perks.
@@ -241,11 +254,13 @@ pub enum Sheet {
     Again,
     /// Hooks need less rest.
     Wiring,
+    /// There is no fence around the field where things live.
+    Visiting,
     /// Everything pays far more.
     Beyond,
 }
 
-const SHEETS: usize = 11;
+const SHEETS: usize = 12;
 
 impl Feat {
     pub const ALL: [Self; SHEETS * SHEET + SECRETS] = [
@@ -309,6 +324,12 @@ impl Feat {
         Self::NoScope,
         Self::IfThisThenThat,
         Self::RubeGoldberg,
+        Self::CorrectHorse,
+        Self::Hunter2,
+        Self::Boomer,
+        Self::Move37,
+        Self::ItsAlive,
+        Self::Glider,
         Self::Avogadro,
         Self::Snap,
         Self::MonaLisa,
@@ -529,7 +550,7 @@ mod tests {
         for feat in Feat::ALL {
             feats.add(feat);
         }
-        assert!((feats.bot_pay() - 2.32).abs() < 1e-9);
+        assert!((feats.bot_pay() - 2.44).abs() < 1e-9);
         assert_eq!(feats.pay(), FAR);
         assert!(feats.is_valid());
     }

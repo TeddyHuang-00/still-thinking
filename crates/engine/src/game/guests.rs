@@ -3,12 +3,16 @@
 use super::{Game, MoveError};
 use crate::{
     crew::Crews,
-    life::{self, LifeMove, LifeView},
+    feats::{Feat, Sheet},
+    life::{self, Edge, LifeMove, LifeView},
     password::{self, PasswordMove, Prize, Skill},
     reversi::{self, ReversiMove, ReversiView},
     shop::GameId,
     stock::Stock,
 };
+
+/// Discs that are a lot for a single move.
+const MANY: usize = 10;
 
 impl Game {
     /// The games with somebody who can win a board there.
@@ -34,7 +38,8 @@ impl Game {
         }
         if self.is_alive() {
             let games = self.staffed();
-            self.life.pass(seconds, &games, &mut self.rng);
+            let edge = self.edge();
+            self.life.pass(seconds, edge, &games, &mut self.rng);
         }
     }
 
@@ -82,6 +87,7 @@ impl Game {
     }
 
     fn open_lock(&mut self, prize: &Prize) {
+        self.achieve(Feat::Hunter2, prize.mastered);
         let before = self.stock;
         let pace = Crews::pace(&self.owned, self.drive());
         for &game in &prize.games {
@@ -92,7 +98,10 @@ impl Game {
     }
 
     pub(super) fn play_reversi(&mut self, action: ReversiMove) -> Result<(), MoveError> {
-        if let Some(discs) = self.reversi.play(action)? {
+        let turned = self.reversi.turns(action);
+        let end = self.reversi.play(action)?;
+        self.achieve(Feat::Move37, turned >= MANY);
+        if let Some(discs) = end {
             self.reward(discs as f64);
         }
         Ok(())
@@ -103,14 +112,27 @@ impl Game {
             return Err(MoveError::NotNow);
         }
         let games = self.staffed();
-        self.life.play(action, &games)
+        self.life.play(action, &games)?;
+        let flies = action == LifeMove::Start && self.life.has_glider();
+        self.achieve(Feat::Glider, flies);
+        Ok(())
+    }
+
+    /// What is around the field where things live.
+    fn edge(&self) -> Edge {
+        if self.feats.is_full(Sheet::Visiting) {
+            Edge::Open
+        } else {
+            Edge::Fence
+        }
     }
 
     /// Lets the gardener work for all the time in which nobody was there.
     pub(super) fn grow_alone(&mut self, seconds: f64) {
         if self.is_alive() {
             let games = self.staffed();
-            self.life.rest(seconds, &games, &mut self.rng);
+            let edge = self.edge();
+            self.life.rest(seconds, edge, &games, &mut self.rng);
         }
     }
 
@@ -120,7 +142,8 @@ impl Game {
     }
 
     pub(super) fn life_view(&self) -> Option<LifeView> {
-        self.is_alive().then(|| self.life.view(self.staffed()))
+        let view = || self.life.view(self.edge(), self.staffed());
+        self.is_alive().then(view)
     }
 
     /// Puts up a board as soon as there is an edition to play against.
@@ -403,5 +426,79 @@ mod tests {
         let view = game.view().life.unwrap();
         assert_eq!(view.crew.iter().sum::<u32>(), 0);
         assert!(view.best >= 4);
+    }
+
+    #[test]
+    fn a_password_brings_a_stamp_and_a_quick_one_without_help_another() {
+        let crack = |helped: bool, wrong: usize| {
+            let mut game = guest();
+            let mut now = 0.0;
+            play(&mut game, &mut now, 0.2);
+            game.act(Action::Password(PasswordMove::Alone(false)))
+                .unwrap();
+            assert!(!game.deserves(Feat::CorrectHorse));
+            game.password.miss(wrong);
+            game.password.crack(helped);
+            while !game.password.open {
+                for id in GameId::ALL {
+                    game.win(id);
+                }
+                play(&mut game, &mut now, 0.1);
+            }
+            assert!(game.feats.has(Feat::CorrectHorse));
+            game.feats.has(Feat::Hunter2)
+        };
+        assert!(crack(false, 0) && crack(false, 2));
+        assert!(!crack(true, 0) && !crack(false, 3));
+    }
+
+    #[test]
+    fn many_discs_at_once_bring_a_stamp_if_the_player_turns_them() {
+        // Ten of theirs are between two of the player's, or nine.
+        for (third, stamp) in [("o.o...", true), ("o.x...", false)] {
+            let mut game = guest_in(reversi::VOLUME);
+            publish(&mut game);
+            play(&mut game, &mut 0.0, 0.1);
+            game.act(Action::Reversi(ReversiMove::Alone(false)))
+                .unwrap();
+            let rows = [".oooox", "oo....", third, "o..x..", "o.....", "x....."];
+            game.reversi.arrange(&rows);
+            game.act(Action::Reversi(ReversiMove::Put { cell: 0 }))
+                .unwrap();
+            assert_eq!(game.feats.has(Feat::Move37), stamp);
+        }
+    }
+
+    #[test]
+    fn a_glider_brings_a_stamp_and_a_full_sheet_takes_the_fence_away() {
+        let mut game = guest_in(life::VOLUME);
+        let mut now = 0.0;
+        play(&mut game, &mut now, 0.1);
+        game.act(Action::Life(LifeMove::Alone(false))).unwrap();
+        for cell in [152, 171, 187, 188, 189] {
+            assert!(!game.feats.has(Feat::Glider));
+            let put = LifeMove::Put {
+                cell,
+                game: Some(GameId::Tower),
+            };
+            game.act(Action::Life(put)).unwrap();
+        }
+        // Where there is a fence, it breaks up there.
+        let survivors = |game: &mut Game, now: &mut f64| {
+            game.act(Action::Life(LifeMove::Start)).unwrap();
+            let fields = game.life.fields;
+            while game.life.fields == fields {
+                play(game, now, 0.1);
+            }
+            game.view().life.unwrap().alive[GameId::Tower]
+        };
+        assert_eq!(survivors(&mut game, &mut now), 4);
+        assert!(game.feats.has(Feat::Glider) && game.feats.has(Feat::ItsAlive));
+        assert!(!game.view().life.unwrap().is_open);
+        for feat in &Feat::ALL[6 * Sheet::Visiting as usize..][..6] {
+            game.feats.add(*feat);
+        }
+        assert!(game.view().life.unwrap().is_open);
+        assert_eq!(survivors(&mut game, &mut now), 5);
     }
 }

@@ -1728,6 +1728,10 @@ impl Game {
             tile: self.merge.best,
             bites: self.snake.best(),
             signal: self.hooks.longest,
+            cracked: self.password.cracked,
+            outplayed: self.reversi.won,
+            rematches: self.reversi.played,
+            alive: self.life.best,
         })
     }
 
