@@ -238,6 +238,11 @@ function arrow(pen: Pen, key: number, { arrow }: Theme['skins'], colours: Miniat
 
 const EDGE = 100
 
+/** Canvases begin with a size of their own, which may be right in one direction already. */
+function fit(canvas: HTMLCanvasElement, size: number) {
+  if (canvas.width !== size || canvas.height !== size) canvas.width = canvas.height = size
+}
+
 /** Draws the boards of bots in some theme, and remembers how each square looks. */
 export class Miniaturist {
   readonly #squares = new Map<string, HTMLCanvasElement | undefined>()
@@ -319,7 +324,7 @@ export class Miniaturist {
     let shown = this.#shown.get(canvas)
     const context = canvas.getContext('2d')!
     if (shown?.layout !== layout) {
-      if (canvas.width !== size || canvas.height !== size) canvas.width = canvas.height = size
+      fit(canvas, size)
       context.clearRect(0, 0, size, size)
       context.drawImage(board, 0, 0)
       shown = { layout, keys: [] }
@@ -346,7 +351,7 @@ export class Miniaturist {
     if (shown?.layout === layout && shown.keys.join() === keys.join()) return
     this.#shown.set(canvas, { layout, keys })
 
-    if (canvas.width !== size || canvas.height !== size) canvas.width = canvas.height = size
+    fit(canvas, size)
     const context = canvas.getContext('2d')!
     context.setTransform(size / EDGE, 0, 0, size / EDGE, 0, 0)
     context.clearRect(0, 0, EDGE, EDGE)
