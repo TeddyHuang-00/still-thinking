@@ -31,7 +31,9 @@ const MORE: [u32; 7] = [12, 20, 30, 40, 50, 65, 80];
 /// gardener goes on where the player has stopped.
 const STEP: f64 = 0.09;
 const OPEN: f64 = 3.0;
-const PATIENCE: f64 = 30.0;
+const PATIENCE: f64 = 120.0;
+/// The same once the player's own field is over.
+const LOOK: f64 = 20.0;
 
 /// Fields that the gardener tries at most while nobody is there.
 const TRIES: u32 = 2000;
@@ -233,7 +235,7 @@ impl Desk {
             if run.step == STEPS {
                 let (alive, by_hand) = (run.field.count() as u32, run.by_hand);
                 self.finish(alive);
-                self.wait = if by_hand { PATIENCE } else { OPEN };
+                self.wait = if by_hand { LOOK } else { OPEN };
                 return Some(alive);
             }
         }
@@ -321,6 +323,7 @@ impl Desk {
             cells: run.map_or(&self.seeds, |run| &run.field).0.clone(),
             step: run.map(|run| run.step),
             steps: STEPS,
+            by_hand: run.is_some_and(|run| run.by_hand),
             alive: run.map_or(&self.seeds, |run| &run.field).census(),
             seeds: self.seeds(),
             more: MORE.into_iter().find(|&alive| self.best < alive),
@@ -349,6 +352,8 @@ pub struct LifeView {
     /// Steps of this run, if there is one, and how many there are.
     pub step: Option<u32>,
     pub steps: u32,
+    /// Whether the player has started it.
+    pub by_hand: bool,
     /// Those of them that are alive, by game.
     pub alive: Each<u32>,
     /// How many may be placed, and how many have to live in the end for one

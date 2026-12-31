@@ -28,7 +28,7 @@ pub const MOMENT: f64 = 1.0;
 /// where the player has stopped, and until the next board.
 const THINK: f64 = 1.2;
 const ANSWER: f64 = 0.8;
-const PATIENCE: f64 = 30.0;
+const PATIENCE: f64 = 60.0;
 const OPEN: f64 = 7.0;
 
 /// The share of the discs on a board that agents bring home on average. They
