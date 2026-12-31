@@ -10,6 +10,7 @@
   import Drain from '../../ui/Drain.svelte'
   import Icon from '../../ui/Icon.svelte'
   import { toolIcons } from '../../ui/icons'
+  import { mindNames } from '../../ui/tight'
   import Title from '../../ui/Title.svelte'
   import type { FrameProps } from '../types'
 
@@ -61,7 +62,11 @@
       <Console {pages} {page} {onturn} {tools}>
         {#snippet mark(folder)}<span class="mark">{folder.toUpperCase()}&gt;</span>{/snippet}
       </Console>
-      <nav aria-label={text.pages} class={{ many: pages.length > 4 }}>
+      <nav
+        aria-label={text.pages}
+        class={{ many: pages.length > 4 }}
+        {@attach mindNames(pages.map(({ name }) => name))}
+      >
         <button type="button" class="help" onclick={() => shell.run('help')}>
           <i>1</i><span>{say.helpKey}</span>
         </button>
@@ -293,14 +298,16 @@
   }
 
   /* What the command line calls it, where there is no room for more. */
-  @media (max-width: 71.99rem) {
-    .many .short::before {
+  nav:global([data-tight]) {
+    flex-wrap: wrap;
+
+    .short::before {
       content: attr(data-short);
       content: attr(data-short) / '';
     }
 
     /* Still read aloud. */
-    .many .short .name {
+    .short .name {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -308,16 +315,16 @@
       clip-path: inset(50%);
     }
 
-    .many button {
+    button {
       flex: 1 1 auto;
     }
 
-    .many button > span:not(.surge) {
+    button > span:not(.surge) {
       position: relative;
       padding-right: 0.9ch;
     }
 
-    .many b {
+    b {
       position: absolute;
       top: 0;
       right: 0;

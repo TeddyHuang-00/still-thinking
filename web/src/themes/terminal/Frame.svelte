@@ -12,6 +12,7 @@
   import Drain from '../../ui/Drain.svelte'
   import Icon from '../../ui/Icon.svelte'
   import { pageIcons } from '../../ui/icons'
+  import { mindNames } from '../../ui/tight'
   import Title from '../../ui/Title.svelte'
   import type { FrameProps } from '../types'
   import Wallpaper from './Wallpaper.svelte'
@@ -70,7 +71,7 @@
     <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
     <Title />
     {#if playing && pages.length > 1}
-      <nav aria-label={text.pages}>
+      <nav aria-label={text.pages} {@attach mindNames(pages.map(({ name }) => name))}>
         {#each pages as { id, name, hint, surge } (id)}
           <button
             type="button"
@@ -569,16 +570,10 @@
   }
 
   /* Half a name says less than none. */
-  @media (max-width: 62rem) {
-    :global(:root:not(:lang(zh))) .many nav button:not([aria-current]) .name {
-      position: absolute;
-      width: 1px;
-      opacity: 0;
-    }
-
-    .many [aria-current] {
-      flex-grow: 2;
-    }
+  nav:global([data-tight]) button:not([aria-current]) .name {
+    position: absolute;
+    width: 1px;
+    opacity: 0;
   }
 
   @media (max-width: 47.99rem) {

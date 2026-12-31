@@ -5,11 +5,13 @@
 </script>
 
 <script lang="ts">
+  import { appearance } from '../themes/appearance.svelte'
+  import type { PageLink } from '../themes/types'
   import Drain from './Drain.svelte'
   import Icon from './Icon.svelte'
   import { pageIcons } from './icons'
   import { arrive } from './motion'
-  import type { PageLink } from '../themes/types'
+  import { mindNames } from './tight'
 
   interface Props {
     pages: PageLink[]
@@ -21,11 +23,17 @@
   let { pages, current, label, onchoose }: Props = $props()
 </script>
 
-<nav aria-label={label} class={{ many: pages.length > 5 }} in:arrive={{ from: 1 }}>
+<nav
+  aria-label={label}
+  class={{ many: pages.length > 5 }}
+  in:arrive={{ from: 1 }}
+  {@attach mindNames([appearance.theme!.id, ...pages.map(({ name }) => name)])}
+>
   {#each pages as { id, name, hint, surge } (id)}
     <button
       type="button"
       aria-current={id === current ? 'page' : undefined}
+      title={id === current ? undefined : name}
       style:--accent={id === 'progress' ? 'var(--text)' : `var(--${id}-accent)`}
       in:arrive
       onclick={() => onchoose(id)}
@@ -41,6 +49,7 @@
   nav {
     display: flex;
     gap: 0.25rem;
+    min-width: 0;
   }
 
   button {
@@ -111,6 +120,45 @@
       left: calc(100% + 0.05rem);
       width: 0.4rem;
       height: 0.4rem;
+    }
+  }
+
+  /* Pictures instead, except for the current page, once the names don't fit in one row. */
+  @media (min-width: 48rem) {
+    .name {
+      white-space: nowrap;
+    }
+
+    nav:global([data-tight]) {
+      button {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding-inline: clamp(0.45rem, 0.9vw, 0.8rem);
+      }
+
+      .icon {
+        position: relative;
+        display: grid;
+      }
+
+      button:not([aria-current]) .name {
+        position: absolute;
+        width: 1px;
+        overflow: hidden;
+        opacity: 0;
+      }
+
+      :has(.hint) .icon::after {
+        position: absolute;
+        top: -0.3rem;
+        right: -0.35rem;
+        width: 0.45rem;
+        height: 0.45rem;
+        border-radius: 50%;
+        background: var(--accent);
+        content: '';
+      }
     }
   }
 

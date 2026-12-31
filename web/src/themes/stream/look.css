@@ -387,11 +387,20 @@
       background: var(--second);
       box-shadow: 0 0 0 2px var(--stroke);
     }
+
+    & nav[data-tight] button:has(.hint) .icon::after {
+      top: -0.75rem;
+      right: -0.85rem;
+      width: 11px;
+      height: 11px;
+      background: var(--second);
+      box-shadow: 0 0 0 2px var(--stroke);
+    }
   }
 
   /* With all games open, there is only room for names or for pictures. */
   @media ((min-width: 48rem) and (max-width: 71.99rem)) or ((min-width: 90rem) and (max-width: 109.99rem)) {
-    & nav.many .icon {
+    & nav.many:not([data-tight]) .icon {
       display: none;
     }
 
@@ -501,6 +510,15 @@
 
     & dl.most strong[data-stock] {
       font-size: 0.86rem;
+    }
+
+    & dl.most > div {
+      padding-inline: 0.5rem 0.25rem;
+    }
+
+    & dl.most small {
+      font-size: 0.72rem;
+      letter-spacing: -0.02em;
     }
 
     & dl.most:has([data-stock]) dt {
