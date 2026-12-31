@@ -7,6 +7,8 @@ import type { Part } from '../ui/reached'
 export interface Item {
   /** Kept from players who haven't come across this part of the game. */
   about?: Part
+  /** Kept from players who have come across this part, so they know better. */
+  until?: Part
   /** Shows it at a glance. */
   Picture: Component
   /** The theme that the player may try at once. */
@@ -47,6 +49,8 @@ export const toldTo = (parts: ReadonlySet<Part>, news: News[]): News[] =>
   news
     .map((each) => ({
       ...each,
-      items: each.items.filter(({ about }) => !about || parts.has(about)),
+      items: each.items.filter(
+        ({ about, until }) => (!about || parts.has(about)) && !(until && parts.has(until)),
+      ),
     }))
     .filter(({ items }) => items.length > 0)

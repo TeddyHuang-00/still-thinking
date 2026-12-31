@@ -17,35 +17,36 @@ const news: News = {
   date: '2027-01-05',
   items: [
     {
+      until: 'password',
       Picture: Doors,
       words: {
         en: {
-          heading: 'Further along',
-          body: 'Far down the road, there is more to find. Some of it is locked, and some of it knows you.',
+          heading: 'Something for later',
+          body: 'The new parts are further along than you are. Please look surprised when you get there.',
         },
         zh: {
-          heading: '再往前走',
-          body: '路的远处，多了些东西。有的上了锁，有的认得你。',
+          heading: '留到以后',
+          body: '新东西都在更远的地方，你还没走到。到时候，记得装出吃惊的样子。',
         },
         ja: {
-          heading: 'この道の先',
-          body: 'ずっと先に、新しいものが待っています。鍵のかかったものも、あなたを知っているものも。',
+          heading: 'お楽しみはこの先',
+          body: '新しいものは、今いる場所よりずっと先にあります。着いたら、ちゃんと驚いてください。',
         },
         ko: {
-          heading: '한참 더 가면',
-          body: '멀리 앞쪽에 새로운 것들이 기다려요. 잠긴 것도 있고, 당신을 아는 것도 있어요.',
+          heading: '나중을 위한 것',
+          body: '새로운 것들은 지금보다 한참 뒤에 나와요. 도착하면 꼭 놀란 척해 주세요.',
         },
         es: {
-          heading: 'Más adelante',
-          body: 'Muy adelante hay cosas nuevas. Alguna está bajo llave, y alguna te conoce.',
+          heading: 'Para más adelante',
+          body: 'Lo nuevo está más lejos de donde vas ahora. Cuando llegues, pon cara de sorpresa.',
         },
         de: {
-          heading: 'Ein Stück weiter',
-          body: 'Weit hinten gibt es Neues zu entdecken. Manches ist verschlossen, und manches kennt dich.',
+          heading: 'Etwas für später',
+          body: 'Das Neue liegt weiter vorn, als du gerade bist. Sei bitte überrascht, wenn du dort ankommst.',
         },
         fr: {
-          heading: 'Plus loin',
-          body: 'Loin sur le chemin, du nouveau t’attend. Une partie est sous clé, une autre te connaît.',
+          heading: 'Pour plus tard',
+          body: 'Les nouveautés sont plus loin que là où tu en es. Une fois là-bas, prends un air surpris.',
         },
       },
     },
