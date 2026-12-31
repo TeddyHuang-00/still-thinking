@@ -140,6 +140,35 @@ describe.each(hostIds)('%s', (id) => {
     puppet.free()
   })
 
+  test('shows no triangle of which only some corners can be seen', () => {
+    const { idles, cues } = actingOf(id)
+    const puppet = wake(id)
+    const corners = new Uint16Array(memory.buffer, puppet.indices, puppet.indexCount).slice()
+    const torn = () => {
+      const all = new Float32Array(memory.buffer, puppet.vertices, 3 * puppet.vertexCount)
+      const seen = (at: number) => all[3 * corners[at]! + 2]! > 0
+      let count = 0
+      for (let at = 0; at < corners.length; at += 3)
+        if (seen(at) !== seen(at + 1) || seen(at) !== seen(at + 2)) count++
+      return count
+    }
+    for (const cue of Object.keys(cues) as Cue[]) {
+      puppet.speak('smile', cue, 'Arms go up, and down again.')
+      for (let time = 0; time < 2.6; time += 1 / 20) {
+        puppet.step(1 / 20)
+        expect(torn(), cue).toBe(0)
+      }
+    }
+    for (const [index, { lasts }] of idles.entries()) {
+      puppet.idle(index)
+      for (let time = 0; time < lasts; time += 1 / 10) {
+        puppet.step(1 / 10)
+        expect(torn(), `idle ${index}`).toBe(0)
+      }
+    }
+    puppet.free()
+  })
+
   test('takes the same pose every time, whatever happened before', () => {
     const puppet = wake(id)
     const all = () => new Float32Array(memory.buffer, puppet.vertices, 3 * puppet.firstProp).slice()

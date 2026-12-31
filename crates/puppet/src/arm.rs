@@ -4,9 +4,11 @@
 use crate::{
     body::{Builder, Missing},
     dial::{Dial, Dials, Drawing},
-    math::{Rect, Side, Vec2, ramp, smooth, vec2},
-    mesh::{Binding, Mesh, Part, Shown, shown},
-    skeleton::{Follow, Skeleton},
+    math::{Affine, Rect, Side, Vec2, mix, ramp, smooth, vec2},
+    mesh::{Binding, Fade, Mesh, Part, shown},
+    reach::ArmPose,
+    rig::{Joint, Rest},
+    skeleton::Skeleton,
 };
 
 /// The tiles of arms fit a drawing whose eyes are this far apart.
@@ -15,6 +17,10 @@ const DRAWN: f32 = 150.0;
 const HEEL: f32 = 59.0;
 /// From here on, the cloth of a sleeve is divided more finely.
 const FOLDS: usize = 22;
+/// Where a finger bends, as parts of its length, and how far each link turns
+/// compared to the whole finger
+const JOINTS: [f32; 4] = [0.0, 0.46, 0.75, 1.0];
+const TURNS: [f32; 3] = [0.72, 1.1, 1.35];
 
 /// The bones of an arm. None of them follows its parent: the whole arm is
 /// placed at once, wherever the hand has to be.
@@ -24,7 +30,10 @@ pub struct ArmBones {
     pub cap: usize,
     pub shaft: usize,
     pub hem: usize,
+    /// The forearm, which gets shorter when it points at the viewer, and the
+    /// round end of it, which doesn't
     pub elbow: usize,
+    pub knob: usize,
     pub cuff: usize,
     pub wrist: usize,
 }
@@ -36,12 +45,44 @@ pub struct Grasp {
     pub fingers: Vec<Digit>,
 }
 
+impl Grasp {
+    /// Which way the middle finger is drawn, compared to the arm
+    pub fn axis(&self) -> f32 {
+        let middle = self.fingers.get(self.fingers.len() / 2);
+        middle.map_or(0.0, |digit| digit.to.x.atan2(-digit.to.y))
+    }
+}
+
+/// A finger with three links
 #[derive(Clone, Copy, Debug)]
 pub struct Digit {
     pub from: Vec2,
     pub to: Vec2,
-    /// How far it is turned when bent
-    pub bend: f32,
+    /// How far it turns on the picture when bent, and how far into it
+    bend: f32,
+    curl: f32,
+    /// The bone of its first link
+    bone: usize,
+}
+
+impl Digit {
+    /// Where its joints and its tip are when it is bent. A link that points
+    /// into the picture looks shorter.
+    fn bent(&self, fold: f32) -> [Vec2; 4] {
+        let way = self.to - self.from;
+        let mut points = [self.from; 4];
+        for link in 0..3 {
+            let into = self.curl * fold * (link + 1) as f32 / 3.0;
+            let length = (JOINTS[link + 1] - JOINTS[link]) * into.cos();
+            let turn = self.bend * fold * TURNS[link];
+            points[link + 1] = points[link] + way.turned(turn) * length;
+        }
+        points
+    }
+
+    pub fn tip(&self, fold: f32) -> Vec2 {
+        self.bent(fold)[3]
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -56,8 +97,9 @@ pub struct Arm {
     /// Where the sleeve ends, and where it begins to bend
     pub hem: Vec2,
     pub joint: f32,
-    /// How wide the sleeve is at its end when the arm is raised
-    pub width: f32,
+    /// How far around the elbow the round end of the forearm goes
+    pub radius: f32,
+    pub rest: Rest,
     /// The lengths of the upper arm and the forearm, how far the elbow points
     /// outwards, and the distance between the eyes that all these are given in
     pub upper: f32,
@@ -69,8 +111,8 @@ pub struct Arm {
 }
 
 impl Builder<'_> {
-    /// Adds an arm. The one that is used can change its drawing, and any other
-    /// one has only `other`.
+    /// Adds an arm. The one that is used has all drawings of a hand, and any
+    /// other one has only `other`, and the back that it shows at rest.
     pub fn arm(&mut self, side: Side, other: Option<Drawing>) -> Result<Arm, Missing> {
         let rig = self.rig;
         let piece = format!("sleeve{}", side as usize);
@@ -83,12 +125,14 @@ impl Builder<'_> {
             shaft: add(),
             hem: add(),
             elbow: add(),
+            knob: add(),
             cuff: add(),
             wrist: add(),
         };
         let hand = format!("hand{}", side as usize);
         self.skeleton
             .name(&hand, bones.wrist, Vec2::ZERO, Vec2::ZERO);
+        let rest = rig.arms.rest[side];
         let (hem, joint) = self.tailor(&piece, side, shoulder, &bones)?;
         let mut arm = Arm {
             side,
@@ -98,7 +142,8 @@ impl Builder<'_> {
             shoulder,
             hem,
             joint,
-            width: rig.arms.drape.width,
+            radius: 0.0,
+            rest,
             upper: rig.arms.upper,
             lower: rig.arms.lower,
             pole: rig.arms.elbow,
@@ -106,11 +151,11 @@ impl Builder<'_> {
             grasps: Default::default(),
         };
         for drawing in Drawing::ALL {
-            if other.is_none_or(|only| only == drawing) {
+            if drawing == Drawing::Knuckles || other.is_none_or(|only| only == drawing) {
                 arm.grasps[drawing as usize] = self.hand(&arm, drawing)?;
             }
         }
-        self.forearm(&arm)?;
+        arm.radius = self.forearm(&arm, &piece)?;
         Ok(arm)
     }
 
@@ -123,15 +168,14 @@ impl Builder<'_> {
         shoulder: Vec2,
         bones: &ArmBones,
     ) -> Result<(Vec2, f32), Missing> {
-        let drape = self.rig.arms.drape;
+        let arms = &self.rig.arms;
         let tile = self.tile(sleeve)?;
-        let missing = || Missing(format!("part for {sleeve:?}"));
-        let find = |part: &Part| part.tile == tile;
-        let index = self.parts.iter().position(find).ok_or_else(missing)?;
+        let index = self.find(sleeve)?;
         let rows = self.parts[index].mesh.heights();
         let (top, end) = (rows[0].0, rows[rows.len() - 1].0);
-        let joint = (shoulder.y + drape.drop).max(top + 5.0);
-        let hem = shoulder + vec2(side.sign() * drape.out, end - shoulder.y);
+        let joint = (shoulder.y + arms.drop).max(top + 5.0);
+        let out = side.sign() * arms.rest[side].hem;
+        let hem = shoulder + vec2(out, end - shoulder.y);
         let follow = |own: usize| {
             move |point: Vec2| -> Binding {
                 let down = ramp(joint, end, point.y);
@@ -139,7 +183,7 @@ impl Builder<'_> {
                     return vec![(own, 1.0)];
                 }
                 // Both edges stay parallel until the cloth gets narrower.
-                let arm = smooth(0.0, 0.42, down);
+                let arm = smooth(0.0, 0.61, down);
                 let narrow = arm * smooth(0.24, 1.0, down);
                 vec![
                     (bones.cap, 1.0 - arm),
@@ -152,7 +196,7 @@ impl Builder<'_> {
         let own = cap.bone;
         let lower = Part::new(tile, divide(&cap.mesh, joint, end, FOLDS), own).bound(follow(own));
         cap.mesh = divide(&cap.mesh, top, joint, 1);
-        self.parts.insert(index + 1, lower);
+        self.insert(index + 1, lower);
         for part in &mut self.parts {
             if self.skeleton.bones[part.bone].parent == Some(own) {
                 let rows = part.mesh.heights();
@@ -161,6 +205,20 @@ impl Builder<'_> {
             }
         }
         Ok((hem, joint))
+    }
+
+    /// Where the first part of a piece is among all parts
+    fn find(&self, piece: &str) -> Result<usize, Missing> {
+        let tile = self.tile(piece)?;
+        let index = self.parts.iter().position(|part| part.tile == tile);
+        index.ok_or_else(|| Missing(format!("part for {piece:?}")))
+    }
+
+    fn insert(&mut self, index: usize, part: Part) {
+        self.parts.insert(index, part);
+        if let Some(book) = self.book.as_mut().filter(|book| **book >= index) {
+            *book += 1;
+        }
     }
 
     fn hand(&mut self, arm: &Arm, drawing: Drawing) -> Result<Grasp, Missing> {
@@ -178,26 +236,36 @@ impl Builder<'_> {
         let mirror = -arm.side.sign();
         let place = |point: Vec2| vec2(point.x * mirror, point.y) * scale;
         let (wrist, cuff) = (arm.bones.wrist, arm.bones.cuff);
-        let digits: Vec<_> = (hand.fingers.iter())
-            .map(|finger| Digit {
-                from: place(finger.0),
-                to: place(finger.1),
-                bend: finger.2 * mirror,
-            })
-            .collect();
-        let mut joint = |pivot, bends| self.skeleton.add(Some(wrist), pivot, bends);
-        let joints: Vec<_> = if digits.is_empty() {
-            // A fist only gets a little tighter.
-            let tighter = vec![
-                Follow::turn(Dial::Fold, -0.064 * mirror),
-                Follow::heighten(Dial::Fold, -0.058),
-            ];
-            vec![joint(vec2(0.0, -52.0) * scale, tighter)]
+        let skeleton = &mut self.skeleton;
+        let mut digit = |from: Vec2, to: Vec2, bend: f32, curl: f32| {
+            let (from, to) = (place(from), place(to));
+            let mut joint = |at| skeleton.add(Some(wrist), from.towards(to, at), vec![]);
+            let [bone, ..] = [JOINTS[0], JOINTS[1], JOINTS[2]].map(&mut joint);
+            let bend = bend * mirror;
+            Digit {
+                from,
+                to,
+                bend,
+                curl,
+                bone,
+            }
+        };
+        let digits: Vec<_> = if hand.fingers.is_empty() {
+            // A fist only gets a little tighter, all of it at once.
+            vec![digit(vec2(0.0, -52.0), vec2(0.0, -118.0), -0.064, 0.42)]
         } else {
-            let bend = |digit: &Digit| vec![Follow::turn(Dial::Fold, digit.bend)];
-            digits
-                .iter()
-                .map(|digit| joint(digit.from, bend(digit)))
+            let fingers = hand.fingers.iter().enumerate();
+            fingers
+                .map(|(index, finger)| {
+                    // The little finger bends most, and the thumb least.
+                    let from_thumb = match drawing {
+                        Drawing::Palm => hand.fingers.len() - 1 - index,
+                        Drawing::Point => 1,
+                        _ => index,
+                    };
+                    let curl = 0.59 + 0.09 * from_thumb as f32;
+                    digit(finger.0, finger.1, finger.2, curl)
+                })
                 .collect()
         };
         let weigh = |point: Vec2| {
@@ -206,28 +274,34 @@ impl Builder<'_> {
                 let free = smooth(-31.0, 44.0, up);
                 return vec![(cuff, 1.0 - free), (wrist, free)];
             }
-            if digits.is_empty() {
-                let tight = smooth(44.0, 87.0, up);
-                return vec![(wrist, 1.0 - tight), (joints[0], tight)];
-            }
-            nearest(&digits, &joints, wrist, scale, point)
+            nearest(&digits, wrist, scale, point)
         };
         let grasp = Grasp {
             lean: hand.lean,
             fingers: digits.clone(),
         };
-        let seen = (!arm.other).then(|| shown(drawing.dial(), 0.0, 1.0));
-        let [columns, rows] = if hand.fingers.len() > 1 {
-            [16, 16]
+        let dial = if arm.other {
+            Dial::OtherHand
         } else {
-            [5, 16]
+            Dial::Hand
+        };
+        let this = drawing as usize as f32;
+        let seen = [shown(dial, this - 1.0, this), shown(dial, this + 1.0, this)];
+        let [columns, rows] = match hand.fingers.len() {
+            0 => [5, 16],
+            1 => [12, 28],
+            _ => [20, 28],
         };
         let rect = Rect {
             at: vec2(-tile.size.x / 2.0, HEEL - tile.size.y) * scale,
             size: tile.size * scale,
         };
         let mesh = mirrored(Mesh::grid(rect, columns, rows), mirror);
-        let mut put = |mesh: Mesh, seen: Option<Shown>| {
+        let mut put = |mut mesh: Mesh| {
+            // The heel is hidden in the cuff when the wrist turns.
+            for point in &mut mesh.points {
+                point.x *= 1.0 - 0.25 * smooth(14.0, 39.0, point.y / scale);
+            }
             let part = Part::new(tile, mesh, wrist).bound(weigh).shown(seen);
             self.parts.push(Part {
                 shadow: Some(arm.side),
@@ -235,7 +309,7 @@ impl Builder<'_> {
             });
         };
         let Some(book) = self.book.filter(|_| !hand.thumb.is_empty()) else {
-            put(mesh, seen);
+            put(mesh);
             return Ok(grasp);
         };
         // The book is between the thumb and the other fingers. Only the hand
@@ -246,63 +320,90 @@ impl Builder<'_> {
             [shown(Dial::Book, 0.01, 0.0), shown(Dial::Book, 0.0, 0.01)]
         };
         let [thumb, rest] = split(&hand.thumb, tile.size, rect, mirror);
-        put(thumb, seen);
-        put(rest, seen);
+        put(thumb);
+        put(rest);
         let index = self.parts.len() - 2;
         let mut hidden = self.parts[index].clone();
         self.parts[index].shown.push(front);
         hidden.shown.push(behind);
-        self.parts.insert(book, hidden);
+        self.insert(book, hidden);
         Ok(grasp)
     }
 
     /// The cuff keeps its shape, and the cloth below it gets shorter when the
-    /// arm points towards the viewer. The end at the elbow is round.
-    fn forearm(&mut self, arm: &Arm) -> Result<(), Missing> {
+    /// arm points towards the viewer. The end at the elbow is painted round,
+    /// and stays round.
+    fn forearm(&mut self, arm: &Arm, sleeve: &str) -> Result<f32, Missing> {
         let tile = self.tile("forearm")?;
         let arms = &self.rig.arms;
         let scale = arm.span / DRAWN;
         let wide = tile.size.x * arms.sleeve * scale;
         let length = arm.lower * arm.span;
         let trim = arms.cuff * scale;
-        let (left, right) = arms.edges;
-        let (middle, radius) = (f32::midpoint(left, right), (right - left) / 2.0);
-        let end = |u: f32| {
-            let across = ((u - middle) / radius).abs().min(1.0);
-            let round = (1.0 - across * across).sqrt();
-            length + wide * radius * (0.95 * round - 0.22)
+        let half = (arms.edges.1 - arms.edges.0) / 2.0;
+        let (full, narrow) = arm.rest.cloth;
+        let radius = wide * half * narrow;
+        // The half circle begins this far down in the tile.
+        let end = tile.size.y - tile.size.x * half;
+        let shaft = |y: f32| trim + ramp(arms.cuff, end, y) * (length - trim);
+        let heights = |from: f32, to: f32, rows: usize| {
+            (0..rows).map(move |row| mix(from, to, row as f32 / rows as f32))
         };
-        let rect = Rect {
-            at: vec2(-wide / 2.0, 0.0),
-            size: vec2(wide, tile.size.y),
-        };
-        let mut mesh = Mesh::grid(rect, 20, 24);
-        let mut bindings = Vec::with_capacity(mesh.points.len());
-        for (point, texture) in mesh.points.iter_mut().zip(&mesh.texture) {
-            let end = end(texture.x);
-            let along = ramp(arms.cuff, tile.size.y, point.y);
-            let down = point.y.min(arms.cuff) * scale
-                + along * (length - trim)
-                + along.powi(6) * (end - length);
-            point.y = down;
+        let rows: Vec<_> = heights(0.0, arms.cuff, 5)
+            .map(|y| (y * scale, y))
+            .chain(heights(arms.cuff, end, 16).map(|y| (shaft(y), y)))
+            .chain(heights(end, tile.size.y, 7).map(|y| {
+                let down = ramp(end, tile.size.y, y);
+                (length + down * radius, y)
+            }))
+            .chain([(length + radius, tile.size.y)])
+            .map(|(at, y)| (at, y / tile.size.y))
+            .collect();
+        let mut mesh = Mesh::rows(-wide / 2.0, wide / 2.0, 14, &rows);
+        for point in &mut mesh.points {
+            let along = ramp(trim, length, point.y);
+            let belly = mix(1.0, full, smooth(0.0, 0.36, along));
+            point.x *= mix(belly, narrow, smooth(0.3, 1.0, along));
+        }
+        let flip = if arm.rest.flipped { -1.0 } else { 1.0 };
+        let mesh = mirrored(mesh, -arm.side.sign() * flip);
+        let bones = arm.bones;
+        let part = Part::new(tile, mesh, bones.elbow).bound(|point| {
+            if point.y > length {
+                return vec![(bones.knob, 1.0)];
+            }
             // This way, no row can overtake another when it gets shorter.
-            let short = if down > trim {
-                (ramp(trim, end, down) * end / down).min(1.0)
+            let short = if point.y > trim {
+                ramp(trim, length, point.y) * length / point.y
             } else {
                 0.0
             };
-            bindings.push(vec![
-                (arm.bones.cuff, 1.0 - short),
-                (arm.bones.elbow, short),
-            ]);
-        }
-        let mesh = mirrored(mesh, -arm.side.sign());
-        self.parts.push(Part {
-            bindings,
-            shadow: Some(arm.side),
-            ..Part::new(tile, mesh, arm.bones.elbow)
+            vec![(bones.cuff, 1.0 - short), (bones.elbow, short)]
         });
-        Ok(())
+        let mut front = Part {
+            shadow: Some(arm.side),
+            ..part.clone()
+        };
+        // Where the front of a straight arm begins and ends to be gone
+        let fade = match arm.rest.joint {
+            Joint::Smooth => Some((0.3, 0.93)),
+            Joint::Under => Some((-0.75, -0.35)),
+            Joint::Over => None,
+        };
+        if let Some((from, to)) = fade {
+            let dial = if arm.other {
+                Dial::OtherStraight
+            } else {
+                Dial::Straight
+            };
+            let gone = |point: &Vec2| smooth(from * radius, to * radius, point.y - length);
+            let much = front.mesh.points.iter().map(gone).collect();
+            front.fade = Some(Fade { dial, much });
+            let index = self.find(sleeve)?;
+            self.insert(index, part.shown([shown(dial, 0.0, 0.01)]));
+        }
+        self.parts.push(front);
+        Ok(radius)
     }
 }
 
@@ -354,10 +455,7 @@ fn split(edge: &[Vec2], tile: Vec2, rect: Rect, mirror: f32) -> [Mesh; 2] {
         let mut mesh = Mesh::grid(rect, columns, 32);
         for (point, texture) in mesh.points.iter_mut().zip(&mut mesh.texture) {
             let u = across(texture.x, edge(texture.y));
-            // The heel is hidden in the cuff when the wrist turns.
-            let below = texture.y * tile.y - (tile.y - HEEL);
-            let narrow = 1.0 - 0.25 * smooth(14.0, 39.0, below);
-            point.x = (u - 0.5) * rect.size.x * narrow * mirror;
+            point.x = (u - 0.5) * rect.size.x * mirror;
             texture.x = u;
         }
         mesh
@@ -370,31 +468,59 @@ fn split(edge: &[Vec2], tile: Vec2, rect: Rect, mirror: f32) -> [Mesh; 2] {
 
 /// Fingers can be close to each other, so each point listens to the two that
 /// are next to it.
-fn nearest(digits: &[Digit], joints: &[usize], wrist: usize, scale: f32, point: Vec2) -> Binding {
-    let mut near: Vec<_> = (digits.iter().zip(joints))
-        .map(|(digit, &joint)| {
+fn nearest(digits: &[Digit], wrist: usize, scale: f32, point: Vec2) -> Binding {
+    let mut near: Vec<_> = digits
+        .iter()
+        .map(|digit| {
             let way = digit.to - digit.from;
             let along = ((point - digit.from).dot(way) / way.dot(way)).clamp(0.0, 1.0);
             let off = (point - digit.from - way * along) * (1.0 / scale);
-            (off.dot(off), joint, smooth(0.0, 0.65, along))
+            (off.dot(off), digit.bone, along)
         })
         .collect();
     near.sort_by(|a, b| a.0.total_cmp(&b.0));
-    let (distance, joint, weight) = near[0];
-    let Some(&(further, other, less)) = near.get(1) else {
-        return vec![(wrist, 1.0 - weight), (joint, weight)];
-    };
-    let share = (distance + 12.0) / (distance + further + 24.0);
-    let (weight, less) = (weight * (1.0 - share), less * share);
-    vec![(wrist, 1.0 - weight - less), (joint, weight), (other, less)]
+    near.truncate(2);
+    // Only half of what is between two fingers belongs to either of them.
+    let all: f32 = near.iter().map(|&(off, ..)| 1.0 / (off + 12.0)).sum();
+    let mut binding = Vec::with_capacity(8);
+    for (off, bone, along) in near {
+        let share = 1.0 / (off + 12.0) / all;
+        let begins = |joint: f32, soft: f32| smooth(joint - soft, joint + soft, along);
+        let reached = [
+            1.0,
+            begins(0.12, 0.12),
+            begins(JOINTS[1], 0.12),
+            begins(JOINTS[2], 0.12),
+            0.0,
+        ];
+        let bones = [wrist, bone, bone + 1, bone + 2];
+        let links = bones.into_iter().zip(reached.windows(2));
+        binding.extend(links.map(|(bone, part)| (bone, share * (part[0] - part[1]))));
+    }
+    binding
 }
 
-/// Bends the fingers, after the wrists are placed.
-pub fn bend(skeleton: &mut Skeleton, arms: &[Arm], dials: &Dials) {
-    let Some(first) = arms.first() else { return };
-    for bone in first.bones.wrist..skeleton.bones.len() {
-        if skeleton.bones[bone].parent.is_some() {
-            skeleton.follow(bone..bone + 1, dials);
+impl Arm {
+    /// How far the fingers are bent. A hand that rests has a way of its own.
+    pub fn fold(&self, pose: &ArmPose, dials: &Dials) -> f32 {
+        mix(
+            self.rest.hand.1,
+            dials[Dial::Fold],
+            smooth(0.0, 0.31, pose.lift),
+        )
+    }
+
+    /// Bends the fingers, after the wrist is placed.
+    pub fn curl(&self, skeleton: &mut Skeleton, pose: &ArmPose, dials: &Dials) {
+        let wrist = skeleton.worlds[self.bones.wrist];
+        let fold = self.fold(pose, dials);
+        for digit in &self.grasps[pose.seen() as usize].fingers {
+            let straight = JOINTS.map(|joint| digit.from.towards(digit.to, joint));
+            let bent = digit.bent(fold);
+            for (link, (from, to)) in straight.windows(2).zip(bent.windows(2)).enumerate() {
+                let turned = Affine::lay([from[0], from[1]], [to[0], to[1]], 1.0);
+                skeleton.worlds[digit.bone + link] = wrist.after(&turned);
+            }
         }
     }
 }

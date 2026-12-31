@@ -5,7 +5,7 @@ use tsify::Tsify;
 
 use crate::{
     acting::{Acting, Cue, Library},
-    arm::{self, Arm},
+    arm::Arm,
     body::{Builder, Missing},
     book::Page,
     dial::{Dial, Drawing as Hand, Face},
@@ -27,6 +27,13 @@ pub struct Host {
     pub rig: Rig,
     pub acting: Acting,
 }
+
+/// Which drawing of a hand can be seen, and how straight the arm is: first for
+/// the one that is used
+const ARMS: [[Dial; 2]; 2] = [
+    [Dial::Hand, Dial::Straight],
+    [Dial::OtherHand, Dial::OtherStraight],
+];
 
 /// After a longer gap, time only goes on by this much, in seconds.
 const GAP: f32 = 0.1;
@@ -64,7 +71,6 @@ impl Puppet {
             acting,
         } = host;
         let mut builder = Builder::body(rig, sheets, acting.side)?;
-        builder.lengthen();
         let foot = builder.foot()?;
         builder.face()?;
         let mut takes = acting.idles.iter().chain([&acting.win]);
@@ -195,14 +201,17 @@ impl Puppet {
     }
 
     fn draw(&mut self) {
-        let dials = self.performer.dials;
+        let mut dials = self.performer.dials;
         if let Some(page) = &self.page {
             page.turn(&mut self.skeleton, &dials);
         }
-        for (arm, pose) in self.arms.iter().zip(&self.performer.hands.poses) {
-            arm.reach(&mut self.skeleton, &self.reach, pose, &dials);
+        let arms = self.arms.iter().zip(&self.performer.hands.poses);
+        for ((arm, pose), [hand, straight]) in arms.zip(ARMS) {
+            let skeleton = &mut self.skeleton;
+            dials[straight] = arm.reach(skeleton, &self.reach, pose, &dials);
+            dials[hand] = pose.seen() as usize as f32;
+            arm.curl(skeleton, pose, &dials);
         }
-        arm::bend(&mut self.skeleton, &self.arms, &dials);
         self.drawing.begin();
         self.show_props(true);
         self.drawing.host(&self.skeleton, &dials, self.bottom);

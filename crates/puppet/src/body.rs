@@ -366,42 +366,6 @@ impl<'a> Builder<'a> {
             to: lock.tip.y,
         })
     }
-
-    /// Makes everything longer that ends before the picture does.
-    pub fn lengthen(&mut self) {
-        let Some((from, to, more)) = self.rig.body.hem else {
-            return;
-        };
-        let longer = |point: &mut Vec2| point.y += (point.y - from).max(0.0) * more / (to - from);
-        for part in &mut self.parts {
-            // A stiff piece bends where it begins to get longer.
-            if let [(top, _), (bottom, _)] = part.mesh.heights()[..]
-                && top < from
-                && bottom > from
-            {
-                let rows = [
-                    (top, 0.0),
-                    (from, (from - top) / (bottom - top)),
-                    (bottom, 1.0),
-                ];
-                let [left, right] = [part.mesh.points[0].x, part.mesh.points[1].x];
-                part.mesh = Mesh::rows(left, right, 1, &rows);
-            }
-            part.mesh.points.iter_mut().for_each(longer);
-        }
-        for bone in &mut self.skeleton.bones {
-            let tip = bone.hang.as_ref().map(|hang| bone.pivot + hang.lever());
-            longer(&mut bone.pivot);
-            if let (Some(hang), Some(mut tip)) = (&mut bone.hang, tip) {
-                longer(&mut tip);
-                hang.fit(tip - bone.pivot);
-            }
-        }
-        for mark in self.skeleton.marks.values_mut() {
-            longer(&mut mark.pivot);
-            longer(&mut mark.tip);
-        }
-    }
 }
 
 /// The lock that some part of a lock belongs to

@@ -118,6 +118,21 @@ impl Affine {
         self.x.y.atan2(self.x.x)
     }
 
+    /// Lays one line on another. Whatever is drawn along it gets as much longer
+    /// as the line does, but only `breadth` times as wide.
+    pub fn lay([from, to]: [Vec2; 2], [start, end]: [Vec2; 2], breadth: f32) -> Self {
+        let (old, new) = (to - from, end - start);
+        let along = new * (1.0 / old.dot(old));
+        let across = vec2(-new.y, new.x) * (breadth / (old.length() * new.length()));
+        let x = along * old.x - across * old.y;
+        let y = along * old.y + across * old.x;
+        Self {
+            x,
+            y,
+            origin: start - x * from.x - y * from.y,
+        }
+    }
+
     /// Turns and stretches around `pivot`, which ends up at `place`. Both are
     /// before this map.
     #[must_use]
@@ -247,6 +262,19 @@ mod tests {
         let child = parent.around(pivot, pivot, 1.3, vec2(2.0, 0.5));
         assert!((child.apply(pivot) - parent.apply(pivot)).length() < 1e-4);
         assert!((parent.angle() - 0.7).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_line_lies_on_another_and_keeps_its_sides() {
+        let line = [vec2(1.0, 2.0), vec2(4.0, 6.0)];
+        let place = [vec2(10.0, 0.0), vec2(10.0, 3.0)];
+        let laid = Affine::lay(line, place, 0.5);
+        for (point, end) in line.into_iter().zip(place) {
+            assert!((laid.apply(point) - end).length() < 1e-4);
+        }
+        // Two units beside the line, on the side to which its left turns
+        let beside = laid.apply(line[0] + vec2(-0.8, 0.6) * 2.0) - place[0];
+        assert!((beside - vec2(-1.0, 0.0)).length() < 1e-4);
     }
 
     #[test]

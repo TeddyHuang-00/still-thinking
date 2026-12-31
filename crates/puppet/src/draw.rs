@@ -4,7 +4,7 @@
 use crate::{
     dial::Dials,
     math::{Rect, Side, Vec2, vec2},
-    mesh::{Form, Mask, Part, Shown, Source},
+    mesh::{Fade, Form, Mask, Part, Shown, Source},
     skeleton::Skeleton,
 };
 
@@ -53,6 +53,7 @@ struct Piece {
     shadow: Option<Side>,
     shown: Vec<Shown>,
     forms: Vec<Form>,
+    fade: Option<Fade>,
     points: Vec<Vec2>,
     /// The only bone, or for each point how many bones there are
     bone: usize,
@@ -83,6 +84,7 @@ impl Piece {
             shadow: part.shadow,
             shown: part.shown,
             forms: part.forms,
+            fade: part.fade,
             points: part.mesh.points,
             bone: part.bone,
             counts,
@@ -102,6 +104,10 @@ impl Piece {
             .iter()
             .filter_map(|form| form.now(dials))
             .collect();
+        let fade = self
+            .fade
+            .as_ref()
+            .map(|fade| (dials[fade.dial], &fade.much));
         let mut links = self.links.as_slice();
         for (index, (&point, vertex)) in self.points.iter().zip(vertices).enumerate() {
             let down: f32 = forms
@@ -119,9 +125,11 @@ impl Piece {
                 skeleton.worlds[self.bone].apply(point)
             };
             top = top.min(at.y);
+            // Nothing is drawn next to a point that is gone for good.
+            let gone = fade.map_or(0.0, |(much, points)| (much * points[index]).min(0.998));
             *vertex = Vertex {
                 at: [at.x, at.y],
-                alpha: self.alpha,
+                alpha: self.alpha * (1.0 - gone),
             };
         }
         top
@@ -218,10 +226,11 @@ impl Drawing {
             piece.alpha = piece.shown.iter().map(|shown| shown.now(dials)).product();
             let range = piece.vertex..piece.vertex + piece.points.len();
             let vertices = &mut self.vertices[range];
-            if piece.alpha > 0.0 && piece.pose(skeleton, dials, vertices) >= bottom {
+            let posed = piece.alpha > 0.0;
+            if posed && piece.pose(skeleton, dials, vertices) >= bottom {
                 piece.alpha = 0.0;
             }
-            if piece.alpha <= 0.0 && before > 0.0 {
+            if piece.alpha <= 0.0 && (posed || before > 0.0) {
                 vertices.fill(Vertex::default());
             }
         }

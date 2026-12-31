@@ -140,6 +140,14 @@ impl Shown {
     }
 }
 
+/// Lets some points of a part disappear when a dial is turned.
+#[derive(Clone, Debug)]
+pub struct Fade {
+    pub dial: Dial,
+    /// How far each point is gone when the dial is at 1
+    pub much: Vec<f32>,
+}
+
 /// Which picture a tile is in
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Source {
@@ -168,6 +176,7 @@ pub struct Part {
     pub forms: Vec<Form>,
     /// It can be seen as far as all of these allow.
     pub shown: Vec<Shown>,
+    pub fade: Option<Fade>,
     pub mask: Mask,
     /// Where the shadow falls that it casts on everything behind it
     pub shadow: Option<Side>,
@@ -183,6 +192,7 @@ impl Part {
             bindings: Vec::new(),
             forms: Vec::new(),
             shown: Vec::new(),
+            fade: None,
             mask: Mask::None,
             shadow: None,
         }

@@ -78,11 +78,13 @@ pub enum Dial {
     MouthShy,
     MouthPout,
     MouthSerious,
-    // The drawings of a hand, in the order of `Drawing`
-    Palm,
-    Knuckles,
-    Point,
-    Fist,
+    // The arm that is used, and the other one
+    /// Which drawing of the hand can be seen, in the order of `Drawing`
+    Hand,
+    OtherHand,
+    /// Whether upper arm and forearm go the same way.
+    Straight,
+    OtherStraight,
     // A book to read
     Book,
     Page,
@@ -183,13 +185,4 @@ pub enum Drawing {
 
 impl Drawing {
     pub const ALL: [Self; 4] = [Self::Palm, Self::Knuckles, Self::Point, Self::Fist];
-
-    pub const fn dial(self) -> Dial {
-        match self {
-            Self::Palm => Dial::Palm,
-            Self::Knuckles => Dial::Knuckles,
-            Self::Point => Dial::Point,
-            Self::Fist => Dial::Fist,
-        }
-    }
 }

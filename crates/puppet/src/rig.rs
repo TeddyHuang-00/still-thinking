@@ -56,10 +56,6 @@ pub struct Body {
     pub temples: Pair<Vec2>,
     /// Thick hair is heavy and stiff.
     pub hair: f32,
-    /// `[from, to, more]`: makes clothes longer that end too early.
-    #[serde(default)]
-    #[tsify(optional)]
-    pub hem: Option<(f32, f32, f32)>,
 }
 
 /// Something that was cut out of the drawing. Its tile has the same name.
@@ -190,7 +186,9 @@ pub struct Arms {
     pub cuff: f32,
     /// Where its left and right edges are at the elbow, from 0 to 1
     pub edges: (f32, f32),
-    pub drape: Drape,
+    /// How far below the shoulder a sleeve begins to follow the arm
+    pub drop: f32,
+    pub rest: Pair<Rest>,
     #[tsify(type = "Record<Drawing, Hand>")]
     pub hands: HashMap<Drawing, Hand>,
     /// Whether a finger touches the cheek while thinking.
@@ -199,21 +197,51 @@ pub struct Arms {
     pub cheek: bool,
 }
 
-/// How a sleeve hangs from the shoulder: how far down it doesn't bend, how far
-/// out the middle of its end is, and how wide the end is when raised.
+/// An arm at rest, and what it takes to dress it. Angles are in degrees.
 #[derive(Clone, Copy, Debug, Deserialize, Tsify)]
 #[serde(rename_all = "camelCase")]
-pub struct Drape {
-    pub drop: f32,
-    pub out: f32,
-    pub width: f32,
+pub struct Rest {
+    /// How far each half points outwards, and towards the viewer.
+    pub upper: (f32, f32),
+    pub lower: (f32, f32),
+    /// How far the middle finger points outwards, and how far all of them are
+    /// bent
+    pub hand: (f32, f32),
+    /// How far outside of the shoulder the middle of the painted sleeve ends
+    pub hem: f32,
+    /// How much wider than painted the sleeve is along the arm, and at its end
+    pub sleeve: (f32, f32),
+    /// The same for the forearm: above its cuff, and at the elbow
+    pub cloth: (f32, f32),
+    #[serde(default)]
+    #[tsify(optional)]
+    pub joint: Joint,
+    /// Whether what is painted on the forearm belongs on its other edge.
+    #[serde(default)]
+    #[tsify(optional)]
+    pub flipped: bool,
+}
+
+/// What can be seen of the elbow when the arm is straight. When it is bent, the
+/// forearm is always in front.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Tsify)]
+#[serde(rename_all = "camelCase")]
+pub enum Joint {
+    /// Nothing, because it is all one garment.
+    #[default]
+    Smooth,
+    /// The forearm comes out of the sleeve.
+    Under,
+    /// The forearm begins on top of the sleeve.
+    Over,
 }
 
 /// Measured in its tile, for a left hand
 #[derive(Clone, Debug, Default, Deserialize, Tsify)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Hand {
-    /// The thumb comes last. A fist has none.
+    /// From the left to the right, so the thumb is the last one of a palm and
+    /// the first one of a back. A fist has none.
     pub fingers: Vec<Finger>,
     /// How far the drawing leans from the axis of the arm.
     #[tsify(optional)]
