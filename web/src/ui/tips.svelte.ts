@@ -16,6 +16,9 @@ const uses: Partial<Record<Upgrade, string>> = {
   plug: 'plug',
   surge: 'surge',
   queue: 'queue',
+  passwordFill: 'fill',
+  reversiUndo: 'undo',
+  lifeMemory: 'again',
 }
 
 /** One tip at a time, about the newest tool. */

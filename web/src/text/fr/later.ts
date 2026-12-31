@@ -281,11 +281,23 @@ const words: Later = {
     tied: 'liée à une autre',
   },
   password: {
-    thinking: (left) =>
-      left === 1 ? 'Plus qu’un seul code possible' : `Encore ${count(left)} codes possibles`,
+    pick: (empty, slots) =>
+      empty === slots
+        ? `Choisis ${slots} jeux différents, un par case`
+        : empty === 1
+          ? 'Choisis encore un jeu'
+          : `Choisis encore ${empty} jeux`,
+    ready: 'C’est peut-être ça. Essaie !',
+    waiting: (games) =>
+      games.length > 2
+        ? `${games.length} jeux doivent encore gagner une grille`
+        : `Il manque encore une grille gagnée : ${games.join(' et ')}`,
+    answer: (right, near) =>
+      right + near === 0
+        ? 'Aucun n’y figure. Ça aide aussi.'
+        : `${right} à la bonne place, ${near} à la mauvaise`,
     takes: (slots) => `Il faut ${slots} jeux différents.`,
     tried: 'Celui-là, tu l’as déjà essayé.',
-    trying: (won, of) => `${won} grilles gagnées sur ${of}`,
     opened: (guesses) =>
       guesses === 1
         ? 'Ouverte du premier coup. Le talent, rien d’autre !'
@@ -295,6 +307,8 @@ const words: Later = {
     next: 'Autre serrure',
     slots: 'Ton essai',
     slot: (number, game) => `Case ${number} : ${game}`,
+    sticky: (number, game) => `Case ${number} : ${game}, dit le pense-bête`,
+    out: (game, slot) => `${game}, pas dans la case ${slot}`,
     empty: 'vide',
     help: (game) => `${game}, encore en jeu. Aller aider`,
     won: (game) => `${game}, gagné`,
@@ -302,6 +316,18 @@ const words: Later = {
     past: 'Essais précédents',
     guess: (games, right, near) =>
       `${games.join(', ')} : ${right} à la bonne place, ${near} à la mauvaise`,
+    legend: { right: 'bonne place', near: 'mauvaise place' },
+    fill: 'Remplir',
+    left: (codes) => ({
+      label: codes === 1 ? 'Encore 1 code' : `Encore ${count(codes)} codes`,
+      about:
+        'Autant d’ordres collent à tout ce que la serrure a dit jusqu’ici. L’un d’eux est le bon.',
+    }),
+    inside: (moves) => ({
+      label: `Derrière : ${count(moves)} coups`,
+      about:
+        'Si ton prochain essai ouvre la serrure, chaque agent de ses jeux joue autant de coups d’un seul trait.',
+    }),
     breaker: 'Décodeur',
     skills: {
       careless: 'Se souvient de ses deux derniers essais. Étudier les sudokus l’aiderait.',
@@ -319,22 +345,6 @@ const words: Later = {
         'Ouvre une serrure avant que le décodeur n’essaie quoi que ce soit, et il y a quatre fois plus derrière.',
     },
     behind: 'Derrière la serrure',
-    files: 'Fichiers',
-    skies: {
-      clear: 'ciel clair',
-      cloudy: 'nuageux',
-      lightRain: 'pluie fine',
-      rain: 'pluie',
-      storm: 'orage',
-      fog: 'brouillard',
-      wind: 'vent fort',
-      snow: 'neige',
-    },
-    file: (degrees, sky, read) => `06:00. ${degrees}°, ${sky}. Lu à ${read}.`,
-    more: (locks) =>
-      locks === 1
-        ? 'Un autre attend derrière la prochaine serrure.'
-        : `Encore ${count(locks)} serrures avant le suivant.`,
     wants: {
       playing: 'Le mot de passe attend cette grille',
       won: 'Le mot de passe a sa grille d’ici',
@@ -353,6 +363,8 @@ const words: Later = {
     drawn: (each) => `${each} partout. Match nul, et personne n’est vexé.`,
     stamps: { won: 'Gagné', lost: 'Perdu', drawn: 'Match nul' },
     next: 'Autre plateau',
+    undo: (left) => `Annuler (${left})`,
+    hinted: (square) => `${square}, cette version jouerait ici`,
     you: 'ton pion',
     them: 'pion adverse',
     empty: 'vide',

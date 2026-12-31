@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import type { ClassValue } from 'svelte/elements'
   import { on } from 'svelte/events'
   import { engine } from '../../engine/client.svelte'
   import { folders } from '../../shell/folders'
@@ -25,7 +26,7 @@
     notes,
     bots,
     shop,
-    found,
+    company,
   }: DeskProps = $props()
 
   type Pane = 'controls' | 'agents' | 'notes' | 'shop'
@@ -38,7 +39,7 @@
     })
 </script>
 
-{#snippet pane(view: Pane, content: Snippet, more?: string, title?: string)}
+{#snippet pane(view: Pane, content: Snippet, more?: ClassValue, title?: string)}
   <div class={['pane', view, more, { folded: !views.isOpen(view) }]}>
     <Fold {view} inIslands={view === 'shop' ? 'plugins' : view} {title} />
     <div class="in">{@render content()}</div>
@@ -71,10 +72,10 @@
   </div>
   <div class="aux">
     {@render pane('controls', controls)}
-    {@render pane('agents', bots, plugged ? 'plugged' : '')}
+    {@render pane('agents', bots, { plugged, titled: company }, company)}
     {@render pane('notes', notes)}
   </div>
-  {@render pane('shop', shop, found && 'titled', found)}
+  {@render pane('shop', shop)}
 </section>
 
 <style>

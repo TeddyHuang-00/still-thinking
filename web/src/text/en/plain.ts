@@ -130,6 +130,12 @@ const words: Plain = {
         hookGain: { effect: multiplies('for every routine') },
         hookRelay: { name: 'Domino effect' },
         mainStrength: { name: 'Teamwork' },
+        reversiDesk: { effect: () => 'Pays in what the last round made' },
+        reversiHint: { effect: () => 'Shows where your robot would go' },
+        reversiCorner: {
+          tip: 'Nobody can ever turn over a corner. The robot from last round calls it cheating. You call it experience.',
+        },
+        reversiHelper: { effect: () => 'Your robot plays by itself' },
       },
     },
     bots: {
@@ -179,6 +185,7 @@ const words: Plain = {
   },
   later: {
     reversi: {
+      hinted: (square) => `${square}, as your robot would`,
       duel: (version) =>
         `The robot from round ${version} plays the one from round ${version - 1}. Join in any time.`,
     },

@@ -272,11 +272,23 @@ const words: Later = {
     tied: 'atada a otra',
   },
   password: {
-    thinking: (left) =>
-      left === 1 ? 'Solo queda 1 código posible' : `Quedan ${count(left)} códigos posibles`,
+    pick: (empty, slots) =>
+      empty === slots
+        ? `Elige ${slots} juegos distintos, uno para cada hueco`
+        : empty === 1
+          ? 'Elige un juego más'
+          : `Elige ${empty} juegos más`,
+    ready: 'Puede que sea este. ¡Prueba!',
+    waiting: (games) =>
+      games.length > 2
+        ? `A ${games.length} juegos les falta ganar un tablero`
+        : `Falta que ganen un tablero: ${games.join(' y ')}`,
+    answer: (right, near) =>
+      right + near === 0
+        ? 'No sale ninguno. Eso también ayuda.'
+        : `${right} en su sitio, ${near} en el equivocado`,
     takes: (slots) => `Hacen falta ${slots} juegos distintos.`,
     tried: 'Ese ya lo has probado.',
-    trying: (won, of) => `${won} de ${of} tableros ganados`,
     opened: (guesses) =>
       guesses === 1 ? 'Abierta al primer intento. ¡Pura maña!' : `¡Abierta en ${guesses} intentos!`,
     stamp: 'Abierta',
@@ -284,6 +296,8 @@ const words: Later = {
     next: 'Otra cerradura',
     slots: 'Tu intento',
     slot: (number, game) => `Hueco ${number}: ${game}`,
+    sticky: (number, game) => `Hueco ${number}: ${game}, lo dice la nota adhesiva`,
+    out: (game, slot) => `${game}, no va en el hueco ${slot}`,
     empty: 'vacío',
     help: (game) => `${game}, aún en juego. Ir a ayudar`,
     won: (game) => `${game}, ganado`,
@@ -291,6 +305,18 @@ const words: Later = {
     past: 'Intentos anteriores',
     guess: (games, right, near) =>
       `${games.join(', ')}: ${right} en su sitio, ${near} fuera de sitio`,
+    legend: { right: 'sitio correcto', near: 'sitio equivocado' },
+    fill: 'Autorrelleno',
+    left: (codes) => ({
+      label: codes === 1 ? 'Queda 1 código' : `Quedan ${count(codes)} códigos`,
+      about:
+        'Tantos órdenes encajan con todo lo que ha dicho la cerradura hasta ahora. Uno de ellos es el bueno.',
+    }),
+    inside: (moves) => ({
+      label: `Dentro: ${count(moves)} jugadas`,
+      about:
+        'Si tu próximo intento abre la cerradura, cada agente de sus juegos hace de golpe todas estas jugadas.',
+    }),
     breaker: 'Descifrador',
     skills: {
       careless: 'Recuerda sus dos últimos intentos. Investigar sudokus le vendría bien.',
@@ -308,22 +334,6 @@ const words: Later = {
         'Abre una cerradura antes de que el descifrador pruebe nada y habrá cuatro veces más detrás.',
     },
     behind: 'Tras la cerradura',
-    files: 'Archivos',
-    skies: {
-      clear: 'despejado',
-      cloudy: 'nublado',
-      lightRain: 'llovizna',
-      rain: 'lluvia',
-      storm: 'tormenta',
-      fog: 'niebla',
-      wind: 'viento fuerte',
-      snow: 'nieve',
-    },
-    file: (degrees, sky, read) => `06:00. ${degrees}°, ${sky}. Leído a las ${read}.`,
-    more: (locks) =>
-      locks === 1
-        ? 'Hay otro tras la próxima cerradura.'
-        : `Faltan ${count(locks)} cerraduras para el siguiente.`,
     wants: {
       playing: 'La contraseña espera este tablero',
       won: 'La contraseña ya tiene su tablero de aquí',
@@ -341,6 +351,8 @@ const words: Later = {
     drawn: (each) => `${each} a ${each}. Empate, y todos tan contentos.`,
     stamps: { won: 'Victoria', lost: 'Derrota', drawn: 'Empate' },
     next: 'Otro tablero',
+    undo: (left) => `Deshacer (${left})`,
+    hinted: (square) => `${square}, aquí jugaría esta versión`,
     you: 'ficha tuya',
     them: 'ficha suya',
     empty: 'vacía',

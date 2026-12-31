@@ -242,10 +242,21 @@ const words: Later = {
     tied: 'ほかの矢印とひと組',
   },
   password: {
-    thinking: (left) => (left === 1 ? '残る可能性はひとつ' : `可能性はあと${count(left)}通り`),
+    pick: (empty, slots) =>
+      empty === slots
+        ? `ちがうゲームを${slots}つ、1枠に1つずつ選びましょう`
+        : `あと${empty}つ選びましょう`,
+    ready: 'これかもしれません。試してみましょう！',
+    waiting: (games) =>
+      games.length > 2
+        ? `あと${games.length}つのゲームの一勝待ち`
+        : `${games.join('と')}の一勝待ち`,
+    answer: (right, near) =>
+      right + near === 0
+        ? 'どれも入っていません。それも手がかりです。'
+        : `場所も正解が${right}つ、場所ちがいが${near}つ`,
     takes: (slots) => `ちがうゲームが${slots}個いります。`,
     tried: 'それはもう試しました。',
-    trying: (won, of) => `${of}面のうち${won}面で勝利`,
     opened: (guesses) =>
       guesses === 1 ? '1回で開きました。実力です！' : `${guesses}回で開きました！`,
     stamp: '解錠',
@@ -253,16 +264,28 @@ const words: Later = {
     next: '次の錠',
     slots: '今回の予想',
     slot: (number, game) => `枠${number}：${game}`,
+    sticky: (number, game) => `枠${number}：${game}、と付箋にある`,
+    out: (game, slot) => `${game}、枠${slot}ではない`,
     empty: '空',
     help: (game) => `${game}、まだ対戦中。手伝いに行く`,
     won: (game) => `${game}、勝利`,
     shelf: 'ゲーム',
     past: 'これまでの予想',
     guess: (games, right, near) => `${games.join('、')}：場所も正解${right}、場所ちがい${near}`,
+    legend: { right: '場所も正解', near: '場所がちがう' },
+    fill: '自動入力',
+    left: (codes) => ({
+      label: `残り${count(codes)}通り`,
+      about: 'これまでに錠が言ったことと合う並びの数です。そのうちの1つが正解です。',
+    }),
+    inside: (moves) => ({
+      label: `錠の中：${count(moves)}手`,
+      about: '次の一回で開けば、そのゲームのエージェントがそれぞれ、これだけの手を一気に進めます。',
+    }),
     breaker: '解読係',
     skills: {
-      careless: '覚えているのは直前の2回だけ。数独の研究が効きます。',
-      careful: 'すべての予想を覚えています。数独の研究で先も読めます。',
+      careless: '覚えているのは直前の2回だけ。ナンプレの研究が効きます。',
+      careful: 'すべての予想を覚えています。ナンプレの研究で先も読めます。',
       clever: 'すべての予想を覚えていて、先も読みます。',
     },
     par: (guesses) => ({
@@ -274,20 +297,6 @@ const words: Later = {
       about: '解読係が何も試さないうちに開けると、中身は4倍です。',
     },
     behind: '錠の中身',
-    files: 'ファイル',
-    skies: {
-      clear: '晴れ',
-      cloudy: 'くもり',
-      lightRain: '小雨',
-      rain: '雨',
-      storm: '雷雨',
-      fog: '霧',
-      wind: '強風',
-      snow: '雪',
-    },
-    file: (degrees, sky, read) => `06:00、${degrees}°、${sky}。${read} 既読。`,
-    more: (locks) =>
-      locks === 1 ? '次の錠の中にもう1通。' : `あと${count(locks)}個開けると、もう1通。`,
     wants: {
       playing: 'パスワードがこの盤面を待っています',
       won: 'ここの一勝はパスワードに届きました',
@@ -305,6 +314,8 @@ const words: Later = {
     drawn: (each) => `${each}対${each}。仲よく引き分けです。`,
     stamps: { won: '勝ち', lost: '負け', drawn: '引き分け' },
     next: '次の対局',
+    undo: (left) => `待った（${left}）`,
+    hinted: (square) => `${square}、このバージョンならここ`,
     you: '自分の石',
     them: '相手の石',
     empty: '空き',

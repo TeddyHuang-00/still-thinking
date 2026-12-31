@@ -8,9 +8,11 @@
   import HowTo from './HowTo.svelte'
   import { shortcut } from './keys'
   import { met } from './memory'
+  import Shop from './Shop.svelte'
+  import Tip from './Tip.svelte'
   import UsualDesk from './UsualDesk.svelte'
 
-  /** The desk of a game that makes nothing, so there is nothing to sell and nobody to hire. */
+  /** The desk of a game that makes nothing, so there is nobody to hire. */
   interface Props {
     game: Guest
     /** Of the board, counted from the first one ever. */
@@ -24,9 +26,9 @@
     chips?: { label: string; about: string }[]
     /** What can be switched here. */
     switches: Snippet
-    /** What the player has found, where others have their shop, and what that is called. */
-    found: Snippet
-    finds: string
+    /** Who else there is, where others have their bots, and what that is called. */
+    others?: Snippet
+    company?: string
   }
 
   let {
@@ -38,8 +40,8 @@
     lesson,
     chips = [],
     switches,
-    found,
-    finds,
+    others = nobody,
+    company,
   }: Props = $props()
 
   const id = $props.id()
@@ -57,11 +59,14 @@
 <svelte:window onkeydown={(event) => shortcut(event) === '?' && (learning = true)} />
 
 {#snippet aside()}
+  <Tip {game} />
   {@render switches()}
   <Chips chips={notes} label={text.games[game]} />
 {/snippet}
 
 {#snippet nobody()}{/snippet}
+
+{#snippet shop()}<Shop {game} />{/snippet}
 
 <div class="desk">
   <Layout
@@ -77,9 +82,9 @@
     board={surface}
     {controls}
     notes={aside}
-    bots={nobody}
-    shop={found}
-    found={finds}
+    bots={others}
+    {shop}
+    {company}
   />
 </div>
 

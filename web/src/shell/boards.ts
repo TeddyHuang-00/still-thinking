@@ -665,7 +665,10 @@ function password(): Command[] {
   /** Nothing can be moved then. */
   const settled = () => {
     if (view.prize) refuse(say.over)
-    if (view.won) refuse(words.trying(view.won.filter(Boolean).length, view.won.length))
+    if (view.won) {
+      const playing = view.slots.flatMap((game, at) => (view.won![at] ? [] : [text.games[game!]]))
+      refuse(words.waiting(playing))
+    }
   }
   return [
     {
@@ -687,8 +690,13 @@ function password(): Command[] {
         }
         if (view.guesses.some(({ games }) => games.join() === guess.join())) refuse(words.tried)
         if (all.length > 0) {
-          view.slots.forEach((_, at) => put(at, null))
-          guess.forEach((game, at) => put(at, game))
+          // What is on the note stays, or else this isn't what was meant.
+          if (view.sticky !== null && guess[view.sticky] !== view.slots[view.sticky]) {
+            refuse(words.sticky(view.sticky + 1, text.games[view.slots[view.sticky]!]))
+          }
+          const free = view.slots.flatMap((_, at) => (at === view.sticky ? [] : [at]))
+          free.forEach((at) => put(at, null))
+          free.forEach((at) => put(at, guess[at]!))
         }
         engine.act({ password: 'try' })
       },
@@ -706,7 +714,23 @@ function password(): Command[] {
         if (!view.slots[at] && view.slots[at] !== null) {
           refuse(say.oneOf(view.slots.map((_, at) => `${at + 1}`)))
         }
-        put(at, pick(word))
+        const game = pick(word)
+        const noted = view.sticky === null ? null : view.slots[view.sticky]
+        if (at === view.sticky || (game && game === noted)) {
+          refuse(words.sticky(view.sticky! + 1, text.games[noted!]))
+        }
+        put(at, game)
+      },
+    },
+    {
+      name: 'fill',
+      also: ['autofill'],
+      about: say.about.autofill,
+      known: () => view.canFill,
+      run: () => {
+        settled()
+        if (!view.canFill) refuse(say.notYet)
+        engine.act({ password: 'fill' })
       },
     },
     {
@@ -720,26 +744,28 @@ function password(): Command[] {
       'codebreaker',
       ['breaker', 'copilot', 'helper'],
       say.about.codebreaker,
-      () => view.alone,
+      view.alone,
       (alone) => engine.act({ password: { alone } }),
     ),
   ]
 }
 
-/** Switches something on or off, whichever it isn't. */
+/** Switches somebody on or off, whichever they aren't, once they are there. */
 const switched = (
   name: string,
   also: string[],
   about: string,
-  on: () => boolean,
+  on: boolean | null,
   turn: (on: boolean) => void,
 ): Command => ({
   name,
   also,
   about,
+  known: () => on !== null,
   complete: () => ['on', 'off'],
   run: ([word]) => {
-    const next = word === undefined ? !on() : word === 'on'
+    if (on === null) refuse(say.notYet)
+    const next = word === undefined ? !on : word === 'on'
     turn(next)
     return next ? say.on : say.off
   },
@@ -773,12 +799,15 @@ function reversi(): Command[] {
       known: () => view.turn === null,
       run: () => (view.turn ? refuse(say.notYet) : engine.act({ reversi: 'next' })),
     },
-    switched(
-      'autoplay',
-      ['auto', 'copilot', 'helper'],
-      say.about.autoplay,
-      () => view.alone,
-      (alone) => engine.act({ reversi: { alone } }),
+    {
+      name: 'undo',
+      also: ['back'],
+      about: say.about.undo,
+      known: () => view.canUndo,
+      run: () => (view.canUndo ? engine.act({ reversi: 'undo' }) : refuse(say.notYet)),
+    },
+    switched('autoplay', ['auto', 'copilot', 'helper'], say.about.autoplay, view.alone, (alone) =>
+      engine.act({ reversi: { alone } }),
     ),
   ]
 }
@@ -789,7 +818,6 @@ function life(): Command[] {
   const edge = (view.width - view.plot) / 2
   const plot = { width: view.plot, height: view.plot }
   const alive = view.cells.filter(Boolean).length
-  const atWork = view.crew.some((cells) => cells > 0)
   const play = (move: LifeMove) => engine.act({ life: move })
   return [
     {
@@ -834,8 +862,8 @@ function life(): Command[] {
       name: 'replant',
       also: ['again'],
       about: say.about.replant,
-      known: () => atWork,
-      run: () => (atWork ? play('again') : refuse(later.life.nobody)),
+      known: () => view.canRepeat,
+      run: () => (view.canRepeat ? play('again') : refuse(say.notYet)),
     },
     {
       name: 'hire',
@@ -843,12 +871,8 @@ function life(): Command[] {
       known: () => view.step === view.steps,
       run: () => (view.step === view.steps ? play('hire') : refuse(say.notYet)),
     },
-    switched(
-      'gardener',
-      ['auto', 'copilot', 'helper'],
-      say.about.gardener,
-      () => view.alone,
-      (alone) => play({ alone }),
+    switched('gardener', ['auto', 'copilot', 'helper'], say.about.gardener, view.alone, (alone) =>
+      play({ alone }),
     ),
   ]
 }

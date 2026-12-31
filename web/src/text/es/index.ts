@@ -646,6 +646,90 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: (now, next) =>
       `+${times(now * 100)}% → +${times(next * 100)}% por cada agente aguas arriba`,
   },
+  passwordDesk: { name: 'Contraseña', effect: () => 'Paga en lo que hacen sus juegos' },
+  passwordNotes: {
+    name: 'Notas',
+    effect: () => 'Tachan lo que no puede ser y cuentan lo demás',
+    tip: 'Elige un hueco y se tachan los juegos que no pueden ir ahí. Si insistes, nadie te lo impide.',
+  },
+  passwordFill: {
+    name: 'Autorrelleno',
+    effect: () => 'Pone un código que aún puede ser el bueno',
+    tip: (at) =>
+      `¿Sin ideas? El botón que hay ${at} llena los huecos vacíos con juegos que aún pueden acertar. Lo que hayas elegido se queda, mientras tenga sentido.`,
+    key: 'F',
+  },
+  passwordSizes: {
+    name: 'Contraseñas más seguras',
+    effect: levels(
+      '3 huecos, 6 juegos para elegir',
+      '4 huecos, 6 juegos para elegir',
+      '4 huecos, 8 juegos para elegir',
+      '5 huecos, 8 juegos para elegir',
+    ),
+    tip: 'Cuesta más adivinarlas, y esconden más. Si ya has probado algo con esta cerradura, la segura será la siguiente.',
+  },
+  passwordSticky: {
+    name: 'Nota adhesiva',
+    effect: () => 'Lleva escrito un juego de cada contraseña',
+    tip: 'Estaba debajo del teclado, cómo no. El hueco con la nota es correcto, así que déjalo en paz.',
+  },
+  passwordHelper: {
+    name: 'Descifrador',
+    effect: () => 'Abre cerraduras por su cuenta',
+    tip: 'Sigue trabajando estés donde estés. Abre una cerradura antes de que él pruebe nada y dentro habrá cuatro veces más.',
+  },
+  reversiDesk: { name: 'Reversi', effect: () => 'Paga en lo que hacía la versión anterior' },
+  reversiHint: {
+    name: 'Segunda opinión',
+    effect: () => 'Muestra dónde jugaría esta versión',
+    tip: 'El aro discontinuo es su sugerencia. Siempre está segura y a veces acierta.',
+  },
+  reversiUndo: {
+    name: 'Deshacer',
+    effect: levels('Deshaz una jugada por tablero', 'Deshaz 3 jugadas por tablero'),
+    tip: (at) =>
+      `El botón que hay ${at} deshace tu última jugada y también la respuesta. El otro lado hace como si nada.`,
+    key: 'U',
+  },
+  reversiBoard: {
+    name: 'Tablero completo',
+    effect: () => '8 × 8, con más fichas que ganar',
+    tip: 'Desde ahora los tableros son de 8 × 8, salvo el que tengas a medias. Más sitio para ganar y para arrepentirse.',
+  },
+  reversiCorner: {
+    name: 'Ventaja',
+    effect: () => 'Una esquina es tuya desde el principio',
+    tip: 'Nadie puede darle la vuelta a una esquina. La versión anterior lo llama trampa. Tú lo llamas experiencia.',
+  },
+  reversiHelper: {
+    name: 'Juego automático',
+    effect: () => 'Esta versión juega sola',
+    tip: 'Juega un tablero tras otro, estés donde estés. Si haces tú una jugada, no se mete durante un minuto.',
+  },
+  lifeDesk: { name: 'Vida', effect: () => 'Las supervivientes ayudan a tus agentes' },
+  lifeSight: {
+    name: 'Vista previa',
+    effect: levels('Muestra tus células un paso después', 'Muestra tus células 4 pasos después'),
+    tip: 'Los puntos muestran quién seguirá con vida. A partir de ahí, vuelve a decidir el destino.',
+  },
+  lifeMemory: {
+    name: 'Banco de semillas',
+    effect: () => 'Recupera el origen de las últimas ganadoras',
+    tip: (at) =>
+      `El botón que hay ${at} devuelve a las últimas ganadoras a su punto de partida. Mueve una célula y el mérito será todo tuyo.`,
+    key: 'L',
+  },
+  lifePace: {
+    name: 'Cámara rápida',
+    effect: levels('Tus partidas van 3 veces más rápido', 'Tus partidas van 10 veces más rápido'),
+    tip: 'Solo vale para las tuyas. El jardinero tiene todo el tiempo del mundo.',
+  },
+  lifeHelper: {
+    name: 'Jardinero',
+    effect: () => 'Prueba células sin parar y por su cuenta',
+    tip: 'Toma a las últimas ganadoras, mueve o añade una célula o dos y cruza los dedos. Estés donde estés, los sigue cruzando.',
+  },
 }
 
 const games: Record<Play, string> = {
@@ -931,9 +1015,9 @@ const words: Text = {
     },
     password: {
       cards: [
-        'La contraseña es un orden de juegos. Ninguno aparece dos veces.',
-        'La cerradura no dice nada hasta que cada juego de tu intento gana un tablero. Puedes echar una mano.',
-        'Un punto: juego y sitio correctos. Un aro: juego correcto, sitio equivocado.',
+        'En esta cerradura se esconde un orden de juegos, ninguno repetido. Adivínalo y sus agentes harán un montón de trabajo de golpe.',
+        'Elige un juego para cada hueco y prueba. Primero, cada uno tiene que ganar un tablero. De eso se encargan tus agentes, o vas tú a ayudar.',
+        'Entonces la cerradura te dice cuánto te has acercado. Un punto: juego y sitio correctos. Un aro: juego correcto, sitio equivocado.',
       ],
       mouse: [
         ['Clic', 'elegir un hueco y luego un juego'],

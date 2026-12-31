@@ -654,6 +654,93 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: (now, next) =>
       `+${times(now * 100)} % → +${times(next * 100)} % pour chaque agent en amont`,
   },
+  passwordDesk: { name: 'Mot de passe', effect: () => 'Rapporte ce que font ses jeux' },
+  passwordNotes: {
+    name: 'Notes',
+    effect: () => 'Barrent l’impossible et comptent le reste',
+    tip: 'Choisis une case, et les jeux qui ne peuvent pas y être sont barrés. Si tu insistes, personne ne t’en empêche.',
+  },
+  passwordFill: {
+    name: 'Remplissage auto',
+    effect: () => 'Place un code qui peut encore être le bon',
+    tip: (at) =>
+      `En panne d’idées ? Le bouton ${at} remplit les cases vides avec des jeux encore possibles. Ce que tu as choisi reste, tant que ça se tient.`,
+    key: 'F',
+  },
+  passwordSizes: {
+    name: 'Mots de passe plus sûrs',
+    effect: levels(
+      '3 cases, 6 jeux au choix',
+      '4 cases, 6 jeux au choix',
+      '4 cases, 8 jeux au choix',
+      '5 cases, 8 jeux au choix',
+    ),
+    tip: 'Plus dur à deviner, mais il y a plus derrière. Si tu as déjà essayé quelque chose sur cette serrure, c’est la suivante qui sera plus sûre.',
+  },
+  passwordSticky: {
+    name: 'Pense-bête',
+    effect: () => 'Un jeu de chaque mot de passe y est noté',
+    tip: 'Il était sous le clavier, évidemment. La case au pense-bête est juste, alors laisse-la tranquille.',
+  },
+  passwordHelper: {
+    name: 'Décodeur',
+    effect: () => 'Ouvre les serrures tout seul',
+    tip: 'Il continue où que tu sois. Ouvre une serrure avant qu’il n’essaie quoi que ce soit, et il y a quatre fois plus derrière.',
+  },
+  reversiDesk: { name: 'Reversi', effect: () => 'Rapporte ce que faisait la dernière version' },
+  reversiHint: {
+    name: 'Deuxième avis',
+    effect: () => 'Montre où jouerait cette version',
+    tip: 'L’anneau en pointillé, c’est son conseil. Elle est toujours sûre d’elle, et a parfois raison.',
+  },
+  reversiUndo: {
+    name: 'Annuler',
+    effect: levels('Reprends un coup par plateau', 'Reprends 3 coups par plateau'),
+    tip: (at) =>
+      `Le bouton ${at} reprend ton dernier coup, et la réponse avec. En face, on fait comme si de rien n’était.`,
+    key: 'U',
+  },
+  reversiBoard: {
+    name: 'Grand plateau',
+    effect: () => '8 × 8, avec plus de pions à gagner',
+    tip: 'Les plateaux font désormais 8 × 8, sauf celui que tu as commencé. Plus de place pour gagner, et pour regretter.',
+  },
+  reversiCorner: {
+    name: 'Handicap',
+    effect: () => 'Un coin est à toi dès le départ',
+    tip: 'Personne ne peut retourner un coin. La dernière version parle de triche. Toi, d’expérience.',
+  },
+  reversiHelper: {
+    name: 'Jeu automatique',
+    effect: () => 'Cette version joue toute seule',
+    tip: 'Elle enchaîne les plateaux où que tu sois. Joue un coup toi-même, et elle ne s’en mêle plus pendant une minute.',
+  },
+  lifeDesk: { name: 'Vie', effect: () => 'Les survivantes aident tes agents' },
+  lifeSight: {
+    name: 'Aperçu',
+    effect: levels(
+      'Montre tes cellules une étape plus tard',
+      'Montre tes cellules 4 étapes plus tard',
+    ),
+    tip: 'Les points montrent qui sera encore en vie. Ensuite, c’est de nouveau le destin qui décide.',
+  },
+  lifeMemory: {
+    name: 'Banque de graines',
+    effect: () => 'Retrouve d’où sont parties les dernières gagnantes',
+    tip: (at) =>
+      `Le bouton ${at} remet les dernières gagnantes à leur point de départ. Déplace une cellule, et tout le mérite te revient.`,
+    key: 'L',
+  },
+  lifePace: {
+    name: 'Accéléré',
+    effect: levels('Tes essais vont 3 fois plus vite', 'Tes essais vont 10 fois plus vite'),
+    tip: 'Ça ne vaut que pour tes propres essais. Le jardinier a tout son temps.',
+  },
+  lifeHelper: {
+    name: 'Jardinier',
+    effect: () => 'Essaie sans cesse des cellules tout seul',
+    tip: 'Il prend les dernières gagnantes, déplace ou ajoute une ou deux cellules, et croise les doigts. Où que tu sois, il les garde croisés.',
+  },
 }
 
 const games: Record<Play, string> = {
@@ -940,9 +1027,9 @@ const words: Text = {
     },
     password: {
       cards: [
-        'Le mot de passe est un ordre de jeux. Aucun n’y figure deux fois.',
-        'La serrure ne dit rien tant que chaque jeu de ton essai n’a pas gagné une grille. Tu peux aider.',
-        'Un point : bon jeu, bonne place. Un anneau : bon jeu, mauvaise place.',
+        'Cette serrure cache un ordre de jeux, aucun en double. Devine-le, et leurs agents abattent d’un coup une montagne de travail.',
+        'Choisis un jeu pour chaque case, puis essaie. D’abord, chacun doit gagner une grille. Tes agents s’en chargent, ou tu vas les aider.',
+        'La serrure te dit alors si tu chauffes. Un point : bon jeu, bonne place. Un anneau : bon jeu, mauvaise place.',
       ],
       mouse: [
         ['Clic', 'choisir une case, puis un jeu'],

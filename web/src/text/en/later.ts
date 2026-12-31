@@ -252,11 +252,25 @@ const words = {
     tied: 'tied to another',
   },
   password: {
-    thinking: (left: number) =>
-      left === 1 ? 'Only 1 code can still be right' : `${count(left)} codes can still be right`,
+    /** How many of the slots are still empty. */
+    pick: (empty: number, slots: number) =>
+      empty === slots
+        ? `Pick ${slots} different games, one for each slot`
+        : empty === 1
+          ? 'Pick one more game'
+          : `Pick ${empty} more games`,
+    ready: 'That might be it. Try it!',
+    /** The games that haven’t won their board yet. */
+    waiting: (games: string[]) =>
+      games.length > 2
+        ? `${games.length} games still have to win a board`
+        : `${games.join(' and ')} still ${games.length === 1 ? 'has' : 'have'} to win a board`,
+    answer: (right: number, near: number) =>
+      right + near === 0
+        ? 'None of them is in the password. That helps, too.'
+        : `${right} in the right slot, ${near} in the wrong one`,
     takes: (slots: number) => `It takes ${slots} different games.`,
     tried: 'You have tried that one already.',
-    trying: (won: number, of: number) => `${won} of ${of} boards won`,
     opened: (guesses: number) =>
       guesses === 1 ? 'Open after 1 guess. Pure skill!' : `Open after ${guesses} guesses!`,
     stamp: 'Open',
@@ -264,6 +278,8 @@ const words = {
     next: 'Next lock',
     slots: 'Your guess',
     slot: (number: number, game: string) => `Slot ${number}: ${game}`,
+    sticky: (number: number, game: string) => `Slot ${number}: ${game}, says the sticky note`,
+    out: (game: string, slot: number) => `${game}, not in slot ${slot}`,
     empty: 'empty',
     help: (game: string) => `${game}, still playing. Go and help`,
     won: (game: string) => `${game}, won`,
@@ -271,6 +287,18 @@ const words = {
     past: 'Earlier guesses',
     guess: (games: string[], right: number, near: number) =>
       `${games.join(', ')}: ${right} in the right slot, ${near} in the wrong one`,
+    legend: { right: 'right slot', near: 'wrong slot' },
+    fill: 'Autofill',
+    left: (codes: number) => ({
+      label: codes === 1 ? '1 code left' : `${count(codes)} codes left`,
+      about:
+        'So many orders of games agree with everything the lock has said so far. One of them is right.',
+    }),
+    inside: (moves: number) => ({
+      label: `Inside: ${count(moves)} moves`,
+      about:
+        'If your next guess opens the lock, every agent of its games makes this many moves at once.',
+    }),
     breaker: 'Codebreaker',
     skills: {
       careless: 'Remembers its last two guesses. Sudoku research would help.',
@@ -288,23 +316,6 @@ const words = {
         'Crack a lock before the codebreaker tries anything on it, and there is four times as much behind it.',
     },
     behind: 'Behind the lock',
-    files: 'Files',
-    skies: {
-      clear: 'clear',
-      cloudy: 'cloudy',
-      lightRain: 'light rain',
-      rain: 'rain',
-      storm: 'thunderstorm',
-      fog: 'fog',
-      wind: 'strong wind',
-      snow: 'snow',
-    },
-    file: (degrees: number, sky: string, read: string) =>
-      `06:00. ${degrees}°, ${sky}. Read ${read}.`,
-    more: (locks: number) =>
-      locks === 1
-        ? 'Another one is behind the next lock.'
-        : `Another one is ${count(locks)} locks away.`,
     wants: {
       playing: 'The password is waiting for this board',
       won: 'The password has its board from here',
@@ -324,6 +335,8 @@ const words = {
     drawn: (each: number) => `${each} each. Nobody wins, and nobody minds.`,
     stamps: { won: 'Won', lost: 'Lost', drawn: 'Draw' },
     next: 'Next board',
+    undo: (left: number) => `Undo (${left})`,
+    hinted: (square: string) => `${square}, as this version would`,
     you: 'your disc',
     them: 'their disc',
     empty: 'empty',

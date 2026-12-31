@@ -8,6 +8,7 @@
   import Guest from '../../ui/Guest.svelte'
   import { shortcut } from '../../ui/keys'
   import Switch from '../../ui/Switch.svelte'
+  import { from } from '../../ui/where.svelte'
   import Board from './Board.svelte'
   import Lesson from './Lesson.svelte'
   import Opponent from './Opponent.svelte'
@@ -33,6 +34,9 @@
     return view.passed ? words.passed(version - 1) : words.yours
   })
 
+  /** Whoever only watches needs no advice. */
+  const hint = $derived(view.alone && joined !== view.played ? null : view.hint)
+
   function play(move: ReversiMove) {
     engine.act({ reversi: move })
   }
@@ -43,17 +47,19 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (shortcut(event) === 'n' && !view.turn) play('next')
+    const key = shortcut(event)
+    if (key === 'n' && !view.turn) play('next')
+    if (key === 'u' && view.canUndo) play('undo')
   }
 </script>
 
 <svelte:window {onkeydown} />
 
-<Guest game="reversi" number={view.played + (view.turn ? 1 : 0)} {status} finds={words.opponent}>
+<Guest game="reversi" number={view.played + (view.turn ? 1 : 0)} {status} company={words.opponent}>
   {#snippet surface()}
     <div class="all">
       <div class="board">
-        <Board {view} onput={put} />
+        <Board {view} {hint} onput={put} />
         {#if !view.turn}
           <div class="stamp"><Stamp text={words.stamps[end]} /></div>
         {/if}
@@ -69,24 +75,39 @@
   {#snippet lesson(card)}<Lesson {card} />{/snippet}
 
   {#snippet controls()}
-    <Button solid={!view.turn} disabled={view.turn !== null} onclick={() => play('next')}>
-      {words.next}
-    </Button>
+    <div class="controls">
+      <Button solid={!view.turn} disabled={view.turn !== null} onclick={() => play('next')}>
+        {words.next}
+      </Button>
+      {#if engine.level('reversiUndo') > 0}
+        <Button disabled={!view.canUndo} onclick={() => play('undo')} {@attach from('reversiUndo')}>
+          {words.undo(view.undos)}
+        </Button>
+      {/if}
+    </div>
   {/snippet}
 
   {#snippet switches()}
-    <Switch
-      label={words.plays(version)}
-      note={words.styles[view.style]}
-      on={view.alone}
-      onchange={(alone) => play({ alone })}
-    />
+    {#if view.alone !== null}
+      <Switch
+        label={words.plays(version)}
+        note={words.styles[view.style]}
+        on={view.alone}
+        onchange={(alone) => play({ alone })}
+      />
+    {/if}
   {/snippet}
 
-  {#snippet found()}<Opponent {view} version={version - 1} />{/snippet}
+  {#snippet others()}<Opponent {view} version={version - 1} />{/snippet}
 </Guest>
 
 <style>
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
   .all {
     display: grid;
     gap: 0.75rem;

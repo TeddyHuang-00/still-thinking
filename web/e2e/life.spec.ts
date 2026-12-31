@@ -7,9 +7,11 @@ import {
   lateGames,
   loadSave,
   open,
+  pass,
   passUntil,
   still,
   test,
+  upgrade,
 } from './helpers'
 
 const status = (page: Page) => page.getByRole('status').first()
@@ -22,8 +24,16 @@ const WIDTH = 18
 /** Squares by row and column of the part where cells may be placed. */
 const at = (row: number, column: number) => (row + 3) * WIDTH + column + 3
 
+/** Nothing has been bought for it yet. */
+const bare = { lifeSight: 0, lifeMemory: 0, lifePace: 0, lifeHelper: 0 }
+
 /** Opens an empty field, on which five cells may be placed. */
-async function openField(page: Page, desk: object = {}, path?: string) {
+async function openField(
+  page: Page,
+  desk: object = {},
+  tools: Record<string, number> = {},
+  path?: string,
+) {
   await open(page, path)
   const nothing = '.'.repeat(WIDTH * WIDTH)
   const life = {
@@ -34,12 +44,24 @@ async function openField(page: Page, desk: object = {}, path?: string) {
     run: null,
     crew: Array(8).fill(0),
   }
-  await loadSave(page, lateGames({ life: { ...life, ...desk } }))
+  await loadSave(page, lateGames({ life: { ...life, ...desk } }, { ...bare, ...tools }))
   await go(page, 'Life')
   await expect(status(page)).toBeVisible()
 }
 
 const alive = (page: Page) => page.getByRole('gridcell', { name: /a cell of/ })
+
+/** Four in a square, which stay as they are. */
+async function placeSquare(page: Page) {
+  for (const [row, column] of [
+    [6, 6],
+    [6, 7],
+    [7, 6],
+    [7, 7],
+  ] as const) {
+    await cell(page, at(row, column)).click()
+  }
+}
 
 test('whoever is alive in the end goes to work', async ({ page }) => {
   await openField(page)
@@ -113,14 +135,7 @@ test('the field is seen as a whole while they live', async ({ page }) => {
 
 test('fewer survivors have to be hired by hand', async ({ page }) => {
   await openField(page, { best: 20, crew: [0, 0, 0, 9, 0, 0, 0, 0] })
-  for (const [row, column] of [
-    [6, 6],
-    [6, 7],
-    [7, 6],
-    [7, 7],
-  ] as const) {
-    await cell(page, at(row, column)).click()
-  }
+  await placeSquare(page)
   await button(page, 'Let them live').click()
   await passUntil(page, page.getByText('4 alive after 100 steps'))
   await expect(crew(page).getByRole('listitem')).toContainText('Snake')
@@ -130,8 +145,40 @@ test('fewer survivors have to be hired by hand', async ({ page }) => {
   await expect(crew(page)).toContainText('Most that ever lived: 20')
 })
 
-test('a gardener finds better fields by itself', async ({ page }) => {
+test('the last winners can be planted again once that is paid for', async ({ page }) => {
+  await openField(page, {}, { lifeSight: 1 })
+  await placeSquare(page)
+  await button(page, 'Let them live').click()
+  await passUntil(page, page.getByText('4 alive after 100 steps'))
+  await button(page, 'Back to the start').click()
+  await button(page, 'Clear').click()
+  await expect(alive(page)).toHaveCount(0)
+  await expect(button(page, 'Last winners')).toHaveCount(0)
+  await upgrade(page, 'lifeMemory').click()
+  await button(page, 'Last winners').click()
+  await expect(alive(page)).toHaveCount(4)
+})
+
+test('dots show who will be alive', async ({ page }) => {
   await openField(page)
+  // Three in a row turn, so that their middle stays and its neighbours change.
+  for (const column of [6, 7, 8]) await cell(page, at(6, column)).click()
+  const dots = page.locator('[data-cell].later')
+  await expect(dots).toHaveCount(0)
+  await upgrade(page, 'lifeSight').click()
+  await expect(dots).toHaveCount(3)
+  for (const row of [5, 6, 7]) await expect(cell(page, at(row, 7))).toHaveClass(/later/)
+})
+
+test('nothing grows by itself before there is a gardener', async ({ page }) => {
+  await openField(page)
+  await expect(page.getByRole('switch')).toHaveCount(0)
+  await pass(page, 300)
+  await expect(alive(page)).toHaveCount(0)
+})
+
+test('a gardener finds better fields by itself', async ({ page }) => {
+  await openField(page, {}, { lifeSight: 1, lifeMemory: 1, lifeHelper: 1 })
   await page.getByRole('switch', { name: 'Gardener' }).click()
   await passUntil(page, crew(page).getByRole('listitem'))
   await passUntil(page, page.getByRole('heading', { name: 'Greenhouse #5' }))
@@ -155,7 +202,8 @@ test('everything works with keys', async ({ page }) => {
 })
 
 test('cells can be typed', async ({ page }) => {
-  await openField(page, {}, '/?theme=terminal')
+  const tools = { lifeSight: 1, lifeMemory: 1, lifeHelper: 1 }
+  await openField(page, {}, tools, '/?theme=terminal')
   const type = async (line: string) => {
     const prompt = page.getByRole('textbox', { name: 'Command line' })
     await prompt.fill(line)

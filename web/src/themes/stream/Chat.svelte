@@ -1,6 +1,7 @@
 <script lang="ts">
   import { prefersReducedMotion } from 'svelte/motion'
   import type { Moment } from '../../cast/moments'
+  import { accentOf } from '../../engine/games'
   import { text } from '../../text'
   import { count } from '../../text/format'
   import { studio } from '../../text/studio'
@@ -68,7 +69,7 @@
               <li
                 class="gift"
                 data-id={message.id}
-                style:--accent="var(--{game}-accent)"
+                style:--accent={accentOf(game)}
                 style:--on-accent="var(--{game}-on-accent, var(--background))"
               >
                 <strong>

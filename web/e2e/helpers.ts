@@ -240,10 +240,26 @@ export const reload = (page: Page) => arrive(page, () => page.reload())
 /** Goes on with the same game at another address. */
 export const visit = (page: Page, path: string) => arrive(page, () => page.goto(path))
 
-/** One of the saves that the engine is tested with. */
-function sample(name = '') {
-  const path = join(import.meta.dirname, `../../crates/engine/tests/saves/v7${name}.json`)
-  return JSON.parse(readFileSync(path, 'utf8'))
+type Resource = 'ore' | 'alloy' | 'hours' | 'charge' | 'insight' | 'flow' | 'plates' | 'signals'
+type Stock = Record<Resource, number>
+
+/** So much of everything. */
+export const plenty = (amount: number): Stock => ({
+  ore: amount,
+  alloy: amount,
+  hours: amount,
+  charge: amount,
+  insight: amount,
+  flow: amount,
+  plates: amount,
+  signals: amount,
+})
+
+/** One of the samples that the engine is tested with. Only here, it becomes a save. */
+export function sample(name = '', version = 7) {
+  const file = `../../crates/engine/tests/saves/v${version}${name}.json`
+  const { sample } = JSON.parse(readFileSync(join(import.meta.dirname, file), 'utf8'))
+  return { version, game: sample }
 }
 
 /** Writes a save the way the game copies it. */
@@ -304,12 +320,10 @@ export async function loadSave(page: Page, save: string) {
   await calm(page)
 }
 
-type Resource = 'ore' | 'alloy' | 'hours' | 'charge' | 'insight' | 'flow' | 'plates' | 'signals'
-
 /** Parts of a save that tests change. */
 interface Changes {
   clock?: number
-  stock?: Partial<Record<Resource, number>>
+  stock?: Partial<Stock>
   editions?: { number: number; acclaim: number; lifetime: number; can_forget: boolean }
   /** Levels that differ from two of everything. */
   owned?: Record<string, number>
@@ -336,7 +350,7 @@ export function busyGame({
   )
   save.game.records.finished = save.game.editions.number - 1
   Object.assign(save.game, { clock: NOW }, changes)
-  Object.assign(save.game.stock, stock)
+  Object.assign(save.game.stock, plenty(1e12), stock)
   save.game.helpers.on.fill(helping)
   // Other themes would announce it on top of the page.
   save.game.feats.got.push('reskin')
@@ -364,10 +378,16 @@ export function busyGame({
 
 type Desks = Partial<Record<'password' | 'reversi' | 'life', Record<string, unknown>>>
 
-/** The late games in this state, with nobody at their boards but the player. */
-export function lateGames(desks: Desks): string {
+/**
+ * The late games in this state, with nobody at their boards but the player, and
+ * with every tool there is, but for those whose level is given.
+ */
+export function lateGames(desks: Desks, owned: Record<string, number> = {}): string {
   const save = sample('-guests')
   save.game.clock = NOW
+  save.game.stock = plenty(1e40)
+  const levels = Object.entries<number>({ ...save.game.owned, ...owned })
+  save.game.owned = Object.fromEntries(levels.filter(([, level]) => level > 0))
   save.game.feats.got.push('reskin')
   for (const [name, desk] of Object.entries(desks)) {
     Object.assign(save.game[name], { alone: false }, desk)
@@ -376,17 +396,29 @@ export function lateGames(desks: Desks): string {
 }
 
 /** A lock with this state, in a game where agents play everything that it needs. */
-export const locked = (desk: Record<string, unknown> = {}) =>
-  lateGames({
-    password: {
-      choices: ['mines', 'tower', 'snake', 'arrows'],
-      code: ['mines', 'arrows', 'tower'],
-      guesses: [],
-      won: null,
-      helped: false,
-      ...desk,
+export const locked = (desk: Record<string, unknown> = {}, owned: Record<string, number> = {}) =>
+  lateGames(
+    {
+      password: {
+        choices: ['mines', 'tower', 'snake', 'arrows'],
+        code: ['mines', 'arrows', 'tower'],
+        slots: [null, null, null],
+        guesses: [],
+        sticky: null,
+        won: null,
+        helped: false,
+        ...desk,
+      },
     },
-  })
+    {
+      passwordNotes: 0,
+      passwordFill: 0,
+      passwordSizes: 0,
+      passwordSticky: 0,
+      passwordHelper: 0,
+      ...owned,
+    },
+  )
 
 /** Without these, a tower has three pegs and disks move one at a time. */
 export const plainTower = { towerPeg: 0, towerGrip: 0 }

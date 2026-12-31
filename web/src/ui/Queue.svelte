@@ -1,5 +1,6 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
+  import { accentOf } from '../engine/games'
   import type { QueueView, Upgrade } from '../engine/protocol'
   import { text } from '../text'
   import Icon from './Icon.svelte'
@@ -34,7 +35,7 @@
             <button
               type="button"
               in:arrive
-              style:--accent="var(--{played[upgrade]}-accent)"
+              style:--accent={accentOf(played[upgrade])}
               aria-label={words.remove(name, text.games[played[upgrade]])}
               title={name}
               onclick={() => engine.act({ queue: { upgrade, on: false } })}

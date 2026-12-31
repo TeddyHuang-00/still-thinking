@@ -1,5 +1,17 @@
 import { expect, type Page } from '@playwright/test'
-import { calm, cell, faults, go, lateGames, loadSave, open, pass, passUntil, test } from './helpers'
+import {
+  calm,
+  cell,
+  faults,
+  go,
+  lateGames,
+  loadSave,
+  open,
+  pass,
+  passUntil,
+  test,
+  upgrade,
+} from './helpers'
 
 const status = (page: Page) => page.getByRole('status').first()
 const opponent = (page: Page) => page.getByRole('region', { name: 'Opponent' })
@@ -13,13 +25,37 @@ const START = `
   ......
   ......`
 
+/** One move away from a win. */
+const LAST = `
+  xxxxxx
+  xxxxxx
+  oooooo
+  xxxxxx
+  xxxxxx
+  xxxxo.`
+
+/** Nothing has been bought for it yet. */
+const bare = {
+  reversiHint: 0,
+  reversiUndo: 0,
+  reversiBoard: 0,
+  reversiCorner: 0,
+  reversiHelper: 0,
+}
+
 /** Opens a board, on which it is the player's turn. */
-async function openBoard(page: Page, board = START, desk: object = {}, path?: string) {
+async function openBoard(
+  page: Page,
+  board = START,
+  desk: object = {},
+  tools: Record<string, number> = {},
+  path?: string,
+) {
   await open(page, path)
   const discs = board.replaceAll(/\s/g, '')
   const width = Math.sqrt(discs.length)
   const reversi = { board: { discs, width, turn: 'you', latest: null, passed: false }, ...desk }
-  await loadSave(page, lateGames({ reversi }))
+  await loadSave(page, lateGames({ reversi }, { ...bare, ...tools }))
   await go(page, 'Reversi')
   await expect(status(page)).toHaveText('Your move')
 }
@@ -42,14 +78,7 @@ test('whatever is between two of your discs turns over', async ({ page }) => {
 })
 
 test('a win brings home every disc on the board', async ({ page }) => {
-  const last = `
-    xxxxxx
-    xxxxxx
-    oooooo
-    xxxxxx
-    xxxxxx
-    xxxxo.`
-  await openBoard(page, last, { won: 2, played: 2 })
+  await openBoard(page, LAST, { won: 2, played: 2 })
   await expect(opponent(page)).toContainText('2 of 2 boards won')
   await expect(opponent(page)).toContainText('+191M')
   await cell(page, 35).click()
@@ -57,10 +86,9 @@ test('a win brings home every disc on the board', async ({ page }) => {
   await expect(opponent(page)).toContainText('3 of 3 boards won')
   // 36 seconds of the version before, although 6 discs are still theirs.
   await expect(opponent(page)).toContainText('+6.89B')
-  // Whoever has won a few gets a larger board.
   await page.getByRole('button', { name: 'Next board' }).click()
   await expect(page.getByRole('heading', { name: 'Arena #4' })).toBeVisible()
-  await expect(page.locator('[data-cell]')).toHaveCount(64)
+  await expect(page.locator('[data-cell]')).toHaveCount(36)
   // Who goes first changes from board to board.
   await expect(status(page)).toHaveText('Version 1 is still thinking')
 })
@@ -81,8 +109,58 @@ test('who can’t move is left out', async ({ page }) => {
   await expect(status(page)).toHaveText('6 to 0. You win!')
 })
 
-test('the version of today plays by itself, until somebody joins in', async ({ page }) => {
+test('a larger board and a corner have to be bought', async ({ page }) => {
+  const discs = LAST.replaceAll(/\s/g, '')
+  const board = { discs, width: 6, turn: 'you', latest: 0, passed: false }
+  await openBoard(page, LAST, { board }, { reversiHint: 1, reversiUndo: 1 })
+  await upgrade(page, 'reversiBoard').click()
+  await upgrade(page, 'reversiCorner').click()
+  // What somebody has begun stays as it is.
+  await expect(page.locator('[data-cell]')).toHaveCount(36)
+  await cell(page, 35).click()
+  await page.getByRole('button', { name: 'Next board' }).click()
+  await expect(page.locator('[data-cell]')).toHaveCount(64)
+  await expect(score(page)).toHaveAccessibleName('3 discs are yours, 2 are theirs')
+})
+
+test('a move is taken back together with the answer', async ({ page }) => {
+  await openBoard(page, START, {}, { reversiHint: 1, reversiUndo: 1 })
+  const undo = page.getByRole('button', { name: /^Undo \(\d\)$/ })
+  await expect(undo).toBeDisabled()
+  await cell(page, 13).click()
+  await pass(page, 2)
+  await expect(score(page)).toHaveAccessibleName('3 discs are yours, 3 are theirs')
+  await undo.click()
+  await expect(score(page)).toHaveAccessibleName('2 discs are yours, 2 are theirs')
+  await expect(status(page)).toHaveText('Your move')
+  // Once is all that has been paid for.
+  await cell(page, 13).click()
+  await pass(page, 2)
+  await expect(status(page)).toHaveText('Your move')
+  await expect(undo).toBeDisabled()
+})
+
+test('a second opinion is about a move that is possible', async ({ page }) => {
   await openBoard(page)
+  const hinted = page.getByRole('gridcell', { name: /, as this version would$/ })
+  await expect(hinted).toHaveCount(0)
+  await upgrade(page, 'reversiHint').click()
+  await pass(page, 1)
+  await expect(hinted).toHaveCount(1)
+  await expect(hinted).toHaveAccessibleName(/turns over/)
+  await hinted.click()
+  await expect(hinted).toHaveCount(0)
+})
+
+test('nobody else moves the player’s discs before that is paid for', async ({ page }) => {
+  await openBoard(page)
+  await expect(page.getByRole('switch')).toHaveCount(0)
+  await pass(page, 300)
+  await expect(score(page)).toHaveAccessibleName('2 discs are yours, 2 are theirs')
+})
+
+test('the version of today plays by itself, until somebody joins in', async ({ page }) => {
+  await openBoard(page, START, {}, { reversiHint: 1, reversiHelper: 1 })
   await page.getByRole('switch', { name: 'Version 2 plays' }).click()
   await expect(status(page)).toHaveText('Version 2 plays version 1. Join in any time.')
   await passUntil(page, page.getByRole('heading', { name: 'Arena #3' }))
@@ -108,7 +186,8 @@ test('everything works with keys', async ({ page }) => {
 })
 
 test('a disc can be typed', async ({ page }) => {
-  await openBoard(page, START, {}, '/?theme=terminal')
+  const tools = { reversiHint: 1, reversiUndo: 2, reversiHelper: 1 }
+  await openBoard(page, START, {}, tools, '/?theme=terminal')
   const type = async (line: string) => {
     const prompt = page.getByRole('textbox', { name: 'Command line' })
     await prompt.fill(line)
@@ -119,11 +198,13 @@ test('a disc can be typed', async ({ page }) => {
   await expect(status(page)).toHaveText('Your move')
   await type('put b3')
   await expect(cell(page, 13)).toHaveAccessibleName('Row 3, column 2, your disc')
+  await type('undo')
+  await expect(cell(page, 13)).toHaveAccessibleName('Row 3, column 2, turns over 1 disc')
   await type('autoplay on')
   await expect(page.getByRole('switch', { name: 'Version 2 plays' })).toBeChecked()
 })
 
 test('everybody can play Reversi', async ({ page }) => {
-  await openBoard(page)
+  await openBoard(page, START, {}, { reversiHint: 1, reversiUndo: 1, reversiHelper: 1 })
   expect(await faults(page)).toEqual([])
 })

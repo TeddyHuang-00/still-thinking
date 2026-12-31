@@ -13,6 +13,7 @@
   const words = $derived(text.shop)
   const sold = $derived(words.upgrades[offer.upgrade])
   const price = $derived(offer.price!)
+  const resources = $derived(costs(price))
 
   const seconds = $derived.by(() => {
     const { stock, rates } = engine.view!
@@ -20,7 +21,7 @@
       const missing = price[name] - stock[name]
       return missing <= 0 ? 0 : rates[name] > 0 ? missing / rates[name] : Infinity
     }
-    const longest = Math.max(...costs(price).map(wait))
+    const longest = Math.max(...resources.map(wait))
     // Says nothing about what the bots will never earn.
     return longest > 0 && longest < 1e7 ? longest : undefined
   })
@@ -56,7 +57,7 @@
   name={sold.name}
   tool={offer.tool}
   icon={icons[offer.upgrade]}
-  price={costs(price).map((resource) => [resource, price[resource]])}
+  price={resources.map((resource) => [resource, price[resource]])}
   effect={sold.effect(offer.now, offer.next)}
   extra={[queued && words.queue.listed(offer.tool), note]}
   dear={!offer.affordable}

@@ -651,6 +651,90 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Throughput',
     effect: (now, next) => `+${times(now * 100)}% → +${times(next * 100)}% for each agent upstream`,
   },
+  passwordDesk: { name: 'Password', effect: () => 'Pays in what its games make' },
+  passwordNotes: {
+    name: 'Notes',
+    effect: () => 'Strike out what can’t be right, and count what can',
+    tip: 'Pick a slot, and every game that can’t be in it is struck out. You may still insist.',
+  },
+  passwordFill: {
+    name: 'Autofill',
+    effect: () => 'Fills in a code that can still be right',
+    tip: (at) =>
+      `Stuck? The button ${at} fills the empty slots with games that can still be right. What you have picked stays, as long as that makes sense.`,
+    key: 'F',
+  },
+  passwordSizes: {
+    name: 'Stronger passwords',
+    effect: levels(
+      '3 slots, 6 games to choose from',
+      '4 slots, 6 games to choose from',
+      '4 slots, 8 games to choose from',
+      '5 slots, 8 games to choose from',
+    ),
+    tip: 'Harder to guess, and more behind it. If you have already tried something on this lock, the next one is the strong one.',
+  },
+  passwordSticky: {
+    name: 'Sticky note',
+    effect: () => 'One game of every password is on it',
+    tip: 'It was under the keyboard, as always. The slot with the note is right, so leave it alone.',
+  },
+  passwordHelper: {
+    name: 'Codebreaker',
+    effect: () => 'Cracks locks by itself',
+    tip: 'It carries on wherever you are. Crack a lock before it tries anything, and there is four times as much behind it.',
+  },
+  reversiDesk: { name: 'Reversi', effect: () => 'Pays in what the last version made' },
+  reversiHint: {
+    name: 'Second opinion',
+    effect: () => 'Shows where this version would go',
+    tip: 'The dashed ring is what it suggests. It is always sure, and sometimes right.',
+  },
+  reversiUndo: {
+    name: 'Undo',
+    effect: levels('Take back a move on each board', 'Take back 3 moves on each board'),
+    tip: (at) =>
+      `The button ${at} takes back your last move, and the answer to it. The other side acts as if nothing had happened.`,
+    key: 'U',
+  },
+  reversiBoard: {
+    name: 'Full board',
+    effect: () => '8 × 8, with more discs to win',
+    tip: 'Boards are 8 × 8 from now on, except for one that you have begun. More room to win, and to be sorry.',
+  },
+  reversiCorner: {
+    name: 'Handicap',
+    effect: () => 'One corner is yours from the start',
+    tip: 'Nobody can ever turn over a corner. The last version calls it cheating. You call it experience.',
+  },
+  reversiHelper: {
+    name: 'Autoplay',
+    effect: () => 'This version plays by itself',
+    tip: 'It plays board after board, wherever you are. Make a move yourself, and it stays out of it for a minute.',
+  },
+  lifeDesk: { name: 'Life', effect: () => 'Survivors help your agents' },
+  lifeSight: {
+    name: 'Preview',
+    effect: levels('See your cells one step ahead', 'See your cells 4 steps ahead'),
+    tip: 'The dots show who will be alive by then. After that, it’s up to fate again.',
+  },
+  lifeMemory: {
+    name: 'Seed bank',
+    effect: () => 'Brings back what the last winners grew from',
+    tip: (at) =>
+      `The button ${at} puts the last winners back where they started. Move one cell, and take all the credit.`,
+    key: 'L',
+  },
+  lifePace: {
+    name: 'Time lapse',
+    effect: levels('Your runs are 3 times as fast', 'Your runs are 10 times as fast'),
+    tip: 'This is for your own runs only. The gardener has all the time in the world.',
+  },
+  lifeHelper: {
+    name: 'Gardener',
+    effect: () => 'Keeps trying out cells by itself',
+    tip: 'It takes the last winners, moves or adds a cell or two, and hopes. Wherever you are, it goes on hoping.',
+  },
 }
 
 const games: Record<Play, string> = {
@@ -951,9 +1035,9 @@ const words = {
     },
     password: {
       cards: [
-        'The password is an order of games. None of them is in it twice.',
-        'The lock says nothing until every game in your guess has won a board. Feel free to help.',
-        'A dot: right game, right slot. A ring: right game, wrong slot.',
+        'Somewhere in this lock is an order of games, none of them twice. Guess it, and their agents get a pile of work done at once.',
+        'Pick a game for every slot, then try it. First, each of them has to win a board. Your agents see to that, or you go and help.',
+        'Then the lock tells you how close you are. A dot: right game, right slot. A ring: right game, wrong slot.',
       ],
       mouse: [
         ['Click', 'pick a slot, then a game'],

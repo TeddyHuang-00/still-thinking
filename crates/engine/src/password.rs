@@ -494,17 +494,24 @@ impl Desk {
         if usize::from(answer.right) < self.code.len() {
             return None;
         }
-        let (kind, guesses) = (self.kind(), self.guesses.len());
+        let guesses = self.guesses.len();
         self.cracked += 1;
         self.open = true;
         self.wait = OPEN;
-        let quick = (f64::from(PAR[kind]) / guesses as f64).clamp(0.5, 2.0);
         Some(Prize {
             games: self.code.clone(),
-            moves: PRIZE[kind] * quick * if self.helped { 1.0 } else { ALONE },
+            moves: self.worth(guesses),
             guesses,
-            mastered: !self.helped && guesses <= PAR[kind] as usize,
+            mastered: !self.helped && guesses <= PAR[self.kind()] as usize,
         })
+    }
+
+    /// Moves of every agent of its games that are behind this lock, if it opens
+    /// after so many guesses.
+    fn worth(&self, guesses: usize) -> f64 {
+        let kind = self.kind();
+        let quick = (f64::from(PAR[kind]) / guesses as f64).clamp(0.5, 2.0);
+        PRIZE[kind] * quick * if self.helped { 1.0 } else { ALONE }
     }
 
     /// Lets the codebreaker work while nobody is there. `pace` is how many
@@ -613,6 +620,7 @@ impl Desk {
             left: tools.notes.then_some(self.fitting.len() as u32),
             possible: tools.notes.then(|| self.possible()),
             par: PAR[self.kind()],
+            worth: self.worth(self.guesses.len() + usize::from(!self.open)),
             helped: self.helped,
             skill: tools.skill,
             can_fill: tools.fill && !self.is_trying() && !self.open,
@@ -642,6 +650,9 @@ pub struct PasswordView {
     pub possible: Option<Vec<Vec<GameId>>>,
     /// Guesses for which there is neither more nor less behind it.
     pub par: u8,
+    /// Moves that every agent of its games makes at once, if it opens with the
+    /// next guess.
+    pub worth: f64,
     /// Whether the codebreaker has tried anything on this lock.
     pub helped: bool,
     pub skill: Skill,

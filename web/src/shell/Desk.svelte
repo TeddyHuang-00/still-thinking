@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import type { Guest } from '../engine/games'
+  import type { ClassValue } from 'svelte/elements'
+  import type { Play } from '../engine/games'
   import { text } from '../text'
   import type { DeskProps } from '../themes/types'
   import Rulers from './Rulers.svelte'
@@ -20,14 +21,14 @@
     notes,
     bots,
     shop,
-    found,
+    company,
   }: DeskProps = $props()
 
-  /** What there is instead of a shop. Panes have the same names in every language. */
-  const finds: Record<Guest, string> = { password: 'files', reversi: 'opponent', life: 'crew' }
+  /** What there is instead of agents. Panes have the same names in every language. */
+  const others: Partial<Record<Play, string>> = { reversi: 'opponent', life: 'crew' }
 </script>
 
-{#snippet pane(name: string, content: Snippet, more?: string, title = name)}
+{#snippet pane(name: string, content: Snippet, more?: ClassValue, title = name)}
   <div class={['pane', name, more]}>
     <span class="title" aria-hidden="true">{title}</span>
     <div class="in">{@render content()}</div>
@@ -54,11 +55,11 @@
       <p role="status" class={{ bad }}>{status}</p>
       <div class="surface"><Rulers {game}>{@render board()}</Rulers></div>
     </div>
-    {@render pane('agents', bots, plugged ? 'plugged' : '')}
+    {@render pane('agents', bots, { plugged, titled: company }, others[game])}
   </div>
   {@render pane('controls', controls)}
   {@render pane('notes', notes)}
-  {@render pane('shop', shop, found && 'titled', found && finds[game as Guest])}
+  {@render pane('shop', shop)}
 </section>
 
 <style>
@@ -135,6 +136,7 @@
 
   .in {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 0.75rem;
   }

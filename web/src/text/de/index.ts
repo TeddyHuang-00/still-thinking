@@ -649,6 +649,93 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: (now, next) =>
       `+${times(now * 100)}\u00a0% → +${times(next * 100)}\u00a0% für jeden Agenten weiter vorn`,
   },
+  passwordDesk: { name: 'Passwort', effect: () => 'Zahlt aus, was seine Spiele bringen' },
+  passwordNotes: {
+    name: 'Notizen',
+    effect: () => 'Streichen, was nicht sein kann, und zählen den Rest',
+    tip: 'Wähl einen Platz, und jedes Spiel, das dort nicht sein kann, ist durchgestrichen. Darauf bestehen darfst du trotzdem.',
+  },
+  passwordFill: {
+    name: 'Ausfüllhilfe',
+    effect: () => 'Setzt einen Code ein, der noch stimmen kann',
+    tip: (at) =>
+      `Ratlos? Der Knopf ${at} füllt die leeren Plätze mit Spielen, die noch stimmen können. Was du gewählt hast, bleibt stehen, solange das Sinn ergibt.`,
+    key: 'F',
+  },
+  passwordSizes: {
+    name: 'Stärkere Passwörter',
+    effect: levels(
+      '3 Plätze, 6 Spiele zur Auswahl',
+      '4 Plätze, 6 Spiele zur Auswahl',
+      '4 Plätze, 8 Spiele zur Auswahl',
+      '5 Plätze, 8 Spiele zur Auswahl',
+    ),
+    tip: 'Schwerer zu erraten, aber es liegt auch mehr dahinter. Hast du an diesem Schloss schon etwas probiert, wird erst das nächste stärker.',
+  },
+  passwordSticky: {
+    name: 'Klebezettel',
+    effect: () => 'Ein Spiel jedes Passworts steht darauf',
+    tip: 'Er klebte unter der Tastatur, wo sonst. Der Platz mit dem Zettel stimmt, also lass ihn in Ruhe.',
+  },
+  passwordHelper: {
+    name: 'Codeknacker',
+    effect: () => 'Knackt Schlösser von allein',
+    tip: 'Er macht weiter, egal, wo du bist. Knackst du ein Schloss, bevor er etwas probiert, liegt viermal so viel dahinter.',
+  },
+  reversiDesk: { name: 'Reversi', effect: () => 'Zahlt aus, was die letzte Version gemacht hat' },
+  reversiHint: {
+    name: 'Zweite Meinung',
+    effect: () => 'Zeigt, wo diese Version legen würde',
+    tip: 'Der gestrichelte Ring ist ihr Vorschlag. Sie ist sich immer sicher und hat manchmal recht.',
+  },
+  reversiUndo: {
+    name: 'Rückgängig',
+    effect: levels('Nimm einen Zug je Brett zurück', 'Nimm 3 Züge je Brett zurück'),
+    tip: (at) =>
+      `Der Knopf ${at} nimmt deinen letzten Zug zurück und die Antwort darauf gleich mit. Die andere Seite tut, als wäre nichts gewesen.`,
+    key: 'U',
+  },
+  reversiBoard: {
+    name: 'Großes Brett',
+    effect: () => '8 × 8, mit mehr Steinen zum Gewinnen',
+    tip: 'Bretter sind ab jetzt 8 × 8, nur ein angefangenes bleibt, wie es ist. Mehr Platz zum Gewinnen und zum Ärgern.',
+  },
+  reversiCorner: {
+    name: 'Vorgabe',
+    effect: () => 'Eine Ecke gehört dir von Anfang an',
+    tip: 'Eine Ecke dreht niemand mehr um. Die letzte Version nennt es Schummeln. Du nennst es Erfahrung.',
+  },
+  reversiHelper: {
+    name: 'Autoplay',
+    effect: () => 'Diese Version spielt von allein',
+    tip: 'Sie spielt ein Brett nach dem anderen, egal, wo du bist. Machst du selbst einen Zug, hält sie sich eine Minute lang raus.',
+  },
+  lifeDesk: { name: 'Leben', effect: () => 'Überlebende helfen deinen Agenten' },
+  lifeSight: {
+    name: 'Vorschau',
+    effect: levels(
+      'Zeigt deine Zellen einen Schritt später',
+      'Zeigt deine Zellen 4 Schritte später',
+    ),
+    tip: 'Die Punkte zeigen, wer dann noch lebt. Danach entscheidet wieder das Schicksal.',
+  },
+  lifeMemory: {
+    name: 'Saatgutbank',
+    effect: () => 'Holt zurück, woraus die letzten Sieger gewachsen sind',
+    tip: (at) =>
+      `Der Knopf ${at} setzt die letzten Sieger wieder an ihren Anfang. Versetz eine Zelle, und der ganze Ruhm gehört dir.`,
+    key: 'L',
+  },
+  lifePace: {
+    name: 'Zeitraffer',
+    effect: levels('Deine Läufe sind dreimal so schnell', 'Deine Läufe sind zehnmal so schnell'),
+    tip: 'Das gilt nur für deine eigenen Läufe. Der Gärtner hat alle Zeit der Welt.',
+  },
+  lifeHelper: {
+    name: 'Gärtner',
+    effect: () => 'Probiert von allein immer neue Zellen aus',
+    tip: 'Er nimmt die letzten Sieger, versetzt oder ergänzt ein, zwei Zellen und hofft. Egal, wo du bist, er hofft weiter.',
+  },
 }
 
 const games: Record<Play, string> = {
@@ -936,9 +1023,9 @@ const words: Text = {
     },
     password: {
       cards: [
-        'Das Passwort ist eine Reihenfolge von Spielen. Keins kommt doppelt vor.',
-        'Das Schloss sagt nichts, bis jedes Spiel in deinem Tipp ein Feld gewonnen hat. Hilf ruhig mit.',
-        'Ein Punkt: richtiges Spiel, richtiger Platz. Ein Ring: richtiges Spiel, falscher Platz.',
+        'In diesem Schloss steckt eine Reihenfolge von Spielen, keins davon doppelt. Errate sie, und ihre Agenten erledigen auf einen Schlag einen Berg Arbeit.',
+        'Wähl für jeden Platz ein Spiel und probier es aus. Erst muss jedes davon ein Feld gewinnen. Das machen deine Agenten, oder du hilfst mit.',
+        'Dann sagt das Schloss, wie nah du dran bist. Ein Punkt: richtiges Spiel, richtiger Platz. Ein Ring: richtiges Spiel, falscher Platz.',
       ],
       mouse: [
         ['Klick', 'erst einen Platz wählen, dann ein Spiel'],

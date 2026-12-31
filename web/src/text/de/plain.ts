@@ -118,6 +118,12 @@ const words: Plain = {
         hookGain: { effect: multiplies('für jeden Trick') },
         hookRelay: { name: 'Dominoeffekt' },
         mainStrength: { name: 'Teamarbeit' },
+        reversiDesk: { effect: () => 'Zahlt aus, was die letzte Runde gebracht hat' },
+        reversiHint: { effect: () => 'Zeigt, wo dein Roboter legen würde' },
+        reversiCorner: {
+          tip: 'Eine Ecke dreht niemand mehr um. Der Roboter aus der letzten Runde nennt es Schummeln. Du nennst es Erfahrung.',
+        },
+        reversiHelper: { effect: () => 'Dein Roboter spielt von allein' },
       },
     },
     bots: {
@@ -172,6 +178,7 @@ const words: Plain = {
   },
   later: {
     reversi: {
+      hinted: (square) => `${square}, das würde dein Roboter tun`,
       worth: 'Jeder Stein ist eine Sekunde seiner Arbeit wert',
       duel: (version) =>
         `Der Roboter aus Runde ${version} gegen den aus Runde ${version - 1}. Misch dich ruhig ein.`,

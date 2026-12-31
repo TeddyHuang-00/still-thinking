@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { accentOf } from '../engine/games'
   import type { Absence, Stock, Upgrade } from '../engine/protocol'
   import { text } from '../text'
   import { appearance } from '../themes/appearance.svelte'
@@ -40,7 +41,7 @@
       <h3>{words.bought}</h3>
       <ul>
         {#each bought as [upgrade, times] (upgrade)}
-          <li style:--accent="var(--{played[upgrade]}-accent)">
+          <li style:--accent={accentOf(played[upgrade])}>
             <Icon path={icons[upgrade]} />
             <span>
               {words.item(text.shop.upgrades[upgrade].name, times)}

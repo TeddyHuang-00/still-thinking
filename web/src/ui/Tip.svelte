@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { GameId } from '../engine/protocol'
+  import type { Play } from '../engine/games'
   import { text } from '../text'
   import Advice from './Advice.svelte'
   import Icon from './Icon.svelte'
@@ -7,7 +7,7 @@
   import { played } from './shop'
   import { tips } from './tips.svelte'
 
-  let { game }: { game: GameId } = $props()
+  let { game }: { game: Play } = $props()
 
   const upgrade = $derived(tips.current && played[tips.current] === game ? tips.current : undefined)
   const sold = $derived(upgrade && text.shop.upgrades[upgrade])

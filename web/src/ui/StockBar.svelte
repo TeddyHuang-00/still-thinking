@@ -114,7 +114,7 @@
     }
 
     .many small {
-      font-size: 0.7rem;
+      font-size: min(0.7rem, 2.9vw);
     }
   }
 

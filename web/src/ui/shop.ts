@@ -1,7 +1,8 @@
-import type { GameId, Stock, Upgrade } from '../engine/protocol'
+import type { Play } from '../engine/games'
+import type { Stock, Upgrade } from '../engine/protocol'
 
 /** The game that each upgrade belongs to. */
-export const played: Record<Upgrade, GameId> = {
+export const played: Record<Upgrade, Play> = {
   minesYield: 'mines',
   minesCrew: 'mines',
   minesPace: 'mines',
@@ -138,6 +139,23 @@ export const played: Record<Upgrade, GameId> = {
   hookEvents: 'arrows',
   hookGain: 'arrows',
   hookRelay: 'arrows',
+  passwordDesk: 'password',
+  passwordNotes: 'password',
+  passwordSizes: 'password',
+  passwordSticky: 'password',
+  passwordFill: 'password',
+  passwordHelper: 'password',
+  reversiDesk: 'reversi',
+  reversiHint: 'reversi',
+  reversiUndo: 'reversi',
+  reversiBoard: 'reversi',
+  reversiCorner: 'reversi',
+  reversiHelper: 'reversi',
+  lifeDesk: 'life',
+  lifeSight: 'life',
+  lifeMemory: 'life',
+  lifePace: 'life',
+  lifeHelper: 'life',
 }
 
 /** The resources that a price asks for. */
@@ -148,7 +166,7 @@ export const costs = (price: Stock) =>
 export const isResearch = (upgrade: Upgrade) => upgrade.startsWith('study')
 
 /** The page that sells an upgrade. A game is opened from the one before it. */
-export function soldOn(upgrade: Upgrade): GameId {
+export function soldOn(upgrade: Upgrade): Play {
   if (upgrade === 'mergeDesk') return 'mines'
   if (upgrade === 'towerDesk') return 'merge'
   if (upgrade === 'snakeDesk') return 'tower'

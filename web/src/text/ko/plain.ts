@@ -128,6 +128,8 @@ const words: Plain = {
         hookGain: { name: '힘센 약속', effect: multiplies('모든 약속') },
         hookRelay: { name: '연쇄 반응' },
         mainStrength: { name: '팀워크' },
+        reversiHint: { effect: () => '내 로봇이라면 어디에 둘지 보여 줘요' },
+        reversiHelper: { effect: () => '내 로봇이 혼자서 둬요' },
       },
     },
     bots: {
@@ -174,6 +176,7 @@ const words: Plain = {
   },
   later: {
     reversi: {
+      hinted: (square) => `${square}, 내 로봇이라면 여기`,
       worth: '돌 하나는 그 로봇의 1초 수입',
       duel: (version) => `${version}라운드 로봇 대 지난 라운드 로봇. 언제든 끼어들어도 돼요.`,
     },

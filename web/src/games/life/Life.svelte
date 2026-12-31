@@ -10,6 +10,7 @@
   import { pageIcons } from '../../ui/icons'
   import { shortcut } from '../../ui/keys'
   import Switch from '../../ui/Switch.svelte'
+  import { from } from '../../ui/where.svelte'
   import Crew from './Crew.svelte'
   import Field from './Field.svelte'
   import Lesson from './Lesson.svelte'
@@ -20,7 +21,6 @@
   const alive = $derived(view.cells.filter(Boolean).length)
   const placing = $derived(view.step === null)
   const over = $derived(view.step === view.steps)
-  const atWork = $derived(view.crew.reduce((all, cells) => all + cells, 0))
   const same = $derived(view.alive.join() === view.crew.join())
 
   const status = $derived.by(() => {
@@ -51,12 +51,13 @@
     const game = view.games[Number(key) - 1]
     if (game) wish = game
     else if (key === 's') go()
+    else if (key === 'l' && view.canRepeat) play('again')
   }
 </script>
 
 <svelte:window {onkeydown} />
 
-<Guest game="life" number={view.fields + (over ? 0 : 1)} {status} {chips} finds={words.work}>
+<Guest game="life" number={view.fields + (over ? 0 : 1)} {status} {chips} company={words.work}>
   {#snippet surface()}
     <div class="all">
       <Field
@@ -97,27 +98,40 @@
       >
         <Either labels={[words.clear, words.hire]} at={over ? 1 : 0} />
       </Button>
-      <Button disabled={atWork === 0} onclick={() => play('again')}>{words.again}</Button>
+      {#if engine.level('lifeMemory') > 0}
+        <Button
+          disabled={!view.canRepeat}
+          onclick={() => play('again')}
+          {@attach from('lifeMemory')}
+        >
+          {words.again}
+        </Button>
+      {/if}
     </div>
   {/snippet}
 
   {#snippet switches()}
-    <Switch
-      label={words.gardener.label}
-      note={words.gardener.about}
-      on={view.alone}
-      onchange={(alone) => play({ alone })}
-    />
+    {#if view.alone !== null}
+      <Switch
+        label={words.gardener.label}
+        note={words.gardener.about}
+        on={view.alone}
+        onchange={(alone) => play({ alone })}
+      />
+    {/if}
   {/snippet}
 
-  {#snippet found()}<Crew {view} />{/snippet}
+  {#snippet others()}<Crew {view} />{/snippet}
 </Guest>
 
 <style>
+  /* As wide as each other, on top of each other or side by side. */
   .controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 24rem;
   }
 
   .all {

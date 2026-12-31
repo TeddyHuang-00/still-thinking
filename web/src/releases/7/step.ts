@@ -11,6 +11,7 @@ const password = {
   slots: [],
   won: null,
   guesses: [],
+  sticky: null,
   helped: false,
   open: false,
   prize: none,
@@ -19,7 +20,16 @@ const password = {
 }
 
 /** Nobody to play against yet. */
-const reversi = { won: 0, played: 0, board: null, last: none, prize: none, alone: true, wait: 0 }
+const reversi = {
+  won: 0,
+  played: 0,
+  board: null,
+  last: none,
+  prize: none,
+  undone: 0,
+  alone: true,
+  wait: 0,
+}
 
 /** Nothing lives yet. */
 const life = {

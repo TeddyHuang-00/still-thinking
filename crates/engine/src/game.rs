@@ -1705,6 +1705,7 @@ impl Game {
             nonogram: self.nonogram_desk(),
             arrows: self.arrows_desk(),
             password: self.password_view(),
+            cracked: self.password.cracked,
             reversi: self.reversi_view(),
             life: self.life_view(),
             hooks: self.hooks.view(&self.reach()),
@@ -1985,6 +1986,8 @@ pub struct View {
     pub arrows: Option<arrows::ArrowsView>,
     /// Missing until there is a lock.
     pub password: Option<password::PasswordView>,
+    /// Locks that have ever been opened, whether there is one now or not.
+    pub cracked: u32,
     pub reversi: Option<reversi::ReversiView>,
     pub life: Option<life::LifeView>,
     /// Missing until there is a hook to write.

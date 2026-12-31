@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { calm, faults, go, loadSave, locked, open, passUntil, test } from './helpers'
+import { calm, faults, go, loadSave, locked, open, pass, passUntil, test, upgrade } from './helpers'
 
 const status = (page: Page) => page.getByRole('status').first()
 const shelf = (page: Page) => page.getByRole('group', { name: 'Games', exact: true })
@@ -7,9 +7,15 @@ const slot = (page: Page, at: number) => page.locator(`[data-at="${at}"]`)
 const guesses = (page: Page) =>
   page.getByRole('list', { name: 'Earlier guesses' }).getByRole('listitem')
 
-async function openLock(page: Page, desk: Record<string, unknown> = {}, path?: string) {
+/** Opens a lock, for somebody who has only bought these tools for it. */
+async function openLock(
+  page: Page,
+  desk: Record<string, unknown> = {},
+  tools: Record<string, number> = {},
+  path?: string,
+) {
   await open(page, path)
-  await loadSave(page, locked({ slots: [null, null, null], ...desk }))
+  await loadSave(page, locked(desk, tools))
   await go(page, 'Password')
   await expect(slot(page, 0)).toBeVisible()
 }
@@ -22,16 +28,18 @@ const filled = (page: Page) =>
 
 test('agents have to win a board for every slot', async ({ page }) => {
   await openLock(page)
-  await expect(status(page)).toHaveText('24 codes can still be right')
+  await expect(status(page)).toHaveText('Pick 3 different games, one for each slot')
   const attempt = page.getByRole('button', { name: 'Try it' })
   await expect(attempt).toBeDisabled()
   await shelf(page).getByRole('button', { name: 'Minesweeper' }).click()
   await shelf(page).getByRole('button', { name: 'Hanoi' }).click()
   await expect(attempt).toBeDisabled()
+  await expect(status(page)).toHaveText('Pick one more game')
   await shelf(page).getByRole('button', { name: 'Arrows' }).click()
+  await expect(status(page)).toHaveText('That might be it. Try it!')
   expect(await filled(page)).toEqual(['Minesweeper', 'Hanoi', 'Arrows'])
   await attempt.click()
-  await expect(status(page)).toHaveText('0 of 3 boards won')
+  await expect(status(page)).toHaveText('3 games still have to win a board')
   // What has been tried can't be changed any more.
   await expect(shelf(page).getByRole('button', { name: 'Snake' })).toBeDisabled()
   await expect(slot(page, 0)).toHaveAccessibleName('Minesweeper, still playing. Go and help')
@@ -39,8 +47,8 @@ test('agents have to win a board for every slot', async ({ page }) => {
   await expect(guesses(page)).toHaveAccessibleName(
     'Minesweeper, Hanoi, Arrows: 1 in the right slot, 2 in the wrong one',
   )
+  await expect(status(page)).toHaveText('1 in the right slot, 2 in the wrong one')
   // The same again would be a waste.
-  await expect(status(page)).toHaveText('You have tried that one already.')
   await expect(attempt).toBeDisabled()
 })
 
@@ -51,10 +59,9 @@ test('the right code opens the lock', async ({ page }) => {
   await page.keyboard.press('2')
   expect(await filled(page)).toEqual(['Minesweeper', 'Arrows', 'Hanoi'])
   await page.keyboard.press('Enter')
-  await expect(status(page)).toHaveText('0 of 3 boards won')
+  await expect(status(page)).toHaveText('3 games still have to win a board')
   await passUntil(page, page.getByRole('heading', { name: 'Behind the lock' }))
   await expect(status(page)).toHaveText('Open after 1 guess. Pure skill!')
-  await expect(page.getByText('weather/0001.txt')).toBeVisible()
   // Something from each of its games.
   const prize = page.locator('div', { has: page.locator('> h3', { hasText: 'Behind the lock' }) })
   await expect(prize.getByRole('term')).toHaveText(['Sand', 'Chips', 'Signals'])
@@ -88,20 +95,89 @@ test('a slot leads to its game, and the game back to the lock', async ({ page })
   await slot(page, 1).click()
   await expect(page.getByRole('heading', { level: 2 }).first()).toContainText('Hanoi')
   await page.getByRole('button', { name: 'The password is waiting for this board' }).click()
-  await expect(status(page)).toHaveText(/of 3 boards won/)
+  await expect(status(page)).toHaveText(/ still ha(s|ve) to win a board$/)
   await go(page, 'Snake')
   await page.getByRole('button', { name: 'The password needs nothing from here' }).click()
   await expect(slot(page, 0)).toBeVisible()
 })
 
-test('a codebreaker cracks locks by itself', async ({ page }) => {
+test('nobody touches the lock before the player has paid for it', async ({ page }) => {
   await openLock(page)
+  await expect(page.getByRole('switch')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Autofill' })).toHaveCount(0)
+  await expect(page.getByText('codes left')).toHaveCount(0)
+  await pass(page, 300)
+  expect(await filled(page)).toEqual(['empty', 'empty', 'empty'])
+  await expect(guesses(page)).toHaveCount(0)
+})
+
+test('notes strike out what can’t be right', async ({ page }) => {
+  await openLock(page, {
+    guesses: [{ games: ['tower', 'mines', 'snake'], right: 0, near: 2 }],
+  })
+  await expect(shelf(page).getByRole('button', { name: 'Hanoi', exact: true })).toBeVisible()
+  await expect(upgrade(page, 'passwordNotes')).toContainText('signals')
+  await upgrade(page, 'passwordNotes').click()
+  // None of the three is where it was, and only two of them are in it.
+  await expect(page.getByText('9 codes left')).toBeVisible()
+  await slot(page, 0).click()
+  const struck = shelf(page).getByRole('button', { name: 'Hanoi, not in slot 1' })
+  await expect(struck).toBeVisible()
+  // Who insists may try it all the same.
+  await struck.click()
+  expect(await filled(page)).toEqual(['Hanoi', 'empty', 'empty'])
+})
+
+test('a lock that nobody has touched is changed for a stronger one', async ({ page }) => {
+  await openLock(page, {}, { passwordNotes: 1 })
+  await expect(shelf(page).getByRole('button')).toHaveCount(4)
+  await upgrade(page, 'passwordSizes').click()
+  await expect(shelf(page).getByRole('button')).toHaveCount(6)
+  await expect(page.locator('[data-at]')).toHaveCount(3)
+  await upgrade(page, 'passwordSizes').click()
+  await expect(page.locator('[data-at]')).toHaveCount(4)
+  await expect(page.getByRole('heading', { name: 'Archive #1' })).toBeVisible()
+})
+
+test('a lock that somebody has begun stays as it is', async ({ page }) => {
+  const guess = { games: ['mines', 'tower', 'snake'], right: 1, near: 1 }
+  await openLock(page, { guesses: [guess] }, { passwordNotes: 1, passwordSizes: 1 })
+  await upgrade(page, 'passwordSizes').click()
+  await expect(upgrade(page, 'passwordSizes')).toContainText('4 slots, 8 games')
+  await expect(page.locator('[data-at]')).toHaveCount(3)
+  await expect(guesses(page)).toHaveCount(1)
+})
+
+test('what is filled in agrees with the lock and with the player', async ({ page }) => {
+  const guess = { games: ['mines', 'tower', 'arrows'], right: 1, near: 2 }
+  await openLock(page, { guesses: [guess] }, { passwordNotes: 1, passwordFill: 1 })
+  // Three codes are left, and only one of them begins like this.
+  await expect(page.getByText('3 codes left')).toBeVisible()
+  await shelf(page).getByRole('button', { name: 'Minesweeper' }).click()
+  await page.getByRole('main').getByText('Autofill', { exact: true }).click()
+  await expect.poll(() => filled(page)).toEqual(['Minesweeper', 'Arrows', 'Hanoi'])
+  await expect(status(page)).toHaveText('That might be it. Try it!')
+})
+
+test('what is on the sticky note stays where it is', async ({ page }) => {
+  const desk = { sticky: 1, slots: [null, 'arrows', null] }
+  await openLock(page, desk, { passwordNotes: 1, passwordSizes: 1, passwordSticky: 1 })
+  await expect(slot(page, 1)).toHaveAccessibleName('Slot 2: Arrows, says the sticky note')
+  await page.keyboard.type('12')
+  expect(await filled(page)).toEqual(['Minesweeper', 'Arrows, says the sticky note', 'Hanoi'])
+  await slot(page, 1).click()
+  await page.keyboard.press('Backspace')
+  await expect(slot(page, 1)).toHaveAccessibleName('Slot 2: Arrows, says the sticky note')
+})
+
+test('a codebreaker cracks locks by itself', async ({ page }) => {
+  await openLock(page, {}, { passwordNotes: 1, passwordFill: 1, passwordHelper: 1 })
   await page.getByRole('switch', { name: 'Codebreaker' }).click()
-  await passUntil(page, page.getByText('weather/0001.txt'))
+  await passUntil(page, page.getByRole('heading', { name: 'Archive #2' }))
 })
 
 test('a password can be typed', async ({ page }) => {
-  await openLock(page, {}, '/?theme=terminal')
+  await openLock(page, {}, { passwordNotes: 1, passwordFill: 1 }, '/?theme=terminal')
   const type = async (line: string) => {
     const prompt = page.getByRole('textbox', { name: 'Command line' })
     await prompt.fill(line)
@@ -112,14 +188,18 @@ test('a password can be typed', async ({ page }) => {
   await expect(page.getByText('It takes 3 different games.')).toBeVisible()
   await type('put 3 snake')
   expect(await filled(page)).toEqual(['empty', 'empty', 'Snake'])
+  await type('fill')
+  await expect(status(page)).toHaveText('That might be it. Try it!')
   await type('try hanoi arrows minesweeper')
-  await expect(status(page)).toHaveText('0 of 3 boards won')
+  await expect(status(page)).toHaveText('3 games still have to win a board')
   expect(await page.locator('[data-at]').count()).toBe(3)
 })
 
 test('everybody can use a lock', async ({ page }) => {
   await openLock(page, {
     guesses: [{ games: ['snake', 'mines', 'tower'], right: 1, near: 1 }],
+    sticky: 1,
+    slots: [null, 'arrows', null],
   })
   expect(await faults(page)).toEqual([])
 })

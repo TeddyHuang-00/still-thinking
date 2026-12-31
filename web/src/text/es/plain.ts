@@ -122,6 +122,8 @@ const words: Plain = {
         hookGain: { effect: multiplies('en cada hábito') },
         hookRelay: { name: 'Efecto dominó' },
         mainStrength: { name: 'Trabajo en equipo' },
+        reversiHint: { effect: () => 'Muestra dónde jugaría tu robot' },
+        reversiHelper: { effect: () => 'Tu robot juega solo' },
       },
     },
     bots: {
@@ -167,6 +169,7 @@ const words: Plain = {
   },
   later: {
     reversi: {
+      hinted: (square) => `${square}, aquí jugaría tu robot`,
       duel: (version) =>
         `El robot de la ronda ${version} contra el de la ${version - 1}. Métete cuando quieras.`,
     },

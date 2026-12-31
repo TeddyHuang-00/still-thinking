@@ -6,10 +6,12 @@
 
   interface Props {
     view: ReversiView
+    /** The square that somebody else would take. */
+    hint: number | null
     onput: (cell: number) => void
   }
 
-  let { view, onput }: Props = $props()
+  let { view, hint, onput }: Props = $props()
 
   /** Milliseconds until discs one square further away turn over too. */
   const WAVE = 55
@@ -60,7 +62,8 @@
     const disc = view.discs[cell]
     const move = turns.get(cell)
     const what = disc ? words[disc] : move ? words.turns(move.length) : words.empty
-    return text.mines.square(Math.floor(cell / width) + 1, (cell % width) + 1, what)
+    const more = cell === hint ? words.hinted(what) : what
+    return text.mines.square(Math.floor(cell / width) + 1, (cell % width) + 1, more)
   }
 
   const cellAt = (event: Event) => {
@@ -125,7 +128,7 @@
           <button
             type="button"
             role="gridcell"
-            class={{ free: turns.has(cell) }}
+            class={{ free: turns.has(cell), hinted: cell === hint }}
             data-cell={cell}
             tabindex={cell === current ? 0 : -1}
             aria-label={describe(cell)}
@@ -211,6 +214,13 @@
     content: '';
   }
 
+  .hinted::before {
+    width: 66%;
+    border: max(2px, calc(var(--cell) * 0.06)) dashed var(--free, var(--text));
+    background: none;
+    opacity: 0.75;
+  }
+
   .disc {
     display: grid;
     place-items: center;
@@ -291,7 +301,7 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .free:hover::before {
+    .free:not(.hinted):hover::before {
       scale: 1.9;
     }
   }

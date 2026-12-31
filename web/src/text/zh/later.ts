@@ -196,22 +196,43 @@ const words: Later = {
     tied: '和另一支绑在一起',
   },
   password: {
-    thinking: (left) => (left === 1 ? '只剩 1 种可能了' : `还有 ${count(left)} 种可能`),
+    pick: (empty, slots) =>
+      empty === slots ? `选 ${slots} 个不同的游戏，每格一个` : `还要选 ${empty} 个游戏`,
+    ready: '说不定就是它，试一试！',
+    waiting: (games) =>
+      games.length > 2
+        ? `还有 ${games.length} 个游戏得先赢一盘`
+        : `还得先赢一盘的：${games.join('、')}`,
+    answer: (right, near) =>
+      right + near === 0
+        ? '一个都不在密码里。这也是线索。'
+        : `${right} 个位置正确，${near} 个位置不对`,
     takes: (slots) => `要放 ${slots} 个不同的游戏。`,
     tried: '这个已经试过了。',
-    trying: (won, of) => `${of} 盘里赢了 ${won} 盘`,
     opened: (guesses) => (guesses === 1 ? '一次就开了，全凭实力！' : `猜了 ${guesses} 次，开了！`),
     stamp: '已打开',
     try: '试一试',
     next: '下一把锁',
     slots: '这次的猜测',
     slot: (number, game) => `第 ${number} 格：${game}`,
+    sticky: (number, game) => `第 ${number} 格：${game}，便利贴上写着呢`,
+    out: (game, slot) => `${game}，不在第 ${slot} 格`,
     empty: '空',
     help: (game) => `${game}，还在下。过去帮忙`,
     won: (game) => `${game}，赢了`,
     shelf: '游戏',
     past: '以前的猜测',
     guess: (games, right, near) => `${games.join('、')}：${right} 个位置正确，${near} 个位置不对`,
+    legend: { right: '位置正确', near: '位置不对' },
+    fill: '自动填充',
+    left: (codes) => ({
+      label: `还剩 ${count(codes)} 种可能`,
+      about: '和锁说过的话都对得上的顺序，还有这么多种，其中一种就是答案。',
+    }),
+    inside: (moves) => ({
+      label: `锁后面：${count(moves)} 步`,
+      about: '下一次就猜中的话，密码里那些游戏的每个智能体都会一口气走完这么多步。',
+    }),
     breaker: '破译器',
     skills: {
       careless: '只记得最近两次。研究数独能让它长记性。',
@@ -227,20 +248,6 @@ const words: Later = {
       about: '破译器还没动手，锁就开了，那么后面的东西有四倍。',
     },
     behind: '锁后面',
-    files: '文件',
-    skies: {
-      clear: '晴',
-      cloudy: '多云',
-      lightRain: '小雨',
-      rain: '中雨',
-      storm: '雷阵雨',
-      fog: '有雾',
-      wind: '大风',
-      snow: '小雪',
-    },
-    file: (degrees, sky, read) => `06:00，${degrees}°，${sky}。${read} 已读。`,
-    more: (locks) =>
-      locks === 1 ? '下一把锁后面还有一份。' : `再开 ${count(locks)} 把锁，还有一份。`,
     wants: {
       playing: '密码正等着这一盘',
       won: '密码已经收下这里的一盘',
@@ -258,6 +265,8 @@ const words: Later = {
     drawn: (each) => `各 ${each} 枚，谁也没占到便宜。`,
     stamps: { won: '胜', lost: '负', drawn: '平' },
     next: '下一盘',
+    undo: (left) => `悔棋（${left}）`,
+    hinted: (square) => `${square}，这个版本会下这里`,
     you: '你的棋子',
     them: '对方的棋子',
     empty: '空',

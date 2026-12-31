@@ -1,6 +1,7 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
-  import type { GameId, Offer, Stock } from '../engine/protocol'
+  import type { Play } from '../engine/games'
+  import type { Offer, Stock } from '../engine/protocol'
   import { text } from '../text'
   import { beside } from './beside.svelte'
   import BuyAll from './BuyAll.svelte'
@@ -10,7 +11,7 @@
   import Sale from './Sale.svelte'
   import { isResearch, soldOn } from './shop'
 
-  let { game }: { game: GameId } = $props()
+  let { game }: { game: Play } = $props()
 
   /** Longer lists would hide what is worth saving for next. */
   const NEAREST = 4
@@ -23,8 +24,8 @@
   )
   const open = $derived(here.filter((offer) => offer.price))
   /** What a price is worth in ore, which only changes when something is bought. */
-  const worth = ({ ore, alloy, hours, charge, insight, flow, plates }: Stock) =>
-    ore + 2 * alloy + 5 * hours + 10 * charge + 20 * insight + 50 * flow + 100 * plates
+  const worth = ({ ore, alloy, hours, charge, insight, flow, plates, signals }: Stock) =>
+    ore + 2 * alloy + 5 * hours + 10 * charge + 20 * insight + 50 * flow + 100 * plates + signals
   const byWorth = (a: Offer, b: Offer) => worth(a.price!) - worth(b.price!)
   const tools = $derived(open.filter((offer) => offer.tool).sort(byWorth))
   let all = $state(false)

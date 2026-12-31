@@ -19,7 +19,6 @@
     notes,
     bots,
     shop,
-    found,
   }: DeskProps = $props()
 </script>
 
@@ -50,8 +49,8 @@
     </div>
     <div class={['sheet', 'bots', { plugged }]}>{@render bots()}</div>
   </div>
-  <div class={['shop', { titled: found }]}>
-    <Window kind="gifts" title={found ?? studio.gifts}>
+  <div class="shop">
+    <Window kind="gifts" title={studio.gifts}>
       <div class="goods">{@render shop()}</div>
     </Window>
   </div>

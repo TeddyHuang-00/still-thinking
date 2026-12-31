@@ -132,6 +132,8 @@ const words: Plain = {
           effect: (now, next) => `前面每多一条联动 +${times(now * 100)}% → +${times(next * 100)}%`,
         },
         mainStrength: { name: '配合默契' },
+        reversiHint: { effect: () => '标出你的机器人会下在哪里' },
+        reversiHelper: { effect: () => '你的机器人会自己下棋' },
       },
     },
     bots: { momentum: (multiplier) => `越干越热 ×${times(multiplier)}` },
@@ -177,6 +179,7 @@ const words: Plain = {
   },
   later: {
     reversi: {
+      hinted: (square) => `${square}，你的机器人会下这里`,
       duel: (version) => `第 ${version} 轮的机器人对上一轮的，随时可以插手`,
     },
     tower: { loose: (left) => `破例，还剩 ${left} 次` },

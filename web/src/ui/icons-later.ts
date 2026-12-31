@@ -149,6 +149,27 @@ export default {
   hookEvents: 'M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9zM10 19.5a2 2 0 0 0 4 0',
   hookGain: 'M4 9v6h4l6 5V4L8 9zM17.5 9a4 4 0 0 1 0 6M20 6.5a8 8 0 0 1 0 11',
   hookRelay: 'M3 12h4M17 12h4M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM10.5 9.5l3 2.5-3 2.5',
+  passwordDesk: pageIcons.password,
+  // A page with a line struck out
+  passwordNotes: 'M5 3h14v18H5zM8.5 8h7M8.5 12h7M8.5 16h4M7 13.500l10-3',
+  passwordSizes: larger,
+  passwordSticky: 'M4 4h16v10l-6 6H4zM20 14h-6v6M8 9h8M8 13h3',
+  passwordFill: 'M3 8h13v9H3zM6.5 12.500h.01M9.5 12.500h.01M12.5 12.500h.01M19 5v15M17 5h4M17 20h4',
+  passwordHelper: copilot,
+  reversiDesk: pageIcons.reversi,
+  // A bulb
+  reversiHint: 'M12 3a6 6 0 0 0-3.5 10.900V17h7v-3.100A6 6 0 0 0 12 3zM9.5 20.500h5',
+  reversiUndo: 'M8 5L3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3',
+  reversiBoard: larger,
+  reversiCorner: 'M4 4h16v16H4zM4 12h8V4M8 8h.01',
+  reversiHelper: copilot,
+  lifeDesk: pageIcons.life,
+  lifeSight:
+    'M2.5 12c3-5 6-7 9.5-7s6.5 2 9.5 7c-3 5-6 7-9.5 7s-6.5-2-9.5-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  lifeMemory:
+    'M12 21v-9M12 12C12 8 9 6 4.5 6c0 4 3 6 7.5 6zM12 14c0-3.5 2.7-5 7.5-5 0 3.5-3 5-7.5 5zM7 21h10',
+  lifePace: quicker,
+  lifeHelper: copilot,
   studyReviews:
     'M9 3h6M10 3v6L4.6 18.4A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.4-2.6L14 9V3M7.5 14h9',
 } satisfies LaterIcons

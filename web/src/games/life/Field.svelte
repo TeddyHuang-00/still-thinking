@@ -89,16 +89,18 @@
           <div class="row" role="row" aria-hidden={!row.some(isInside)}>
             {#each row as cell (cell)}
               {const game = $derived(view.cells[cell] ?? null)}
+              {const later = $derived(view.later?.[cell])}
               <button
                 type="button"
                 role="gridcell"
-                class={{ inside: isInside(cell), alive: game }}
+                class={{ inside: isInside(cell), alive: game, later }}
                 data-cell={cell}
                 tabindex={placing && cell === current ? 0 : -1}
                 aria-hidden={!isInside(cell)}
                 aria-label={isInside(cell) ? describe(cell, game) : undefined}
                 style:--colour={game ? `var(--${game}-accent)` : undefined}
                 style:--on-colour={game ? `var(--${game}-on-accent)` : undefined}
+                style:--later={later ? `var(--${later}-accent)` : undefined}
               >
                 {#if placing && game}<Icon path={pageIcons[game]} />{/if}
               </button>
@@ -180,6 +182,27 @@
   button :global(svg) {
     width: 72%;
     height: 72%;
+  }
+
+  /* Who will be alive some steps later */
+  .later::after {
+    grid-area: 1 / 1;
+    width: 30%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--later);
+    content: '';
+  }
+
+  .alive.later::after {
+    place-self: end;
+    width: 24%;
+    margin: 6%;
+    background: var(--on-colour);
+  }
+
+  button > :global(svg) {
+    grid-area: 1 / 1;
   }
 
   button:focus-visible {

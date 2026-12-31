@@ -120,6 +120,8 @@ const words: Plain = {
         hookGain: { name: '強いしかけ', effect: multiplies('すべてのしかけ') },
         hookRelay: { name: '連鎖反応' },
         mainStrength: { name: 'チームワーク' },
+        reversiHint: { effect: () => 'あなたのロボットならどこに置くかを示す' },
+        reversiHelper: { effect: () => 'あなたのロボットがひとりで打つ' },
       },
     },
     bots: {
@@ -166,6 +168,7 @@ const words: Plain = {
   },
   later: {
     reversi: {
+      hinted: (square) => `${square}、あなたのロボットならここ`,
       duel: (version) =>
         `第${version}ラウンドのロボット対前のラウンドのロボット。いつでも代われます。`,
     },

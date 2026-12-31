@@ -23,7 +23,6 @@
     notes,
     bots,
     shop,
-    found,
   }: DeskProps = $props()
 
   const words = $derived(menuWords.looks.research.panes)
@@ -92,8 +91,8 @@
     <div class="curve"><Curve {game} label="{words.figure} {number}b{words.lead}" /></div>
   {/if}
   <div class="notes">{@render notes()}</div>
-  <div class={['shop', { titled: found }]}>
-    <p class="title">{words.table} {number}{words.lead}{found ?? words.shop}</p>
+  <div class="shop">
+    <p class="title">{words.table} {number}{words.lead}{words.shop}</p>
     {@render shop()}
   </div>
 </section>

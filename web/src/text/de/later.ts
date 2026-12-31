@@ -266,11 +266,23 @@ const words: Later = {
     tied: 'hängt an einem anderen',
   },
   password: {
-    thinking: (left) =>
-      left === 1 ? 'Nur noch 1 Code kann stimmen' : `${count(left)} Codes können noch stimmen`,
+    pick: (empty, slots) =>
+      empty === slots
+        ? `Wähl ${slots} verschiedene Spiele, eins für jeden Platz`
+        : empty === 1
+          ? 'Wähl noch ein Spiel'
+          : `Wähl noch ${empty} Spiele`,
+    ready: 'Das könnte es sein. Probier es aus!',
+    waiting: (games) =>
+      games.length > 2
+        ? `${games.length} Spiele müssen noch ein Feld gewinnen`
+        : `${games.join(' und ')} ${games.length === 1 ? 'muss' : 'müssen'} noch ein Feld gewinnen`,
+    answer: (right, near) =>
+      right + near === 0
+        ? 'Keins davon kommt vor. Auch das hilft.'
+        : `${right} am richtigen Platz, ${near} am falschen`,
     takes: (slots) => `Es braucht ${slots} verschiedene Spiele.`,
     tried: 'Das hast du schon probiert.',
-    trying: (won, of) => `${won} von ${of} Feldern gewonnen`,
     opened: (guesses) =>
       guesses === 1
         ? 'Beim ersten Versuch offen. Reines Können!'
@@ -280,6 +292,8 @@ const words: Later = {
     next: 'Nächstes Schloss',
     slots: 'Dein Tipp',
     slot: (number, game) => `Platz ${number}: ${game}`,
+    sticky: (number, game) => `Platz ${number}: ${game}, sagt der Klebezettel`,
+    out: (game, slot) => `${game}, nicht auf Platz ${slot}`,
     empty: 'leer',
     help: (game) => `${game}, läuft noch. Hingehen und helfen`,
     won: (game) => `${game}, gewonnen`,
@@ -287,6 +301,18 @@ const words: Later = {
     past: 'Frühere Tipps',
     guess: (games, right, near) =>
       `${games.join(', ')}: ${right} am richtigen Platz, ${near} am falschen`,
+    legend: { right: 'richtiger Platz', near: 'falscher Platz' },
+    fill: 'Ausfüllen',
+    left: (codes) => ({
+      label: codes === 1 ? 'Noch 1 Code' : `Noch ${count(codes)} Codes`,
+      about:
+        'So viele Reihenfolgen passen zu allem, was das Schloss bisher gesagt hat. Eine davon stimmt.',
+    }),
+    inside: (moves) => ({
+      label: `Dahinter: ${count(moves)} Züge`,
+      about:
+        'Öffnet dein nächster Versuch das Schloss, macht jeder Agent seiner Spiele so viele Züge auf einmal.',
+    }),
     breaker: 'Codeknacker',
     skills: {
       careless: 'Merkt sich seine letzten zwei Tipps. Sudoku-Forschung würde helfen.',
@@ -304,22 +330,6 @@ const words: Later = {
         'Knack ein Schloss, bevor der Codeknacker etwas probiert, und dahinter liegt das Vierfache.',
     },
     behind: 'Hinter dem Schloss',
-    files: 'Dateien',
-    skies: {
-      clear: 'klar',
-      cloudy: 'bewölkt',
-      lightRain: 'leichter Regen',
-      rain: 'Regen',
-      storm: 'Gewitter',
-      fog: 'Nebel',
-      wind: 'starker Wind',
-      snow: 'Schnee',
-    },
-    file: (degrees, sky, read) => `06:00. ${degrees}°, ${sky}. Gelesen ${read}.`,
-    more: (locks) =>
-      locks === 1
-        ? 'Hinter dem nächsten Schloss liegt noch eine.'
-        : `Noch ${count(locks)} Schlösser bis zur nächsten.`,
     wants: {
       playing: 'Das Passwort wartet auf dieses Feld',
       won: 'Das Passwort hat sein Feld von hier',
@@ -337,6 +347,8 @@ const words: Later = {
     drawn: (each) => `${each} zu ${each}. Unentschieden, und keiner ist beleidigt.`,
     stamps: { won: 'Gewonnen', lost: 'Verloren', drawn: 'Remis' },
     next: 'Nächstes Brett',
+    undo: (left) => `Rückgängig (${left})`,
+    hinted: (square) => `${square}, das würde diese Version tun`,
     you: 'dein Stein',
     them: 'fremder Stein',
     empty: 'leer',

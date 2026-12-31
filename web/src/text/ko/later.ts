@@ -249,10 +249,21 @@ const words: Later = {
     tied: '다른 화살표와 묶임',
   },
   password: {
-    thinking: (left) => (left === 1 ? '남은 가능성은 하나' : `남은 가능성 ${count(left)}가지`),
+    pick: (empty, slots) =>
+      empty === slots
+        ? `서로 다른 게임 ${slots}개를 칸마다 하나씩 고르세요`
+        : `게임을 ${empty}개 더 고르세요`,
+    ready: '이거일지도 몰라요. 시도해 보세요!',
+    waiting: (games) =>
+      games.length > 2
+        ? `게임 ${games.length}개가 아직 한 판을 이겨야 해요`
+        : `아직 한 판을 이겨야 하는 게임: ${games.join(', ')}`,
+    answer: (right, near) =>
+      right + near === 0
+        ? '하나도 안 들어 있어요. 그것도 단서예요.'
+        : `자리까지 맞음 ${right}개, 자리는 틀림 ${near}개`,
     takes: (slots) => `서로 다른 게임 ${slots}개가 필요해요.`,
     tried: '이미 시도한 순서예요.',
-    trying: (won, of) => `${of}판 중 ${won}판 승리`,
     opened: (guesses) =>
       guesses === 1 ? '한 번에 열렸어요. 순전히 실력이죠!' : `${guesses}번 만에 열렸어요!`,
     stamp: '열림',
@@ -260,6 +271,8 @@ const words: Later = {
     next: '다음 자물쇠',
     slots: '이번 추측',
     slot: (number, game) => `${number}번 칸: ${game}`,
+    sticky: (number, game) => `${number}번 칸: ${game}, 메모지에 적혀 있어요`,
+    out: (game, slot) => `${game}, ${slot}번 칸은 아님`,
     empty: '비어 있음',
     help: (game) => `${game}, 아직 진행 중. 가서 거들기`,
     won: (game) => `${game}, 승리`,
@@ -267,6 +280,16 @@ const words: Later = {
     past: '지난 추측',
     guess: (games, right, near) =>
       `${games.join(', ')}: 자리까지 맞음 ${right}, 자리만 틀림 ${near}`,
+    legend: { right: '자리 맞음', near: '자리 틀림' },
+    fill: '자동 완성',
+    left: (codes) => ({
+      label: `${count(codes)}가지 남음`,
+      about: '자물쇠가 지금까지 한 말과 모두 맞는 순서의 수예요. 그중 하나가 정답이에요.',
+    }),
+    inside: (moves) => ({
+      label: `자물쇠 안: ${count(moves)}수`,
+      about: '다음 시도에 열리면 그 게임의 에이전트가 저마다 이만큼을 단숨에 둬요.',
+    }),
     breaker: '해독기',
     skills: {
       careless: '최근 두 번만 기억해요. 스도쿠 연구가 도움이 돼요.',
@@ -282,22 +305,6 @@ const words: Later = {
       about: '해독기가 손대기 전에 자물쇠를 열면 안에 든 것이 네 배예요.',
     },
     behind: '자물쇠 안',
-    files: '파일',
-    skies: {
-      clear: '맑음',
-      cloudy: '흐림',
-      lightRain: '약한 비',
-      rain: '비',
-      storm: '뇌우',
-      fog: '안개',
-      wind: '강풍',
-      snow: '눈',
-    },
-    file: (degrees, sky, read) => `06:00. ${degrees}°, ${sky}. ${read} 읽음.`,
-    more: (locks) =>
-      locks === 1
-        ? '다음 자물쇠 안에 하나 더 있어요.'
-        : `자물쇠 ${count(locks)}개를 더 열면 하나 더 있어요.`,
     wants: {
       playing: '비밀번호가 이 판을 기다려요',
       won: '비밀번호가 여기 한 판을 챙겼어요',
@@ -315,6 +322,8 @@ const words: Later = {
     drawn: (each) => `${each} 대 ${each}. 사이좋게 비겼어요.`,
     stamps: { won: '승리', lost: '패배', drawn: '무승부' },
     next: '다음 판',
+    undo: (left) => `무르기 (${left})`,
+    hinted: (square) => `${square}, 이 버전이라면 여기`,
     you: '내 돌',
     them: '상대 돌',
     empty: '빈칸',

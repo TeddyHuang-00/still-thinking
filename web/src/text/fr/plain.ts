@@ -128,6 +128,8 @@ const words: Plain = {
         hookGain: { effect: multiplies('pour chaque réflexe') },
         hookRelay: { name: 'Effet domino' },
         mainStrength: { name: 'Esprit d’équipe' },
+        reversiHint: { effect: () => 'Montre où jouerait ton robot' },
+        reversiHelper: { effect: () => 'Ton robot joue tout seul' },
       },
     },
     bots: {
@@ -166,6 +168,7 @@ const words: Plain = {
   },
   later: {
     reversi: {
+      hinted: (square) => `${square}, ton robot jouerait ici`,
       duel: (version) =>
         `Le robot de la manche ${version} contre celui de la ${version - 1}. Prends la main quand tu veux.`,
     },

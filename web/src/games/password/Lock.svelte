@@ -8,7 +8,7 @@
   import Amounts from '../../ui/Amounts.svelte'
   import { Artist } from '../../ui/artist.svelte'
   import Icon from '../../ui/Icon.svelte'
-  import { pageIcons } from '../../ui/icons'
+  import { icons, pageIcons } from '../../ui/icons'
   import { shortcut } from '../../ui/keys'
   import { visit } from '../../ui/turn'
 
@@ -43,10 +43,15 @@
 
   /** The slot that the next game goes into, unless the player has picked one. */
   let picked = $state<number>()
-  const next = $derived(Math.max(0, slots.indexOf(null)))
+  const next = $derived(slots.includes(null) ? slots.indexOf(null) : view.sticky === 0 ? 1 : 0)
   const chosen = $derived(picked !== undefined && picked < size ? picked : next)
+  /** The game on the note, which stays in its slot. */
+  const noted = $derived(view.sticky === null ? null : slots[view.sticky]!)
+  /** Whether the notes rule out this game for the chosen slot. */
+  const isOut = (game: GameId) => view.possible?.[chosen]?.includes(game) === false
 
   function put(at: number, game: GameId | null) {
+    if (at === view.sticky || (game && game === noted)) return
     onplay({ put: { at, game } })
     const before = slots.indexOf(game)
     ahead = slots.map((there, slot) => {
@@ -81,7 +86,8 @@
 
   const carry = (game: GameId | null, from?: number) => (start: PointerEvent) => {
     dropped = false
-    if (!game || settled || start.pointerType === 'touch' || start.button !== 0) return
+    if (!game || game === noted || settled || start.pointerType === 'touch' || start.button !== 0)
+      return
     const move = (event: PointerEvent) => {
       const { clientX: x, clientY: y } = event
       if (!carried && Math.hypot(x - start.clientX, y - start.clientY) < FAR) return
@@ -119,7 +125,7 @@
   function press(at: number, slot: HTMLElement) {
     const game = slots[at]
     if (trying && game) visit(game, slot.querySelector<HTMLElement>('.window')!)
-    else if (!settled) picked = at
+    else if (!settled && at !== view.sticky) picked = at
   }
 
   /** Whether Enter presses something else, which the tab of this page isn't. */
@@ -133,10 +139,13 @@
     if (settled) return
     const step = { arrowleft: -1, arrowright: 1 }[key]
     const game = view.choices[Number(key) - 1]
-    if (step) picked = (chosen + step + size) % size
-    else if (game) put(chosen, game)
+    if (step) {
+      const to = (chosen + step + size) % size
+      picked = to === view.sticky ? (to + step + size) % size : to
+    } else if (game) put(chosen, game)
     else if (key === 'backspace' || key === 'delete') {
-      const at = slots[chosen] ? chosen : Math.max(0, chosen - 1)
+      const before = chosen - 1 === view.sticky ? chosen - 2 : chosen - 1
+      const at = slots[chosen] || before < 0 ? chosen : before
       put(at, null)
       picked = at
     } else if (key === 'enter' && slots.every(Boolean) && !isBusy(event)) {
@@ -158,6 +167,7 @@
 <div
   class={['lock', { trying, open: view.prize, carrying: carried }]}
   style:--slots={size}
+  style:--across={size === 4 ? 2 : 3}
   {@attach artist.follow}
 >
   <ol class="past" aria-label={words.past} bind:this={past}>
@@ -189,6 +199,10 @@
       </li>
     {/each}
   </ol>
+  <p class="legend">
+    <span><i class="right"></i>{words.legend.right}</span>
+    <span><i class="near"></i>{words.legend.near}</span>
+  </p>
 
   <div class="slots" role="group" aria-label={words.slots}>
     {#each slots as game, at (at)}
@@ -198,6 +212,7 @@
         class={[
           'slot',
           { won, empty: !game, chosen: !settled && at === chosen, below: at === below },
+          { noted: at === view.sticky },
         ]}
         style:--colour={game ? `var(--${game}-accent)` : undefined}
         style:--on-colour={game ? `var(--${game}-on-accent)` : undefined}
@@ -206,7 +221,9 @@
           ? won
             ? words.won(text.games[game])
             : words.help(text.games[game])
-          : words.slot(at + 1, game ? text.games[game] : words.empty)}
+          : at === view.sticky
+            ? words.sticky(at + 1, text.games[game!])
+            : words.slot(at + 1, game ? text.games[game] : words.empty)}
         aria-pressed={settled ? undefined : at === chosen}
         onpointerdown={carry(game, at)}
         onclick={on((slot) => press(at, slot))}
@@ -224,6 +241,7 @@
             <b>{at + 1}</b>
           {/if}
         </span>
+        {#if at === view.sticky}<span class="note"><Icon path={icons.passwordSticky} /></span>{/if}
         <span class="sign">
           {#if won}
             <Icon path="M5 12.5l5 5L19.5 7" />
@@ -255,9 +273,10 @@
       {#each view.choices as game (game)}
         <button
           type="button"
-          class={{ used: slots.includes(game) }}
+          class={{ used: slots.includes(game), out: !settled && isOut(game) }}
           style:--colour="var(--{game}-accent)"
-          aria-disabled={settled}
+          aria-disabled={settled || game === noted}
+          aria-label={isOut(game) ? words.out(text.games[game], chosen + 1) : undefined}
           onpointerdown={carry(game)}
           onclick={on(() => !settled && put(chosen, game))}
         >
@@ -351,19 +370,54 @@
     height: 1.25rem;
   }
 
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.1rem 1rem;
+    color: var(--text-soft);
+    font-size: 0.85rem;
+    line-height: 1.3;
+  }
+
+  .legend span {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .legend i,
+  .answer i {
+    display: block;
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+  }
+
+  .legend .right,
+  .answer .right {
+    background: var(--text);
+  }
+
+  .legend .near,
+  .answer .near {
+    border: 0.14rem solid var(--text);
+    background: none;
+  }
+
   .answer {
     display: grid;
-    grid-template-columns: repeat(3, 0.6rem);
+    grid-template-columns: repeat(var(--across), 0.6rem);
     place-content: center;
     gap: 0.25rem;
   }
 
-  .answer i {
-    display: block;
-    width: 0.6rem;
-    height: 0.6rem;
-    border-radius: 50%;
+  .answer i:not(.right, .near) {
     background: radial-gradient(circle, var(--line) 28%, transparent 34%);
+  }
+
+  .answer i {
     transition:
       scale 200ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--at) * 70ms),
       opacity 120ms ease-out calc(var(--at) * 70ms);
@@ -372,15 +426,6 @@
       opacity: 0;
       scale: 0.5;
     }
-  }
-
-  .answer .right {
-    background: var(--text);
-  }
-
-  .answer .near {
-    border: 0.14rem solid var(--text);
-    background: none;
   }
 
   button {
@@ -395,6 +440,7 @@
   }
 
   .slot {
+    position: relative;
     display: grid;
     border: calc(var(--line-width) * 1.5) solid var(--colour, var(--line));
     border-radius: var(--radius);
@@ -436,6 +482,21 @@
     display: block;
     width: 100%;
     aspect-ratio: 1;
+  }
+
+  .note {
+    position: absolute;
+    inset: 0.3rem 0.3rem auto auto;
+    display: grid;
+    padding: 0.2rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .note :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
   }
 
   .sign {
@@ -541,6 +602,17 @@
 
   .games .used :global(svg) {
     opacity: 0.4;
+  }
+
+  /* The notes say that it can't be there. */
+  .games .out span {
+    color: var(--text-soft);
+    text-decoration: line-through;
+    text-decoration-thickness: 0.12em;
+  }
+
+  .games .out :global(svg) {
+    opacity: 0.35;
   }
 
   .trying .games button {

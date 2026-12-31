@@ -152,8 +152,8 @@ export interface DeskProps {
   notes: Snippet
   bots: Snippet
   shop: Snippet
-  /** What is in the place of the shop, if a game has none. */
-  found?: string
+  /** What is in the place of the bots, if a game has none but something else. */
+  company?: string
 }
 
 export interface Skins {
