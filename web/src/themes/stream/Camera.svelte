@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { BUST, CLOSE } from '../../cast/shots'
+  import { MediaQuery } from 'svelte/reactivity'
+  import { BUST, CLOSE, LOW } from '../../cast/shots'
   import { host } from '../../cast/host.svelte'
   import { studio } from '../../text/studio'
   import { itsName } from '../hosted/chosen'
@@ -10,6 +11,9 @@
 
   /** Whether there is only room for a strip, with the words beside the face. */
   let { strip = false }: { strip?: boolean } = $props()
+
+  const low = new MediaQuery('max-height: 50rem')
+  const shot = $derived(strip ? CLOSE : low.current ? LOW : BUST)
 </script>
 
 {#snippet larger()}
@@ -28,7 +32,7 @@
 
 {#snippet inside()}
   <div class={['view', { strip }]}>
-    <View shot={strip ? CLOSE : BUST} beside={strip} tall={!strip} />
+    <View {shot} beside={strip} tall={!strip} />
     <button
       type="button"
       class="poke"
@@ -61,6 +65,12 @@
     min-height: 0;
     font-size: 0.94rem;
     container-type: size;
+  }
+
+  @media (max-height: 50rem) {
+    .view:not(.strip) {
+      font-size: 0.86rem;
+    }
   }
 
   .strip {

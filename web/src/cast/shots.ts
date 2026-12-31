@@ -12,6 +12,8 @@ export interface Shot {
 
 /** The usual one, down to the chest. */
 export const BUST: Shot = { level: 0.475, apart: 0.151, narrow: 0.19 }
+/** The same for a low picture, so that words don't cover the face. */
+export const LOW: Shot = { level: 0.4, apart: 0.128, narrow: 0.19 }
 /** Everything that there is, in a place that may be as large as the screen. */
 export const WHOLE: Shot = { level: 0.47, apart: 0.158, narrow: 0.19 }
 /** For a place that is wide and low, with room for words. */

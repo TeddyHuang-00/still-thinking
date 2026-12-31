@@ -311,7 +311,7 @@
     .host {
       position: sticky;
       top: calc(var(--header) + 1.2rem);
-      grid-template-rows: minmax(14rem, 26rem) minmax(11rem, 1fr);
+      grid-template-rows: clamp(14rem, 53%, 26rem) minmax(0, 1fr);
       height: calc(100dvh - var(--header) - 4.4rem - var(--below));
       min-height: 26rem;
       max-height: 58rem;
