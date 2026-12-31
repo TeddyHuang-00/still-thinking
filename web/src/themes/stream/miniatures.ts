@@ -56,7 +56,7 @@ export const miniatures: Miniatures = {
     if (pen.fine) pen.square(0.45, 'var(--stroke)', 1.6)
     pen.square(pen.fine ? 0.45 + 3 / pen.pixels : 0.45, paint, 1.4)
     const label = labelOf(power)
-    pen.words(label, fitting(label, 5, 14.5), ink)
+    pen.words(label, fitting(label, 5, 12), ink)
   },
   sudoku(pen, digit, given) {
     pen.words(digit, 6.4, given ? 'var(--text)' : 'var(--host-ink)')
