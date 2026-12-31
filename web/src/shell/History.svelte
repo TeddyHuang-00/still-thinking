@@ -5,8 +5,8 @@
   import { shell } from './shell.svelte'
 
   interface Props {
-    /** Draws what stands before every command, given the folder and whether it went well. */
-    mark: Snippet<[folder: string, ok: boolean]>
+    /** Draws what stands before every command, given the place and whether it went well. */
+    mark: Snippet<[place: string, ok: boolean]>
   }
 
   let { mark }: Props = $props()
@@ -21,9 +21,9 @@
 </script>
 
 <div class="history" bind:this={list} role="log" aria-label={say.output}>
-  {#each shell.entries as { id, folder, typed, reply, ok } (id)}
+  {#each shell.entries as { id, place, typed, reply, ok } (id)}
     <div class="entry">
-      <p class="typed">{@render mark(folder, ok)} {typed}</p>
+      <p class="typed">{@render mark(place, ok)} {typed}</p>
       <div class={{ bad: !ok }}><Output {reply} /></div>
     </div>
   {:else}

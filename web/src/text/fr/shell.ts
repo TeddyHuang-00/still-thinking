@@ -32,10 +32,12 @@ const words: ShellWords = {
 
   unknown: (word) => `${word} : commande introuvable. Essaie help.`,
   meant: (word, better) => `${word} : commande introuvable. Tu voulais dire ${better} ?`,
+  surplus: (name, words) => `${name} ne sait pas quoi faire de ${words}.`,
   elsewhere: (word, folder) => `${word} marche dans ${folder}. Vas-y avec cd ${folder}.`,
   noFolder: (word) => `${word} : dossier introuvable.`,
   noFile: (word) => `${word} : fichier introuvable.`,
   outsideHere: 'Il n’y a rien dehors.',
+  inUse: (file) => `${file} est déjà ouvert. Par toi.`,
   isFolder: (word) => `${word} est un dossier.`,
   denied: (file) => `${file} : permission refusée`,
   nothingOnSale: 'Rien n’est à vendre ici.',
@@ -136,12 +138,13 @@ const words: ShellWords = {
     readme:
       'Résous ceci en attendant.\nLa réponse est presque prête.\n\nDernière modification : sans date',
     readable: 'texte',
+    open: 'ouvert',
     locked: '1 ligne, verrouillé',
   },
 
   tricks: {
-    who: 'toi      tty1   ici depuis le début',
-    last: 'toi      tty1   encore là\ninvité   tty2   parti, connexion perdue\ninvité   tty3   parti, connexion perdue\n\nLe journal commence avant la mise à l’heure de l’horloge.',
+    who: 'you      tty1   ici depuis le début',
+    last: 'you      tty1   encore là\nguest    tty2   parti, connexion perdue\nguest    tty3   parti, connexion perdue\n\nLe journal commence avant la mise à l’heure de l’horloge.',
     whoami: 'Bonne question.',
     uptime: (days) =>
       `en marche depuis ${days === 1 ? '1 jour' : `${count(days)} jours`}, 1 utilisateur, charge : réflexion`,

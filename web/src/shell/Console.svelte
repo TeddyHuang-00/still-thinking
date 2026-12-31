@@ -12,8 +12,8 @@
   import { typist } from './typist'
 
   interface Props extends Pick<FrameProps, 'pages' | 'page' | 'onturn' | 'tools'> {
-    /** Draws what stands before every command, given the folder and whether it went well. */
-    mark: Snippet<[folder: string, ok: boolean]>
+    /** Draws what stands before every command, given the place and whether it went well. */
+    mark: Snippet<[place: string, ok: boolean]>
     /** Whether the output is there until the player hides it. */
     opens?: boolean
   }
@@ -38,7 +38,7 @@
 
   // Commands work with whatever the page offers.
   $effect.pre(() => {
-    shell.around = { pages, page, onturn, tools }
+    shell.follow({ pages, page, onturn, tools })
   })
 
   $effect(() => {
@@ -101,7 +101,7 @@
   </div>
 </section>
 
-{#snippet line()}{@render mark(shell.folder, shell.ok)}{/snippet}
+{#snippet line()}{@render mark(shell.place, shell.ok)}{/snippet}
 
 <style>
   .console {

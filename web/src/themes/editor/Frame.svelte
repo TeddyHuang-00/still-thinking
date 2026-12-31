@@ -4,8 +4,11 @@
   import { makes } from '../../engine/games'
   import type { GameId } from '../../engine/protocol'
   import Console from '../../shell/Console.svelte'
+  import { folders, HOME, short } from '../../shell/folders'
   import Palette from '../../shell/Palette.svelte'
+  import { shell } from '../../shell/shell.svelte'
   import Stock from '../../shell/Stock.svelte'
+  import { atHome } from '../../shell/tree'
   import { stage } from '../../shell/tricks.svelte'
   import { sound } from '../../sound/sound.svelte'
   import { text } from '../../text'
@@ -26,7 +29,9 @@
   /** Where there is room for a pane on each side. */
   const wide = new MediaQuery('(min-width: 72rem)')
   const KEYS = navigator.platform.startsWith('Mac') ? '⌘ K' : 'Ctrl K'
-  const FOLDER = 'still-thinking'
+  const PROJECT = 'still-thinking'
+  const LOCK = 'M6 11h12v9.5H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11'
+  const SHEET = 'M6 3.5h8.5L19 8v12.5H6zM14.5 3.5V8H19M9 12.5h7M9 16h7'
 
   let console = $state<ReturnType<typeof Console>>()
   let searching = $state(false)
@@ -38,6 +43,8 @@
   const sides = $derived(playing && wide.current)
   /** Whether the tabs have taken the place of the amounts above them. */
   const scrolled = $derived(scrollY > stockHeight / 2)
+  /** What lies beside the folders of the pages. */
+  const files = $derived(atHome(pages).filter((node) => node.is === 'file'))
   const accent = (id: PageLink['id']) =>
     id === 'progress' ? 'var(--text-soft)' : `var(--${id}-accent)`
   const rate = (id: PageLink['id']) => {
@@ -63,7 +70,7 @@
     { playing, sides, solo: page === 'progress' || !playing, gone: stage.gone, scrolled },
   ]}
   style:--tint={accent(page)}
-  style:--rows={pages.length + 2}
+  style:--rows={1 + pages.length + files.length}
   style:--explorer={views.isOpen('explorer') ? undefined : 'var(--head)'}
 >
   {#if sides}
@@ -81,7 +88,7 @@
     <button type="button" class="find" title={say.palette} onclick={() => (searching = true)}>
       <Glyph name="search" />
       <span class="visually-hidden">{say.palette}</span>
-      <span aria-hidden="true">{FOLDER}</span><kbd aria-hidden="true">{KEYS}</kbd>
+      <span aria-hidden="true">{PROJECT}</span><kbd aria-hidden="true">{KEYS}</kbd>
     </button>
   {/if}
 
@@ -124,23 +131,34 @@
   {#if sides}
     <div class="explorer">
       <Fold view="explorer" inIslands="project" />
-      <!-- The same as the tabs once more, with what each page makes. -->
+      <!-- The same as the tabs once more, with what each page makes, and what else a command
+           finds at home. -->
       {#if views.isOpen('explorer')}
         <div class="tree" aria-hidden="true">
-          <span class="row"><Glyph name="chevron" />{FOLDER}</span>
-          <span class="row games"><Glyph name="chevron" />games</span>
-          {#each pages as { id, name, hint, surge } (id)}
+          <span class="row"><Glyph name="chevron" />{PROJECT}<small>{short(HOME)}</small></span>
+          {#each pages as { id, hint, surge } (id)}
             <button
               type="button"
               tabindex="-1"
-              class={['row', 'file', { on: id === page, hint, top: id === 'progress' }]}
+              class={['row', 'file', { on: id === page, hint }]}
               style:--accent={accent(id)}
               onclick={() => onturn(id)}
             >
               <Icon path={pageIcons[id]} />
-              <span class="name">{name}</span>
+              <span class="name">{folders[id]}</span>
               <small>{rate(id)}</small>
               {#if surge && surge.left > 0}<span class="surge"><Drain {...surge} /></span>{/if}
+            </button>
+          {/each}
+          {#each files as { path, name, locked } (path)}
+            <button
+              type="button"
+              tabindex="-1"
+              class={['row', 'file', 'plain', { locked }]}
+              onclick={() => void shell.run(`cat ${short(path)}`)}
+            >
+              <Icon path={locked ? LOCK : SHEET} />
+              <span class="name">{name}</span>
             </button>
           {/each}
         </div>
@@ -181,8 +199,8 @@
     <footer>
       <span class="tab" aria-hidden="true">{panes.terminal}</span>
       <Console bind:this={console} {pages} {page} {onturn} {tools} opens>
-        {#snippet mark(folder, ok)}
-          <i class={['ran', { bad: !ok }]}></i><span class="path">~/{folder}</span>
+        {#snippet mark(place, ok)}
+          <i class={['ran', { bad: !ok }]}></i><span class="path">{place}</span>
           <span class={['sign', { bad: !ok }]}>❯</span>
         {/snippet}
       </Console>
@@ -862,12 +880,8 @@
       color: var(--text-soft);
     }
 
-    .games {
-      padding-left: calc(22 * var(--px));
-    }
-
     .file {
-      padding-left: calc(43 * var(--px));
+      padding-left: calc(27 * var(--px));
       cursor: pointer;
     }
 
@@ -886,8 +900,9 @@
       height: 12px;
     }
 
-    .file.top {
-      padding-left: calc(27 * var(--px));
+    .plain > :global(svg),
+    .locked {
+      color: var(--text-soft);
     }
 
     .file .name {
@@ -907,11 +922,11 @@
     }
 
     .file .surge {
-      inset: auto calc(10 * var(--px)) 0 calc(43 * var(--px));
+      inset: auto calc(10 * var(--px)) 0 calc(27 * var(--px));
       height: 1px;
     }
 
-    .file small {
+    .row small {
       color: var(--text-soft);
       font-size: var(--small);
       font-variant-numeric: tabular-nums;
@@ -1189,15 +1204,7 @@
       padding-left: calc(4 * var(--px));
     }
 
-    :global([data-style='islands']) .games {
-      padding-left: calc(18 * var(--px));
-    }
-
     :global([data-style='islands']) .file {
-      padding-left: calc(39 * var(--px));
-    }
-
-    :global([data-style='islands']) .file.top {
       padding-left: calc(23 * var(--px));
     }
 

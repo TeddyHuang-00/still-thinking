@@ -54,6 +54,19 @@ test('files open pages, and the output stays hidden once it was', async ({ page 
   await expect(output).toBeHidden()
 })
 
+test('the pane of files shows what a command finds', async ({ page }) => {
+  const line = page.getByRole('textbox', { name: 'Command line' })
+  const last = page.getByRole('log').locator('.entry').last()
+  await line.fill('ls ~')
+  await line.press('Enter')
+  await expect(last.getByRole('button', { name: /^readme/ })).toBeVisible()
+  const listed = await last.locator('li b').allInnerTexts()
+  const shown = await page.locator('.explorer .file .name').allInnerTexts()
+  expect(shown).toEqual(listed.map((name) => name.replace('/', '')))
+  await page.locator('.explorer .file', { hasText: 'question' }).click()
+  await expect(last).toContainText('question.txt: permission denied')
+})
+
 test('style and colours are two choices, and the colours follow the device', async ({ page }) => {
   const root = page.locator('html')
   await expect(root).toHaveAttribute('data-style', 'panels')

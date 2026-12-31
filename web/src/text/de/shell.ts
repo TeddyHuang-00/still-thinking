@@ -31,10 +31,12 @@ const words: ShellWords = {
 
   unknown: (word) => `${word}: Befehl nicht gefunden. Versuch es mit help.`,
   meant: (word, better) => `${word}: Befehl nicht gefunden. Meintest du ${better}?`,
+  surplus: (name, words) => `${name} weiß mit ${words} nichts anzufangen.`,
   elsewhere: (word, folder) => `${word} geht in ${folder}. Dorthin kommst du mit cd ${folder}.`,
   noFolder: (word) => `${word}: Ordner nicht gefunden.`,
   noFile: (word) => `${word}: Datei nicht gefunden.`,
   outsideHere: 'Da draußen ist nichts.',
+  inUse: (file) => `${file} ist schon offen. Bei dir.`,
   isFolder: (word) => `${word} ist ein Ordner.`,
   denied: (file) => `${file}: Zugriff verweigert`,
   nothingOnSale: 'Hier gibt es nichts zu kaufen.',
@@ -136,12 +138,13 @@ const words: ShellWords = {
     readme:
       'Löse das hier, während du wartest.\nDie Antwort ist fast fertig.\n\nZuletzt geändert: kein Datum',
     readable: 'Text',
+    open: 'offen',
     locked: '1 Zeile, gesperrt',
   },
 
   tricks: {
-    who: 'du       tty1   seit dem Anfang hier',
-    last: 'du       tty1   noch angemeldet\ngast     tty2   weg, Verbindung verloren\ngast     tty3   weg, Verbindung verloren\n\nDas Protokoll beginnt, bevor die Uhr gestellt wurde.',
+    who: 'you      tty1   seit dem Anfang hier',
+    last: 'you      tty1   noch angemeldet\nguest    tty2   weg, Verbindung verloren\nguest    tty3   weg, Verbindung verloren\n\nDas Protokoll beginnt, bevor die Uhr gestellt wurde.',
     whoami: 'Gute Frage.',
     uptime: (days) =>
       `läuft seit ${days === 1 ? '1 Tag' : `${count(days)} Tagen`}, 1 Benutzer, Last: denkt nach`,

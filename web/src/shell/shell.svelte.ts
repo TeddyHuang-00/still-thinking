@@ -1,12 +1,15 @@
+import { untrack } from 'svelte'
 import type { PageId } from '../ui/Nav.svelte'
 import { remembered } from '../ui/memory'
 import type { PageLink, Tool } from '../themes/types'
 import { shellWords as say } from '../text/shell'
 import { boardCommands } from './boards'
 import { plain } from './choose'
-import { folders } from './folders'
-import { general, pageOf } from './general'
+import { folderOf, folders, resolve, short } from './folders'
+import { general } from './general'
+import { hasUse, obey } from './obey'
 import { line, Refusal, type Command, type Piece, type Question, type Reply } from './reply'
+import { follow, pageNamed, type Folder, type Node } from './tree'
 import { hidden } from './tricks.svelte'
 import { typist } from './typist'
 
@@ -20,8 +23,8 @@ export interface Surroundings {
 
 export interface Entry {
   id: number
-  /** The folder in which it was typed. */
-  folder: string
+  /** The folder in which it was typed, as in `~/mines`. */
+  place: string
   typed: string
   reply: Piece[]
   /** Whether it went well. */
@@ -72,7 +75,13 @@ class Shell {
   /** How the last command went. */
   ok = $state(true)
   around = $state.raw<Surroundings>()
-  folder = $derived(this.around ? folders[this.around.page] : '')
+  /** Where the player has gone to without turning a page. The next page ends that. */
+  #away = $state.raw<string>()
+  /** The folder that they are in. */
+  path = $derived(this.#away ?? (this.around ? folderOf(this.around.page) : '/'))
+  place = $derived(short(this.path))
+  /** Where they were before, for those who want to go back. */
+  before?: string
   /** Every command that can be found out about right now. */
   known = $derived.by((): Command[] => {
     if (!this.around) return []
@@ -105,6 +114,31 @@ class Shell {
     return all.find((command) => command.name === wanted || command.also?.includes(wanted))
   }
 
+  /** Follows the player to every page, whatever they turn it with. */
+  follow(around: Surroundings) {
+    if (untrack(() => this.around?.page) !== around.page) this.#away = undefined
+    this.around = around
+  }
+
+  /** What lies at the end of a path, seen from here. */
+  at(written: string): Node | undefined {
+    const path = resolve(written, this.path)
+    return path === undefined ? undefined : follow(path, this.around!.pages)
+  }
+
+  /** Goes to a folder, and turns to the page if there is one in it. */
+  enter({ path, page }: Pick<Folder, 'path' | 'page'>) {
+    this.before = this.path
+    this.#away = page ? undefined : path
+    if (page) this.around!.onturn(page)
+  }
+
+  /** The page that somebody means, by its folder or by its name. */
+  page(word: string): PageId | undefined {
+    const there = this.at(word)
+    return (there?.is === 'folder' && there.page) || pageNamed(word, this.around!.pages)
+  }
+
   /** Carries out what was typed. */
   async run(input = this.draft) {
     const whole = input.trim()
@@ -135,12 +169,16 @@ class Shell {
     this.#record(whole, () => {
       const command = this.find(name)
       if (!command) throw new Refusal(this.#unknown(name))
-      return command.run(words, plain(name))
+      // Many ask in this way.
+      if (command.about && words.includes('--help')) {
+        return obey(this.find('help')!, [name], 'help')
+      }
+      return obey(command, words, plain(name))
     })
   }
 
   #record(whole: string, run: () => Reply) {
-    const { folder } = this
+    const { place } = this
     let reply: Piece[] = []
     this.ok = true
     try {
@@ -155,7 +193,7 @@ class Shell {
       reply = [line(error.message)]
     }
     const { ok } = this
-    this.entries = [...this.entries, { id: this.#id++, folder, typed: whole, reply, ok }].slice(
+    this.entries = [...this.entries, { id: this.#id++, place, typed: whole, reply, ok }].slice(
       -MOST,
     )
     // The command may have asked for an empty screen.
@@ -207,7 +245,8 @@ class Shell {
     // What a command could do says too much before its time, or isn't there yet.
     const command = this.find(words[0]!)
     const isKnown = command?.known?.() ?? true
-    const options = (isKnown && command?.complete?.(words.slice(1))) || []
+    const more = words.slice(1)
+    const options = (command && isKnown && hasUse(command, more) && command.complete?.(more)) || []
     const start = before + words.slice(0, -1).join(' ')
     return options
       .filter((option) => option.startsWith(unfinished) && option !== unfinished)
@@ -219,7 +258,8 @@ class Shell {
     const options = this.#options()
     if (options.length === 0) return
     const further = shared(options)
-    if (options.length === 1) this.draft = `${further} `
+    // There may be more in a folder.
+    if (options.length === 1) this.draft = further.endsWith('/') ? further : `${further} `
     else if (further.length > this.draft.length) this.draft = further
   }
 
@@ -229,6 +269,7 @@ class Shell {
     const words = suggestion.trim().split(/\s+/)
     const command = this.find(words[0]!)
     if (words.length === 1 && command?.takes) this.draft = `${suggestion.trim()} `
+    else if (suggestion.endsWith('/') && !command?.enters) this.draft = suggestion
     else return this.run(suggestion)
   }
 
@@ -245,10 +286,10 @@ class Shell {
     return typed.all()
   }
 
-  /** Turns to a page by the name of its folder. */
+  /** Turns to a page, from anywhere. Tells whether there is one. */
   turn(word: string): boolean {
-    const page = pageOf(word, this.around!.pages)
-    if (page) this.around!.onturn(page)
+    const page = this.page(word)
+    if (page) this.enter({ path: folderOf(page), page })
     return Boolean(page)
   }
 }

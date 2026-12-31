@@ -46,7 +46,7 @@
 
 <section aria-labelledby={id}>
   <div class="crumbs">
-    <span aria-hidden="true">games<Glyph name="chevron" /></span>
+    <span aria-hidden="true">~<Glyph name="chevron" />{folders[game]}<Glyph name="chevron" /></span>
     <h2 {id}>{name} <small>{place}</small></h2>
   </div>
   <button
@@ -62,7 +62,9 @@
     <p role="status" class={['lens', { bad }]}>{status}</p>
     <div class="code" aria-hidden="true">
       <span class="run"><Glyph name="run" /></span>
-      <span><b>const</b> board = <b>await</b> <u>open</u>(<s>'{folders[game]}/{place}'</s>)</span>
+      <span>
+        <b>const</b> board = <b>await</b> <u>open</u>(<s>'{folders[game]}/{place}'</s>)
+      </span>
     </div>
     <div class="surface" {@attach stops}><Rulers {game}>{@render board()}</Rulers></div>
   </div>

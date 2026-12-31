@@ -68,7 +68,8 @@ class Typist {
   }
 }
 
-function numberOf(view: View | undefined, game: GameId): number | undefined {
+/** Of the board that a game shows, counted from the first one ever. */
+export function numberOf(view: View | undefined, game: GameId): number | undefined {
   const desk = view?.[game]
   if (!desk) return
   return 'number' in desk ? desk.number : desk.board.number

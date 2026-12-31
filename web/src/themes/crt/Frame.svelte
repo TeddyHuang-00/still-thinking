@@ -31,6 +31,9 @@
     else void shell.run('help')
   }
 
+  /** The last folder of a path. There is no room for more. */
+  const last = (path: string) => path.split('/').at(-1) || path
+
   /** Kana and hangul are twice as wide as other letters. Chinese names are short enough. */
   const width = (name: string) => name.length + (name.match(/[ぁ-ヿ가-힣]/g)?.length ?? 0)
 </script>
@@ -60,7 +63,7 @@
   {#if playing}
     <footer>
       <Console {pages} {page} {onturn} {tools}>
-        {#snippet mark(folder)}<span class="mark">{folder.toUpperCase()}&gt;</span>{/snippet}
+        {#snippet mark(place)}<span class="mark">{last(place).toUpperCase()}&gt;</span>{/snippet}
       </Console>
       <nav
         aria-label={text.pages}

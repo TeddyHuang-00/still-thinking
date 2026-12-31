@@ -207,7 +207,7 @@ test('the line completes, remembers and forgives', async ({ page }) => {
   await start(page)
   await prompt(page).fill('cd han')
   await prompt(page).press('Tab')
-  await expect(prompt(page)).toHaveValue('cd hanoi ')
+  await expect(prompt(page)).toHaveValue('cd hanoi/')
   await prompt(page).press('Enter')
   await expect(page.getByRole('heading', { name: 'Fab' })).toBeVisible()
   await type(page, 'hepl')
@@ -284,9 +284,115 @@ test('an old terminal has another colour, for those who know', async ({ page }) 
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'amber')
 })
 
+test('every path is a real one', async ({ page }) => {
+  await start(page)
+  const place = page.locator('footer .input .path')
+  const listed = (name: string) =>
+    output(page).locator('.entry').last().getByRole('button', { name })
+  await type(page, 'pwd')
+  await expect(output(page)).toContainText('/home/you/mines')
+  await type(page, 'ls')
+  await expect(listed('rules.txt')).toBeVisible()
+  await expect(listed('Quarry #')).toBeVisible()
+  await expect(listed('2048/')).toHaveCount(0)
+  await type(page, 'cd ..', 'ls')
+  await expect(place).toHaveText('~')
+  await expect(listed('2048/')).toBeVisible()
+  await expect(listed('readme.txt')).toBeVisible()
+  // The board stays on the desk, and can be played from everywhere.
+  await expect(page.getByRole('heading', { name: 'Quarry' })).toBeVisible()
+  await type(page, 'cd ../guest', 'ls')
+  await expect(place).toHaveText('/home/guest')
+  await expect(listed('2048/')).toHaveCount(0)
+  await type(page, 'cat ~/mines/rules.txt')
+  await expect(output(page)).toContainText('Dig every square')
+  await type(page, 'cat rules.txt')
+  await expect(output(page)).toContainText('rules.txt: no such file')
+  await type(page, 'cd /', 'cd ..')
+  await expect(output(page)).toContainText('There is nothing outside')
+  await type(page, 'cd -')
+  await expect(place).toHaveText('/home/guest')
+  // Pages are found from here, too, and whoever turns to one is there.
+  await type(page, 'cd hanoi')
+  await expect(place).toHaveText('~/hanoi')
+  await type(page, 'cd')
+  await expect(place).toHaveText('~')
+  await go(page, 'Snake')
+  await expect(place).toHaveText('~/snake')
+  await go(page, 'Hanoi')
+  await expect(place).toHaveText('~/hanoi')
+})
+
+test('a list of files can be tapped all the way', async ({ page }) => {
+  await start(page)
+  const tap = (name: RegExp) =>
+    output(page).locator('.entry').last().getByRole('button', { name }).click()
+  await type(page, 'ls -a')
+  await tap(/^\.\.\//)
+  await tap(/^readme/)
+  await expect(output(page)).toContainText('Solve these while you wait')
+  await type(page, 'ls ~')
+  await tap(/^pipes/)
+  await expect(page.getByRole('heading', { name: 'Switchboard' })).toBeVisible()
+})
+
+test('no command overlooks what it has no use for', async ({ page }) => {
+  // Nobody types these on their own.
+  const talkative = /^(echo|cowsay|vim|global|war|ping|mail|talk|git|ssh|coffee|hello)$/
+  const named = (...files: string[]) => {
+    const code = files.map((file) =>
+      readFileSync(join(import.meta.dirname, `../src/shell/${file}.ts`), 'utf8'),
+    )
+    const names = code.join('').match(/(?<=\b(name: |says\(|shrugs\(|press\()')\w+/g)!
+    return [...new Set(names)].filter((name) => !talkative.test(name))
+  }
+  await start(page)
+  const last = output(page).locator('.entry').last()
+  const refuses = async (line: string) => {
+    await prompt(page).fill(line)
+    await prompt(page).press('Enter')
+    await expect(last.locator('.typed')).toContainText(line)
+    await expect(last.locator('div.bad')).not.toBeEmpty()
+  }
+  const everywhere = named('general', 'hooks', 'tricks.svelte')
+  expect(everywhere.length).toBeGreaterThan(50)
+  for (const name of everywhere) await refuses(`${name} banana split`)
+  for (const folder of [
+    'mines',
+    '2048',
+    'hanoi',
+    'snake',
+    'sudoku',
+    'pipes',
+    'nonogram',
+    'arrows',
+  ]) {
+    await type(page, `cd ${folder}`)
+    for (const name of named('boards')) await refuses(`${name} c4 banana split`)
+  }
+})
+
+test('what a command knows by heart may follow a dash', async ({ page }) => {
+  await start(page)
+  const last = output(page).locator('.entry').last()
+  await type(page, 'dig --help')
+  await expect(last.getByRole('button', { name: /^dig/ })).toBeVisible()
+  await type(page, 'uname -a')
+  await expect(last).toContainText('still-thinking 1.')
+  await type(page, 'ls -x')
+  await expect(last).toContainText('ls has no idea what to do with -x.')
+  // Both of these are off, and stay off.
+  await type(page, 'bg off', 'bg banana')
+  await expect(last).toContainText('Pick one of: on, off.')
+  await type(page, 'bg')
+  await expect(last).toContainText('on')
+})
+
 test('one file stays closed', async ({ page }) => {
   await start(page)
-  await type(page, 'ls', 'cat question.txt')
+  await type(page, 'cat question.txt')
+  await expect(output(page)).toContainText('question.txt: no such file')
+  await type(page, 'cd', 'ls', 'cat question.txt')
   await expect(output(page)).toContainText('permission denied')
   await type(page, 'sudo cat question.txt')
   await expect(output(page).locator('.entry').last()).not.toContainText('?')

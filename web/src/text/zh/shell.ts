@@ -29,10 +29,12 @@ const words: ShellWords = {
 
   unknown: (word) => `${word}：没有这个命令。试试 help。`,
   meant: (word, better) => `${word}：没有这个命令。你是说 ${better} 吗？`,
+  surplus: (name, words) => `${name} 不知道拿 ${words} 怎么办。`,
   elsewhere: (word, folder) => `${word} 要在 ${folder} 里用。先 cd ${folder}。`,
   noFolder: (word) => `${word}：没有这个文件夹。`,
   noFile: (word) => `${word}：没有这个文件。`,
   outsideHere: '外面什么都没有。',
+  inUse: (file) => `${file} 已经打开了，是你打开的。`,
   isFolder: (word) => `${word} 是文件夹。`,
   denied: (file) => `${file}：权限不足`,
   nothingOnSale: '这里没有东西卖。',
@@ -132,6 +134,7 @@ const words: ShellWords = {
   files: {
     readme: '等待的时候，先解解这些题。\n答案马上就好。\n\n最后修改：没有日期',
     readable: '文本',
+    open: '已打开',
     locked: '1 行，已锁',
   },
 

@@ -30,10 +30,12 @@ const words: ShellWords = {
 
   unknown: (word) => `${word}: 그런 명령은 없어요. help를 입력해 보세요.`,
   meant: (word, better) => `${word}: 그런 명령은 없어요. 혹시 ${better}?`,
+  surplus: (name, words) => `${name}: ${words}, 이걸로 뭘 하라는 건지 모르겠대요.`,
   elsewhere: (word, folder) => `${word}: ${folder}에서 쓸 수 있어요. cd ${folder}로 가세요.`,
   noFolder: (word) => `${word}: 그런 폴더는 없어요.`,
   noFile: (word) => `${word}: 그런 파일은 없어요.`,
   outsideHere: '바깥에는 아무것도 없어요.',
+  inUse: (file) => `${file}: 이미 열려 있어요. 연 사람은 당신이에요.`,
   isFolder: (word) => `${word}: 폴더예요.`,
   denied: (file) => `${file}: 권한이 없어요`,
   nothingOnSale: '여기서는 아무것도 팔지 않아요.',
@@ -133,12 +135,13 @@ const words: ShellWords = {
   files: {
     readme: '기다리는 동안 이걸 풀어 주세요.\n답이 거의 준비됐어요.\n\n마지막 수정: 날짜 없음',
     readable: '텍스트',
+    open: '열림',
     locked: '1줄, 잠김',
   },
 
   tricks: {
-    who: '당신      tty1   처음부터 여기에',
-    last: '당신      tty1   아직 접속 중\n손님      tty2   떠남, 연결 끊김\n손님      tty3   떠남, 연결 끊김\n\n기록은 시계가 맞춰지기 전부터 시작돼요.',
+    who: 'you      tty1   처음부터 여기에',
+    last: 'you      tty1   아직 접속 중\nguest    tty2   떠남, 연결 끊김\nguest    tty3   떠남, 연결 끊김\n\n기록은 시계가 맞춰지기 전부터 시작돼요.',
     whoami: '좋은 질문이에요.',
     uptime: (days) => `가동 ${count(days)}일, 사용자 1명, 부하: 생각 중`,
     date: '한동안 어느 시간 서버도 대답이 없어요.',

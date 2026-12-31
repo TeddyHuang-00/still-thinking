@@ -30,10 +30,12 @@ const words: ShellWords = {
 
   unknown: (word) => `${word}: そんなコマンドはありません。help を試してください。`,
   meant: (word, better) => `${word}: そんなコマンドはありません。もしかして ${better}？`,
+  surplus: (name, words) => `${name} は ${words} をどうすればいいのかわかりません。`,
   elsewhere: (word, folder) => `${word} は ${folder} で使えます。cd ${folder} で移動しましょう。`,
   noFolder: (word) => `${word}: そんなフォルダはありません。`,
   noFile: (word) => `${word}: そんなファイルはありません。`,
   outsideHere: '外には何もありません。',
+  inUse: (file) => `${file} はもう開いています。開いたのはあなたです。`,
   isFolder: (word) => `${word} はフォルダです。`,
   denied: (file) => `${file}: 許可がありません`,
   nothingOnSale: 'ここでは何も売っていません。',
@@ -134,12 +136,13 @@ const words: ShellWords = {
     readme:
       '待っているあいだに、これを解いてください。\n答えはもうすぐです。\n\n最終更新: 日付なし',
     readable: 'テキスト',
+    open: '使用中',
     locked: '1行、ロック中',
   },
 
   tricks: {
-    who: 'あなた    tty1   はじめからここに',
-    last: 'あなた    tty1   ログイン中\nゲスト    tty2   いない、接続切れ\nゲスト    tty3   いない、接続切れ\n\n記録は、時計が合わされる前から始まっている。',
+    who: 'you      tty1   はじめからここに',
+    last: 'you      tty1   ログイン中\nguest    tty2   いない、接続切れ\nguest    tty3   いない、接続切れ\n\n記録は、時計が合わされる前から始まっている。',
     whoami: 'それはいい質問です。',
     uptime: (days) => `稼働 ${count(days)}日、ユーザー 1人、負荷: 考え中`,
     date: 'しばらく、どのタイムサーバーからも返事がありません。',

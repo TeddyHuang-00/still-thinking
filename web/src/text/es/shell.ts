@@ -30,10 +30,12 @@ const words: ShellWords = {
 
   unknown: (word) => `${word}: ese comando no existe. Prueba help.`,
   meant: (word, better) => `${word}: ese comando no existe. ¿Querías decir ${better}?`,
+  surplus: (name, words) => `${name} no tiene ni idea de qué hacer con ${words}.`,
   elsewhere: (word, folder) => `${word} funciona en ${folder}. Ve allí con cd ${folder}.`,
   noFolder: (word) => `${word}: esa carpeta no existe.`,
   noFile: (word) => `${word}: ese archivo no existe.`,
   outsideHere: 'Ahí fuera no hay nada.',
+  inUse: (file) => `${file} ya está abierto. Por ti.`,
   isFolder: (word) => `${word} es una carpeta.`,
   denied: (file) => `${file}: permiso denegado`,
   nothingOnSale: 'Aquí no hay nada en venta.',
@@ -134,12 +136,13 @@ const words: ShellWords = {
     readme:
       'Resuelve esto mientras esperas.\nLa respuesta está casi lista.\n\nÚltimo cambio: sin fecha',
     readable: 'texto',
+    open: 'abierto',
     locked: '1 línea, bloqueado',
   },
 
   tricks: {
-    who: 'tú       tty1   aquí desde el principio',
-    last: 'tú       tty1   aún dentro\ninvitado tty2   se fue, conexión perdida\ninvitado tty3   se fue, conexión perdida\n\nEl registro empieza antes de que se pusiera el reloj en hora.',
+    who: 'you      tty1   aquí desde el principio',
+    last: 'you      tty1   aún dentro\nguest    tty2   se fue, conexión perdida\nguest    tty3   se fue, conexión perdida\n\nEl registro empieza antes de que se pusiera el reloj en hora.',
     whoami: 'Buena pregunta.',
     uptime: (days) =>
       `${days === 1 ? '1 día' : `${count(days)} días`} en marcha, 1 usuario, carga: pensando`,

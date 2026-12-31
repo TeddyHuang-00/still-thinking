@@ -119,8 +119,8 @@
     <footer>
       <div class="dock">
         <Console bind:this={console} {pages} {page} {onturn} {tools}>
-          {#snippet mark(folder, ok)}
-            <span class="path">~/{folder}</span> <span class={['sign', { bad: !ok }]}>❯</span>
+          {#snippet mark(place, ok)}
+            <span class="path">{place}</span> <span class={['sign', { bad: !ok }]}>❯</span>
           {/snippet}
         </Console>
         {#if wide.current}<section class="stock" aria-label={say.about.stock}>

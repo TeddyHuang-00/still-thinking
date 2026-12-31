@@ -32,11 +32,14 @@ const words = {
 
   unknown: (word: string) => `${word}: no such command. Try help.`,
   meant: (word: string, better: string) => `${word}: no such command. Did you mean ${better}?`,
+  /** After words that a command makes nothing of. */
+  surplus: (name: string, words: string) => `${name} has no idea what to do with ${words}.`,
   elsewhere: (word: string, folder: string) =>
     `${word} works in ${folder}. Go there with cd ${folder}.`,
   noFolder: (word: string) => `${word}: no such folder.`,
   noFile: (word: string) => `${word}: no such file.`,
   outsideHere: 'There is nothing outside.',
+  inUse: (file: string) => `${file} is open already. By you.`,
   isFolder: (word: string) => `${word} is a folder.`,
   denied: (file: string) => `${file}: permission denied`,
   nothingOnSale: 'Nothing is on sale here.',
@@ -142,6 +145,7 @@ const words = {
     readme: 'Solve these while you wait.\nThe answer is almost ready.\n\nLast changed: no date',
     /** Beside the names in a list. */
     readable: 'text',
+    open: 'open',
     locked: '1 line, locked',
   },
 
