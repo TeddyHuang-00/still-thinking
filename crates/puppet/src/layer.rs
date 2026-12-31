@@ -48,6 +48,9 @@ impl Clip {
     }
 }
 
+/// How long something goes on after it is interrupted, in seconds
+const DRIFT: f32 = 0.05;
+
 #[derive(Clone, Debug, Default)]
 pub struct Layer {
     clip: Option<Rc<Clip>>,
@@ -57,6 +60,9 @@ pub struct Layer {
     /// Where everything was when this began, and where it is
     from: Dials,
     now: Dials,
+    /// How fast it still goes on from there, and how fast it goes now
+    drift: Dials,
+    speed: Dials,
     /// Whether there is nothing left to do
     done: bool,
 }
@@ -79,6 +85,8 @@ impl Layer {
             time: 0.0,
             from: self.now,
             now: self.now,
+            drift: self.speed,
+            speed: self.speed,
             done: false,
         };
     }
@@ -94,6 +102,7 @@ impl Layer {
         self.done = self.time >= lasts;
         if self.done {
             self.now = target;
+            self.speed = target;
             return;
         }
         if let Some(clip) = &self.clip {
@@ -102,11 +111,24 @@ impl Layer {
                 target[*dial] = weight * curve.at(self.time);
             }
         }
+        // Something that is interrupted slows down before it follows.
+        let slower = (-seconds / DRIFT).exp();
+        for (from, drift) in self.from.values_mut().zip(self.drift.values_mut()) {
+            *from += *drift * seconds;
+            *drift *= slower;
+        }
         let part = self.fades(self.time);
+        let before = self.now;
         let values = self.now.values_mut().zip(self.from.values());
         for (((now, from), target), dial) in values.zip(target.values()).zip(dials.values_mut()) {
             *now = mix(from, target, part);
             *dial += *now;
+        }
+        if seconds > 0.0 {
+            let ways = self.now.values().zip(before.values());
+            for (speed, (now, before)) in self.speed.values_mut().zip(ways) {
+                *speed = (now - before) / seconds;
+            }
         }
     }
 
@@ -155,6 +177,20 @@ mod tests {
         let after = step(&mut layer, 0.001);
         assert!((before - after).abs() < 0.01);
         assert_eq!(step(&mut layer, 0.3), 0.0);
+    }
+
+    #[test]
+    fn an_interruption_slows_down_and_does_not_stop() {
+        let mut layer = Layer::default();
+        let curves = HashMap::from([(Dial::Dip, Curve::from([(0.0, 0.0), (0.5, 1.0)]))]);
+        layer.play(Rc::new(Clip::new(&curves, 1.0, 0.0)), 1.0, None);
+        let start = step(&mut layer, 0.25);
+        let before = step(&mut layer, 0.002) - start;
+        layer.stop(0.3);
+        let middle = step(&mut layer, 0.002);
+        let after = middle - start - before;
+        assert!(after > 0.8 * before && after < before, "{before} {after}");
+        assert_eq!(step(&mut layer, 0.4), 0.0);
     }
 
     #[test]
