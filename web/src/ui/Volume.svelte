@@ -17,6 +17,10 @@
   const words = $derived(later.volume)
   const id = $props.id()
   const left = $derived(volume.choices)
+  /** How many cards it takes to show what this generation was born with. */
+  const has = $derived(volume.perks.length + volume.twisted.length)
+  /** So many cards would push everything else away. */
+  const MANY = 4
   const acclaim = $derived(engine.build!.acclaim + engine.build!.pending)
 
   let perk = $state<Perk>()
@@ -41,6 +45,27 @@
     {name}
   </span>
   <span class="about">{about}</span>
+{/snippet}
+
+<!-- What this generation got from the ones before it. -->
+{#snippet birthright()}
+  <div class="cards">
+    <!-- The latest one first -->
+    {#each volume.twisted.toReversed() as game, at (game)}
+      <div class="card" data-bug={game} style:--accent="var(--{game}-accent)">
+        <small>
+          {words.current} ×{times(at === 0 ? volume.twistPay : volume.oldTwistPay)}
+        </small>
+        {@render card(text.games[game], text.twists[game].about, game)}
+      </div>
+    {/each}
+    {#each volume.perks as perk (perk)}
+      <div class="card">
+        <small>{words.yours}</small>
+        {@render card(words.perks[perk].name, words.perks[perk].about)}
+      </div>
+    {/each}
+  </div>
 {/snippet}
 
 <!-- What there is to choose, which can also be looked at before it is time. -->
@@ -99,24 +124,13 @@
     <p class="acclaim">{words.acclaim(acclaim, volume.needs)}</p>
   </div>
   {#if volume.number > 1}<p>{words.pay(volume.pay)}</p>{/if}
-  {#if volume.number > 1}
-    <div class="cards">
-      <!-- The latest one first -->
-      {#each volume.twisted.toReversed() as game, at (game)}
-        <div class="card" data-bug={game} style:--accent="var(--{game}-accent)">
-          <small>
-            {words.current} ×{times(at === 0 ? volume.twistPay : volume.oldTwistPay)}
-          </small>
-          {@render card(text.games[game], text.twists[game].about, game)}
-        </div>
-      {/each}
-      {#each volume.perks as perk (perk)}
-        <div class="card">
-          <small>{words.yours}</small>
-          {@render card(words.perks[perk].name, words.perks[perk].about)}
-        </div>
-      {/each}
-    </div>
+  {#if has > MANY}
+    <details>
+      <summary>{words.born}</summary>
+      <div class="preview">{@render birthright()}</div>
+    </details>
+  {:else if has > 0}
+    {@render birthright()}
   {/if}
   {#if volume.ready}
     <p><strong>{words.done}</strong></p>

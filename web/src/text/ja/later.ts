@@ -486,6 +486,7 @@ const words: Later = {
     twist: (pay, later) =>
       `残すバグを選びましょう。もう誰も直しません。そのゲームの報酬は、次のバグまで ×${times(pay)}、それからは ×${times(later)}。`,
     noTwist: 'どのゲームにもバグがあります。もう壊すところがありません。',
+    born: '生まれつきのもの',
     current: 'バグ',
     yours: '継承',
     next: (pay) => `それからは、すべての報酬 ×${times(pay)}。`,

@@ -526,6 +526,7 @@ const words: Later = {
     twist: (pay, later) =>
       `Elige el bug que se queda. Nadie lo arreglará nunca. Su juego paga ×${times(pay)} hasta el próximo bug, y después ×${times(later)}.`,
     noTwist: 'Cada juego tiene su bug. No queda nada que romper.',
+    born: 'Con qué nació',
     current: 'Bug',
     yours: 'Hereda',
     next: (pay) => `Desde entonces todo paga ×${times(pay)}.`,

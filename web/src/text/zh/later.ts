@@ -432,6 +432,7 @@ const words: Later = {
     twist: (pay, later) =>
       `选一个 bug 留着，以后也不会有人修。那个游戏的收益 ×${times(pay)}，等有了新 bug 就只剩 ×${times(later)}。`,
     noTwist: '每个游戏都有 bug 了，再也没什么可弄坏的。',
+    born: '它天生带着什么',
     current: 'bug',
     yours: '传承',
     next: (pay) => `从此一切收益 ×${times(pay)}。`,

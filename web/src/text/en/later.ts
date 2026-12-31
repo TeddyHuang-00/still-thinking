@@ -514,6 +514,7 @@ const words = {
     twist: (pay: number, later: number) =>
       `Choose a bug to leave in. Nobody will ever fix it. Its game pays ×${times(pay)} until the next bug, then ×${times(later)}.`,
     noTwist: 'Every game has its bug. There is nothing left to break.',
+    born: 'What it was born with',
     current: 'Bug',
     yours: 'Inherits',
     next: (pay: number) => `Everything pays ×${times(pay)} from then on.`,

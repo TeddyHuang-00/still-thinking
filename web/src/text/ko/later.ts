@@ -495,6 +495,7 @@ const words: Later = {
     twist: (pay, later) =>
       `남겨 둘 버그를 고르세요. 앞으로도 아무도 안 고쳐요. 그 게임의 보상은 다음 버그가 생길 때까지 ×${times(pay)}, 그 뒤로는 ×${times(later)}.`,
     noTwist: '모든 게임에 버그가 있어요. 더 망가뜨릴 것이 없어요.',
+    born: '타고난 것들',
     current: '버그',
     yours: '물려받음',
     next: (pay) => `그때부터 모든 보상이 ×${times(pay)}.`,
