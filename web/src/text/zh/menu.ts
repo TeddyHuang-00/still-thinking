@@ -232,6 +232,7 @@ const words: MenuWords = {
       create: '新建存档文件',
       choose: '用已有的文件',
       kept: (file, at) => `每 30 秒写入 ${file}，上次是 ${at}。`,
+      linked: (file) => `连上了。${file} 每 30 秒更新一次。`,
       stop: '不再写入',
       asleep: (file) => `要继续写入 ${file}，得再允许一次。`,
       allow: '允许',
@@ -244,6 +245,8 @@ const words: MenuWords = {
       open: '打开存档文件',
       suggest: '进度只存在这个浏览器里。要不要再留个存档文件？',
       later: '先不用',
+      manual: '这个浏览器没法自动更新文件，记得时不时再下载一份。',
+      last: (at) => `上次下载：${at}。`,
     },
     versus: {
       heading: '接着玩哪一份？',

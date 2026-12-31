@@ -16,6 +16,7 @@ import {
   reload,
   test,
   unpack,
+  withFiles,
 } from './helpers'
 
 /** Reads the stored save, or replaces it if `value` is given. */
@@ -143,17 +144,23 @@ test('only one tab plays at a time, and progress moves with it', async ({ page, 
   await expect(page.getByText('Already open in another tab')).toBeVisible()
 })
 
+test('the game runs without a safe connection', async ({ page, baseURL, browserName }) => {
+  test.skip(browserName === 'firefox', 'workers there don’t ask the test for their script')
+  // Such as from another computer in the same house. Browsers hold back a lot there.
+  await page.route('http://game.test/**', async (route) => {
+    const { pathname, search } = new URL(route.request().url())
+    await route.fulfill({ response: await route.fetch({ url: baseURL + pathname + search }) })
+  })
+  await open(page, 'http://game.test/')
+  expect(await page.evaluate(() => isSecureContext)).toBe(false)
+  await cell(page, 0).click()
+  await calm(page)
+  const before = await board(page)
+  await reload(page)
+  expect(await board(page)).toEqual(before)
+})
+
 test.describe('a copy in a file', () => {
-  /** Hands out files of the browser itself, since nobody is there to pick one. */
-  const withFiles = (page: Page) =>
-    page.addInitScript(() => {
-      const pick = async () =>
-        (await navigator.storage.getDirectory()).getFileHandle('mine.txt', { create: true })
-      Object.assign(window, {
-        showSaveFilePicker: pick,
-        showOpenFilePicker: async () => [await pick()],
-      })
-    })
   const inFile = (page: Page, text?: string) =>
     page.evaluate(async (text) => {
       const folder = await navigator.storage.getDirectory()
@@ -188,6 +195,68 @@ test.describe('a copy in a file', () => {
     await reload(page)
     await expect.poll(async () => unpack(await inFile(page)).game.mines.number).toBe(6)
     await expect(page.getByRole('dialog')).toBeHidden()
+  })
+
+  test('everybody can see how the copy is doing', async ({ page }) => {
+    await withFiles(page)
+    await open(page, '/', { asksForFile: true })
+    await loadSave(page, busyGame())
+    const notice = page.getByRole('complementary', { name: 'Your save' })
+    const sign = page.getByRole('banner').getByRole('button', { name: /mine\.txt/ })
+    await expect(notice).toBeVisible()
+    await expect(sign).toBeHidden()
+    await notice.getByRole('button', { name: 'Keep a copy in a file' }).click()
+    await expect(notice).toContainText('Linked. mine.txt gets a fresh copy every 30 seconds.')
+    await expect(sign).toHaveAccessibleName(/^Copied to mine\.txt at \d/)
+    const first = await sign.getAttribute('aria-label')
+    await notice.getByRole('button', { name: 'Close' }).click()
+    await expect(notice).toBeHidden()
+    await pass(page, 31)
+    await expect(sign).not.toHaveAccessibleName(first!)
+    await expect(sign).toHaveAccessibleName(/^Copied to/)
+
+    // Somebody has put something else there.
+    await inFile(page, 'a shopping list')
+    await pass(page, 31)
+    await expect(sign).toHaveAccessibleName('Not copied to mine.txt')
+    await expect(notice).toContainText('mine.txt is gone, or can’t be written')
+    await notice.getByRole('button', { name: 'Not now' }).click()
+    await pass(page, 31)
+    await expect(notice, 'told once').toBeHidden()
+    expect(await inFile(page)).toBe('a shopping list')
+
+    await sign.click()
+    const menu = page.getByRole('dialog', { name: 'Menu' })
+    await menu.getByRole('button', { name: 'Stop copying' }).click()
+    await menu.getByRole('button', { name: 'Close' }).click()
+    await expect(sign).toBeHidden()
+  })
+
+  test('a file that can’t be used says so', async ({ page }) => {
+    await withFiles(page)
+    await open(page, '/', { asksForFile: true })
+    await inFile(page, 'a shopping list')
+    await loadSave(page, busyGame())
+    const notice = page.getByRole('complementary', { name: 'Your save' })
+    await notice.getByRole('button', { name: 'Keep a copy in a file' }).click()
+    await expect(notice).toContainText('That file wasn’t used')
+    await expect(page.getByRole('banner').getByRole('button', { name: /mine/ })).toBeHidden()
+  })
+
+  test('browsers that can’t keep one say so', async ({ page }) => {
+    await page.addInitScript(() => Reflect.deleteProperty(window, 'showSaveFilePicker'))
+    await open(page, '/', { asksForFile: true })
+    await loadSave(page, busyGame())
+    const notice = page.getByRole('complementary', { name: 'Your save' })
+    const download = page.waitForEvent('download')
+    await notice.getByRole('button', { name: 'Download a copy' }).click()
+    expect((await download).suggestedFilename()).toBe('still-thinking.txt')
+    await expect(notice).toContainText('This browser can’t update a file by itself')
+    await notice.getByRole('button', { name: 'Close' }).click()
+    // Until the sticker for it has been announced.
+    await pass(page, 6)
+    await openMenu(page, 'Save')
+    await expect(page.getByText(/^Last download: .*\d/)).toBeVisible()
   })
 
   test('the player chooses between two games by what is in them', async ({ page }) => {

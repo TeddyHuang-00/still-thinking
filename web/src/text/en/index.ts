@@ -745,6 +745,9 @@ const words = {
     language: 'Language',
     mute: 'Turn sound off',
     unmute: 'Turn sound on',
+    /** How the copy in a file of the player's is doing. */
+    copied: (file: string, at: string) => `Copied to ${file} at ${at}`,
+    notCopied: (file: string) => `Not copied to ${file}`,
   },
   /** While the parts of a theme are on their way. */
   fetching: {

@@ -737,6 +737,8 @@ const words: Text = {
     language: 'Sprache',
     mute: 'Ton aus',
     unmute: 'Ton an',
+    copied: (file, at) => `Um ${at} nach ${file} kopiert`,
+    notCopied: (file) => `Nicht nach ${file} kopiert`,
   },
   fetching: {
     theme: 'Das Design wird geladen',

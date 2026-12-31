@@ -260,6 +260,19 @@
   }
 }
 
+/* The title, all sections and all tools in one row, which is only just wide enough */
+@media (min-width: 90rem) {
+  :root[data-theme='research']:is(:lang(en), :lang(es), :lang(de), :lang(fr)) nav.many {
+    justify-content: space-between;
+    max-width: 54rem;
+    margin-inline: auto;
+  }
+
+  :root[data-theme='research']:is(:lang(en), :lang(es), :lang(de), :lang(fr)) nav button {
+    padding-inline: clamp(0.3rem, 0.3rem + (100vw - 90rem) / 20, 0.5rem);
+  }
+}
+
 @media (max-width: 47.99rem) {
   :root[data-theme='research'] nav button {
     font-variant-caps: normal;

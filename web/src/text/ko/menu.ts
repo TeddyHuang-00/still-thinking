@@ -233,6 +233,7 @@ const words: MenuWords = {
       create: '파일에 사본 두기',
       choose: '가진 파일 쓰기',
       kept: (file, at) => `30초마다 복사해요: ${file}, 마지막은 ${at}.`,
+      linked: (file) => `연결했어요. ${file}에 30초마다 새로 복사해요.`,
       stop: '복사 그만하기',
       asleep: (file) => `브라우저가 한 번 더 허락을 구해요: ${file}`,
       allow: '허락하기',
@@ -247,6 +248,8 @@ const words: MenuWords = {
       open: '사본 열기…',
       suggest: '게임이 이 브라우저에만 있어요. 파일에 사본을 둘까요?',
       later: '나중에',
+      manual: '이 브라우저는 파일을 스스로 새로 고치지 못해요. 가끔 다시 내려받아 주세요.',
+      last: (at) => `마지막으로 내려받은 때: ${at}.`,
     },
     versus: {
       heading: '어느 게임을 이어 갈까요?',

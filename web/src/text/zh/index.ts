@@ -653,6 +653,8 @@ const words: Text = {
     language: '语言',
     mute: '关闭声音',
     unmute: '打开声音',
+    copied: (file, at) => `已写入 ${file}，${at}`,
+    notCopied: (file) => `没有写入 ${file}`,
   },
   fetching: { theme: '正在取主题', failed: '主题没有取到，是不是断网了？' },
   games: {

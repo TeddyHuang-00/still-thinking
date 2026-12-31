@@ -2,10 +2,10 @@
   import { engine } from '../engine/client.svelte'
   import type { SaveProblem } from '../engine/protocol'
   import { menuWords } from '../text/menu'
-  import { clock } from '../text/format'
+  import { clock, moment } from '../text/format'
   import Button from './Button.svelte'
   import CopyButton from './CopyButton.svelte'
-  import { allow, canLink, choose, create, download } from './file'
+  import { allow, canLink, choose, create, download, downloaded } from './file'
 
   interface Props {
     /** Called once another game has begun. */
@@ -21,6 +21,12 @@
   let pasted = $state('')
   let problem = $state<SaveProblem>()
   let confirming = $state(false)
+  let fetched = $state(downloaded())
+
+  async function fetch() {
+    await download()
+    fetched = downloaded()
+  }
 
   function copy() {
     engine.achieve('backup')
@@ -53,13 +59,17 @@
         <Button solid onclick={create}>{words.file.create}</Button>
         <Button onclick={choose}>{words.file.choose}</Button>
       {:else}
-        <Button solid onclick={download}>{words.file.download}</Button>
+        <Button solid onclick={fetch}>{words.file.download}</Button>
         <label class="open">
           <input class="visually-hidden" type="file" accept=".txt,text/plain" onchange={read} />
           {words.file.open}
         </label>
       {/if}
     </div>
+    {#if !canLink}
+      <p>{words.file.manual}</p>
+      {#if fetched}<p role="status">{words.file.last(moment(fetched))}</p>{/if}
+    {/if}
     {#if file.problem}<p class="problem" role="alert">{words.file.refused(file.problem)}</p>{/if}
   {:else}
     <p role="status">

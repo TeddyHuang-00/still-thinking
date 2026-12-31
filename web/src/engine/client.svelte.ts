@@ -160,6 +160,8 @@ class EngineClient {
 
   /** Copies the save to a file from now on. */
   link(handle: FileSystemFileHandle) {
+    // What was wrong with another file doesn't matter any more.
+    if (this.file.is === 'none') this.file = { is: 'none' }
     this.#send({ type: 'link', handle })
   }
 

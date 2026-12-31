@@ -732,6 +732,8 @@ const words: Text = {
     language: 'Idioma',
     mute: 'Quitar el sonido',
     unmute: 'Poner el sonido',
+    copied: (file, at) => `Copiado en ${file} a las ${at}`,
+    notCopied: (file) => `Sin copiar en ${file}`,
   },
   fetching: {
     theme: 'Descargando el tema',

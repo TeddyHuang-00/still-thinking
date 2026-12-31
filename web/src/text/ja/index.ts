@@ -703,6 +703,8 @@ const words: Text = {
     language: '言語',
     mute: '音を消す',
     unmute: '音を出す',
+    copied: (file, at) => `${file}にコピー済み、${at}`,
+    notCopied: (file) => `${file}にコピーできていません`,
   },
   fetching: {
     theme: 'テーマを取得中',

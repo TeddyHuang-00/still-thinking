@@ -691,6 +691,8 @@ const words: Text = {
     language: '언어',
     mute: '소리 끄기',
     unmute: '소리 켜기',
+    copied: (file, at) => `${at}에 복사했어요: ${file}`,
+    notCopied: (file) => `복사하지 못하고 있어요: ${file}`,
   },
   fetching: {
     theme: '테마를 가져오는 중',

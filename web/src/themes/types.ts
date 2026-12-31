@@ -112,7 +112,7 @@ export interface PageLink {
 
 /** One of the buttons that are always there. */
 export interface Tool {
-  id: 'sound' | 'language' | 'report' | 'log' | 'menu'
+  id: 'sound' | 'language' | 'report' | 'log' | 'file' | 'menu'
   name: string
   /** For those that are shown as a picture. */
   icon?: string

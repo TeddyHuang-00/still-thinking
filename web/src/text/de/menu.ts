@@ -238,6 +238,7 @@ const words: MenuWords = {
       create: 'Kopie in einer Datei führen',
       choose: 'Vorhandene Datei nehmen',
       kept: (file, at) => `Alle 30 Sekunden nach ${file} kopiert, zuletzt um ${at}.`,
+      linked: (file) => `Verbunden. ${file} bekommt alle 30 Sekunden eine neue Kopie.`,
       stop: 'Nicht mehr kopieren',
       asleep: (file) => `Der Browser möchte, dass du ${file} noch einmal erlaubst.`,
       allow: 'Erlauben',
@@ -251,6 +252,9 @@ const words: MenuWords = {
       open: 'Kopie öffnen …',
       suggest: 'Nur dieser Browser hat dein Spiel. Eine Kopie in einer Datei führen?',
       later: 'Jetzt nicht',
+      manual:
+        'Dieser Browser kann eine Datei nicht selbst aktuell halten. Lade also ab und zu eine neue herunter.',
+      last: (at) => `Zuletzt heruntergeladen: ${at}.`,
     },
     versus: {
       heading: 'Welches Spiel geht weiter?',

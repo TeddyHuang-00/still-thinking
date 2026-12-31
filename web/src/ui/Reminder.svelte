@@ -1,7 +1,8 @@
-<!-- Tells of a newer version. Offers a copy in a file once there is something to lose, and
-     says when it needs help. -->
+<!-- Tells of a newer version. Offers a copy in a file once there is something to lose, says
+     how that went, and when it needs help. -->
 <script lang="ts" module>
   import { engine } from '../engine/client.svelte'
+  import type { FileState } from '../engine/protocol'
   import { remembered } from './memory'
 
   const answered = remembered('file')
@@ -12,91 +13,128 @@
   const stage = () => (engine.build!.edition > 1 ? 2 : engine.isOpen('tower') ? 1 : 0)
 
   let last = $state(answered.all().length)
-  /** Whether the player has been told that the browser wants to be asked again. */
-  let told = $state(false)
+  /** The trouble that the player has been told of. */
+  let told = $state<FileState['is']>()
+  /** What the player has done about it, until they know how that went. */
+  let asked = $state<'link' | 'download'>()
 </script>
 
 <script lang="ts">
   import { text } from '../text'
   import { menuWords } from '../text/menu'
   import Button from './Button.svelte'
-  import { allow, canLink, create, download } from './file'
+  import { allow, canLink, choose, create, download } from './file'
   import { descend } from './motion'
   import { update } from './update.svelte'
 
   const words = $derived(menuWords.save.file)
   const { file } = $derived(engine)
-  const offers = $derived(file.is === 'none' && stage() > last)
-  const asks = $derived(file.is === 'asleep' && !told)
+  const subject = $derived.by(() => {
+    if (update.asks) return 'update'
+    if (asked === 'download') return 'downloaded'
+    if (asked === 'link' && file.is === 'kept') return 'linked'
+    if (asked === 'link' && file.is === 'none' && file.problem) return 'refused'
+    if (file.is === 'asleep' || file.is === 'lost') return told === file.is ? undefined : file.is
+    if (file.is === 'none' && stage() > last) return 'offer'
+    return undefined
+  })
   let held = $state(false)
-  /** Whether somebody has done anything since the game is out of date. */
+  /** Whether somebody has done anything since the notice is there. */
   let here = $state(false)
+  $effect(() => {
+    if (subject) here = false
+  })
 
   function answer() {
     last = stage()
     answered.set(Array.from({ length: last }, (_, at) => String(at)))
   }
 
-  function come() {
-    here = update.asks
+  function close() {
+    if (subject === 'update') update.rest()
+    else if (subject === 'offer') answer()
+    else if (subject === 'asleep' || subject === 'lost') told = subject
+    else asked = undefined
   }
 
-  async function accept() {
-    await (canLink ? create() : download())
-    answer()
+  /** Does something about the copy, and tells how that went. */
+  async function use(way: () => Promise<void>) {
+    if (subject === 'offer') answer()
+    asked = way === download ? undefined : 'link'
+    await way()
+    if (way === download) asked = 'download'
   }
 
   $effect(() => {
-    if (!update.asks) here = false
-    if (!here || held) return
-    const leaving = setInterval(() => document.hidden || update.rest(), STAY_MS)
+    if (!subject || !here || held) return
+    const leaving = setInterval(() => document.hidden || close(), STAY_MS)
     return () => clearInterval(leaving)
   })
 
   $effect(() => {
-    if (!(offers || asks) || held || update.asks) return
-    const leaving = setInterval(() => {
-      if (document.hidden) return
-      if (offers) answer()
-      told = true
-    }, STAY_MS)
-    return () => clearInterval(leaving)
+    // The next time will be another one.
+    if (file.is === 'kept') told = undefined
   })
 
   $effect(() => {
     // Asks browsers that decide by themselves not to throw the save away.
-    if (canLink && offers) navigator.storage.persist().catch(() => {})
+    if (canLink && subject === 'offer') navigator.storage.persist().catch(() => {})
   })
 </script>
 
 <!-- Whoever comes back after hours should still find it. -->
-<svelte:window onpointermove={come} onpointerdown={come} onkeydown={come} />
+<svelte:window
+  onpointermove={() => (here = true)}
+  onpointerdown={() => (here = true)}
+  onkeydown={() => (here = true)}
+/>
 
-{#if update.asks || offers || asks}
+{#if subject}
   <aside
     class="notice"
     transition:descend
-    aria-label={update.asks ? text.update.heading : menuWords.save.heading}
+    aria-label={subject === 'update' ? text.update.heading : menuWords.save.heading}
     onpointerenter={() => (held = true)}
     onpointerleave={() => (held = false)}
   >
-    {#if update.asks}
+    {#if subject === 'update'}
       <p role="status">{text.update.body}</p>
       <div>
         <Button solid onclick={() => update.load()}>{text.update.action}</Button>
-        <Button onclick={() => update.rest()}>{text.update.later}</Button>
+        <Button onclick={close}>{text.update.later}</Button>
+      </div>
+    {:else if subject === 'linked' && file.is === 'kept'}
+      <p role="status">{words.linked(file.file)}</p>
+      <div><Button onclick={close}>{text.menu.close}</Button></div>
+    {:else if subject === 'downloaded'}
+      <p role="status">{words.manual}</p>
+      <div><Button onclick={close}>{text.menu.close}</Button></div>
+    {:else if subject === 'refused' && file.is === 'none' && file.problem}
+      <p role="alert">{words.refused(file.problem)}</p>
+      <div>
+        <Button solid onclick={() => use(create)}>{words.create}</Button>
+        <Button onclick={close}>{words.later}</Button>
       </div>
     {:else if file.is === 'asleep'}
-      <p>{words.asleep(file.file)}</p>
+      <p role="alert">{words.asleep(file.file)}</p>
       <div>
-        <Button solid onclick={() => allow(file.handle)}>{words.allow}</Button>
+        <Button solid onclick={() => use(() => allow(file.handle))}>{words.allow}</Button>
         <Button onclick={() => engine.unlink()}>{words.stop}</Button>
+      </div>
+    {:else if file.is === 'lost'}
+      <p role="alert">{words.lost(file.file)}</p>
+      <div>
+        <Button solid onclick={() => use(create)}>{words.create}</Button>
+        <Button onclick={() => use(choose)}>{words.choose}</Button>
+        <Button onclick={close}>{words.later}</Button>
       </div>
     {:else}
       <p>{words.suggest}</p>
       <div>
-        <Button solid onclick={accept}>{canLink ? words.create : words.download}</Button>
-        <Button onclick={answer}>{words.later}</Button>
+        <Button solid onclick={() => use(canLink ? create : download)}>
+          {canLink ? words.create : words.download}
+        </Button>
+        <Button onclick={close}>{words.later}</Button>
       </div>
     {/if}
   </aside>
@@ -106,7 +144,7 @@
   /* Below the buttons of the page, away from every board */
   aside {
     position: fixed;
-    z-index: 2;
+    z-index: 4;
     inset: var(--notice-inset, calc(5rem + env(safe-area-inset-top, 0px)) 0.75rem auto auto);
     display: grid;
     gap: 0.75rem;

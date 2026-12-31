@@ -245,6 +245,7 @@ const words: MenuWords = {
       create: 'Tenir une copie dans un fichier',
       choose: 'Utiliser un fichier existant',
       kept: (file, at) => `Copié dans ${file} toutes les 30 secondes, la dernière fois à ${at}.`,
+      linked: (file) => `C’est lié. ${file} reçoit une nouvelle copie toutes les 30 secondes.`,
       stop: 'Arrêter de copier',
       asleep: (file) => `Le navigateur veut que tu autorises ${file} encore une fois.`,
       allow: 'Autoriser',
@@ -259,6 +260,9 @@ const words: MenuWords = {
       open: 'Ouvrir une copie…',
       suggest: 'Seul ce navigateur a ta partie. Tenir une copie dans un fichier ?',
       later: 'Pas maintenant',
+      manual:
+        'Ce navigateur ne peut pas mettre un fichier à jour tout seul. Télécharges-en un nouveau de temps en temps.',
+      last: (at) => `Dernier téléchargement : ${at}.`,
     },
     versus: {
       heading: 'Quelle partie continue ?',

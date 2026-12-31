@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
 import {
   almostSolved,
+  busyGame,
   calm,
   cell,
   go,
@@ -8,10 +9,12 @@ import {
   looks,
   NOW,
   open,
+  openMenu,
   pack,
   still,
   test,
   visit,
+  withFiles,
 } from './helpers'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -94,6 +97,52 @@ for (const theme of looks)
         }
       }
       expect(wide).toEqual([])
+    })
+
+for (const theme of looks)
+  for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
+    test(`there is room for all games in the header, ${theme} ${path}`, async ({ page }) => {
+      await withFiles(page)
+      await open(page)
+      await loadSave(page, busyGame())
+      await expect(
+        page.getByRole('navigation').getByRole('button', { name: 'Arrows' }),
+      ).toBeVisible()
+      // The copy in a file has a button of its own.
+      await openMenu(page, 'Save')
+      await page.getByRole('button', { name: 'Keep a copy in a file' }).click()
+      await expect(page.getByText('Copied to mine.txt')).toBeVisible()
+      await visit(page, `${path}?theme=${theme}`)
+      await expect(page.getByRole('button', { name: /mine\.txt/ })).toBeVisible()
+      const problems: string[] = []
+      for (const which of [0, 4, 7]) {
+        await page.locator('nav button:not(.help)').nth(which).click()
+        for (const width of [320, 390, 768, 1100, 1440, 1920]) {
+          await page.setViewportSize({ width, height: 900 })
+          await still(page)
+          const found = await page.evaluate(() => {
+            const nav = document.querySelector('nav')!
+            const tabs = [...nav.querySelectorAll('button')]
+            const others = [...document.querySelectorAll('header :is(h1, button, [data-stock])')]
+            const touch = (one: Element, other: Element) => {
+              const [a, b] = [one.getBoundingClientRect(), other.getBoundingClientRect()]
+              const across = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+              return across > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
+            }
+            const over = document.documentElement.scrollWidth - innerWidth
+            return [
+              ...(over > 0 ? [`${over} wider than the window`] : []),
+              ...tabs.flatMap((tab) =>
+                others
+                  .filter((other) => !nav.contains(other) && touch(tab, other))
+                  .map((other) => `${tab.textContent} on ${other.textContent}`),
+              ),
+            ]
+          })
+          problems.push(...found.map((problem) => `${width}: ${problem}`))
+        }
+      }
+      expect(problems).toEqual([])
     })
 
 for (const theme of looks)

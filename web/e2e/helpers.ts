@@ -209,6 +209,17 @@ export const tabsOf = (isMobile: boolean): Tab[] =>
   isMobile ? ['Look', 'Sound', 'Save', 'About'] : ['Look', 'Sound', 'Keys', 'Save', 'About']
 
 /** Opens a part of the menu, since it opens where it was left. */
+/** Hands out files of the browser itself, since nobody is there to pick one. */
+export const withFiles = (page: Page) =>
+  page.addInitScript(() => {
+    const pick = async () =>
+      (await navigator.storage.getDirectory()).getFileHandle('mine.txt', { create: true })
+    Object.assign(window, {
+      showSaveFilePicker: pick,
+      showOpenFilePicker: async () => [await pick()],
+    })
+  })
+
 export async function openMenu(page: Page, tab: Tab) {
   await page.getByRole('button', { name: 'Menu', exact: true }).click()
   await page.getByRole('group', { name: 'Menu' }).getByRole('button', { name: tab }).click()

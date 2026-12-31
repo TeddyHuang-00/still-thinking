@@ -114,7 +114,7 @@
   <div class="tools">
     {#each tools as { id, name, icon, hint, press } (id)}
       <button type="button" aria-label={name} title={name} class={{ hint }} onclick={press}>
-        {#if id === 'sound' && inIslands}<Icon path={icon!} />{:else}
+        {#if id === 'file' || (id === 'sound' && inIslands)}<Icon path={icon!} />{:else}
           <Glyph name={id === 'sound' && sound.muted ? 'silent' : id} />
         {/if}
       </button>

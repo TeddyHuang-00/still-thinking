@@ -230,6 +230,7 @@ const words: MenuWords = {
       create: 'ファイルにコピーを取る',
       choose: '持っているファイルを使う',
       kept: (file, at) => `30秒ごとに${file}へコピーしています。最後は${at}。`,
+      linked: (file) => `つながりました。30秒ごとに${file}へコピーします。`,
       stop: 'コピーをやめる',
       asleep: (file) => `ブラウザが、${file}の許可をもう一度求めています。`,
       allow: '許可する',
@@ -243,6 +244,9 @@ const words: MenuWords = {
       open: 'コピーを開く',
       suggest: 'ゲームはこのブラウザにしかありません。ファイルにコピーを取りますか？',
       later: 'あとで',
+      manual:
+        'このブラウザはファイルを自動では更新できません。ときどきダウンロードし直してください。',
+      last: (at) => `前回のダウンロード：${at}。`,
     },
     versus: {
       heading: 'どちらを続けますか？',

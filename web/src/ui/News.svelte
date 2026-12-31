@@ -67,7 +67,7 @@
     --size: var(--notice-size, 0.62);
 
     position: fixed;
-    z-index: 3;
+    z-index: 5;
     /* Away from the tabs and from every board. Themes know where that is. */
     inset: var(
       --notice-inset,

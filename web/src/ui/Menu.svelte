@@ -31,9 +31,11 @@
     onclose: () => void
     oncompare: () => void
     onnews: () => void
+    /** Where phones have no room for a button of its own. */
+    onreport: () => void
   }
 
-  let { onclose, oncompare, onnews }: Props = $props()
+  let { onclose, oncompare, onnews, onreport }: Props = $props()
 
   const words = $derived(menuWords)
   const commit = versionOf(document)
@@ -214,7 +216,10 @@
               </small>
             {:catch}{commit.slice(0, 7)}{/await}
           </div>
-          <Button onclick={onnews}>{words.news.all}</Button>
+          <div class="ways">
+            <Button onclick={onnews}>{words.news.all}</Button>
+            <Button onclick={onreport}>{text.menu.report}</Button>
+          </div>
         </div>
       </section>
     {/if}
@@ -228,6 +233,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1.5rem;
+  }
+
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
   .themes {

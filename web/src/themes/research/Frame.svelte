@@ -240,7 +240,7 @@
   @media (min-width: 90rem) {
     .title {
       grid-template: 'title nav tools' auto / auto minmax(0, 1fr) auto;
-      column-gap: 2rem;
+      column-gap: 1rem;
     }
 
     .top {

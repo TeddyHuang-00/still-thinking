@@ -247,6 +247,7 @@ const words: MenuWords = {
       create: 'Guardar una copia en un archivo',
       choose: 'Usar un archivo que ya tengo',
       kept: (file, at) => `Copiado en ${file} cada 30 segundos, la última vez a las ${at}.`,
+      linked: (file) => `Conectado. ${file} recibe una copia nueva cada 30 segundos.`,
       stop: 'Dejar de copiar',
       asleep: (file) => `El navegador quiere que vuelvas a permitir ${file}.`,
       allow: 'Permitirlo',
@@ -260,6 +261,9 @@ const words: MenuWords = {
       open: 'Abrir una copia…',
       suggest: 'Solo este navegador tiene tu partida. ¿Guardar una copia en un archivo?',
       later: 'Ahora no',
+      manual:
+        'Este navegador no puede actualizar un archivo por sí solo, así que descarga otro de vez en cuando.',
+      last: (at) => `Última descarga: ${at}.`,
     },
     versus: {
       heading: '¿Qué partida sigue?',

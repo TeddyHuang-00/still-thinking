@@ -225,6 +225,9 @@ async function open() {
 }
 
 function claim(options: LockOptions) {
+  // Browsers have locks only for pages with a safe connection. Without them, nobody
+  // notices a second tab, but the game can be played.
+  if (!('locks' in navigator)) return void open()
   const held = navigator.locks.request('still-thinking', options, async () => {
     await open()
     // Hold the lock for as long as this tab lives.

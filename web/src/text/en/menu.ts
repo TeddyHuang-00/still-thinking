@@ -243,6 +243,7 @@ const words = {
       create: 'Keep a copy in a file',
       choose: 'Use a file I have',
       kept: (file: string, at: string) => `Copied to ${file} every 30 seconds, last at ${at}.`,
+      linked: (file: string) => `Linked. ${file} gets a fresh copy every 30 seconds.`,
       stop: 'Stop copying',
       asleep: (file: string) => `The browser wants you to allow ${file} once more.`,
       allow: 'Allow it',
@@ -256,6 +257,8 @@ const words = {
       open: 'Open a copy…',
       suggest: 'Only this browser has your game. Keep a copy in a file?',
       later: 'Not now',
+      manual: 'This browser can’t update a file by itself, so download a new one now and then.',
+      last: (at: string) => `Last download: ${at}.`,
     },
     /** When the browser and the file disagree. */
     versus: {

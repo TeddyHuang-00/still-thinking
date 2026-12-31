@@ -741,6 +741,8 @@ const words: Text = {
     language: 'Langue',
     mute: 'Couper le son',
     unmute: 'Activer le son',
+    copied: (file, at) => `Copié dans ${file} à ${at}`,
+    notCopied: (file) => `Pas copié dans ${file}`,
   },
   fetching: {
     theme: 'Chargement du thème',
