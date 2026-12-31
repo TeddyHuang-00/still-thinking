@@ -316,6 +316,40 @@ pub enum Upgrade {
     HookGain,
     /// It grows more each time it is passed on.
     HookRelay,
+    /// Password. Comes by itself once there are enough games for it.
+    PasswordDesk,
+    /// Counts the codes that are left, and strikes out what can't be.
+    PasswordNotes,
+    /// Longer passwords, with more behind them.
+    PasswordSizes,
+    /// One game of every password is known from the start.
+    PasswordSticky,
+    /// Fills the slots with a code that may still be the right one.
+    PasswordFill,
+    /// Cracks passwords by itself.
+    PasswordHelper,
+    /// Reversi. Comes by itself with an edition to play against.
+    ReversiDesk,
+    /// Shows where this edition would go.
+    ReversiHint,
+    /// Takes back moves.
+    ReversiUndo,
+    /// Boards of 8 × 8.
+    ReversiBoard,
+    /// A corner that is the player's from the start.
+    ReversiCorner,
+    /// Plays whole boards by itself.
+    ReversiHelper,
+    /// Life. Comes by itself.
+    LifeDesk,
+    /// Shows what the cells will be like some steps later.
+    LifeSight,
+    /// Puts back the cells from which those at work have grown.
+    LifeMemory,
+    /// Runs of the player take less time.
+    LifePace,
+    /// Places cells by itself.
+    LifeHelper,
 }
 
 /// Most bots a game can have before there is room for more.
@@ -342,6 +376,8 @@ enum Price {
     Growing(Stock, f64),
     /// What each level costs in one currency.
     Listed(fn(f64) -> Stock, &'static [f64]),
+    /// What each level costs in several of them.
+    Mixed(&'static [Stock]),
     /// Not for sale.
     Given,
 }
@@ -364,6 +400,17 @@ fn tool(needs: Upgrade, currency: fn(f64) -> Stock, prices: &'static [f64]) -> T
         edition: 1,
         highest: Some(prices.len() as u32),
         price: Price::Listed(currency, prices),
+        tool: true,
+    }
+}
+
+/// The same for the games that make nothing. All the others chip in.
+const fn shared(needs: Upgrade, prices: &'static [Stock]) -> Terms {
+    Terms {
+        needs: Some(needs),
+        edition: 1,
+        highest: Some(prices.len() as u32),
+        price: Price::Mixed(prices),
         tool: true,
     }
 }
@@ -398,7 +445,7 @@ impl Terms {
 }
 
 impl Upgrade {
-    pub const ALL: [Self; 136] = [
+    pub const ALL: [Self; 153] = [
         Self::MinesChord,
         Self::MinesFlags,
         Self::MinesChain,
@@ -535,6 +582,23 @@ impl Upgrade {
         Self::HookEffects,
         Self::HookGain,
         Self::HookRelay,
+        Self::PasswordDesk,
+        Self::PasswordNotes,
+        Self::PasswordSizes,
+        Self::PasswordSticky,
+        Self::PasswordFill,
+        Self::PasswordHelper,
+        Self::ReversiDesk,
+        Self::ReversiHint,
+        Self::ReversiUndo,
+        Self::ReversiBoard,
+        Self::ReversiCorner,
+        Self::ReversiHelper,
+        Self::LifeDesk,
+        Self::LifeSight,
+        Self::LifeMemory,
+        Self::LifePace,
+        Self::LifeHelper,
     ];
 
     /// What it takes to buy it, and from when on it is for sale.
@@ -729,6 +793,106 @@ impl Upgrade {
             }
             Self::HookGain => tool(Self::HookEvents, signals, &[300e3, 60e6, 8e9, 2e12]),
             Self::HookRelay => tool(Self::HookEvents, signals, &[3e6, 5e9, 50e12]),
+            _ => self.terms_of_guests(),
+        }
+    }
+
+    fn terms_of_guests(self) -> Terms {
+        match self {
+            Self::PasswordDesk | Self::ReversiDesk | Self::LifeDesk => given(),
+
+            Self::PasswordNotes => shared(
+                Self::PasswordDesk,
+                const { &[Stock::ore(1e18).and(Stock::signals(1e16))] },
+            ),
+            Self::PasswordFill => shared(
+                Self::PasswordNotes,
+                const { &[Stock::ore(1e23).and(Stock::hours(1e18))] },
+            ),
+            Self::PasswordSizes => shared(
+                Self::PasswordNotes,
+                const {
+                    &[
+                        Stock::alloy(1e21).and(Stock::hours(1e15)),
+                        Stock::ore(5e28).and(Stock::charge(5e23)),
+                        Stock::insight(5e27).and(Stock::flow(2e26)),
+                        Stock::plates(5e29).and(Stock::signals(2e31)),
+                    ]
+                },
+            ),
+            Self::PasswordHelper => shared(
+                Self::PasswordFill,
+                const {
+                    &[Stock::alloy(1e30)
+                        .and(Stock::charge(2e23))
+                        .and(Stock::signals(5e28))]
+                },
+            ),
+            Self::PasswordSticky => shared(
+                Self::PasswordSizes,
+                const { &[Stock::alloy(1e31).and(Stock::insight(1e27))] },
+            ),
+
+            Self::ReversiHint => shared(
+                Self::ReversiDesk,
+                const { &[Stock::ore(1e24).and(Stock::signals(1e20))] },
+            ),
+            Self::ReversiUndo => shared(
+                Self::ReversiHint,
+                const {
+                    &[
+                        Stock::alloy(5e27).and(Stock::hours(2e20)),
+                        Stock::hours(1e25).and(Stock::insight(5e30)),
+                    ]
+                },
+            ),
+            Self::ReversiHelper => shared(
+                Self::ReversiHint,
+                const {
+                    &[Stock::alloy(1e33)
+                        .and(Stock::charge(5e25))
+                        .and(Stock::signals(5e29))]
+                },
+            ),
+            Self::ReversiBoard => shared(
+                Self::ReversiUndo,
+                const { &[Stock::ore(2e29).and(Stock::charge(2e23))] },
+            ),
+            Self::ReversiCorner => shared(
+                Self::ReversiBoard,
+                const { &[Stock::flow(2e29).and(Stock::plates(1e30))] },
+            ),
+
+            Self::LifeSight => shared(
+                Self::LifeDesk,
+                const {
+                    &[
+                        Stock::ore(1e27).and(Stock::signals(1e23)),
+                        Stock::insight(1e32).and(Stock::plates(2e31)),
+                    ]
+                },
+            ),
+            Self::LifeMemory => shared(
+                Self::LifeSight,
+                const { &[Stock::alloy(5e29).and(Stock::hours(5e21))] },
+            ),
+            Self::LifePace => shared(
+                Self::LifeSight,
+                const {
+                    &[
+                        Stock::hours(5e23).and(Stock::charge(2e26)),
+                        Stock::hours(6e27).and(Stock::charge(1e30)),
+                    ]
+                },
+            ),
+            Self::LifeHelper => shared(
+                Self::LifeMemory,
+                const {
+                    &[Stock::alloy(2e34)
+                        .and(Stock::flow(3e30))
+                        .and(Stock::signals(5e32))]
+                },
+            ),
             _ => unreachable!("{self:?} belongs to an earlier act"),
         }
     }
@@ -840,6 +1004,7 @@ impl Upgrade {
             Price::Given => return None,
             Price::Growing(base, growth) => base * growth.powi(level as i32),
             Price::Listed(currency, prices) => currency(prices[level as usize]),
+            Price::Mixed(prices) => prices[level as usize],
         };
         let share = if level < known { KNOWN } else { 1.0 };
         // Whole numbers are easier to read and compare.
@@ -1025,11 +1190,14 @@ impl Owned {
             Upgrade::HookGain => [1.0, 1.2, 1.4, 1.7, 2.0][(level as usize).min(4)],
             Upgrade::HookRelay => 0.1f64.mul_add(steps, 0.2),
             Upgrade::Queue => f64::from(SLOTS[(level as usize).min(SLOTS.len() - 1)]),
+            Upgrade::ReversiUndo => [0.0, 1.0, 3.0][(level as usize).min(2)],
+            Upgrade::LifeSight => [0.0, 1.0, 4.0][(level as usize).min(2)],
+            Upgrade::LifePace => [1.0, 3.0, 10.0][(level as usize).min(2)],
             _ => steps,
         }
     }
 
-    fn total(&self, upgrade: Upgrade) -> f64 {
+    pub fn total(&self, upgrade: Upgrade) -> f64 {
         Self::effect(upgrade, self.level(upgrade))
     }
 

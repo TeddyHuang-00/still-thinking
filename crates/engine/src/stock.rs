@@ -87,6 +87,21 @@ impl Stock {
         stock
     }
 
+    /// Both of them together.
+    #[must_use]
+    pub const fn and(self, other: Self) -> Self {
+        Self {
+            ore: self.ore + other.ore,
+            alloy: self.alloy + other.alloy,
+            hours: self.hours + other.hours,
+            charge: self.charge + other.charge,
+            insight: self.insight + other.insight,
+            flow: self.flow + other.flow,
+            plates: self.plates + other.plates,
+            signals: self.signals + other.signals,
+        }
+    }
+
     /// How much there is of what a game makes.
     pub const fn made_in(self, game: GameId) -> f64 {
         match game {
@@ -144,16 +159,7 @@ impl Add for Stock {
     type Output = Self;
 
     fn add(self, other: Self) -> Self {
-        Self {
-            ore: self.ore + other.ore,
-            alloy: self.alloy + other.alloy,
-            hours: self.hours + other.hours,
-            charge: self.charge + other.charge,
-            insight: self.insight + other.insight,
-            flow: self.flow + other.flow,
-            plates: self.plates + other.plates,
-            signals: self.signals + other.signals,
-        }
+        self.and(other)
     }
 }
 

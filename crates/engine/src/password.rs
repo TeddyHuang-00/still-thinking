@@ -9,10 +9,8 @@ use crate::{
 
 /// The volume that brings it.
 pub const VOLUME: u32 = 3;
-/// Slots, and the games to choose from. Later locks are harder.
+/// Slots, and the games to choose from, from the easiest kind of lock.
 const LOCKS: [(usize, usize); 5] = [(3, 4), (3, 6), (4, 6), (4, 8), (5, 8)];
-/// How many have to be cracked before the next kind comes.
-const STEPS: [u32; 4] = [1, 2, 4, 7];
 /// Guesses that a good player needs for each kind.
 const PAR: [u8; 5] = [3, 4, 4, 5, 5];
 /// Moves of every agent of its games that are behind each kind.
@@ -48,12 +46,32 @@ pub enum PasswordMove {
     /// Puts a game into a slot, or takes it out. A game that is in another slot
     /// already changes places.
     Put { at: usize, game: Option<GameId> },
+    /// Fills the slots with a code that may still be the right one.
+    Fill,
     /// Sends agents to win a board for each slot.
     Try,
     /// Goes on to the next lock.
     Next,
     /// Switches the codebreaker on or off.
     Alone(bool),
+}
+
+/// What the player has got for it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[allow(clippy::struct_excessive_bools)]
+pub struct Tools {
+    /// The games with somebody who can win a board there.
+    pub games: Vec<GameId>,
+    /// The hardest kind of lock that there may be, counted from the easiest.
+    pub size: usize,
+    /// Whether codes that can't be right any more are struck out.
+    pub notes: bool,
+    /// Whether one game of every code is known from the start.
+    pub sticky: bool,
+    pub fill: bool,
+    /// Whether there is a codebreaker.
+    pub helper: bool,
+    pub skill: Skill,
 }
 
 /// What a lock says about a guess.
@@ -116,6 +134,8 @@ pub struct Desk {
     pub choices: Code,
     code: Code,
     pub slots: Vec<Option<GameId>>,
+    /// The slot whose game is known from the start.
+    sticky: Option<usize>,
     /// The slots whose boards are won, while a guess is being tried.
     won: Option<Vec<bool>>,
     pub guesses: Vec<Guess>,
@@ -124,7 +144,7 @@ pub struct Desk {
     pub open: bool,
     /// What was behind the last one.
     pub prize: Stock,
-    /// Whether the codebreaker is at work.
+    /// Whether the codebreaker is at work, once there is one.
     pub alone: bool,
     /// Seconds until something happens by itself.
     wait: f64,
@@ -146,6 +166,7 @@ impl Default for Desk {
             choices: vec![],
             code: vec![],
             slots: vec![],
+            sticky: None,
             won: None,
             guesses: vec![],
             helped: false,
@@ -187,7 +208,13 @@ fn orders(slots: usize, choices: &[GameId]) -> Vec<Code> {
 impl Desk {
     /// The kind of the lock, counted from the easiest.
     fn kind(&self) -> usize {
-        STEPS.iter().filter(|&&step| self.cracked >= step).count()
+        let size = (self.code.len(), self.choices.len());
+        LOCKS.iter().position(|&lock| lock == size).unwrap_or(0)
+    }
+
+    /// Whether nobody has done anything about this lock.
+    const fn is_fresh(&self) -> bool {
+        self.guesses.is_empty() && !self.is_trying() && !self.open
     }
 
     pub const fn is_there(&self) -> bool {
@@ -199,9 +226,17 @@ impl Desk {
     }
 
     /// Makes sure that there is a lock, once there are enough games for one.
-    pub fn furnish(&mut self, games: &[GameId], rng: &mut Rng) {
-        if !self.is_there() && games.len() >= FEWEST {
-            self.lay(games, rng);
+    pub fn furnish(&mut self, tools: &Tools, rng: &mut Rng) {
+        if !self.is_there() && tools.games.len() >= FEWEST {
+            self.lay(tools, rng);
+        }
+    }
+
+    /// Puts up another lock if new tools make a difference to it and nobody has
+    /// begun with this one.
+    pub fn equip(&mut self, tools: &Tools, rng: &mut Rng) {
+        if self.is_there() && self.is_fresh() {
+            self.lay(tools, rng);
         }
     }
 
@@ -215,20 +250,25 @@ impl Desk {
     }
 
     /// Puts up a new lock.
-    fn lay(&mut self, games: &[GameId], rng: &mut Rng) {
-        if games.len() < FEWEST {
+    fn lay(&mut self, tools: &Tools, rng: &mut Rng) {
+        let mut some = tools.games.clone();
+        let fitting = LOCKS[..=tools.size]
+            .iter()
+            .rfind(|(_, count)| *count <= some.len());
+        let Some(&(slots, count)) = fitting else {
             return self.close();
-        }
-        let (slots, count) = LOCKS[self.kind()];
-        let count = count.min(games.len());
-        let mut some = games.to_vec();
+        };
         rng.shuffle(&mut some);
         some.truncate(count);
-        self.code = some[..slots.min(count - 1)].to_vec();
+        self.code = some[..slots].to_vec();
         rng.shuffle(&mut self.code);
         some.sort_unstable();
         self.choices = some;
         self.slots = vec![None; self.code.len()];
+        self.sticky = tools.sticky.then(|| rng.below(slots as u32) as usize);
+        if let Some(at) = self.sticky {
+            self.slots[at] = Some(self.code[at]);
+        }
         self.won = None;
         self.guesses.clear();
         self.helped = false;
@@ -241,22 +281,29 @@ impl Desk {
 
     /// Finds out again what isn't saved.
     pub fn remember(&mut self) {
-        self.fitting = if self.is_there() {
-            orders(self.code.len(), &self.choices)
-        } else {
-            vec![]
-        };
+        self.fitting = self.codes();
         for guess in &self.guesses {
             self.fitting
                 .retain(|code| compare(code, &guess.games) == guess.answer);
         }
     }
 
-    /// The next lock is made of these games.
+    /// All that could be the code before anybody has tried anything.
+    fn codes(&self) -> Vec<Code> {
+        if !self.is_there() {
+            return vec![];
+        }
+        let mut codes = orders(self.code.len(), &self.choices);
+        if let Some(at) = self.sticky {
+            codes.retain(|code| code[at] == self.code[at]);
+        }
+        codes
+    }
+
     pub fn play(
         &mut self,
         action: PasswordMove,
-        games: &[GameId],
+        tools: &Tools,
         rng: &mut Rng,
     ) -> Result<(), MoveError> {
         match action {
@@ -274,7 +321,20 @@ impl Desk {
                 {
                     return Err(MoveError::NoSuchCell(at));
                 }
+                // What is on the note stays where it is.
+                if let Some(known) = self.sticky
+                    && (at == known || game == self.slots[known])
+                {
+                    return Err(MoveError::NotNow);
+                }
                 self.put(at, game);
+                self.plan = None;
+            }
+            PasswordMove::Fill => {
+                if !tools.fill || self.is_trying() || self.open {
+                    return Err(MoveError::NotNow);
+                }
+                self.fill(rng);
                 self.plan = None;
             }
             PasswordMove::Try => self.begin()?,
@@ -282,7 +342,7 @@ impl Desk {
                 if !self.open {
                     return Err(MoveError::NotNow);
                 }
-                self.lay(games, rng);
+                self.lay(tools, rng);
             }
         }
         self.wait = PATIENCE;
@@ -295,6 +355,27 @@ impl Desk {
             self.slots[before] = self.slots[at];
         }
         self.slots[at] = game;
+    }
+
+    /// Keeps what the player has put in, as long as that may be right.
+    fn fill(&mut self, rng: &mut Rng) {
+        let agrees = |code: &&Code| {
+            let mut slots = self.slots.iter().zip(*code);
+            slots.all(|(slot, game)| slot.is_none_or(|slot| slot == *game))
+        };
+        let begun = self.guess().is_none() && self.slots.contains(&None);
+        let some: Vec<&Code> = self.fitting.iter().filter(agrees).collect();
+        let code = if begun && !some.is_empty() {
+            some[rng.below(some.len() as u32) as usize]
+        } else {
+            &self.fitting[rng.below(self.fitting.len() as u32) as usize]
+        };
+        self.slots = code.iter().copied().map(Some).collect();
+    }
+
+    /// Whether the codebreaker is at work.
+    const fn is_helped(&self, tools: &Tools) -> bool {
+        tools.helper && self.alone
     }
 
     /// The guess in the slots, if it is a whole one and a new one.
@@ -325,45 +406,40 @@ impl Desk {
     }
 
     /// Lets some seconds pass. Returns what is behind the lock if it opens.
-    pub fn pass(
-        &mut self,
-        seconds: f64,
-        skill: Skill,
-        games: &[GameId],
-        rng: &mut Rng,
-    ) -> Option<Prize> {
+    pub fn pass(&mut self, seconds: f64, tools: &Tools, rng: &mut Rng) -> Option<Prize> {
         if !self.is_there() {
             return None;
         }
         self.wait -= seconds;
-        if self.is_stuck(seconds, games) {
-            self.lay(games, rng);
+        if self.is_stuck(seconds, tools) {
+            self.lay(tools, rng);
         }
         if self.wait > 0.0 {
             return None;
         }
         if let Some(won) = &self.won {
-            return won.iter().all(|&won| won).then(|| self.judge()).flatten();
+            let all = won.iter().all(|&won| won);
+            return all.then(|| self.judge(tools)).flatten();
         }
         if self.open {
             // Without the codebreaker, only the player goes on.
-            if self.alone {
-                self.lay(games, rng);
+            if self.is_helped(tools) {
+                self.lay(tools, rng);
             }
             return None;
         }
-        if self.alone {
-            self.do_one_thing(skill, rng);
+        if self.is_helped(tools) {
+            self.do_one_thing(tools.skill, rng);
             self.wait = BEAT;
         }
         None
     }
 
     /// Whether the codebreaker should rather have another lock.
-    fn is_stuck(&mut self, seconds: f64, games: &[GameId]) -> bool {
-        let staffed = self.choices.iter().all(|game| games.contains(game));
+    fn is_stuck(&mut self, seconds: f64, tools: &Tools) -> bool {
+        let staffed = self.choices.iter().all(|game| tools.games.contains(game));
         self.stuck = if staffed { 0.0 } else { self.stuck + seconds };
-        self.alone && self.stuck > STUCK && games.len() >= FEWEST
+        self.is_helped(tools) && self.stuck > STUCK && tools.games.len() >= FEWEST
     }
 
     fn do_one_thing(&mut self, skill: Skill, rng: &mut Rng) {
@@ -383,7 +459,7 @@ impl Desk {
         /// Codes to compare, which is plenty to find a good one.
         const SOME: usize = 48;
         if skill == Skill::Careless {
-            let mut all = orders(self.code.len(), &self.choices);
+            let mut all = self.codes();
             for guess in self.guesses.iter().rev().take(2) {
                 all.retain(|code| compare(code, &guess.games) == guess.answer);
             }
@@ -407,13 +483,13 @@ impl Desk {
         best.map_or_else(Code::new, |&best| best.clone())
     }
 
-    fn judge(&mut self) -> Option<Prize> {
+    fn judge(&mut self, tools: &Tools) -> Option<Prize> {
         self.won = None;
         self.plan = None;
         let games: Code = self.slots.iter().flatten().copied().collect();
         let answer = compare(&self.code, &games);
         self.fitting.retain(|code| compare(code, &games) == answer);
-        self.wait = if self.alone { THINK } else { 0.0 };
+        self.wait = if self.is_helped(tools) { THINK } else { 0.0 };
         self.guesses.push(Guess { games, answer });
         if usize::from(answer.right) < self.code.len() {
             return None;
@@ -437,16 +513,15 @@ impl Desk {
         &mut self,
         seconds: f64,
         pace: &Each<f64>,
-        skill: Skill,
-        games: &[GameId],
+        tools: &Tools,
         rng: &mut Rng,
     ) -> Vec<Prize> {
         let mut prizes = vec![];
-        if !self.is_there() || !self.alone {
+        if !self.is_there() || !self.is_helped(tools) {
             return prizes;
         }
-        if self.is_stuck(seconds, games) {
-            self.lay(games, rng);
+        if self.is_stuck(seconds, tools) {
+            self.lay(tools, rng);
         }
         if self.stuck > 0.0 {
             return prizes;
@@ -454,17 +529,17 @@ impl Desk {
         self.wait -= seconds;
         while self.wait <= 0.0 {
             if self.open {
-                self.lay(games, rng);
+                self.lay(tools, rng);
             }
             if !self.is_trying() {
-                let plan = self.think(skill, rng);
+                let plan = self.think(tools.skill, rng);
                 self.slots = plan.into_iter().map(Some).collect();
                 self.helped = true;
             }
             let time = |game: &GameId| MOVES[*game as usize] / pace[*game].max(0.01);
             let slowest = self.slots.iter().flatten().map(time).fold(0.0, f64::max);
             let left = self.wait;
-            prizes.extend(self.judge());
+            prizes.extend(self.judge(tools));
             self.wait = left + slowest + THINK + LOOK;
         }
         prizes
@@ -495,6 +570,9 @@ impl Desk {
         let slots: Code = self.slots.iter().flatten().copied().collect();
         self.wait.is_finite()
             && self.slots.len() == self.code.len()
+            && self
+                .sticky
+                .is_none_or(|at| at < self.code.len() && self.slots[at] == Some(self.code[at]))
             && self.code.len() <= 5
             && self.prize.is_valid()
             && known(&self.code)
@@ -513,20 +591,34 @@ impl Desk {
                     .is_some_and(|last| last.games == self.code))
     }
 
-    pub fn view(&self, skill: Skill) -> Option<PasswordView> {
+    /// The games that each slot may still hold.
+    fn possible(&self) -> Vec<Vec<GameId>> {
+        let possible = |at: usize| {
+            let games = self.choices.iter().copied();
+            games
+                .filter(|&game| self.fitting.iter().any(|code| code[at] == game))
+                .collect()
+        };
+        (0..self.code.len()).map(possible).collect()
+    }
+
+    pub fn view(&self, tools: &Tools) -> Option<PasswordView> {
         self.is_there().then(|| PasswordView {
             cracked: self.cracked,
             choices: self.choices.clone(),
             slots: self.slots.clone(),
             won: self.won.clone(),
             guesses: self.guesses.clone(),
-            left: self.fitting.len() as u32,
-            par: PAR[self.kind() - usize::from(self.open && STEPS.contains(&self.cracked))],
+            sticky: self.sticky,
+            left: tools.notes.then_some(self.fitting.len() as u32),
+            possible: tools.notes.then(|| self.possible()),
+            par: PAR[self.kind()],
             helped: self.helped,
-            skill,
+            skill: tools.skill,
+            can_fill: tools.fill && !self.is_trying() && !self.open,
             can_try: !self.is_trying() && !self.open && self.guess().is_some(),
             prize: self.open.then_some(self.prize),
-            alone: self.alone,
+            alone: tools.helper.then_some(self.alone),
         })
     }
 }
@@ -542,36 +634,52 @@ pub struct PasswordView {
     /// The slots whose boards are won, while a guess is being tried.
     pub won: Option<Vec<bool>>,
     pub guesses: Vec<Guess>,
-    /// How many codes may still be the right one.
-    pub left: u32,
+    /// The slot whose game has been known from the start.
+    pub sticky: Option<usize>,
+    /// How many codes may still be the right one, and what that leaves for each
+    /// slot, for players who take notes.
+    pub left: Option<u32>,
+    pub possible: Option<Vec<Vec<GameId>>>,
     /// Guesses for which there is neither more nor less behind it.
     pub par: u8,
     /// Whether the codebreaker has tried anything on this lock.
     pub helped: bool,
     pub skill: Skill,
+    /// Whether the slots can fill themselves now.
+    pub can_fill: bool,
     pub can_try: bool,
     /// What was behind the lock, once it is open.
     pub prize: Option<Stock>,
-    /// Whether the codebreaker is at work.
-    pub alone: bool,
+    /// Whether the codebreaker is at work, if there is one.
+    pub alone: Option<bool>,
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn desk(cracked: u32, seed: u64) -> (Desk, Rng) {
+    /// Everything but the note, for locks of this size.
+    fn tools(size: usize) -> Tools {
+        Tools {
+            games: GameId::ALL.to_vec(),
+            size,
+            notes: true,
+            sticky: false,
+            fill: true,
+            helper: true,
+            skill: Skill::Careful,
+        }
+    }
+
+    fn desk(tools: &Tools, seed: u64) -> (Desk, Rng) {
         let mut rng = Rng::new(seed);
-        let mut desk = Desk {
-            cracked,
-            ..Desk::default()
-        };
-        desk.furnish(&GameId::ALL, &mut rng);
+        let mut desk = Desk::default();
+        desk.furnish(tools, &mut rng);
         (desk, rng)
     }
 
     fn play(desk: &mut Desk, action: PasswordMove, rng: &mut Rng) -> Result<(), MoveError> {
-        desk.play(action, &GameId::ALL, rng)
+        desk.play(action, &tools(1), rng)
     }
 
     /// Fills the slots, wins all boards and waits for the answer.
@@ -588,11 +696,11 @@ mod tests {
             .unwrap();
         }
         play(desk, PasswordMove::Try, rng).unwrap();
-        assert_eq!(desk.pass(60.0, Skill::Careful, &GameId::ALL, rng), None);
+        assert_eq!(desk.pass(60.0, &tools(1), rng), None);
         for &game in games {
             desk.note(game);
         }
-        desk.pass(LOOK + 0.1, Skill::Careful, &GameId::ALL, rng)
+        desk.pass(LOOK + 0.1, &tools(1), rng)
     }
 
     #[test]
@@ -611,7 +719,7 @@ mod tests {
 
     #[test]
     fn a_guess_is_judged_once_all_of_its_boards_are_won() {
-        let (mut desk, mut rng) = desk(0, 1);
+        let (mut desk, mut rng) = desk(&tools(0), 1);
         assert_eq!((desk.code.len(), desk.choices.len()), (3, 4));
         assert_eq!(desk.fitting.len(), 24);
         assert_eq!(
@@ -635,10 +743,7 @@ mod tests {
         assert_eq!((prize.guesses, &prize.games), (2, &right));
         assert!(desk.open && desk.cracked == 1 && desk.is_valid());
         desk.alone = false;
-        assert_eq!(
-            desk.pass(100.0, Skill::Careful, &GameId::ALL, &mut rng),
-            None
-        );
+        assert_eq!(desk.pass(100.0, &tools(1), &mut rng), None);
         assert!(desk.open);
         play(&mut desk, PasswordMove::Next, &mut rng).unwrap();
         assert!(!desk.open && desk.guesses.is_empty());
@@ -647,7 +752,7 @@ mod tests {
 
     #[test]
     fn a_game_that_is_put_somewhere_else_changes_places() {
-        let (mut desk, mut rng) = desk(0, 2);
+        let (mut desk, mut rng) = desk(&tools(0), 2);
         let [a, b] = [desk.choices[0], desk.choices[1]];
         let mut put = |desk: &mut Desk, at, game| {
             play(desk, PasswordMove::Put { at, game }, &mut rng).unwrap();
@@ -663,14 +768,18 @@ mod tests {
 
     #[test]
     fn a_better_codebreaker_needs_fewer_guesses() {
-        let average = |skill, cracked| {
+        let average = |skill, size| {
             let mut total = 0;
+            let tools = Tools {
+                skill,
+                ..tools(size)
+            };
             for seed in 0..60 {
-                let (mut desk, mut rng) = desk(cracked, seed);
+                let (mut desk, mut rng) = desk(&tools, seed);
                 while !desk.open {
                     let plan = desk.think(skill, &mut rng);
                     desk.slots = plan.into_iter().map(Some).collect();
-                    desk.judge();
+                    desk.judge(&tools);
                 }
                 total += desk.guesses.len();
             }
@@ -680,11 +789,11 @@ mod tests {
             [Skill::Careless, Skill::Careful, Skill::Clever].map(|skill| average(skill, 2));
         assert!(careless > 1.15 * careful, "{careless} and {careful}");
         assert!(careless < 2.0 * careful, "{careless} and {careful}");
-        for (kind, cracked) in [0, 1, 2, 4, 7].into_iter().enumerate() {
-            let guesses = average(Skill::Clever, cracked);
+        for (size, par) in PAR.into_iter().enumerate() {
+            let guesses = average(Skill::Clever, size);
             assert!(
-                (guesses - f64::from(PAR[kind])).abs() < 0.5,
-                "{kind} takes {guesses}"
+                (guesses - f64::from(par)).abs() < 0.5,
+                "{size} takes {guesses}"
             );
         }
         assert!(clever <= careful + 0.1, "{clever} and {careful}");
@@ -692,38 +801,48 @@ mod tests {
 
     #[test]
     fn the_codebreaker_cracks_locks_by_itself_unless_it_is_off() {
-        let (mut desk, mut rng) = desk(0, 3);
+        let tools = tools(2);
+        let (mut desk, mut rng) = desk(&tools, 3);
         let mut seconds = 0.0;
         while desk.cracked < 3 {
             if let Some(slots) = desk.won.is_some().then(|| desk.slots.clone()) {
                 slots.into_iter().flatten().for_each(|game| desk.note(game));
             }
-            desk.pass(0.1, Skill::Careful, &GameId::ALL, &mut rng);
+            desk.pass(0.1, &tools, &mut rng);
             assert!(desk.is_valid());
             seconds += 0.1;
             assert!(seconds < 300.0, "it hangs");
         }
-        play(&mut desk, PasswordMove::Alone(false), &mut rng).unwrap();
-        let before = desk.clone();
-        for _ in 0..1000 {
-            desk.pass(0.1, Skill::Careful, &GameId::ALL, &mut rng);
+        let nobody = Tools {
+            helper: false,
+            ..tools.clone()
+        };
+        let mut off = desk.clone();
+        play(&mut off, PasswordMove::Alone(false), &mut rng).unwrap();
+        for (mut desk, tools) in [(off, tools), (desk, nobody)] {
+            let before = desk.clone();
+            for _ in 0..1000 {
+                desk.pass(0.1, &tools, &mut rng);
+            }
+            assert_eq!(
+                (desk.cracked, desk.guesses),
+                (before.cracked, before.guesses)
+            );
         }
-        assert_eq!(
-            (desk.cracked, desk.guesses),
-            (before.cracked, before.guesses)
-        );
     }
 
     #[test]
     fn it_goes_on_while_nobody_is_there() {
-        let (mut desk, mut rng) = desk(7, 4);
+        let tools = Tools {
+            skill: Skill::Clever,
+            ..tools(4)
+        };
+        let (mut desk, mut rng) = desk(&tools, 4);
         let mut away = |desk: &mut Desk, seconds| {
             let pace = Each::all(5.0);
             let mut prizes = 0;
             for _ in 0..30 {
-                prizes += desk
-                    .rest(seconds / 30.0, &pace, Skill::Clever, &GameId::ALL, &mut rng)
-                    .len();
+                prizes += desk.rest(seconds / 30.0, &pace, &tools, &mut rng).len();
                 assert!(desk.is_valid());
             }
             prizes
@@ -737,37 +856,132 @@ mod tests {
 
     #[test]
     fn a_lock_with_a_game_that_has_no_bots_is_given_up_after_a_while() {
-        let (mut desk, mut rng) = desk(7, 6);
-        let choices = desk.choices.clone();
-        let left = &GameId::ALL[1..];
-        assert!(choices.contains(&GameId::Mines));
+        let (mut desk, mut rng) = desk(&tools(4), 6);
+        assert_eq!(desk.choices, GameId::ALL);
+        let left = |few: usize| Tools {
+            games: GameId::ALL[8 - few..].to_vec(),
+            ..tools(4)
+        };
         for _ in 0..119 {
-            desk.pass(1.0, Skill::Clever, left, &mut rng);
+            desk.pass(1.0, &left(7), &mut rng);
         }
-        assert_eq!(desk.choices, choices);
-        desk.pass(2.0, Skill::Clever, left, &mut rng);
-        assert_eq!(desk.choices, left);
+        assert_eq!(desk.choices, GameId::ALL);
+        desk.pass(2.0, &left(7), &mut rng);
+        // Too few for the hardest kind.
+        assert_eq!((desk.code.len(), desk.choices.len()), (4, 6));
+        assert!(!desk.choices.contains(&GameId::Mines));
 
         // The player may want to win that board without bots.
         desk.alone = false;
+        let choices = desk.choices.clone();
         for _ in 0..300 {
-            desk.pass(1.0, Skill::Clever, &GameId::ALL[2..], &mut rng);
+            desk.pass(1.0, &left(3), &mut rng);
         }
-        assert_eq!(desk.choices, left);
+        assert_eq!(desk.choices, choices);
     }
 
     #[test]
     fn there_is_no_lock_without_enough_games() {
         let mut rng = Rng::new(5);
         let mut desk = Desk::default();
-        desk.furnish(&GameId::ALL[..3], &mut rng);
-        assert_eq!(desk.view(Skill::Clever), None);
+        let first = |games: usize| Tools {
+            games: GameId::ALL[..games].to_vec(),
+            ..tools(4)
+        };
+        desk.furnish(&first(3), &mut rng);
+        assert_eq!(desk.view(&first(3)), None);
         assert!(desk.is_valid());
-        desk.furnish(&GameId::ALL[..4], &mut rng);
+        desk.furnish(&first(4), &mut rng);
+        assert_eq!((desk.code.len(), desk.choices.len()), (3, 4));
         let code = desk.code.clone();
-        desk.furnish(&GameId::ALL, &mut rng);
+        desk.furnish(&first(8), &mut rng);
+        assert_eq!(desk.code, code);
+        // Better tools make a difference until somebody has tried something.
+        desk.equip(&first(8), &mut rng);
+        assert_eq!((desk.code.len(), desk.choices.len()), (5, 8));
+        let code = desk.code.clone();
+        desk.miss(1);
+        desk.equip(&first(8), &mut rng);
         assert_eq!(desk.code, code);
         desk.close();
-        assert!(desk.view(Skill::Clever).is_none() && desk.is_valid());
+        assert!(desk.view(&first(8)).is_none() && desk.is_valid());
+    }
+
+    #[test]
+    fn a_note_tells_one_game_and_stays_where_it_is() {
+        let tools = Tools {
+            sticky: true,
+            ..tools(2)
+        };
+        for seed in 0..20 {
+            let (mut desk, mut rng) = desk(&tools, seed);
+            let at = desk.sticky.unwrap();
+            assert_eq!(desk.slots[at], Some(desk.code[at]));
+            assert_eq!(desk.fitting.len(), 5 * 4 * 3);
+            let other = (at + 1) % 4;
+            for (at, game) in [(at, None), (other, desk.slots[at])] {
+                let put = PasswordMove::Put { at, game };
+                let moved = desk.play(put, &tools, &mut rng);
+                assert_eq!(moved, Err(MoveError::NotNow));
+            }
+            for skill in [Skill::Careless, Skill::Clever] {
+                assert_eq!(desk.think(skill, &mut rng)[at], desk.code[at]);
+            }
+            assert!(desk.is_valid());
+        }
+    }
+
+    #[test]
+    fn slots_fill_themselves_with_what_may_be_right() {
+        let (mut desk, mut rng) = desk(&tools(2), 5);
+        let mut fill = |desk: &mut Desk, tools: &Tools| {
+            let filled = desk.play(PasswordMove::Fill, tools, &mut rng);
+            filled.map(|()| desk.slots.iter().flatten().copied().collect::<Code>())
+        };
+        let without = Tools {
+            fill: false,
+            ..tools(2)
+        };
+        assert_eq!(fill(&mut desk, &without), Err(MoveError::NotNow));
+        // What is there already stays there.
+        desk.slots[1] = Some(desk.choices[3]);
+        assert_eq!(fill(&mut desk, &tools(2)).unwrap()[1], desk.choices[3]);
+        while !desk.open {
+            let guess = fill(&mut desk, &tools(2)).unwrap();
+            assert!(desk.fitting.contains(&guess));
+            let before = desk.fitting.len();
+            desk.judge(&tools(2));
+            assert!(desk.open || desk.fitting.len() < before);
+        }
+        assert_eq!(fill(&mut desk, &tools(2)), Err(MoveError::NotNow));
+    }
+
+    #[test]
+    fn notes_tell_what_each_slot_may_still_hold() {
+        let (mut desk, _) = desk(&tools(0), 1);
+        let view = desk.view(&tools(0)).unwrap();
+        assert_eq!(view.left, Some(24));
+        assert_eq!(view.possible, Some(vec![desk.choices.clone(); 3]));
+        // All of these games are right, but none is where it belongs.
+        desk.miss(1);
+        let mut wrong = desk.code.clone();
+        wrong.rotate_left(1);
+        desk.guesses[0] = Guess {
+            answer: compare(&desk.code, &wrong),
+            games: wrong.clone(),
+        };
+        desk.remember();
+        let view = desk.view(&tools(0)).unwrap();
+        assert_eq!(view.left, Some(2));
+        for (at, possible) in view.possible.unwrap().iter().enumerate() {
+            assert!(!possible.contains(&wrong[at]) && possible.contains(&desk.code[at]));
+            assert_eq!(possible.len(), 2);
+        }
+        let without = Tools {
+            notes: false,
+            ..tools(0)
+        };
+        let view = desk.view(&without).unwrap();
+        assert_eq!((view.left, view.possible), (None, None));
     }
 }

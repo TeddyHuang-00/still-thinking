@@ -5,9 +5,9 @@ use crate::{
     crew::Crews,
     feats::{Feat, Sheet},
     life::{self, Edge, LifeMove, LifeView},
-    password::{self, PasswordMove, Prize, Skill},
+    password::{self, PasswordMove, PasswordView, Prize},
     reversi::{self, ReversiMove, ReversiView},
-    shop::GameId,
+    shop::{GameId, Upgrade},
     stock::Stock,
 };
 
@@ -21,35 +21,107 @@ impl Game {
         GameId::ALL.into_iter().filter(staffed).collect()
     }
 
+    /// What the player has bought for each of these games.
+    fn password_tools(&self) -> password::Tools {
+        password::Tools {
+            games: self.staffed(),
+            size: self.owned.level(Upgrade::PasswordSizes) as usize,
+            notes: self.owned.has(Upgrade::PasswordNotes),
+            sticky: self.owned.has(Upgrade::PasswordSticky),
+            fill: self.owned.has(Upgrade::PasswordFill),
+            helper: self.owned.has(Upgrade::PasswordHelper),
+            skill: self.owned.sudoku_skill().into(),
+        }
+    }
+
+    fn reversi_tools(&self) -> reversi::Tools {
+        reversi::Tools {
+            edition: self.editions.number,
+            hint: self.owned.has(Upgrade::ReversiHint),
+            undos: self.owned.total(Upgrade::ReversiUndo) as u32,
+            wide: self.owned.has(Upgrade::ReversiBoard),
+            corner: self.owned.has(Upgrade::ReversiCorner),
+            helper: self.owned.has(Upgrade::ReversiHelper),
+        }
+    }
+
+    fn life_tools(&self) -> life::Tools {
+        life::Tools {
+            edge: if self.feats.is_full(Sheet::Visiting) {
+                Edge::Open
+            } else {
+                Edge::Fence
+            },
+            games: self.staffed(),
+            sight: self.owned.total(Upgrade::LifeSight) as u32,
+            memory: self.owned.has(Upgrade::LifeMemory),
+            pace: self.owned.total(Upgrade::LifePace),
+            helper: self.owned.has(Upgrade::LifeHelper),
+        }
+    }
+
+    /// Brings their desks, once there is something to play on, and with them
+    /// what can be bought there.
+    fn open_guests(&mut self) {
+        for (desk, is_there) in [
+            (Upgrade::PasswordDesk, self.password.is_there()),
+            (Upgrade::ReversiDesk, self.has_opponent()),
+            (Upgrade::LifeDesk, self.is_alive()),
+        ] {
+            if is_there {
+                self.owned.raise(desk, 1);
+            }
+        }
+    }
+
+    /// Puts something better on their desks if that was just bought, unless the
+    /// player is busy there.
+    pub(super) fn equip_guests(&mut self, upgrade: Upgrade) {
+        match upgrade {
+            Upgrade::PasswordSizes | Upgrade::PasswordSticky => {
+                let tools = self.password_tools();
+                self.password.equip(&tools, &mut self.rng);
+            }
+            Upgrade::ReversiBoard | Upgrade::ReversiCorner => {
+                self.reversi.equip(self.reversi_tools(), &mut self.rng);
+            }
+            _ => {}
+        }
+    }
+
     pub(super) fn play_password(&mut self, action: PasswordMove) -> Result<(), MoveError> {
-        let games = self.staffed();
-        self.password.play(action, &games, &mut self.rng)
+        let tools = self.password_tools();
+        self.password.play(action, &tools, &mut self.rng)
+    }
+
+    pub(super) fn password_view(&self) -> Option<PasswordView> {
+        self.password.view(&self.password_tools())
     }
 
     /// Lets some seconds pass in these games while the player is there.
     pub(super) fn host(&mut self, seconds: f64) {
         self.host_lock(seconds);
         if self.find_opponent() {
-            let edition = self.editions.number;
-            let discs = self.reversi.pass(seconds, edition, &mut self.rng);
+            let tools = self.reversi_tools();
+            let discs = self.reversi.pass(seconds, tools, &mut self.rng);
             if let Some(discs) = discs {
                 self.reward(discs as f64);
             }
         }
         if self.is_alive() {
-            let games = self.staffed();
-            let edge = self.edge();
-            self.life.pass(seconds, edge, &games, &mut self.rng);
+            let tools = self.life_tools();
+            self.life.pass(seconds, &tools, &mut self.rng);
         }
+        self.open_guests();
     }
 
     fn host_lock(&mut self, seconds: f64) {
         if self.volumes.number < password::VOLUME {
             return;
         }
-        let (games, skill) = (self.staffed(), self.codebreaker());
-        self.password.furnish(&games, &mut self.rng);
-        let prize = self.password.pass(seconds, skill, &games, &mut self.rng);
+        let tools = self.password_tools();
+        self.password.furnish(&tools, &mut self.rng);
+        let prize = self.password.pass(seconds, &tools, &mut self.rng);
         if let Some(prize) = prize {
             self.open_lock(&prize);
         }
@@ -60,9 +132,10 @@ impl Game {
         let before = self.stock;
         self.host_lock_alone(seconds);
         if self.find_opponent() {
-            let discs = self.reversi.rest(seconds);
+            let discs = self.reversi.rest(seconds, self.reversi_tools());
             self.reward(discs);
         }
+        self.open_guests();
         self.hooks.brought += self.stock;
         self.hooks.brought -= before;
     }
@@ -71,19 +144,13 @@ impl Game {
         if self.volumes.number < password::VOLUME {
             return;
         }
-        let (games, skill) = (self.staffed(), self.codebreaker());
-        self.password.furnish(&games, &mut self.rng);
+        let tools = self.password_tools();
+        self.password.furnish(&tools, &mut self.rng);
         let pace = Crews::pace(&self.owned, self.drive());
-        let prizes = self
-            .password
-            .rest(seconds, &pace, skill, &games, &mut self.rng);
+        let prizes = self.password.rest(seconds, &pace, &tools, &mut self.rng);
         for prize in &prizes {
             self.open_lock(prize);
         }
-    }
-
-    pub(super) fn codebreaker(&self) -> Skill {
-        self.owned.sudoku_skill().into()
     }
 
     fn open_lock(&mut self, prize: &Prize) {
@@ -99,7 +166,8 @@ impl Game {
 
     pub(super) fn play_reversi(&mut self, action: ReversiMove) -> Result<(), MoveError> {
         let turned = self.reversi.turns(action);
-        let end = self.reversi.play(action)?;
+        let tools = self.reversi_tools();
+        let end = self.reversi.play(action, tools, &mut self.rng)?;
         self.achieve(Feat::Move37, turned >= MANY);
         if let Some(discs) = end {
             self.reward(discs as f64);
@@ -111,28 +179,17 @@ impl Game {
         if !self.is_alive() {
             return Err(MoveError::NotNow);
         }
-        let games = self.staffed();
-        self.life.play(action, &games)?;
+        self.life.play(action, &self.life_tools())?;
         let flies = action == LifeMove::Start && self.life.has_glider();
         self.achieve(Feat::Glider, flies);
         Ok(())
     }
 
-    /// What is around the field where things live.
-    fn edge(&self) -> Edge {
-        if self.feats.is_full(Sheet::Visiting) {
-            Edge::Open
-        } else {
-            Edge::Fence
-        }
-    }
-
     /// Lets the gardener work for all the time in which nobody was there.
     pub(super) fn grow_alone(&mut self, seconds: f64) {
         if self.is_alive() {
-            let games = self.staffed();
-            let edge = self.edge();
-            self.life.rest(seconds, edge, &games, &mut self.rng);
+            let tools = self.life_tools();
+            self.life.rest(seconds, &tools, &mut self.rng);
         }
     }
 
@@ -142,20 +199,25 @@ impl Game {
     }
 
     pub(super) fn life_view(&self) -> Option<LifeView> {
-        let view = || self.life.view(self.edge(), self.staffed());
+        let view = || self.life.view(&self.life_tools());
         self.is_alive().then(view)
     }
 
-    /// Puts up a board as soon as there is an edition to play against.
+    /// Whether there is an edition to play against.
+    const fn has_opponent(&self) -> bool {
+        self.volumes.number >= reversi::VOLUME && self.editions.number > 1
+    }
+
+    /// Puts up a board as soon as there is one.
     fn find_opponent(&mut self) -> bool {
-        let is_there = self.volumes.number >= reversi::VOLUME && self.editions.number > 1;
+        let is_there = self.has_opponent();
         if is_there {
             // Nobody has written it down for an edition from before there was
             // this game.
             if self.reversi.last.value() <= 0.0 {
                 self.reversi.last = self.earning();
             }
-            self.reversi.furnish();
+            self.reversi.furnish(self.reversi_tools(), &mut self.rng);
         }
         is_there
     }
@@ -173,7 +235,7 @@ impl Game {
     }
 
     pub(super) fn reversi_view(&self) -> Option<ReversiView> {
-        self.reversi.view(self.editions.number, self.moments(1.0))
+        self.reversi.view(self.reversi_tools(), self.moments(1.0))
     }
 
     /// What discs are worth, in whatever the open games make.
@@ -203,7 +265,8 @@ mod tests {
     use super::*;
     use crate::{game::Action, save, shop::Upgrade, volume::Perk};
 
-    /// Somebody in this volume with every tool and some bots.
+    /// Somebody in this volume with every tool of the other games, some bots,
+    /// and somebody who plays these ones.
     fn guest_in(volume: u32) -> Game {
         let mut game = Game::new(7);
         for (perk, twist) in [
@@ -233,6 +296,14 @@ mod tests {
             on: false,
         })
         .unwrap();
+        for helper in [
+            Upgrade::PasswordHelper,
+            Upgrade::ReversiHelper,
+            Upgrade::LifeHelper,
+        ] {
+            game.owned.raise(helper, 1);
+        }
+        game.owned.fill_gaps();
         game
     }
 
@@ -260,6 +331,64 @@ mod tests {
             }
         }
         (earned, found)
+    }
+
+    #[test]
+    fn whoever_wants_help_buys_it_from_everything_the_others_make() {
+        let mut game = Game::new(7);
+        for volume in 2..=reversi::VOLUME {
+            game.editions.acclaim = game.volumes.needs();
+            let perk = Perk::ALL[volume as usize];
+            let twist = GameId::ALL[volume as usize];
+            let perk = Some(perk);
+            game.act(Action::Volume { perk, twist }).unwrap();
+        }
+        for crew in [
+            Upgrade::MinesCrew,
+            Upgrade::MergeCrew,
+            Upgrade::TowerCrew,
+            Upgrade::SnakeCrew,
+            Upgrade::SudokuCrew,
+            Upgrade::ArrowsCrew,
+        ] {
+            game.owned.raise(crew, 1);
+        }
+        game.owned.fill_gaps();
+        game.hire();
+        let mut now = 0.0;
+        let offers = |game: &Game| -> Vec<Upgrade> {
+            let offers = game.offers().into_iter();
+            offers.map(|offer| offer.upgrade).collect()
+        };
+        assert!(!offers(&game).contains(&Upgrade::PasswordNotes));
+        play(&mut game, &mut now, 30.0);
+        // Nobody touches the lock.
+        let view = game.view().password.unwrap();
+        assert_eq!((view.cracked, view.guesses.len()), (0, 0));
+        assert_eq!((view.alone, view.left, view.can_fill), (None, None, false));
+        assert_eq!((view.slots.len(), view.choices.len()), (3, 4));
+        // There is nobody to play against yet.
+        assert!(offers(&game).contains(&Upgrade::PasswordNotes));
+        assert!(!offers(&game).contains(&Upgrade::ReversiHint));
+        game.stock = game.stock.map(|_| 1e40);
+        for upgrade in [
+            Upgrade::PasswordNotes,
+            Upgrade::PasswordSizes,
+            Upgrade::PasswordFill,
+            Upgrade::PasswordHelper,
+        ] {
+            let price = game.price(upgrade).unwrap();
+            let games = GameId::ALL.into_iter();
+            let several = games.filter(|&id| price.made_in(id) > 0.0).count();
+            assert!(several > 1, "{upgrade:?} costs {price:?}");
+            game.act(Action::Buy(upgrade)).unwrap();
+        }
+        let view = game.view().password.unwrap();
+        assert_eq!((view.slots.len(), view.choices.len()), (3, 6));
+        assert_eq!((view.alone, view.left), (Some(true), Some(120)));
+        play(&mut game, &mut now, 1200.0);
+        assert!(game.password.cracked > 0);
+        assert!(game.is_valid());
     }
 
     #[test]

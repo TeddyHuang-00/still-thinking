@@ -163,7 +163,7 @@ fn with_edition(game: &Game, key: &str, value: Value) -> Game {
 fn played_with_guests() -> Game {
     let mut game = played_long();
     let hire = |game: &mut Game| {
-        game.cheat(1e30);
+        game.cheat(1e40);
         for upgrade in Upgrade::ALL.repeat(3) {
             let _ = game.act(Action::Buy(upgrade));
         }
@@ -182,6 +182,9 @@ fn played_with_guests() -> Game {
     }
     game = with_edition(&game, "lifetime", json!(1e20));
     game.act(Action::Publish).unwrap();
+    hire(&mut game);
+    // Their desks come once there are enough bots to win boards for a lock.
+    game.advance(1e12 + 430_000.0);
     hire(&mut game);
     let is_busy = |view: &View| {
         let lock = view.password.as_ref();

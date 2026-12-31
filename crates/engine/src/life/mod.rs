@@ -41,6 +41,22 @@ const TRIES: u32 = 2000;
 /// Seconds from one of its fields to the next. Many of them are over early.
 const FIELD: f64 = 7.0;
 
+/// What the player has got for it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Tools {
+    pub edge: Edge,
+    /// The open games. Cells come in their colours.
+    pub games: Vec<GameId>,
+    /// How many steps later the cells can be seen while they are placed.
+    pub sight: u32,
+    /// Whether the cells from which those at work have grown can come back.
+    pub memory: bool,
+    /// How many times as fast a run of the player is.
+    pub pace: f64,
+    /// Whether there is a gardener.
+    pub helper: bool,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
@@ -83,7 +99,7 @@ pub struct Desk {
     /// The cells at work, and what they have grown from.
     crew: Each<u32>,
     origin: Field,
-    /// Whether the gardener tries things by itself.
+    /// Whether the gardener tries things by itself, once there is one.
     pub alone: bool,
     /// Seconds until something happens by itself.
     wait: f64,
@@ -178,11 +194,19 @@ impl Desk {
         self.run.as_ref().is_some_and(|run| run.step == STEPS)
     }
 
-    pub fn play(&mut self, action: LifeMove, games: &[GameId]) -> Result<(), MoveError> {
+    /// Whether the gardener is at work.
+    const fn is_helped(&self, tools: &Tools) -> bool {
+        tools.helper && self.alone && !tools.games.is_empty()
+    }
+
+    pub fn play(&mut self, action: LifeMove, tools: &Tools) -> Result<(), MoveError> {
         if let LifeMove::Alone(alone) = action {
             self.alone = alone;
             self.wait = self.wait.min(OPEN);
             return Ok(());
+        }
+        if action == LifeMove::Again && !tools.memory {
+            return Err(MoveError::NotNow);
         }
         let is_running = self.run.is_some() && !self.is_over();
         match action {
@@ -202,7 +226,7 @@ impl Desk {
                 }
                 let there = self.seeds.0.get(cell).ok_or(MoveError::NoSuchCell(cell))?;
                 let full = there.is_none() && self.seeds.count() >= self.seeds();
-                if game.is_some_and(|game| full || !games.contains(&game)) {
+                if game.is_some_and(|game| full || !tools.games.contains(&game)) {
                     return Err(MoveError::NotNow);
                 }
                 self.seeds.0[cell] = game;
@@ -213,7 +237,7 @@ impl Desk {
                 if self.seeds.count() == 0 {
                     return Err(MoveError::NotNow);
                 }
-                self.start(true);
+                self.start(tools.pace);
             }
             LifeMove::Hire => self.hire(),
             LifeMove::Stop | LifeMove::Alone(_) => {}
@@ -221,13 +245,15 @@ impl Desk {
         Ok(())
     }
 
-    fn start(&mut self, by_hand: bool) {
+    /// A `pace` is that of a run of the player.
+    fn start(&mut self, pace: impl Into<Option<f64>>) {
+        let pace = pace.into();
         self.run = Some(Run {
             field: self.seeds.clone(),
             step: 0,
-            by_hand,
+            by_hand: pace.is_some(),
         });
-        self.wait = STEP;
+        self.wait = STEP / pace.unwrap_or(1.0);
     }
 
     fn hire(&mut self) {
@@ -248,25 +274,20 @@ impl Desk {
 
     /// Lets some seconds pass while the player is there. Returns the living if
     /// a run has just come to its end.
-    pub fn pass(
-        &mut self,
-        seconds: f64,
-        edge: Edge,
-        games: &[GameId],
-        rng: &mut Rng,
-    ) -> Option<u32> {
+    pub fn pass(&mut self, seconds: f64, tools: &Tools, rng: &mut Rng) -> Option<u32> {
         self.wait -= seconds;
+        let is_helped = self.is_helped(tools);
         while self.wait <= 0.0 {
             let Some(run) = self.run.as_mut().filter(|run| run.step < STEPS) else {
-                if !self.alone || games.is_empty() {
+                if !is_helped {
                     self.wait = 0.0;
                     return None;
                 }
-                self.seeds = self.vary(games, rng);
-                self.start(false);
+                self.seeds = self.vary(&tools.games, rng);
+                self.start(None);
                 continue;
             };
-            let next = run.field.next(edge);
+            let next = run.field.next(tools.edge);
             // Nothing will ever happen any more where nothing has changed.
             run.step = if next == run.field {
                 STEPS
@@ -274,7 +295,7 @@ impl Desk {
                 run.step + 1
             };
             run.field = next;
-            self.wait += STEP;
+            self.wait += STEP / if run.by_hand { tools.pace } else { 1.0 };
             if run.step == STEPS {
                 let (alive, by_hand) = (run.field.count() as u32, run.by_hand);
                 self.finish(alive);
@@ -286,9 +307,9 @@ impl Desk {
     }
 
     /// The same while nobody is there.
-    pub fn rest(&mut self, seconds: f64, edge: Edge, games: &[GameId], rng: &mut Rng) {
+    pub fn rest(&mut self, seconds: f64, tools: &Tools, rng: &mut Rng) {
         self.wait -= seconds;
-        if !self.alone || games.is_empty() {
+        if !self.is_helped(tools) {
             self.wait = self.wait.max(0.0);
             return;
         }
@@ -296,15 +317,15 @@ impl Desk {
         let tries = (-self.wait / FIELD).ceil().max(0.0);
         self.wait += tries * FIELD;
         for _ in 0..(tries as u32).min(TRIES) {
-            let seeds = self.vary(games, rng);
-            let alive = Shape::from(&seeds).after(STEPS, edge) as u32;
+            let seeds = self.vary(&tools.games, rng);
+            let alive = Shape::from(&seeds).after(STEPS, tools.edge) as u32;
             self.fields += 1;
             self.best = self.best.max(alive);
             if alive > 0 && alive >= self.at_work() {
                 self.seeds = seeds;
                 let mut field = self.seeds.clone();
                 for _ in 0..STEPS {
-                    field = field.next(edge);
+                    field = field.next(tools.edge);
                 }
                 self.crew = field.census();
                 self.origin = self.seeds.clone();
@@ -362,15 +383,27 @@ impl Desk {
         is_glider(&self.seeds)
     }
 
-    pub fn view(&self, edge: Edge, games: Vec<GameId>) -> LifeView {
+    /// What will have become of the cells that are being placed.
+    fn foresee(&self, tools: &Tools) -> Option<Vec<Option<GameId>>> {
+        let placing = self.run.is_none() && self.seeds.count() > 0 && tools.sight > 0;
+        placing.then(|| {
+            let steps = 0..tools.sight;
+            let field = steps.fold(self.seeds.clone(), |field, _| field.next(tools.edge));
+            field.0
+        })
+    }
+
+    pub fn view(&self, tools: &Tools) -> LifeView {
         let run = self.run.as_ref();
         LifeView {
             width: WIDTH,
             plot: PLOT,
-            games,
-            is_open: edge == Edge::Open,
+            games: tools.games.clone(),
+            is_open: tools.edge == Edge::Open,
             hand: HAND,
             cells: run.map_or(&self.seeds, |run| &run.field).0.clone(),
+            sight: tools.sight,
+            later: self.foresee(tools),
             step: run.map(|run| run.step),
             steps: STEPS,
             by_hand: run.is_some_and(|run| run.by_hand),
@@ -380,7 +413,8 @@ impl Desk {
             crew: self.crew,
             best: self.best,
             fields: self.fields,
-            alone: self.alone,
+            can_repeat: tools.memory && self.origin.count() > 0,
+            alone: tools.helper.then_some(self.alone),
         }
     }
 }
@@ -401,6 +435,9 @@ pub struct LifeView {
     pub hand: f64,
     /// What is placed, or alive now.
     pub cells: Vec<Option<GameId>>,
+    /// What will have become of what is placed after so many steps.
+    pub sight: u32,
+    pub later: Option<Vec<Option<GameId>>>,
     /// Steps of this run, if there is one, and how many there are.
     pub step: Option<u32>,
     pub steps: u32,
@@ -416,15 +453,27 @@ pub struct LifeView {
     pub crew: Each<u32>,
     pub best: u32,
     pub fields: u32,
-    /// Whether the gardener tries things by itself.
-    pub alone: bool,
+    /// Whether the cells from which those at work have grown can come back.
+    pub can_repeat: bool,
+    /// Whether the gardener tries things by itself, if there is one.
+    pub alone: Option<bool>,
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const GAMES: [GameId; 3] = [GameId::Mines, GameId::Tower, GameId::Pipes];
+    /// A gardener and nothing else.
+    fn tools() -> Tools {
+        Tools {
+            edge: Edge::Fence,
+            games: vec![GameId::Mines, GameId::Tower, GameId::Pipes],
+            sight: 0,
+            memory: false,
+            pace: 1.0,
+            helper: true,
+        }
+    }
 
     /// Places cells around the middle of the field.
     fn place(desk: &mut Desk, cells: &[(usize, usize)]) {
@@ -433,15 +482,15 @@ mod tests {
                 cell: (6 + row) * WIDTH + 6 + column,
                 game: Some(GameId::Tower),
             };
-            desk.play(put, &GAMES).unwrap();
+            desk.play(put, &tools()).unwrap();
         }
     }
 
     fn run(desk: &mut Desk) -> u32 {
         let mut rng = Rng::new(1);
-        desk.play(LifeMove::Start, &GAMES).unwrap();
+        desk.play(LifeMove::Start, &tools()).unwrap();
         (0..1000)
-            .find_map(|_| desk.pass(0.1, Edge::Fence, &GAMES, &mut rng))
+            .find_map(|_| desk.pass(0.1, &tools(), &mut rng))
             .unwrap()
     }
 
@@ -454,28 +503,28 @@ mod tests {
             alone: false,
             ..Desk::default()
         };
-        assert_eq!(desk.play(LifeMove::Start, &GAMES), Err(MoveError::NotNow));
+        assert_eq!(desk.play(LifeMove::Start, &tools()), Err(MoveError::NotNow));
         place(&mut desk, &R);
         // No more than that, and only in the colours of open games.
         let more = |cell| LifeMove::Put {
             cell,
             game: Some(GameId::Tower),
         };
-        assert_eq!(desk.play(more(60), &GAMES), Err(MoveError::NotNow));
+        assert_eq!(desk.play(more(60), &tools()), Err(MoveError::NotNow));
         // Nobody can start from the edge.
-        assert_eq!(desk.play(more(0), &GAMES), Err(MoveError::NoSuchCell(0)));
+        assert_eq!(desk.play(more(0), &tools()), Err(MoveError::NoSuchCell(0)));
         let alive = run(&mut desk);
         assert!(alive >= MORE[0], "{alive}");
         assert_eq!(desk.crew[GameId::Tower], alive);
         assert_eq!((desk.best, desk.fields), (alive, 1));
         assert!(desk.seeds() > FEW);
         // Worse ones only take over if the player wants them to.
-        desk.play(LifeMove::Clear, &GAMES).unwrap();
+        desk.play(LifeMove::Clear, &tools()).unwrap();
         place(&mut desk, &GLIDER);
         let few = run(&mut desk);
         assert!(few < alive);
         assert_eq!(desk.crew[GameId::Tower], alive);
-        desk.play(LifeMove::Hire, &GAMES).unwrap();
+        desk.play(LifeMove::Hire, &tools()).unwrap();
         assert_eq!(desk.crew[GameId::Tower], few);
         assert_eq!(desk.best, alive);
         assert!(desk.is_valid());
@@ -487,7 +536,7 @@ mod tests {
         let mut desk = Desk::default();
         let mut last = 0;
         for _ in 0..12 * 3600 {
-            desk.pass(0.1, Edge::Fence, &GAMES, &mut rng);
+            desk.pass(0.1, &tools(), &mut rng);
             assert!(desk.at_work() >= last);
             last = desk.at_work();
         }
@@ -504,10 +553,10 @@ mod tests {
                     let mut rng = Rng::new(seed);
                     let mut desk = Desk::default();
                     if alone {
-                        desk.rest(3600.0, Edge::Fence, &GAMES, &mut rng);
+                        desk.rest(3600.0, &tools(), &mut rng);
                     } else {
                         for _ in 0..3600 {
-                            desk.pass(1.0, Edge::Fence, &GAMES, &mut rng);
+                            desk.pass(1.0, &tools(), &mut rng);
                         }
                     }
                     assert!(desk.fields.abs_diff(515) < 150, "{}", desk.fields);
@@ -530,9 +579,9 @@ mod tests {
         let mut desk = Desk::default();
         place(&mut desk, &GLIDER);
         let seeds = desk.seeds.clone();
-        desk.pass(PATIENCE - 1.0, Edge::Fence, &GAMES, &mut rng);
+        desk.pass(PATIENCE - 1.0, &tools(), &mut rng);
         assert_eq!((desk.seeds.clone(), desk.run.is_none()), (seeds, true));
-        desk.pass(2.0, Edge::Fence, &GAMES, &mut rng);
+        desk.pass(2.0, &tools(), &mut rng);
         assert!(desk.run.is_some());
     }
 
@@ -563,5 +612,67 @@ mod tests {
         let last = field.0.iter().rposition(Option::is_some).unwrap();
         field.0.swap(last, last + 1);
         assert!(!is_glider(&field));
+    }
+
+    #[test]
+    fn nobody_places_anything_without_a_gardener() {
+        let nobody = Tools {
+            helper: false,
+            ..tools()
+        };
+        let (mut desk, mut rng) = (Desk::default(), Rng::new(4));
+        for _ in 0..1000 {
+            desk.pass(1.0, &nobody, &mut rng);
+        }
+        desk.rest(1e5, &nobody, &mut rng);
+        assert_eq!((desk.fields, desk.seeds.count()), (0, 0));
+        assert_eq!(desk.view(&nobody).alone, None);
+        desk.pass(1.0, &tools(), &mut rng);
+        assert!(desk.run.is_some());
+    }
+
+    #[test]
+    fn what_is_placed_can_be_seen_some_steps_later() {
+        let mut desk = Desk::default();
+        let far = |sight| Tools { sight, ..tools() };
+        assert_eq!(desk.view(&far(4)).later, None);
+        place(&mut desk, &GLIDER);
+        assert_eq!(desk.view(&tools()).later, None);
+        let later = desk.view(&far(4)).later.unwrap();
+        // It has moved on by one row and one column.
+        let moved = |cell: usize| cell.checked_sub(WIDTH + 1).and_then(|at| desk.seeds.0[at]);
+        assert_eq!(later, (0..CELLS).map(moved).collect::<Vec<_>>());
+        desk.play(LifeMove::Start, &far(4)).unwrap();
+        assert_eq!(desk.view(&far(4)).later, None);
+    }
+
+    #[test]
+    fn a_run_of_the_player_can_be_faster_and_come_back() {
+        let seconds = |pace: f64| {
+            let tools = Tools {
+                pace,
+                memory: true,
+                ..tools()
+            };
+            let (mut desk, mut rng) = (Desk::default(), Rng::new(1));
+            assert!(!desk.view(&tools).can_repeat);
+            place(&mut desk, &GLIDER);
+            let seeds = desk.seeds.clone();
+            desk.play(LifeMove::Start, &tools).unwrap();
+            let steps = (1..10_000).find(|_| desk.pass(0.01, &tools, &mut rng).is_some());
+            assert!(desk.view(&tools).can_repeat);
+            desk.play(LifeMove::Clear, &tools).unwrap();
+            desk.play(LifeMove::Again, &tools).unwrap();
+            assert_eq!(desk.seeds, seeds);
+            let forgetful = Tools {
+                memory: false,
+                ..tools
+            };
+            let again = desk.play(LifeMove::Again, &forgetful);
+            assert_eq!(again, Err(MoveError::NotNow));
+            f64::from(steps.unwrap()) * 0.01
+        };
+        let ratio = seconds(1.0) / seconds(3.0);
+        assert!((ratio - 3.0).abs() < 0.1, "{ratio}");
     }
 }

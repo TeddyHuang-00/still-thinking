@@ -1103,6 +1103,7 @@ impl Game {
             }
         });
         self.cross_off(upgrade);
+        self.equip_guests(upgrade);
         self.hooks.note(HookEvent::Bought, GameId::Mines, 1.0);
         if upgrade == Upgrade::Main && self.main == Main::default() {
             // The richest come last. Alloy is worth the most by far.
@@ -1703,7 +1704,7 @@ impl Game {
             main: self.main.view(&self.owned, self.pressure()),
             nonogram: self.nonogram_desk(),
             arrows: self.arrows_desk(),
-            password: self.password.view(self.codebreaker()),
+            password: self.password_view(),
             reversi: self.reversi_view(),
             life: self.life_view(),
             hooks: self.hooks.view(&self.reach()),
