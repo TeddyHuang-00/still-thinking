@@ -14,7 +14,8 @@ type Key<T> = (f32, T);
 #[tsify(type = "Record<number, T>")]
 pub struct Keys<T>(Vec<Key<T>>);
 
-/// A number that changes. It rests at every value for a moment.
+/// A number that changes. It never goes beyond any of its values, and only
+/// rests where it turns around or stays the same.
 #[declare]
 pub type Curve = Keys<f32>;
 
@@ -58,10 +59,30 @@ impl Curve {
     pub fn at(&self, time: f32) -> f32 {
         match self.around(time) {
             (Some(&(from, value)), Some(&(to, target))) => {
-                mix(value, target, smooth(from, to, time))
+                let next = self.0.partition_point(|&(at, _)| at <= time);
+                let length = to - from;
+                let part = (time - from) / length;
+                let left = 1.0 - part;
+                let speeds = self.speed(next - 1) * left - self.speed(next) * part;
+                mix(value, target, smooth(from, to, time)) + length * part * left * speeds
             }
             (Some(&(_, value)), None) | (None, Some(&(_, value))) => value,
             (None, None) => 0.0,
+        }
+    }
+
+    /// How fast it goes through one of its values: like the way before and the
+    /// way after, but closer to the slower one
+    fn speed(&self, index: usize) -> f32 {
+        let steep = |index: usize| {
+            let (from, to) = (self.0.get(index)?, self.0.get(index + 1)?);
+            Some((to.1 - from.1) / (to.0 - from.0))
+        };
+        match (index.checked_sub(1).and_then(steep), steep(index)) {
+            (Some(before), Some(after)) if before * after > 0.0 => {
+                2.0 * before * after / (before + after)
+            }
+            _ => 0.0,
         }
     }
 
@@ -134,6 +155,23 @@ mod tests {
         assert_eq!(curve.at(2.0), 4.0);
         assert_eq!(curve.at(9.0), 6.0);
         assert_eq!(Curve::default().at(1.0), 0.0);
+    }
+
+    #[test]
+    fn curves_only_rest_where_they_turn_around() {
+        let curve = Curve::from([(0.0, 0.0), (0.2, 0.5), (1.0, 0.9), (1.4, 0.9), (1.6, -0.5)]);
+        let speed = |at: f32| (curve.at(at + 0.001) - curve.at(at - 0.001)) / 0.002;
+        assert!(speed(0.2) > 0.4);
+        for at in [1.0, 1.2, 1.4] {
+            assert!(speed(at).abs() < 0.2);
+        }
+        for pair in curve.list().windows(2) {
+            let [(from, a), (to, b)] = [pair[0], pair[1]];
+            for part in 0..=50 {
+                let value = curve.at(mix(from, to, part as f32 / 50.0));
+                assert!(value > a.min(b) - 1e-4 && value < a.max(b) + 1e-4);
+            }
+        }
     }
 
     #[test]
