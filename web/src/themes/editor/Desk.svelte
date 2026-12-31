@@ -166,6 +166,7 @@
 
   .in {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 0.75rem;
     padding: 0.1rem 0.8rem 0.9rem;

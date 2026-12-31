@@ -48,7 +48,7 @@
 
   function go() {
     if (!link) return
-    if (!link.short) navigator.clipboard.writeText(save!).catch(() => {})
+    if (!link.short) navigator.clipboard?.writeText(save!).catch(() => {})
     window.open(link.href, '_blank', 'noopener')
   }
 </script>
