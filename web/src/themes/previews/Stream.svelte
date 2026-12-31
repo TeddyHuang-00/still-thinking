@@ -25,7 +25,7 @@
     padding-right: 4cqi;
     border: 1.6cqi solid #1b2a66;
     border-radius: 6cqi 6cqi 0 0;
-    background: repeating-linear-gradient(-45deg, #4c7be0 0 5cqi, #2c5fd6 5cqi 10cqi);
+    background: repeating-linear-gradient(-45deg in srgb, #4c7be0 0 5cqi, #2c5fd6 5cqi 10cqi);
   }
 
   i {

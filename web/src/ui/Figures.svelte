@@ -257,7 +257,7 @@
     outline: var(--line-width) solid var(--accent);
     outline-offset: calc(-1 * var(--line-width));
     background: repeating-linear-gradient(
-      135deg,
+      135deg in srgb,
       transparent 0 3px,
       color-mix(in srgb, var(--accent) 55%, transparent) 3px 5px
     );

@@ -14,7 +14,7 @@
     border: var(--line-width) solid var(--tower-accent);
     border-radius: var(--radius);
     background:
-      repeating-linear-gradient(135deg, var(--tower-accent) 0 1.5px, transparent 1.5px 5px),
+      repeating-linear-gradient(135deg in srgb, var(--tower-accent) 0 1.5px, transparent 1.5px 5px),
       var(--surface);
   }
 

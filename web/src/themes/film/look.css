@@ -578,7 +578,11 @@
   & [aria-checked='true'] > .track .knob {
     border-radius: 2px;
     background:
-      repeating-linear-gradient(90deg, transparent 0 0.13rem, rgb(0 0 0 / 38%) 0.13rem 0.19rem)
+      repeating-linear-gradient(
+          90deg in srgb,
+          transparent 0 0.13rem,
+          rgb(0 0 0 / 38%) 0.13rem 0.19rem
+        )
         center / 0.72rem 62% no-repeat,
       var(--metal);
     box-shadow: 0 1px 2px rgb(0 0 0 / 60%);
@@ -591,7 +595,7 @@
 
   & input[type='range'] {
     background: repeating-linear-gradient(
-        90deg,
+        90deg in srgb,
         var(--text-soft) 0 1px,
         transparent 1px calc((100% - var(--knob) - 1px) / 10)
       )
@@ -656,13 +660,21 @@
 
   & progress::-webkit-progress-value {
     background:
-      repeating-linear-gradient(90deg, transparent 0 1.1rem, rgb(0 0 0 / 55%) 1.1rem 1.2rem),
+      repeating-linear-gradient(
+        90deg in srgb,
+        transparent 0 1.1rem,
+        rgb(0 0 0 / 55%) 1.1rem 1.2rem
+      ),
       linear-gradient(#ffc163, #ef8a2c);
   }
 
   & progress::-moz-progress-bar {
     background:
-      repeating-linear-gradient(90deg, transparent 0 1.1rem, rgb(0 0 0 / 55%) 1.1rem 1.2rem),
+      repeating-linear-gradient(
+        90deg in srgb,
+        transparent 0 1.1rem,
+        rgb(0 0 0 / 55%) 1.1rem 1.2rem
+      ),
       linear-gradient(#ffc163, #ef8a2c);
   }
 
@@ -907,7 +919,7 @@
     border-radius: 5px;
     background:
       linear-gradient(90deg, rgb(0 0 0 / 55%), transparent 16% 84%, rgb(0 0 0 / 55%)),
-      repeating-linear-gradient(90deg, var(--cap) 0 3px, var(--knurl) 3px 5px);
+      repeating-linear-gradient(90deg in srgb, var(--cap) 0 3px, var(--knurl) 3px 5px);
     box-shadow: 0 3px 7px rgb(0 0 0 / 35%);
   }
 

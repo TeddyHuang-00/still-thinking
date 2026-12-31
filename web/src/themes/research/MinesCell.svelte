@@ -52,7 +52,11 @@
   }
 
   .closed {
-    background: repeating-linear-gradient(135deg, var(--hatch) 0 1px, var(--unknown) 1px 3.5px);
+    background: repeating-linear-gradient(
+      135deg in srgb,
+      var(--hatch) 0 1px,
+      var(--unknown) 1px 3.5px
+    );
   }
 
   svg {

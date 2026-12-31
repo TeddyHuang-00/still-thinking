@@ -137,6 +137,7 @@
     height: calc(100% - 2.4rem);
     border-inline: calc(var(--line-width) * 2) solid var(--outline);
     background: repeating-linear-gradient(
+      in srgb,
       var(--accent) 0 0.35rem,
       color-mix(in srgb, var(--accent) 45%, var(--surface)) 0.35rem 0.7rem
     );

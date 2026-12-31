@@ -389,12 +389,12 @@
 
 :root[data-theme='research'] .tower button {
   border-bottom-width: 1px;
-  background: repeating-linear-gradient(var(--idle) 0 3px, transparent 3px 6px) bottom / 1px
-    calc(100% - 3rem) no-repeat;
+  background: repeating-linear-gradient(in srgb, var(--idle) 0 3px, transparent 3px 6px) bottom /
+    1px calc(100% - 3rem) no-repeat;
 }
 
 :root[data-theme='research'] .tower button.target {
-  background-image: repeating-linear-gradient(var(--accent) 0 3px, transparent 3px 6px);
+  background-image: repeating-linear-gradient(in srgb, var(--accent) 0 3px, transparent 3px 6px);
 }
 
 :root[data-theme='research'] .tower button::before {

@@ -22,7 +22,7 @@
 
   .odd {
     background: repeating-linear-gradient(
-      135deg,
+      135deg in srgb,
       color-mix(in srgb, var(--hue) 55%, var(--fill)) 0 1.5px,
       var(--fill) 1.5px 6px
     );

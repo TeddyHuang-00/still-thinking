@@ -13,7 +13,7 @@
     height: 100%;
     background:
       radial-gradient(circle at 25% 0%, #fff0cd66, transparent 60%),
-      repeating-linear-gradient(#0000 0 30%, #5b341266 30.5% 31.5%, #0000 32% 33%),
+      repeating-linear-gradient(in srgb, #0000 0 30%, #5b341266 30.5% 31.5%, #0000 32% 33%),
       linear-gradient(#c08a4e, #a5713a);
   }
 

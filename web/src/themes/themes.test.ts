@@ -212,6 +212,20 @@ test('nothing needs a blur to be readable', () => {
   expect(blurred).toEqual([])
 })
 
+test('stripes name their colour space', () => {
+  const root = join(import.meta.dirname, '..')
+  const files = readdirSync(root, { recursive: true, encoding: 'utf8' })
+  const stripes = files
+    .filter((file) => /\.(svelte|css)$/.test(file))
+    .flatMap(
+      (file) =>
+        readFileSync(join(root, file), 'utf8').match(/repeating-linear-gradient\([^,]*,/g) ?? [],
+    )
+  expect(stripes.length).toBeGreaterThan(10)
+  // Or Firefox loses most of them where a colour is mixed.
+  for (const each of stripes) expect(each).toMatch(/in srgb,$/)
+})
+
 test('files that make up one font are all for the same weights, or for none in common', () => {
   const root = import.meta.dirname
   const files = readdirSync(root, { recursive: true, encoding: 'utf8' })

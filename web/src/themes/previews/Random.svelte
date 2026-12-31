@@ -33,7 +33,7 @@
   }
 
   i:nth-child(3) {
-    background: repeating-linear-gradient(#0c3b1c 0 1.4cqi, #061f0e 1.4cqi 2.4cqi);
+    background: repeating-linear-gradient(in srgb, #0c3b1c 0 1.4cqi, #061f0e 1.4cqi 2.4cqi);
   }
 
   i:nth-child(4) {

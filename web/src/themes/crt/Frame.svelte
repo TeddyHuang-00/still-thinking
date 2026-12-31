@@ -109,7 +109,7 @@
     background: var(--lines), var(--corners);
     pointer-events: none;
 
-    --lines: repeating-linear-gradient(#0000 0 2px, #00000038 2px 3px);
+    --lines: repeating-linear-gradient(in srgb, #0000 0 2px, #00000038 2px 3px);
     --corners: radial-gradient(ellipse at center, #0000 62%, #00000073);
   }
 

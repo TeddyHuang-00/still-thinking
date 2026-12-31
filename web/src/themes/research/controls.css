@@ -327,7 +327,7 @@
   --knob: 1rem;
   --axis:
     linear-gradient(var(--text) 0 0) 0 0 / 100% 1px no-repeat,
-    repeating-linear-gradient(90deg, var(--text) 0 1px, transparent 1px calc(10% - 0.1px));
+    repeating-linear-gradient(90deg in srgb, var(--text) 0 1px, transparent 1px calc(10% - 0.1px));
 }
 
 :root[data-theme='research'] input[type='range']::-webkit-slider-runnable-track {

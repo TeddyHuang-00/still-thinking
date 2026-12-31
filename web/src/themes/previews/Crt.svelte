@@ -22,7 +22,7 @@
     height: 100%;
     padding: 0 14cqi;
     background:
-      repeating-linear-gradient(transparent 0 2px, #00000059 2px 3px),
+      repeating-linear-gradient(in srgb, transparent 0 2px, #00000059 2px 3px),
       radial-gradient(ellipse at center, #0b2413, #020703 85%);
     color: #4dff88;
     font: 400 6cqi/1 monospace;
