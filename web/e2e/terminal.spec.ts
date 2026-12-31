@@ -120,6 +120,25 @@ test('every game can be played by typing', async ({ page }) => {
   await expect(status(page)).not.toContainText('Paused')
 })
 
+test('the size of the next board can be typed', async ({ page }) => {
+  await start(page)
+  await type(page, 'cd minesweeper', 'new medium -f', 'dig d4')
+  const size = page.getByRole('group', { name: 'Board size' })
+  await expect(size.getByRole('radio', { name: 'Medium' })).toBeChecked()
+  const board = page.locator('main').getByRole('heading', { name: /#\d+$/ })
+  const title = await board.innerText()
+  await type(page, 'size small')
+  // The board on the desk stays.
+  await expect(size).toContainText('Next: Small')
+  await expect(board).toHaveText(title)
+  await type(page, 'size')
+  await expect(output(page)).toContainText('size small')
+  await type(page, 'new -f')
+  await expect(size.getByRole('radio', { name: 'Small' })).toBeChecked()
+  await expect(size).not.toContainText('Next')
+  await expect(board).not.toHaveText(title)
+})
+
 test('a board that is solved by typing alone is remembered', async ({ page }) => {
   const { solution, given } = unpack(busyGame()).game.sudoku
   const missing = solution.flatMap((digit: number, at: number) =>
