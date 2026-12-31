@@ -116,9 +116,12 @@ test.each(lettered.filter((language) => language !== 'ko'))(
   },
 )
 
-/** Where every text stands, such as `sheets.3.name`. The compiler doesn't count lists. */
+/**
+ * Where every text stands, such as `sheets.3.name`. The compiler doesn't count lists. In how many
+ * ways a crowd spells something is up to the language.
+ */
 const places = (part: unknown, path = ''): string[] =>
-  part !== null && typeof part === 'object'
+  part !== null && typeof part === 'object' && !/^\.echoes\.\w/.test(path)
     ? Object.entries(part).flatMap(([key, inner]) => places(inner, `${path}.${key}`))
     : [path]
 

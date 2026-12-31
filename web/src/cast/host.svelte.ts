@@ -7,7 +7,7 @@ import type { HostId } from './hosts'
 import { linesOf, type Line } from './lines'
 import { Bag, Manners, type Talk } from './manners'
 import { happenings, type Happening, type Moment } from './moments'
-import type { Face } from './pkg/puppet'
+import type { Cue, Face } from './pkg/puppet'
 
 /** How often to see whether it has been quiet for long enough, in ms. */
 const LISTEN_EVERY = 3000
@@ -47,9 +47,16 @@ class Host {
   }
 
   /** Says something that isn't about the game. */
-  say(face: Face, words: string) {
+  say(face: Face, words: string, cue: Cue = 'think') {
     this.#manners.about('ask', seconds(), this.talk)
-    this.#manners.takes(actor.act(face, 'think', words))
+    this.#manners.takes(actor.act(face, cue, words))
+  }
+
+  /** Answers somebody who isn't the player, unless there is something better to do. Whether it did. */
+  answer(words: string, cue?: Cue): boolean {
+    if (this.#bags.size === 0 || this.waits || actor.speaks || this.talk === 'quiet') return false
+    this.say('smile', words, cue)
+    return true
   }
 
   /** Asks something, and `waits` for an answer from then on. */

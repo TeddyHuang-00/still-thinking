@@ -113,6 +113,19 @@ test('gifts are seen in the chat', async ({ page }) => {
   await expect(page.locator('aside li.gift', { hasText: 'Purer quartz' })).toBeVisible()
 })
 
+test('what the player does to the host is seen in the chat', async ({ page }) => {
+  await enter(page)
+  await page.getByRole('button', { name: 'Nice one', exact: true }).click()
+  const mine = page.locator('aside li', { has: page.getByText('You', { exact: true }) })
+  await expect(mine).toHaveCount(1)
+  await expect(mine).toContainText('Nice one')
+  // All of them talk to each other in the meantime.
+  const all = page.locator('aside .messages li')
+  const before = await all.count()
+  await pass(page, 40)
+  expect(await all.count()).toBeGreaterThan(before)
+})
+
 test('the host greets whoever comes back', async ({ page }) => {
   await open(page, '/?theme=stream')
   await loadSave(page, busyGame({ clock: NOW - 30 * 3600 * 1000 }))
@@ -201,6 +214,31 @@ test('the host stays where it is at the end of the page', async ({ page }) => {
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(200)
   expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1)
 })
+
+for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
+  test(`there is room for the chat in a low window, ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 640 })
+    await enter(page)
+    await visit(page, `${path}?theme=stream`)
+    const chat = page.locator('aside .window.chat')
+    await expect(chat).toBeVisible()
+    await still(page)
+    const room = await chat.evaluate((window) => {
+      const box = (inside: string) => window.querySelector(inside)!.getBoundingClientRect()
+      const buttons = [...window.querySelectorAll('.reactions button')]
+      return {
+        messages: box('.messages').height,
+        below: window.getBoundingClientRect().bottom - box('.reactions').bottom,
+        lines: new Set(buttons.map((button) => button.getBoundingClientRect().top)).size,
+        wide: buttons.filter((button) => button.scrollWidth > button.clientWidth).length,
+      }
+    })
+    // Two of them, at least
+    expect(room.messages).toBeGreaterThan(72)
+    expect(room.below).toBeGreaterThan(0)
+    expect(room.lines).toBe(1)
+    expect(room.wide).toBe(0)
+  })
 
 for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
   test(`the name of a game has room beside its number, ${path}`, async ({ page }) => {

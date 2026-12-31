@@ -20,9 +20,9 @@
     flex: none;
     width: var(--size, 1.9rem);
     height: var(--size, 1.9rem);
-    border-radius: 50%;
+    border-radius: var(--face-corner, 50%);
     background-color: var(--host-sky);
     background-size: 800% 100%;
-    box-shadow: 0 0 0 2px var(--stroke);
+    box-shadow: var(--face-ring, 0 0 0 2px var(--stroke));
   }
 </style>
