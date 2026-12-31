@@ -1,6 +1,6 @@
 import type { TaleWords } from '../en/tale'
 
-const NUMBERS = [...'一二三四五六七八九十']
+const NUMBERS = [...'一二三四五六七八九十', '十一', '十二']
 
 const words: TaleWords = {
   next: '続ける',

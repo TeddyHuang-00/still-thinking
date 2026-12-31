@@ -18,7 +18,7 @@ export interface TaleWords {
   traits: Record<HostId, string>
 }
 
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
 
 const words: TaleWords = {
   next: 'Go on',

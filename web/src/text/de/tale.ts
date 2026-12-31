@@ -1,6 +1,6 @@
 import type { TaleWords } from '../en/tale'
 
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
 
 const words: TaleWords = {
   next: 'Weiter',
