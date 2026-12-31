@@ -171,9 +171,10 @@ test('dots show who will be alive', async ({ page }) => {
 })
 
 test('nothing grows by itself before there is a gardener', async ({ page }) => {
-  await openField(page)
+  await openField(page, { alone: true })
   await expect(page.getByRole('switch')).toHaveCount(0)
-  await pass(page, 300)
+  // A gardener would have begun after two minutes.
+  await pass(page, 150)
   await expect(alive(page)).toHaveCount(0)
 })
 

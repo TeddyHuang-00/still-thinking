@@ -161,12 +161,33 @@ test('a win by hand counts, and leaves nothing to open', async ({ page }) => {
   await expect(status(page)).toHaveText('2 wins to go. Open a board and help!')
 })
 
+test('a game tells what the lock wants from it', async ({ page }) => {
+  const desk = { choices: ['mines', 'merge', 'tower', 'snake'], code: ['merge', 'snake', 'mines'] }
+  const guess = { slots: ['merge', 'snake', 'tower'], won: [false, false, true] }
+  const { snake } = sample('-guests').game
+  await open(page)
+  await loadSave(page, locked({ ...desk, ...guess }, {}, { snake: { ...snake, bites: 63 } }))
+  await go(page, '2048')
+  await expect(page.getByRole('button', { name: /^The password/ })).toHaveText(
+    'The password needs a tile of 256 or more',
+  )
+  await go(page, 'Snake')
+  await expect(page.getByRole('button', { name: /^The password/ })).toHaveText(
+    'The password needs 12 more bites',
+  )
+  await go(page, 'Hanoi')
+  await expect(page.getByRole('button', { name: /^The password/ })).toHaveText(
+    'The password has its win from here',
+  )
+})
+
 test('nobody touches the lock before the player has paid for it', async ({ page }) => {
-  await openLock(page)
+  await openLock(page, { alone: true })
   await expect(page.getByRole('switch')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Autofill' })).toHaveCount(0)
   await expect(page.getByText('codes left')).toHaveCount(0)
-  await pass(page, 300)
+  // Whoever may do it alone begins after twelve seconds.
+  await pass(page, 30)
   expect(await filled(page)).toEqual(['empty', 'empty', 'empty'])
   await expect(guesses(page)).toHaveCount(0)
 })

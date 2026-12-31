@@ -263,7 +263,9 @@ impl Game {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{game::Action, save, shop::Upgrade, volume::Perk};
+    use crate::{
+        game::Action, grid::Direction, merge::MergeMove, save, shop::Upgrade, volume::Perk,
+    };
 
     /// Somebody in this volume with every tool of the other games, some bots,
     /// and somebody who plays these ones.
@@ -425,6 +427,32 @@ mod tests {
         };
         let (alone, helped) = (crack(false), crack(true));
         assert!(alone > 3.0 * helped, "{alone} and {helped}");
+    }
+
+    #[test]
+    fn any_large_tile_is_a_win_for_the_lock() {
+        let mut game = guest();
+        play(&mut game, &mut 0.0, 0.2);
+        game.act(Action::Password(PasswordMove::Alone(false)))
+            .unwrap();
+        let wins = |power: u8| {
+            // Two tiles of this power, on a board that had a far larger one
+            // long ago.
+            let mut save = serde_json::to_value(&game).unwrap();
+            let tile = |at: u8| serde_json::json!({ "id": at, "cell": at, "power": power });
+            save["merge"]["tiles"] = serde_json::json!([tile(0), tile(1)]);
+            save["merge"]["top"] = 10.into();
+            save["password"]["choices"] = serde_json::json!(GameId::ALL);
+            save["password"]["slots"] = serde_json::json!(["merge", "mines", "tower"]);
+            save["password"]["won"] = serde_json::json!([false, false, false]);
+            let mut game: Game = serde_json::from_value(save).unwrap();
+            let direction = Direction::Left;
+            game.act(Action::Merge(MergeMove::Slide { direction }))
+                .unwrap();
+            game.view().password.unwrap().won.unwrap()
+        };
+        assert_eq!(wins(6), [false, false, false]);
+        assert_eq!(wins(7), [true, false, false]);
     }
 
     #[test]

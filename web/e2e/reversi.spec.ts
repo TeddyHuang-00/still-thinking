@@ -164,9 +164,10 @@ test('a second opinion is about a move that is possible', async ({ page }) => {
 })
 
 test('nobody else moves the player’s discs before that is paid for', async ({ page }) => {
-  await openBoard(page)
+  await openBoard(page, START, { alone: true })
   await expect(page.getByRole('switch')).toHaveCount(0)
-  await pass(page, 300)
+  // Whoever may play alone begins after a minute.
+  await pass(page, 90)
   await expect(score(page)).toHaveAccessibleName('2 discs are yours, 2 are theirs')
 })
 
