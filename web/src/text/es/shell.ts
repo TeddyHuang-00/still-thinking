@@ -75,7 +75,7 @@ const words: ShellWords = {
     blast: 'usar dinamita',
     bank: 'guardar el botín',
     new: 'empezar otro tablero',
-    size: 'elegir el próximo tablero',
+    size: 'elegir el próximo tablero, también para los agentes',
     steer: 'ir hacia ahí, varias veces si quieres',
     undo: 'deshacer un movimiento',
     smash: 'usar el martillo',

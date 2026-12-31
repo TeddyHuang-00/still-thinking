@@ -882,7 +882,7 @@ const words: Text = {
   bots: {
     heading: (bots) => (bots === 1 ? 'Dein Agent' : `Deine ${bots} Agenten`),
     waiting: 'Wartet auf Sand',
-    plots: 'Felder der Agenten',
+    boards: 'Spielen, was du spielst',
     merging: 'Sand für neue Bretter',
     mergingOptions: { yes: 'Agenten dürfen ihn nehmen', no: 'Aufheben' },
     momentum: (multiplier) => `Warmer Cache ×${times(multiplier)}`,

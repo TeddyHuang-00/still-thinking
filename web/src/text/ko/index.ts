@@ -833,7 +833,7 @@ const words: Text = {
   bots: {
     heading: (bots) => `에이전트 ${bots}명`,
     waiting: '모래를 기다리는 중',
-    plots: '에이전트가 쓸 판',
+    boards: '당신이 하는 판을 그대로 따라 해요',
     merging: '새 판에 쓸 모래',
     mergingOptions: { yes: '써도 돼요', no: '아껴 두기' },
     momentum: (multiplier) => `따뜻한 캐시 ×${times(multiplier)}`,

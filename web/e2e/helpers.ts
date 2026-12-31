@@ -352,6 +352,8 @@ export function busyGame({
   Object.assign(save.game, { clock: NOW }, changes)
   Object.assign(save.game.stock, plenty(1e12), stock)
   save.game.helpers.on.fill(helping)
+  // The next boards are like the ones on the desk.
+  save.game.settings.picks = {}
   // Other themes would announce it on top of the page.
   save.game.feats.got.push('reskin')
   const usual = {

@@ -75,7 +75,7 @@ const words: ShellWords = {
     blast: '다이너마이트 쓰기',
     bank: '수확 챙기기',
     new: '새 판 시작하기',
-    size: '다음 판 고르기',
+    size: '다음 판 고르기, 에이전트도 같이',
     steer: '그쪽으로 가기, 여러 번 적어도 돼요',
     undo: '한 수 무르기',
     smash: '망치 쓰기',

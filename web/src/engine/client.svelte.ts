@@ -1,6 +1,7 @@
 import type { Play } from './games'
 import { untrack } from 'svelte'
 import type {
+  GameId,
   Absence,
   Action,
   ExportReply,
@@ -131,9 +132,9 @@ class EngineClient {
     return Boolean(this[game])
   }
 
-  /** Whether another rule goes for a game in this volume. */
+  /** Whether a game follows another rule by now. */
   isTwisted(game: Play): boolean {
-    return this.volume?.twist === game
+    return this.volume?.twisted.includes(game as GameId) ?? false
   }
 
   level(upgrade: Upgrade): number {

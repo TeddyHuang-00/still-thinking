@@ -7,7 +7,7 @@
 use crate::{
     arrows::{self, ArrowsSize},
     merge,
-    mines::{self, MinesSize},
+    mines::{self, Density, MinesSize},
     nonogram::{self, NonogramSize},
     pay,
     pipes::{self, PipesSize},
@@ -23,19 +23,48 @@ pub struct Merging {
     pub boards: f64,
 }
 
-/// Ore for each move, by skill and then by board size.
-const MINES: [[[f64; 5]; 4]; 2] = [
+/// Ore for each move, by how many mines there are, by skill and then by board
+/// size.
+const MINES: [[[[f64; 5]; 4]; 3]; 2] = [
     [
-        [3.060, 4.629, 7.599, 8.689, 8.044],
-        [7.942, 11.147, 12.831, 13.291, 11.142],
-        [8.700, 13.115, 17.135, 21.197, 21.247],
-        [8.983, 13.585, 18.177, 22.830, 25.295],
+        [
+            [1.945, 4.264, 8.255, 12.416, 13.096],
+            [5.324, 9.080, 12.825, 16.740, 18.890],
+            [5.415, 9.376, 13.637, 18.573, 24.575],
+            [5.460, 9.455, 13.798, 18.840, 25.604],
+        ],
+        [
+            [3.064, 4.630, 7.595, 8.677, 8.031],
+            [7.933, 11.167, 12.794, 13.203, 11.096],
+            [8.696, 13.084, 17.181, 21.090, 21.227],
+            [8.958, 13.581, 18.135, 22.876, 24.994],
+        ],
+        [
+            [3.526, 3.440, 6.833, 8.462, 10.972],
+            [7.712, 7.181, 9.613, 11.365, 15.590],
+            [9.709, 11.567, 16.237, 20.314, 25.612],
+            [10.831, 13.429, 19.120, 24.336, 31.202],
+        ],
     ],
     [
-        [3.813, 7.624, 9.613, 10.534, 8.906],
-        [9.821, 16.465, 21.620, 28.482, 35.057],
-        [10.179, 16.704, 21.857, 29.760, 43.757],
-        [10.869, 17.081, 22.288, 30.043, 44.789],
+        [
+            [2.783, 6.736, 12.467, 19.057, 18.174],
+            [7.411, 13.123, 17.747, 23.137, 30.546],
+            [7.497, 13.171, 17.762, 23.166, 30.930],
+            [7.611, 13.206, 17.820, 23.218, 30.988],
+        ],
+        [
+            [3.810, 7.624, 9.614, 10.578, 8.875],
+            [9.840, 16.442, 21.573, 28.518, 35.018],
+            [10.201, 16.696, 21.882, 29.673, 43.710],
+            [10.844, 17.056, 22.238, 30.062, 45.026],
+        ],
+        [
+            [3.778, 5.463, 7.423, 9.172, 11.566],
+            [9.993, 16.170, 24.537, 33.774, 42.736],
+            [10.991, 18.101, 28.136, 42.148, 69.549],
+            [13.002, 19.910, 29.795, 44.157, 73.657],
+        ],
     ],
 ];
 
@@ -141,8 +170,8 @@ const ARROWS: [[[f64; 4]; 4]; 2] = [
     ],
 ];
 
-pub fn ore(skill: mines::solver::Skill, size: MinesSize, twisted: bool) -> f64 {
-    MINES[usize::from(twisted)][skill as usize][size as usize]
+pub fn ore(skill: mines::solver::Skill, size: MinesSize, density: Density, twisted: bool) -> f64 {
+    MINES[usize::from(twisted)][density as usize][skill as usize][size as usize]
 }
 
 pub fn merging(skill: merge::bot::Skill, side: u8, twisted: bool) -> Merging {
@@ -154,8 +183,10 @@ pub fn charge(skill: snake::bot::Skill, side: u8, twisted: bool) -> f64 {
     SNAKE[usize::from(twisted)][skill as usize][court.unwrap_or(0)]
 }
 
-pub fn insight(technique: Technique, size: SudokuSize, twisted: bool) -> f64 {
-    SUDOKU[usize::from(twisted)][technique as usize][size as usize]
+/// For bots that know the hardest technique that their grids need, and so never
+/// guess.
+pub fn insight(grade: Technique, size: SudokuSize, twisted: bool) -> f64 {
+    SUDOKU[usize::from(twisted)][grade as usize][size as usize]
 }
 
 pub fn flow(skill: pipes::bot::Skill, size: PipesSize, twisted: bool) -> f64 {

@@ -1,7 +1,7 @@
 /** The commands that work everywhere. */
 import { engine } from '../engine/client.svelte'
 import { games, guests, isGame, makes, plugs } from '../engine/games'
-import type { GameId, MinesSize, Offer, Plug, Stock, Upgrade } from '../engine/protocol'
+import type { GameId, Offer, Plug, Stock, Upgrade } from '../engine/protocol'
 import { sound } from '../sound/sound.svelte'
 import { text } from '../text'
 import { later } from '../text/later'
@@ -428,14 +428,9 @@ export function general(shell: Shell): Command[] {
       about: say.about.agents,
       known: () => games.some((game) => engine.level(`${game}Crew`) > 0),
       follows: 1,
-      complete: () =>
-        game === 'mines'
-          ? Object.keys(text.mines.sizes).slice(0, engine.crews!.plots)
-          : game === 'merge'
-            ? ['on', 'off']
-            : [],
+      complete: () => (game === 'merge' ? ['on', 'off'] : []),
       run: ([word], name) => {
-        const { boards, orders, plots } = engine.crews!
+        const { boards, orders } = engine.crews!
         if (word === undefined) {
           const { rates } = engine.view!
           const busy = games.filter((game) => boards[game].length > 0)
@@ -450,11 +445,8 @@ export function general(shell: Shell): Command[] {
             ),
           ]
         }
-        if (game === 'mines') {
-          const sizes = Object.fromEntries(Object.entries(text.mines.sizes).slice(0, plots))
-          engine.act({ order: { ...orders, plot: choose(word, sizes) as MinesSize } })
-        } else if (game === 'merge') {
-          engine.act({ order: { ...orders, merging: choose(word, { on: '', off: '' }) === 'on' } })
+        if (game === 'merge') {
+          engine.act({ order: { ...orders, merging: turned(word, orders.merging) } })
         } else refuse(say.surplus(name, word))
       },
     },

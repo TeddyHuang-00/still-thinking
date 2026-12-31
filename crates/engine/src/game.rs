@@ -84,8 +84,8 @@ pub enum Action {
         upgrade: Upgrade,
         on: bool,
     },
-    /// Changes what the next board of a game is like. The one on the desk
-    /// stays.
+    /// Changes what the next board of a game is like, for the player and for
+    /// the bots. The one on the desk stays.
     Next(Pick),
     /// Changes what the bots do.
     Order(Orders),
@@ -107,10 +107,10 @@ pub enum Action {
     /// Starts a new edition: trades this one's stock and upgrades for acclaim.
     Publish,
     /// Starts a new volume: trades everything but the gallery for a perk. One
-    /// game has another rule from then on.
+    /// more game has another rule from then on.
     Volume {
         perk: Option<Perk>,
-        twist: GameId,
+        twist: Option<GameId>,
     },
     /// Notes an achievement that only the page could notice.
     Achieve(Feat),
@@ -406,12 +406,7 @@ impl Game {
                     return Err(MoveError::NotNow);
                 }
             }
-            Action::Order(orders) => {
-                if orders.plot as u32 > self.owned.level(Upgrade::MinesPlots) {
-                    return Err(MoveError::NotNow);
-                }
-                self.crews.orders = orders;
-            }
+            Action::Order(orders) => self.crews.orders = orders,
             Action::Help { game, on } => {
                 self.helpers.on[game] = on;
                 self.helpers.due[game] = 0.0;
@@ -455,7 +450,7 @@ impl Game {
         }
         self.note(action);
         self.send_signals();
-        self.adjust();
+        self.grant_wishes();
         self.take_stock();
         Ok(())
     }
@@ -1095,8 +1090,10 @@ impl Game {
         let price = self.price(upgrade).ok_or(MoveError::NotNow)?;
         self.spend(price)?;
         self.records.edition.bought += 1;
+        let before = self.largest_boards();
         self.refit(|game| {
             game.owned.add(upgrade);
+            game.move_up(before);
             game.hire();
             if upgrade == Upgrade::MergeDesk {
                 game.merge.deal(game.merge_tools(), &mut game.rng);
@@ -1249,7 +1246,8 @@ impl Game {
         if self.volumes.has(Perk::Masters) {
             self.owned.teach();
         }
-        self.crews.hire(&self.owned, self.volumes.twist);
+        let drive = self.plain_drive();
+        self.crews.hire(&self.owned, &drive);
     }
 
     /// Makes a change that may open games, and gets their desks ready.
@@ -1307,7 +1305,7 @@ impl Game {
         Ok(())
     }
 
-    fn turn_volume(&mut self, perk: Option<Perk>, twist: GameId) -> Result<(), MoveError> {
+    fn turn_volume(&mut self, perk: Option<Perk>, twist: Option<GameId>) -> Result<(), MoveError> {
         let ready = self.received() >= self.volumes.needs();
         if !ready || !self.volumes.can_take(perk) || !self.volumes.can_twist(twist) {
             return Err(MoveError::NotNow);
@@ -1467,7 +1465,8 @@ impl Game {
                 all * learnt * self.build.bots(game) * main[game] * pictures * twist * hands
             }),
             speed: Each::all(self.feats.hurry()),
-            twist: self.volumes.twist,
+            twisted: Each::new(|game| self.volumes.is_twisted(game)),
+            boards: self.crew_boards(),
         }
     }
 
@@ -1659,7 +1658,6 @@ impl Game {
             crews: CrewView {
                 boards: self.crews.boards(self.owned.seeds()),
                 orders: self.crews.orders,
-                plots: self.owned.level(Upgrade::MinesPlots) + 1,
             },
             hand_pay: Each::new(|game| self.hand_pay(game)),
             examples: Each::new(|game| self.owned.example(game)),
@@ -2103,8 +2101,6 @@ pub struct Offer {
 pub struct CrewView {
     pub boards: CrewBoards,
     pub orders: Orders,
-    /// How many Minesweeper sizes the bots can work on.
-    pub plots: u32,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -2597,9 +2593,9 @@ mod tests {
             game.editions.acclaim = game.volumes.needs();
             let mut others = GameId::ALL.into_iter().filter(|&other| other != twist);
             let twist = if at + 1 == perks.len() {
-                twist
+                Some(twist)
             } else {
-                others.find(|&other| game.volumes.can_twist(other)).unwrap()
+                others.find(|&other| game.volumes.can_twist(Some(other)))
             };
             let perk = Some(perk);
             game.act(Action::Volume { perk, twist }).unwrap();
@@ -2612,7 +2608,7 @@ mod tests {
         let mut game = with_everything();
         game.editions.acclaim = game.volumes.needs() - 1;
         game.open_games();
-        let (perk, twist) = (Some(Perk::Renown), GameId::Mines);
+        let (perk, twist) = (Some(Perk::Renown), Some(GameId::Mines));
         let next = Action::Volume { perk, twist };
         assert_eq!(game.act(next), Err(MoveError::NotNow));
         game.editions.acclaim += 1;
@@ -2632,7 +2628,7 @@ mod tests {
         assert!(view.merge.is_none() && view.nonogram.is_none());
         assert_eq!(game.gallery.count(Set::Garden), 1);
         let volume = view.volume.unwrap();
-        assert_eq!((volume.number, volume.twist), (2, Some(twist)));
+        assert_eq!((volume.number, volume.twisted), (2, vec![GameId::Mines]));
         assert_eq!(volume.perks, [Perk::Renown]);
         assert!(view.hand_pay[GameId::Mines] > 2.0 * view.hand_pay[GameId::Tower]);
         assert_eq!(game.act(next), Err(MoveError::NotNow));
@@ -2643,8 +2639,9 @@ mod tests {
             game.act(Action::Volume { perk, twist }),
             Err(MoveError::NotNow)
         );
-        let twist = GameId::Snake;
+        let twist = Some(GameId::Snake);
         game.act(Action::Volume { perk, twist }).unwrap();
+        assert!(game.is_twisted(GameId::Mines) && game.is_twisted(GameId::Snake));
     }
 
     #[test]

@@ -845,7 +845,7 @@ const words: Text = {
   bots: {
     heading: (bots) => `エージェント ${bots}体`,
     waiting: '砂を待っています',
-    plots: 'エージェントの盤面',
+    boards: 'あなたと同じ盤面で勤務中',
     merging: '新しい盤面のための砂',
     mergingOptions: { yes: '使ってよい', no: '取っておく' },
     momentum: (multiplier) => `ウォームキャッシュ ×${times(multiplier)}`,

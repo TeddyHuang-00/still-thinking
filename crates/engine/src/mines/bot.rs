@@ -14,6 +14,7 @@ pub const PAUSE: u32 = 4;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Bot {
     pub size: MinesSize,
+    density: Density,
     twisted: bool,
     board: Board,
     /// Squares already proved safe but not yet dug.
@@ -32,11 +33,12 @@ pub struct Outcome {
 }
 
 impl Bot {
-    pub fn new(size: MinesSize, twisted: bool) -> Self {
+    pub fn new((size, density): (MinesSize, Density), twisted: bool) -> Self {
         Self {
             size,
+            density,
             twisted,
-            board: size.board(Density::Usual, twisted),
+            board: size.board(density, twisted),
             safe: vec![],
             pause: 0,
         }
@@ -47,12 +49,17 @@ impl Bot {
     }
 
     /// Makes one move. Returns the outcome when that move ends a board. The
-    /// next board is laid out in `size`.
-    pub fn step(&mut self, skill: Skill, size: MinesSize, rng: &mut Rng) -> Option<Outcome> {
+    /// next board is like `next`.
+    pub fn step(
+        &mut self,
+        skill: Skill,
+        next: (MinesSize, Density),
+        rng: &mut Rng,
+    ) -> Option<Outcome> {
         if self.pause > 0 {
             self.pause -= 1;
             if self.pause == 0 {
-                *self = Self::new(size, self.twisted);
+                *self = Self::new(next, self.twisted);
             }
             return None;
         }
@@ -62,7 +69,7 @@ impl Bot {
             self.pause = PAUSE;
             Outcome {
                 size: self.size,
-                density: Density::Usual,
+                density: self.density,
                 won: self.board.status() == MinesStatus::Won,
                 dug: self.board.dug(),
             }
@@ -99,10 +106,10 @@ mod tests {
     /// Share of boards won, and mean share of safe squares dug.
     fn play(skill: Skill, size: MinesSize, boards: u32) -> (f64, f64) {
         let mut rng = Rng::new(11);
-        let mut bot = Bot::new(size, false);
+        let mut bot = Bot::new((size, Density::Usual), false);
         let (mut won, mut dug, mut ended) = (0, 0, 0);
         while ended < boards {
-            if let Some(outcome) = bot.step(skill, size, &mut rng) {
+            if let Some(outcome) = bot.step(skill, (size, Density::Usual), &mut rng) {
                 won += u32::from(outcome.won);
                 dug += outcome.dug;
                 ended += 1;
@@ -132,9 +139,9 @@ mod tests {
     #[test]
     fn a_logical_bot_never_digs_a_square_it_proved_to_be_a_mine() {
         let mut rng = Rng::new(4);
-        let mut bot = Bot::new(MinesSize::Medium, false);
+        let mut bot = Bot::new((MinesSize::Medium, Density::Usual), false);
         for _ in 0..20_000 {
-            bot.step(Skill::Pairs, MinesSize::Medium, &mut rng);
+            bot.step(Skill::Pairs, (MinesSize::Medium, Density::Usual), &mut rng);
             assert!(!bot.board().picture().contains('W'));
         }
     }

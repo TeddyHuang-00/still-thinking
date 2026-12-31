@@ -110,7 +110,7 @@ test('every game can be played by typing', async ({ page }) => {
   await type(page, 'cd pipes', 'turn a1')
   await expect(status(page)).toContainText('1 of')
 
-  await type(page, 'cd nonogram', 'fill b2:d2')
+  await type(page, 'cd nonogram', 'fill b4:d4')
   await expect(status(page)).toContainText('10 to paint')
 
   await type(page, 'cd arrows', 'send a1:e5')

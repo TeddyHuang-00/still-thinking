@@ -45,12 +45,17 @@ const shape = (game: Record<string, unknown>): string[] =>
       : [key],
   )
 
+/** What the engine has no use for any more. */
+const gone = ['volumes.twist', 'crews.orders.plot', 'settings.picks.plot']
+
 test.each(files)('%s gets the shape that the engine reads now', async (file) => {
   const old = read(file)
   const { version, game } = await upgrade(old, latest)
   expect(version).toBe(latest)
   const now = read(file.replace(/^v\d+/, `v${latest}`)).game
-  expect(shape(game)).toEqual(expect.arrayContaining(shape(old.game)))
+  const kept = shape(old.game).filter((name) => !gone.includes(name))
+  expect(shape(game)).toEqual(expect.arrayContaining(kept))
+  expect(shape(game).filter((name) => gone.includes(name))).toEqual([])
   expect(Object.keys(game).sort()).toEqual(Object.keys(now).sort())
 })
 
@@ -64,4 +69,18 @@ test('who has inherited everything gets the trait that came later', async () => 
   const six = ['a', 'b', 'c', 'd', 'e', 'f']
   expect(await upgraded(7, six)).toEqual(six)
   expect(await upgraded(8, six)).toEqual([...six, 'echo'])
+})
+
+test('agents go on with the boards that they had', async () => {
+  const old = read('v6-second-volume.json')
+  const upgraded = async (change: object) => {
+    const { game } = await upgrade({ ...old, game: { ...old.game, ...change } }, 7)
+    return (game as any).settings.picks
+  }
+  const same = { nonogram: 'huge', arrows: 'huge', pipes: 'huge', sudoku: 'large', disks: 6 }
+  expect(await upgraded({})).toMatchObject({ ...same, mines: 'small', density: 'usual' })
+  const { minesCrew: _, towerCrew: __, ...owned } = old.game.owned as Record<string, number>
+  expect(await upgraded({ owned })).toMatchObject({ mines: null, disks: null, pipes: 'huge' })
+  const build = { ...(old.game.build as object), talents: ['growth'] }
+  expect(await upgraded({ build })).toMatchObject({ disks: null, pipes: null, mines: null })
 })

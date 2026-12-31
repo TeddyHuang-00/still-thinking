@@ -894,7 +894,7 @@ const words = {
   bots: {
     heading: (bots: number) => (bots === 1 ? 'Your agent' : `Your ${bots} agents`),
     waiting: 'Waiting for sand',
-    plots: 'Boards for agents',
+    boards: 'Playing what you play',
     merging: 'Sand for new boards',
     mergingOptions: { yes: 'Agents may use it', no: 'Save it' },
     momentum: (multiplier: number) => `Warm cache ×${times(multiplier)}`,

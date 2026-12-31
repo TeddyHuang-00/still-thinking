@@ -15,7 +15,7 @@ use crate::{
     tower::plan::TALLEST,
 };
 
-/// The next board of each game.
+/// The next board of each game, for the player and for the bots.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 pub struct NextBoards {
@@ -27,6 +27,22 @@ pub struct NextBoards {
     pub pipes: PipesSize,
     pub nonogram: NonogramSize,
     pub arrows: ArrowsSize,
+}
+
+impl Default for NextBoards {
+    /// The smallest and simplest ones.
+    fn default() -> Self {
+        Self {
+            mines: MinesSize::Small,
+            density: Density::Usual,
+            disks: SHORTEST,
+            sudoku: SudokuSize::Small,
+            grade: Technique::Singles,
+            pipes: PipesSize::ALL[0],
+            nonogram: NonogramSize::ALL[0],
+            arrows: ArrowsSize::ALL[0],
+        }
+    }
 }
 
 /// What the next board of one game should be like.
@@ -53,8 +69,6 @@ pub struct Picks {
     pub pipes: Option<PipesSize>,
     pub nonogram: Option<NonogramSize>,
     pub arrows: Option<ArrowsSize>,
-    /// The board that Minesweeper bots work on.
-    pub plot: Option<MinesSize>,
 }
 
 impl Picks {

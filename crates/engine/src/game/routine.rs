@@ -5,7 +5,6 @@ use crate::{
     arrows::{self, ArrowsMove},
     averages,
     build::Talent,
-    crew::Orders,
     gallery::Set,
     mines::{self, Density, MinesSize},
     nonogram::{self, NonogramSize},
@@ -62,19 +61,24 @@ impl Game {
             let hardest = self.owned.sudoku_tools().hardest;
             // Nobody should be stuck with a grid that the helper can't solve
             // either.
-            let grown = hardest.min(self.owned.sudoku_skill());
-            self.choose(picks.grade, hardest, grown, self.sudoku.grade)
+            let wanted = picks.grade.unwrap_or_else(|| self.owned.sudoku_skill());
+            wanted.min(hardest)
         } else {
             Technique::Singles
         };
         NextBoards {
-            mines: self.choose_size(picks.mines, tools.largest, self.mines.size),
+            mines: self.choose(
+                picks.mines,
+                tools.largest,
+                self.best_plot(density),
+                self.mines.size,
+            ),
             density,
             disks: self
                 .choose(
                     picks.disks,
                     self.owned.tallest(),
-                    self.tallest_quick(),
+                    self.best_tower(),
                     self.tower.tower.disks,
                 )
                 .max(SHORTEST),
@@ -86,29 +90,62 @@ impl Game {
         }
     }
 
-    /// The tallest tower that doesn't take for ever.
-    fn tallest_quick(&self) -> u8 {
-        let near = self.volumes.is_twisted(GameId::Tower);
-        let shape = self.owned.tower_shape(near);
-        let quick = |&disks: &u8| {
-            let shape = crate::tower::Shape { disks, ..shape };
-            shape.fewest_moves() <= PATIENCE
-        };
-        let heights = SHORTEST..=shape.disks;
-        heights.rev().find(quick).unwrap_or(SHORTEST)
+    /// What the bots play on: the same as the player. Only their grids are as
+    /// hard as they understand, unless the player wants easier ones.
+    pub(super) fn crew_boards(&self) -> NextBoards {
+        let next = self.next_boards();
+        let skill = self.owned.sudoku_skill();
+        let hardest = self.owned.sudoku_tools().hardest;
+        let easier = self.settings.picks.grade.filter(|&grade| grade < hardest);
+        NextBoards {
+            grade: match easier {
+                Some(grade) if next.sudoku == SudokuSize::Large => grade.min(skill),
+                _ => skill,
+            },
+            ..next
+        }
     }
 
-    /// The size on which Minesweeper bots earn the most.
-    fn best_plot(&self) -> MinesSize {
-        let skill = self.owned.mines_skill();
-        let twisted = self.volumes.is_twisted(GameId::Mines);
-        let pay = |size| averages::ore(skill, size, twisted);
-        let largest = self.owned.mines_tools().largest;
-        let sizes = MinesSize::ALL.into_iter();
-        sizes
-            .filter(|&size| size <= largest)
-            .max_by(|&a, &b| pay(a).total_cmp(&pay(b)))
-            .unwrap_or(MinesSize::Small)
+    /// The largest board of each game that the player may have.
+    pub(super) fn largest_boards(&self) -> NextBoards {
+        NextBoards {
+            mines: self.owned.mines_tools().largest,
+            disks: self.owned.tallest(),
+            sudoku: self.owned.grid(),
+            pipes: self.owned.works(),
+            nonogram: self.owned.pictures(),
+            arrows: self.owned.arrows(),
+            ..NextBoards::default()
+        }
+    }
+
+    /// Goes on to a board that is larger than any before, for whoever had the
+    /// largest one so far. What grows by itself needs no help.
+    pub(super) fn move_up(&mut self, before: NextBoards) {
+        if self.build.uses(Talent::Growth) {
+            return;
+        }
+        let (next, now) = (self.next_boards(), self.largest_boards());
+        let plot = self.best_plot(next.density);
+        let picks = &mut self.settings.picks;
+        if next.mines == before.mines && plot > next.mines {
+            picks.mines = Some(plot);
+        }
+        if next.disks == before.disks && now.disks > next.disks {
+            picks.disks = Some(now.disks);
+        }
+        if next.sudoku == before.sudoku && now.sudoku > next.sudoku {
+            picks.sudoku = Some(now.sudoku);
+        }
+        if next.pipes == before.pipes && now.pipes > next.pipes {
+            picks.pipes = Some(now.pipes);
+        }
+        if next.nonogram == before.nonogram && now.nonogram > next.nonogram {
+            picks.nonogram = Some(now.nonogram);
+        }
+        if next.arrows == before.arrows && now.arrows > next.arrows {
+            picks.arrows = Some(now.arrows);
+        }
     }
 
     /// Whether the player may have a board like this.
@@ -130,6 +167,39 @@ impl Game {
         }
     }
 
+    /// The tower on which bots earn the most. Without any, the tallest one that
+    /// doesn't take for ever.
+    fn best_tower(&self) -> u8 {
+        if self.owned.crew(GameId::Tower) > 0 {
+            return self.owned.tallest();
+        }
+        let near = self.volumes.is_twisted(GameId::Tower);
+        let shape = self.owned.tower_shape(near);
+        let quick = |&disks: &u8| {
+            let shape = crate::tower::Shape { disks, ..shape };
+            shape.fewest_moves() <= PATIENCE
+        };
+        let heights = SHORTEST..=shape.disks;
+        heights.rev().find(quick).unwrap_or(SHORTEST)
+    }
+
+    /// The size on which Minesweeper bots earn the most. Without any, the
+    /// largest.
+    fn best_plot(&self, density: Density) -> MinesSize {
+        let largest = self.owned.mines_tools().largest;
+        if self.owned.crew(GameId::Mines) == 0 {
+            return largest;
+        }
+        let skill = self.owned.mines_skill();
+        let twisted = self.volumes.is_twisted(GameId::Mines);
+        let pay = |size| averages::ore(skill, size, density, twisted);
+        let sizes = MinesSize::ALL.into_iter();
+        sizes
+            .filter(|&size| size <= largest)
+            .max_by(|&a, &b| pay(a).total_cmp(&pay(b)))
+            .unwrap_or(MinesSize::Small)
+    }
+
     /// Remembers what the player asked for with a move that has just been made.
     pub(super) fn note(&mut self, action: Action) {
         let pick = match action {
@@ -140,11 +210,6 @@ impl Game {
             Action::Pipes(PipesMove::New { size }) => Pick::Pipes { size },
             Action::Nonogram(nonogram::NonogramMove::New { size }) => Pick::Nonogram { size },
             Action::Arrows(ArrowsMove::New { size }) => Pick::Arrows { size },
-            Action::Order(Orders { plot, .. }) => {
-                let grown = self.build.uses(Talent::Growth) && plot == self.best_plot();
-                self.settings.picks.plot = (!grown).then_some(plot);
-                return;
-            }
             Action::Snake(SnakeMove::Speed { .. }) => return self.settings.wishes.speed = None,
             Action::Plug { .. } => return self.settings.wishes.plugs.clear(),
             Action::Queue { .. } => return self.settings.wishes.queue.clear(),
@@ -172,7 +237,9 @@ impl Game {
             Pick::Sudoku { size, grade } => {
                 picks.sudoku = (!grows || size != next.sudoku).then_some(size);
                 if size == SudokuSize::Large {
-                    picks.grade = (!grows || grade != next.grade).then_some(grade);
+                    let hardest = self.owned.sudoku_tools().hardest;
+                    let usual = self.owned.sudoku_skill().min(hardest);
+                    picks.grade = (grade != usual).then_some(grade);
                 }
             }
             Pick::Pipes { size } => {
@@ -215,7 +282,7 @@ impl Game {
     }
 
     /// Brings back what an earlier edition had, as soon as it is possible.
-    fn grant_wishes(&mut self) {
+    pub(super) fn grant_wishes(&mut self) {
         if !self.build.uses(Talent::Routine) {
             return;
         }
@@ -244,15 +311,6 @@ impl Game {
             !(ready && self.snake.play(action, &tools, &mut self.rng).is_ok())
         });
         self.settings.wishes = wishes;
-    }
-
-    /// Follows the choices of the player after anything has changed.
-    pub(super) fn adjust(&mut self) {
-        let largest = self.owned.mines_tools().largest;
-        let plot = self.crews.orders.plot;
-        let pick = self.settings.picks.plot;
-        self.crews.orders.plot = self.choose(pick, largest, self.best_plot(), plot);
-        self.grant_wishes();
     }
 
     /// Plugs in whatever earns the most: the boards of a player who is there,
@@ -520,7 +578,6 @@ mod tests {
     fn boards_grow_unless_the_player_wants_a_small_one() {
         let mut game = knowing(1, &[]);
         assert_eq!(game.next_boards().mines, MinesSize::Small);
-        assert_eq!(game.crews.orders.plot, MinesSize::Small);
         learn(&mut game, Talent::Growth);
         let next = game.next_boards();
         assert_eq!(next.mines, MinesSize::Medium);
@@ -538,58 +595,101 @@ mod tests {
         );
         game.act(mines(MinesSize::Huge)).unwrap();
         game.owned.add(Upgrade::MinesPlots);
-        assert_eq!(game.next_boards().mines, MinesSize::Expert);
-
-        // The bots go where they earn the most.
+        // Bots with little logic earn less on the largest one.
+        let next = game.next_boards();
+        assert_eq!(next.mines, game.best_plot(next.density));
         game.act(mines(MinesSize::Expert)).unwrap();
-        assert_eq!(game.crews.orders.plot, game.best_plot());
-        let orders = Orders {
-            plot: MinesSize::Small,
-            merging: true,
-        };
-        game.act(Action::Order(orders)).unwrap();
-        assert_eq!(game.crews.orders.plot, MinesSize::Small);
-        let switch = |on| Action::Use {
-            talent: Talent::Growth,
-            on,
-        };
-        game.act(switch(false)).unwrap();
-        assert_eq!(game.crews.orders.plot, MinesSize::Small);
-        game.act(switch(true)).unwrap();
-        assert_eq!(game.crews.orders.plot, game.best_plot());
+        assert_eq!(game.next_boards().mines, MinesSize::Expert);
         assert!(game.is_valid());
     }
 
     #[test]
-    fn the_next_board_can_be_another_one() {
+    fn whoever_buys_a_larger_board_gets_it_next() {
         let mut game = knowing(1, &[]);
-        for _ in 0..2 {
+        let buy = |game: &mut Game, upgrade| {
+            game.cheat(1e30);
+            game.act(Action::Buy(upgrade)).unwrap();
+        };
+        let size = PipesSize::Medium;
+        game.act(Action::Next(Pick::Pipes { size })).unwrap();
+        buy(&mut game, Upgrade::PipesWorks);
+        assert_eq!(game.next_boards().pipes, PipesSize::Large);
+        assert_eq!(game.pipes.size, PipesSize::Small, "one after the other");
+        let small = Pick::Pipes {
+            size: PipesSize::Small,
+        };
+        game.act(Action::Next(small)).unwrap();
+        buy(&mut game, Upgrade::PipesWorks);
+        assert_eq!(
+            game.next_boards().pipes,
+            PipesSize::Small,
+            "that was on purpose"
+        );
+    }
+
+    #[test]
+    fn bots_play_on_what_the_player_picks() {
+        let mut game = knowing(1, &[]);
+        for upgrade in [Upgrade::PipesCrew, Upgrade::MinesDensity] {
+            game.owned.add(upgrade);
+        }
+        for _ in 0..3 {
             game.owned.add(Upgrade::PipesWorks);
         }
+        game.hire();
+        let flow = |game: &Game| game.view().rates.flow;
         let huge = Pick::Pipes {
             size: PipesSize::Huge,
         };
+        let small = flow(&game);
         game.act(Action::Next(huge)).unwrap();
-        assert_eq!(game.next_boards().pipes, PipesSize::Huge);
+        assert!(flow(&game) > small);
         assert_eq!(game.pipes.size, PipesSize::Small, "the board stays");
-        assert!(game.is_valid());
+        let size = MinesSize::Small;
+        let ore = |game: &Game| game.view().rates.ore;
+        let usual = ore(&game);
+        let density = Density::Few;
+        game.act(Action::Next(Pick::Mines { size, density }))
+            .unwrap();
+        assert_ne!(ore(&game), usual);
+        assert_eq!(game.crew_boards().density, density);
 
-        let far = Pick::Mines {
-            size: MinesSize::Expert,
-            density: Density::Usual,
-        };
-        let few = Pick::Mines {
-            size: MinesSize::Small,
-            density: Density::Few,
-        };
-        let towers = [SHORTEST - 1, game.owned.tallest() + 1];
-        let towers = towers.map(|disks| Pick::Tower { disks });
-        for pick in std::iter::once(far).chain(towers) {
-            assert_eq!(game.act(Action::Next(pick)), Err(MoveError::NotNow));
+        let size = MinesSize::Expert;
+        let far = Action::Next(Pick::Mines { size, density });
+        assert_eq!(game.act(far), Err(MoveError::NotNow));
+        for disks in [SHORTEST - 1, game.owned.tallest() + 1] {
+            let next = Action::Next(Pick::Tower { disks });
+            assert_eq!(game.act(next), Err(MoveError::NotNow));
         }
-        game.act(Action::Next(few)).unwrap();
-        let mut newcomer = Game::new(5);
-        assert_eq!(newcomer.act(Action::Next(few)), Err(MoveError::NotNow));
+    }
+
+    #[test]
+    fn hard_grids_never_cost_bots_anything() {
+        let mut game = knowing(1, &[]);
+        for upgrade in [
+            Upgrade::SudokuCrew,
+            Upgrade::SudokuGrids,
+            Upgrade::SudokuGrids,
+            Upgrade::StudyLines,
+        ] {
+            game.owned.add(upgrade);
+        }
+        game.hire();
+        let size = SudokuSize::Large;
+        let pick = |game: &mut Game, grade| {
+            game.act(Action::Next(Pick::Sudoku { size, grade }))
+                .unwrap();
+            game.crew_boards().grade
+        };
+        let known = game.owned.sudoku_skill();
+        let hardest = game.owned.sudoku_tools().hardest;
+        assert!(Technique::Singles < hardest && hardest < known);
+        assert_eq!(pick(&mut game, hardest), known);
+        assert_eq!(
+            pick(&mut game, Technique::Singles),
+            Technique::Singles,
+            "the player wants easy ones"
+        );
     }
 
     /// Larger boards, but no tools that solve a part of them.

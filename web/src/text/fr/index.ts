@@ -886,7 +886,7 @@ const words: Text = {
   bots: {
     heading: (bots) => (bots === 1 ? 'Ton agent' : `Tes ${bots} agents`),
     waiting: 'En attente de sable',
-    plots: 'Grilles des agents',
+    boards: 'Ils jouent à la même chose que toi',
     merging: 'Sable pour les nouvelles grilles',
     mergingOptions: { yes: 'Ils peuvent s’en servir', no: 'À garder' },
     momentum: (multiplier) => `Cache chaud ×${times(multiplier)}`,

@@ -874,7 +874,7 @@ const words: Text = {
   bots: {
     heading: (bots) => (bots === 1 ? 'Tu agente' : `Tus ${bots} agentes`),
     waiting: 'Esperando arena',
-    plots: 'Tableros de los agentes',
+    boards: 'Juegan a lo mismo que tú',
     merging: 'Arena para tableros nuevos',
     mergingOptions: { yes: 'Pueden usarla', no: 'Ahorrarla' },
     momentum: (multiplier) => `Caché caliente ×${times(multiplier)}`,

@@ -61,7 +61,7 @@ impl Game {
     }
 
     fn run_errands(&mut self) -> Vec<Upgrade> {
-        self.adjust();
+        self.grant_wishes();
         let mut bought = vec![];
         while let Some(upgrade) = self
             .old_habit()
@@ -75,7 +75,7 @@ impl Game {
             bought.push(upgrade);
         }
         if !bought.is_empty() {
-            self.adjust();
+            self.grant_wishes();
         }
         bought
     }

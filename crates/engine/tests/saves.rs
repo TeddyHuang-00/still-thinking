@@ -73,7 +73,7 @@ fn opened(twist: GameId) -> Game {
     let mut game = save::read(&save.to_string()).unwrap();
     game.act(Action::Volume {
         perk: Some(Perk::OpenDoors),
-        twist,
+        twist: Some(twist),
     })
     .unwrap();
     game
@@ -176,7 +176,7 @@ fn played_with_guests() -> Game {
         (Perk::Renown, GameId::Pipes),
     ] {
         game = with_edition(&game, "acclaim", json!(1_000_000_000_000_u64));
-        let perk = Some(perk);
+        let (perk, twist) = (Some(perk), Some(twist));
         game.act(Action::Volume { perk, twist }).unwrap();
         hire(&mut game);
     }
@@ -335,7 +335,10 @@ fn damaged_saves_are_refused_without_crashing() {
         ),
         swap(r#""due":[0"#, r#""due":[7"#),
         swap(r#""news":7"#, r#""news":8"#),
-        swap(r#""disks":null"#, r#""disks":200"#),
+        swap(
+            r#""density":"usual","disks":5"#,
+            r#""density":"usual","disks":200"#,
+        ),
     ];
     for text in bad {
         assert_ne!(text, good, "the edit must change something");

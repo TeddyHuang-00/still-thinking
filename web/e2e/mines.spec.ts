@@ -146,6 +146,17 @@ test('whoever changes their mind quickly keeps the board', async ({ page }) => {
   await expect(size.getByRole('radio', { name: 'Now? Large' })).toBeChecked()
 })
 
+test('agents play what the player plays', async ({ page }) => {
+  const size = await begun(page)
+  await expect(page.getByText('Playing what you play')).toBeVisible()
+  const rate = () => page.locator('[data-stock="ore"] + small').textContent()
+  const before = await rate()
+  await size.getByText('Small').click()
+  await expect.poll(rate).not.toBe(before)
+  await size.getByText('Medium').click()
+  await expect.poll(rate).toBe(before)
+})
+
 test('the player picks how many mines there are', async ({ page }) => {
   await open(page)
   const choice = page.getByRole('group', { name: 'Mines' })

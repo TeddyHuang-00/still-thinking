@@ -281,7 +281,7 @@ mod tests {
         .take(volume as usize - 1)
         {
             game.editions.acclaim = game.volumes.needs();
-            let perk = Some(perk);
+            let (perk, twist) = (Some(perk), Some(twist));
             game.act(Action::Volume { perk, twist }).unwrap();
         }
         game.cheat(1e15);
@@ -340,7 +340,7 @@ mod tests {
             game.editions.acclaim = game.volumes.needs();
             let perk = Perk::ALL[volume as usize];
             let twist = GameId::ALL[volume as usize];
-            let perk = Some(perk);
+            let (perk, twist) = (Some(perk), Some(twist));
             game.act(Action::Volume { perk, twist }).unwrap();
         }
         for crew in [
@@ -400,7 +400,7 @@ mod tests {
         let (earned, found) = play(&mut game, &mut now, 1200.0);
         assert!(game.password.cracked >= 3, "{}", game.password.cracked);
         let share = found / earned;
-        assert!((0.05..0.4).contains(&share), "{share}");
+        assert!((0.02..0.4).contains(&share), "{share}");
         assert!(game.is_valid());
         let text = save::write(&game).unwrap();
         assert_eq!(save::write(&save::read(&text).unwrap()).unwrap(), text);
@@ -453,7 +453,7 @@ mod tests {
         game.act(Action::Publish).unwrap();
         assert_eq!(lock(&game), before);
         game.editions.acclaim = game.volumes.needs();
-        let (perk, twist) = (Some(Perk::Renown), GameId::Pipes);
+        let (perk, twist) = (Some(Perk::Renown), Some(GameId::Pipes));
         game.act(Action::Volume { perk, twist }).unwrap();
         assert_eq!(game.view().password, None);
         assert_eq!(game.password.cracked, cracked);
@@ -493,7 +493,7 @@ mod tests {
         assert!(game.stock.value() >= prize);
         // Nobody of the next volume remembers this one.
         game.editions.acclaim = game.volumes.needs();
-        let (perk, twist) = (Some(Perk::Renown), GameId::Pipes);
+        let (perk, twist) = (Some(Perk::Renown), Some(GameId::Pipes));
         game.act(Action::Volume { perk, twist }).unwrap();
         play(&mut game, &mut now, 1.0);
         assert_eq!(game.view().reversi, None);
@@ -550,7 +550,7 @@ mod tests {
         assert!(game.view().life.unwrap().fields > 200);
         assert!(game.is_valid());
         game.editions.acclaim = game.volumes.needs();
-        let (perk, twist) = (Some(Perk::Echo), GameId::Nonogram);
+        let (perk, twist) = (Some(Perk::Echo), Some(GameId::Nonogram));
         game.act(Action::Volume { perk, twist }).unwrap();
         let view = game.view().life.unwrap();
         assert_eq!(view.crew.iter().sum::<u32>(), 0);

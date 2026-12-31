@@ -20,8 +20,8 @@ pub struct Bot {
     pub size: SudokuSize,
     twisted: bool,
     puzzle: Puzzle,
-    /// The hardest technique that the bot knew when it chose the puzzle.
-    known: Technique,
+    /// The hardest technique that the puzzle may need.
+    grade: Technique,
     reuses: u32,
     pub digits: Vec<u8>,
     wrong: Vec<Digits>,
@@ -40,7 +40,7 @@ impl Bot {
                 solution: vec![],
                 grade: Technique::Singles,
             },
-            known: Technique::Singles,
+            grade: Technique::Singles,
             reuses: 0,
             digits: vec![0; size.area()],
             wrong: vec![],
@@ -49,11 +49,10 @@ impl Bot {
         }
     }
 
-    /// Takes the hardest grid that the bot understands.
-    fn lay_out(&mut self, technique: Technique, size: SudokuSize, rng: &mut Rng) {
-        if self.reuses == 0 || (self.known, self.size) != (technique, size) {
-            self.puzzle = maker::make(size, self.twisted, technique, rng);
-            (self.known, self.size) = (technique, size);
+    fn lay_out(&mut self, (size, grade): (SudokuSize, Technique), rng: &mut Rng) {
+        if self.reuses == 0 || (self.size, self.grade) != (size, grade) {
+            self.puzzle = maker::make(size, self.twisted, grade, rng);
+            (self.size, self.grade) = (size, grade);
             self.reuses = REUSES;
         } else {
             self.puzzle = self.puzzle.shuffled(size, self.twisted, rng);
@@ -64,13 +63,18 @@ impl Bot {
         self.slips = 0;
     }
 
-    /// Makes one move and returns the insight it brought. The next grid is laid
-    /// out in `size`.
-    pub fn step(&mut self, technique: Technique, size: SudokuSize, rng: &mut Rng) -> f64 {
+    /// Makes one move and returns the insight it brought. The next grid is
+    /// like `next`.
+    pub fn step(
+        &mut self,
+        technique: Technique,
+        next: (SudokuSize, Technique),
+        rng: &mut Rng,
+    ) -> f64 {
         if self.pause > 0 {
             self.pause -= 1;
             if self.pause == 0 {
-                self.lay_out(technique, size, rng);
+                self.lay_out(next, rng);
             }
             return 0.0;
         }
@@ -132,7 +136,8 @@ mod tests {
         let mut rng = Rng::new(4);
         let earned = Technique::ALL.map(|technique| {
             let mut bot = Bot::new(SudokuSize::Large, false);
-            let moves = (0..60_000).map(|_| bot.step(technique, SudokuSize::Large, &mut rng));
+            let next = (SudokuSize::Large, technique);
+            let moves = (0..60_000).map(|_| bot.step(technique, next, &mut rng));
             moves.sum::<f64>() / 60_000.0
         });
         println!("{earned:?}");

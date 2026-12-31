@@ -799,7 +799,7 @@ const words: Text = {
   bots: {
     heading: (bots) => (bots === 1 ? '你的智能体' : `你的 ${bots} 个智能体`),
     waiting: '在等沙子',
-    plots: '智能体的雷区',
+    boards: '你玩什么，它们玩什么',
     merging: '开新盘要用的沙子',
     mergingOptions: { yes: '智能体随便用', no: '给我留着' },
     momentum: (multiplier) => `缓存预热 ×${times(multiplier)}`,
