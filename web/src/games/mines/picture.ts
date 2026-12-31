@@ -1,4 +1,4 @@
-import type { MinesPicture } from '../../engine/protocol'
+import type { MinesPicture, View } from '../../engine/protocol'
 import type { Picture } from '../../ui/miniature'
 import { readCell } from './cell'
 
@@ -7,5 +7,8 @@ export const picture = ({ width, cells }: MinesPicture): Picture => ({
   columns: width,
   keys: Array.from(cells, (character) => character.charCodeAt(0)),
 })
+
+/** The board of the player. */
+export const own = ({ mines }: View): MinesPicture => mines
 
 export const read = (key: number) => readCell(String.fromCharCode(key))

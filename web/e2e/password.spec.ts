@@ -9,6 +9,7 @@ import {
   open,
   pass,
   passUntil,
+  sample,
   still,
   test,
   upgrade,
@@ -39,7 +40,7 @@ const filled = (page: Page) =>
     .locator('[data-at]')
     .evaluateAll((slots) => slots.map((one) => one.getAttribute('aria-label')!.split(': ')[1]))
 
-test('agents have to win a board for every slot', async ({ page }) => {
+test('every game in the slots has to win once', async ({ page }) => {
   await openLock(page)
   await expect(status(page)).toHaveText('Pick 3 different games, one for each slot')
   const attempt = page.getByRole('button', { name: 'Try it' })
@@ -52,10 +53,10 @@ test('agents have to win a board for every slot', async ({ page }) => {
   await expect(status(page)).toHaveText('That might be it. Try it!')
   expect(await filled(page)).toEqual(['Minesweeper', 'Hanoi', 'Arrows'])
   await attempt.click()
-  await expect(status(page)).toHaveText('3 games still have to win a board')
+  await expect(status(page)).toHaveText('3 wins to go. Open a board and help!')
   // What has been tried can't be changed any more.
   await expect(shelf(page).getByRole('button', { name: 'Snake' })).toBeDisabled()
-  await expect(slot(page, 0)).toHaveAccessibleName('Minesweeper, still playing. Go and help')
+  await expect(slot(page, 0)).toHaveAccessibleName('Minesweeper, no win yet. Open the board')
   await passUntil(page, guesses(page))
   await expect(guesses(page)).toHaveAccessibleName(
     'Minesweeper, Hanoi, Arrows: 1 in the right slot, 2 in the wrong one',
@@ -72,7 +73,7 @@ test('the right code opens the lock', async ({ page }) => {
   await page.keyboard.press('2')
   expect(await filled(page)).toEqual(['Minesweeper', 'Arrows', 'Hanoi'])
   await page.keyboard.press('Enter')
-  await expect(status(page)).toHaveText('3 games still have to win a board')
+  await expect(status(page)).toHaveText('3 wins to go. Open a board and help!')
   await passUntil(page, page.getByRole('heading', { name: 'Behind the lock' }))
   await expect(status(page)).toHaveText('Open after 1 guess. Pure skill!')
   // Something from each of its games.
@@ -107,11 +108,57 @@ test('a slot leads to its game, and the game back to the lock', async ({ page })
   await openLock(page, { slots: ['mines', 'tower', 'arrows'], won: [false, false, false] })
   await slot(page, 1).click()
   await expect(page.getByRole('heading', { level: 2 }).first()).toContainText('Hanoi')
-  await page.getByRole('button', { name: 'The password is waiting for this board' }).click()
-  await expect(status(page)).toHaveText(/ still ha(s|ve) to win a board$/)
+  await page.getByRole('button', { name: 'The password needs one win from here' }).click()
+  await expect(status(page)).toHaveText('3 wins to go. Open a board and help!')
   await go(page, 'Snake')
   await page.getByRole('button', { name: 'The password needs nothing from here' }).click()
   await expect(slot(page, 0)).toBeVisible()
+})
+
+/** What the canvas in a slot shows, once it has been drawn. */
+async function drawn(page: Page, at: number) {
+  const canvas = slot(page, at).locator('canvas')
+  const picture = () =>
+    canvas.evaluate((canvas: HTMLCanvasElement) => {
+      const { width, height } = canvas
+      const { data } = canvas.getContext('2d')!.getImageData(0, 0, width, height)
+      return data.some(Boolean) ? canvas.toDataURL() : ''
+    })
+  await expect.poll(picture).not.toBe('')
+  await still(page)
+  return picture()
+}
+
+test('a slot shows the board that it opens, and not that of an agent', async ({ page }) => {
+  const { crews, tower } = sample('-guests').game
+  const [first, second, ...others] = crews.tower.bots
+  /** With the disks of the player on these pegs, and with these agents. */
+  const show = async (pegs: number[][], agents: unknown[]) => {
+    const password = { slots: ['mines', 'tower', 'snake'], won: [false, false, false] }
+    const desks = {
+      tower: { ...tower, past: [], tower: { ...tower.tower, pegs } },
+      crews: { ...crews, tower: { ...crews.tower, bots: agents } },
+    }
+    await loadSave(page, locked(password, {}, desks))
+    await go(page, 'Password')
+    return drawn(page, 1)
+  }
+  await open(page)
+  const start = [[3, 2, 1], [], []]
+  const before = await show(start, [first, second, ...others])
+  expect(await show(start, [second, first, ...others])).toBe(before)
+  expect(await show([[3, 2], [1], []], [first, second, ...others])).not.toBe(before)
+  await slot(page, 1).click()
+  await expect(page.getByRole('heading', { level: 2 }).first()).toContainText('Hanoi')
+})
+
+test('a win by hand counts, and leaves nothing to open', async ({ page }) => {
+  await openLock(page, { slots: ['mines', 'tower', 'snake'], won: [false, true, false] })
+  await expect(slot(page, 1)).toHaveAccessibleName('Hanoi, won')
+  await expect(slot(page, 1).locator('canvas')).toHaveCount(0)
+  await expect(slot(page, 0).locator('canvas')).toBeVisible()
+  await slot(page, 1).click({ force: true })
+  await expect(status(page)).toHaveText('2 wins to go. Open a board and help!')
 })
 
 test('nobody touches the lock before the player has paid for it', async ({ page }) => {
@@ -204,7 +251,7 @@ test('a password can be typed', async ({ page }) => {
   await type('fill')
   await expect(status(page)).toHaveText('That might be it. Try it!')
   await type('try hanoi arrows minesweeper')
-  await expect(status(page)).toHaveText('3 games still have to win a board')
+  await expect(status(page)).toHaveText('3 wins to go. Open a board and help!')
   expect(await page.locator('[data-at]').count()).toBe(3)
 })
 

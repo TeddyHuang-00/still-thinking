@@ -1,7 +1,6 @@
 <script lang="ts">
   import { engine } from '../../engine/client.svelte'
   import type { PasswordMove } from '../../engine/protocol'
-  import { text } from '../../text'
   import { later } from '../../text/later'
   import Button from '../../ui/Button.svelte'
   import Guest from '../../ui/Guest.svelte'
@@ -18,9 +17,7 @@
   const status = $derived.by(() => {
     const { guesses, prize, slots, won } = view
     if (prize) return words.opened(guesses.length)
-    if (won) {
-      return words.waiting(slots.flatMap((game, at) => (won[at] ? [] : [text.games[game!]])))
-    }
+    if (won) return words.waiting(won.filter((one) => !one).length)
     const empty = slots.filter((game) => !game).length
     if (empty > 0) return words.pick(empty, slots.length)
     if (view.canTry) return words.ready

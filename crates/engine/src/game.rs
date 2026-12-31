@@ -634,6 +634,9 @@ impl Game {
         self.pay(Stock::alloy(alloy));
         if played.new_top.is_some_and(|top| top >= merge::FIRST_WIN) {
             self.win(GameId::Merge);
+        } else if played.merged.iter().any(merge::is_large) {
+            // The lock is content with any large tile, as it is with agents.
+            self.password.note(GameId::Merge);
         }
         let stuck = !self.feats.has(Feat::MergeConflict) && self.merge.tiles().is_stuck();
         self.achieve(Feat::MergeConflict, stuck);

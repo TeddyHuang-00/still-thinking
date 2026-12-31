@@ -378,7 +378,7 @@ export function busyGame({
   return pack(save)
 }
 
-type Desks = Partial<Record<'password' | 'reversi' | 'life', Record<string, unknown>>>
+type Desks = Record<string, object>
 
 /**
  * The late games in this state, with nobody at their boards but the player, and
@@ -398,9 +398,14 @@ export function lateGames(desks: Desks, owned: Record<string, number> = {}): str
 }
 
 /** A lock with this state, in a game where agents play everything that it needs. */
-export const locked = (desk: Record<string, unknown> = {}, owned: Record<string, number> = {}) =>
+export const locked = (
+  desk: Record<string, unknown> = {},
+  owned: Record<string, number> = {},
+  others: Desks = {},
+) =>
   lateGames(
     {
+      ...others,
       password: {
         choices: ['mines', 'tower', 'snake', 'arrows'],
         code: ['mines', 'arrows', 'tower'],

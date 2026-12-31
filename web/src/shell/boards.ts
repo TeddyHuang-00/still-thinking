@@ -665,10 +665,7 @@ function password(): Command[] {
   /** Nothing can be moved then. */
   const settled = () => {
     if (view.prize) refuse(say.over)
-    if (view.won) {
-      const playing = view.slots.flatMap((game, at) => (view.won![at] ? [] : [text.games[game!]]))
-      refuse(words.waiting(playing))
-    }
+    if (view.won) refuse(words.waiting(view.won.filter((won) => !won).length))
   }
   return [
     {

@@ -11,6 +11,7 @@
   import { icons, pageIcons } from '../../ui/icons'
   import { shortcut } from '../../ui/keys'
   import { visit } from '../../ui/turn'
+  import { pictures } from '../pictures'
 
   interface Props {
     view: PasswordView
@@ -63,14 +64,8 @@
     picked = undefined
   }
 
-  /** What each slot showed when its board was won. */
-  const finished = new Map<number, unknown>()
-  function boardIn(at: number, game: GameId): unknown {
-    const board = engine.crews?.boards[game][0]
-    if (!view.won?.[at]) finished.delete(at)
-    else if (!finished.has(at)) finished.set(at, board)
-    return finished.get(at) ?? board
-  }
+  /** The player's own board, which is the one that a slot leads to. */
+  const boardOf = (game: GameId) => engine.view && pictures[game].own(engine.view)
 
   // A game is carried with a mouse or a pen. With a finger, that would scroll the page.
 
@@ -124,8 +119,9 @@
 
   function press(at: number, slot: HTMLElement) {
     const game = slots[at]
-    if (trying && game) visit(game, slot.querySelector<HTMLElement>('.window')!)
-    else if (!settled && at !== view.sticky) picked = at
+    if (trying && game) {
+      if (!view.won![at]) visit(game, slot.querySelector<HTMLElement>('.window')!)
+    } else if (!settled && at !== view.sticky) picked = at
   }
 
   /** Whether Enter presses something else, which the tab of this page isn't. */
@@ -211,11 +207,12 @@
   <div class="slots" role="group" aria-label={words.slots}>
     {#each slots as game, at (at)}
       {const won = $derived(view.won?.[at] ?? false)}
+      {const playing = $derived(trying && !won)}
       <button
         type="button"
         class={[
           'slot',
-          { won, empty: !game, chosen: !settled && at === chosen, below: at === below },
+          { won, playing, empty: !game, chosen: !settled && at === chosen, below: at === below },
           { noted: at === view.sticky },
         ]}
         style:--colour={game ? `var(--${game}-accent)` : undefined}
@@ -229,14 +226,15 @@
             ? words.sticky(at + 1, text.games[game!])
             : words.slot(at + 1, game ? text.games[game] : words.empty)}
         aria-pressed={settled ? undefined : at === chosen}
+        aria-disabled={won || undefined}
         onpointerdown={carry(game, at)}
         onclick={on((slot) => press(at, slot))}
       >
         <span class="window">
           {#if game}
             {#key game}
-              {#if engine.crews?.boards[game][0]}
-                <canvas {@attach artist.draws(game, 0, () => boardIn(at, game))}></canvas>
+              {#if playing && boardOf(game)}
+                <canvas {@attach artist.draws(game, 0, () => boardOf(game))}></canvas>
               {:else}
                 <Icon path={pageIcons[game]} />
               {/if}
@@ -249,6 +247,8 @@
         <span class="sign">
           {#if won}
             <Icon path="M5 12.5l5 5L19.5 7" />
+          {:else if playing}
+            <Icon path="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5" />
           {:else if game}
             <Icon path={pageIcons[game]} />
           {/if}
@@ -510,6 +510,18 @@
   .note :global(svg) {
     width: 1.1rem;
     height: 1.1rem;
+  }
+
+  /* Where slots are small, the note and the game make room for each other. */
+  @container (max-width: 24rem) {
+    .note :global(svg) {
+      width: 0.8rem;
+      height: 0.8rem;
+    }
+
+    .noted .window :global(svg) {
+      translate: -16% var(--dodge, 14%);
+    }
   }
 
   .sign {

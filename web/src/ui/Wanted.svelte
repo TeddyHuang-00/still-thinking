@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { engine } from '../engine/client.svelte'
   import type { GameId, PasswordView } from '../engine/protocol'
   import { later } from '../text/later'
   import Icon from './Icon.svelte'
@@ -9,8 +10,19 @@
    * since it changes too often to come and go. */
   let { game, view }: { game: GameId; view: PasswordView } = $props()
 
+  /** Every so many bites of a snake count as a win. See `WIN` in the engine. */
+  const BITES = 25
+
   const at = $derived(view.slots.indexOf(game))
   const is = $derived(at < 0 || !view.won ? 'idle' : view.won[at] ? 'won' : 'playing')
+  /** What counts as a win isn't obvious in games that never end. */
+  const says = $derived.by(() => {
+    const words = later.password.wants
+    if (is !== 'playing') return words[is]
+    if (game === 'merge') return words.merge
+    if (game !== 'snake' || !engine.snake) return words.win
+    return words.snake(BITES - (engine.snake.board.bites % BITES))
+  })
 
   function goBack() {
     const slot = () => document.querySelector<HTMLElement>(`[data-at="${at}"] .window`) ?? undefined
@@ -20,7 +32,7 @@
 
 <button type="button" class={is} onclick={goBack}>
   <Icon path={pageIcons.password} />
-  <span>{later.password.wants[is]}</span>
+  <span>{says}</span>
 </button>
 
 <style>
