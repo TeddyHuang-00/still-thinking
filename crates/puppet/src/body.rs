@@ -179,7 +179,13 @@ impl<'a> Builder<'a> {
         let kind = Hanging::Piece(piece.kind);
         match piece.kind {
             Kind::Fixed | Kind::Clip | Kind::Neck => {
-                self.skeleton.name(&piece.id, parent, pivot, tip);
+                let mut bone = parent;
+                if let Some(held) = piece.holds {
+                    bone = self.skeleton.add(Some(parent), pivot, vec![]);
+                    let (drawn, wanted) = (tip - pivot, held - pivot);
+                    self.skeleton.bones[bone].angle = drawn.cross(wanted).atan2(drawn.dot(wanted));
+                }
+                self.skeleton.name(&piece.id, bone, pivot, tip);
             }
             Kind::Ear => {
                 let middle = pivot.towards(tip, EAR);

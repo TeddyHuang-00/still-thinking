@@ -71,6 +71,10 @@ pub struct Piece {
     /// It turns around the pivot, and the tip moves most.
     pub pivot: Vec2,
     pub tip: Vec2,
+    /// Where a fixed piece holds on with its tip, if it wasn't painted that way
+    #[serde(default)]
+    #[tsify(optional)]
+    pub holds: Option<Vec2>,
     /// A line along which it is sewn on
     #[serde(default)]
     #[tsify(optional)]

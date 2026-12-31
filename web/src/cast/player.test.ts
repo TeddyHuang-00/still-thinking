@@ -140,6 +140,34 @@ describe.each(hostIds)('%s', (id) => {
     puppet.free()
   })
 
+  test('holds everything where it is fastened', () => {
+    const { size, tiles } = sheets[`./art/${id}/sheets.json`]!.host
+    const puppet = wake(id)
+    puppet.pose('smile')
+    const texture = new Float32Array(memory.buffer, puppet.texture, 2 * puppet.firstProp)
+    const vertices = new Float32Array(memory.buffer, puppet.vertices, 3 * puppet.firstProp)
+    for (const { id: name, at, tip, holds } of rigOf(id).pieces) {
+      if (!holds) continue
+      const [left, top, width, height] = tiles[name]!
+      /** Where a corner of the drawing is now */
+      const corner = (right: number, down: number) => {
+        const found = [...Array(puppet.firstProp).keys()].find(
+          (point) =>
+            Math.abs(texture[2 * point]! * size[0]! - left! - right * width!) < 0.5 &&
+            Math.abs(texture[2 * point + 1]! * size[1]! - top! - down * height!) < 0.5,
+        )
+        return [...vertices.slice(3 * found!, 3 * found! + 2)]
+      }
+      const [from, aside, below] = [corner(0, 0), corner(1, 0), corner(0, 1)]
+      const place = [0, 1].map((axis) => {
+        const across = ((tip[0] - at[0]) / width!) * (aside[axis]! - from[axis]!)
+        return from[axis]! + across + ((tip[1] - at[1]) / height!) * (below[axis]! - from[axis]!)
+      })
+      expect(Math.hypot(place[0]! - holds[0], place[1]! - holds[1]), name).toBeLessThan(20)
+    }
+    puppet.free()
+  })
+
   test('shows no triangle of which only some corners can be seen', () => {
     const { idles, cues } = actingOf(id)
     const puppet = wake(id)
