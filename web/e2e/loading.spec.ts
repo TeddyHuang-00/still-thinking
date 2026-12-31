@@ -205,6 +205,7 @@ async function trickle(page: Page) {
         for (let frames = 0; frames < 4; frames++) await window.frame()
       })
     })
+    await before
   })
   return letThrough
 }
@@ -239,6 +240,8 @@ test.describe('on a slow connection', () => {
         await expect(page.locator('[data-cell]').first()).toBeVisible({ visible: look === 'book' })
         letFontsThrough()
         await calm(page)
+        // The last part has arrived by now, but the page may not have been seen with it yet.
+        await page.unrouteAll({ behavior: 'wait' })
         await expect(page.getByRole('heading', { name: 'Queue' })).toBeAttached()
         await expect(page.getByRole('group', { name: /^Turbo/ }).first()).toBeAttached()
         const jumps = await page.evaluate(async () => {
