@@ -8,7 +8,7 @@
   import Dialog from './Dialog.svelte'
   import Icon from './Icon.svelte'
   import { icons } from './icons'
-  import { toolsOf } from './keys'
+  import { howTo, toolsOf } from './keys'
 
   interface Props {
     game: Play
@@ -19,7 +19,7 @@
 
   let { game, lesson, onclose }: Props = $props()
 
-  const words = $derived(text.howTo[game])
+  const words = $derived(howTo(game))
   const tools = $derived(toolsOf(game))
 </script>
 

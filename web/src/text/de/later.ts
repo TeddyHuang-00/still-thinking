@@ -599,6 +599,167 @@ const words: Later = {
       },
     } satisfies Record<Set, { name: string; effect: Effect; all: string; pictures: string[] }>,
   },
+  howTo: {
+    merge: {
+      cards: [
+        'Schieb alle Kacheln auf einmal.',
+        'Zwei gleiche Kacheln werden zu einer.',
+        'Jedes Paar bringt Silizium. Hohe Kacheln bringen weit mehr.',
+      ],
+      mouse: [],
+      keys: [
+        ['←↑↓→', 'schieben'],
+        ['N', 'neues Brett'],
+      ],
+      touch: [['Wischen', 'schieben']],
+    },
+    tower: {
+      cards: [
+        'Bring den ganzen Turm zum markierten Stab.',
+        'Immer nur eine Scheibe, und nie auf eine kleinere.',
+        'Je weniger Züge, desto mehr springt heraus.',
+      ],
+      mouse: [['Klick', 'anheben, dann ablegen']],
+      keys: [
+        ['1 2 3', 'am Stab anheben oder ablegen'],
+        ['N', 'neuer Turm'],
+      ],
+      touch: [['Tippen', 'anheben, dann ablegen']],
+    },
+    snake: {
+      cards: [
+        'Lenk zum Futter. Mit der ersten Wendung geht es los.',
+        'Jeder Bissen macht dich länger, und der nächste bringt mehr.',
+        'Wände und dein eigener Schwanz beenden den Lauf. Was du verdient hast, bleibt dir.',
+      ],
+      mouse: [],
+      keys: [
+        ['←↑↓→', 'lenken'],
+        ['Leertaste', 'Pause'],
+        ['N', 'neuer Lauf'],
+      ],
+      touch: [
+        ['Wischen', 'lenken'],
+        ['Tippen', 'Pause'],
+      ],
+    },
+    sudoku: {
+      cards: [
+        'In jeder Zeile und jeder Spalte steht jede Ziffer einmal.',
+        'In jedem Block auch.',
+        'Nach drei falschen Ziffern ist Schluss. Raten musst du nie.',
+      ],
+      mouse: [['Klick', 'ein Feld wählen']],
+      keys: [
+        ['←↑↓→', 'bewegen'],
+        ['1 – 9', 'schreiben'],
+        ['N', 'neues Gitter'],
+      ],
+      touch: [['Tippen', 'ein Feld wählen, dann eine Ziffer']],
+    },
+    pipes: {
+      cards: [
+        'Dreh die Kacheln, bis das Wasser alle erreicht.',
+        'Kein Rohr führt aus dem Feld heraus, der Rand ist also ein guter Anfang.',
+        'Je weniger Drehungen, desto mehr springt heraus.',
+      ],
+      mouse: [['Klick', 'eine Kachel drehen']],
+      keys: [
+        ['←↑↓→', 'bewegen'],
+        ['Enter', 'drehen'],
+        ['N', 'neues Feld'],
+      ],
+      touch: [['Tippen', 'eine Kachel drehen']],
+    },
+    nonogram: {
+      cards: [
+        'Die Zahlen sind die gemalten Blöcke jeder Zeile und Spalte, der Reihe nach.',
+        'Zwischen zwei Blöcken ist mindestens eine Lücke.',
+        'Nach drei falschen Kästchen ist Schluss. Raten musst du nie.',
+      ],
+      mouse: [
+        ['Klick', 'malen'],
+        ['Rechtsklick', 'streichen'],
+      ],
+      keys: [
+        ['←↑↓→', 'bewegen'],
+        ['Enter', 'malen'],
+        ['X', 'streichen'],
+        ['N', 'neues Bild'],
+      ],
+      touch: [
+        ['Tippen', 'malen'],
+        ['Halten', 'streichen'],
+      ],
+    },
+    arrows: {
+      cards: [
+        'Schick jeden Pfeil vom Feld.',
+        'Ein Pfeil fliegt nur los, wenn nichts im Weg ist.',
+        'Mach mit dem weiter, den du gerade befreit hast. Jedes Glied der Kette bringt mehr.',
+      ],
+      mouse: [['Klick', 'losschicken']],
+      keys: [
+        ['←↑↓→', 'bewegen'],
+        ['Enter', 'losschicken'],
+        ['N', 'neues Feld'],
+      ],
+      touch: [['Tippen', 'losschicken']],
+    },
+    password: {
+      cards: [
+        'Das Passwort ist eine Reihenfolge von Spielen, keins davon doppelt. Errate sie, und ihre Agenten erledigen auf einen Schlag einen Berg Arbeit.',
+        'Wähl für jeden Platz ein Spiel und probier es aus. Jetzt muss jedes davon einmal gewinnen. Überall ist ein Agent dran, aber du darfst ein Feld öffnen und ihm zuvorkommen.',
+        'Dann sagt das Schloss, wie viele am richtigen Platz sind und wie viele an einen anderen gehören. Welche das sind, sagt es nicht. Es ist da eher verschlossen.',
+      ],
+      mouse: [
+        ['Klick', 'erst einen Platz wählen, dann ein Spiel'],
+        ['Ziehen', 'ein Spiel verschieben'],
+        ['Klick auf ein Feld', 'öffnen und selbst gewinnen'],
+      ],
+      keys: [
+        ['1–8', 'ein Spiel einsetzen'],
+        ['←→', 'einen Platz wählen'],
+        ['Enter', 'ausprobieren'],
+      ],
+      touch: [
+        ['Tippen', 'erst einen Platz wählen, dann ein Spiel'],
+        ['Auf ein Feld tippen', 'öffnen und selbst gewinnen'],
+      ],
+    },
+    reversi: {
+      cards: [
+        'Leg einen Stein so, dass fremde Steine in einer Reihe zwischen ihm und einem anderen von dir liegen.',
+        'Alles dazwischen dreht sich um und gehört dir. Auch schräg.',
+        'Am Ende ist jeder deiner Steine eine Sekunde Arbeit der letzten Version wert. Wenn du gewinnst, gehören dir alle.',
+      ],
+      mouse: [
+        ['Klick', 'einen Stein legen'],
+        ['Darüberfahren', 'sehen, was sich umdreht'],
+      ],
+      keys: [
+        ['←↑↓→', 'bewegen'],
+        ['Enter', 'einen Stein legen'],
+        ['N', 'nächstes Brett'],
+      ],
+      touch: [['Tippen', 'einen Stein legen']],
+    },
+    life: {
+      cards: [
+        'Setz ein paar Zellen. Jede hat die Farbe eines Spiels.',
+        'Mit zwei oder drei Nachbarn lebt eine Zelle weiter. Mit weniger geht sie ein, mit mehr wird es ihr zu eng. Mit genau drei entsteht auf einem leeren Platz eine neue.',
+        'Wer nach 100 Schritten noch lebt, geht zur Arbeit und hilft den Agenten seines Spiels.',
+      ],
+      mouse: [['Klick', 'eine Zelle setzen oder wegnehmen']],
+      keys: [
+        ['←↑↓→', 'bewegen'],
+        ['1–8', 'eine Farbe wählen'],
+        ['Enter', 'eine Zelle setzen'],
+        ['S', 'leben lassen oder anhalten'],
+      ],
+      touch: [['Tippen', 'eine Zelle setzen oder wegnehmen']],
+    },
+  },
 }
 
 export default words

@@ -1,5 +1,5 @@
 import { newest } from './releases/news'
-import { languages, withAlbum, withMenu } from './text/speech.svelte'
+import { languages, speech, withAlbum, withMenu } from './text/speech.svelte'
 import { isSparing } from './sparing'
 import { ahead } from './themes/ahead'
 import { appearance } from './themes/appearance.svelte'
@@ -10,7 +10,9 @@ import { furnishAhead } from './ui/beside.svelte'
  * starts without them, and they arrive while the player plays.
  */
 export const windows = {
-  menu: () => withMenu(import('./ui/Menu.svelte')),
+  // It lists the keys of all games.
+  menu: () =>
+    Promise.all([withMenu(import('./ui/Menu.svelte')), speech.need('later')]).then(([it]) => it),
   languages: () => withMenu(import('./ui/Languages.svelte')),
   report: () => withMenu(import('./ui/Report.svelte')),
   records: () => withAlbum(import('./ui/Records.svelte')),

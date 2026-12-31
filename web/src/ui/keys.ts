@@ -2,6 +2,7 @@ import { engine } from '../engine/client.svelte'
 import type { Play } from '../engine/games'
 import type { Direction, Upgrade } from '../engine/protocol'
 import { text } from '../text'
+import { later } from '../text/later'
 import { played } from './shop'
 
 /** Keys that steer, in the lower case that `shortcut` returns. */
@@ -23,13 +24,16 @@ export const toolsOf = (game: Play): Upgrade[] =>
     .map(({ upgrade }) => upgrade)
     .filter((upgrade) => text.shop.upgrades[upgrade].tip)
 
+/** How a game is played. Those after the first need the words for later pages. */
+export const howTo = (game: Play) => (game === 'mines' ? text.howTo.mines : later.howTo[game])
+
 /** Every key that does something in a game, and what that is. */
 export function keysOf(game: Play): [press: string, does: string][] {
   const tools = toolsOf(game).flatMap((upgrade): [string, string][] => {
     const { name, key } = text.shop.upgrades[upgrade]
     return key ? [[key, name]] : []
   })
-  return [...text.howTo[game].keys, ...tools]
+  return [...howTo(game).keys, ...tools]
 }
 
 /**

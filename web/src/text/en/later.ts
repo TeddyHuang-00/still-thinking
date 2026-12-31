@@ -8,7 +8,8 @@ import type {
   Talent,
   Upgrade,
 } from '../../engine/protocol'
-import { multiplies, type Effect } from '.'
+import type { Play } from '../../engine/games'
+import { multiplies, type Effect, type HowTo } from '.'
 import { count, duration, price, times } from '../format'
 
 type Set = SetView['set']
@@ -586,6 +587,168 @@ const words = {
       },
     } satisfies Record<Set, { name: string; effect: Effect; all: string; pictures: string[] }>,
   },
+  /** The first game brings its own along. */
+  howTo: {
+    merge: {
+      cards: [
+        'Slide all the tiles at once.',
+        'Two equal tiles merge into one.',
+        'Every merge pays silicon. High tiles pay far more.',
+      ],
+      mouse: [],
+      keys: [
+        ['←↑↓→', 'slide'],
+        ['N', 'new board'],
+      ],
+      touch: [['Swipe', 'slide']],
+    },
+    tower: {
+      cards: [
+        'Bring the whole tower to the marked peg.',
+        'One disk at a time, never on a smaller one.',
+        'The fewer the moves, the better the pay.',
+      ],
+      mouse: [['Click', 'lift, then drop']],
+      keys: [
+        ['1 2 3', 'lift or drop, by peg'],
+        ['N', 'new tower'],
+      ],
+      touch: [['Tap', 'lift, then drop']],
+    },
+    snake: {
+      cards: [
+        'Steer to the food. You set off with your first turn.',
+        'Every bite makes you longer, and the next one pays more.',
+        'Walls and your own tail end the run. What you earned is yours.',
+      ],
+      mouse: [],
+      keys: [
+        ['←↑↓→', 'steer'],
+        ['Space', 'pause'],
+        ['N', 'new run'],
+      ],
+      touch: [
+        ['Swipe', 'steer'],
+        ['Tap', 'pause'],
+      ],
+    },
+    sudoku: {
+      cards: [
+        'Every row and every column holds each digit once.',
+        'So does every box.',
+        'Three wrong digits end the grid. You never have to guess.',
+      ],
+      mouse: [['Click', 'pick a cell']],
+      keys: [
+        ['←↑↓→', 'move'],
+        ['1 – 9', 'write'],
+        ['N', 'new grid'],
+      ],
+      touch: [['Tap', 'pick a cell, then a digit']],
+    },
+    pipes: {
+      cards: [
+        'Turn the tiles until water reaches them all.',
+        'No pipe leads off the board, so the edges are a good start.',
+        'The fewer the turns, the better the pay.',
+      ],
+      mouse: [['Click', 'turn a tile']],
+      keys: [
+        ['←↑↓→', 'move'],
+        ['Enter', 'turn'],
+        ['N', 'new board'],
+      ],
+      touch: [['Tap', 'turn a tile']],
+    },
+    nonogram: {
+      cards: [
+        'The numbers are the painted blocks in each row and column, in order.',
+        'Between two blocks there is at least one gap.',
+        'Three wrong squares end the picture. You never have to guess.',
+      ],
+      mouse: [
+        ['Click', 'paint'],
+        ['Right-click', 'cross out'],
+      ],
+      keys: [
+        ['←↑↓→', 'move'],
+        ['Enter', 'paint'],
+        ['X', 'cross out'],
+        ['N', 'new picture'],
+      ],
+      touch: [
+        ['Tap', 'paint'],
+        ['Hold', 'cross out'],
+      ],
+    },
+    arrows: {
+      cards: [
+        'Send every arrow off the board.',
+        'An arrow only leaves if nothing is in its way.',
+        'Carry on with the one you have just set free. Each link of a chain pays more.',
+      ],
+      mouse: [['Click', 'send off']],
+      keys: [
+        ['←↑↓→', 'move'],
+        ['Enter', 'send off'],
+        ['N', 'new board'],
+      ],
+      touch: [['Tap', 'send off']],
+    },
+    password: {
+      cards: [
+        'The password is an order of games, none of them twice. Guess it, and their agents get a pile of work done at once.',
+        'Pick a game for every slot, then try it. Now each of them has to win once. An agent is on it in every game, but you may open a board and beat it to it.',
+        'Then the lock tells you how many are in the right slot, and how many belong in another one. Which ones? It keeps that locked up.',
+      ],
+      mouse: [
+        ['Click', 'pick a slot, then a game'],
+        ['Drag', 'move a game'],
+        ['Click a board', 'open it and win it yourself'],
+      ],
+      keys: [
+        ['1–8', 'put in a game'],
+        ['←→', 'pick a slot'],
+        ['Enter', 'try it'],
+      ],
+      touch: [
+        ['Tap', 'pick a slot, then a game'],
+        ['Tap a board', 'open it and win it yourself'],
+      ],
+    },
+    reversi: {
+      cards: [
+        'Put a disc where their discs lie in a row between it and another one of yours.',
+        'Everything in between turns over and is yours. Diagonals count too.',
+        'In the end, each of your discs is worth a second of the last version’s work. If you win, all of them are yours.',
+      ],
+      mouse: [
+        ['Click', 'put a disc'],
+        ['Hover', 'see what turns over'],
+      ],
+      keys: [
+        ['←↑↓→', 'move'],
+        ['Enter', 'put a disc'],
+        ['N', 'next board'],
+      ],
+      touch: [['Tap', 'put a disc']],
+    },
+    life: {
+      cards: [
+        'Place a few cells. Each has the colour of a game.',
+        'With two or three neighbours, a cell lives on. Fewer, and it dies of boredom. More, and it’s the crowd. With exactly three, an empty square comes to life.',
+        'Whoever is alive after 100 steps goes to work, and helps the agents of its game.',
+      ],
+      mouse: [['Click', 'place a cell, or take it away']],
+      keys: [
+        ['←↑↓→', 'move'],
+        ['1–8', 'pick a colour'],
+        ['Enter', 'place a cell'],
+        ['S', 'let them live, or stop'],
+      ],
+      touch: [['Tap', 'place a cell, or take it away']],
+    },
+  } satisfies Record<Exclude<Play, 'mines'>, HowTo>,
 }
 
 export type Later = typeof words

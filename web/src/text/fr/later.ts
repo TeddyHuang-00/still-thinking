@@ -626,6 +626,167 @@ const words: Later = {
       },
     } satisfies Record<Set, { name: string; effect: Effect; all: string; pictures: string[] }>,
   },
+  howTo: {
+    merge: {
+      cards: [
+        'Fais glisser toutes les tuiles d’un coup.',
+        'Deux tuiles égales n’en font plus qu’une.',
+        'Chaque fusion rapporte du silicium. Les hautes tuiles bien plus.',
+      ],
+      mouse: [],
+      keys: [
+        ['←↑↓→', 'glisser'],
+        ['N', 'nouvelle grille'],
+      ],
+      touch: [['Balayer', 'glisser']],
+    },
+    tower: {
+      cards: [
+        'Amène toute la tour au piquet marqué.',
+        'Un disque à la fois, jamais sur un plus petit.',
+        'Moins de coups, meilleure paie.',
+      ],
+      mouse: [['Clic', 'soulever, puis déposer']],
+      keys: [
+        ['1 2 3', 'soulever ou déposer à ce piquet'],
+        ['N', 'nouvelle tour'],
+      ],
+      touch: [['Toucher', 'soulever, puis déposer']],
+    },
+    snake: {
+      cards: [
+        'Va vers la nourriture. Tu pars à ton premier virage.',
+        'Chaque bouchée t’allonge, et la suivante rapporte plus.',
+        'Les murs et ta propre queue finissent la partie. Ce que tu as gagné est à toi.',
+      ],
+      mouse: [],
+      keys: [
+        ['←↑↓→', 'diriger'],
+        ['Espace', 'pause'],
+        ['N', 'nouvelle partie'],
+      ],
+      touch: [
+        ['Balayer', 'diriger'],
+        ['Toucher', 'pause'],
+      ],
+    },
+    sudoku: {
+      cards: [
+        'Chaque ligne et chaque colonne contient chaque chiffre une fois.',
+        'Chaque région aussi.',
+        'Trois mauvais chiffres, et c’est fini. Il ne faut jamais deviner.',
+      ],
+      mouse: [['Clic', 'choisir une case']],
+      keys: [
+        ['←↑↓→', 'se déplacer'],
+        ['1 – 9', 'écrire'],
+        ['N', 'nouvelle grille'],
+      ],
+      touch: [['Toucher', 'choisir une case, puis un chiffre']],
+    },
+    pipes: {
+      cards: [
+        'Tourne les pièces jusqu’à ce que l’eau les atteigne toutes.',
+        'Aucun tuyau ne sort de la grille : les bords sont un bon début.',
+        'Moins de tours, meilleure paie.',
+      ],
+      mouse: [['Clic', 'tourner une pièce']],
+      keys: [
+        ['←↑↓→', 'se déplacer'],
+        ['Entrée', 'tourner'],
+        ['N', 'nouvelle grille'],
+      ],
+      touch: [['Toucher', 'tourner une pièce']],
+    },
+    nonogram: {
+      cards: [
+        'Les nombres sont les blocs peints de chaque ligne et colonne, dans l’ordre.',
+        'Entre deux blocs, il y a au moins un vide.',
+        'Trois cases fausses, et c’est fini. Il ne faut jamais deviner.',
+      ],
+      mouse: [
+        ['Clic', 'peindre'],
+        ['Clic droit', 'barrer'],
+      ],
+      keys: [
+        ['←↑↓→', 'se déplacer'],
+        ['Entrée', 'peindre'],
+        ['X', 'barrer'],
+        ['N', 'nouvelle image'],
+      ],
+      touch: [
+        ['Toucher', 'peindre'],
+        ['Maintenir', 'barrer'],
+      ],
+    },
+    arrows: {
+      cards: [
+        'Fais partir toutes les flèches de la grille.',
+        'Une flèche ne part que si rien ne la gêne.',
+        'Continue avec celle que tu viens de libérer. Chaque maillon de la chaîne rapporte plus.',
+      ],
+      mouse: [['Clic', 'lancer']],
+      keys: [
+        ['←↑↓→', 'se déplacer'],
+        ['Entrée', 'lancer'],
+        ['N', 'nouvelle grille'],
+      ],
+      touch: [['Toucher', 'lancer']],
+    },
+    password: {
+      cards: [
+        'Le mot de passe est un ordre de jeux, aucun en double. Devine-le, et leurs agents abattent d’un coup une montagne de travail.',
+        'Choisis un jeu pour chaque case, puis essaie. Chacun doit alors gagner une fois. Partout, un agent s’en occupe, mais tu peux ouvrir une grille et gagner avant lui.',
+        'La serrure te dit alors combien sont à la bonne place, et combien vont ailleurs. Lesquels ? Là-dessus, elle reste fermée.',
+      ],
+      mouse: [
+        ['Clic', 'choisir une case, puis un jeu'],
+        ['Glisser', 'déplacer un jeu'],
+        ['Clic sur une grille', 'l’ouvrir et la gagner toi-même'],
+      ],
+      keys: [
+        ['1–8', 'placer un jeu'],
+        ['←→', 'choisir une case'],
+        ['Entrée', 'essayer'],
+      ],
+      touch: [
+        ['Toucher', 'choisir une case, puis un jeu'],
+        ['Toucher une grille', 'l’ouvrir et la gagner toi-même'],
+      ],
+    },
+    reversi: {
+      cards: [
+        'Pose un pion là où une rangée adverse se retrouve entre lui et un autre des tiens.',
+        'Tous ceux du milieu se retournent et sont à toi. En diagonale aussi.',
+        'À la fin, chacun de tes pions vaut une seconde du travail de la dernière version. Si tu gagnes, ils sont tous à toi.',
+      ],
+      mouse: [
+        ['Clic', 'poser un pion'],
+        ['Survol', 'voir ce qui se retourne'],
+      ],
+      keys: [
+        ['←↑↓→', 'se déplacer'],
+        ['Entrée', 'poser un pion'],
+        ['N', 'autre plateau'],
+      ],
+      touch: [['Toucher', 'poser un pion']],
+    },
+    life: {
+      cards: [
+        'Place quelques cellules. Chacune a la couleur d’un jeu.',
+        'Avec deux ou trois voisines, une cellule survit. Avec moins, elle meurt d’ennui ; avec plus, elle étouffe. Avec trois tout juste, une case vide prend vie.',
+        'Celles qui vivent encore après 100 étapes vont travailler et aident les agents de leur jeu.',
+      ],
+      mouse: [['Clic', 'placer ou enlever une cellule']],
+      keys: [
+        ['←↑↓→', 'se déplacer'],
+        ['1–8', 'choisir une couleur'],
+        ['Entrée', 'placer une cellule'],
+        ['S', 'laisser vivre, ou arrêter'],
+      ],
+      touch: [['Toucher', 'placer ou enlever une cellule']],
+    },
+  },
 }
 
 export default spaced(words)

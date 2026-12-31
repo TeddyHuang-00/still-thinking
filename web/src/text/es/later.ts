@@ -612,6 +612,167 @@ const words: Later = {
       },
     } satisfies Record<Set, { name: string; effect: Effect; all: string; pictures: string[] }>,
   },
+  howTo: {
+    merge: {
+      cards: [
+        'Desliza todas las fichas a la vez.',
+        'Dos fichas iguales se unen en una.',
+        'Cada unión paga silicio. Las fichas altas pagan mucho más.',
+      ],
+      mouse: [],
+      keys: [
+        ['←↑↓→', 'deslizar'],
+        ['N', 'tablero nuevo'],
+      ],
+      touch: [['Deslizar', 'mover las fichas']],
+    },
+    tower: {
+      cards: [
+        'Lleva la torre entera a la varilla marcada.',
+        'Los discos van de uno en uno, y nunca sobre otro más pequeño.',
+        'Cuantos menos movimientos, mejor la paga.',
+      ],
+      mouse: [['Clic', 'levantar y soltar']],
+      keys: [
+        ['1 2 3', 'levantar o soltar en esa varilla'],
+        ['N', 'torre nueva'],
+      ],
+      touch: [['Tocar', 'levantar y soltar']],
+    },
+    snake: {
+      cards: [
+        'Ve a por la comida. Arrancas con tu primer giro.',
+        'Cada bocado te alarga, y el siguiente paga más.',
+        'Los muros y tu propia cola acaban la partida. Lo ganado es tuyo.',
+      ],
+      mouse: [],
+      keys: [
+        ['←↑↓→', 'girar'],
+        ['Espacio', 'pausa'],
+        ['N', 'partida nueva'],
+      ],
+      touch: [
+        ['Deslizar', 'girar'],
+        ['Tocar', 'pausa'],
+      ],
+    },
+    sudoku: {
+      cards: [
+        'Cada fila y cada columna tiene cada número una vez.',
+        'Y cada caja también.',
+        'Con tres errores se acaba. Nunca tienes que adivinar.',
+      ],
+      mouse: [['Clic', 'elegir una casilla']],
+      keys: [
+        ['←↑↓→', 'moverse'],
+        ['1 – 9', 'escribir'],
+        ['N', 'sudoku nuevo'],
+      ],
+      touch: [['Tocar', 'elegir una casilla y luego un número']],
+    },
+    pipes: {
+      cards: [
+        'Gira las piezas hasta que el agua llegue a todas.',
+        'Ningún tubo sale del tablero, así que los bordes son un buen comienzo.',
+        'Cuantos menos giros, mejor la paga.',
+      ],
+      mouse: [['Clic', 'girar una pieza']],
+      keys: [
+        ['←↑↓→', 'moverse'],
+        ['Intro', 'girar'],
+        ['N', 'tablero nuevo'],
+      ],
+      touch: [['Tocar', 'girar una pieza']],
+    },
+    nonogram: {
+      cards: [
+        'Los números son los bloques pintados de cada fila y columna, en orden.',
+        'Entre dos bloques hay al menos un hueco.',
+        'Con tres errores se acaba el dibujo. Nunca tienes que adivinar.',
+      ],
+      mouse: [
+        ['Clic', 'pintar'],
+        ['Clic derecho', 'tachar'],
+      ],
+      keys: [
+        ['←↑↓→', 'moverse'],
+        ['Intro', 'pintar'],
+        ['X', 'tachar'],
+        ['N', 'dibujo nuevo'],
+      ],
+      touch: [
+        ['Tocar', 'pintar'],
+        ['Mantener', 'tachar'],
+      ],
+    },
+    arrows: {
+      cards: [
+        'Saca todas las flechas del tablero.',
+        'Una flecha solo sale si no tiene nada delante.',
+        'Sigue con la que acabas de liberar. Cada eslabón de la cadena paga más.',
+      ],
+      mouse: [['Clic', 'lanzar']],
+      keys: [
+        ['←↑↓→', 'moverse'],
+        ['Intro', 'lanzar'],
+        ['N', 'tablero nuevo'],
+      ],
+      touch: [['Tocar', 'lanzar']],
+    },
+    password: {
+      cards: [
+        'La contraseña es un orden de juegos, ninguno repetido. Adivínala y sus agentes harán un montón de trabajo de golpe.',
+        'Elige un juego para cada hueco y prueba. Ahora cada uno tiene que ganar una vez. En cada juego ya hay un agente en ello, pero puedes abrir el tablero y adelantarte.',
+        'Entonces la cerradura te dice cuántos están en su sitio y cuántos van en otro hueco. Cuáles son no lo suelta: por algo es una cerradura.',
+      ],
+      mouse: [
+        ['Clic', 'elegir un hueco y luego un juego'],
+        ['Arrastrar', 'mover un juego'],
+        ['Clic en un tablero', 'abrirlo y ganarlo tú'],
+      ],
+      keys: [
+        ['1–8', 'poner un juego'],
+        ['←→', 'elegir un hueco'],
+        ['Intro', 'probar'],
+      ],
+      touch: [
+        ['Tocar', 'elegir un hueco y luego un juego'],
+        ['Tocar un tablero', 'abrirlo y ganarlo tú'],
+      ],
+    },
+    reversi: {
+      cards: [
+        'Pon una ficha donde encierres una fila de las suyas entre ella y otra tuya.',
+        'Todas las de en medio se dan la vuelta y son tuyas. En diagonal también vale.',
+        'Al final, cada ficha tuya vale un segundo del trabajo de la versión anterior. Si ganas, son tuyas todas.',
+      ],
+      mouse: [
+        ['Clic', 'poner una ficha'],
+        ['Pasar el ratón', 'ver cuáles giran'],
+      ],
+      keys: [
+        ['←↑↓→', 'moverse'],
+        ['Intro', 'poner una ficha'],
+        ['N', 'otro tablero'],
+      ],
+      touch: [['Tocar', 'poner una ficha']],
+    },
+    life: {
+      cards: [
+        'Coloca unas pocas células. Cada una tiene el color de un juego.',
+        'Con dos o tres vecinas, una célula sigue viva. Con menos se muere de pena; con más, de agobio. Con tres justas, en una casilla vacía nace otra.',
+        'Las que sigan vivas tras 100 pasos van a trabajar y ayudan a los agentes de su juego.',
+      ],
+      mouse: [['Clic', 'poner o quitar una célula']],
+      keys: [
+        ['←↑↓→', 'moverse'],
+        ['1–8', 'elegir un color'],
+        ['Intro', 'poner una célula'],
+        ['S', 'dejarlas vivir o parar'],
+      ],
+      touch: [['Tocar', 'poner o quitar una célula']],
+    },
+  },
 }
 
 export default words
