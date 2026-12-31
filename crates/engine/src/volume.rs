@@ -20,8 +20,10 @@ const PAY: f64 = 3.0;
 /// Numbers stay numbers, however long somebody plays.
 const MOST_PAY: f64 = 1e100;
 
-/// Multiplies what the twisted game pays, because it is harder.
+/// Multiplies what the game with the latest twist pays, because it is harder.
 pub const TWIST_PAY: f64 = 3.0;
+/// The same for the games that had theirs before.
+const OLD_TWIST_PAY: f64 = 1.5;
 
 /// A change of the rules that stays for good.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -61,10 +63,9 @@ pub struct Volumes {
     /// The first volume and those after it.
     pub number: u32,
     perks: BTreeSet<Perk>,
-    /// The game that follows another rule. There is none in the first volume.
-    pub twist: Option<GameId>,
-    /// The games that have had their twist since each of them had one.
-    twisted: BTreeSet<GameId>,
+    /// The games that follow another rule, one more for every volume that is
+    /// finished. The latest one comes last.
+    twisted: Vec<GameId>,
 }
 
 impl Default for Volumes {
@@ -72,8 +73,7 @@ impl Default for Volumes {
         Self {
             number: 1,
             perks: BTreeSet::new(),
-            twist: None,
-            twisted: BTreeSet::new(),
+            twisted: vec![],
         }
     }
 }
@@ -84,7 +84,7 @@ impl Volumes {
     }
 
     pub fn is_twisted(&self, game: GameId) -> bool {
-        self.twist == Some(game)
+        self.twisted.contains(&game)
     }
 
     /// The perks to choose from. Nobody who has met no hooks gets to hear of
@@ -102,24 +102,25 @@ impl Volumes {
         choices.find(|&choice| perk.is_none_or(|perk| perk == choice)) == perk
     }
 
-    /// Whether this game may be the next one with another rule. None has a
-    /// second turn before every other one had its first. Arrows isn't there yet
-    /// in the first volume.
-    pub fn can_twist(&self, game: GameId) -> bool {
-        if game == GameId::Arrows && self.number == 1 {
-            return false;
-        }
-        self.twisted.len() == GameId::ALL.len() || !self.twisted.contains(&game)
+    /// The games that may be the next one with another rule. Arrows isn't there
+    /// yet in the first volume.
+    pub fn twists(&self) -> impl Iterator<Item = GameId> {
+        let known = |game: &GameId| *game != GameId::Arrows || self.number > 1;
+        let games = GameId::ALL.into_iter().filter(known);
+        games.filter(|&game| !self.is_twisted(game))
     }
 
-    pub fn turn(&mut self, perk: Option<Perk>, twist: GameId) {
-        if self.twisted.len() == GameId::ALL.len() {
-            self.twisted.clear();
-        }
+    /// Whether this is something to choose now. Once every game has a twist
+    /// there is nothing left.
+    pub fn can_twist(&self, game: Option<GameId>) -> bool {
+        let mut twists = self.twists();
+        twists.find(|&twist| game.is_none_or(|game| game == twist)) == game
+    }
+
+    pub fn turn(&mut self, perk: Option<Perk>, twist: Option<GameId>) {
         self.number += 1;
         self.perks.extend(perk);
-        self.twist = Some(twist);
-        self.twisted.insert(twist);
+        self.twisted.extend(twist);
     }
 
     /// All the acclaim that this volume must bring before it can end.
@@ -137,8 +138,10 @@ impl Volumes {
 
     /// Multiplies what a game pays.
     pub fn twist_pay(&self, game: GameId) -> f64 {
-        if self.is_twisted(game) {
+        if self.twisted.last() == Some(&game) {
             TWIST_PAY
+        } else if self.is_twisted(game) {
+            OLD_TWIST_PAY
         } else {
             1.0
         }
@@ -149,8 +152,8 @@ impl Volumes {
         // More than anybody will ever finish.
         (1..=1_000_000).contains(&self.number)
             && self.perks.len() <= finished
-            && self.twist.is_none() == (self.number == 1)
-            && self.twist.is_none_or(|game| self.twisted.contains(&game))
+            && self.twisted.len() <= finished
+            && (1..self.twisted.len()).all(|at| !self.twisted[..at].contains(&self.twisted[at]))
     }
 }
 
@@ -167,11 +170,14 @@ pub struct VolumeView {
     pub perks: Vec<Perk>,
     /// Those that are left.
     pub choices: Vec<Perk>,
-    pub twist: Option<GameId>,
+    /// The games that follow another rule.
+    pub twisted: Vec<GameId>,
     /// The games that may have the next twist.
     pub twists: Vec<GameId>,
-    /// Multiplies what the twisted game pays.
+    /// Multiplies what the game with the latest twist pays.
     pub twist_pay: f64,
+    /// The same for the other ones that have a twist.
+    pub old_twist_pay: f64,
     /// Multiplies all pay, now and after one more volume.
     pub pay: f64,
     pub next_pay: f64,
@@ -185,12 +191,10 @@ impl Volumes {
             ready: acclaim >= self.needs(),
             perks: self.perks.iter().copied().collect(),
             choices: self.choices().collect(),
-            twist: self.twist,
-            twists: GameId::ALL
-                .into_iter()
-                .filter(|&game| self.can_twist(game))
-                .collect(),
+            twisted: self.twisted.clone(),
+            twists: self.twists().collect(),
             twist_pay: TWIST_PAY,
+            old_twist_pay: OLD_TWIST_PAY,
             pay: self.pay(),
             next_pay: self.pay() * PAY,
         }
@@ -209,27 +213,35 @@ mod tests {
             assert!(!volumes.can_take(None));
             assert!(volumes.can_take(Some(perk)));
             let needs = volumes.needs();
-            volumes.turn(Some(perk), GameId::Snake);
+            let twist = volumes.twists().next();
+            assert!(volumes.can_twist(twist) && !volumes.can_twist(None));
+            volumes.turn(Some(perk), twist);
             assert!(volumes.needs() > needs);
             assert!(volumes.has(perk) && !volumes.can_take(Some(perk)));
             assert!(volumes.is_valid());
         }
         assert!(volumes.can_take(None));
-        volumes.turn(None, GameId::Mines);
-        assert!(volumes.is_valid());
-        assert!(volumes.is_twisted(GameId::Mines) && !volumes.is_twisted(GameId::Snake));
     }
 
     #[test]
-    fn every_game_gets_its_twist_before_one_comes_back() {
+    fn twists_pile_up_until_every_game_has_one() {
         let mut volumes = Volumes::default();
-        for round in 0..2 {
-            for (turn, game) in GameId::ALL.into_iter().enumerate() {
-                assert!(volumes.can_twist(game));
-                volumes.turn(None, game);
-                let last = turn + 1 == GameId::ALL.len();
-                assert_eq!(volumes.can_twist(game), last, "{game:?} in round {round}");
+        assert!(!volumes.can_twist(Some(GameId::Arrows)), "unknown so far");
+        for (turn, game) in GameId::ALL.into_iter().enumerate() {
+            assert!(volumes.can_twist(Some(game)) && !volumes.can_twist(None));
+            volumes.turn(None, Some(game));
+            assert!(volumes.is_valid() && !volumes.can_twist(Some(game)));
+            let twisted = GameId::ALL.map(|game| volumes.is_twisted(game));
+            let count = twisted.iter().filter(|&&twisted| twisted).count();
+            assert_eq!(count, turn + 1);
+            assert_eq!(volumes.twist_pay(game), TWIST_PAY);
+            if turn > 0 {
+                let pay = volumes.twist_pay(GameId::ALL[turn - 1]);
+                assert!(1.0 < pay && pay < TWIST_PAY);
             }
         }
+        assert!(volumes.can_twist(None));
+        volumes.turn(None, None);
+        assert!(volumes.is_valid() && volumes.is_twisted(GameId::Mines));
     }
 }

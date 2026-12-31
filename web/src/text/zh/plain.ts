@@ -236,7 +236,10 @@ const words: Plain = {
     },
     volume: {
       about: '它会把一样本事永远传下去，也会留下一个怪脾气。',
-      twist: (pay) => `选一个怪脾气留给它。那个游戏的收益 ×${times(pay)}。`,
+      twist: (pay, later) =>
+        `选一个怪脾气留给它，改是改不掉的。那个游戏的收益 ×${times(pay)}，等有了新的怪脾气就只剩 ×${times(later)}。`,
+      noTwist: '每个游戏都有怪脾气了，没法更怪了。',
+      question: '全部交出去？只有记忆、传承和怪脾气会留下。',
       current: '怪脾气',
       perks: {
         keepsakes: { name: '传家宝', about: '新的一轮开始时，工具都留着。' },

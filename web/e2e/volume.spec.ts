@@ -14,7 +14,7 @@ async function turn(page: Page, game: string) {
   await twist(page, game).click()
   const start = page.getByRole('button', { name: 'Hand over to Generation 2' })
   await start.click()
-  await expect(page.getByText('Only memories and what is inherited stay.')).toBeVisible()
+  await expect(page.getByText('Only memories, what is inherited and the bugs stay')).toBeVisible()
   await start.click()
   await expect(page.getByRole('heading', { name: 'Generation 2' })).toBeVisible()
 }
@@ -72,12 +72,49 @@ test('a finished generation passes on a trait and a bug', async ({ page }) => {
   await expect(page.getByRole('dialog').getByText('Opposite edges touch')).toBeVisible()
 })
 
+test('bugs are never fixed', async ({ page }) => {
+  await open(page)
+  const save = unpack(busyGame({ editions: finished }))
+  save.game.volumes = { number: 2, perks: ['openDoors'], twisted: ['mines'] }
+  await loadSave(page, pack(save))
+  await go(page, 'Training')
+  const bug = (game: string) => page.locator(`[data-bug="${game}"]`)
+  await expect(bug('mines')).toContainText('Bug ×3')
+  await expect(twist(page, 'mines'), 'it has one already').toHaveCount(0)
+  await perk(page, 'masters').click()
+  await twist(page, 'merge').click()
+  const start = page.getByRole('button', { name: 'Hand over to Generation 3' })
+  await start.click()
+  await start.click()
+  await expect(bug('merge')).toContainText('Bug ×3')
+  await expect(bug('mines')).toContainText('Bug ×1.5')
+  await go(page, 'Minesweeper')
+  await expect(page.getByRole('button', { name: 'Bug: No bounds check' })).toBeVisible()
+})
+
+test('once every game has a bug, there is nothing left to break', async ({ page }) => {
+  await open(page)
+  const save = unpack(busyGame({ editions: { ...finished, acclaim: 5e14 } }))
+  const perks = ['keepsakes', 'openDoors', 'masters', 'guild', 'inForm', 'renown', 'echo']
+  const twisted = ['merge', 'tower', 'snake', 'sudoku', 'pipes', 'nonogram', 'mines', 'arrows']
+  save.game.volumes = { number: 9, perks, twisted }
+  await loadSave(page, pack(save))
+  await go(page, 'Training')
+  await expect(page.locator('[data-bug]')).toHaveCount(8)
+  await expect(page.getByText('nothing left to break')).toBeVisible()
+  const start = page.getByRole('button', { name: 'Hand over to Generation 10' })
+  await start.click()
+  await start.click()
+  await expect(page.getByRole('heading', { name: 'Generation 10' })).toBeVisible()
+  await expect(page.locator('[data-bug]')).toHaveCount(8)
+})
+
 test('players are told where the game ends for now', async ({ page }) => {
   await open(page)
   const save = unpack(busyGame({ editions: { ...finished, acclaim: 500_000_000_000 } }))
   const perks = ['keepsakes', 'openDoors', 'masters', 'guild', 'inForm', 'renown', 'echo']
   const twisted = ['merge', 'tower', 'snake', 'sudoku', 'pipes', 'nonogram', 'mines']
-  save.game.volumes = { number: 8, perks, twist: 'mines', twisted }
+  save.game.volumes = { number: 8, perks, twisted }
   await loadSave(page, pack(save))
   await go(page, 'Training')
   await expect(page.getByText('Slow on purpose')).toBeHidden()

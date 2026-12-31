@@ -429,11 +429,13 @@ const words: Later = {
     done: '这一代的任务完成了。',
     perk: '选一样传给下一代，永久保留。',
     noPerk: '该传的都传完了。',
-    twist: (pay) => `选一个 bug 留着不修。那个游戏的收益 ×${times(pay)}。`,
+    twist: (pay, later) =>
+      `选一个 bug 留着，以后也不会有人修。那个游戏的收益 ×${times(pay)}，等有了新 bug 就只剩 ×${times(later)}。`,
+    noTwist: '每个游戏都有 bug 了，再也没什么可弄坏的。',
     current: 'bug',
     yours: '传承',
     next: (pay) => `从此一切收益 ×${times(pay)}。`,
-    question: '全部交出去？只有记忆和传承会留下。',
+    question: '全部交出去？只有记忆、传承和 bug 会留下。',
     cancel: '再等等',
     perks: {
       keepsakes: { name: '检查点', about: '训练新版本时，工具都留着。' },

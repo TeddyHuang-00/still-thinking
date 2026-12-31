@@ -226,7 +226,10 @@ const words: Plain = {
     },
     volume: {
       about: 'Elle transmet un trait pour toujours, et laisse une manie derrière elle.',
-      twist: (pay) => `Choisis une manie à laisser. Ce jeu paie ×${times(pay)}.`,
+      twist: (pay, later) =>
+        `Choisis une manie à laisser. Elle ne passera jamais. Son jeu paie ×${times(pay)} jusqu’à la manie suivante, puis ×${times(later)}.`,
+      noTwist: 'Chaque jeu a sa manie. Plus bizarre, tu meurs.',
+      question: 'Tout transmettre ? Seuls les souvenirs, l’héritage et les manies restent.',
       current: 'Manie',
       perks: {
         keepsakes: { name: 'Souvenirs de voyage' },

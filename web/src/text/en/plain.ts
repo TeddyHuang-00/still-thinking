@@ -247,7 +247,10 @@ const words: Plain = {
     },
     volume: {
       about: 'It passes one trait on for good, and leaves one quirk behind.',
-      twist: (pay) => `Choose a quirk to pass on. That game pays ×${times(pay)}.`,
+      twist: (pay, later) =>
+        `Choose a quirk to pass on. It never goes away. Its game pays ×${times(pay)} until the next quirk, then ×${times(later)}.`,
+      noTwist: 'Every game has its quirk. It can’t get any odder.',
+      question: 'Hand everything over? Only memories, what is inherited and the quirks stay.',
       current: 'Quirk',
       perks: {
         keepsakes: { name: 'Keepsakes', about: 'Tools stay with every new round.' },

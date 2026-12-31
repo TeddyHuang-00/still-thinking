@@ -10,6 +10,7 @@
   import { pageIcons } from './icons'
   import PaneTitle from './PaneTitle.svelte'
   import { SOURCE } from './report'
+  import { times } from '../text/format'
 
   let { volume }: { volume: VolumeView } = $props()
 
@@ -20,13 +21,16 @@
 
   let perk = $state<Perk>()
   let twist = $state<GameId>()
-  const decided = $derived(twist !== undefined && (perk !== undefined || left.length === 0))
+  const decided = $derived(
+    (twist !== undefined || volume.twists.length === 0) &&
+      (perk !== undefined || left.length === 0),
+  )
   let asking = $state(false)
 
   function turn() {
     asking = false
     edge.reached = volume.number === LAST
-    engine.act({ volume: { perk: perk ?? null, twist: twist! } })
+    engine.act({ volume: { perk: perk ?? null, twist: twist ?? null } })
     perk = twist = undefined
   }
 </script>
@@ -63,24 +67,28 @@
   {:else}
     <p>{words.noPerk}</p>
   {/if}
-  <fieldset>
-    <legend>{words.twist(volume.twistPay)}</legend>
-    <div class="cards">
-      {#each volume.twists as game (game)}
-        <label data-twist={game} style:--accent="var(--{game}-accent)">
-          <input
-            class="visually-hidden"
-            type="radio"
-            name="{id}-twist"
-            value={game}
-            disabled={!volume.ready}
-            bind:group={twist}
-          />
-          {@render card(text.games[game], text.twists[game].about, game)}
-        </label>
-      {/each}
-    </div>
-  </fieldset>
+  {#if volume.twists.length > 0}
+    <fieldset>
+      <legend>{words.twist(volume.twistPay, volume.oldTwistPay)}</legend>
+      <div class="cards">
+        {#each volume.twists as game (game)}
+          <label data-twist={game} style:--accent="var(--{game}-accent)">
+            <input
+              class="visually-hidden"
+              type="radio"
+              name="{id}-twist"
+              value={game}
+              disabled={!volume.ready}
+              bind:group={twist}
+            />
+            {@render card(text.games[game], text.twists[game].about, game)}
+          </label>
+        {/each}
+      </div>
+    </fieldset>
+  {:else}
+    <p>{words.noTwist}</p>
+  {/if}
   <p>{words.next(volume.nextPay)}</p>
 {/snippet}
 
@@ -91,12 +99,17 @@
     <p class="acclaim">{words.acclaim(acclaim, volume.needs)}</p>
   </div>
   {#if volume.number > 1}<p>{words.pay(volume.pay)}</p>{/if}
-  {#if volume.twist}
+  {#if volume.number > 1}
     <div class="cards">
-      <div class="card" style:--accent="var(--{volume.twist}-accent)">
-        <small>{words.current}</small>
-        {@render card(text.games[volume.twist], text.twists[volume.twist].about, volume.twist)}
-      </div>
+      <!-- The latest one first -->
+      {#each volume.twisted.toReversed() as game, at (game)}
+        <div class="card" data-bug={game} style:--accent="var(--{game}-accent)">
+          <small>
+            {words.current} ×{times(at === 0 ? volume.twistPay : volume.oldTwistPay)}
+          </small>
+          {@render card(text.games[game], text.twists[game].about, game)}
+        </div>
+      {/each}
       {#each volume.perks as perk (perk)}
         <div class="card">
           <small>{words.yours}</small>

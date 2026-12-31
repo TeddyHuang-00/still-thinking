@@ -536,11 +536,13 @@ const words: Later = {
     done: 'Cette génération a fait sa part.',
     perk: 'Choisis ce dont hérite la suivante. Ça reste pour toujours.',
     noPerk: 'Il n’y a plus rien à hériter.',
-    twist: (pay) => `Choisis un bug à laisser. Ce jeu paie ×${times(pay)}.`,
+    twist: (pay, later) =>
+      `Choisis un bug à laisser. Personne ne le corrigera jamais. Son jeu paie ×${times(pay)} jusqu’au bug suivant, puis ×${times(later)}.`,
+    noTwist: 'Chaque jeu a son bug. Il n’y a plus rien à casser.',
     current: 'Bug',
     yours: 'Hérite de',
     next: (pay) => `À partir de là, tout paie ×${times(pay)}.`,
-    question: 'Tout transmettre ? Seuls les souvenirs et l’héritage restent.',
+    question: 'Tout transmettre ? Seuls les souvenirs, l’héritage et les bugs restent.',
     cancel: 'Pas encore',
     perks: {
       keepsakes: {

@@ -224,7 +224,10 @@ const words: Plain = {
     },
     volume: {
       about: 'Transmite un rasgo para siempre y deja una rareza.',
-      twist: (pay) => `Elige la rareza que se queda. Ese juego paga ×${times(pay)}.`,
+      twist: (pay, later) =>
+        `Elige la rareza que se queda. No se cura nunca. Su juego paga ×${times(pay)} hasta la próxima rareza, y después ×${times(later)}.`,
+      noTwist: 'Cada juego tiene su rareza. Más raro, imposible.',
+      question: '¿Entregarlo todo? Solo quedan los recuerdos, lo heredado y las rarezas.',
       current: 'Rareza',
       perks: {
         keepsakes: {

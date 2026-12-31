@@ -258,7 +258,7 @@ mod tests {
     fn late(seed: u64) -> Game {
         let mut game = Game::new(seed);
         for perk in Perk::ALL {
-            game.volumes.turn(Some(perk), GameId::Tower);
+            game.volumes.turn(Some(perk), None);
         }
         game.editions.acclaim = 1_000_000_000;
         game.editions.number = 30;

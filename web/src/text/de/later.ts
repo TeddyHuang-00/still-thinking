@@ -518,11 +518,13 @@ const words: Later = {
     done: 'Diese Generation hat ihren Teil getan.',
     perk: 'Wähl, was die nächste erbt. Es bleibt für immer.',
     noPerk: 'Es gibt nichts mehr zu erben.',
-    twist: (pay) => `Wähl einen Bug, der drinbleibt. Dieses Spiel bringt ×${times(pay)}.`,
+    twist: (pay, later) =>
+      `Wähl einen Bug, der drinbleibt. Den behebt auch später keiner. Sein Spiel bringt ×${times(pay)} bis zum nächsten Bug, danach ×${times(later)}.`,
+    noTwist: 'Jedes Spiel hat seinen Bug. Mehr kaputt geht nicht.',
     current: 'Bug',
     yours: 'Erbt',
     next: (pay) => `Von da an bringt alles ×${times(pay)}.`,
-    question: 'Alles übergeben? Nur Erinnerungen und Geerbtes bleiben.',
+    question: 'Alles übergeben? Nur Erinnerungen, Geerbtes und Bugs bleiben.',
     cancel: 'Noch nicht',
     perks: {
       keepsakes: { name: 'Checkpoint', about: 'Werkzeuge bleiben in jeder neuen Version.' },

@@ -523,11 +523,13 @@ const words: Later = {
     done: 'Esta generación ha cumplido su parte.',
     perk: 'Elige lo que hereda la siguiente. Se queda para siempre.',
     noPerk: 'No queda nada por heredar.',
-    twist: (pay) => `Elige el bug que se queda. Ese juego paga ×${times(pay)}.`,
+    twist: (pay, later) =>
+      `Elige el bug que se queda. Nadie lo arreglará nunca. Su juego paga ×${times(pay)} hasta el próximo bug, y después ×${times(later)}.`,
+    noTwist: 'Cada juego tiene su bug. No queda nada que romper.',
     current: 'Bug',
     yours: 'Hereda',
     next: (pay) => `Desde entonces todo paga ×${times(pay)}.`,
-    question: '¿Entregarlo todo? Solo quedan los recuerdos y lo heredado.',
+    question: '¿Entregarlo todo? Solo quedan los recuerdos, lo heredado y los bugs.',
     cancel: 'Aún no',
     perks: {
       keepsakes: {

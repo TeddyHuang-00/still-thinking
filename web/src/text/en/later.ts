@@ -511,11 +511,13 @@ const words = {
     done: 'This generation has done its part.',
     perk: 'Choose what the next one inherits. It stays for good.',
     noPerk: 'There is nothing left to inherit.',
-    twist: (pay: number) => `Choose a bug to leave in. That game pays ×${times(pay)}.`,
+    twist: (pay: number, later: number) =>
+      `Choose a bug to leave in. Nobody will ever fix it. Its game pays ×${times(pay)} until the next bug, then ×${times(later)}.`,
+    noTwist: 'Every game has its bug. There is nothing left to break.',
     current: 'Bug',
     yours: 'Inherits',
     next: (pay: number) => `Everything pays ×${times(pay)} from then on.`,
-    question: 'Hand everything over? Only memories and what is inherited stay.',
+    question: 'Hand everything over? Only memories, what is inherited and the bugs stay.',
     cancel: 'Not yet',
     perks: {
       keepsakes: { name: 'Checkpoint', about: 'Tools stay with every new version.' },

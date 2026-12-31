@@ -243,7 +243,10 @@ const words: Plain = {
     },
     volume: {
       about: 'Sie gibt eine Eigenschaft für immer weiter und lässt eine Macke zurück.',
-      twist: (pay) => `Wähl eine Macke, die bleibt. Dieses Spiel bringt ×${times(pay)}.`,
+      twist: (pay, later) =>
+        `Wähl eine Macke, die bleibt. Die geht nie wieder weg. Ihr Spiel bringt ×${times(pay)} bis zur nächsten Macke, danach ×${times(later)}.`,
+      noTwist: 'Jedes Spiel hat seine Macke. Schräger geht’s nicht.',
+      question: 'Alles übergeben? Nur Erinnerungen, Geerbtes und Macken bleiben.',
       current: 'Macke',
       perks: {
         keepsakes: { name: 'Andenken' },

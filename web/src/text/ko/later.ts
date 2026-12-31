@@ -492,11 +492,13 @@ const words: Later = {
     done: '이번 세대는 제 몫을 다했어요.',
     perk: '다음 세대가 물려받을 것을 고르세요. 영원히 남아요.',
     noPerk: '더 물려받을 것이 없어요.',
-    twist: (pay) => `남겨 둘 버그를 고르세요. 그 게임의 보상이 ×${times(pay)}가 돼요.`,
+    twist: (pay, later) =>
+      `남겨 둘 버그를 고르세요. 앞으로도 아무도 안 고쳐요. 그 게임의 보상은 다음 버그가 생길 때까지 ×${times(pay)}, 그 뒤로는 ×${times(later)}.`,
+    noTwist: '모든 게임에 버그가 있어요. 더 망가뜨릴 것이 없어요.',
     current: '버그',
     yours: '물려받음',
     next: (pay) => `그때부터 모든 보상이 ×${times(pay)}.`,
-    question: '모두 넘겨줄까요? 기억과 물려받은 것만 남아요.',
+    question: '모두 넘겨줄까요? 기억과 물려받은 것, 그리고 버그만 남아요.',
     cancel: '아직이요',
     perks: {
       keepsakes: { name: '체크포인트', about: '새 버전에서도 도구가 남아요.' },

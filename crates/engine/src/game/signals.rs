@@ -182,7 +182,7 @@ mod tests {
         game.advance(0.0);
         game.editions.acclaim = game.volumes.needs();
         let perk = Some(Perk::OpenDoors);
-        let twist = GameId::Snake;
+        let twist = Some(GameId::Snake);
         game.act(Action::Volume { perk, twist }).unwrap();
         for &(upgrade, level) in levels {
             game.owned.raise(upgrade, level);
@@ -225,7 +225,7 @@ mod tests {
         let act = game.act(Action::Arrows(ArrowsMove::Launch { cell: 0 }));
         assert_eq!(act, Err(MoveError::NotNow));
         assert!(game.view().arrows.is_none());
-        let (perk, twist) = (Some(Perk::Masters), GameId::Snake);
+        let (perk, twist) = (Some(Perk::Masters), Some(GameId::Snake));
         game.act(Action::Volume { perk, twist }).unwrap();
         let view = game.view();
         assert!(view.arrows.is_some() && view.merge.is_none() && view.hooks.is_none());
@@ -370,7 +370,7 @@ mod tests {
         win(&mut game);
         assert_eq!(game.view().hooks.unwrap().path, [0, 1]);
         let mut volumes = Volumes::default();
-        volumes.turn(Some(Perk::Echo), GameId::Tower);
+        volumes.turn(Some(Perk::Echo), Some(GameId::Tower));
         game.volumes = volumes;
         game.power.pass(600.0);
         game.hooks.pass(60.0, |_| false);
