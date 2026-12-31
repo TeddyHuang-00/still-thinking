@@ -170,7 +170,8 @@
     {/each}
     {#if diagonals}
       <svg class="slants" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 0L1 1M1 0L0 1" />
+        <!-- Not quite from corner to corner, since some looks have round ones. -->
+        <path d="M.01 .01L.99 .99M.99 .01L.01 .99" />
       </svg>
     {/if}
     <!-- The lines around the boxes. -->
