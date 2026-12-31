@@ -22,6 +22,8 @@
   const upcoming = $derived(text.next.board(options[coming] ?? legend))
   /** Whether another tap on this one means that the player can't wait. */
   const again = (option: string) => waits && option === coming
+  /** What was tapped last, for as long as the owner hasn't answered with something new. */
+  let tapped = $derived.by((): Value | undefined => void coming)
   const name = $props.id()
   let group: HTMLElement
   /** Roughly how wide the options are, in digits. Chinese is twice as wide. */
@@ -41,7 +43,15 @@
     onchoose(coming, true)
   }
 
+  function onclick(option: Value) {
+    // The answer to the last tap may still be on its way. Then this is another choice, even
+    // where the page looks as if it were a second tap.
+    if (tapped !== undefined && tapped !== option) choose(option)
+    else if (again(option)) onchoose(coming, true)
+  }
+
   function choose(option: Value) {
+    tapped = option
     onchoose(option, false)
     // The owner may refuse or delay the choice, so show what it has decided.
     const input = group.querySelector<HTMLInputElement>(`[value="${coming}"]`)
@@ -66,7 +76,7 @@
           value={option}
           checked={option === coming}
           aria-label={again(option) ? `${text.next.now} ${label}` : undefined}
-          onclick={() => again(option) && onchoose(coming, true)}
+          onclick={() => onclick(option as Value)}
           onkeyup={(event) => onkeyup(event, option)}
           onchange={() => choose(option as Value)}
         />

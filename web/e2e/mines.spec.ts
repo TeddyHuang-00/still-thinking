@@ -131,6 +131,21 @@ test('the keyboard only chooses, until it is told twice', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Quarry #4' })).toBeVisible()
 })
 
+test('whoever changes their mind quickly keeps the board', async ({ page }) => {
+  const size = await begun(page)
+  await size.getByText('Large').click()
+  await expect(size.getByRole('radio', { name: 'Now? Large' })).toBeChecked()
+  // There and back before the engine can say anything.
+  await size.evaluate((size) => {
+    const option = (value: string) => size.querySelector<HTMLElement>(`[value="${value}"]`)!
+    option('medium').click()
+    option('large').click()
+  })
+  await calm(page)
+  await expect(page.getByRole('heading', { name: 'Quarry #3' })).toBeVisible()
+  await expect(size.getByRole('radio', { name: 'Now? Large' })).toBeChecked()
+})
+
 test('the player picks how many mines there are', async ({ page }) => {
   await open(page)
   const choice = page.getByRole('group', { name: 'Mines' })
