@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { deflateSync, inflateSync } from 'node:zlib'
-import { test as base, expect, type BrowserContext, type Page } from '@playwright/test'
+import {
+  test as base,
+  expect,
+  type BrowserContext,
+  type Locator,
+  type Page,
+} from '@playwright/test'
 import axe, { type AxeResults } from 'axe-core'
 import { calm, enter, NOW, pass } from './world'
 
@@ -70,6 +76,18 @@ export async function still(page: Page) {
       }
     }
   })
+}
+
+/**
+ * Lets time pass until something is there, however many boards that takes. This time is
+ * not real, so it is the same on every machine.
+ */
+export async function passUntil(page: Page, there: Locator) {
+  for (let tries = 0; tries < 120 && !(await there.first().isVisible()); tries++) {
+    await pass(page, 10)
+    await calm(page)
+  }
+  await expect(there.first()).toBeVisible()
 }
 
 /** What people who can't see well would trip over. */
@@ -191,6 +209,8 @@ export async function open(page: Page, path = '/', start: Start = {}) {
         'nonogram',
         'arrows',
         'password',
+        'reversi',
+        'life',
       ]),
     )
   })
@@ -342,14 +362,31 @@ export function busyGame({
   return pack(save)
 }
 
-/** A lock with this state, in a game where agents play everything that it needs. */
-export function locked(desk: Record<string, unknown> = {}): string {
+type Desks = Partial<Record<'password' | 'reversi' | 'life', Record<string, unknown>>>
+
+/** The late games in this state, with nobody at their boards but the player. */
+export function lateGames(desks: Desks): string {
   const save = sample('-guests')
   save.game.clock = NOW
   save.game.feats.got.push('reskin')
-  Object.assign(save.game.password, { alone: false, guesses: [], won: null }, desk)
+  for (const [name, desk] of Object.entries(desks)) {
+    Object.assign(save.game[name], { alone: false }, desk)
+  }
   return pack(save)
 }
+
+/** A lock with this state, in a game where agents play everything that it needs. */
+export const locked = (desk: Record<string, unknown> = {}) =>
+  lateGames({
+    password: {
+      choices: ['mines', 'tower', 'snake', 'arrows'],
+      code: ['mines', 'arrows', 'tower'],
+      guesses: [],
+      won: null,
+      helped: false,
+      ...desk,
+    },
+  })
 
 /** Without these, a tower has three pegs and disks move one at a time. */
 export const plainTower = { towerPeg: 0, towerGrip: 0 }

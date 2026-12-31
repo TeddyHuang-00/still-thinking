@@ -1,10 +1,10 @@
 import { expect } from '@playwright/test'
 import {
   almostSolved,
-  busyGame,
   calm,
   cell,
   go,
+  lateGames,
   looks,
   NOW,
   open,
@@ -128,11 +128,13 @@ for (const theme of looks)
 for (const theme of looks)
   for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
     test(`there is room for all games in the header, ${theme} ${path}`, async ({ page }) => {
-      await open(page, `${path}?theme=${theme}`, { save: busyGame(), copied: true })
-      // The copy in a file has a button of its own.
+      await open(page, `${path}?theme=${theme}`, {
+        save: lateGames({ password: {}, reversi: {}, life: {} }),
+        copied: true,
+      })
       await expect(page.getByRole('button', { name: /mine\.txt/ })).toBeVisible()
       const problems: string[] = []
-      for (const which of [0, 4, 7]) {
+      for (const which of [8, 9, 10]) {
         await page.locator('nav button:not(.help)').nth(which).click()
         for (const width of [320, 390, 768, 1100, 1440, 1920]) {
           await page.setViewportSize({ width, height: 900 })

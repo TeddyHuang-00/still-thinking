@@ -4,6 +4,7 @@ import {
   calm,
   cell,
   go,
+  lateGames,
   loadSave,
   open,
   openMenu,
@@ -162,6 +163,28 @@ test('swiping slides 2048 tiles without scrolling the page', async ({ page }) =>
   ])
   await expect.poll(rows).not.toEqual(before)
   expect(await page.evaluate(() => scrollY)).toBe(0)
+})
+
+test('discs and cells take a tap each', async ({ page }) => {
+  await open(page)
+  const nothing = '.'.repeat(18 * 18)
+  const discs = `${'.'.repeat(14)}ox....xo${'.'.repeat(14)}`
+  await loadSave(
+    page,
+    lateGames({
+      reversi: { board: { discs, width: 6, turn: 'you', latest: null, passed: false } },
+      life: { seeds: nothing, origin: nothing, run: null },
+    }),
+  )
+  await go(page, 'Reversi')
+  await cell(page, 13).tap()
+  await expect(cell(page, 14)).toHaveAccessibleName('Row 3, column 3, your disc')
+  await go(page, 'Life')
+  await page.getByRole('radio', { name: 'Hanoi' }).tap()
+  await cell(page, 8 * 18 + 8).tap()
+  await expect(cell(page, 8 * 18 + 8)).toHaveAccessibleName(/a cell of Hanoi/)
+  await page.getByRole('button', { name: 'Let them live' }).tap()
+  await expect(page.getByRole('status').first()).toHaveText('Step 0 of 100, 1 alive')
 })
 
 test('holding crosses out a square of a picture', async ({ page }) => {

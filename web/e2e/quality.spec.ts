@@ -1,10 +1,11 @@
 import { gzipSync } from 'node:zlib'
-import { expect } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import {
   busyGame,
   cell,
   faults,
   go,
+  lateGames,
   loadSave,
   looks,
   open,
@@ -21,6 +22,7 @@ import {
 import { Traffic } from './world'
 import { sheets } from '../src/ui/feats'
 
+const late = ['Password', 'Reversi', 'Life']
 const pages = [
   'Minesweeper',
   '2048',
@@ -59,6 +61,14 @@ const study = {
   nonogramRoller: 1,
 }
 
+async function checkAll(page: Page, names: string[]) {
+  for (const name of names) {
+    await go(page, name)
+    await expect(page.locator('main h2').first()).toBeVisible()
+    expect(await faults(page), name).toEqual([])
+  }
+}
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`has no accessibility faults, ${colorScheme}`, async ({ page, isMobile }) => {
     await page.emulateMedia({ colorScheme })
@@ -70,11 +80,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(await faults(page), 'cards').toEqual([])
     await page.getByRole('button', { name: 'Let’s play' }).click()
     await loadSave(page, busyGame({ owned: { plug: 1, surge: 1, ...study } }))
-    for (const name of pages) {
-      await go(page, name)
-      await expect(page.locator('main h2').first()).toBeVisible()
-      expect(await faults(page), name).toEqual([])
-    }
+    await checkAll(page, pages)
+    await loadSave(page, lateGames({ password: {}, reversi: {}, life: {} }))
+    await checkAll(page, late)
     for (const tab of tabsOf(isMobile)) {
       await openMenu(page, tab)
       if (tab === 'About') await expect(page.getByRole('heading', { name: 'Share' })).toBeVisible()
@@ -124,11 +132,9 @@ for (const [theme, colorScheme, style] of [
     }
     await open(page, `/?theme=${theme}`)
     await loadSave(page, busyGame({ owned: { plug: 1, surge: 1, ...study } }))
-    for (const name of pages) {
-      await go(page, name)
-      await expect(page.locator('main h2').first()).toBeVisible()
-      expect(await faults(page), name).toEqual([])
-    }
+    await checkAll(page, pages)
+    await loadSave(page, lateGames({ password: {}, reversi: {}, life: {} }))
+    await checkAll(page, late)
     if (!['terminal', 'crt', 'editor'].includes(theme)) return
     const line = page.getByRole('textbox', { name: 'Command line' })
     await line.fill('help')

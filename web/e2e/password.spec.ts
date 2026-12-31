@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { calm, faults, go, loadSave, locked, open, pass, stock, test } from './helpers'
+import { calm, faults, go, loadSave, locked, open, passUntil, stock, test } from './helpers'
 
 const status = (page: Page) => page.getByRole('status').first()
 const shelf = (page: Page) => page.getByRole('group', { name: 'Games', exact: true })
@@ -35,10 +35,7 @@ test('agents have to win a board for every slot', async ({ page }) => {
   // What has been tried can't be changed any more.
   await expect(shelf(page).getByRole('button', { name: 'Snake' })).toBeDisabled()
   await expect(slot(page, 0)).toHaveAccessibleName('Minesweeper, still playing. Go and help')
-  await expect(async () => {
-    await pass(page, 10)
-    await expect(guesses(page)).toHaveCount(1, { timeout: 100 })
-  }).toPass()
+  await passUntil(page, guesses(page))
   await expect(guesses(page)).toHaveAccessibleName(
     'Minesweeper, Hanoi, Arrows: 1 in the right slot, 2 in the wrong one',
   )
@@ -56,11 +53,8 @@ test('the right code opens the lock', async ({ page }) => {
   expect(await filled(page)).toEqual(['Minesweeper', 'Arrows', 'Hanoi'])
   await page.keyboard.press('Enter')
   await expect(status(page)).toHaveText('0 of 3 boards won')
-  await expect(async () => {
-    await pass(page, 10)
-    await expect(status(page)).toHaveText('Open after 1 guess. Pure skill!', { timeout: 100 })
-  }).toPass()
-  await expect(page.getByRole('heading', { name: 'Behind the lock' })).toBeVisible()
+  await passUntil(page, page.getByRole('heading', { name: 'Behind the lock' }))
+  await expect(status(page)).toHaveText('Open after 1 guess. Pure skill!')
   await expect(page.getByText('weather/0001.txt')).toBeVisible()
   expect(sand).toBeTruthy()
   await page.keyboard.press('n')
@@ -69,8 +63,7 @@ test('the right code opens the lock', async ({ page }) => {
   await expect(guesses(page)).toHaveCount(0)
 })
 
-test('keys and the mouse change what is in the slots', async ({ page }, { project }) => {
-  test.skip(project.name === 'phone', 'phones have neither')
+test('keys and the mouse change what is in the slots', async ({ page }) => {
   await openLock(page)
   // As fast as somebody who knows what they want.
   await page.keyboard.type('123')
@@ -103,14 +96,10 @@ test('a slot leads to its game, and the game back to the lock', async ({ page })
 test('a codebreaker cracks locks by itself', async ({ page }) => {
   await openLock(page)
   await page.getByRole('switch', { name: 'Codebreaker' }).click()
-  await expect(async () => {
-    await pass(page, 60)
-    await expect(page.getByText('weather/0001.txt')).toBeVisible({ timeout: 100 })
-  }).toPass()
+  await passUntil(page, page.getByText('weather/0001.txt'))
 })
 
-test('a password can be typed', async ({ page }, { project }) => {
-  test.skip(project.name === 'phone', 'nobody types that on a phone')
+test('a password can be typed', async ({ page }) => {
   await openLock(page, {}, '/?theme=terminal')
   const type = async (line: string) => {
     const prompt = page.getByRole('textbox', { name: 'Command line' })
