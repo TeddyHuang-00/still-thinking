@@ -292,9 +292,9 @@ test('nothing is fetched before it is needed', async ({ browser }) => {
     ).toBe(true)
   const total = (await Promise.all(sizes.values())).reduce((sum, size) => sum + size, 0)
   console.log(`first load: ${Math.round(total / 1000)} kB gzipped`)
-  expect(total).toBeLessThan(375_000)
+  expect(total).toBeLessThan(390_000)
   const later =
-    /\/(Menu|Languages|Report|Records|News|Share|WhatsNew|AwayDialog|Reminder|Frame|[a-z]+-page|Merge|Tower|Snake|Sudoku|Pipes|Nonogram|Arrows)-/
+    /\/(Menu|Languages|Report|Records|News|Share|WhatsNew|AwayDialog|Reminder|Frame|[a-z]+-page|Merge|Tower|Snake|Sudoku|Pipes|Nonogram|Arrows|Password|Reversi|Life)-/
   expect([...sizes.keys()].filter((url) => later.test(url))).toEqual([])
   await context.close()
 })

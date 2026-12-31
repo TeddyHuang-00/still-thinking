@@ -10,52 +10,65 @@ const old = (name = 'v1') => {
 }
 const news = (page: Page) => page.getByRole('dialog', { name: 'What’s new' })
 
+/** Every version there has been. */
+const versions = readdirSync(join(import.meta.dirname, '../src/releases'))
+  .filter((name) => /^\d+$/.test(name))
+  .map(Number)
+  .sort((a, b) => a - b)
+
+/** Turns the pages of the news and tells what is on them, from the open one to the last. */
+async function* pages(page: Page) {
+  const place = (await news(page).textContent())!.match(/(\d+) of (\d+)/)!
+  const [from, last] = [Number(place[1]), Number(place[2])]
+  for (let at = from; at <= last; at++) {
+    await expect(news(page)).toContainText(`${at} of ${last}`)
+    yield (await news(page).textContent())!
+    if (at < last) await news(page).getByRole('button', { name: 'Next' }).click()
+  }
+}
+
 test('somebody who comes back is told once what is new', async ({ page }) => {
   await open(page)
   await loadSave(page, old())
   await expect(page.getByRole('navigation').getByRole('button', { name: 'Snake' })).toBeVisible()
   await reload(page)
-  await expect(news(page)).toContainText('1 of 14')
-  const next = news(page).getByRole('button', { name: 'Next' })
-  for (let at = 1; at < 6; at++) await next.click()
-  await news(page).getByRole('button', { name: 'Try it' }).click()
+  await expect(news(page)).toContainText('1 of ')
+  const trial = news(page).getByRole('button', { name: 'Try it' })
+  for await (const words of pages(page)) if (words.includes('A toy box')) break
+  const place = (await news(page).textContent())!.match(/\d+ of \d+/)![0]
+  await trial.click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'toybox')
   // Even where the words change with the theme, the news stay where they are.
-  await expect(news(page)).toContainText('6 of 14')
+  await expect(news(page)).toContainText(place)
   await expect(page.locator('main')).toContainText('robots')
   await news(page).getByRole('button', { name: 'Change back' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'book')
-  for (let at = 6; at < 14; at++) await next.click()
+  for await (const _ of pages(page));
   await news(page).getByRole('button', { name: 'Let’s play' }).click()
   await expect(news(page)).toBeHidden()
   await reload(page)
   await expect(news(page)).toBeHidden()
 })
 
-test('a new game is told of and opens where its time has come', async ({ page }) => {
+test('news of a game are for those who have come to it', async ({ page }) => {
   await open(page)
-  await loadSave(page, old('v2-second-volume'))
-  await expect(page.getByRole('navigation').getByRole('button', { name: 'Arrows' })).toBeVisible()
-  await reload(page)
-  await expect(news(page)).toContainText('1 of 12')
-  const next = news(page).getByRole('button', { name: 'Next' })
-  for (let at = 1; at < 11; at++) await next.click()
-  await expect(news(page)).toContainText('A new game: Arrows')
-})
-
-test('nobody is told of a game that is still to come', async ({ page }) => {
-  await open(page)
-  await loadSave(page, old('v2'))
-  await expect(page.getByRole('navigation').getByRole('button', { name: 'Snake' })).toBeVisible()
-  await expect(page.getByRole('navigation').getByRole('button', { name: 'Arrows' })).toBeHidden()
-  await reload(page)
-  await expect(news(page)).toContainText('1 of 10')
-  const next = news(page).getByRole('button', { name: 'Next' })
-  for (let at = 1; at < 10; at++) {
-    await expect(news(page)).not.toContainText('Arrows')
-    await next.click()
+  for (const [save, knows] of [
+    ['v2', false],
+    ['v2-second-volume', true],
+  ] as const) {
+    await loadSave(page, old(save))
+    const arrows = page.getByRole('navigation').getByRole('button', { name: 'Arrows' })
+    await expect(arrows).toBeVisible({ visible: knows })
+    await reload(page)
+    await expect(news(page)).toContainText('1 of ')
+    const told: string[] = []
+    for await (const words of pages(page)) told.push(words)
+    expect(told.length).toBeGreaterThan(1)
+    expect(told.some((words) => words.includes('A new game: Arrows'))).toBe(knows)
+    expect(told.join()).not.toContain('A new game: Password')
+    if (!knows) expect(told.join()).not.toContain('Arrows')
+    await news(page).getByRole('button', { name: 'Let’s play' }).click()
   }
-  await expect(news(page).getByRole('button', { name: 'Let’s play' })).toBeVisible()
 })
 
 test('somebody new has nothing to catch up with', async ({ page }) => {
@@ -68,11 +81,8 @@ test('somebody new has nothing to catch up with', async ({ page }) => {
 test('the menu tells which version this is', async ({ page }) => {
   await open(page)
   await openMenu(page, 'About')
-  const versions = readdirSync(join(import.meta.dirname, '../src/releases')).filter((name) =>
-    /^\d+$/.test(name),
-  )
   // None of them may be left out.
-  expect(versions.map(Number).sort((a, b) => a - b)).toEqual(versions.map((_, at) => at + 1))
+  expect(versions).toEqual(versions.map((_, at) => at + 1))
   const about = page.getByRole('dialog')
   await expect(about.getByText(`Version ${versions.length}`, { exact: true })).toBeVisible()
   const commit = await page.locator('meta[name="commit"]').getAttribute('content')
@@ -87,6 +97,6 @@ test('the news can be read again', async ({ page }) => {
   await openMenu(page, 'About')
   await page.getByRole('button', { name: 'What’s new' }).click()
   await expect(news(page).getByRole('heading', { name: 'A much older terminal' })).toBeVisible()
-  // Two versions may well go out on the same day.
-  await expect(news(page).getByRole('heading', { level: 3 })).toHaveCount(5)
+  // Every version has some, except for the first.
+  await expect(news(page).getByRole('heading', { level: 3 })).toHaveCount(versions.length - 1)
 })
