@@ -39,6 +39,7 @@ pnpm check                 # types and formatting
 pnpm test                  # themes, languages and old saves
 pnpm exec playwright install chromium firefox   # once
 pnpm e2e                   # the whole game in real browsers
+pnpm e2e --last-failed --trace on   # again what has failed, with a record of every step
 ```
 
 ## Where things are

@@ -13,7 +13,6 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${port}`,
     timezoneId: 'UTC',
-    trace: 'retain-on-failure',
     // Tests tell the network what to do, which a cache in between wouldn't notice.
     serviceWorkers: 'block',
   },

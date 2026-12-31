@@ -39,6 +39,7 @@ pnpm check                 # 类型和格式
 pnpm test                  # 主题、语言和旧存档
 pnpm exec playwright install chromium firefox   # 只需一次
 pnpm e2e                   # 在真实的浏览器里测试整个游戏
+pnpm e2e --last-failed --trace on   # 把没通过的再跑一遍，记下每一步
 ```
 
 ## 目录

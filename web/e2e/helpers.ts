@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { deflateSync, inflateSync } from 'node:zlib'
-import AxeBuilder from '@axe-core/playwright'
 import { test as base, expect, type BrowserContext, type Page } from '@playwright/test'
+import axe, { type AxeResults } from 'axe-core'
 import { calm, enter, NOW, pass } from './world'
 
 export { calm, NOW, pass, sleep } from './world'
@@ -75,8 +75,15 @@ export async function still(page: Page) {
 /** What people who can't see well would trip over. */
 export async function faults(page: Page) {
   await still(page)
-  const { violations, passes } = await new AxeBuilder({ page }).analyze()
-  expect(passes.length, 'rules that have been checked').toBeGreaterThan(10)
+  const look = () =>
+    page.evaluate(async () => {
+      const { axe } = window as unknown as { axe?: { run?: (how: object) => Promise<AxeResults> } }
+      const found = await axe?.run?.({ resultTypes: ['violations'] })
+      return found && { violations: found.violations, checked: found.passes.length }
+    })
+  // The checker is large, and stays until the page is loaded again.
+  const { violations, checked } = (await look()) ?? (await page.evaluate(axe.source).then(look))!
+  expect(checked, 'rules that have been checked').toBeGreaterThan(10)
   return violations
 }
 
@@ -132,9 +139,45 @@ export const board = (page: Page) =>
 const decided = (page: Page) =>
   page.addInitScript(() => localStorage.setItem('still-thinking:file', '["0","1"]'))
 
+interface Start {
+  asksForFile?: boolean
+  /** The game goes on with this one, as if it had been played here before. */
+  save?: string
+  /** Whether that save has a copy in a file. */
+  copied?: boolean
+}
+
+/** Puts a save where the game will find it. */
+async function keep(page: Page, { save, copied }: Start) {
+  await page.goto('/icon.svg')
+  const text = JSON.stringify(unpack(save!))
+  await page.evaluate(
+    async ([text, copied]) => {
+      const folder = copied && (await navigator.storage.getDirectory())
+      const file = folder && (await folder.getFileHandle('mine.txt', { create: true }))
+      const request = indexedDB.open('still-thinking', 1)
+      request.onupgradeneeded = () => request.result.createObjectStore('saves')
+      await new Promise((resolve, reject) => {
+        request.onsuccess = resolve
+        request.onerror = () => reject(request.error)
+      })
+      const written = request.result.transaction('saves', 'readwrite')
+      written.objectStore('saves').put(text, 'current')
+      if (file) written.objectStore('saves').put(file, 'file')
+      await new Promise((resolve, reject) => {
+        written.oncomplete = resolve
+        written.onabort = () => reject(written.error)
+      })
+      request.result.close()
+    },
+    [text, copied] as const,
+  )
+}
+
 /** Opens the game as somebody who has read the picture cards before. */
-export async function open(page: Page, path = '/', { asksForFile = false } = {}) {
-  if (!asksForFile) await decided(page)
+export async function open(page: Page, path = '/', start: Start = {}) {
+  if (start.save) await keep(page, start)
+  if (!start.asksForFile) await decided(page)
   await page.addInitScript(() => {
     localStorage.setItem(
       'still-thinking:met',
@@ -150,7 +193,7 @@ export async function open(page: Page, path = '/', { asksForFile = false } = {})
   await expect(cell(page, 0)).toBeVisible()
   await calm(page)
   // Until the sticker for another look has been announced.
-  if (path.includes('theme=')) await pass(page, 6)
+  if (path.includes('theme=') && !start.save) await pass(page, 6)
 }
 
 const arrive = async (page: Page, go: () => Promise<unknown>) => {

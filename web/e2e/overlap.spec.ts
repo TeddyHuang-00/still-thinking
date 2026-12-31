@@ -5,16 +5,12 @@ import {
   calm,
   cell,
   go,
-  loadSave,
   looks,
   NOW,
   open,
-  openMenu,
   pack,
   still,
   test,
-  visit,
-  withFiles,
 } from './helpers'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -31,12 +27,7 @@ function poor() {
 for (const theme of looks)
   for (const path of ['/', '/zh/', '/de/'])
     test(`no words in the shop lie on others, ${theme} ${path}`, async ({ page }) => {
-      await open(page)
-      await loadSave(page, poor())
-      await expect(
-        page.getByRole('navigation').getByRole('button', { name: 'Sudoku' }),
-      ).toBeVisible()
-      await visit(page, `${path}?theme=${theme}`)
+      await open(page, `${path}?theme=${theme}`, { save: poor() })
       await go(page, path === '/zh/' ? '数独' : 'Sudoku')
       await expect(page.locator('.sale.dear .extra').first()).toBeVisible()
       await still(page)
@@ -64,10 +55,7 @@ for (const theme of looks)
 for (const theme of looks)
   test(`a phone shows what comes in each second, ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await open(page)
-    await loadSave(page, poor())
-    await expect(page.getByRole('navigation').getByRole('button', { name: 'Sudoku' })).toBeVisible()
-    await visit(page, `/?theme=${theme}`)
+    await open(page, `/?theme=${theme}`, { save: poor() })
     const rates = page.locator('dd:has([data-stock]) small', { hasText: '/s' })
     await expect(rates.first()).toBeVisible()
     await still(page)
@@ -77,12 +65,7 @@ for (const theme of looks)
 for (const theme of looks)
   for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
     test(`no page is wider than its window, ${theme} ${path}`, async ({ page }) => {
-      await open(page)
-      await loadSave(page, poor())
-      await expect(
-        page.getByRole('navigation').getByRole('button', { name: 'Sudoku' }),
-      ).toBeVisible()
-      await visit(page, `${path}?theme=${theme}`)
+      await open(page, `${path}?theme=${theme}`, { save: poor() })
       const wide: string[] = []
       for (const which of ['last', 'first']) {
         const pages = page.locator('nav button:not(.help):visible')
@@ -102,17 +85,8 @@ for (const theme of looks)
 for (const theme of looks)
   for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
     test(`there is room for all games in the header, ${theme} ${path}`, async ({ page }) => {
-      await withFiles(page)
-      await open(page)
-      await loadSave(page, busyGame())
-      await expect(
-        page.getByRole('navigation').getByRole('button', { name: 'Arrows' }),
-      ).toBeVisible()
+      await open(page, `${path}?theme=${theme}`, { save: busyGame(), copied: true })
       // The copy in a file has a button of its own.
-      await openMenu(page, 'Save')
-      await page.getByRole('button', { name: 'Keep a copy in a file' }).click()
-      await expect(page.getByText('Copied to mine.txt')).toBeVisible()
-      await visit(page, `${path}?theme=${theme}`)
       await expect(page.getByRole('button', { name: /mine\.txt/ })).toBeVisible()
       const problems: string[] = []
       for (const which of [0, 4, 7]) {
@@ -148,8 +122,7 @@ for (const theme of looks)
 for (const theme of looks)
   test(`what a win pays rises behind the header, ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 420 })
-    await open(page, `/?theme=${theme}`)
-    await loadSave(page, almostSolved())
+    await open(page, `/?theme=${theme}`, { save: almostSolved() })
     await expect(cell(page, 63)).toBeVisible()
     await cell(page, 63).click()
     await expect(page.locator('[data-gain]')).toBeAttached()

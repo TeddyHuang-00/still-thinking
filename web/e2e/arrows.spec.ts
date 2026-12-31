@@ -1,6 +1,17 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
-import { busyGame, calm, go, loadSave, open, pack, still, stock, test, unpack } from './helpers'
+import {
+  busyGame,
+  calm,
+  faults,
+  go,
+  loadSave,
+  open,
+  pack,
+  still,
+  stock,
+  test,
+  unpack,
+} from './helpers'
 
 const status = (page: Page) => page.getByRole('status').first()
 const left = (page: Page) => page.locator('[data-arrow]:not([aria-hidden])').count()
@@ -122,7 +133,7 @@ test('a hook is written with cards and works in another game', async ({ page }) 
   await hook(page, 1).getByRole('combobox', { name: 'What to do' }).selectOption('work')
   await hook(page, 1).getByRole('combobox', { name: 'Game' }).last().selectOption('2048')
   await expect(hook(page, 1)).toContainText('of work at once')
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  expect(await faults(page)).toEqual([])
   await clear(page)
   await expect(hook(page, 1)).toContainText('rests for')
 

@@ -315,14 +315,22 @@ export async function enter(
 export class Traffic {
   #open = new Set<PageRequest>()
   #asked = 0
+  /** Whether anything has been asked for or has arrived since a page was at rest. */
+  #stirred = true
 
   constructor(context: BrowserContext) {
-    context.on('request', (request) => {
-      this.#asked++
-      this.#open.add(request)
-    })
-    context.on('requestfinished', (request) => this.#open.delete(request))
-    context.on('requestfailed', (request) => this.#open.delete(request))
+    const listen = (event: 'request' | 'requestfinished' | 'requestfailed') =>
+      context.on(event as 'request', (request) => {
+        if (request.url().endsWith('?rest')) return
+        this.#stirred = true
+        if (event === 'request') {
+          this.#asked++
+          this.#open.add(request)
+        } else this.#open.delete(request)
+      })
+    listen('request')
+    listen('requestfinished')
+    listen('requestfailed')
   }
 
   /**
@@ -330,8 +338,9 @@ export class Traffic {
    * may hold back some files itself.
    */
   async rest(page: Page, but?: RegExp) {
-    // Between two parts that arrive one after the other, a page seems to want nothing.
-    for (let quiet = 0; quiet < 2;) {
+    // Between two parts that arrive one after the other, a page seems to want nothing. So it
+    // takes a second look, unless nothing can have arrived since the last time.
+    for (let quiet = this.#stirred ? 0 : 1; quiet < 2;) {
       const before = this.#asked
       await page.evaluate(async () => {
         // Not every page is in this world.
@@ -342,10 +351,10 @@ export class Traffic {
       const last = page.waitForEvent('requestfinished', (it) => it.url().endsWith('?rest'))
       await page.evaluate(() => fetch('/icon.svg?rest').then((response) => response.text()))
       await last
-      this.#asked--
       const left = [...this.#open].filter((request) => !but?.test(request.url()))
       quiet = before === this.#asked && left.length === 0 ? quiet + 1 : 0
     }
+    this.#stirred = false
   }
 }
 

@@ -144,11 +144,21 @@ jobs:
         with:
           name: site
           path: web/dist
-      - run: pnpm e2e --shard=${{ matrix.part }}/${{ strategy.job-total }}
-        env:
+      # Dealt out like cards, because tests that take long stand next to each other.
+      - id: tests
+        shell: bash
+        run: |
+          pnpm exec playwright test --list | grep '›' |
+            awk 'NR % ${{ strategy.job-total }} == ${{ strategy.job-index }}' > tests.txt
+          pnpm e2e --test-list=tests.txt --workers=4
+        env: &browsers
           BUILT: 1
           # Firefox insists on a home of its own.
           HOME: /root
+      # Whatever fails here fails every time. Only then, it is worth recording how.
+      - if: failure() && steps.tests.outcome == 'failure'
+        run: pnpm e2e --last-failed --trace=on
+        env: *browsers
       - uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:
