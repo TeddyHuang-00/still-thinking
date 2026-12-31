@@ -424,7 +424,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesSnug: {
     name: 'Plug and play',
     effect: () => 'Junto al agua, lo que encaja de una sola forma gira solo',
-    tip: 'Lleva agua hasta una pieza. Si solo encaja de una forma, gira sola, y quizá también la siguiente.',
+    tip: 'Lleva agua hasta una pieza. Si solo encaja de una forma, gira sola, y quizá también la siguiente. La última que has girado tú no se discute.',
   },
   pipesWorks: {
     name: 'Redes más grandes',

@@ -425,7 +425,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesSnug: {
     name: 'Plug and Play',
     effect: () => 'Neben Wasser dreht sich von selbst, was eindeutig passt',
-    tip: 'Führ Wasser an eine Kachel. Passt sie nur auf eine Art, dreht sie sich von selbst, und vielleicht auch die nächste.',
+    tip: 'Führ Wasser an eine Kachel. Passt sie nur auf eine Art, dreht sie sich von selbst, und vielleicht auch die nächste. Was du zuletzt gedreht hast, stellt niemand infrage.',
   },
   pipesWorks: {
     name: 'Größere Netze',

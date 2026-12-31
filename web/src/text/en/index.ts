@@ -426,7 +426,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesSnug: {
     name: 'Plug and play',
     effect: () => 'Tiles beside water turn themselves if they fit one way',
-    tip: 'Bring water to a tile. If it fits only one way, it turns by itself, and so may the next.',
+    tip: 'Bring water to a tile. If it fits only one way, it turns by itself, and so may the next. It never argues with the one that you turned last.',
   },
   pipesWorks: {
     name: 'Larger networks',

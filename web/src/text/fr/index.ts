@@ -430,7 +430,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesSnug: {
     name: 'Plug and play',
     effect: () => 'Près de l’eau, ce qui ne va que dans un sens tourne tout seul',
-    tip: 'Amène l’eau à une pièce. Si elle ne va que dans un sens, elle tourne toute seule, et la suivante peut-être aussi.',
+    tip: 'Amène l’eau à une pièce. Si elle ne va que dans un sens, elle tourne toute seule, et la suivante peut-être aussi. Celle que tu viens de tourner a toujours le dernier mot.',
   },
   pipesWorks: {
     name: 'Réseaux plus grands',

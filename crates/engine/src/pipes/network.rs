@@ -191,11 +191,11 @@ impl Network {
     /// one way, and goes on from there. Tiles to `keep` stay as they are. The
     /// water may come from a tile that lies wrong, so no tile turns to a way
     /// that isn't `possible`.
-    pub fn settle(&mut self, loose: &[usize], keep: Option<usize>, possible: &[Vec<Ends>]) {
+    pub fn settle(&mut self, loose: &[usize], keep: &[usize], possible: &[Vec<Ends>]) {
         loop {
             let wet = self.wet(loose);
             let turn = (0..self.tiles.len()).find_map(|cell| {
-                let free = keep != Some(cell) && !loose.contains(&cell);
+                let free = !keep.contains(&cell) && !loose.contains(&cell);
                 let fits = if free && self.is_next(cell, &wet) {
                     self.snug(cell, &wet)
                 } else {
@@ -340,7 +340,7 @@ mod tests {
             let Works { mut network, .. } = make(Grid::new(7, 9), &mut rng);
             let before = network.wet(&[]).iter().filter(|&&wet| wet).count();
             let possible = network.possible();
-            network.settle(&[], None, &possible);
+            network.settle(&[], &[], &possible);
             let wet = network.wet(&[]);
             settled += wet.iter().filter(|&&wet| wet).count() - before;
             for cell in (0..63).filter(|&cell| network.is_next(cell, &wet)) {
