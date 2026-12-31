@@ -254,6 +254,7 @@ const words: Plain = {
       allOfThem: { how: '同一轮里，在七个游戏里各解开一盘。' },
       ifThisThenThat: { how: '加一条联动。' },
       rubeGoldberg: { how: '让一个信号穿过五条联动。' },
+      boomer: { how: '下黑白棋赢上一轮的机器人一盘。' },
       groundhogDay: { how: '重新开始 100 轮。' },
       plotTwist: { how: '每一种怪脾气，都带着它完成一代。' },
       fridayDeploy: { how: '在星期五开始新的一轮。' },

@@ -81,6 +81,11 @@ export const sheets: Sheet[] = [
     ],
   },
   {
+    colour: 'merge',
+    from: 'password',
+    feats: ['correctHorse', 'hunter2', 'boomer', 'move37', 'itsAlive', 'glider'],
+  },
+  {
     colour: 'text',
     from: 'next',
     feats: ['avogadro', 'snap', 'monaLisa', 'groundhogDay', 'plotTwist', 'singularity'],

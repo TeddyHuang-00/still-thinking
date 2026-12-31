@@ -70,7 +70,11 @@
 <!-- Everything can be done from the squares and the buttons below them, too. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="fit" {onclick}>
-  <div class={['bed', { placing, full }]} style:--columns={width} style:--plot={view.plot}>
+  <div
+    class={['bed', { placing, full, open: view.isOpen }]}
+    style:--columns={width}
+    style:--plot={view.plot}
+  >
     <div class="window">
       <div
         bind:this={grid}
@@ -121,6 +125,11 @@
     margin-inline: auto;
     border: var(--frame-width) solid var(--outline);
     background: var(--surface);
+  }
+
+  /* Nothing stops anybody here. */
+  .open {
+    border-style: dashed;
   }
 
   .window {

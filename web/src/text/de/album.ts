@@ -369,6 +369,43 @@ const stamps: Record<Feat, Stamp> = {
     quip: 'Und das alles, um ein Upgrade zu kaufen.',
   },
 
+  correctHorse: {
+    face: '****',
+    name: 'Sesam, öffne dich',
+    how: 'Knack ein Passwort.',
+    quip: 'Sesam bestreitet, etwas damit zu tun zu haben.',
+  },
+  hunter2: {
+    face: '*******',
+    name: 'hunter2',
+    how: 'Knack eins ohne Hilfe und nicht über Par.',
+    quip: 'Keine Sorge, wir sehen nur *******.',
+  },
+  boomer: {
+    face: 'v1',
+    name: 'OK, Boomer',
+    how: 'Gewinn ein Brett Reversi gegen deine letzte Version.',
+    quip: 'Zu ihrer Zeit war Sand noch etwas wert.',
+  },
+  move37: {
+    face: '37',
+    name: 'Zug 37',
+    how: 'Dreh mit einem einzigen eigenen Zug mindestens zehn Steine um.',
+    quip: 'Die Kommentatoren hielten ihn für einen Fehler.',
+  },
+  itsAlive: {
+    face: 'B3/S23',
+    name: 'Es lebt!',
+    how: 'Hab nach 100 Schritten noch mindestens eine lebende Zelle.',
+    quip: 'Und fragt schon nach dem Urlaubsanspruch.',
+  },
+  glider: {
+    face: 'c/4',
+    name: 'Gleiter',
+    how: 'Lass einen Gleiter fliegen, und sonst nichts.',
+    quip: 'Er wollte hoch hinaus. Dann kam der Zaun.',
+  },
+
   avogadro: {
     face: 'mol',
     name: 'Avogadro-Zahl',
@@ -627,6 +664,10 @@ const words: Album = {
       perk: 'Nach einer Stunde Pause arbeiten Agenten zehn Minuten lang doppelt so schnell.',
     },
     { name: 'Verkabelt', perk: 'Hooks ruhen nur noch halb so lange.' },
+    {
+      name: 'Tag der offenen Tür',
+      perk: 'Leben hat keinen Zaun mehr. Wer auf einer Seite hinausgeht, kommt auf der anderen zurück.',
+    },
     { name: 'Immer noch da', perk: 'Alles bringt ×7.' },
   ],
   earned: 'Neuer Sticker',
@@ -671,6 +712,10 @@ const words: Album = {
     bitten: (bites) => (bites === 1 ? '1 Bissen' : `${count(bites)} Bissen`),
     signal: 'Längstes Signal',
     passed: (hooks) => (hooks === 1 ? '1 Hook' : `${count(hooks)} Hooks`),
+    cracked: 'Geknackte Passwörter',
+    outplayed: 'Gewonnene Bretter in Reversi',
+    of: (won, played) => `${count(won)} von ${count(played)}`,
+    alive: 'Meiste lebende Zellen am Ende',
     quickest: 'Schnellste Version',
     first: 'Versionen',
     editions: 'Versionen dieser Generation',

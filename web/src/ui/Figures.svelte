@@ -53,6 +53,11 @@
     ...(records.bests.tile > 0 ? [[words.tile, String(2 ** records.bests.tile)]] : []),
     ...(records.bests.bites > 0 ? [[words.bites, words.bitten(records.bests.bites)]] : []),
     ...(records.bests.signal > 0 ? [[words.signal, words.passed(records.bests.signal)]] : []),
+    ...(records.bests.cracked > 0 ? [[words.cracked, count(records.bests.cracked)]] : []),
+    ...(records.bests.rematches > 0
+      ? [[words.outplayed, words.of(records.bests.outplayed, records.bests.rematches)]]
+      : []),
+    ...(records.bests.alive > 0 ? [[words.alive, count(records.bests.alive)]] : []),
     ...(records.quickest === null ? [] : [[words.quickest, duration(records.quickest!)]]),
   ])
 </script>

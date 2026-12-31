@@ -258,6 +258,7 @@ const words: Plain = {
       speedrun: { how: '라운드를 10분 안에 끝내기.' },
       allOfThem: { how: '한 라운드에서 게임 7개 풀기.' },
       ifThisThenThat: { how: '약속 정하기.' },
+      boomer: { how: '리버시에서 지난 라운드 로봇 이기기.' },
       groundhogDay: { how: '새 라운드를 100번 시작하기.' },
       plotTwist: { how: '모든 별난 점으로 세대 끝내기.' },
       fridayDeploy: { how: '금요일에 새 라운드 시작하기.' },

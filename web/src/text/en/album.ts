@@ -383,6 +383,43 @@ const stamps: Record<Feat, Stamp> = {
     quip: 'All that to buy an upgrade.',
   },
 
+  correctHorse: {
+    face: '****',
+    name: 'Correct horse',
+    how: 'Crack a password.',
+    quip: 'Battery and staple are still at large.',
+  },
+  hunter2: {
+    face: '*******',
+    name: 'hunter2',
+    how: 'Crack one without help and within par.',
+    quip: 'All we can see is *******.',
+  },
+  boomer: {
+    face: 'v1',
+    name: 'OK, boomer',
+    how: 'Win a board of Reversi against your last version.',
+    quip: 'It says that sand used to be worth something.',
+  },
+  move37: {
+    face: '37',
+    name: 'Move 37',
+    how: 'Turn over at least ten discs with a single move of your own.',
+    quip: 'The commentators thought it was a mistake.',
+  },
+  itsAlive: {
+    face: 'B3/S23',
+    name: 'It’s alive!',
+    how: 'Have at least one cell alive after 100 steps.',
+    quip: 'It has already asked about its holidays.',
+  },
+  glider: {
+    face: 'c/4',
+    name: 'Glider',
+    how: 'Let a glider fly, and nothing else.',
+    quip: 'It was going places. Then there was a fence.',
+  },
+
   avogadro: {
     face: 'mol',
     name: 'Avogadro’s number',
@@ -647,6 +684,10 @@ const words = {
       perk: 'After an hour away, agents work twice as fast for ten minutes.',
     },
     { name: 'Wired up', perk: 'Hooks need only half the rest.' },
+    {
+      name: 'Open house',
+      perk: 'Life has no fence any more. Whoever leaves on one side comes back on the other.',
+    },
     { name: 'Still here', perk: 'Everything pays ×7.' },
   ],
   earned: 'New sticker',
@@ -691,6 +732,10 @@ const words = {
     bitten: (bites: number) => (bites === 1 ? '1 bite' : `${count(bites)} bites`),
     signal: 'Longest signal',
     passed: (hooks: number) => (hooks === 1 ? '1 hook' : `${count(hooks)} hooks`),
+    cracked: 'Passwords cracked',
+    outplayed: 'Reversi boards won',
+    of: (won: number, played: number) => `${count(won)} of ${count(played)}`,
+    alive: 'Most cells alive at the end',
     quickest: 'Quickest version',
     /** Until there is another generation. */
     first: 'Versions',

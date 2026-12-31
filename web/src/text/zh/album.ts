@@ -374,6 +374,43 @@ const stamps: Record<Feat, Stamp> = {
     quip: '费这么大劲，就为了买个升级。',
   },
 
+  correctHorse: {
+    face: '****',
+    name: '芝麻开门',
+    how: '破解一个密码。',
+    quip: '芝麻：关我什么事？',
+  },
+  hunter2: {
+    face: '*******',
+    name: '仅自己可见',
+    how: '单干破解一个密码，猜的次数不超过标准。',
+    quip: '放心，我们这边只看得到 *******。',
+  },
+  boomer: {
+    face: 'v1',
+    name: '后浪',
+    how: '下黑白棋赢上一个版本一盘。',
+    quip: '前浪说，当年的沙子可值钱了。',
+  },
+  move37: {
+    face: '37',
+    name: '第 37 手',
+    how: '亲自走一步，一次至少翻十枚棋子。',
+    quip: '解说员都以为是失误。',
+  },
+  itsAlive: {
+    face: 'B3/S23',
+    name: '它活了！',
+    how: '100 步之后，至少还活着一个细胞。',
+    quip: '它已经在问年假怎么算了。',
+  },
+  glider: {
+    face: 'c/4',
+    name: '滑翔机',
+    how: '放飞一架滑翔机，别的什么都不放。',
+    quip: '本来前途无量，可惜前面有围栏。',
+  },
+
   avogadro: {
     face: 'mol',
     name: '阿伏伽德罗',
@@ -633,6 +670,7 @@ const words: Album = {
     { name: '未定义行为', perk: '每赢七盘，来一次短超频。' },
     { name: '薪火相传', perk: '离开一小时后回来，智能体十分钟内速度翻倍。' },
     { name: '连锁反应', perk: '钩子只用歇一半时间。' },
+    { name: '不速之客', perk: '生命游戏的围栏拆了：从这边出去，就从那边回来。' },
     { name: '还在', perk: '一切收益 ×7。' },
   ],
   earned: '新贴纸',
@@ -677,6 +715,10 @@ const words: Album = {
     bitten: (bites) => `${count(bites)} 口`,
     signal: '最长的信号',
     passed: (hooks) => `${count(hooks)} 个钩子`,
+    cracked: '破解过的密码',
+    outplayed: '黑白棋赢过的盘数',
+    of: (won, played) => `${count(played)} 盘里赢了 ${count(won)} 盘`,
+    alive: '最后活着最多的细胞数',
     quickest: '最快的版本',
     first: '历次版本',
     editions: '这一代的各个版本',

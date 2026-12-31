@@ -374,6 +374,43 @@ const stamps: Record<Feat, Stamp> = {
     quip: 'Todo eso para comprar una mejora.',
   },
 
+  correctHorse: {
+    face: '****',
+    name: 'Ábrete, sésamo',
+    how: 'Descifra una contraseña.',
+    quip: 'El sésamo niega cualquier relación con los hechos.',
+  },
+  hunter2: {
+    face: '*******',
+    name: 'hunter2',
+    how: 'Descifra una sin ayuda y sin pasarte del par.',
+    quip: 'Sin miedo: nosotros solo vemos *******.',
+  },
+  boomer: {
+    face: 'v1',
+    name: 'OK, boomer',
+    how: 'Gana un tablero de Reversi a tu última versión.',
+    quip: 'Dice que en sus tiempos la arena valía algo.',
+  },
+  move37: {
+    face: '37',
+    name: 'Jugada 37',
+    how: 'Gira al menos diez fichas con una sola jugada tuya.',
+    quip: 'Los comentaristas creyeron que era un error.',
+  },
+  itsAlive: {
+    face: 'B3/S23',
+    name: '¡Está viva!',
+    how: 'Ten al menos una célula viva tras 100 pasos.',
+    quip: 'Ya ha preguntado por las vacaciones.',
+  },
+  glider: {
+    face: 'c/4',
+    name: 'Planeador',
+    how: 'Echa a volar un planeador, y nada más.',
+    quip: 'Iba a llegar lejos. Pero llegó la valla.',
+  },
+
   avogadro: {
     face: 'mol',
     name: 'Número de Avogadro',
@@ -631,6 +668,10 @@ const words: Album = {
       perk: 'Tras una hora fuera, los agentes trabajan el doble de rápido durante diez minutos.',
     },
     { name: 'Todo cableado', perk: 'Los ganchos descansan la mitad.' },
+    {
+      name: 'Puertas abiertas',
+      perk: 'Vida ya no tiene valla. Quien sale por un lado vuelve por el otro.',
+    },
     { name: 'Aún aquí', perk: 'Todo paga ×7.' },
   ],
   earned: 'Pegatina nueva',
@@ -675,6 +716,10 @@ const words: Album = {
     bitten: (bites) => (bites === 1 ? '1 bocado' : `${count(bites)} bocados`),
     signal: 'Señal más larga',
     passed: (hooks) => (hooks === 1 ? '1 gancho' : `${count(hooks)} ganchos`),
+    cracked: 'Contraseñas descifradas',
+    outplayed: 'Tableros de Reversi ganados',
+    of: (won, played) => `${count(won)} de ${count(played)}`,
+    alive: 'Más células vivas al final',
     quickest: 'Versión más rápida',
     first: 'Versiones',
     editions: 'Versiones de esta generación',

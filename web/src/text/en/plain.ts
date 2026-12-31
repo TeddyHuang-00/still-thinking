@@ -260,6 +260,7 @@ const words: Plain = {
       speedrun: { how: 'Finish a round within ten minutes.' },
       allOfThem: { how: 'Solve seven games in one round.' },
       ifThisThenThat: { how: 'Add a routine.' },
+      boomer: { how: 'Win a board of Reversi against the robots of your last round.' },
       groundhogDay: { how: 'Start 100 new rounds.' },
       plotTwist: { how: 'Finish a generation with every quirk.' },
       fridayDeploy: { how: 'Start a new round on a Friday.' },

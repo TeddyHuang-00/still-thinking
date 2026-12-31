@@ -374,6 +374,43 @@ const stamps: Record<Feat, Stamp> = {
     quip: 'これだけやって、アップグレードをひとつ買った。',
   },
 
+  correctHorse: {
+    face: '****',
+    name: '開けゴマ',
+    how: 'パスワードをひとつ破る。',
+    quip: 'ゴマは事件への関与を否定しています。',
+  },
+  hunter2: {
+    face: '*******',
+    name: 'hunter2',
+    how: '手助けなしで、標準以内の回数でパスワードを破る。',
+    quip: 'ご安心ください。こちらには ******* としか見えません。',
+  },
+  boomer: {
+    face: 'v1',
+    name: '恩返し',
+    how: 'リバーシで前のバージョンに勝つ。',
+    quip: '昔は砂にも値打ちがあった、と言っています。',
+  },
+  move37: {
+    face: '37',
+    name: '37手目',
+    how: '自分で打った一手で、10個以上裏返す。',
+    quip: '解説者はミスだと思っていました。',
+  },
+  itsAlive: {
+    face: 'B3/S23',
+    name: '生きてるぞ！',
+    how: '100ステップ後に、細胞がひとつでも生きている。',
+    quip: 'もう有給休暇のことを聞いてきました。',
+  },
+  glider: {
+    face: 'c/4',
+    name: 'グライダー',
+    how: 'グライダーだけを飛ばす。',
+    quip: '前途洋々でした。柵に出会うまでは。',
+  },
+
   avogadro: {
     face: 'mol',
     name: 'アボガドロ定数',
@@ -623,6 +660,10 @@ const words: Album = {
     { name: '未定義動作', perk: '7勝ごとに短いターボが始まる。' },
     { name: '後継者', perk: '1時間留守にすると、エージェントが10分間2倍速く働く。' },
     { name: '配線完了', perk: 'フックの休みが半分で済む。' },
+    {
+      name: '招かれざる客',
+      perk: 'ライフゲームの柵がなくなる。端から出ると、反対側から戻ってくる。',
+    },
     { name: 'まだここにいる', perk: 'すべての報酬 ×7。' },
   ],
   earned: '新しいシール',
@@ -667,6 +708,10 @@ const words: Album = {
     bitten: (bites) => `${count(bites)}口`,
     signal: '最長の信号',
     passed: (hooks) => `フック${count(hooks)}個`,
+    cracked: '破ったパスワード',
+    outplayed: 'リバーシの勝敗',
+    of: (won, played) => `${count(played)}局のうち${count(won)}勝`,
+    alive: '最後まで生き残った最多の細胞',
     quickest: '最速のバージョン',
     first: 'バージョン',
     editions: 'この世代のバージョン',

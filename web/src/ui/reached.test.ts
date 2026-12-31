@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest'
-import { games } from '../engine/games'
+import { games, guests } from '../engine/games'
 import album from '../text/en/album'
 import { sheets } from './feats'
 import type { Part } from './reached'
@@ -7,7 +7,7 @@ import type { Part } from './reached'
 vi.mock('../engine/client.svelte', () => ({ engine: {} }))
 const { isKnown, sheetsOf } = await import('./reached')
 
-const everything = new Set<Part>([...games, 'versions', 'generations', 'next'])
+const everything = new Set<Part>([...games, ...guests, 'versions', 'generations', 'next'])
 const start = new Set<Part>(['mines'])
 
 /** Words that say too much to somebody who hasn't come that far. */
@@ -19,6 +19,9 @@ const words: Partial<Record<Part, RegExp>> = {
   pipes: /pipe|bandwidth|\bturns?\b/i,
   nonogram: /nonogram|pixels?\b|memor(y|ies)|seven games/i,
   arrows: /arrow|\bhooks?\b|signal/i,
+  password: /passwords?\b|\bpar\b/i,
+  reversi: /reversi|\bdiscs?\b/i,
+  life: /\bcells?\b|\bgliders?\b/i,
   versions: /version|parameter|\bskills?\b/i,
   generations: /generation/i,
   next: /\bbugs?\b|\btraits?\b/i,

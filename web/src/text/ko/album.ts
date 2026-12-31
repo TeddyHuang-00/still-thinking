@@ -364,6 +364,43 @@ const stamps: Record<Feat, Stamp> = {
     quip: '이게 다 업그레이드 하나 사려고.',
   },
 
+  correctHorse: {
+    face: '****',
+    name: '열려라 참깨',
+    how: '비밀번호 하나 풀기.',
+    quip: '참깨는 자기랑 상관없는 일이래요.',
+  },
+  hunter2: {
+    face: '*******',
+    name: 'hunter2',
+    how: '도움 없이 기준 횟수 안에 비밀번호 풀기.',
+    quip: '안심하세요. 저희한테는 *******로만 보여요.',
+  },
+  boomer: {
+    face: 'v1',
+    name: '나 때는 말이야',
+    how: '리버시에서 지난 버전 이기기.',
+    quip: '그때는 모래도 귀했대요.',
+  },
+  move37: {
+    face: '37',
+    name: '37번째 수',
+    how: '직접 둔 한 수로 돌 10개 이상 뒤집기.',
+    quip: '해설자들은 실수인 줄 알았대요.',
+  },
+  itsAlive: {
+    face: 'B3/S23',
+    name: '살아 있다!',
+    how: '100단계 뒤에 세포가 하나라도 살아 있기.',
+    quip: '벌써 연차가 며칠인지 물어보네요.',
+  },
+  glider: {
+    face: 'c/4',
+    name: '글라이더',
+    how: '글라이더만 날려 보내기.',
+    quip: '앞날이 창창했죠. 울타리를 만나기 전까지는요.',
+  },
+
   avogadro: {
     face: 'mol',
     name: '아보가드로수',
@@ -607,6 +644,7 @@ const words: Album = {
     { name: '정의되지 않은 동작', perk: '일곱 번 이길 때마다 짧은 터보가 켜져요.' },
     { name: '다음 세대', perk: '한 시간 자리를 비우면 에이전트가 10분 동안 두 배 빨리 일해요.' },
     { name: '배선 완료', perk: '훅이 반만 쉬어도 돼요.' },
+    { name: '불청객', perk: '생명 게임의 울타리가 사라져요. 한쪽으로 나가면 반대쪽으로 돌아와요.' },
     { name: '아직 여기 있어요', perk: '모든 보상 ×7.' },
   ],
   earned: '새 스티커',
@@ -651,6 +689,10 @@ const words: Album = {
     bitten: (bites) => `${count(bites)}입`,
     signal: '가장 긴 신호',
     passed: (hooks) => `훅 ${count(hooks)}개`,
+    cracked: '푼 비밀번호',
+    outplayed: '리버시 승리',
+    of: (won, played) => `${count(played)}판 중 ${count(won)}판`,
+    alive: '끝까지 살아남은 최다 세포',
     quickest: '가장 빠른 버전',
     first: '버전',
     editions: '이번 세대의 버전',

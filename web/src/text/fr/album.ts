@@ -370,6 +370,43 @@ const stamps: Record<Feat, Stamp> = {
     quip: 'Tout ça pour acheter une amélioration.',
   },
 
+  correctHorse: {
+    face: '****',
+    name: 'Sésame, ouvre-toi',
+    how: 'Trouve un mot de passe.',
+    quip: 'Sésame nie toute implication.',
+  },
+  hunter2: {
+    face: '*******',
+    name: 'hunter2',
+    how: 'Trouve-en un sans aide et sans dépasser le par.',
+    quip: 'Pas d’inquiétude, nous ne voyons que *******.',
+  },
+  boomer: {
+    face: 'v1',
+    name: 'OK boomer',
+    how: 'Gagne un plateau de Reversi contre ta dernière version.',
+    quip: 'De son temps, le sable valait encore quelque chose.',
+  },
+  move37: {
+    face: '37',
+    name: 'Le coup 37',
+    how: 'Retourne au moins dix pions en un seul coup, joué par toi.',
+    quip: 'Les commentateurs ont cru à une erreur.',
+  },
+  itsAlive: {
+    face: 'B3/S23',
+    name: 'Elle est vivante !',
+    how: 'Garde au moins une cellule en vie après 100 étapes.',
+    quip: 'Elle a déjà demandé combien elle avait de congés.',
+  },
+  glider: {
+    face: 'c/4',
+    name: 'Planeur',
+    how: 'Fais voler un planeur, et rien d’autre.',
+    quip: 'On lui promettait un bel avenir. Puis il y a eu la clôture.',
+  },
+
   avogadro: {
     face: 'mol',
     name: 'Nombre d’Avogadro',
@@ -636,6 +673,10 @@ const words: Album = {
       perk: 'Après une heure d’absence, les agents travaillent deux fois plus vite pendant dix minutes.',
     },
     { name: 'Tout est câblé', perk: 'Les hooks se reposent deux fois moins.' },
+    {
+      name: 'Portes ouvertes',
+      perk: 'Vie n’a plus de clôture. Qui sort d’un côté revient de l’autre.',
+    },
     { name: 'Toujours là', perk: 'Tout paie ×7.' },
   ],
   earned: 'Nouvel autocollant',
@@ -680,6 +721,10 @@ const words: Album = {
     bitten: (bites) => (bites === 1 ? '1 bouchée' : `${count(bites)} bouchées`),
     signal: 'Plus long signal',
     passed: (hooks) => (hooks === 1 ? '1 hook' : `${count(hooks)} hooks`),
+    cracked: 'Mots de passe trouvés',
+    outplayed: 'Plateaux de Reversi gagnés',
+    of: (won, played) => `${count(won)} sur ${count(played)}`,
+    alive: 'Plus de cellules en vie à la fin',
     quickest: 'Version la plus rapide',
     first: 'Versions',
     editions: 'Versions de cette génération',

@@ -246,6 +246,7 @@ const words: Plain = {
       speedrun: { how: 'Finis une manche en moins de dix minutes.' },
       allOfThem: { how: 'Résous sept jeux en une manche.' },
       ifThisThenThat: { how: 'Ajoute un réflexe.' },
+      boomer: { how: 'Gagne un plateau de Reversi contre les robots de ta dernière manche.' },
       groundhogDay: { how: 'Commence 100 nouvelles manches.' },
       plotTwist: { how: 'Finis une génération avec chaque manie.' },
       fridayDeploy: { how: 'Commence une nouvelle manche un vendredi.' },
