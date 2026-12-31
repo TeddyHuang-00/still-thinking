@@ -119,11 +119,21 @@ test('what the player does to the host is seen in the chat', async ({ page }) =>
   const mine = page.locator('aside li', { has: page.getByText('You', { exact: true }) })
   await expect(mine).toHaveCount(1)
   await expect(mine).toContainText('Nice one')
-  // All of them talk to each other in the meantime.
-  const all = page.locator('aside .messages li')
-  const before = await all.count()
-  await pass(page, 40)
-  expect(await all.count()).toBeGreaterThan(before)
+})
+
+test('viewers talk to each other while nothing happens', async ({ page }) => {
+  await enter(page)
+  // The greeting is over by then.
+  await pass(page, 15)
+  const said = page.locator('aside .messages li', { has: page.locator('b:not(.times)') })
+  const newest = () => said.evaluateAll((all) => Number((all.at(-1) as HTMLElement).dataset.id))
+  const before = await newest()
+  await pass(page, 45)
+  const later = await said.evaluateAll(
+    (all, before) => all.filter((one) => Number((one as HTMLElement).dataset.id) > before).length,
+    before,
+  )
+  expect(later).toBeGreaterThan(2)
 })
 
 test('the host greets whoever comes back', async ({ page }) => {
