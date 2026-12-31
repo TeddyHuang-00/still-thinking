@@ -375,13 +375,13 @@ const stamps: Record<Feat, Stamp> = {
   },
 
   correctHorse: {
-    face: '****',
+    face: '1234',
     name: '芝麻开门',
     how: '破解一个密码。',
     quip: '芝麻：关我什么事？',
   },
   hunter2: {
-    face: '*******',
+    face: '***',
     name: '仅自己可见',
     how: '单干破解一个密码，猜的次数不超过标准。',
     quip: '放心，我们这边只看得到 *******。',
@@ -399,7 +399,7 @@ const stamps: Record<Feat, Stamp> = {
     quip: '解说员都以为是失误。',
   },
   itsAlive: {
-    face: 'B3/S23',
+    face: '23/3',
     name: '它活了！',
     how: '100 步之后，至少还活着一个细胞。',
     quip: '它已经在问年假怎么算了。',

@@ -365,13 +365,13 @@ const stamps: Record<Feat, Stamp> = {
   },
 
   correctHorse: {
-    face: '****',
+    face: '1234',
     name: '열려라 참깨',
     how: '비밀번호 하나 풀기.',
     quip: '참깨는 자기랑 상관없는 일이래요.',
   },
   hunter2: {
-    face: '*******',
+    face: '***',
     name: 'hunter2',
     how: '도움 없이 기준 횟수 안에 비밀번호 풀기.',
     quip: '안심하세요. 저희한테는 *******로만 보여요.',
@@ -389,7 +389,7 @@ const stamps: Record<Feat, Stamp> = {
     quip: '해설자들은 실수인 줄 알았대요.',
   },
   itsAlive: {
-    face: 'B3/S23',
+    face: '23/3',
     name: '살아 있다!',
     how: '100단계 뒤에 세포가 하나라도 살아 있기.',
     quip: '벌써 연차가 며칠인지 물어보네요.',

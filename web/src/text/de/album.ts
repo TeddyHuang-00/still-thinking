@@ -370,13 +370,13 @@ const stamps: Record<Feat, Stamp> = {
   },
 
   correctHorse: {
-    face: '****',
+    face: '1234',
     name: 'Sesam, öffne dich',
     how: 'Knack ein Passwort.',
     quip: 'Sesam bestreitet, etwas damit zu tun zu haben.',
   },
   hunter2: {
-    face: '*******',
+    face: '***',
     name: 'hunter2',
     how: 'Knack eins ohne Hilfe und nicht über Par.',
     quip: 'Keine Sorge, wir sehen nur *******.',
@@ -394,7 +394,7 @@ const stamps: Record<Feat, Stamp> = {
     quip: 'Die Kommentatoren hielten ihn für einen Fehler.',
   },
   itsAlive: {
-    face: 'B3/S23',
+    face: '23/3',
     name: 'Es lebt!',
     how: 'Hab nach 100 Schritten noch mindestens eine lebende Zelle.',
     quip: 'Und fragt schon nach dem Urlaubsanspruch.',
