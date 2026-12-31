@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { calm, faults, go, loadSave, locked, open, passUntil, stock, test } from './helpers'
+import { calm, faults, go, loadSave, locked, open, passUntil, test } from './helpers'
 
 const status = (page: Page) => page.getByRole('status').first()
 const shelf = (page: Page) => page.getByRole('group', { name: 'Games', exact: true })
@@ -46,7 +46,6 @@ test('agents have to win a board for every slot', async ({ page }) => {
 
 test('the right code opens the lock', async ({ page }) => {
   await openLock(page)
-  const sand = await stock(page, 'ore').textContent()
   await page.keyboard.press('1')
   await page.keyboard.press('4')
   await page.keyboard.press('2')
@@ -56,7 +55,9 @@ test('the right code opens the lock', async ({ page }) => {
   await passUntil(page, page.getByRole('heading', { name: 'Behind the lock' }))
   await expect(status(page)).toHaveText('Open after 1 guess. Pure skill!')
   await expect(page.getByText('weather/0001.txt')).toBeVisible()
-  expect(sand).toBeTruthy()
+  // Something from each of its games.
+  const prize = page.locator('div', { has: page.locator('> h3', { hasText: 'Behind the lock' }) })
+  await expect(prize.getByRole('term')).toHaveText(['Sand', 'Chips', 'Signals'])
   await page.keyboard.press('n')
   await expect(page.getByRole('heading', { name: 'Archive #2' })).toBeVisible()
   expect(new Set(await filled(page))).toEqual(new Set(['empty']))
