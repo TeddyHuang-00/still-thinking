@@ -247,14 +247,12 @@ const words: Later = {
         ? `ちがうゲームを${slots}つ、1枠に1つずつ選びましょう`
         : `あと${empty}つ選びましょう`,
     ready: 'これかもしれません。試してみましょう！',
-    waiting: (games) =>
-      games.length > 2
-        ? `あと${games.length}つのゲームの一勝待ち`
-        : `${games.join('と')}の一勝待ち`,
+    waiting: (left) =>
+      left === 0 ? '全勝です。さて、錠の返事は？' : `あと${left}勝。盤面を開けば手伝えます`,
     answer: (right, near) =>
       right + near === 0
         ? 'どれも入っていません。それも手がかりです。'
-        : `場所も正解が${right}つ、場所ちがいが${near}つ`,
+        : `枠まで正解が${right}つ、枠ちがいが${near}つ`,
     takes: (slots) => `ちがうゲームが${slots}個いります。`,
     tried: 'それはもう試しました。',
     opened: (guesses) =>
@@ -267,20 +265,20 @@ const words: Later = {
     sticky: (number, game) => `枠${number}：${game}、と付箋にある`,
     out: (game, slot) => `${game}、枠${slot}ではない`,
     empty: '空',
-    help: (game) => `${game}、まだ対戦中。手伝いに行く`,
+    help: (game) => `${game}、まだ勝ちなし。盤面を開く`,
     won: (game) => `${game}、勝利`,
     shelf: 'ゲーム',
     past: 'これまでの予想',
-    guess: (games, right, near) => `${games.join('、')}：場所も正解${right}、場所ちがい${near}`,
-    legend: { right: '場所も正解', near: '場所がちがう' },
+    guess: (games, right, near) => `${games.join('、')}：枠まで正解${right}、枠ちがい${near}`,
+    legend: { right: '枠まで正解', near: '枠ちがい' },
     fill: '自動入力',
     left: (codes) => ({
       label: `残り${count(codes)}通り`,
-      about: 'これまでに錠が言ったことと合う並びの数です。そのうちの1つが正解です。',
+      about: '錠のこれまでの返事と食いちがわない並びの数です。そのうちの1つが正解です。',
     }),
     inside: (moves) => ({
       label: `錠の中：${count(moves)}手`,
-      about: '次の一回で開けば、そのゲームのエージェントがそれぞれ、これだけの手を一気に進めます。',
+      about: '次の一回で開けば、並んだゲームのどのエージェントも、これだけの手を一気に進めます。',
     }),
     breaker: '解読係',
     skills: {
@@ -298,7 +296,9 @@ const words: Later = {
     },
     behind: '錠の中身',
     wants: {
-      playing: 'パスワードがこの盤面を待っています',
+      win: 'パスワードが、ここでの一勝を待っています',
+      merge: 'パスワードが、256以上のタイルを待っています',
+      snake: (bites) => `パスワードが、あと${bites}口を待っています`,
       won: 'ここの一勝はパスワードに届きました',
       idle: 'パスワードはここに用がありません',
     },
@@ -330,7 +330,7 @@ const words: Later = {
     },
     opponent: '対戦相手',
     tally: (won, played) => `${count(played)}局のうち${count(won)}勝`,
-    worth: '石1個で、その1秒ぶんの稼ぎ',
+    worth: '石1個が、相手の1秒ぶんの稼ぎ',
     about: '勝てば、盤上の石がすべて自分のものとして数えられます。',
     prize: (version) => `バージョン${version}から受け取ったもの`,
   },
@@ -344,14 +344,14 @@ const words: Later = {
     stop: '止める',
     edit: '最初に戻る',
     clear: '片づける',
-    again: '前回の勝者',
+    again: '勤務中の組',
     hire: 'こちらを採用',
     cell: (game) => `${game}の細胞`,
     empties: '空き',
     colours: '次に置く細胞の色',
     gardener: {
       label: '庭師',
-      about: '前回の勝者をもとに、細胞を1、2個動かすか足すかして、あとは祈ります。',
+      about: '勤務中の組をもとに、細胞を1、2個動かすか足すかして、あとは祈ります。',
     },
     seeds: (cells, more) => ({
       label: `細胞：${cells}個`,

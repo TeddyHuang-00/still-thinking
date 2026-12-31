@@ -721,9 +721,9 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   lifeMemory: {
     name: 'Saatgutbank',
-    effect: () => 'Holt zurück, woraus die letzten Sieger gewachsen sind',
+    effect: () => 'Holt zurück, woraus die aktuelle Truppe gewachsen ist',
     tip: (at) =>
-      `Der Knopf ${at} setzt die letzten Sieger wieder an ihren Anfang. Versetz eine Zelle, und der ganze Ruhm gehört dir.`,
+      `Der Knopf ${at} setzt die aktuelle Truppe wieder an ihren Anfang. Versetz eine Zelle, und der ganze Ruhm gehört dir.`,
     key: 'L',
   },
   lifePace: {
@@ -734,7 +734,7 @@ const upgrades: Record<Upgrade, Sold> = {
   lifeHelper: {
     name: 'Gärtner',
     effect: () => 'Probiert von allein immer neue Zellen aus',
-    tip: 'Er nimmt die letzten Sieger, versetzt oder ergänzt ein, zwei Zellen und hofft. Egal, wo du bist, er hofft weiter.',
+    tip: 'Er nimmt die aktuelle Truppe, versetzt oder ergänzt ein, zwei Zellen und hofft. Egal, wo du bist, er hofft weiter.',
   },
 }
 
@@ -1023,14 +1023,14 @@ const words: Text = {
     },
     password: {
       cards: [
-        'In diesem Schloss steckt eine Reihenfolge von Spielen, keins davon doppelt. Errate sie, und ihre Agenten erledigen auf einen Schlag einen Berg Arbeit.',
-        'Wähl für jeden Platz ein Spiel und probier es aus. Erst muss jedes davon ein Feld gewinnen. Das machen deine Agenten, oder du hilfst mit.',
+        'Das Passwort ist eine Reihenfolge von Spielen, keins davon doppelt. Errate sie, und ihre Agenten erledigen auf einen Schlag einen Berg Arbeit.',
+        'Wähl für jeden Platz ein Spiel und probier es aus. Jetzt muss jedes davon einmal gewinnen. Überall ist ein Agent dran, aber du darfst ein Feld öffnen und ihm zuvorkommen.',
         'Dann sagt das Schloss, wie viele am richtigen Platz sind und wie viele an einen anderen gehören. Welche das sind, sagt es nicht. Es ist da eher verschlossen.',
       ],
       mouse: [
         ['Klick', 'erst einen Platz wählen, dann ein Spiel'],
         ['Ziehen', 'ein Spiel verschieben'],
-        ['Klick auf ein Feld', 'hingehen und helfen'],
+        ['Klick auf ein Feld', 'öffnen und selbst gewinnen'],
       ],
       keys: [
         ['1–8', 'ein Spiel einsetzen'],
@@ -1039,7 +1039,7 @@ const words: Text = {
       ],
       touch: [
         ['Tippen', 'erst einen Platz wählen, dann ein Spiel'],
-        ['Auf ein Feld tippen', 'hingehen und helfen'],
+        ['Auf ein Feld tippen', 'öffnen und selbst gewinnen'],
       ],
     },
     reversi: {
@@ -1062,7 +1062,7 @@ const words: Text = {
     life: {
       cards: [
         'Setz ein paar Zellen. Jede hat die Farbe eines Spiels.',
-        'Mit zwei oder drei Nachbarn lebt eine Zelle weiter. Mit genau drei entsteht auf einem leeren Platz eine neue.',
+        'Mit zwei oder drei Nachbarn lebt eine Zelle weiter. Mit weniger geht sie ein, mit mehr wird es ihr zu eng. Mit genau drei entsteht auf einem leeren Platz eine neue.',
         'Wer nach 100 Schritten noch lebt, geht zur Arbeit und hilft den Agenten seines Spiels.',
       ],
       mouse: [['Klick', 'eine Zelle setzen oder wegnehmen']],

@@ -145,7 +145,7 @@ test('fewer survivors have to be hired by hand', async ({ page }) => {
   await expect(crew(page)).toContainText('Most that ever lived: 20')
 })
 
-test('the last winners can be planted again once that is paid for', async ({ page }) => {
+test('the crew at work can be planted again once that is paid for', async ({ page }) => {
   await openField(page, {}, { lifeSight: 1 })
   await placeSquare(page)
   await button(page, 'Let them live').click()
@@ -153,9 +153,9 @@ test('the last winners can be planted again once that is paid for', async ({ pag
   await button(page, 'Back to the start').click()
   await button(page, 'Clear').click()
   await expect(alive(page)).toHaveCount(0)
-  await expect(button(page, 'Last winners')).toHaveCount(0)
+  await expect(button(page, 'Current crew')).toHaveCount(0)
   await upgrade(page, 'lifeMemory').click()
-  await button(page, 'Last winners').click()
+  await button(page, 'Current crew').click()
   await expect(alive(page)).toHaveCount(4)
 })
 

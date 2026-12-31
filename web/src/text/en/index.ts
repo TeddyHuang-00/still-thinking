@@ -720,9 +720,9 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   lifeMemory: {
     name: 'Seed bank',
-    effect: () => 'Brings back what the last winners grew from',
+    effect: () => 'Brings back what the crew at work grew from',
     tip: (at) =>
-      `The button ${at} puts the last winners back where they started. Move one cell, and take all the credit.`,
+      `The button ${at} puts the crew at work back where it started. Move one cell, and take all the credit.`,
     key: 'L',
   },
   lifePace: {
@@ -733,7 +733,7 @@ const upgrades: Record<Upgrade, Sold> = {
   lifeHelper: {
     name: 'Gardener',
     effect: () => 'Keeps trying out cells by itself',
-    tip: 'It takes the last winners, moves or adds a cell or two, and hopes. Wherever you are, it goes on hoping.',
+    tip: 'It takes the crew at work, moves or adds a cell or two, and hopes. Wherever you are, it goes on hoping.',
   },
 }
 
@@ -1035,14 +1035,14 @@ const words = {
     },
     password: {
       cards: [
-        'Somewhere in this lock is an order of games, none of them twice. Guess it, and their agents get a pile of work done at once.',
-        'Pick a game for every slot, then try it. First, each of them has to win a board. Your agents see to that, or you go and help.',
+        'The password is an order of games, none of them twice. Guess it, and their agents get a pile of work done at once.',
+        'Pick a game for every slot, then try it. Now each of them has to win once. An agent is on it in every game, but you may open a board and beat it to it.',
         'Then the lock tells you how many are in the right slot, and how many belong in another one. Which ones? It keeps that locked up.',
       ],
       mouse: [
         ['Click', 'pick a slot, then a game'],
         ['Drag', 'move a game'],
-        ['Click a board', 'go there and help'],
+        ['Click a board', 'open it and win it yourself'],
       ],
       keys: [
         ['1–8', 'put in a game'],
@@ -1051,7 +1051,7 @@ const words = {
       ],
       touch: [
         ['Tap', 'pick a slot, then a game'],
-        ['Tap a board', 'go there and help'],
+        ['Tap a board', 'open it and win it yourself'],
       ],
     },
     reversi: {
@@ -1074,7 +1074,7 @@ const words = {
     life: {
       cards: [
         'Place a few cells. Each has the colour of a game.',
-        'With two or three neighbours, a cell lives on. With exactly three, an empty square comes to life.',
+        'With two or three neighbours, a cell lives on. Fewer, and it dies of boredom. More, and it’s the crowd. With exactly three, an empty square comes to life.',
         'Whoever is alive after 100 steps goes to work, and helps the agents of its game.',
       ],
       mouse: [['Click', 'place a cell, or take it away']],

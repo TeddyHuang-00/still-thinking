@@ -254,14 +254,14 @@ const words: Later = {
         ? `서로 다른 게임 ${slots}개를 칸마다 하나씩 고르세요`
         : `게임을 ${empty}개 더 고르세요`,
     ready: '이거일지도 몰라요. 시도해 보세요!',
-    waiting: (games) =>
-      games.length > 2
-        ? `게임 ${games.length}개가 아직 한 판을 이겨야 해요`
-        : `아직 한 판을 이겨야 하는 게임: ${games.join(', ')}`,
+    waiting: (left) =>
+      left === 0
+        ? '모두 이겼어요. 이제 자물쇠의 답을 들어 봐요'
+        : `${left}승 남았어요. 판을 열어 거들어 보세요!`,
     answer: (right, near) =>
       right + near === 0
         ? '하나도 안 들어 있어요. 그것도 단서예요.'
-        : `자리까지 맞음 ${right}개, 자리는 틀림 ${near}개`,
+        : `제자리 ${right}개, 자리 바꿀 것 ${near}개`,
     takes: (slots) => `서로 다른 게임 ${slots}개가 필요해요.`,
     tried: '이미 시도한 순서예요.',
     opened: (guesses) =>
@@ -274,21 +274,20 @@ const words: Later = {
     sticky: (number, game) => `${number}번 칸: ${game}, 메모지에 적혀 있어요`,
     out: (game, slot) => `${game}, ${slot}번 칸은 아님`,
     empty: '비어 있음',
-    help: (game) => `${game}, 아직 진행 중. 가서 거들기`,
+    help: (game) => `${game}, 아직 승리 없음. 판 열기`,
     won: (game) => `${game}, 승리`,
     shelf: '게임',
     past: '지난 추측',
-    guess: (games, right, near) =>
-      `${games.join(', ')}: 자리까지 맞음 ${right}, 자리만 틀림 ${near}`,
-    legend: { right: '자리 맞음', near: '자리 틀림' },
+    guess: (games, right, near) => `${games.join(', ')}: 제자리 ${right}개, 자리 바꿀 것 ${near}개`,
+    legend: { right: '제자리', near: '자리 바꿀 것' },
     fill: '자동 완성',
     left: (codes) => ({
       label: `${count(codes)}가지 남음`,
-      about: '자물쇠가 지금까지 한 말과 모두 맞는 순서의 수예요. 그중 하나가 정답이에요.',
+      about: '자물쇠가 지금까지 한 말과 어긋나지 않는 순서의 수예요. 그중 하나가 정답이에요.',
     }),
     inside: (moves) => ({
       label: `자물쇠 안: ${count(moves)}수`,
-      about: '다음 시도에 열리면 그 게임의 에이전트가 저마다 이만큼을 단숨에 둬요.',
+      about: '다음 시도에 열리면 비밀번호에 든 게임의 에이전트가 저마다 이만큼을 단숨에 둬요.',
     }),
     breaker: '해독기',
     skills: {
@@ -306,8 +305,10 @@ const words: Later = {
     },
     behind: '자물쇠 안',
     wants: {
-      playing: '비밀번호가 이 판을 기다려요',
-      won: '비밀번호가 여기 한 판을 챙겼어요',
+      win: '비밀번호에 여기서의 1승이 필요해요',
+      merge: '비밀번호에 256 이상의 타일이 필요해요',
+      snake: (bites) => `비밀번호에 ${bites}입이 더 필요해요`,
+      won: '여기서의 1승은 비밀번호가 챙겼어요',
       idle: '비밀번호는 여기에 볼일이 없어요',
     },
   },
@@ -338,7 +339,7 @@ const words: Later = {
     },
     opponent: '상대',
     tally: (won, played) => `${count(played)}판 중 ${count(won)}판 승리`,
-    worth: '돌 하나는 그 버전의 1초 수입',
+    worth: '돌 하나는 상대의 1초 수입',
     about: '이기면 판 위의 돌이 모두 내 것으로 계산돼요.',
     prize: (version) => `버전 ${version}에게서 받은 것`,
   },
@@ -353,14 +354,14 @@ const words: Later = {
     stop: '멈추기',
     edit: '처음으로',
     clear: '비우기',
-    again: '지난 승자들',
+    again: '근무 중인 무리',
     hire: '이들로 교체',
     cell: (game) => `${game} 세포`,
     empties: '빈칸',
     colours: '다음 세포의 색',
     gardener: {
       label: '정원사',
-      about: '지난 승자들에서 세포 한두 개를 옮기거나 더하고, 행운을 빌어요.',
+      about: '근무 중인 무리에서 세포 한두 개를 옮기거나 더하고, 행운을 빌어요.',
     },
     seeds: (cells, more) => ({
       label: `세포 ${cells}개`,

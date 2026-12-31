@@ -279,14 +279,16 @@ const words: Later = {
           ? 'Elige un juego más'
           : `Elige ${empty} juegos más`,
     ready: 'Puede que sea este. ¡Prueba!',
-    waiting: (games) =>
-      games.length > 2
-        ? `A ${games.length} juegos les falta ganar un tablero`
-        : `Falta que ganen un tablero: ${games.join(' y ')}`,
+    waiting: (left) =>
+      left === 0
+        ? 'Todo ganado. ¿Qué dirá la cerradura?'
+        : left === 1
+          ? 'Falta 1 victoria. ¡Abre el tablero y ayuda!'
+          : `Faltan ${left} victorias. ¡Abre un tablero y ayuda!`,
     answer: (right, near) =>
       right + near === 0
         ? 'No sale ninguno. Eso también ayuda.'
-        : `${right} en su sitio, ${near} en el equivocado`,
+        : `${right} en su sitio, ${near} en el hueco equivocado`,
     takes: (slots) => `Hacen falta ${slots} juegos distintos.`,
     tried: 'Ese ya lo has probado.',
     opened: (guesses) =>
@@ -299,18 +301,18 @@ const words: Later = {
     sticky: (number, game) => `Hueco ${number}: ${game}, lo dice la nota adhesiva`,
     out: (game, slot) => `${game}, no va en el hueco ${slot}`,
     empty: 'vacío',
-    help: (game) => `${game}, aún en juego. Ir a ayudar`,
+    help: (game) => `${game}, aún sin ganar. Abrir el tablero`,
     won: (game) => `${game}, ganado`,
     shelf: 'Juegos',
     past: 'Intentos anteriores',
     guess: (games, right, near) =>
-      `${games.join(', ')}: ${right} en su sitio, ${near} fuera de sitio`,
-    legend: { right: 'sitio correcto', near: 'sitio equivocado' },
+      `${games.join(', ')}: ${right} en su sitio, ${near} en el hueco equivocado`,
+    legend: { right: 'en su sitio', near: 'hueco equivocado' },
     fill: 'Autorrelleno',
     left: (codes) => ({
       label: codes === 1 ? 'Queda 1 código' : `Quedan ${count(codes)} códigos`,
       about:
-        'Tantos órdenes encajan con todo lo que ha dicho la cerradura hasta ahora. Uno de ellos es el bueno.',
+        'Son los órdenes que encajan con todo lo que la cerradura ha dicho hasta ahora. Uno de ellos es el bueno.',
     }),
     inside: (moves) => ({
       label: `Dentro: ${count(moves)} jugadas`,
@@ -335,8 +337,13 @@ const words: Later = {
     },
     behind: 'Tras la cerradura',
     wants: {
-      playing: 'La contraseña espera este tablero',
-      won: 'La contraseña ya tiene su tablero de aquí',
+      win: 'La contraseña necesita una victoria de aquí',
+      merge: 'La contraseña necesita una ficha de 256 o más',
+      snake: (bites) =>
+        bites === 1
+          ? 'La contraseña necesita un bocado más'
+          : `La contraseña necesita ${bites} bocados más`,
+      won: 'La contraseña ya tiene su victoria de aquí',
       idle: 'La contraseña no necesita nada de aquí',
     },
   },
@@ -367,7 +374,7 @@ const words: Later = {
     },
     opponent: 'Rival',
     tally: (won, played) => `${count(won)} de ${count(played)} tableros ganados`,
-    worth: 'Cada ficha vale un segundo de su trabajo',
+    worth: 'Cada ficha vale un segundo de trabajo del rival',
     about: 'Si ganas, cuentan como tuyas todas las fichas del tablero.',
     prize: (version) => `La versión ${version} entrega`,
   },
@@ -383,14 +390,14 @@ const words: Later = {
     stop: 'Parar',
     edit: 'Volver al inicio',
     clear: 'Vaciar',
-    again: 'Últimas ganadoras',
+    again: 'El turno actual',
     hire: 'Contratar a estas',
     cell: (game) => `célula de ${game}`,
     empties: 'vacía',
     colours: 'Color de la próxima célula',
     gardener: {
       label: 'Jardinero',
-      about: 'Toma las últimas ganadoras, mueve o añade una célula o dos y cruza los dedos.',
+      about: 'Toma a las que están trabajando, mueve o añade una célula o dos y cruza los dedos.',
     },
     seeds: (cells, more) => ({
       label: `Células: ${cells}`,

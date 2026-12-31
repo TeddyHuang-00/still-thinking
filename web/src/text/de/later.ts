@@ -273,10 +273,12 @@ const words: Later = {
           ? 'Wähl noch ein Spiel'
           : `Wähl noch ${empty} Spiele`,
     ready: 'Das könnte es sein. Probier es aus!',
-    waiting: (games) =>
-      games.length > 2
-        ? `${games.length} Spiele müssen noch ein Feld gewinnen`
-        : `${games.join(' und ')} ${games.length === 1 ? 'muss' : 'müssen'} noch ein Feld gewinnen`,
+    waiting: (left) =>
+      left === 0
+        ? 'Alles gewonnen. Und was sagt das Schloss?'
+        : left === 1
+          ? 'Noch 1 Sieg. Öffne das Feld und hilf mit!'
+          : `Noch ${left} Siege. Öffne ein Feld und hilf mit!`,
     answer: (right, near) =>
       right + near === 0
         ? 'Keins davon kommt vor. Auch das hilft.'
@@ -295,7 +297,7 @@ const words: Later = {
     sticky: (number, game) => `Platz ${number}: ${game}, sagt der Klebezettel`,
     out: (game, slot) => `${game}, nicht auf Platz ${slot}`,
     empty: 'leer',
-    help: (game) => `${game}, läuft noch. Hingehen und helfen`,
+    help: (game) => `${game}, noch kein Sieg. Feld öffnen`,
     won: (game) => `${game}, gewonnen`,
     shelf: 'Spiele',
     past: 'Frühere Tipps',
@@ -331,8 +333,13 @@ const words: Later = {
     },
     behind: 'Hinter dem Schloss',
     wants: {
-      playing: 'Das Passwort wartet auf dieses Feld',
-      won: 'Das Passwort hat sein Feld von hier',
+      win: 'Das Passwort braucht einen Sieg von hier',
+      merge: 'Das Passwort braucht eine Kachel ab 256',
+      snake: (bites) =>
+        bites === 1
+          ? 'Das Passwort braucht noch einen Bissen'
+          : `Das Passwort braucht noch ${bites} Bissen`,
+      won: 'Das Passwort hat seinen Sieg von hier',
       idle: 'Das Passwort braucht hier gerade nichts',
     },
   },
@@ -378,14 +385,14 @@ const words: Later = {
     stop: 'Anhalten',
     edit: 'Zurück zum Anfang',
     clear: 'Leeren',
-    again: 'Letzte Sieger',
+    again: 'Aktuelle Truppe',
     hire: 'Lieber diese einstellen',
     cell: (game) => `Zelle von ${game}`,
     empties: 'leer',
     colours: 'Farbe der nächsten Zelle',
     gardener: {
       label: 'Gärtner',
-      about: 'Nimmt die letzten Sieger, versetzt oder ergänzt ein, zwei Zellen und hofft.',
+      about: 'Nimmt die Truppe bei der Arbeit, versetzt oder ergänzt ein, zwei Zellen und hofft.',
     },
     seeds: (cells, more) => ({
       label: `Zellen: ${cells}`,

@@ -288,10 +288,12 @@ const words: Later = {
           ? 'Choisis encore un jeu'
           : `Choisis encore ${empty} jeux`,
     ready: 'C’est peut-être ça. Essaie !',
-    waiting: (games) =>
-      games.length > 2
-        ? `${games.length} jeux doivent encore gagner une grille`
-        : `Il manque encore une grille gagnée : ${games.join(' et ')}`,
+    waiting: (left) =>
+      left === 0
+        ? 'Tout est gagné. Et que dit la serrure ?'
+        : left === 1
+          ? 'Encore 1 victoire. Ouvre la grille et aide !'
+          : `Encore ${left} victoires. Ouvre une grille et aide !`,
     answer: (right, near) =>
       right + near === 0
         ? 'Aucun n’y figure. Ça aide aussi.'
@@ -310,7 +312,7 @@ const words: Later = {
     sticky: (number, game) => `Case ${number} : ${game}, dit le pense-bête`,
     out: (game, slot) => `${game}, pas dans la case ${slot}`,
     empty: 'vide',
-    help: (game) => `${game}, encore en jeu. Aller aider`,
+    help: (game) => `${game}, pas encore gagné. Ouvrir la grille`,
     won: (game) => `${game}, gagné`,
     shelf: 'Jeux',
     past: 'Essais précédents',
@@ -321,7 +323,7 @@ const words: Later = {
     left: (codes) => ({
       label: codes === 1 ? 'Encore 1 code' : `Encore ${count(codes)} codes`,
       about:
-        'Autant d’ordres collent à tout ce que la serrure a dit jusqu’ici. L’un d’eux est le bon.',
+        'Ce sont les ordres qui collent à tout ce que la serrure a dit jusqu’ici. L’un d’eux est le bon.',
     }),
     inside: (moves) => ({
       label: `Derrière : ${count(moves)} coups`,
@@ -346,8 +348,13 @@ const words: Later = {
     },
     behind: 'Derrière la serrure',
     wants: {
-      playing: 'Le mot de passe attend cette grille',
-      won: 'Le mot de passe a sa grille d’ici',
+      win: 'Le mot de passe attend une victoire ici',
+      merge: 'Le mot de passe attend une tuile de 256 ou plus',
+      snake: (bites) =>
+        bites === 1
+          ? 'Le mot de passe attend encore une bouchée'
+          : `Le mot de passe attend encore ${bites} bouchées`,
+      won: 'Le mot de passe a eu sa victoire ici',
       idle: 'Le mot de passe n’a besoin de rien ici',
     },
   },
@@ -395,7 +402,7 @@ const words: Later = {
     stop: 'Arrêter',
     edit: 'Revenir au début',
     clear: 'Vider',
-    again: 'Dernières gagnantes',
+    again: 'L’équipe actuelle',
     hire: 'Embaucher celles-ci',
     cell: (game) => `cellule de ${game}`,
     empties: 'vide',
@@ -403,7 +410,7 @@ const words: Later = {
     gardener: {
       label: 'Jardinier',
       about:
-        'Reprend les dernières gagnantes, déplace ou ajoute une cellule ou deux, et croise les doigts.',
+        'Reprend l’équipe au travail, déplace ou ajoute une cellule ou deux, et croise les doigts.',
     },
     seeds: (cells, more) => ({
       label: `Cellules : ${cells}`,

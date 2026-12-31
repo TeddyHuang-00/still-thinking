@@ -260,11 +260,13 @@ const words = {
           ? 'Pick one more game'
           : `Pick ${empty} more games`,
     ready: 'That might be it. Try it!',
-    /** The games that haven’t won their board yet. */
-    waiting: (games: string[]) =>
-      games.length > 2
-        ? `${games.length} games still have to win a board`
-        : `${games.join(' and ')} still ${games.length === 1 ? 'has' : 'have'} to win a board`,
+    /** How many games haven’t won yet. */
+    waiting: (left: number) =>
+      left === 0
+        ? 'All won. What does the lock say?'
+        : left === 1
+          ? '1 win to go. Open the board and help!'
+          : `${left} wins to go. Open a board and help!`,
     answer: (right: number, near: number) =>
       right + near === 0
         ? 'None of them is in the password. That helps, too.'
@@ -281,7 +283,7 @@ const words = {
     sticky: (number: number, game: string) => `Slot ${number}: ${game}, says the sticky note`,
     out: (game: string, slot: number) => `${game}, not in slot ${slot}`,
     empty: 'empty',
-    help: (game: string) => `${game}, still playing. Go and help`,
+    help: (game: string) => `${game}, no win yet. Open the board`,
     won: (game: string) => `${game}, won`,
     shelf: 'Games',
     past: 'Earlier guesses',
@@ -317,8 +319,11 @@ const words = {
     },
     behind: 'Behind the lock',
     wants: {
-      playing: 'The password is waiting for this board',
-      won: 'The password has its board from here',
+      win: 'The password needs one win from here',
+      merge: 'The password needs a tile of 256 or more',
+      snake: (bites: number) =>
+        bites === 1 ? 'The password needs one more bite' : `The password needs ${bites} more bites`,
+      won: 'The password has its win from here',
       idle: 'The password needs nothing from here',
     },
   },
@@ -367,14 +372,14 @@ const words = {
     stop: 'Stop',
     edit: 'Back to the start',
     clear: 'Clear',
-    again: 'Last winners',
+    again: 'Current crew',
     hire: 'Hire these instead',
     cell: (game: string) => `a cell of ${game}`,
     empties: 'empty',
     colours: 'Colour of the next cell',
     gardener: {
       label: 'Gardener',
-      about: 'Takes the last winners, moves or adds a cell or two, and hopes.',
+      about: 'Takes the crew at work, moves or adds a cell or two, and hopes.',
     },
     seeds: (cells: number, more?: number) => ({
       label: `Cells: ${cells}`,

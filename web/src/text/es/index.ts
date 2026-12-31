@@ -715,9 +715,9 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   lifeMemory: {
     name: 'Banco de semillas',
-    effect: () => 'Recupera el origen de las últimas ganadoras',
+    effect: () => 'Recupera de dónde salieron las que trabajan',
     tip: (at) =>
-      `El botón que hay ${at} devuelve a las últimas ganadoras a su punto de partida. Mueve una célula y el mérito será todo tuyo.`,
+      `El botón que hay ${at} devuelve a las que trabajan a su punto de partida. Mueve una célula y el mérito será todo tuyo.`,
     key: 'L',
   },
   lifePace: {
@@ -728,7 +728,7 @@ const upgrades: Record<Upgrade, Sold> = {
   lifeHelper: {
     name: 'Jardinero',
     effect: () => 'Prueba células sin parar y por su cuenta',
-    tip: 'Toma a las últimas ganadoras, mueve o añade una célula o dos y cruza los dedos. Estés donde estés, los sigue cruzando.',
+    tip: 'Toma a las que están trabajando, mueve o añade una célula o dos y cruza los dedos. Estés donde estés, los sigue cruzando.',
   },
 }
 
@@ -1015,14 +1015,14 @@ const words: Text = {
     },
     password: {
       cards: [
-        'En esta cerradura se esconde un orden de juegos, ninguno repetido. Adivínalo y sus agentes harán un montón de trabajo de golpe.',
-        'Elige un juego para cada hueco y prueba. Primero, cada uno tiene que ganar un tablero. De eso se encargan tus agentes, o vas tú a ayudar.',
-        'Entonces la cerradura te dice cuántos están en su sitio y cuántos van en otro. Cuáles son no lo suelta: por algo es una cerradura.',
+        'La contraseña es un orden de juegos, ninguno repetido. Adivínala y sus agentes harán un montón de trabajo de golpe.',
+        'Elige un juego para cada hueco y prueba. Ahora cada uno tiene que ganar una vez. En cada juego ya hay un agente en ello, pero puedes abrir el tablero y adelantarte.',
+        'Entonces la cerradura te dice cuántos están en su sitio y cuántos van en otro hueco. Cuáles son no lo suelta: por algo es una cerradura.',
       ],
       mouse: [
         ['Clic', 'elegir un hueco y luego un juego'],
         ['Arrastrar', 'mover un juego'],
-        ['Clic en un tablero', 'ir a ayudar'],
+        ['Clic en un tablero', 'abrirlo y ganarlo tú'],
       ],
       keys: [
         ['1–8', 'poner un juego'],
@@ -1031,7 +1031,7 @@ const words: Text = {
       ],
       touch: [
         ['Tocar', 'elegir un hueco y luego un juego'],
-        ['Tocar un tablero', 'ir a ayudar'],
+        ['Tocar un tablero', 'abrirlo y ganarlo tú'],
       ],
     },
     reversi: {
@@ -1054,7 +1054,7 @@ const words: Text = {
     life: {
       cards: [
         'Coloca unas pocas células. Cada una tiene el color de un juego.',
-        'Con dos o tres vecinas, una célula sigue viva. Con tres justas, en una casilla vacía nace otra.',
+        'Con dos o tres vecinas, una célula sigue viva. Con menos se muere de pena; con más, de agobio. Con tres justas, en una casilla vacía nace otra.',
         'Las que sigan vivas tras 100 pasos van a trabajar y ayudan a los agentes de su juego.',
       ],
       mouse: [['Clic', 'poner o quitar una célula']],

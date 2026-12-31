@@ -726,9 +726,9 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   lifeMemory: {
     name: 'Banque de graines',
-    effect: () => 'Retrouve d’où sont parties les dernières gagnantes',
+    effect: () => 'Retrouve d’où est partie l’équipe actuelle',
     tip: (at) =>
-      `Le bouton ${at} remet les dernières gagnantes à leur point de départ. Déplace une cellule, et tout le mérite te revient.`,
+      `Le bouton ${at} remet l’équipe actuelle à son point de départ. Déplace une cellule, et tout le mérite te revient.`,
     key: 'L',
   },
   lifePace: {
@@ -739,7 +739,7 @@ const upgrades: Record<Upgrade, Sold> = {
   lifeHelper: {
     name: 'Jardinier',
     effect: () => 'Essaie sans cesse des cellules tout seul',
-    tip: 'Il prend les dernières gagnantes, déplace ou ajoute une ou deux cellules, et croise les doigts. Où que tu sois, il les garde croisés.',
+    tip: 'Il prend l’équipe actuelle, déplace ou ajoute une ou deux cellules, et croise les doigts. Où que tu sois, il les garde croisés.',
   },
 }
 
@@ -1027,14 +1027,14 @@ const words: Text = {
     },
     password: {
       cards: [
-        'Cette serrure cache un ordre de jeux, aucun en double. Devine-le, et leurs agents abattent d’un coup une montagne de travail.',
-        'Choisis un jeu pour chaque case, puis essaie. D’abord, chacun doit gagner une grille. Tes agents s’en chargent, ou tu vas les aider.',
-        'La serrure te dit alors combien sont à la bonne place, et combien vont ailleurs. Lesquels ? Là-dessus, elle reste fermée.',
+        'Le mot de passe est un ordre de jeux, aucun en double. Devine-le, et leurs agents abattent d’un coup une montagne de travail.',
+        'Choisis un jeu pour chaque case, puis essaie. Chacun doit alors gagner une fois. Partout, un agent s’en occupe, mais tu peux ouvrir une grille et gagner avant lui.',
+        'La serrure te dit alors combien sont à la bonne place, et combien vont ailleurs. Lesquels ? Là-dessus, elle reste fermée.',
       ],
       mouse: [
         ['Clic', 'choisir une case, puis un jeu'],
         ['Glisser', 'déplacer un jeu'],
-        ['Clic sur une grille', 'aller aider'],
+        ['Clic sur une grille', 'l’ouvrir et la gagner toi-même'],
       ],
       keys: [
         ['1–8', 'placer un jeu'],
@@ -1043,7 +1043,7 @@ const words: Text = {
       ],
       touch: [
         ['Toucher', 'choisir une case, puis un jeu'],
-        ['Toucher une grille', 'aller aider'],
+        ['Toucher une grille', 'l’ouvrir et la gagner toi-même'],
       ],
     },
     reversi: {
@@ -1066,7 +1066,7 @@ const words: Text = {
     life: {
       cards: [
         'Place quelques cellules. Chacune a la couleur d’un jeu.',
-        'Avec deux ou trois voisines, une cellule survit. Avec trois tout juste, une case vide prend vie.',
+        'Avec deux ou trois voisines, une cellule survit. Avec moins, elle meurt d’ennui ; avec plus, elle étouffe. Avec trois tout juste, une case vide prend vie.',
         'Celles qui vivent encore après 100 étapes vont travailler et aident les agents de leur jeu.',
       ],
       mouse: [['Clic', 'placer ou enlever une cellule']],
