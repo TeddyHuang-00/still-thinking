@@ -460,7 +460,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesHelper: {
     name: 'Copiloto',
     effect: (_, next) => `Gira piezas por ti, ${every(next)}`,
-    tip: 'Trabaja en tu tablero mientras esta página está abierta, donde una pieza encaja de una sola forma.',
+    tip: 'Trabaja en tu tablero mientras esta página está abierta. Si una pieza encaja de varias formas, a veces se para un momento a hacerse el interesante.',
   },
   pipesNext: {
     name: 'while (true)',

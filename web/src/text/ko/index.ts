@@ -437,7 +437,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesHelper: {
     name: '코파일럿',
     effect: (_, next) => `타일을 대신 돌려요, ${every(next)}`,
-    tip: '이 페이지가 열려 있는 동안 한 방향으로만 맞는 타일을 돌려 줘요.',
+    tip: '이 페이지가 열려 있는 동안 일해요. 여러 방향으로 맞는 타일 앞에서는 잠깐 생각하는 척하기도 해요.',
   },
   pipesNext: {
     name: 'while (true)',

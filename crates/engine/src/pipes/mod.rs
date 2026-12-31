@@ -4,7 +4,7 @@ pub mod bot;
 pub mod network;
 
 use bot::Skill;
-use network::{Ends, Network, Works, make, turned, turns};
+use network::{Ends, Network, Plan, Works, make, turned, turns};
 use serde::{Deserialize, Serialize};
 
 use crate::{game::MoveError, grid::Grid, pay, rng::Rng};
@@ -205,8 +205,9 @@ impl Desk {
         self.turns += 1;
     }
 
-    /// Makes one turn that needs no luck, or lays out the next board if the
-    /// player owns that. Returns `None` if there was nothing to do.
+    /// Makes one turn, or lays out the next board if the player owns that.
+    /// Where more than one way is left, it takes some thinking before a tile
+    /// lies right. Returns `None` if there was nothing to do.
     /// The next board has the size `next`.
     pub fn help(
         &mut self,
@@ -223,24 +224,54 @@ impl Desk {
                 .then(|| self.play(new, tools, rng).ok())
                 .flatten();
         }
-        let possible = if skill == Skill::Planner {
-            self.solution.iter().map(|&ends| vec![ends]).collect()
-        } else {
-            self.network.possible()
-        };
-        let aim = |cell: usize| match possible[cell][..] {
-            [aim] if aim != self.network.tiles[cell] && !self.loose.contains(&cell) => Some(aim),
-            _ => None,
-        };
         let wet = self.network.wet(&self.loose);
-        let cells = (0..self.solution.len()).filter(|&cell| aim(cell).is_some());
+        let mut possible = self.known(skill, &wet);
         // Whatever the water reaches first comes first.
-        let cell = cells.min_by_key(|&cell| !wet[cell] && !self.network.is_next(cell, &wet))?;
-        let left = tools.both_ways && aim(cell) == Some(self.back(cell));
-        self.turn(cell, left);
+        let first = |cells: &mut dyn Iterator<Item = usize>| {
+            cells.min_by_key(|&cell| !wet[cell] && !self.network.is_next(cell, &wet))
+        };
+        let wrong = |&cell: &usize| {
+            self.network.tiles[cell] != self.solution[cell] && !self.loose.contains(&cell)
+        };
+        let mut wrongs = (0..self.solution.len()).filter(wrong);
+        let sure = |&cell: &usize| possible[cell].len() == 1;
+        let cell = if let Some(cell) = first(&mut wrongs.clone().filter(sure)) {
+            let left = tools.both_ways && self.solution[cell] == self.back(cell);
+            self.turn(cell, left);
+            cell
+        } else {
+            let cell = first(&mut wrongs)?;
+            // Only a moment, or it would seem to have stopped.
+            if skill < Skill::Planner && rng.below(2) > 0 {
+                return Some(Played::default());
+            }
+            let left = tools.both_ways && self.solution[cell] == self.back(cell);
+            let (tile, right) = (self.network.tiles[cell], self.solution[cell]);
+            for _ in 0..turns(tile, right, tools.both_ways) {
+                self.turn(cell, left);
+            }
+            possible[cell] = vec![self.solution[cell]];
+            cell
+        };
         // If tiles could settle in other ways than the helper has in mind, the
         // two might turn them back and forth for ever.
         Some(self.follow_up(Some(cell), tools, Some(possible)))
+    }
+
+    /// The ways in which each tile may lie, as far as a helper can tell from
+    /// the shapes and from where the water runs as it should.
+    fn known(&self, skill: Skill, wet: &[bool]) -> Vec<Vec<Ends>> {
+        let mut plan = Plan::new(&self.network);
+        for (cell, &right) in self.solution.iter().enumerate() {
+            let runs = wet[cell] && self.network.tiles[cell] == right;
+            if skill == Skill::Planner || runs && !self.loose.contains(&cell) {
+                plan.ways[cell] = vec![right];
+            }
+        }
+        if skill < Skill::Planner {
+            plan.fit();
+        }
+        plan.ways
     }
 
     /// How a tile would lie after a turn to the left.
@@ -297,17 +328,27 @@ impl Desk {
             .map(|(&from, &to)| turns(from, to, tools.both_ways))
             .sum();
         if tools.snug {
-            let possible = self.network.possible();
-            self.network.settle(&[], None, &possible);
+            self.settle(None, None);
         }
         self.reached = self.network.wet(&[]);
         self.follow_up(None, tools, None)
     }
 
+    /// Lets water turn the tiles beside it. The tile to `keep` stays as it is,
+    /// and so does every tile that already lies right: water may well come from
+    /// one that doesn't. All others only turn to ways that are `possible`, as
+    /// far as one can tell unless told more.
+    fn settle(&mut self, keep: Option<usize>, possible: Option<Vec<Vec<Ends>>>) {
+        let mut possible = possible.unwrap_or_else(|| self.network.possible());
+        for (cell, &right) in self.solution.iter().enumerate() {
+            if self.network.tiles[cell] == right {
+                possible[cell] = vec![right];
+            }
+        }
+        self.network.settle(&self.loose, keep, &possible);
+    }
+
     /// Lets the tools finish what a move began, and sums up what came of it.
-    /// The tile that has just been turned stays that way. All others may only
-    /// turn to ways that are `possible`, as far as one can tell unless told
-    /// more.
     fn follow_up(
         &mut self,
         keep: Option<usize>,
@@ -315,8 +356,7 @@ impl Desk {
         possible: Option<Vec<Vec<Ends>>>,
     ) -> Played {
         if tools.snug {
-            let possible = possible.unwrap_or_else(|| self.network.possible());
-            self.network.settle(&self.loose, keep, &possible);
+            self.settle(keep, possible);
         }
         let wet = self.network.wet(&self.loose);
         let dry = wet.iter().filter(|&&wet| !wet).count();
@@ -539,7 +579,7 @@ mod tests {
     }
 
     #[test]
-    fn helpers_finish_boards_and_the_best_one_never_waits() {
+    fn the_best_helper_wastes_no_turn() {
         let tools = Tools {
             next: true,
             both_ways: true,
@@ -554,12 +594,29 @@ mod tests {
         }
         assert!(desk.solved > 10);
         assert!(desk.turns <= desk.fewest);
-        while desk
-            .help(Skill::Fitter, desk.size, tools, &mut rng)
-            .is_some()
-            && desk.solved < 100
-        {}
-        assert!(!desk.done && desk.turns > 0, "some tiles need a trial");
+    }
+
+    #[test]
+    fn helpers_go_on_where_nothing_is_certain() {
+        let tools = Tools {
+            next: true,
+            snug: true,
+            ..BARE
+        };
+        for size in PipesSize::ALL {
+            let steps = Skill::ALL.map(|skill| {
+                let (mut desk, mut rng) = desk(size, tools);
+                let mut steps = 0;
+                while desk.solved < 80 {
+                    let played = desk.help(skill, size, tools, &mut rng);
+                    assert!(played.is_some(), "{size:?} {skill:?}");
+                    steps += 1;
+                }
+                steps
+            });
+            // They think for a moment, but never for long.
+            assert!(steps[0] < steps[3] * 5 / 4, "{size:?} {steps:?}");
+        }
     }
 
     #[test]
@@ -583,7 +640,42 @@ mod tests {
             let before = desk.turns;
             while !desk.done && desk.help(skill, desk.size, tools, &mut rng).is_some() {}
             assert!(desk.turns - before <= 3 * size.grid().area() as u32);
-            assert!(desk.done || skill < Skill::Planner);
+            assert!(desk.done);
+        }
+    }
+
+    #[test]
+    fn no_tool_turns_a_tile_that_lies_right() {
+        let tools = Tools {
+            both_ways: true,
+            snug: true,
+            rubber: 1,
+            ..BARE
+        };
+        let mut rng = Rng::new(9);
+        for (at, size) in PipesSize::ALL.into_iter().cycle().take(80).enumerate() {
+            let mut desk = Desk::default();
+            desk.clear(at % 3 == 0);
+            desk.play(PipesMove::New { size }, tools, &mut rng).unwrap();
+            for step in 0..150 {
+                if desk.done {
+                    break;
+                }
+                let right = |desk: &Desk| {
+                    let pairs = desk.network.tiles.iter().zip(&desk.solution);
+                    pairs.map(|(tile, right)| tile == right).collect::<Vec<_>>()
+                };
+                let before = right(&desk);
+                let cell = rng.below(size.grid().area() as u32) as usize;
+                let touch = if step == 5 {
+                    PipesMove::Loosen { cell }
+                } else {
+                    PipesMove::Turn { cell, left: false }
+                };
+                let _ = desk.play(touch, tools, &mut rng);
+                let mut both = before.into_iter().zip(right(&desk)).enumerate();
+                assert!(both.all(|(tile, (before, after))| tile == cell || after || !before));
+            }
         }
     }
 

@@ -461,7 +461,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesHelper: {
     name: 'Copilot',
     effect: (_, next) => `Dreht Kacheln für dich, ${every(next)}`,
-    tip: 'Er arbeitet an deinem Feld, solange diese Seite offen ist, überall, wo etwas eindeutig passt.',
+    tip: 'Er arbeitet an deinem Feld, solange diese Seite offen ist. Passt eine Kachel auf mehrere Arten, hält er manchmal kurz inne und tut, als würde er nachdenken.',
   },
   pipesNext: {
     name: 'while (true)',

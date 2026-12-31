@@ -444,7 +444,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesHelper: {
     name: 'コパイロット',
     effect: (_, next) => `代わりにタイルを回す。${every(next)}`,
-    tip: 'このページを開いているあいだ、向きの決まるタイルを回してくれます。',
+    tip: 'このページを開いているあいだ働きます。向きが決まらないタイルの前では、少し考えるふりをすることも。',
   },
   pipesNext: {
     name: 'while (true)',

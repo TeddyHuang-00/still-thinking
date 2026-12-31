@@ -466,7 +466,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesHelper: {
     name: 'Copilote',
     effect: (_, next) => `Tourne des pièces pour toi, ${every(next)}`,
-    tip: 'Il travaille sur ta grille tant que cette page est ouverte, partout où une pièce ne va que dans un sens.',
+    tip: 'Il travaille sur ta grille tant que cette page est ouverte. Si une pièce va dans plusieurs sens, il marque parfois une pause, l’air de réfléchir.',
   },
   pipesNext: {
     name: 'while (true)',

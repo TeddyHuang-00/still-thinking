@@ -413,7 +413,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesHelper: {
     name: '副驾',
     effect: (_, next) => `替你转水管，${every(next)}`,
-    tip: '只要页面开着，它就在你的盘面上找方向确定的水管来转。',
+    tip: '只要页面开着，它就在你的盘面上干活。碰上方向不确定的水管，它可能会停一下，装作在思考。',
   },
   pipesNext: {
     name: 'while (true)',

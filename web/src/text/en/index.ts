@@ -461,7 +461,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesHelper: {
     name: 'Copilot',
     effect: (_, next) => `Turns tiles for you, ${every(next)}`,
-    tip: 'It works on your board while this page is open, wherever a tile fits one way.',
+    tip: 'It works on your board while this page is open. Where a tile fits several ways, it may pause for a moment to look clever.',
   },
   pipesNext: {
     name: 'while (true)',
