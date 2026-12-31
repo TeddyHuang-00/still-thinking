@@ -41,10 +41,6 @@
     if (ahead?.join() === view.slots.join()) ahead = undefined
   })
 
-  const ready = $derived(
-    slots.every(Boolean) && !view.guesses.some(({ games }) => games.join() === slots.join()),
-  )
-
   /** The slot that the next game goes into, unless the player has picked one. */
   let picked = $state<number>()
   const next = $derived(Math.max(0, slots.indexOf(null)))
@@ -143,7 +139,7 @@
       const at = slots[chosen] ? chosen : Math.max(0, chosen - 1)
       put(at, null)
       picked = at
-    } else if (key === 'enter' && ready && !isBusy(event)) {
+    } else if (key === 'enter' && slots.every(Boolean) && !isBusy(event)) {
       onplay('try')
     } else return
     event.preventDefault()
