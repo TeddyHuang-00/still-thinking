@@ -80,6 +80,28 @@ describe.each(hostIds)('%s', (id) => {
     puppet.free()
   })
 
+  test('has two arms, whatever one of them does', () => {
+    const { size, tiles } = sheets[`./art/${id}/sheets.json`]!.host
+    const [left, top, width, height] = tiles.forearm!
+    const puppet = wake(id)
+    const [middle] = puppet.eyes
+    for (const cue of [undefined, ...(Object.keys(actingOf(id).cues) as Cue[])]) {
+      puppet.pose('smile', cue)
+      const texture = new Float32Array(memory.buffer, puppet.texture, 2 * puppet.firstProp)
+      const vertices = new Float32Array(memory.buffer, puppet.vertices, 3 * puppet.firstProp)
+      const sides = new Set<string>()
+      for (let at = 0; at < puppet.firstProp; at++) {
+        const [u, v] = [texture[2 * at]! * size[0]!, texture[2 * at + 1]! * size[1]!]
+        const isArm = u >= left! && u <= left! + width! && v >= top! && v <= top! + height!
+        if (isArm && vertices[3 * at + 2]! > 0.99) {
+          sides.add(vertices[3 * at]! < middle! ? 'left' : 'right')
+        }
+      }
+      expect([...sides].sort(), cue).toEqual(['left', 'right'])
+    }
+    puppet.free()
+  })
+
   test('takes the same pose every time, whatever happened before', () => {
     const puppet = wake(id)
     const all = () => new Float32Array(memory.buffer, puppet.vertices, 3 * puppet.firstProp).slice()

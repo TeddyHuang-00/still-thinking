@@ -235,7 +235,8 @@ impl Hands {
                 drawing: Drawing::Fist,
                 lift: other,
                 across: 0.45 + 0.12 * wave,
-                wave: 0.28 - 0.5 * wave,
+                // At rest, it doesn't wave along.
+                wave: (0.28 - 0.5 * wave) * other,
                 swing: 0.0,
             },
         ];

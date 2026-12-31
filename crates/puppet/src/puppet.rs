@@ -8,7 +8,7 @@ use crate::{
     arm::{self, Arm},
     body::{Builder, Missing},
     book::Page,
-    dial::{Dial, Face},
+    dial::{Dial, Drawing as Hand, Face},
     draw::Drawing,
     math::{Side, Vec2, mix, ramp, vec2},
     perform::Performer,
@@ -39,8 +39,10 @@ pub struct Puppet {
     skeleton: Skeleton,
     /// How many bones follow each other. After them come the arms.
     body: usize,
-    /// The one that is used, and another one if both are ever used
-    arms: Vec<Arm>,
+    /// The one that is used, and the other one
+    arms: [Arm; 2],
+    /// Whether the other one ever does anything but rest
+    both: bool,
     page: Option<Page>,
     reach: Reach,
     around: Surroundings,
@@ -72,15 +74,13 @@ impl Puppet {
             let gesture = library.gestures.get(&both.gesture)?;
             Some(gesture.hand.as_ref()?.drawing)
         });
-        let second = if reads {
-            Some(crate::dial::Drawing::Knuckles)
-        } else {
-            second
-        };
-        let mut arms = vec![builder.arm(side, None)?];
-        if second.is_some() {
-            arms.push(builder.arm(side.other(), second)?);
-        }
+        let both = reads || second.is_some();
+        // A hand that rests shows its back, just like one that holds a book.
+        let second = second.filter(|_| !reads).unwrap_or(Hand::Knuckles);
+        let arms = [
+            builder.arm(side, None)?,
+            builder.arm(side.other(), Some(second))?,
+        ];
 
         let centre = builder.centre();
         let span = builder.span();
@@ -102,6 +102,7 @@ impl Puppet {
             drawing: Drawing::new(builder.parts, sizes),
             body,
             arms,
+            both,
             page,
             reach,
             around: Surroundings {
@@ -124,7 +125,7 @@ impl Puppet {
     /// The edges of the picture that can be seen, in units of the drawing
     pub fn camera(&mut self, left: f32, right: f32, bottom: f32) {
         let (left, right) = (self.reach.centre.x - left, right - self.reach.centre.x);
-        let least = if self.arms.len() > 1 {
+        let least = if self.both {
             left.min(right)
         } else if self.side == Side::Right {
             right
