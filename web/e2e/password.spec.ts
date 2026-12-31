@@ -245,7 +245,13 @@ test('what is on the sticky note stays where it is', async ({ page }) => {
   await openLock(page, desk, { passwordNotes: 1, passwordSizes: 1, passwordSticky: 1 })
   await expect(slot(page, 1)).toHaveAccessibleName('Slot 2: Arrows, says the sticky note')
   await page.keyboard.type('12')
-  expect(await filled(page)).toEqual(['Minesweeper', 'Arrows, says the sticky note', 'Hanoi'])
+  const kept = ['Minesweeper', 'Arrows, says the sticky note', 'Hanoi']
+  expect(await filled(page)).toEqual(kept)
+  await shelf(page).getByRole('button', { name: 'Snake' }).dragTo(slot(page, 1))
+  expect(await filled(page)).toEqual(kept)
+  await shelf(page).getByRole('button', { name: 'Arrows' }).dragTo(slot(page, 0))
+  expect(await filled(page)).toEqual(kept)
+  // This takes away what was put there last.
   await slot(page, 1).click()
   await page.keyboard.press('Backspace')
   await expect(slot(page, 1)).toHaveAccessibleName('Slot 2: Arrows, says the sticky note')

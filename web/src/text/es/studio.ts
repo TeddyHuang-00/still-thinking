@@ -178,6 +178,24 @@ const words: StudioWords = {
       ['es un nudo', 'es arte', ['mod', 'es un nudo']],
       ['se están señalando todas', 'como nosotros cuando algo falla'],
     ],
+    password: [
+      ['has probado 1234', 'nadie usa 1234', 'por eso colaría'],
+      ['pon Snake primero', 'por qué', 'corazonada', 'tú no tienes corazón'],
+      ['correcto, pero en mal sitio', 'la historia de mi vida'],
+      ['frío o caliente', ['mod', 'es una contraseña, no una sopa']],
+    ],
+    reversi: [
+      ['coge la esquina', 'pues sí que era la esquina'],
+      ['vamos ganando', 'ese es el otro color', 'vamos, otro color'],
+      ['me he despistado una jugada', ['third', 'no hay que despistarse']],
+      ['está pensando', 'hace como que piensa', 'igual que nosotros'],
+    ],
+    life: [
+      ['está vivo', 'es un cuadrado', 'es un cuadrado vivo'],
+      ['no lo toques', 'lo he tocado', ['crowd', ':sad:'], 'parecía aburrido'],
+      ['quién está jugando', 'nadie', 'pues juega bien'],
+      ['a ese le he puesto nombre', 'a cuál', 'ya no está'],
+    ],
   },
   arrivals: [
     ['hola, qué me he perdido', 'todo', ['third', 'pero sigue, siéntate']],

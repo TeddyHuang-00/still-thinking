@@ -182,6 +182,24 @@ const words: StudioWords = {
       ['das ist ein Knoten', 'das ist Kunst', ['mod', 'das ist ein Knoten']],
       ['die zeigen alle aufeinander', 'wie wir, wenn was kaputt ist'],
     ],
+    password: [
+      ['schon 1234 probiert', 'kein Mensch nimmt 1234', 'eben, deshalb'],
+      ['Snake nach vorne', 'warum', 'Bauchgefühl', 'du hast keinen Bauch'],
+      ['richtig, aber am falschen Platz', 'die Geschichte meines Lebens'],
+      ['warm oder kalt', ['mod', 'das ist ein Passwort, keine Suppe']],
+    ],
+    reversi: [
+      ['nimm die Ecke', 'diesmal ist es wirklich die Ecke'],
+      ['wir gewinnen', 'das ist die andere Farbe', 'los, andere Farbe'],
+      ['einen Zug lang nicht hingesehen', ['third', 'nie wegsehen']],
+      ['denkt es nach', 'es tut so', 'wie wir'],
+    ],
+    life: [
+      ['es lebt', 'es ist ein Quadrat', 'ein lebendes Quadrat'],
+      ['nicht anfassen', 'ich hab’s angefasst', ['crowd', ':sad:'], 'es sah gelangweilt aus'],
+      ['wer spielt da gerade', 'niemand', 'macht er gut'],
+      ['dem da hab ich einen Namen gegeben', 'welchem', 'jetzt ist es weg'],
+    ],
   },
   arrivals: [
     ['hi, was hab ich verpasst', 'alles', ['third', 'läuft noch, setz dich']],

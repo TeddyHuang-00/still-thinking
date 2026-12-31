@@ -1,6 +1,6 @@
 import type { Cue } from '../../cast/pkg/puppet'
 import type { Moment } from '../../cast/moments'
-import type { GameId } from '../../engine/protocol'
+import type { Play } from '../../engine/games'
 
 /** Names of those who talk, and what is true at that moment. */
 export interface Scene {
@@ -59,7 +59,7 @@ export interface StudioWords {
   ticker: string[]
   /** What viewers talk about, on every page and on that of one game. */
   chatter: Exchange[]
-  boards: Record<GameId, Exchange[]>
+  boards: Record<Play, Exchange[]>
   /** The same for when `one` of them is here for the first time, and what the page says then. */
   arrivals: Exchange[]
   joined: (name: string) => string
@@ -246,6 +246,24 @@ const words: StudioWords = {
       ['pull', 'I am pulling'],
       ['it’s a knot', 'it’s art', ['mod', 'it’s a knot']],
       ['they’re all pointing at each other', 'like us when it breaks'],
+    ],
+    password: [
+      ['have you tried 1234', 'nobody uses 1234', 'that’s why it would work'],
+      ['put the snake first', 'why', 'gut feeling', 'you have no gut'],
+      ['right thing, wrong place', 'story of my life'],
+      ['is it warm or cold', ['mod', 'it’s a password, not a soup']],
+    ],
+    reversi: [
+      ['take the corner', 'it really is always the corner'],
+      ['we’re winning', 'that’s the other colour', 'go, other colour'],
+      ['I looked away for one move', ['third', 'never look away']],
+      ['is it thinking', 'it’s pretending to', 'like us'],
+    ],
+    life: [
+      ['it’s alive', 'it’s a square', 'it’s a living square'],
+      ['don’t touch it', 'I touched it', ['crowd', ':sad:'], 'it looked bored'],
+      ['who is playing', 'nobody', 'they’re good'],
+      ['I named that one', 'which one', 'it’s gone now'],
     ],
   },
   arrivals: [
