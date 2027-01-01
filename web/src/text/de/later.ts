@@ -552,7 +552,9 @@ const words: Later = {
     current: 'Bug',
     yours: 'Erbt',
     next: (pay) => `Von da an bringt alles ×${times(pay)}.`,
-    question: 'Alles übergeben? Nur Erinnerungen, Geerbtes und Bugs bleiben.',
+    reset:
+      'An die nächste Generation übergeben? Vorräte, Upgrades, Agenten und Werkzeuge starten von vorn. Fähigkeiten und Parameter werden zurückgesetzt.',
+    stays: 'Erinnerungen, Sticker, vererbte Eigenschaften und Bugs bleiben.',
     cancel: 'Noch nicht',
     perks: {
       keepsakes: { name: 'Checkpoint', about: 'Werkzeuge bleiben in jeder neuen Version.' },

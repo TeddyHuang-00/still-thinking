@@ -240,7 +240,7 @@ const words: Plain = {
       twist: (pay, later) =>
         `물려줄 별난 점을 고르세요. 고쳐지지 않아요. 그 게임의 보상은 다음 별난 점이 생길 때까지 ×${times(pay)}, 그 뒤로는 ×${times(later)}.`,
       noTwist: '모든 게임이 별나요. 더 별날 수는 없어요.',
-      question: '모두 넘겨줄까요? 기억과 물려받은 것, 그리고 별난 점만 남아요.',
+      stays: '기억, 스티커, 물려받은 특성과 별난 점은 남아요.',
       current: '별난 점',
       perks: {
         keepsakes: { name: '기념품', about: '새 라운드에서도 도구가 남아요.' },

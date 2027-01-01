@@ -556,7 +556,9 @@ const words: Later = {
     current: 'Bug',
     yours: 'Hereda',
     next: (pay) => `Desde entonces todo paga ×${times(pay)}.`,
-    question: '¿Entregarlo todo? Solo quedan los recuerdos, lo heredado y los bugs.',
+    reset:
+      '¿Dar paso a la siguiente generación? Los recursos, las mejoras, los agentes y las herramientas vuelven al estado inicial. Las habilidades y los parámetros se reinician.',
+    stays: 'Conservas los recuerdos, las pegatinas, los rasgos heredados y los bugs.',
     cancel: 'Aún no',
     perks: {
       keepsakes: {

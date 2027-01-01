@@ -30,6 +30,17 @@
       (perk !== undefined || left.length === 0),
   )
   let asking = $state(false)
+  const question = $derived(
+    [
+      [perk && words.perks[perk].name, twist && `${text.games[twist]} (${text.twists[twist].name})`]
+        .filter(Boolean)
+        .join(' · '),
+      words.reset,
+      words.stays,
+    ]
+      .filter(Boolean)
+      .join('\n'),
+  )
 
   function turn() {
     asking = false
@@ -82,6 +93,7 @@
               name="{id}-perk"
               value={option}
               disabled={!volume.ready}
+              onchange={() => (asking = false)}
               bind:group={perk}
             />
             {@render card(words.perks[option].name, words.perks[option].about)}
@@ -104,6 +116,7 @@
               name="{id}-twist"
               value={game}
               disabled={!volume.ready}
+              onchange={() => (asking = false)}
               bind:group={twist}
             />
             {@render card(text.games[game], text.twists[game].about, game)}
@@ -136,7 +149,7 @@
     <p><strong>{words.done}</strong></p>
     {@render choices()}
     <Confirm
-      question={words.question}
+      {question}
       confirm={text.steps.newVolume(volume.number + 1)}
       cancel={words.cancel}
       {asking}

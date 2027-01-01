@@ -75,6 +75,7 @@
 
   p {
     width: 100%;
+    white-space: pre-line;
     font-weight: 600;
     text-align: center;
   }

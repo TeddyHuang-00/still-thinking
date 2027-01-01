@@ -569,7 +569,9 @@ const words: Later = {
     current: 'Bug',
     yours: 'Hérite de',
     next: (pay) => `À partir de là, tout paie ×${times(pay)}.`,
-    question: 'Tout transmettre ? Seuls les souvenirs, l’héritage et les bugs restent.',
+    reset:
+      'Passer le relais ? Les stocks, les améliorations, les agents et les outils reviennent au niveau de départ. Les compétences et les paramètres sont remis à zéro.',
+    stays: 'Tu gardes tes souvenirs, tes autocollants, les traits hérités et les bugs.',
     cancel: 'Pas encore',
     perks: {
       keepsakes: {

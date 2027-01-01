@@ -540,7 +540,8 @@ const words = {
     current: 'Bug',
     yours: 'Inherits',
     next: (pay: number) => `Everything pays ×${times(pay)} from then on.`,
-    question: 'Hand everything over? Only memories, what is inherited and the bugs stay.',
+    reset: 'Hand over? Stock, upgrades, agents and tools start over. Skills and parameters reset.',
+    stays: 'Memories, stickers, traits and bugs stay.',
     cancel: 'Not yet',
     perks: {
       keepsakes: { name: 'Checkpoint', about: 'Tools stay with every new version.' },

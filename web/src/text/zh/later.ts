@@ -452,7 +452,8 @@ const words: Later = {
     current: 'bug',
     yours: '传承',
     next: (pay) => `从此一切收益 ×${times(pay)}。`,
-    question: '全部交出去？只有记忆、传承和 bug 会留下。',
+    reset: '交给下一代？资源、升级、智能体和工具都要从头来过，技能和参数清零。',
+    stays: '记忆、贴纸、传承和 bug 都会保留。',
     cancel: '再等等',
     perks: {
       keepsakes: { name: '检查点', about: '训练新版本时，工具都留着。' },

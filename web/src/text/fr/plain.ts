@@ -230,7 +230,7 @@ const words: Plain = {
         `Choisis une manie à laisser. Elle ne passera jamais. Son jeu paie ×${times(pay)} jusqu’à la manie suivante, puis ×${times(later)}.`,
       noTwist: 'Chaque jeu a sa manie. Plus bizarre, tu meurs.',
       born: 'Son héritage, manies comprises',
-      question: 'Tout transmettre ? Seuls les souvenirs, l’héritage et les manies restent.',
+      stays: 'Tu gardes tes souvenirs, tes autocollants, les traits hérités et les manies.',
       current: 'Manie',
       perks: {
         keepsakes: { name: 'Souvenirs de voyage' },

@@ -245,7 +245,7 @@ const words: Plain = {
       twist: (pay, later) =>
         `Wähl eine Macke, die bleibt. Die geht nie wieder weg. Ihr Spiel bringt ×${times(pay)} bis zur nächsten Macke, danach ×${times(later)}.`,
       noTwist: 'Jedes Spiel hat seine Macke. Schräger geht’s nicht.',
-      question: 'Alles übergeben? Nur Erinnerungen, Geerbtes und Macken bleiben.',
+      stays: 'Erinnerungen, Sticker, vererbte Eigenschaften und Macken bleiben.',
       current: 'Macke',
       perks: {
         keepsakes: { name: 'Andenken' },
