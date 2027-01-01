@@ -115,7 +115,7 @@ export const words: Record<Language, Words> = {
     name: 'Still Thinking',
     kind: 'Idle-Puzzlespiel',
     description:
-      'Deine KI grübelt noch? Grabe in Minesweeper nach Sand und lass Agenten für dich rätseln. Ein kostenloses Idle-Spiel für alle, die nur eine Runde spielen wollten.',
+      'Deine KI grübelt noch? Grabe in Minesweeper nach Sand und lass Agenten für dich rätseln. Ein kostenloses Idle-Spiel. Eine Runde geht noch.',
     summary: 'Deine KI grübelt noch? Knack ein Rätsel. Dann sind deine Agenten dran.',
     alt: 'Die Wörter Still Thinking und drei Punkte, über kleinen Feldern von Minesweeper, 2048 und den Türmen von Hanoi',
     genre: ['Idle-Spiel', 'Incremental-Spiel', 'Rätsel'],
@@ -133,7 +133,7 @@ export const words: Record<Language, Words> = {
     name: 'Still Thinking',
     kind: 'jeu de réflexion idle',
     description:
-      'Ton IA réfléchit encore ? Déterre du sable au Démineur et recrute des agents pour résoudre les énigmes à ta place. Un jeu idle gratuit pour une toute petite pause.',
+      'Ton IA réfléchit encore ? Déterre du sable au Démineur et recrute des agents pour résoudre les énigmes à ta place. Un jeu idle gratuit pour ta pause.',
     summary: 'Ton IA réfléchit encore ? À toi de jouer, puis à tes agents.',
     alt: 'Les mots Still Thinking et trois points, au-dessus de petites grilles de Démineur, de 2048 et de la tour de Hanoï',
     genre: ['Jeu idle', 'Jeu incrémental', 'Casse-tête'],
