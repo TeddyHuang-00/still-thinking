@@ -13,6 +13,16 @@ async function openNonogram(page: Page, owned: Record<string, number> = {}, plat
   await expect(page.getByRole('grid', { name: 'Nonogram, 5 by 5' })).toBeVisible()
 }
 
+test('a single crossed square counts as progress', async ({ page }) => {
+  await openNonogram(page)
+  await cell(page, 0).click({ button: 'right' })
+  await calm(page)
+  const before = await board(page)
+  await page.keyboard.press('n')
+  await page.getByRole('button', { name: 'Keep playing' }).click()
+  expect(await board(page)).toEqual(before)
+})
+
 async function clues(page: Page) {
   await calm(page)
   const names = (role: 'rowheader' | 'columnheader') =>

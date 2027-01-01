@@ -103,6 +103,8 @@ test('pencil marks can be crossed out and brought back', async ({ page }) => {
   await page.keyboard.press('x')
   await page.keyboard.press(digit)
   await expect(cell(page, at)).not.toHaveAccessibleName(names[at]!)
+  await page.keyboard.press('n')
+  await page.getByRole('button', { name: 'Keep playing' }).click()
   await page.keyboard.press(digit)
   await expect(cell(page, at)).toHaveAccessibleName(names[at]!)
 })

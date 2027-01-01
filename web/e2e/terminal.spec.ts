@@ -106,6 +106,12 @@ test('every game can be played by typing', async ({ page }) => {
   // Disks start on any peg, but one of these has some.
   await type(page, 'move 1 2 -f', 'move 2 3 -f', 'move 3 1 -f')
   await expect(status(page)).not.toContainText('0 of')
+  await type(page, 'new')
+  await expect(output(page)).toContainText('Discard this unfinished board?')
+  await type(page, 'n')
+  await expect(status(page)).not.toContainText('0 of')
+  await type(page, 'new -f')
+  await expect(status(page)).toContainText('0 of')
 
   await type(page, 'cd pipes', 'turn a1')
   await expect(status(page)).toContainText('1 of')

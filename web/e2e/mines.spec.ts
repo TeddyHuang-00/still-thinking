@@ -13,6 +13,17 @@ import {
   test,
 } from './helpers'
 
+test('holding N starts only one board', async ({ page }) => {
+  await open(page)
+  await page.keyboard.down('n')
+  await calm(page)
+  const before = await page.getByRole('heading', { name: /Quarry #/ }).textContent()
+  await page.keyboard.down('n')
+  await page.keyboard.up('n')
+  await calm(page)
+  await expect(page.getByRole('heading', { name: /Quarry #/ })).toHaveText(before!)
+})
+
 test('a reload restores the exact board', async ({ page }) => {
   await open(page)
   await cell(page, 27).click()

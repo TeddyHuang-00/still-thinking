@@ -132,6 +132,7 @@ test('a snake can be steered by swiping, stopped with a tap and turned with butt
   await loadSave(page, busyGame({ owned: plainSnake }))
   await go(page, 'Snake')
   await page.getByRole('button', { name: 'New run' }).tap()
+  await page.getByRole('button', { name: 'Discard it' }).tap()
   // The button may be further down than the court.
   await page.evaluate(() => scrollTo(0, 0))
   const head = async () => Number(await page.locator('[data-head]').getAttribute('data-head'))

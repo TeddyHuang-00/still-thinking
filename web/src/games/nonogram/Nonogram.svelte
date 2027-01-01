@@ -1,5 +1,6 @@
 <script lang="ts">
   import { engine } from '../../engine/client.svelte'
+  import { inProgress } from '../../engine/board'
   import type { NonogramMove, NonogramSize } from '../../engine/protocol'
   import { text } from '../../text'
   import { later } from '../../text/later'
@@ -76,7 +77,7 @@
   }
 
   const next = $derived(engine.view!.next.nonogram)
-  const begun = $derived(!over && view.cells.includes('#'))
+  const begun = $derived(inProgress.nonogram(view))
 
   function ask() {
     if (begun) wanted = next

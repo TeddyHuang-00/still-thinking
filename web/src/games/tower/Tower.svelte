@@ -1,5 +1,6 @@
 <script lang="ts">
   import { engine } from '../../engine/client.svelte'
+  import { inProgress } from '../../engine/board'
   import type { TowerMove } from '../../engine/protocol'
   import { text } from '../../text'
   import { later } from '../../text/later'
@@ -7,6 +8,7 @@
   import { appearance } from '../../themes/appearance.svelte'
   import Bots from '../../ui/Bots.svelte'
   import Button from '../../ui/Button.svelte'
+  import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
   import { botNotes } from '../../ui/notes'
   import { shortcut } from '../../ui/keys'
@@ -19,6 +21,7 @@
   const words = $derived(later.tower)
   const Stamp = $derived(appearance.theme!.skins.stamp)
   const board = $derived(desk.board)
+  let asking = $state(false)
 
   let lifted = $state<number>()
   const { disks } = $derived(engine.view!.next)
@@ -45,7 +48,7 @@
   function peg(at: number) {
     const from = lifted
     lifted = undefined
-    if (board.done) return
+    if (asking || board.done) return
     if (from === at) return sound.play('drop', top(at))
     const reaches = from !== undefined && (!board.near || Math.abs(at - from) === 1)
     if (from === undefined) {
@@ -68,22 +71,30 @@
     play('undo')
   }
 
+  function ask() {
+    lifted = undefined
+    if (inProgress.tower(board)) asking = true
+    else start()
+  }
+
   function start() {
+    asking = false
     lifted = undefined
     play({ new: { disks } })
   }
 
   /** Changes the next tower, which comes at once if there is nothing to lose. */
   function change(disks: number) {
-    if (board.done || board.moves === 0) play({ new: { disks } })
+    if (!inProgress.tower(board)) play({ new: { disks } })
     else engine.act({ next: { tower: { disks } } })
   }
 
   function onkeydown(event: KeyboardEvent) {
     const key = shortcut(event)
+    if (asking) return
     const at = Number(key) - 1
     if (at >= 0 && at < board.pegs.length) peg(at)
-    else if (key === 'n') start()
+    else if (key === 'n') ask()
     else if (key === 'u' && canUndo && board.canUndo) undo()
     else if (key === 'escape') lifted = undefined
   }
@@ -107,38 +118,42 @@
   {#snippet lesson(card)}<Lesson {card} />{/snippet}
 
   {#snippet controls()}
-    <div class="controls">
-      {#if engine.level('towerLoose') > 0 || board.loose > 0}<p>{words.loose(board.loose)}</p>{/if}
-      {#if desk.tallest > desk.shortest}
-        <div class="height" in:arrive>
-          <Button
-            aria-label={words.fewer}
-            disabled={disks <= desk.shortest}
-            onclick={() => change(disks - 1)}
-          >
-            −
-          </Button>
-          <output>
-            {disks === height ? words.disks(disks) : text.next.board(words.disks(disks))}
-          </output>
-          <Button
-            aria-label={words.more}
-            disabled={disks >= desk.tallest}
-            onclick={() => change(disks + 1)}
-          >
-            +
-          </Button>
-        </div>
-      {/if}
-      <div class="buttons">
-        {#if canUndo}
-          <div class="undo" in:arrive>
-            <Button disabled={!board.canUndo} onclick={undo}>{words.undo}</Button>
+    <Confirm {...text.discard} {asking} onconfirm={start} oncancel={() => (asking = false)}>
+      <div class="controls">
+        {#if engine.level('towerLoose') > 0 || board.loose > 0}<p>
+            {words.loose(board.loose)}
+          </p>{/if}
+        {#if desk.tallest > desk.shortest}
+          <div class="height" in:arrive>
+            <Button
+              aria-label={words.fewer}
+              disabled={disks <= desk.shortest}
+              onclick={() => change(disks - 1)}
+            >
+              −
+            </Button>
+            <output>
+              {disks === height ? words.disks(disks) : text.next.board(words.disks(disks))}
+            </output>
+            <Button
+              aria-label={words.more}
+              disabled={disks >= desk.tallest}
+              onclick={() => change(disks + 1)}
+            >
+              +
+            </Button>
           </div>
         {/if}
-        <Button solid={board.done} onclick={start}>{words.newTower}</Button>
+        <div class="buttons">
+          {#if canUndo}
+            <div class="undo" in:arrive>
+              <Button disabled={!board.canUndo} onclick={undo}>{words.undo}</Button>
+            </div>
+          {/if}
+          <Button solid={board.done} onclick={ask}>{words.newTower}</Button>
+        </div>
       </div>
-    </div>
+    </Confirm>
   {/snippet}
 
   {#snippet bots()}

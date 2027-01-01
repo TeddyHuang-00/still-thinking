@@ -1,5 +1,6 @@
 <script lang="ts">
   import { engine } from '../../engine/client.svelte'
+  import { inProgress } from '../../engine/board'
   import type { PipesMove, PipesSize } from '../../engine/protocol'
   import { text } from '../../text'
   import { later } from '../../text/later'
@@ -66,7 +67,7 @@
   }
 
   const next = $derived(engine.view!.next.pipes)
-  const begun = $derived(!view.done && view.turns > 0)
+  const begun = $derived(inProgress.pipes(view))
 
   function ask() {
     if (begun) wanted = next

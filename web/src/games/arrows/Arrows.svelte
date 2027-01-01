@@ -1,5 +1,6 @@
 <script lang="ts">
   import { engine } from '../../engine/client.svelte'
+  import { inProgress } from '../../engine/board'
   import type { ArrowsMove, ArrowsSize } from '../../engine/protocol'
   import { text } from '../../text'
   import { later } from '../../text/later'
@@ -63,7 +64,7 @@
   }
 
   const next = $derived(engine.view!.next.arrows)
-  const begun = $derived(!view.done && left < view.arrows.length)
+  const begun = $derived(inProgress.arrows(view))
 
   function ask() {
     if (begun) wanted = next

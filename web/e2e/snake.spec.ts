@@ -25,9 +25,24 @@ async function openSnake(page: Page, owned: Record<string, number> = {}, charge 
   await loadSave(page, busyGame({ stock, owned: { ...plainSnake, ...owned } }))
   await go(page, 'Snake')
   await page.getByRole('button', { name: 'New run' }).click()
+  await page.getByRole('button', { name: 'Discard it' }).click()
   await expect(status(page)).toHaveText('Pick a direction to set off.')
   await expect(court(page)).toHaveAttribute('data-head', '45')
 }
+
+test('requesting a restart pauses the run being kept', async ({ page }) => {
+  await openSnake(page)
+  await page.keyboard.press('ArrowRight')
+  await expect(court(page)).toHaveAttribute('data-head', '46')
+  await page.keyboard.press('n')
+  const keep = page.getByRole('button', { name: 'Keep playing' })
+  await expect(keep).toBeFocused()
+  await pass(page, 5)
+  await keep.click()
+  expect(await head(page)).toBe(46)
+  await page.keyboard.press('ArrowDown')
+  await expect(court(page)).toHaveAttribute('data-head', '56')
+})
 
 test('a snake sets off with the first turn and crashes into a wall', async ({ page }) => {
   await openSnake(page)
@@ -88,6 +103,7 @@ test('nothing moves while the player looks elsewhere', async ({ page }) => {
   await expect(status(page)).toHaveText('Paused. Any turn goes on.')
   expect(await head(page)).toBe(left)
   await page.getByRole('button', { name: 'New run' }).click()
+  await page.getByRole('button', { name: 'Discard it' }).click()
   await page.keyboard.press('ArrowDown')
   await calm(page)
   await openMenu(page, 'Look')

@@ -82,6 +82,8 @@ pub struct SudokuView {
     /// choose.
     pub grades: Option<Vec<f64>>,
     pub status: SudokuStatus,
+    /// A new grid would discard digits, guesses or the player's own pencil marks.
+    pub started: bool,
     /// The digit in each cell, or 0.
     pub digits: Vec<u8>,
     /// Whether each digit was there from the start.
@@ -402,6 +404,9 @@ impl Desk {
             grades: (tools.hardest > Technique::Singles)
                 .then(|| grades.map(pay::reasoning).collect()),
             status: self.status(),
+            started: self.digits != self.given
+                || self.crossed.iter().any(|&digits| digits != 0)
+                || self.wrong.iter().any(|&digits| digits != 0),
             digits: self.digits.clone(),
             given: self.given.iter().map(|&digit| digit > 0).collect(),
             marks: tools.marks.then(marks),
@@ -595,11 +600,14 @@ mod tests {
         let digit = desk.right(cell);
         let marked = |desk: &Desk| desk.view(&tools).marks.unwrap()[cell] & just(digit) != 0;
         assert!(marked(&desk));
+        assert!(!desk.view(&tools).started);
         let cross = SudokuMove::Cross { cell, digit };
         desk.play(cross, &tools, &mut rng).unwrap();
         assert!(!marked(&desk));
+        assert!(desk.view(&tools).started);
         desk.play(cross, &tools, &mut rng).unwrap();
         assert!(marked(&desk));
+        assert!(!desk.view(&tools).started);
         assert_eq!(desk.play(cross, &BARE, &mut rng), Err(MoveError::NotNow));
     }
 

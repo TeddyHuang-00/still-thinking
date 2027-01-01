@@ -44,5 +44,8 @@ export function shortcut(event: KeyboardEvent): string | undefined {
   if (event.ctrlKey || event.metaKey || event.altKey) return
   const typing = (event.target as Element).closest?.('input[type="text"], textarea')
   if (typing || document.querySelector('dialog[open]')) return
-  return event.key.toLowerCase()
+  const key = event.key.toLowerCase()
+  // A held key must not replace several boards or pay for another run.
+  if (event.repeat && key === 'n') return
+  return key
 }

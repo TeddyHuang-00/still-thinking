@@ -29,6 +29,22 @@ async function openTower(page: Page, owned: Record<string, number> = plainTower)
   await expect(page.getByRole('heading', { name: 'Fab #2' })).toBeVisible()
 }
 
+test('a partially moved tower asks before starting over', async ({ page }) => {
+  await openTower(page)
+  const { from, to } = await way(page)
+  await page.keyboard.press(String(from))
+  await page.keyboard.press(String(to))
+  const moved = page.getByText('1 of 7 moves')
+  await expect(moved).toBeVisible()
+  await page.keyboard.press('n')
+  await expect(page.getByRole('button', { name: 'Keep playing' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(moved).toBeVisible()
+  await page.getByRole('button', { name: 'New tower' }).click()
+  await page.getByRole('button', { name: 'Discard it' }).click()
+  await expect(page.getByText('0 of 7 moves')).toBeVisible()
+})
+
 test('a tower can be moved with the mouse', async ({ page }) => {
   await openTower(page)
   const { from, to, spare } = await way(page)
@@ -167,6 +183,7 @@ test('another height waits for the next tower', async ({ page }) => {
   await expect(disks).toHaveText('Next: 5 disks')
   await expect(page.getByText('1 of 15 moves')).toBeVisible()
   await page.getByRole('button', { name: 'New tower' }).click()
+  await page.getByRole('button', { name: 'Discard it' }).click()
   await expect(heading(4)).toBeVisible()
   await expect(disks).toHaveText('5 disks')
   await expect(page.getByText('0 of 31 moves')).toBeVisible()

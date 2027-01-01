@@ -1,5 +1,6 @@
 <script lang="ts">
   import { engine } from '../../engine/client.svelte'
+  import { inProgress } from '../../engine/board'
   import type { SudokuMove, SudokuSize, Technique } from '../../engine/protocol'
   import { text } from '../../text'
   import { later } from '../../text/later'
@@ -115,9 +116,7 @@
     size: engine.view!.next.sudoku,
     grade: engine.view!.next.grade,
   })
-  const begun = $derived(
-    view.status === 'playing' && view.digits.some((digit, cell) => digit > 0 && !view.given[cell]),
-  )
+  const begun = $derived(inProgress.sudoku(view))
 
   function ask() {
     if (begun) wanted = next

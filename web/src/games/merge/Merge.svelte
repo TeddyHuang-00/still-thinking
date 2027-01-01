@@ -1,5 +1,6 @@
 <script lang="ts">
   import { engine } from '../../engine/client.svelte'
+  import { inProgress } from '../../engine/board'
   import type { Direction, MergeMove } from '../../engine/protocol'
   import { text } from '../../text'
   import { later } from '../../text/later'
@@ -65,8 +66,8 @@
 
   function ask() {
     if (!affordable) return
-    if (board.stuck || empty) start()
-    else asking = true
+    if (inProgress.merge(board)) asking = true
+    else start()
   }
 
   function onkeydown(event: KeyboardEvent) {

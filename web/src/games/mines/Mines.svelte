@@ -1,5 +1,6 @@
 <script lang="ts">
   import { engine } from '../../engine/client.svelte'
+  import { inProgress } from '../../engine/board'
   import type { Density, MinesMove, MinesSize } from '../../engine/protocol'
   import { text } from '../../text'
   import { appearance } from '../../themes/appearance.svelte'
@@ -92,7 +93,7 @@
     size: engine.view!.next.mines,
     density: engine.view!.next.density,
   })
-  const begun = $derived(view.status === 'playing')
+  const begun = $derived(inProgress.mines(view))
 
   function ask() {
     if (begun) wanted = next
