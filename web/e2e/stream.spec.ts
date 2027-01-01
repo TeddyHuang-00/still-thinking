@@ -154,8 +154,15 @@ test('a drawing has to do where there is no graphics chip', async ({ page }) => 
     } as typeof original
   })
   await enter(page)
-  await expect(host(page).locator('.actor img')).toBeVisible()
+  const drawing = host(page).locator('.actor img')
+  await expect(drawing).toBeVisible()
   await expect(words(page)).not.toBeEmpty()
+  // On a phone, the words are beside the face.
+  await page.setViewportSize({ width: 390, height: 800 })
+  await still(page)
+  const face = (await drawing.boundingBox())!
+  const said = (await words(page).locator('p').boundingBox())!
+  expect(face.x + face.width / 2).toBeLessThan(said.x)
 })
 
 test('the game goes on if the host is held up', async ({ page }) => {

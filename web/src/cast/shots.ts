@@ -56,3 +56,18 @@ export function framing(
   const y = Math.max(line * height - eyes.y * scale, height - foot * scale)
   return { scale, x: face - eyes.x * scale, y }
 }
+
+/**
+ * Where a square picture of the bust has to be to look like a shot. It ends at the chest, so it
+ * moves down if there would be a gap below it.
+ */
+export function hanging(eyes: Eyes, shot: Shot, width: number, height: number) {
+  const own = framing(eyes, BUST, 1, 1)
+  const view = framing(eyes, shot, width, height)
+  const size = view.scale / own.scale
+  return {
+    size,
+    x: view.x - own.x * size,
+    y: Math.max(view.y - own.y * size, height - size),
+  }
+}

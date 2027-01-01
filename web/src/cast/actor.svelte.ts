@@ -6,7 +6,7 @@ import type { HostId } from './hosts'
 import { Pace } from './pace'
 import type { Cue, Face, Puppet } from './pkg/puppet'
 import { lasts, wake } from './player'
-import { framing, type Eyes, type Shot, type View } from './shots'
+import { framing, hanging, type Eyes, type Shot, type View } from './shots'
 import { Stage } from './stage'
 
 /** Frames each second while something happens, and otherwise. Breathing needs fewer. */
@@ -210,6 +210,16 @@ class Actor {
     cast.stage = undefined
   }
 
+  #hang({ eyes, layer }: Cast, shot: Shot, width: number, height: number) {
+    const { size, x, y } = hanging(eyes, shot, width, height)
+    Object.assign(layer.style, {
+      width: `${size}px`,
+      height: `${size}px`,
+      left: `${x}px`,
+      top: `${y}px`,
+    })
+  }
+
   #dismiss({ stage, puppet }: Cast) {
     stage?.leave()
     puppet.free()
@@ -332,7 +342,8 @@ class Actor {
     const [cast, place, layer] = [this.#cast, this.#places.at(-1), this.#layer]
     if (layer && this.#root?.firstChild !== layer) this.#root?.replaceChildren(layer)
     const { width = 0, height = 0 } = this.#root?.getBoundingClientRect() ?? {}
-    if (!cast?.stage || !place || !width || !height) return
+    if (!cast || !place || !width || !height) return
+    if (!cast.stage) return this.#hang(cast, place.shot(), width, height)
     const { least, most } = this.#still ? STILL_DENSITY : DENSITY
     const dense = Math.min(most, Math.max(least, devicePixelRatio))
     const [all, share] = this.#still ? [STILL_PIXELS, 1] : [PIXELS, this.#pace.effort.pixels]

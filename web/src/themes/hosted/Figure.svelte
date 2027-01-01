@@ -32,7 +32,7 @@
   }
 
   /* It has as many pixels as it needs, and is as large as its place. */
-  div :global(:is(canvas, img)) {
+  div :global(canvas) {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -40,7 +40,7 @@
   }
 
   div :global(img) {
-    object-fit: contain;
-    object-position: bottom;
+    position: absolute;
+    max-width: none;
   }
 </style>
