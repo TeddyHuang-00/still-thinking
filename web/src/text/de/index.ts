@@ -659,12 +659,12 @@ const upgrades: Record<Upgrade, Sold> = {
       '4 Plätze, 8 Spiele zur Auswahl',
       '5 Plätze, 8 Spiele zur Auswahl',
     ),
-    tip: 'Schwerer zu erraten, aber es liegt auch mehr dahinter. Hast du an diesem Schloss schon etwas probiert, wird erst das nächste stärker.',
+    tip: 'Schwerer zu knacken, mehr zu holen. Hast du schon ein Spiel eingesetzt oder einen Tipp abgegeben, gilt das für das nächste Schloss.',
   },
   passwordSticky: {
     name: 'Klebezettel',
     effect: () => 'Ein Spiel jedes Passworts steht darauf',
-    tip: 'Er klebte unter der Tastatur, wo sonst. Der Platz mit dem Zettel stimmt, also lass ihn in Ruhe.',
+    tip: 'Natürlich lag der Zettel unter der Tastatur. Das Spiel darauf sitzt schon richtig. Hast du bereits angefangen, kommt der Zettel mit dem nächsten Schloss.',
   },
   passwordHelper: {
     name: 'Codeknacker',

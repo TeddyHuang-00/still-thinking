@@ -46,7 +46,9 @@
   /** The slot that the next game goes into, unless the player has picked one. */
   let picked = $state<number>()
   const next = $derived(slots.includes(null) ? slots.indexOf(null) : view.sticky === 0 ? 1 : 0)
-  const chosen = $derived(picked !== undefined && picked < size ? picked : next)
+  const chosen = $derived(
+    picked !== undefined && picked < size && picked !== view.sticky ? picked : next,
+  )
   /** The game on the note, which stays in its slot. */
   const noted = $derived(view.sticky === null ? null : slots[view.sticky]!)
   /** Whether the notes rule out this game for the chosen slot. */

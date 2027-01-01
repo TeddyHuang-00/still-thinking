@@ -213,8 +213,15 @@ impl Desk {
     }
 
     /// Whether nobody has done anything about this lock.
-    const fn is_fresh(&self) -> bool {
-        self.guesses.is_empty() && !self.is_trying() && !self.open
+    fn is_fresh(&self) -> bool {
+        self.guesses.is_empty()
+            && !self.is_trying()
+            && !self.open
+            && self
+                .slots
+                .iter()
+                .enumerate()
+                .all(|(at, game)| game.is_none() || self.sticky == Some(at))
     }
 
     pub const fn is_there(&self) -> bool {
@@ -916,6 +923,23 @@ mod tests {
         assert_eq!(desk.code, code);
         desk.close();
         assert!(desk.view(&first(8)).is_none() && desk.is_valid());
+    }
+
+    #[test]
+    fn upgrading_a_lock_keeps_the_players_unsubmitted_guess() {
+        for sticky in [false, true] {
+            let kit = Tools { sticky, ..tools(0) };
+            let (mut desk, mut rng) = desk(&kit, 7);
+            // The sticky note alone does not count as a guess.
+            desk.equip(&Tools { sticky, ..tools(1) }, &mut rng);
+            assert_eq!(desk.choices.len(), 6);
+            let at = desk.slots.iter().position(Option::is_none).unwrap();
+            let game = Some(desk.code[at]);
+            play(&mut desk, PasswordMove::Put { at, game }, &mut rng).unwrap();
+            let before = desk.clone();
+            desk.equip(&tools(2), &mut rng);
+            assert_eq!(desk, before);
+        }
     }
 
     #[test]

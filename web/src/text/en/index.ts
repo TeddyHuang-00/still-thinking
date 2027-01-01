@@ -659,12 +659,12 @@ const upgrades: Record<Upgrade, Sold> = {
       '4 slots, 8 games to choose from',
       '5 slots, 8 games to choose from',
     ),
-    tip: 'Harder to guess, and more behind it. If you have already tried something on this lock, the next one is the strong one.',
+    tip: 'Harder to guess, more to win. Already picked a game or tried a guess? This upgrade waits for the next lock.',
   },
   passwordSticky: {
     name: 'Sticky note',
     effect: () => 'One game of every password is on it',
-    tip: 'It was under the keyboard, as always. The slot with the note is right, so leave it alone.',
+    tip: 'Under the keyboard, of course. The game on the note is in the right slot. If you’ve started a guess, look for it on the next lock.',
   },
   passwordHelper: {
     name: 'Codebreaker',

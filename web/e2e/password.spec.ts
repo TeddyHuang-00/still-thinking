@@ -241,6 +241,16 @@ test('a lock that nobody has touched is changed for a stronger one', async ({ pa
   await expect(page.getByRole('heading', { name: 'Archive #1' })).toBeVisible()
 })
 
+test('upgrades keep even an unfinished first guess', async ({ page }) => {
+  await openLock(page, {}, { passwordNotes: 1 })
+  await page.keyboard.press('1')
+  await expect(slot(page, 0)).toHaveAccessibleName('Slot 1: Minesweeper')
+  await upgrade(page, 'passwordSizes').click()
+  await calm(page)
+  await expect(slot(page, 0)).toHaveAccessibleName('Slot 1: Minesweeper')
+  await expect(shelf(page).getByRole('button')).toHaveCount(4)
+})
+
 test('a lock that somebody has begun stays as it is', async ({ page }) => {
   const guess = { games: ['mines', 'tower', 'snake'], right: 1, near: 1 }
   await openLock(page, { guesses: [guess] }, { passwordNotes: 1, passwordSizes: 1 })

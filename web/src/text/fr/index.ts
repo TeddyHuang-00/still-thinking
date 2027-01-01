@@ -664,12 +664,12 @@ const upgrades: Record<Upgrade, Sold> = {
       '4 cases, 8 jeux au choix',
       '5 cases, 8 jeux au choix',
     ),
-    tip: 'Plus dur à deviner, mais il y a plus derrière. Si tu as déjà essayé quelque chose sur cette serrure, c’est la suivante qui sera plus sûre.',
+    tip: 'Plus difficile à trouver, plus gros lot à la clé. Si tu as déjà placé un jeu ou fait un essai, la prochaine serrure en profitera.',
   },
   passwordSticky: {
     name: 'Pense-bête',
     effect: () => 'Un jeu de chaque mot de passe y est noté',
-    tip: 'Il était sous le clavier, évidemment. La case au pense-bête est juste, alors laisse-la tranquille.',
+    tip: 'Sous le clavier, évidemment. Le jeu marqué d’un post-it est à la bonne place. Si tu as déjà commencé à chercher, le post-it arrivera avec la prochaine serrure.',
   },
   passwordHelper: {
     name: 'Décodeur',

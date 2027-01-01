@@ -656,12 +656,12 @@ const upgrades: Record<Upgrade, Sold> = {
       '4 huecos, 8 juegos para elegir',
       '5 huecos, 8 juegos para elegir',
     ),
-    tip: 'Cuesta más adivinarlas, y esconden más. Si ya has probado algo con esta cerradura, la segura será la siguiente.',
+    tip: 'Cuesta más acertar, pero hay más premio. Si ya has colocado un juego o has hecho un intento, la mejora se aplica a la próxima cerradura.',
   },
   passwordSticky: {
     name: 'Nota adhesiva',
     effect: () => 'Lleva escrito un juego de cada contraseña',
-    tip: 'Estaba debajo del teclado, cómo no. El hueco con la nota es correcto, así que déjalo en paz.',
+    tip: 'Debajo del teclado, cómo no. El juego de la nota está en su sitio. Si ya has empezado a probar combinaciones, busca la nota en la próxima cerradura.',
   },
   passwordHelper: {
     name: 'Descifrador',
