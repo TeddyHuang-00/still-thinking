@@ -10,7 +10,7 @@ const lines: Lines = {
     ['pout', 'Passons l’introduction. Je sais bien que tu viens pour les grilles.'],
   ],
   back: [
-    ['smile', 'Tiens, voilà quelqu’un qui a fini de toucher l’herbe.'],
+    ['smile', 'Tiens, de retour du monde réel ! Les graphismes, ça donne quoi dehors ?'],
     ['laugh', 'Te revoilà ! Les agents faisaient mieux sans toi. Je plaisante. Un peu.'],
   ],
   think: [
@@ -24,7 +24,7 @@ const lines: Lines = {
     ['laugh', 'Trop facile. Fais une capture avant qu’on me corrige.'],
     ['smile', 'Pas mal. C’est ce que j’ai dit de plus gentil cette semaine.'],
   ],
-  lose: [['pout', 'Manque de niveau. Le mien, apparemment. On n’en parle pas.']],
+  lose: [['pout', 'Skill issue. De mon côté, ouais. Pas de clip, hein ?']],
   boom: [
     ['laugh', 'Boum ! Et ça, ça s’appelle l’assurance.'],
     ['pout', 'La mine était au mauvais endroit. J’assume mon travail.'],

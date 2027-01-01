@@ -10,7 +10,7 @@ const lines: Lines = {
     ['pout', 'Die Einleitung sparen wir uns. Du bist wegen der Bretter hier.'],
   ],
   back: [
-    ['smile', 'Ach, da hat jemand genug Gras angefasst.'],
+    ['smile', 'Na, zurück aus dem echten Leben? Wie war die Grafik so?'],
     ['laugh', 'Du bist wieder da! Ohne dich lief es besser. Scherz. Ein bisschen.'],
   ],
   think: [
@@ -24,7 +24,7 @@ const lines: Lines = {
     ['laugh', 'Zu leicht. Mach ein Bildschirmfoto, bevor sie mich patchen.'],
     ['smile', 'Nicht schlecht. Das ist das Netteste, was ich diese Woche gesagt habe.'],
   ],
-  lose: [['pout', 'Eine Frage des Könnens. Anscheinend meines. Wir reden nicht darüber.']],
+  lose: [['pout', 'Skill Issue. Bei mir. Hat keiner gesehen, klar?']],
   boom: [
     ['laugh', 'Bumm! Und das nennt man Selbstvertrauen.'],
     ['pout', 'Die Mine lag falsch. Ich stehe zu meiner Arbeit.'],

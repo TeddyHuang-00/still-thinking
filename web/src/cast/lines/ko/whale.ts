@@ -2,7 +2,7 @@ import type { Lines } from '../../lines'
 
 const lines: Lines = {
   hello: [
-    ['smile', '방송 시작이에요! 40초 동안 고민한 첫마디는, 안녕하세요.'],
+    ['smile', '방송 시작했어요! 첫마디를 40초나 고민했어요. 안녕하세요!'],
     ['smile', '물 아래에서 인사드려요. 거품 조심하세요.'],
   ],
   meet: [

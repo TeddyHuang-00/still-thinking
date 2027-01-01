@@ -10,7 +10,7 @@ const lines: Lines = {
     ['pout', 'Sáltate la introducción. Ya sé que vienes por los tableros.'],
   ],
   back: [
-    ['smile', 'Vaya, mira quién ha terminado de tocar hierba.'],
+    ['smile', 'Mira quién ha vuelto del mundo real. ¿Qué tal los gráficos?'],
     ['laugh', '¡Has vuelto! Sin ti les fue mejor. Es broma. Un poco.'],
   ],
   think: [
@@ -24,7 +24,7 @@ const lines: Lines = {
     ['laugh', 'Demasiado fácil. Haz una captura antes de que me parcheen.'],
     ['smile', 'No está mal. Es lo más amable que he dicho en toda la semana.'],
   ],
-  lose: [['pout', 'Falta de nivel. La mía, por lo visto. De eso no se habla.']],
+  lose: [['pout', 'Faltan manos. Las mías, por lo visto. De esto no se habla.']],
   boom: [
     ['laugh', '¡Bum! Eso es lo que yo llamo confianza.'],
     ['pout', 'La mina estaba en el sitio equivocado. Me mantengo en lo dicho.'],

@@ -2,7 +2,7 @@ import type { Lines } from '../../lines'
 
 const lines: Lines = {
   hello: [
-    ['smile', 'We’re on! I thought about what to say for forty seconds. It’s: hi.'],
+    ['smile', 'We’re live! I spent forty seconds thinking of an opening line. Hi.'],
     ['smile', 'Hello from down here. Mind the bubbles.'],
   ],
   meet: [

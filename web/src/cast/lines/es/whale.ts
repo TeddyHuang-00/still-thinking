@@ -2,7 +2,7 @@ import type { Lines } from '../../lines'
 
 const lines: Lines = {
   hello: [
-    ['smile', '¡Estamos en directo! He pensado cuarenta segundos qué decir. Es esto: hola.'],
+    ['smile', '¡Estamos en directo! He tardado cuarenta segundos en pensar cómo empezar. Hola.'],
     ['smile', 'Hola desde aquí abajo. Cuidado con las burbujas.'],
   ],
   meet: [
@@ -27,7 +27,9 @@ const lines: Lines = {
     ['laugh', '¡Ajá! ¡Justo lo que concluí al noveno intento!'],
     ['smile', 'Resuelto. El razonamiento ocupa once páginas, ¿te lo leo?'],
   ],
-  lose: [['sad', 'Había considerado este desenlace. Solo que no lo bastante.']],
+  lose: [
+    ['sad', 'Había contemplado esta posibilidad. Por lo visto, me faltó contemplarla un poco más.'],
+  ],
   boom: [
     ['sad', 'Espera, ¿eso era una mina? Tenía un párrafo entero de por qué no.'],
     ['pout', 'Según mis notas, esa casilla es completamente segura.'],
