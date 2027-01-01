@@ -97,6 +97,19 @@ test.each([1, 2, 3, 4, 5, 6, 7, 8])('they talk to each other in order, %d', asyn
 
 const isAside = (words: string) => en.asides.includes(words)
 
+test('the bot can report wins before the player opens the log', async () => {
+  const command: Exchange = ['!boards', ['bot', ({ boards }) => `Solved ${boards}`]]
+  const stop = await open(11, { ...en, chatter: [['hi', 'hey'], command], polls: [] })
+  const { engine } = await import('../../engine/client.svelte')
+  engine.view = { solved: [2, 5] } as typeof engine.view
+  watch(120)
+  expect(said(1)).toContain('Solved 7')
+  engine.view = { solved: [3, 5] } as typeof engine.view
+  watch(120)
+  expect(said(1)).toContain('Solved 8')
+  stop()
+})
+
 test('whoever is interrupted says whom they mean', async () => {
   await open(3, { ...en, chatter: [['one', 'two', 'three']], arrivals: [['new', 'hi']], polls: [] })
   watch(900)

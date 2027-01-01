@@ -205,6 +205,26 @@ test.describe('a visitor from China', () => {
   })
 })
 
+for (const wins of [99, 100]) {
+  test(`opening the rules checks all ${wins} wins without first opening the log`, async ({
+    page,
+  }) => {
+    const save = unpack(busyGame())
+    const { edition, earlier_editions, earlier_volumes } = save.game.records
+    edition.solved[0] = 1
+    earlier_editions.solved[0] = 40
+    earlier_volumes.solved[0] = wins - 41
+    await open(page, '/', { save: pack(save) })
+    await page.keyboard.press('?')
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Log', exact: true }).click()
+    const stamp = page.locator('[data-feat="rtfm"]')
+    if (wins === 100) await expect(stamp).toHaveClass(/has/)
+    else await expect(stamp).toContainText('???')
+  })
+}
+
 test('every key can be looked up again', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame())

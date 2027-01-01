@@ -215,7 +215,7 @@ class Audience {
 
   /** What is true right now, for those who mention it. */
   #scene({ one, other, third }: Cast): Scene {
-    const boards = engine.records?.all.solved.reduce((sum, some) => sum + some, 0) ?? 0
+    const boards = engine.view?.solved.reduce((sum, some) => sum + some, 0) ?? 0
     return {
       one: nameOf(one),
       other: nameOf(other),

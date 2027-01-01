@@ -1689,6 +1689,7 @@ impl Game {
                 boards: self.crews.boards(self.owned.seeds()),
                 orders: self.crews.orders,
             },
+            solved: self.records.all().solved,
             hand_pay: Each::new(|game| self.hand_pay(game)),
             examples: Each::new(|game| self.owned.example(game)),
             build: BuildView {
@@ -1999,6 +2000,8 @@ pub struct View {
     pub ore_used: f64,
     pub offers: Vec<Offer>,
     pub crews: CrewView,
+    /// Lifetime wins on the player's desk, in the order of [`GameId`].
+    pub solved: Each<u32>,
     /// What hand-solved boards are multiplied by, in the order of [`GameId`].
     pub hand_pay: Each<f64>,
     /// What the player's tools multiply the pay of each game's bots by.
@@ -2491,6 +2494,21 @@ mod tests {
         finish_board(&mut game, true);
         assert_eq!(game.view().mines.haul, 0.0);
         assert!(game.stock.ore > 100.0);
+    }
+
+    #[test]
+    fn view_counts_desk_wins_across_versions_and_generations() {
+        let mut game = Game::new(1);
+        game.win(GameId::Mines);
+        game.records.finish_edition(1, 100);
+        game.records.finish_volume(1, 100);
+        game.win(GameId::Mines);
+        game.records.finish_edition(1, 100);
+        game.win(GameId::Tower);
+        let solved = game.view().solved;
+        assert_eq!(solved[GameId::Mines], 2);
+        assert_eq!(solved[GameId::Tower], 1);
+        assert_eq!(solved[GameId::Merge], 0);
     }
 
     #[test]

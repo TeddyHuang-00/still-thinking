@@ -82,20 +82,14 @@
 
   function learn() {
     learning = true
-    // Only the records tell how often the player has solved it already.
-    engine.count(true)
+    const solved = engine.view?.solved[games.indexOf(game)] ?? 0
+    if (solved >= EXPERT) engine.achieve('rtfm')
   }
 
   function learnt() {
     met.add(game)
     learning = false
-    engine.count(false)
   }
-
-  $effect(() => {
-    const solved = engine.records?.all.solved[games.indexOf(game)] ?? 0
-    if (learning && solved >= EXPERT) engine.achieve('rtfm')
-  })
 </script>
 
 <svelte:window onkeydown={(event) => shortcut(event) === '?' && learn()} />
