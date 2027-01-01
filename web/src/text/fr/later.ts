@@ -685,9 +685,9 @@ const words: Later = {
     },
     sudoku: {
       cards: [
-        'Chaque ligne et chaque colonne contient chaque chiffre une fois.',
-        'Chaque région aussi.',
-        'Trois mauvais chiffres, et c’est fini. Il ne faut jamais deviner.',
+        'Place chaque chiffre une seule fois par ligne et par colonne.',
+        'Même règle dans chaque bloc. Choisis une case vide, puis un chiffre.',
+        'Trois erreurs et c’est fini. Les erreurs gommées ne comptent pas. Tout se résout par déduction.',
       ],
       mouse: [['Clic', 'choisir une case']],
       keys: [
@@ -734,9 +734,9 @@ const words: Later = {
     },
     arrows: {
       cards: [
-        'Fais partir toutes les flèches de la grille.',
-        'Une flèche ne part que si rien ne la gêne.',
-        'Continue avec celle que tu viens de libérer. Chaque maillon de la chaîne rapporte plus.',
+        'Fais sortir toutes les flèches. La pointe indique la direction à suivre.',
+        'Dégage d’abord le passage. Un choc peut rompre la chaîne.',
+        'Lance une flèche que tu viens de libérer pour continuer la chaîne. Chaque maillon rapporte plus.',
       ],
       mouse: [['Clic', 'lancer']],
       keys: [

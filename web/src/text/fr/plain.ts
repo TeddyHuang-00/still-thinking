@@ -110,10 +110,7 @@ const words: Plain = {
         arrowsFlush: { name: 'Toutes ensemble' },
         arrowsChain: { name: 'Chaînes plus longues' },
         arrowsBuffer: { name: 'Seconde chance' },
-        arrowsForce: {
-          name: 'Coup de pouce',
-          tip: 'Choisis Pousser, puis n’importe quelle flèche. La chaîne ne casse jamais.',
-        },
+        arrowsForce: { name: 'Coup de pouce' },
         hookEffects: {
           name: 'Nouveaux tours',
           effect: levels(

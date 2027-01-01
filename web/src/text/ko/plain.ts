@@ -100,10 +100,7 @@ const words: Plain = {
         arrowsGrace: { name: '봐주기' },
         arrowsChain: { name: '더 긴 연쇄' },
         arrowsBuffer: { name: '두 번째 기회' },
-        arrowsForce: {
-          name: '밀기',
-          tip: '밀기를 고른 다음 아무 화살표나 고르세요. 연쇄는 절대 끊기지 않아요.',
-        },
+        arrowsForce: { name: '밀기' },
         hookEffects: {
           name: '새로운 재주',
           effect: levels(

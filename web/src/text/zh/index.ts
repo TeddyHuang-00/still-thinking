@@ -299,7 +299,7 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuMarks: {
     name: '候选数',
     effect: () => '每个空格都标出可能的数',
-    tip: '小字是还可能填的数。切到划掉，可以自己排除。',
+    tip: '小数字是候选项。切到「划掉」，点一下数字就能划掉，再点一次就能恢复。',
   },
   sudokuLast: {
     name: '自动补全',
@@ -507,7 +507,7 @@ const upgrades: Record<Upgrade, Sold> = {
   arrowsGrace: {
     name: '软失败',
     effect: (_, next) => `每盘有 ${next} 次点错不会断连锁`,
-    tip: '最先点到的几支走不了的箭头，不影响连锁。',
+    tip: '连锁中撞上别的箭头时，会先消耗一次机会，保住连锁。',
   },
   arrowsChain: {
     name: '尾调用',
@@ -518,12 +518,12 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '缓冲区',
     effect: (_, next) =>
       next === 1 ? '早一步腾出路的箭头，也能接上连锁' : `早 ${next} 步腾出路的也行`,
-    tip: '漏掉一支也不要紧，下一步还能接回来。',
+    tip: '只要连锁没断，前几步刚腾出路的箭头也能接上。',
   },
   arrowsForce: {
     name: '强制放行',
     effect: (_, next) => `挡着也能走，每盘 ${next} 次`,
-    tip: '选好强制放行，再点随便哪支箭头。它不会断连锁。',
+    tip: '用它强行送走受阻的箭头，连锁就能继续。路本来就通的话不扣次数，按普通规则算连锁。',
   },
   arrowsHelper: {
     name: '副驾',

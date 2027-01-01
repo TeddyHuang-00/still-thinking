@@ -100,10 +100,7 @@ const words: Plain = {
         arrowsGrace: { name: 'Freiversuche' },
         arrowsChain: { name: 'Längere Ketten' },
         arrowsBuffer: { name: 'Zweite Chance' },
-        arrowsForce: {
-          name: 'Schubs',
-          tip: 'Wähl Schubsen und dann irgendeinen Pfeil. Die Kette bricht dabei nie.',
-        },
+        arrowsForce: { name: 'Schubs' },
         hookEffects: {
           name: 'Neue Kniffe',
           effect: levels(

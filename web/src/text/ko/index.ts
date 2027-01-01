@@ -317,7 +317,7 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuMarks: {
     name: '연필 메모',
     effect: () => '칸마다 들어갈 수 있는 숫자가 보여요',
-    tip: '작은 숫자가 후보예요. ‘지우기’로 바꾸면 직접 지울 수 있어요.',
+    tip: '작은 숫자는 후보예요. 지우기 모드에서 숫자를 누르면 후보에서 빠지고, 다시 누르면 돌아와요.',
   },
   sudokuLast: {
     name: '자동 완성',
@@ -536,7 +536,7 @@ const upgrades: Record<Upgrade, Sold> = {
   arrowsGrace: {
     name: '소프트 페일',
     effect: (_, next) => `막힌 화살표를 판마다 ${next}번 눌러도 연쇄가 안 끊겨요`,
-    tip: '막힌 화살표를 눌러도 처음 몇 번은 연쇄가 이어져요.',
+    tip: '연쇄 도중 길이 막히면 남은 횟수를 하나 써서 연쇄를 지켜 줘요.',
   },
   arrowsChain: {
     name: '꼬리 호출',
@@ -546,12 +546,12 @@ const upgrades: Record<Upgrade, Sold> = {
   arrowsBuffer: {
     name: '버퍼',
     effect: (_, next) => `${next}수 전에 풀린 화살표로도 연쇄가 이어져요`,
-    tip: '연쇄를 놓쳐도 다음 수에 다시 이을 수 있어요.',
+    tip: '연쇄가 이어지는 동안에는 조금 전에 길이 열린 화살표로도 연쇄를 늘릴 수 있어요.',
   },
   arrowsForce: {
     name: '오버라이드',
     effect: (_, next) => `막힌 화살표를 날려요, 판마다 ${next}번`,
-    tip: '강제를 고른 다음 아무 화살표나 고르세요. 연쇄는 절대 끊기지 않아요.',
+    tip: '막힌 화살표를 강제로 날리면 연쇄가 이어져요. 이미 길이 열린 화살표는 횟수를 쓰지 않고 보통 연쇄 규칙을 따라요.',
   },
   arrowsHelper: {
     name: '코파일럿',

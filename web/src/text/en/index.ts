@@ -330,7 +330,7 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuMarks: {
     name: 'Pencil marks',
     effect: () => 'Every cell shows what it may still hold',
-    tip: 'Small digits show what is possible. Switch to Cross out to remove one yourself.',
+    tip: 'Small digits are possibilities. In Cross out mode, pick a digit to hide it. Pick it again to bring it back.',
   },
   sudokuLast: {
     name: 'Autocomplete',
@@ -571,7 +571,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Soft fail',
     effect: (_, next) =>
       `${next === 1 ? 'One blocked tap' : `${next} blocked taps`} a board won’t break a chain`,
-    tip: 'Your first taps on blocked arrows leave the chain alone.',
+    tip: 'Your first blocked launches during a chain spend a use to keep it going.',
   },
   arrowsChain: {
     name: 'Tail calls',
@@ -584,12 +584,12 @@ const upgrades: Record<Upgrade, Sold> = {
       next === 1
         ? 'An arrow set free one move earlier carries on a chain, too'
         : `So does one set free ${next} moves earlier`,
-    tip: 'Miss a link, and you can still pick it up with the next move.',
+    tip: 'While the chain is alive, you can also launch arrows you freed a few moves back.',
   },
   arrowsForce: {
     name: 'Override',
     effect: (_, next) => `Sends off a blocked arrow, ${repeats(next)} a board`,
-    tip: 'Pick Override, then any arrow. It never breaks a chain.',
+    tip: 'Force a blocked arrow through to keep your chain. A clear arrow launches normally and costs no uses.',
   },
   arrowsHelper: {
     name: 'Copilot',

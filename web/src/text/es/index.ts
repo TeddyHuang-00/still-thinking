@@ -325,7 +325,7 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuMarks: {
     name: 'Notas a lápiz',
     effect: () => 'Cada casilla muestra lo que aún puede contener',
-    tip: 'Los números pequeños son lo posible. Cambia a Tachar para quitar uno tú.',
+    tip: 'Las cifras pequeñas son candidatas. En modo Tachar, elige una para ocultarla y vuelve a elegirla para recuperarla.',
   },
   sudokuLast: {
     name: 'Autocompletar',
@@ -566,7 +566,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Fallo leve',
     effect: (_, next) =>
       `${next === 1 ? 'Un toque' : `${next} toques`} en flechas bloqueadas no ${next === 1 ? 'rompe' : 'rompen'} la cadena`,
-    tip: 'En cada tablero, tus primeros toques en flechas bloqueadas respetan la cadena.',
+    tip: 'Si chocas durante una cadena, gastas un uso para mantenerla.',
   },
   arrowsChain: {
     name: 'Recursión de cola',
@@ -579,12 +579,12 @@ const upgrades: Record<Upgrade, Sold> = {
       next === 1
         ? 'Una flecha liberada un turno antes también sigue la cadena'
         : `También una liberada ${next} turnos antes`,
-    tip: 'Si se te escapa un eslabón, aún puedes recogerlo en la siguiente jugada.',
+    tip: 'Mientras dure la cadena, también puedes continuarla con una flecha que liberaste hace poco.',
   },
   arrowsForce: {
     name: 'Anulación',
     effect: (_, next) => `Lanza una flecha bloqueada, ${repeats(next)} por tablero`,
-    tip: 'Elige Forzar y luego cualquier flecha. Nunca rompe la cadena.',
+    tip: 'Fuerza la salida de una flecha bloqueada para seguir la cadena. Si el camino está libre, no gastas usos y se aplican las reglas habituales.',
   },
   arrowsHelper: {
     name: 'Copiloto',

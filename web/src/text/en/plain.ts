@@ -105,7 +105,7 @@ const words: Plain = {
         arrowsGrace: { name: 'Free misses' },
         arrowsChain: { name: 'Longer chains' },
         arrowsBuffer: { name: 'Second chance' },
-        arrowsForce: { name: 'Push', tip: 'Pick Push, then any arrow. It never breaks a chain.' },
+        arrowsForce: { name: 'Push' },
         hookEffects: {
           name: 'New tricks',
           effect: levels(

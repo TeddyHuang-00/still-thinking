@@ -658,9 +658,9 @@ const words: Later = {
     },
     sudoku: {
       cards: [
-        'In jeder Zeile und jeder Spalte steht jede Ziffer einmal.',
-        'In jedem Block auch.',
-        'Nach drei falschen Ziffern ist Schluss. Raten musst du nie.',
+        'Jede Ziffer kommt in jeder Zeile und Spalte genau einmal vor.',
+        'In jedem Block gilt das auch. Wähle ein leeres Feld und dann eine Ziffer.',
+        'Nach drei Fehlern ist Schluss. Radierte Fehler zählen nicht. Raten musst du nie.',
       ],
       mouse: [['Klick', 'ein Feld wählen']],
       keys: [
@@ -707,9 +707,9 @@ const words: Later = {
     },
     arrows: {
       cards: [
-        'Schick jeden Pfeil vom Feld.',
-        'Ein Pfeil fliegt nur los, wenn nichts im Weg ist.',
-        'Mach mit dem weiter, den du gerade befreit hast. Jedes Glied der Kette bringt mehr.',
+        'Schick alle Pfeile vom Brett. Die Spitze zeigt die Richtung.',
+        'Mach erst den Weg frei. Ein Zusammenstoß kann die Kette unterbrechen.',
+        'Schick einen gerade befreiten Pfeil los, um die Kette fortzusetzen. Jedes Glied bringt mehr ein.',
       ],
       mouse: [['Klick', 'losschicken']],
       keys: [

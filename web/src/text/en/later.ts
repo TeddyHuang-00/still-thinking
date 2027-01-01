@@ -644,9 +644,9 @@ const words = {
     },
     sudoku: {
       cards: [
-        'Every row and every column holds each digit once.',
-        'So does every box.',
-        'Three wrong digits end the grid. You never have to guess.',
+        'Fill each row and column with one of each digit.',
+        'Each box needs one of each, too. Pick an empty cell, then a digit.',
+        'Three mistakes end the grid. Erased ones don’t count. You can solve it without guessing.',
       ],
       mouse: [['Click', 'pick a cell']],
       keys: [
@@ -693,9 +693,9 @@ const words = {
     },
     arrows: {
       cards: [
-        'Send every arrow off the board.',
-        'An arrow only leaves if nothing is in its way.',
-        'Carry on with the one you have just set free. Each link of a chain pays more.',
+        'Send every arrow off the board. Follow the direction of its tip.',
+        'Clear the path first. A blocked launch can break your chain.',
+        'Launch an arrow you just freed to keep the chain going. Each link pays more.',
       ],
       mouse: [['Click', 'send off']],
       keys: [

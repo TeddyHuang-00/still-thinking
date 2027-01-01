@@ -328,7 +328,7 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuMarks: {
     name: 'Notes au crayon',
     effect: () => 'Chaque case montre ce qu’elle peut encore contenir',
-    tip: 'Les petits chiffres montrent ce qui est possible. Passe à Barrer pour en retirer un.',
+    tip: 'Les petits chiffres sont les possibilités. En mode Barrer, sélectionne un chiffre pour le masquer et recommence pour le rétablir.',
   },
   sudokuLast: {
     name: 'Autocomplétion',
@@ -574,7 +574,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Échec en douceur',
     effect: (_, next) =>
       `${next === 1 ? 'Un raté' : `${next} ratés`} par grille ne ${next === 1 ? 'casse' : 'cassent'} pas la chaîne`,
-    tip: 'Tes premiers appuis sur des flèches bloquées laissent la chaîne intacte.',
+    tip: 'En cas de choc pendant une chaîne, une utilisation est consommée pour la préserver.',
   },
   arrowsChain: {
     name: 'Récursion terminale',
@@ -587,12 +587,12 @@ const upgrades: Record<Upgrade, Sold> = {
       next === 1
         ? 'Une flèche libérée un coup plus tôt poursuit aussi la chaîne'
         : `Une flèche libérée ${next} coups plus tôt aussi`,
-    tip: 'Un maillon raté peut encore se rattraper au coup suivant.',
+    tip: 'Tant que la chaîne tient, tu peux la prolonger avec une flèche libérée un peu plus tôt.',
   },
   arrowsForce: {
     name: 'Passage en force',
     effect: (_, next) => `Lance une flèche bloquée, ${repeats(next)} par grille`,
-    tip: 'Choisis Forcer, puis n’importe quelle flèche. La chaîne ne casse jamais.',
+    tip: 'Force le passage d’une flèche bloquée pour poursuivre la chaîne. Si la voie est libre, tu ne dépenses rien et les règles habituelles s’appliquent.',
   },
   arrowsHelper: {
     name: 'Copilote',

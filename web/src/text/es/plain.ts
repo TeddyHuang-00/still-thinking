@@ -104,10 +104,7 @@ const words: Plain = {
         arrowsGrace: { name: 'Fallos gratis' },
         arrowsChain: { name: 'Cadenas más largas' },
         arrowsBuffer: { name: 'Segunda oportunidad' },
-        arrowsForce: {
-          name: 'Empujón',
-          tip: 'Elige Empujar y luego cualquier flecha. Nunca rompe la cadena.',
-        },
+        arrowsForce: { name: 'Empujón' },
         hookEffects: {
           name: 'Trucos nuevos',
           effect: levels(

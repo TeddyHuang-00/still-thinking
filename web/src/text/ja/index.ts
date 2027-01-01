@@ -318,7 +318,7 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuMarks: {
     name: '候補メモ',
     effect: () => 'どのマスにも、入りうる数字が見える',
-    tip: '小さな数字が候補です。「消す」に切り替えると、自分で候補を消せます。',
+    tip: '小さな数字は候補。「消す」で数字を選ぶと候補から消える。もう一度選べば元どおり。',
   },
   sudokuLast: {
     name: '自動補完',
@@ -547,7 +547,7 @@ const upgrades: Record<Upgrade, Sold> = {
   arrowsGrace: {
     name: 'ソフトフェイル',
     effect: (_, next) => `ふさがれた矢印を盤面ごとに${next}回押しても連鎖が切れない`,
-    tip: 'ふさがれた矢印を押しても、最初のうちは連鎖が切れません。',
+    tip: '連鎖中にぶつかっても、残り回数を1つ使って連鎖を守るよ。',
   },
   arrowsChain: {
     name: '末尾呼び出し',
@@ -557,12 +557,12 @@ const upgrades: Record<Upgrade, Sold> = {
   arrowsBuffer: {
     name: 'バッファ',
     effect: (_, next) => `${next}手前に自由になった矢印でも連鎖が続く`,
-    tip: 'つなぎそこねても、次の手で拾えます。',
+    tip: '連鎖が続いていれば、少し前に道が開いた矢印も連鎖に加えられる。',
   },
   arrowsForce: {
     name: 'オーバーライド',
     effect: (_, next) => `ふさがれた矢印を飛ばす。盤面ごとに${next}回`,
-    tip: '「強制」を選んでから矢印を選びます。連鎖は切れません。',
+    tip: '道がふさがった矢印を強引に飛ばすと連鎖が続く。道が空いていれば回数は減らず、連鎖も通常どおり。',
   },
   arrowsHelper: {
     name: 'コパイロット',

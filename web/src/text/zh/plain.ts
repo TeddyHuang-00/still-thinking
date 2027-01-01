@@ -96,10 +96,7 @@ const words: Plain = {
         arrowsGrace: { name: '点错没关系' },
         arrowsChain: { name: '越连越值' },
         arrowsBuffer: { name: '还来得及' },
-        arrowsForce: {
-          name: '推一把',
-          tip: '选好推一把，再点随便哪支箭头。它不会断连锁。',
-        },
+        arrowsForce: { name: '推一把' },
         hooks: {
           effect: (now, next) =>
             now === 0 ? '自己定一条规则：每当发生这个，就做那个' : `${now} → ${next} 条`,

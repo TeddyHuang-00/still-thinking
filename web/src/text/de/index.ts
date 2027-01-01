@@ -327,7 +327,7 @@ const upgrades: Record<Upgrade, Sold> = {
   sudokuMarks: {
     name: 'Notizen',
     effect: () => 'Jedes Feld zeigt, was noch hineinpasst',
-    tip: 'Kleine Ziffern zeigen, was möglich ist. Mit Streichen entfernst du selbst eine.',
+    tip: 'Kleine Ziffern zeigen die Möglichkeiten. Mit „Streichen“ blendest du eine Ziffer aus. Wähl sie erneut, um sie zurückzuholen.',
   },
   sudokuLast: {
     name: 'Autovervollständigung',
@@ -568,7 +568,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Soft Fail',
     effect: (_, next) =>
       `${next === 1 ? 'Ein Fehltipp' : `${next} Fehltipps`} je Feld ${next === 1 ? 'bricht' : 'brechen'} keine Kette`,
-    tip: 'Tippst du anfangs auf blockierte Pfeile, bleibt die Kette heil.',
+    tip: 'Stößt du mitten in einer Kette an, rettet ein Einsatz die Kette.',
   },
   arrowsChain: {
     name: 'Endrekursion',
@@ -582,12 +582,12 @@ const upgrades: Record<Upgrade, Sold> = {
       next === 1
         ? 'Auch ein Pfeil, der einen Zug früher frei wurde, setzt die Kette fort'
         : `Auch einer, der ${next} Züge früher frei wurde`,
-    tip: 'Verpasst du ein Glied, kannst du es mit dem nächsten Zug noch aufnehmen.',
+    tip: 'Solange die Kette hält, zählen auch Pfeile, die du kurz zuvor befreit hast.',
   },
   arrowsForce: {
     name: 'Override',
     effect: (_, next) => `Schickt einen blockierten Pfeil los, ${repeats(next)} je Feld`,
-    tip: 'Wähl Override und dann irgendeinen Pfeil. Die Kette bricht dabei nie.',
+    tip: 'Schiebe einen blockierten Pfeil durch, um die Kette fortzusetzen. Bei freier Bahn verbrauchst du keinen Einsatz und die normalen Kettenregeln gelten.',
   },
   arrowsHelper: {
     name: 'Copilot',

@@ -671,9 +671,9 @@ const words: Later = {
     },
     sudoku: {
       cards: [
-        'Cada fila y cada columna tiene cada número una vez.',
-        'Y cada caja también.',
-        'Con tres errores se acaba. Nunca tienes que adivinar.',
+        'Coloca cada cifra una vez en cada fila y columna.',
+        'Lo mismo vale para cada bloque. Elige una casilla vacía y luego una cifra.',
+        'Tres errores terminan la partida. Los que borra la goma no cuentan. Siempre hay una solución lógica.',
       ],
       mouse: [['Clic', 'elegir una casilla']],
       keys: [
@@ -720,9 +720,9 @@ const words: Later = {
     },
     arrows: {
       cards: [
-        'Saca todas las flechas del tablero.',
-        'Una flecha solo sale si no tiene nada delante.',
-        'Sigue con la que acabas de liberar. Cada eslabón de la cadena paga más.',
+        'Saca todas las flechas del tablero. Fíjate en la dirección de la punta.',
+        'Despeja el camino primero. Un choque puede romper la cadena.',
+        'Lanza una flecha que acabas de liberar para seguir la cadena. Cada eslabón paga más.',
       ],
       mouse: [['Clic', 'lanzar']],
       keys: [
