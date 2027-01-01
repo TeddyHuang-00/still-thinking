@@ -14,7 +14,7 @@ const news: News = {
     de: 'Hintergedanken',
     fr: 'Réflexion faite',
   },
-  date: '2027-01-05',
+  date: '2027-01-01',
   items: [
     {
       until: 'password',
