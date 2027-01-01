@@ -246,18 +246,22 @@ async function open(session: AbortController) {
     if (signal.aborted) return
     tellSaving(false)
   }
+  let next: Engine | undefined
   try {
-    const next = text === undefined ? new Engine(randomSeed()) : await load(text)
-    if (signal.aborted) return next.free()
-    owner = session
-    use(next)
+    next = text === undefined ? new Engine(randomSeed()) : await load(text)
   } catch (error) {
     if (signal.aborted) return
-    if (error instanceof Unreachable) return post({ type: 'crashed', reason: messageOf(error) })
-    const raw = await pack(text!)
+    if (error instanceof Unreachable) return post({ type: 'missing' })
+    if (text === undefined || error instanceof WebAssembly.RuntimeError) throw error
+    const raw = await pack(text)
     if (signal.aborted) return
     owner = session
     post({ type: 'unreadable', problem: problemOf(error), text: raw })
+  }
+  if (next) {
+    if (signal.aborted) return next.free()
+    owner = session
+    use(next)
   }
   if (storage) watchFile(storage, signal)
 }
@@ -265,11 +269,16 @@ async function open(session: AbortController) {
 function claim(options: LockOptions) {
   const session = new AbortController()
   elsewhere = false
+  // A startup error must not be mistaken for a lock held in another tab.
+  const start = () =>
+    open(session).catch((error) => {
+      if (!session.signal.aborted) post({ type: 'crashed', reason: messageOf(error) })
+    })
   // Browsers have locks only for pages with a safe connection. Without them, nobody
   // notices a second tab, but the game can be played.
-  if (!('locks' in navigator)) return void open(session)
+  if (!('locks' in navigator)) return void start()
   const held = navigator.locks.request('still-thinking', options, async () => {
-    await open(session)
+    await start()
     // Keep the lock until this tab leaves or another takes over.
     if (!session.signal.aborted) {
       await new Promise<void>((resolve) =>
@@ -420,6 +429,16 @@ self.onunhandledrejection = ({ reason }) => post({ type: 'crashed', reason: mess
 setInterval(tick, TICK_MS)
 
 // What is on its way gets lost if the device changes its network, but only once.
-const ready = init().catch(() => init())
-self.onmessage = (message: MessageEvent<Request>) => ready.then(() => handle(message))
-ready.then(() => claim({ signal: AbortSignal.timeout(LOCK_PATIENCE_MS) }))
+const ready = init()
+  .catch(() => init())
+  .then(
+    () => {
+      claim({ signal: AbortSignal.timeout(LOCK_PATIENCE_MS) })
+      return true
+    },
+    () => {
+      post({ type: 'missing' })
+      return false
+    },
+  )
+self.onmessage = (message: MessageEvent<Request>) => ready.then((ok) => ok && handle(message))

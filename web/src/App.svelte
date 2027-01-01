@@ -234,7 +234,11 @@
   })
 
   $effect(() => {
-    if (phase.name === 'elsewhere' || phase.name === 'crashed') {
+    // A theme can load even when the worker cannot. Only a reply from a
+    // working engine should allow another round of automatic retries.
+    if (phase.name === 'playing' || phase.name === 'elsewhere' || phase.name === 'unreadable')
+      session.set('still-thinking:tries', null)
+    if (phase.name === 'elsewhere' || phase.name === 'crashed' || phase.name === 'missing') {
       dialog = undefined
       edge.reached = false
       news.skip()
@@ -289,10 +293,11 @@
           {/if}
         {/snippet}
       </Notice>
-    {:else if phase.name === 'crashed'}
-      <Notice heading={text.crashed.heading} body={text.crashed.body}>
+    {:else if phase.name === 'crashed' || phase.name === 'missing'}
+      {const notice = $derived(text[phase.name])}
+      <Notice heading={notice.heading} body={notice.body}>
         {#snippet actions()}
-          <Button solid onclick={restart}>{text.crashed.action}</Button>
+          <Button solid onclick={restart}>{notice.action}</Button>
         {/snippet}
       </Notice>
     {:else if engine.mines && engine.build}

@@ -386,6 +386,39 @@ test('bad preferences do not block the next visit', async ({ page }) => {
   await expect(cell(page, 0)).toBeVisible()
 })
 
+test('a missing WebAssembly download can be retried without a crash report', async ({ page }) => {
+  const binary = /\/assets\/engine_bg-[^/]+\.wasm$/
+  await page.route(binary, (route) => route.abort())
+  await page.goto('/')
+  await expect(page.getByRole('alert')).toContainText('Check your connection')
+  await page.unroute(binary)
+  await page.getByRole('button', { name: 'Reload' }).click()
+  await expect(page.getByRole('dialog', { name: 'Minesweeper' })).toBeVisible()
+})
+
+test('an engine that never arrives leaves a retry after the theme has appeared', async ({
+  page,
+}) => {
+  await page.goto('/icon.svg')
+  await page.evaluate(() => sessionStorage.setItem('still-thinking:tries', '5'))
+  let release = () => {}
+  const pending = new Promise<void>((resolve) => (release = resolve))
+  const worker = /\/assets\/worker-[^/]+\.js$/
+  await page.route(worker, async (route) => {
+    await pending
+    await route.abort()
+  })
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeVisible()
+  release()
+  await expect(page.getByRole('alert')).toContainText('Check your connection')
+  expect(await page.evaluate(() => sessionStorage.getItem('still-thinking:tries'))).toBe('5')
+  await page.unroute(worker)
+  await page.getByRole('button', { name: 'Reload' }).click()
+  await expect(page.getByRole('dialog', { name: 'Minesweeper' })).toBeVisible()
+  expect(await page.evaluate(() => sessionStorage.getItem('still-thinking:tries'))).toBeNull()
+})
+
 test('an interrupted start offers a manual retry', async ({ page }) => {
   const script = /\/assets\/main-[^/]+\.js$/
   await page.route(script, (route) => route.abort())

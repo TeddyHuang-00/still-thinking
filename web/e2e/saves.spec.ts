@@ -181,6 +181,21 @@ test('a missing save update leaves the current game playable', async ({ page }) 
   await expect(cell(page, 63)).toHaveAccessibleName(/clear/)
 })
 
+test('a missing update at startup offers a retry without suggesting a reset', async ({ page }) => {
+  await open(page)
+  const older = JSON.stringify(sample('-new', 6))
+  await stored(page, older)
+  const step = /\/assets\/step-[^/]+\.js$/
+  await page.route(step, (route) => route.abort())
+  await page.reload()
+  await expect(page.getByRole('alert')).toContainText('Check your connection')
+  await expect(page.getByRole('button', { name: 'Start a new game' })).toHaveCount(0)
+  expect((await stored(page)) === older).toBe(true)
+  await page.unroute(step)
+  await page.getByRole('button', { name: 'Reload' }).click()
+  await expect(cell(page, 0)).toBeVisible()
+})
+
 test('a damaged save is reported and left alone until the player decides', async ({ page }) => {
   await open(page)
   await stored(page, 'damaged')

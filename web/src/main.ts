@@ -2,7 +2,6 @@ import { mount } from 'svelte'
 import './app.css'
 import { engine } from './engine/client.svelte'
 import { keepFiles } from './offline'
-import { session } from './preferences'
 import { renew } from './renew'
 import Root from './Root.svelte'
 import { sound } from './sound/sound.svelte'
@@ -35,7 +34,6 @@ function begin() {
     () => {
       mount(Root, { target: document.getElementById('app')! })
       document.getElementById('wait')?.remove()
-      session.set('still-thinking:tries', null)
     },
     // Even without the game, the page knows what to do.
     () => dispatchEvent(new Event('stuck')),

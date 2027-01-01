@@ -23,6 +23,7 @@ export type Phase =
   | { name: 'playing' }
   | { name: 'elsewhere' }
   | { name: 'unreadable'; problem: SaveProblem; text: string }
+  | { name: 'missing' }
   | { name: 'crashed'; reason: string }
 
 /** The page about versions appears once this much of the first one is done. */
@@ -92,12 +93,20 @@ class EngineClient {
   #requests = new AbortController()
 
   start() {
-    this.#worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+    try {
+      this.#worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+    } catch {
+      this.#stop({ name: 'missing' })
+      return
+    }
     this.#worker.onmessage = ({ data }: MessageEvent<Update>) => this.#receive(data)
     this.#worker.onerror = ({ message }) => {
-      if (message) this.#crash(message)
-      // There is nothing to say about an engine that hasn't arrived. See `index.html`.
-      else dispatchEvent(new Event('stuck'))
+      if (message || this.phase.name !== 'loading') this.#stop({ name: 'crashed', reason: message })
+      else {
+        // The theme may already have replaced the HTML loading screen.
+        this.#stop({ name: 'missing' })
+        dispatchEvent(new Event('stuck'))
+      }
     }
     document.addEventListener('visibilitychange', () => {
       this.#send({ type: 'hidden', on: document.hidden })
@@ -235,8 +244,11 @@ class EngineClient {
       case 'saving':
         this.saving = update.on
         break
+      case 'missing':
+        this.#stop({ name: 'missing' })
+        break
       case 'crashed':
-        this.#crash(update.reason)
+        this.#stop({ name: 'crashed', reason: update.reason })
         break
     }
   }
@@ -268,10 +280,10 @@ class EngineClient {
     this.#hoards = false
   }
 
-  #crash(reason: string) {
+  #stop(phase: Phase) {
     this.#worker?.terminate()
     this.#worker = undefined
-    this.#leave({ name: 'crashed', reason })
+    this.#leave(phase)
   }
 
   #send(request: Request, transfer: Transferable[] = []) {

@@ -146,6 +146,8 @@ export type Update =
   | { type: 'file'; state: FileState }
   /** Whether the browser stores the game. Progress won't be kept while it refuses. */
   | { type: 'saving'; on: boolean }
+  /** A required download failed before this game could open. */
+  | { type: 'missing' }
   /** The engine failed. The last save predates the failure, so it is still good. */
   | { type: 'crashed'; reason: string }
 
