@@ -782,7 +782,7 @@ const words: Text = {
   },
   title: 'Still Thinking',
   kind: 'Idle-Puzzlespiel',
-  about: ['Kleine Rätsel für die Zeit, in der die KI nachdenkt.', 'Oder lass deine Agenten ran.'],
+  about: ['Deine KI grübelt noch?', 'Knack ein Rätsel. Dann sind deine Agenten dran.'],
   records: 'Logbuch',
   pages: 'Seiten',
   loading: 'Denkt nach …',

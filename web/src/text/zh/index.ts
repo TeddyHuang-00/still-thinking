@@ -687,7 +687,7 @@ const words: Text = {
   },
   title: '思考中',
   kind: '放置解谜游戏',
-  about: ['AI 思考的时候，来解几道小谜题。', '或者让智能体替你解。'],
+  about: ['AI 还在思考？', '先解两道题，再让智能体接班。'],
   records: '日志',
   pages: '页面',
   loading: '思考中',

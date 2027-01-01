@@ -786,7 +786,7 @@ const words: Text = {
   },
   title: 'Still Thinking',
   kind: 'jeu de réflexion idle',
-  about: ['Des petits casse-têtes pendant que l’IA réfléchit.', 'Ou laisse faire tes agents.'],
+  about: ['Ton IA réfléchit encore ?', 'À toi de jouer, puis à tes agents.'],
   records: 'Journal',
   pages: 'Pages',
   loading: 'Réflexion…',

@@ -772,7 +772,7 @@ const words: Text = {
   },
   title: 'Still Thinking',
   kind: 'juego idle de puzles',
-  about: ['Pequeños puzles para cuando la IA piensa.', 'O deja que los resuelvan tus agentes.'],
+  about: ['¿Tu IA sigue pensando?', 'Resuelve un puzle. Tus agentes se encargan del resto.'],
   records: 'Registro',
   pages: 'Páginas',
   loading: 'Pensando…',

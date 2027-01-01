@@ -6,11 +6,11 @@ English | [简体中文](README.zh-CN.md)
 
 **Play it at [teddyhuang.is-a.dev/still-thinking](https://teddyhuang.is-a.dev/still-thinking/).**
 
-Small puzzles for while your AI is still thinking. It starts with Minesweeper and a handful of sand. What comes of it, and which puzzles follow, is for you to find out. Solve them by hand, or deploy agents that do. It is an idle, incremental game, so there is always something to come back to.
+Your AI is still thinking. You’ve played one round of Minesweeper. Somehow you now have a pile of sand and a team of agents solving puzzles for you. Surely there’s time for one more round.
 
-It runs entirely in the browser, on a computer or a phone, with chiptunes that grow along with the game. It speaks English, Chinese, Japanese, Korean, Spanish, German and French. There are no ads, no tracking and no account. Your progress stays in your browser, and in a file of yours if you like. More is on its way, and larger updates are announced as [releases](https://github.com/TeddyHuang-00/still-thinking/releases).
+Still Thinking is a free idle puzzle game that runs entirely in the browser, on a computer or a phone, with chiptunes that grow along with the game. It speaks English, Chinese, Japanese, Korean, Spanish, German and French. There are no ads, no tracking and no account. Your progress stays in your browser, and in a file of yours if you like. More is on its way, and larger updates are announced as [releases](https://github.com/TeddyHuang-00/still-thinking/releases).
 
-Something wrong? The speech bubble at the top of every page fills in a report for you. The same goes for words that sound odd: apart from English and Chinese, no native speaker has checked the languages yet.
+Something wrong? The speech bubble opens a feedback form. You can also flag any wording that sounds odd. So far, only the English and Chinese versions have had a native speaker review them.
 
 ## Run it
 

@@ -782,7 +782,7 @@ const words = {
   /** What it is, for tabs and search results. */
   kind: 'idle puzzle game',
   /** Two lines for the picture that other sites show. */
-  about: ['Small puzzles for while the AI thinks.', 'Or let your agents solve them.'],
+  about: ['AI still thinking?', 'Solve a puzzle. Put your agents to work.'],
   records: 'Log',
   pages: 'Pages',
   loading: 'Thinking…',
