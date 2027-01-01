@@ -63,11 +63,20 @@ impl Skill {
 /// With this few empty cells, a deeper search is both needed and affordable.
 const CROWDED: usize = 5;
 
+/// Many next tiles slide to the same place. Keep one entry per possible
+/// byte index for the duration of one decision.
+const SLOTS: usize = u8::MAX as usize + 1;
+type Estimates = [Option<(Tiles, u32, f64)>; SLOTS];
+
 fn best(tiles: &Tiles, depth: u32) -> Option<(f64, Direction)> {
+    search(tiles, depth, &mut [None; SLOTS])
+}
+
+fn search(tiles: &Tiles, depth: u32, estimates: &mut Estimates) -> Option<(f64, Direction)> {
     let mut found: Option<(f64, Direction)> = None;
     for direction in Direction::ALL {
         if let Some(slide) = tiles.slide(direction) {
-            let value = expected(&slide.after, depth) + wild_gain(tiles, &slide);
+            let value = expected(&slide.after, depth, estimates) + wild_gain(tiles, &slide);
             if found.is_none_or(|(best, _)| value > best) {
                 found = Some((value, direction));
             }
@@ -87,11 +96,31 @@ fn wild_gain(before: &Tiles, slide: &Slide) -> f64 {
     22.0 * WEIGHT[usize::from(largest)] as f64
 }
 
-/// The mean value of a board over every tile that may appear next.
-fn expected(tiles: &Tiles, depth: u32) -> f64 {
+/// A collision only replaces an estimate. Both the board and depth must match.
+fn expected(tiles: &Tiles, depth: u32, estimates: &mut Estimates) -> f64 {
+    // Scoring a final position is cheap. Saving every one would evict
+    // the positions where we can skip a whole round of trials.
     if depth == 0 {
         return outlook(tiles) as f64;
     }
+    let index = tiles
+        .used()
+        .iter()
+        .fold(0_u8, |key, &power| key.wrapping_mul(37).wrapping_add(power));
+    let at = usize::from(index);
+    if let Some((same, left, value)) = &estimates[at]
+        && *left == depth
+        && same == tiles
+    {
+        return *value;
+    }
+    let value = forecast(tiles, depth, estimates);
+    estimates[at] = Some((*tiles, depth, value));
+    value
+}
+
+/// The mean value of a board over every tile that may appear next.
+fn forecast(tiles: &Tiles, depth: u32, estimates: &mut Estimates) -> f64 {
     let mut next = *tiles;
     let (mut total, mut count) = (0.0, 0.0);
     for cell in 0..tiles.area() {
@@ -101,7 +130,7 @@ fn expected(tiles: &Tiles, depth: u32) -> f64 {
         for (power, chance) in [(1, 0.9), (2, 0.1)] {
             next.cells[cell] = power;
             // Being stuck is worth nothing.
-            total += chance * best(&next, depth - 1).map_or(0.0, |(value, _)| value);
+            total += chance * search(&next, depth - 1, estimates).map_or(0.0, |(value, _)| value);
         }
         next.cells[cell] = 0;
         count += 1.0;
@@ -244,6 +273,53 @@ impl Bot {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn search_values_agree_with_every_spawn_in_move_order() {
+        // Evaluate every outcome independently, including equal positions
+        // reached by placing a tile on opposite ends of an empty line.
+        fn each(tiles: &Tiles, depth: u32) -> Option<(f64, Direction)> {
+            let mut winner = None;
+            for direction in Direction::ALL {
+                let Some(slide) = tiles.slide(direction) else {
+                    continue;
+                };
+                let value = if depth == 0 {
+                    outlook(&slide.after) as f64
+                } else {
+                    let mut score = 0.0;
+                    for (cell, &power) in slide.after.used().iter().enumerate() {
+                        if power != 0 {
+                            continue;
+                        }
+                        for (new, chance) in [(1, 0.9), (2, 0.1)] {
+                            let mut next = slide.after;
+                            next.cells[cell] = new;
+                            score += chance * each(&next, depth - 1).map_or(0.0, |(s, _)| s);
+                        }
+                    }
+                    score / slide.after.empties() as f64
+                } + wild_gain(tiles, &slide);
+                if winner.is_none_or(|(best, _)| value > best) {
+                    winner = Some((value, direction));
+                }
+            }
+            winner
+        }
+
+        let mut rng = Rng::new(24);
+        for side in [4, 5] {
+            let mut tiles = Tiles::empty(side);
+            for at in 0..24 {
+                let powers = [0, 0, 0, 1, 1, 2, 3, 4, 5, WILD];
+                for cell in 0..tiles.area() {
+                    tiles.cells[cell] = powers[rng.below(powers.len() as u32) as usize];
+                }
+                let depth = at % 3;
+                assert_eq!(best(&tiles, depth), each(&tiles, depth));
+            }
+        }
+    }
 
     /// Mean score per board: the sum of every tile made by merging.
     fn mean_score(skill: Skill, side: u8, boards: u32) -> f64 {
