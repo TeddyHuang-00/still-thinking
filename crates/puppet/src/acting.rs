@@ -249,9 +249,11 @@ pub struct Wave {
     pub count: f32,
 }
 
-/// A place, seen from something on the host or in the room. Without that, it is
-/// seen from the middle between the eyes, and 1 to either side is beside the
-/// host, as far as there is room.
+/// A place, seen from something on the host or in the room.
+///
+/// Without that, it is seen from the middle between the eyes, and 1 to either
+/// side is beside the host, as far as there is room. From `middle`, everything
+/// is as far away as it says.
 #[derive(Clone, Debug, Deserialize, Tsify)]
 #[tsify(type = "[x: number, y: number, from?: string]")]
 pub struct Stop(pub f32, pub f32, #[serde(default)] pub Option<String>);

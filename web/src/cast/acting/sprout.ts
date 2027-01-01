@@ -1,5 +1,27 @@
 import type { Acting, Prop, Stop } from '../pkg/puppet'
-import { each } from '../props'
+
+/** When the vine has grown to each flower, and how far down that is */
+const STEMS = [
+  [1.09, 1.889],
+  [1.33, 1.632],
+  [1.51, 1.349],
+  [1.67, 1.406],
+  [1.83, 1.445],
+  [2.01, 1.532],
+  [2.25, 1.907],
+] as const
+
+const VINE = { by: 0.06, rate: 0.5, count: 1 }
+
+/** Goes up and down together with the vine, which moves most at its right end. */
+function along(x: number, y: number): Prop['path'] {
+  const u = 0.5 + x / 4.28
+  const stops = Array.from({ length: 33 }, (_, n): [number, Stop] => {
+    const wave = VINE.by * u * Math.sin(2 * Math.PI * (VINE.rate * (n / 8) - VINE.count * u))
+    return [n / 8, [x, y + 0.83 * wave, 'middle']]
+  })
+  return Object.fromEntries(stops)
+}
 
 export default {
   tempo: 1.17,
@@ -9,7 +31,7 @@ export default {
   rest: 'peek',
   cues: {
     hello: 'wave',
-    back: 'flourish',
+    back: 'salute',
     think: 'hint',
     win: 'cheer',
     boom: 'huff',
@@ -98,28 +120,26 @@ export default {
     props: [
       {
         tile: 'vine',
-        path: { 0: [0, 1.62] },
+        path: { 0: [0, 1.62, 'middle'] },
         size: { 0: 1.18 },
         part: { 0.87: 0, 2.47: 1 },
-        wave: { by: 0.06, rate: 0.5, count: 1 },
+        wave: VINE,
       },
-      ...each(7, (i): Prop => {
-        const u = i / 6
-        const at = 0.95 + 0.21 * i
+      ...STEMS.map(([at, y], i): Prop => {
+        const x = 0.64 * (i - 3)
         return {
           tile: i % 3 === 1 ? 'orange' : 'blossom',
-          path: { 0: [1.84 * u - 0.92, 1.72 - 0.55 * Math.sin(Math.PI * u)] },
+          path: along(x, y),
           size: { [at]: 0, [at + 0.45]: 0.78 + 0.1 * (i % 2) },
           turn: { [at]: i - 1.2, [at + 0.45]: i, [at + 1.4]: i + 0.15 },
         }
       }),
-      ...each(7, (i): Prop => {
-        const [u, at] = [i / 6, 1.2 + 0.21 * i]
-        const spot: Stop = [1.84 * u - 0.83, 1.45 - 0.55 * Math.sin(Math.PI * u)]
+      ...STEMS.map(([at, y], i): Prop => {
+        const spot: Stop = [0.64 * (i - 3) + 0.11, y - 0.13, 'middle']
         return {
           tile: 'glimmer',
-          path: { [at]: spot, [at + 0.7]: spot },
-          size: { [at]: 0, [at + 0.22]: 0.55, [at + 0.7]: 0 },
+          path: { [at + 0.25]: spot, [at + 0.95]: spot },
+          size: { [at + 0.25]: 0, [at + 0.47]: 0.55, [at + 0.95]: 0 },
         }
       }),
     ],

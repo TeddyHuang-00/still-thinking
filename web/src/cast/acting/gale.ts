@@ -1,5 +1,8 @@
-import type { Acting, Prop } from '../pkg/puppet'
-import { each, glimmer } from '../props'
+import type { Acting } from '../pkg/puppet'
+import { glimmer, pennant } from '../props'
+
+/** How far down the cord is where each flag hangs, from the right */
+const CORD = [-1.685, -1.619, -1.615, -1.685, -1.803, -1.948, -2.122]
 
 export default {
   tempo: 1.03,
@@ -8,7 +11,7 @@ export default {
   lids: 0.055,
   rest: 'arch',
   cues: {
-    hello: 'flourish',
+    hello: 'salute',
     back: 'toss',
     think: 'arch',
     win: 'pump',
@@ -54,27 +57,16 @@ export default {
         tile: 'cord',
         // It is tied on from the right.
         flip: true,
-        path: { 0: [0, -1.85] },
+        path: { 0: [0, -1.85, 'middle'] },
         size: { 0: 1.17 },
         part: { 0.84: 0, 2.63: 1 },
       },
-      ...each(7, (i): Prop => {
-        const u = i / 6
-        const at = 0.95 + 0.26 * i
-        return {
-          tile: i % 2 ? 'cream' : 'scarlet',
-          path: { 0: [1 - 2 * u, -1.55 - 0.44 * u + 0.24 * Math.sin(Math.PI * u)] },
-          size: { [at]: 0, [at + 0.3]: 1 },
-          turn: {
-            [at]: 0.3,
-            [at + 0.4]: -0.05,
-            [at + 0.8]: 0.22,
-            [at + 1.2]: 0,
-            [at + 1.6]: 0.2,
-            [at + 2]: 0.02,
-            [at + 2.5]: 0.17,
-          },
-        }
+      ...CORD.map((y, i) => {
+        // The cord gets there a little before.
+        const at = [1.08, 1.35, 1.55, 1.74, 1.92, 2.12, 2.39][i]!
+        const swing = [0.3, -0.05, 0.22, 0, 0.2, 0.02, 0.17].map((turn, n) => [at + 0.4 * n, turn])
+        const tile = i % 2 ? 'cream' : 'scarlet'
+        return pennant(tile, [2.03 * (1 - i / 3), y], 0.16, Object.fromEntries(swing))
       }),
       glimmer('badge', 2.85, 1.1),
     ],
