@@ -64,7 +64,7 @@
   header {
     position: sticky;
     z-index: 2;
-    top: -3.6rem;
+    top: var(--bar-inset, -3.6rem);
     display: grid;
     grid-template: 'title tools' auto 'nav nav' auto 'stock stock' auto / minmax(0, 1fr) auto;
     align-items: center;
@@ -164,7 +164,7 @@
 
     header {
       /* The title scrolls away, and the amounts stay. */
-      top: -3.4rem;
+      top: var(--bar-inset, -3.4rem);
       gap: 0.25rem 0.5rem;
       padding-block: 1rem 1.05rem;
     }
@@ -210,7 +210,7 @@
   @media (min-width: 90rem) {
     header {
       grid-template: 'title nav tools' auto 'stock stock stock' auto / auto minmax(0, 1fr) auto;
-      top: 0;
+      top: var(--bar-inset, 0);
       column-gap: 1.5rem;
     }
   }

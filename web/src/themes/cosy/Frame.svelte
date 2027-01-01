@@ -162,7 +162,7 @@
       position: sticky;
       z-index: 2;
       /* The title scrolls away, and the amounts stay. */
-      top: -3.1rem;
+      top: var(--bar-inset, -3.1rem);
       gap: 0.4rem 0.5rem;
       padding: 0.4rem 0.7rem 0.55rem;
     }
@@ -203,7 +203,7 @@
     header {
       position: sticky;
       z-index: 2;
-      top: -3.1rem;
+      top: var(--bar-inset, -3.1rem);
     }
   }
 
@@ -220,7 +220,7 @@
   @media (min-width: 90rem) {
     header {
       grid-template: 'title nav tools' auto 'stock stock stock' auto / auto minmax(0, 1fr) auto;
-      top: 0.5rem;
+      top: var(--bar-inset, 0.5rem);
       column-gap: 1.25rem;
       padding-inline: 1.35rem;
     }

@@ -190,7 +190,7 @@
       position: sticky;
       z-index: 2;
       /* The title scrolls away, and the legend stays. */
-      top: calc(-1 * (3.6rem + 5px));
+      top: var(--bar-inset, calc(-1 * (3.6rem + 5px)));
       margin-inline: -1rem;
       padding-inline: 1rem;
     }
@@ -206,7 +206,7 @@
     .top {
       position: sticky;
       z-index: 2;
-      top: calc(-1 * (3.6rem + 5px));
+      top: var(--bar-inset, calc(-1 * (3.6rem + 5px)));
     }
   }
 
@@ -244,7 +244,7 @@
     }
 
     .top {
-      top: 0;
+      top: var(--bar-inset, 0);
     }
   }
 </style>

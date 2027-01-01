@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { lateGames, looks, open, still, test } from './helpers'
+import { lateGames, looks, open, sample, still, test } from './helpers'
 
 test.use({ hasTouch: true })
 
@@ -32,6 +32,37 @@ test('the Editor keeps all twelve touch tabs inside the middle pane on a tablet'
 })
 
 for (const theme of looks) {
+  test(`landscape controls leave room to play the whole board, ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 667, height: 375 })
+    await open(page, `/de/?theme=${theme}`, {
+      save: lateGames({ mines: sample('-new').game.mines, password: {}, reversi: {}, life: {} }),
+    })
+    const board = page.getByRole('grid').first()
+    await expect(board.locator('[data-cell]')).toHaveCount(64)
+    for (const [width, height] of [
+      [667, 375],
+      [844, 390],
+    ] as const) {
+      await page.setViewportSize({ width, height })
+      await still(page)
+      await board.evaluate((grid) => grid.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      await still(page)
+      // Intersection alone misses controls that cover a square but leave it in the viewport.
+      const blocked = await board.locator('[data-cell]').evaluateAll((cells) =>
+        cells.flatMap((cell) => {
+          const { x, y, width, height } = cell.getBoundingClientRect()
+          const hit = document.elementFromPoint(x + width / 2, y + height / 2)
+          return cell.contains(hit) ? [] : [cell.getAttribute('data-cell')]
+        }),
+      )
+      expect(blocked, `${width} × ${height}`).toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    }
+    const tabs = page.getByRole('navigation').locator('button:not(.help)')
+    await tabs.last().tap()
+    await expect(tabs.last()).toHaveAttribute('aria-current', 'page')
+  })
+
   test(`all twelve tabs have room for a thumb, ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 })
     await open(page, `/de/?theme=${theme}`, {

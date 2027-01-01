@@ -18,6 +18,15 @@ html {
   overscroll-behavior: none;
 }
 
+/* On a phone held sideways, the status and command bars can cover most of
+   the board. Keep their places in the layout and let them scroll away. */
+@media (orientation: landscape) and (max-height: 32rem) {
+  html {
+    --bar-inset: auto;
+    --fixed-bar: relative;
+  }
+}
+
 /* Puts a little room between Chinese and Latin letters. */
 html:is(:lang(zh), :lang(ja)) {
   text-autospace: normal;

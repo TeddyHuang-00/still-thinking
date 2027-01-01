@@ -166,7 +166,8 @@
   /* Within reach of a thumb. */
   @media (max-width: 47.99rem) {
     nav {
-      position: fixed;
+      position: var(--fixed-bar, fixed);
+      grid-column: 1 / -1;
       z-index: 2;
       inset: auto 0 0;
       overflow-x: auto;

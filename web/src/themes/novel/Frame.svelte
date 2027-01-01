@@ -97,7 +97,7 @@
   header {
     position: sticky;
     z-index: 3;
-    top: 0;
+    top: var(--bar-inset, 0);
     display: grid;
     gap: 0.35rem;
     padding: 0.6rem max(1rem, 50vw - 52rem) 1.1rem;
@@ -239,7 +239,7 @@
 
     header {
       /* The title scrolls away, and the amounts stay. */
-      top: -3.1rem;
+      top: var(--bar-inset, -3.1rem);
       padding: 0.45rem 0.7rem 0.9rem;
       background: linear-gradient(var(--surface) calc(100% - 0.9rem), transparent);
     }
@@ -293,7 +293,7 @@
 
   @media (min-width: 48rem) {
     header {
-      top: -3.05rem;
+      top: var(--bar-inset, -3.05rem);
     }
   }
 
@@ -354,7 +354,7 @@
     }
 
     header {
-      top: 0;
+      top: var(--bar-inset, 0);
     }
 
     .row {

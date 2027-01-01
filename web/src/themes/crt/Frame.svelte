@@ -146,7 +146,7 @@
   header {
     position: sticky;
     z-index: 3;
-    top: 0;
+    top: var(--bar-inset, 0);
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -232,7 +232,7 @@
     grid-row: 5;
     position: sticky;
     z-index: 2;
-    bottom: 0;
+    bottom: var(--bar-inset, 0);
     display: grid;
     gap: 0.35rem;
     background: var(--background);

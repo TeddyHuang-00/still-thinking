@@ -98,7 +98,7 @@
   header {
     position: sticky;
     z-index: 2;
-    top: 0;
+    top: var(--bar-inset, 0);
     display: grid;
     gap: 0.45rem;
     padding: 0.55rem max(1rem, 50vw - 51rem) 0.6rem;
@@ -226,7 +226,7 @@
 
     header {
       /* The title scrolls away, and the amounts stay. */
-      top: -3rem;
+      top: var(--bar-inset, -3rem);
       padding: 0.4rem 0.6rem 0.45rem;
     }
 
@@ -279,7 +279,7 @@
 
   @media (min-width: 48rem) {
     header {
-      top: -3.1rem;
+      top: var(--bar-inset, -3.1rem);
     }
   }
 
@@ -321,7 +321,7 @@
   /* All in one row, once there is room for every game. */
   @media (min-width: 90rem) {
     header {
-      top: 0;
+      top: var(--bar-inset, 0);
     }
 
     .row {

@@ -566,7 +566,7 @@
   footer {
     position: sticky;
     z-index: 2;
-    bottom: 0;
+    bottom: var(--bar-inset, 0);
     grid-area: panel;
     min-width: 0;
     border-top: 1px solid var(--line);
@@ -679,14 +679,14 @@
     .tools {
       position: sticky;
       z-index: 3;
-      top: 0;
+      top: var(--bar-inset, 0);
       background: var(--background);
     }
 
     nav {
       position: sticky;
       z-index: 3;
-      top: 2.75rem;
+      top: var(--bar-inset, 2.75rem);
       background: var(--background);
     }
 
