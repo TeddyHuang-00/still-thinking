@@ -13,6 +13,7 @@ const levels =
 /** Chinese for those who have never written a line of code. */
 const words: Plain = {
   words: [
+    [/每个版本只能重置一次。/g, '每轮只能重置一次。'],
     [/智能体/g, '机器人'],
     [/副驾/g, '帮手'],
     [/钩子/g, '联动'],

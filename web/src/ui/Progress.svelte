@@ -9,6 +9,7 @@
   import Icon from './Icon.svelte'
   import { icons } from './icons'
   import PaneTitle from './PaneTitle.svelte'
+  import { refundQuestion } from './training'
   import Volume from './Volume.svelte'
 
   const build = $derived(engine.build!)
@@ -32,11 +33,11 @@
     else if (on !== null) engine.act({ use: { talent, on: !on } })
   }
 
-  let asking = $state(false)
+  let asking = $state<'publish' | 'forget'>()
 
-  function publish() {
-    asking = false
-    engine.act('publish')
+  function confirm() {
+    if (asking) engine.act(asking)
+    asking = undefined
   }
 </script>
 
@@ -64,12 +65,12 @@
         question={words.question(build.pending)}
         confirm={text.steps.newEdition}
         cancel={words.cancel}
-        {asking}
-        onconfirm={publish}
-        oncancel={() => (asking = false)}
+        asking={asking === 'publish'}
+        onconfirm={confirm}
+        oncancel={() => (asking = undefined)}
       >
         <div class="publish">
-          <Button solid disabled={build.pending === 0} onclick={() => (asking = true)}>
+          <Button solid disabled={build.pending === 0} onclick={() => (asking = 'publish')}>
             {text.steps.newEdition}
           </Button>
           {#if build.pending > 0}<span>{words.gain(build.pending)}</span>{/if}
@@ -91,20 +92,29 @@
 
     <div class="talents pane">
       <PaneTitle name="skills" />
-      <div class="row">
-        <h3>{words.talents}</h3>
-        {#if build.talents.every(({ known }) => known)}
-          <span>{words.allKnown}</span>
-        {:else if build.acclaim > 0}
-          <span>{words.unspent(build.unspent)}</span>
-        {/if}
-        {#if open.length > 1 && total <= build.unspent}
-          <Button solid onclick={() => engine.act('learnAll')}>{words.learnAll}</Button>
-        {/if}
-        {#if build.canForget && build.talents.some(({ known }) => !known)}
-          <Button onclick={() => engine.act('forget')}>{words.forget}</Button>
-        {/if}
-      </div>
+      <Confirm
+        question={refundQuestion(build)}
+        confirm={words.forget}
+        cancel={words.cancel}
+        asking={asking === 'forget' && Boolean(build.refund)}
+        onconfirm={confirm}
+        oncancel={() => (asking = undefined)}
+      >
+        <div class="row">
+          <h3>{words.talents}</h3>
+          {#if build.talents.every(({ known }) => known)}
+            <span>{words.allKnown}</span>
+          {:else if build.acclaim > 0}
+            <span>{words.unspent(build.unspent)}</span>
+          {/if}
+          {#if open.length > 1 && total <= build.unspent}
+            <Button solid onclick={() => engine.act('learnAll')}>{words.learnAll}</Button>
+          {/if}
+          {#if build.refund && build.talents.some(({ known }) => !known)}
+            <Button onclick={() => (asking = 'forget')}>{words.forget}</Button>
+          {/if}
+        </div>
+      </Confirm>
       <div class="tree">
         {#each branches as branch (branch.name)}
           <div class="branch">

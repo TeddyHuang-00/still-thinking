@@ -432,7 +432,7 @@ impl Game {
                 }
             }
             Action::Forget => {
-                if !self.can_forget() {
+                if self.refund().is_none() {
                     return Err(MoveError::NotNow);
                 }
                 self.editions.can_forget = false;
@@ -484,8 +484,15 @@ impl Game {
         self.build.moved();
     }
 
-    fn can_forget(&self) -> bool {
-        self.editions.can_forget || self.feats.is_full(Sheet::Shipping)
+    fn refund(&self) -> Option<Refund> {
+        if self.build.talents.is_empty() {
+            return None;
+        }
+        let repeat = self.feats.is_full(Sheet::Shipping);
+        (self.editions.can_forget || repeat).then(|| Refund {
+            points: self.build.spent(),
+            repeat,
+        })
     }
 
     /// Adds one use to a tool that runs out, for players to whom it is second
@@ -1670,7 +1677,7 @@ impl Game {
                 unspent: self.unspent(),
                 pending: self.editions.pending(),
                 progress: self.progress(),
-                can_forget: self.can_forget() && !self.build.talents.is_empty(),
+                refund: self.refund(),
                 talents: Talent::all()
                     .map(|talent| {
                         let known = self.build.has(talent);
@@ -2106,6 +2113,15 @@ pub struct CrewView {
     pub orders: Orders,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+#[serde(rename_all = "camelCase")]
+pub struct Refund {
+    pub points: u64,
+    /// Whether skills can be unlearnt again in this edition.
+    pub repeat: bool,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
@@ -2118,7 +2134,7 @@ pub struct BuildView {
     pub pending: u64,
     /// How far along the next point is, from 0 to 1.
     pub progress: f64,
-    pub can_forget: bool,
+    pub refund: Option<Refund>,
     pub talents: Vec<TalentView>,
     /// Multiplies everything, thanks to acclaim.
     pub pay: f64,
@@ -3071,7 +3087,16 @@ mod tests {
             game.act(Action::Learn(Talent::Nerve)),
             Err(MoveError::NotNow)
         );
+        // A stale command must not waste this edition's refund.
+        assert_eq!(game.act(Action::Forget), Err(MoveError::NotNow));
         game.act(streak).unwrap();
+        assert_eq!(
+            game.view().build.refund,
+            Some(Refund {
+                points: 3,
+                repeat: false
+            })
+        );
         assert_eq!(game.view().build.unspent, 0);
         game.act(Action::Forget).unwrap();
         assert_eq!(game.view().build.unspent, 3);

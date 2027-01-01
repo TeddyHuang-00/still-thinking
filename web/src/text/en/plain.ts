@@ -13,6 +13,7 @@ const levels =
 /** English for those who have never written a line of code. */
 const words: Plain = {
   words: [
+    [/You can do this once per version\./g, 'You can do this once per round.'],
     [/\ban agent\b/g, 'a robot'],
     [/\bagent/g, 'robot'],
     [/\bAgent/g, 'Robot'],

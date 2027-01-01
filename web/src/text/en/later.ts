@@ -499,6 +499,8 @@ const words = {
     learnAll: 'Learn all of these',
     allKnown: 'All learnt',
     forget: 'Unlearn everything',
+    refund: (price: string, repeat: boolean) =>
+      `Unlearn all skills and clear their built-up bonuses? You’ll get ${price} back. ${repeat ? 'You can reset again anytime.' : 'You can do this once per version.'}`,
     /** The first one is for everybody. */
     branches: [
       { name: 'Tooling', about: 'Fewer clicks, however you play' },

@@ -13,6 +13,7 @@ const levels =
 /** Korean for those who have never written a line of code. */
 const words: Plain = {
   words: [
+    [/버전마다 한 번만 초기화할 수 있어요\./g, '라운드마다 한 번만 초기화할 수 있어요.'],
     // What follows a word depends on its last sound.
     [/에이전트가/g, '로봇이'],
     [/에이전트를/g, '로봇을'],

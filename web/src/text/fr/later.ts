@@ -530,6 +530,8 @@ const words: Later = {
     learnAll: 'Apprendre tout ceci',
     allKnown: 'Tout est appris',
     forget: 'Tout désapprendre',
+    refund: (price, repeat) =>
+      `Oublier toutes les compétences et effacer leurs bonus accumulés ? Tu récupères ${price}. ${repeat ? 'Tu peux recommencer quand tu veux.' : 'C’est possible une seule fois par version.'}`,
     branches: [
       { name: 'Outillage', about: 'Moins de clics, quelle que soit ta façon de jouer' },
       { name: 'Manuel', about: 'Pour jouer soi-même' },

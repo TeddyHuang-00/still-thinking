@@ -197,6 +197,16 @@ test('things can be bought, queued and paid for', async ({ page }) => {
   await expect(output(page)).toContainText('isn’t on sale here')
 })
 
+test('forget gives the same refund warning as Training', async ({ page }) => {
+  await start(page)
+  await type(page, 'learn streak', 'forget')
+  await expect(output(page)).toContainText('get 3 parameters back')
+  await type(page, 'n', 'learn')
+  await expect(output(page)).toContainText('4 to spend')
+  await type(page, 'forget', 'y', 'learn')
+  await expect(output(page)).toContainText('7 to spend')
+})
+
 test('skills are learnt, switched and used', async ({ page }) => {
   const editions = { number: 5, acclaim: 5e6, lifetime: 1e26, can_forget: true }
   await start(page, 'terminal', busyGame({ editions }))

@@ -466,6 +466,8 @@ const words: Later = {
     learnAll: 'ここを全部習得',
     allKnown: 'すべて習得済み',
     forget: 'すべて忘れる',
+    refund: (price, repeat) =>
+      `スキルと蓄積したボーナスをすべてリセットして、${price}を取り戻しますか？${repeat ? '何度でもリセットできます。' : 'リセットは各バージョンで1回だけです。'}`,
     branches: [
       { name: 'ツール', about: 'どう遊んでも、クリックが減る' },
       { name: 'マニュアル', about: '自分で遊ぶ人に' },

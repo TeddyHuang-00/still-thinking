@@ -142,6 +142,27 @@ test('a new version asks first, starts afresh and pays for a skill', async ({ pa
 const skilled = { number: 5, acclaim: 5e6, lifetime: 1e26, can_forget: true }
 const talent = (page: Page, id: string) => page.locator(`[data-talent="${id}"]`)
 
+test('unlearning shows the refund and protects the one reset until confirmed', async ({ page }) => {
+  await open(page)
+  await loadSave(page, busyGame())
+  await go(page, 'Training')
+  const learn = talent(page, 'streak')
+  const reset = page.getByRole('button', { name: 'Unlearn everything' })
+  await learn.click()
+  await expect(page.getByText('4 to spend')).toBeVisible()
+  await reset.click()
+  await expect(page.getByText(/get 3 parameters back/)).toContainText('once')
+  await expect(page.getByRole('button', { name: 'Not yet' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(learn).toContainText('Learnt')
+  await reset.click()
+  await reset.click()
+  await expect(page.getByText('7 to spend')).toBeVisible()
+  await learn.click()
+  await expect(learn).toContainText('Learnt')
+  await expect(reset).toBeHidden()
+})
+
 test('nothing is left to spend once every skill is learnt', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame({ editions: skilled }))

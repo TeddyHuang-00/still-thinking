@@ -13,6 +13,7 @@ const levels =
 /** Japanese for those who have never written a line of code. */
 const words: Plain = {
   words: [
+    [/リセットは各バージョンで1回だけです。/g, 'リセットは各ラウンドで1回だけです。'],
     [/エージェント/g, 'ロボット'],
     [/コパイロット/g, 'お手伝い'],
     [/フック/g, 'しかけ'],

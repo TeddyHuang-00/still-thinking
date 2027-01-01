@@ -14,6 +14,7 @@ const levels =
 /** French for those who have never written a line of code. */
 const words: Plain = {
   words: [
+    [/C’est possible une seule fois par version\./g, 'C’est possible une seule fois par manche.'],
     // What stands before a word depends on its first letter.
     [/\bd’agent/g, 'de robot'],
     [/\bagent/g, 'robot'],

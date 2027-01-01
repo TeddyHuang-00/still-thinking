@@ -426,7 +426,17 @@ mod tests {
 
         let helper = |game: &Game| game.helper(GameId::Mines);
         assert!((helper(&with(Sheet::Learning)) / helper(&plain) - EAGER).abs() < 1e-9);
-        assert!(!plain.can_forget() && with(Sheet::Shipping).can_forget());
+        for (mut game, repeat) in [(plain.clone(), false), (with(Sheet::Shipping), true)] {
+            game.act(Action::Learn(crate::build::Talent::Streak))
+                .unwrap();
+            assert_eq!(game.refund().is_some_and(|refund| refund.repeat), repeat);
+            if repeat {
+                game.act(Action::Forget).unwrap();
+                game.act(Action::Learn(crate::build::Talent::Streak))
+                    .unwrap();
+                assert!(game.refund().unwrap().repeat);
+            }
+        }
 
         let price = |game: &Game, upgrade| game.price(upgrade).unwrap().value();
         let cheap = with(Sheet::Scaling);

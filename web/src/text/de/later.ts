@@ -513,6 +513,8 @@ const words: Later = {
     learnAll: 'Alle davon lernen',
     allKnown: 'Alles gelernt',
     forget: 'Alles verlernen',
+    refund: (price, repeat) =>
+      `Alle Fähigkeiten und ihre angesammelten Boni zurücksetzen? Du bekommst ${price} zurück. ${repeat ? 'Das geht beliebig oft.' : 'Das geht nur einmal pro Version.'}`,
     branches: [
       { name: 'Tooling', about: 'Weniger Klicks, wie auch immer du spielst' },
       { name: 'Handbetrieb', about: 'Zum Selberspielen' },

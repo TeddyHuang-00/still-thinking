@@ -15,6 +15,7 @@ import type { Tool } from '../themes/types'
 import { menu, type MenuTab } from '../ui/menu.svelte'
 import type { PageId } from '../engine/games'
 import { costs, soldOn } from '../ui/shop'
+import { refundQuestion } from '../ui/training'
 import { update } from '../ui/update.svelte'
 import { choose, find, plain } from './choose'
 import { folders, resolve } from './folders'
@@ -504,10 +505,11 @@ export function general(shell: Shell): Command[] {
     {
       name: 'forget',
       about: say.about.forget,
-      known: () => Boolean(engine.build?.canForget),
+      known: () => Boolean(engine.build?.refund),
       run: () => {
-        if (!engine.build!.canForget) refuse(say.notYet)
-        engine.act('forget')
+        const build = engine.build!
+        if (!build.refund) refuse(say.notYet)
+        return { ask: refundQuestion(build), yes: () => engine.act('forget') }
       },
     },
     ...hookCommands(),

@@ -477,6 +477,8 @@ const words: Later = {
     learnAll: '여기 있는 것 모두 배우기',
     allKnown: '모두 배움',
     forget: '전부 잊기',
+    refund: (price, repeat) =>
+      `모든 스킬과 그동안 쌓인 스킬 보너스를 초기화할까요? ${price}만큼 돌려받아요. ${repeat ? '언제든지 다시 초기화할 수 있어요.' : '버전마다 한 번만 초기화할 수 있어요.'}`,
     branches: [
       { name: '도구 모음', about: '어떻게 하든 클릭이 줄어요' },
       { name: '수동', about: '직접 하는 분께' },

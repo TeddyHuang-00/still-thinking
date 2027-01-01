@@ -13,6 +13,7 @@ const levels =
 /** Spanish for those who have never written a line of code. */
 const words: Plain = {
   words: [
+    [/Solo puedes hacerlo una vez por versión\./g, 'Solo puedes hacerlo una vez por ronda.'],
     [/\bagente/g, 'robot'],
     [/\bAgente/g, 'Robot'],
     [/\bcopiloto/g, 'ayudante'],

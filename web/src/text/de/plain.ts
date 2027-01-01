@@ -13,6 +13,7 @@ const levels =
 /** German for those who have never written a line of code. */
 const words: Plain = {
   words: [
+    [/Das geht nur einmal pro Version\./g, 'Das geht nur einmal pro Runde.'],
     [/\b(allen|deinen|ihren|von|und zwei) Agenten\b/g, '$1 Robotern'],
     [/\bAgent(en)?/g, 'Roboter'],
     [/\bCopilot(en)?/g, 'Helfer'],

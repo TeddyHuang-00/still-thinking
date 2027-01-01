@@ -413,6 +413,8 @@ const words: Later = {
     learnAll: '全都学了',
     allKnown: '全部学会',
     forget: '重置技能',
+    refund: (price, repeat) =>
+      `清空所有技能和积累的技能加成，返还 ${price}？${repeat ? '随时可以再次重置。' : '每个版本只能重置一次。'}`,
     branches: [
       { name: '工具链', about: '不管怎么玩，都少点几下' },
       { name: '手动挡', about: '适合自己玩' },
