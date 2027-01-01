@@ -67,6 +67,13 @@ function digits(game: Play): string {
   }
 }
 
+/** Endless games award wins without stopping the board. */
+function goal(game: Play) {
+  if (game === 'merge') return 2 ** engine.merge!.board.firstWin
+  if (game === 'snake') return engine.snake!.board.winEvery
+  throw new Error(`No win threshold for ${game}`)
+}
+
 /** How a game is played, including the controls of the board that's open. */
 export function howTo(game: Play) {
   const lesson = game === 'mines' ? text.howTo.mines : later.howTo[game]
@@ -75,11 +82,7 @@ export function howTo(game: Play) {
     does,
   ])
   const [first, second, last] = lesson.cards
-  const cards = [
-    first,
-    second,
-    typeof last === 'string' ? last : last(2 ** engine.merge!.board.firstWin),
-  ]
+  const cards = [first, second, typeof last === 'string' ? last : last(goal(game))]
   return { ...lesson, cards, keys }
 }
 

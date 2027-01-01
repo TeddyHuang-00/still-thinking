@@ -148,8 +148,14 @@ impl Court {
         Direction::ALL.iter().all(|&d| self.target(d).is_none())
     }
 
+    /// Bites still needed to fill the court after accounting for pending growth.
+    pub fn room(&self) -> usize {
+        self.area()
+            .saturating_sub(self.body.len() + usize::from(self.growing))
+    }
+
     pub fn is_full(&self) -> bool {
-        self.body.len() + usize::from(self.growing) >= self.area()
+        self.room() == 0
     }
 
     /// Moves one cell and eats what is there, and also whatever lies up to

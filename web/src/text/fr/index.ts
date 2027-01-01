@@ -1074,7 +1074,11 @@ const words: Text = {
     },
     merge: { name: 'Double clic', about: 'Chaque coup apporte deux nouvelles tuiles.' },
     tower: { name: 'Câble trop court', about: 'Les disques ne vont qu’au piquet voisin.' },
-    snake: { name: 'Erreur de signe', about: 'À chaque bouchée, la queue devient la tête.' },
+    snake: {
+      name: 'Erreur de signe',
+      about:
+        'Après un repas, la tête et la queue échangent leur place si la queue a une issue. Si la voie se bouche juste devant toi, le jeu se met en pause.',
+    },
     sudoku: {
       name: 'Nouvelles exigences',
       about: 'Les deux diagonales aussi contiennent chaque chiffre une fois.',

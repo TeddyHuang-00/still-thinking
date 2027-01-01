@@ -1061,7 +1061,11 @@ const words: Text = {
     },
     merge: { name: 'Doble clic', about: 'Cada movimiento trae dos fichas nuevas.' },
     tower: { name: 'Cable corto', about: 'Los discos solo pasan a una varilla vecina.' },
-    snake: { name: 'Error de signo', about: 'Con cada bocado, la cola se vuelve cabeza.' },
+    snake: {
+      name: 'Error de signo',
+      about:
+        'Al comer se intercambian la cabeza y la cola si esta tiene salida. Si queda poco espacio delante, el juego se pausa.',
+    },
     sudoku: {
       name: 'Nuevos requisitos',
       about: 'Las dos diagonales también tienen cada número una vez.',

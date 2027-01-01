@@ -141,7 +141,7 @@ test('a snake can be steered by swiping, stopped with a tap and turned with butt
   await pass(page, 0.5)
   expect(await head()).toBeGreaterThanOrEqual(55)
   await page.locator('.court').tap()
-  await expect(page.getByText('Paused. Any turn goes on.')).toBeVisible()
+  await expect(page.getByText('Paused. Steer into a free square to resume.')).toBeVisible()
   const stopped = await head()
   await pass(page, 2)
   expect(await head()).toBe(stopped)

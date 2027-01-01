@@ -954,7 +954,10 @@ const words: Text = {
     mines: { name: '没做边界检查', about: '左右相通，上下相连，数字也会跨过去数。' },
     merge: { name: '鼠标连点', about: '每滑一次，冒出两个新方块。' },
     tower: { name: '网线太短', about: '圆盘只能搬到相邻的柱子上。' },
-    snake: { name: '正负号写反', about: '每吃一口，尾巴就变成头。' },
+    snake: {
+      name: '正负号写反',
+      about: '吃到东西后，只要蛇尾有路可走，头尾就会对调。前方没几步路时会自动暂停。',
+    },
     sudoku: { name: '需求又加了', about: '两条对角线上，每个数字也只出现一次。' },
     pipes: { name: '本地回环', about: '水管从左边出去，从右边回来。' },
     nonogram: { name: '数据缺失', about: '有些行和列看不到数字。' },

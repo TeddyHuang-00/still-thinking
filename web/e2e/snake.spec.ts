@@ -30,6 +30,14 @@ async function openSnake(page: Page, owned: Record<string, number> = {}, charge 
   await expect(court(page)).toHaveAttribute('data-head', '45')
 }
 
+test('the guide gives the win interval and explains step-by-step play', async ({ page }) => {
+  await openSnake(page)
+  await page.getByRole('button', { name: 'How to play' }).click()
+  const rules = page.getByRole('dialog')
+  await expect(rules).toContainText('My pace')
+  await expect(rules).toContainText('Every 25 bites')
+})
+
 test('requesting a restart pauses the run being kept', async ({ page }) => {
   await openSnake(page)
   await page.keyboard.press('ArrowRight')
@@ -67,7 +75,7 @@ test('a pause lasts until the next turn', async ({ page }) => {
   await page.keyboard.press('ArrowRight')
   await pass(page, 0.5)
   await page.keyboard.press('Space')
-  await expect(status(page)).toHaveText('Paused. Any turn goes on.')
+  await expect(status(page)).toHaveText('Paused. Steer into a free square to resume.')
   const paused = await head(page)
   expect(paused).toBeGreaterThan(45)
   await pass(page, 5)
@@ -100,7 +108,7 @@ test('nothing moves while the player looks elsewhere', async ({ page }) => {
   await go(page, 'Hanoi')
   await pass(page, 5)
   await go(page, 'Snake')
-  await expect(status(page)).toHaveText('Paused. Any turn goes on.')
+  await expect(status(page)).toHaveText('Paused. Steer into a free square to resume.')
   expect(await head(page)).toBe(left)
   await page.getByRole('button', { name: 'New run' }).click()
   await page.getByRole('button', { name: 'Discard it' }).click()
@@ -109,7 +117,7 @@ test('nothing moves while the player looks elsewhere', async ({ page }) => {
   await openMenu(page, 'Look')
   await pass(page, 5)
   await page.getByRole('button', { name: 'Close' }).click()
-  await expect(status(page)).toHaveText('Paused. Any turn goes on.')
+  await expect(status(page)).toHaveText('Paused. Steer into a free square to resume.')
 })
 
 test('at my pace, every key press is one step', async ({ page }) => {

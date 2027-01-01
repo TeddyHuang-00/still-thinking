@@ -151,7 +151,7 @@ const words: Later = {
   snake: {
     fresh: 'Elige una dirección para arrancar.',
     bites: (bites) => (bites === 1 ? '1 bocado' : `${count(bites)} bocados`),
-    paused: 'En pausa. Cualquier giro la reanuda.',
+    paused: 'En pausa. Gira hacia una casilla libre para seguir.',
     braked: '¡Uf! Busca una salida.',
     shed: '¡La cola vuelve a crecer! Elige rumbo y a comer.',
     crashed: (bites) => `¡Ay! Han sido ${bites === 1 ? '1 bocado' : `${bites} bocados`}.`,
@@ -648,19 +648,23 @@ const words: Later = {
     },
     snake: {
       cards: [
-        'Ve a por la comida. Arrancas con tu primer giro.',
-        'Cada bocado te alarga, y el siguiente paga más.',
-        'Los muros y tu propia cola acaban la partida. Lo ganado es tuyo.',
+        'Elige dirección para salir. Con «A mi ritmo» avanzas paso a paso. Nada de dar media vuelta.',
+        'Come para crecer y ganar más carga. Esquiva tu cuerpo y las paredes cerradas. Si chocas, conservas la carga.',
+        (goal) =>
+          `Cada ${goal} bocados en una partida cuentan como una victoria. ¡Llena el tablero para sumar otra!`,
       ],
-      mouse: [],
+      mouse: [
+        ['Arrastrar', 'girar'],
+        ['Clic', 'pausar o volver a jugar al terminar'],
+      ],
       keys: [
         ['←↑↓→ / WASD', 'girar'],
-        ['Espacio', 'pausa'],
+        ['Espacio', 'pausar o volver a jugar al terminar'],
         ['N', 'partida nueva'],
       ],
       touch: [
         ['Deslizar', 'girar'],
-        ['Tocar', 'pausa'],
+        ['Tocar', 'pausar o volver a jugar al terminar'],
       ],
     },
     sudoku: {

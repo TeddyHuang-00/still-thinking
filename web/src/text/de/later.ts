@@ -145,7 +145,7 @@ const words: Later = {
   snake: {
     fresh: 'Wähl eine Richtung, um loszulegen.',
     bites: (bites) => (bites === 1 ? '1 Bissen' : `${count(bites)} Bissen`),
-    paused: 'Pause. Mit jeder Wendung geht es weiter.',
+    paused: 'Pause. Lenke in ein freies Feld, um weiterzuspielen.',
     braked: 'Puh! Such dir einen Ausweg.',
     shed: 'Wächst wieder nach! Wähl eine Richtung und schnapp zu.',
     crashed: (bites) => `Autsch! Das ${bites === 1 ? 'war 1' : `waren ${bites}`} Bissen.`,
@@ -635,19 +635,23 @@ const words: Later = {
     },
     snake: {
       cards: [
-        'Lenk zum Futter. Mit der ersten Wendung geht es los.',
-        'Jeder Bissen macht dich länger, und der nächste bringt mehr.',
-        'Wände und dein eigener Schwanz beenden den Lauf. Was du verdient hast, bleibt dir.',
+        'Lenke zum Start. Mit „Mein Tempo“ ziehst du Schritt für Schritt. Kein direktes Umdrehen.',
+        'Jeder Happen macht dich länger und bringt mehr Ladung. Weiche dir selbst und festen Wänden aus. Die Ladung behältst du auch beim Crash.',
+        (goal) =>
+          `Alle ${goal} Happen in einem Lauf gibt’s einen Sieg. Füll das Brett für einen weiteren!`,
       ],
-      mouse: [],
+      mouse: [
+        ['Ziehen', 'lenken'],
+        ['Klick', 'pausieren, nach dem Lauf neu starten'],
+      ],
       keys: [
         ['←↑↓→ / WASD', 'lenken'],
-        ['Leertaste', 'Pause'],
+        ['Leertaste', 'pausieren, nach dem Lauf neu starten'],
         ['N', 'neuer Lauf'],
       ],
       touch: [
         ['Wischen', 'lenken'],
-        ['Tippen', 'Pause'],
+        ['Tippen', 'pausieren, nach dem Lauf neu starten'],
       ],
     },
     sudoku: {

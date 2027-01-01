@@ -1063,7 +1063,11 @@ const words: Text = {
     },
     merge: { name: 'Doppelklick', about: 'Jeder Zug bringt zwei neue Kacheln.' },
     tower: { name: 'Kurzes Kabel', about: 'Scheiben kommen nur zum Stab nebenan.' },
-    snake: { name: 'Vorzeichenfehler', about: 'Mit jedem Bissen wird der Schwanz zum Kopf.' },
+    snake: {
+      name: 'Vorzeichenfehler',
+      about:
+        'Nach dem Fressen tauschen Kopf und Schwanz die Rollen, wenn der Schwanz Platz hat. Wird es vorn gleich eng, hält die Schlange an.',
+    },
     sudoku: {
       name: 'Neue Anforderungen',
       about: 'Auch in beiden Diagonalen steht jede Ziffer einmal.',

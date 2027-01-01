@@ -128,7 +128,7 @@ const words = {
   snake: {
     fresh: 'Pick a direction to set off.',
     bites: (bites: number) => (bites === 1 ? '1 bite' : `${count(bites)} bites`),
-    paused: 'Paused. Any turn goes on.',
+    paused: 'Paused. Steer into a free square to resume.',
     braked: 'Phew! Pick a way out.',
     shed: 'Tail optional. Snacks mandatory. Pick a direction!',
     crashed: (bites: number) => `Ouch! That was ${bites === 1 ? '1 bite' : `${bites} bites`}.`,
@@ -623,19 +623,22 @@ const words = {
     },
     snake: {
       cards: [
-        'Steer to the food. You set off with your first turn.',
-        'Every bite makes you longer, and the next one pays more.',
-        'Walls and your own tail end the run. What you earned is yours.',
+        'Steer to start. With My pace, each move is yours. No U-turns.',
+        'Eat to grow and earn more charge. Dodge your body and any solid walls. You keep the charge if you crash.',
+        (goal) => `Every ${goal} bites in one run count as a win. Fill the court for another!`,
       ],
-      mouse: [],
+      mouse: [
+        ['Drag', 'steer'],
+        ['Click', 'pause or restart after a run'],
+      ],
       keys: [
         ['←↑↓→ / WASD', 'steer'],
-        ['Space', 'pause'],
+        ['Space', 'pause or restart after a run'],
         ['N', 'new run'],
       ],
       touch: [
         ['Swipe', 'steer'],
-        ['Tap', 'pause'],
+        ['Tap', 'pause or restart after a run'],
       ],
     },
     sudoku: {

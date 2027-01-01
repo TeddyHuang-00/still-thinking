@@ -1081,7 +1081,11 @@ const words = {
     },
     merge: { name: 'Double click', about: 'Every slide brings two new tiles.' },
     tower: { name: 'Short cable', about: 'Disks only move to a peg next to theirs.' },
-    snake: { name: 'Sign error', about: 'With every bite, the tail becomes the head.' },
+    snake: {
+      name: 'Sign error',
+      about:
+        'After eating, the snake swaps ends if the tail has a way out. Watch for a pause if the path ahead is short.',
+    },
     sudoku: { name: 'Scope creep', about: 'Both diagonals hold every digit once, too.' },
     pipes: { name: 'Loopback', about: 'Pipes leave on the left and come back on the right.' },
     nonogram: { name: 'Missing data', about: 'Some rows and columns don’t tell their clue.' },

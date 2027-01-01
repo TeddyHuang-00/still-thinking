@@ -145,6 +145,10 @@ pub struct SnakeView {
     pub moves: u32,
     /// Bites in this run.
     pub bites: u32,
+    /// How often a bite counts as a win.
+    pub win_every: u32,
+    /// Bites to the next win, including filling the court first.
+    pub until_win: u32,
     /// The most bites in any run.
     pub best: u32,
     /// Counts every run, beginning at 1.
@@ -486,6 +490,12 @@ impl Desk {
             pace: self.speed.pace(),
             moves: self.moves,
             bites: self.bites,
+            win_every: WIN,
+            until_win: if self.status.is_over() {
+                WIN
+            } else {
+                (WIN - self.bites % WIN).min(self.court.room() as u32)
+            },
             best: self.best,
             number: self.number,
             brakes: self.brakes,
@@ -655,9 +665,20 @@ mod tests {
             left: None,
         }];
         assert!(desk.is_valid());
+        assert_eq!(desk.view().until_win, 1);
         turn(&mut desk, Left, &tools, &mut rng);
         assert_eq!(desk.status, SnakeStatus::Full);
+        assert_eq!(desk.view().until_win, WIN, "a new run starts from scratch");
         assert_eq!(desk.brakes, 1);
+    }
+
+    #[test]
+    fn wins_count_bites_on_this_run_only() {
+        let (mut desk, _) = ready(&BARE);
+        desk.bites = WIN - 2;
+        assert_eq!(desk.view().until_win, 2);
+        desk.status = SnakeStatus::Crashed;
+        assert_eq!(desk.view().until_win, WIN);
     }
 
     #[test]

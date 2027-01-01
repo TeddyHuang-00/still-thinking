@@ -10,9 +10,6 @@
    * since it changes too often to come and go. */
   let { game, view }: { game: GameId; view: PasswordView } = $props()
 
-  /** Every so many bites of a snake count as a win. See `WIN` in the engine. */
-  const BITES = 25
-
   const at = $derived(view.slots.indexOf(game))
   const is = $derived(at < 0 || !view.won ? 'idle' : view.won[at] ? 'won' : 'playing')
   /** What counts as a win isn't obvious in games that never end. */
@@ -21,7 +18,7 @@
     if (is !== 'playing') return words[is]
     if (game === 'merge' && engine.merge) return words.merge(2 ** engine.merge.board.firstWin)
     if (game !== 'snake' || !engine.snake) return words.win
-    return words.snake(BITES - (engine.snake.board.bites % BITES))
+    return words.snake(engine.snake.board.untilWin)
   })
 
   function goBack() {
