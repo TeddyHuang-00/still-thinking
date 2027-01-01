@@ -588,7 +588,9 @@ export function general(shell: Shell): Command[] {
       complete: () => Object.keys(languages),
       run: ([word]) => {
         if (word === undefined) return press('language').run([], '', '')
-        void speech.choose(choose(word!, languages))
+        void speech.choose(choose(word!, languages)).then(() => {
+          if (speech.failed) tools.find((tool) => tool.id === 'language')?.press()
+        })
       },
     },
     {

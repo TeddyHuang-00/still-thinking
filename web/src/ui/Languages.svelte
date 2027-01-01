@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { engine } from '../engine/client.svelte'
+  import { restart } from '../renew'
   import { text } from '../text'
   import { menuWords } from '../text/menu'
   import { languages, speech, tagOf, type Language } from '../text/speech.svelte'
@@ -6,6 +8,13 @@
   import Dialog from './Dialog.svelte'
 
   let { onclose, onsuggest }: { onclose: () => void; onsuggest: () => void } = $props()
+
+  let pending = $state<Language>()
+  async function pick(language: Language, close: () => void) {
+    pending = language
+    if (await speech.choose(language)) close()
+    if (pending === language) pending = undefined
+  }
 
   const all = Object.entries(languages) as [Language, string][]
 </script>
@@ -20,16 +29,20 @@
             type="button"
             lang={tagOf(language)}
             aria-current={language === speech.language ? 'true' : undefined}
-            onclick={() => {
-              close()
-              speech.choose(language).catch(() => {})
-            }}
+            aria-busy={pending === language}
+            onclick={() => pick(language, close)}
           >
             {name}
           </button>
         </li>
       {/each}
     </ul>
+    {#if pending}
+      <p role="status">{text.loading}</p>
+    {:else if speech.failed}
+      <p role="alert">{text.missing.body}</p>
+      {#if engine.saving}<Button onclick={restart}>{text.missing.action}</Button>{/if}
+    {/if}
     <div class="suggest"><Button onclick={onsuggest}>{menuWords.report.suggest}</Button></div>
   {/snippet}
 </Dialog>

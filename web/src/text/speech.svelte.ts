@@ -119,7 +119,7 @@ const STORAGE_KEY = 'still-thinking:language'
 export function best(wanted: readonly string[]): Language {
   for (const tag of wanted) {
     const [language] = tag.toLowerCase().split('-')
-    if (language && language in languages) return language as Language
+    if (language && Object.hasOwn(languages, language)) return language as Language
   }
   return 'en'
 }
@@ -130,7 +130,10 @@ class Speech {
   language = $state<Language>('en')
   plain = $state(false)
   readonly #needed = new Set<Part>(['text'])
-  #wanted: Voice = { language: 'en', plain: false }
+  #active: Voice = { language: 'en', plain: false }
+  #wanted = this.#active
+  readonly #ready = new Set<Part>()
+  failed = $state(false)
 
   /**
    * Speaks the language that the player chose, or that of the device. The page in the
@@ -146,8 +149,15 @@ class Speech {
   }
 
   async choose(language: Language) {
-    local.set(STORAGE_KEY, language)
-    await this.#speak({ language })
+    this.failed = false
+    try {
+      if (!(await this.#speak({ language }))) return false
+      local.set(STORAGE_KEY, language)
+      return true
+    } catch {
+      this.failed = true
+      return false
+    }
   }
 
   /** Goes on in plain words, or no longer. */
@@ -157,32 +167,39 @@ class Speech {
 
   /** Fetches the words of a part. */
   async need(part: Part) {
+    if (this.#ready.has(part)) return
     this.#needed.add(part)
-    const voice = this.#wanted
+    const voice = this.#active
     const put = await parts[part](voice)
-    // Somebody may have chosen another language in the meantime.
-    if (voice === this.#wanted) put()
-    else await this.need(part)
+    if (voice !== this.#active) return
+    put()
+    this.#ready.add(part)
   }
 
-  async #speak(change: Partial<Voice>) {
-    const before = this.#wanted
-    const voice = (this.#wanted = { ...before, ...change })
+  /** Commit one complete voice, even if the player opened a new panel in the meantime. */
+  async #speak(change: Partial<Voice>): Promise<boolean> {
+    const voice = (this.#wanted = { ...this.#wanted, ...change })
+    const all: (() => void)[] = []
     try {
-      const fetched = [...this.#needed].map((part) => parts[part](voice))
-      const all = await Promise.all(fetched)
-      // The last wish counts, and it includes this one.
-      if (voice !== this.#wanted) return
-      for (const put of all) put()
+      while (all.length < this.#needed.size) {
+        const missing = [...this.#needed].slice(all.length)
+        all.push(...(await Promise.all(missing.map((part) => parts[part](voice)))))
+        if (voice !== this.#wanted) return false
+      }
     } catch (error) {
-      if (voice === this.#wanted) this.#wanted = before
+      if (voice !== this.#wanted) return false
+      this.#wanted = this.#active
       throw error
     }
+    this.#active = voice
+    for (const put of all) put()
+    for (const part of this.#needed) this.#ready.add(part)
     const tag = tagOf(voice.language)
     setLanguage(tag, text.style)
     document.documentElement.lang = tag
     this.language = voice.language
     this.plain = voice.plain
+    return true
   }
 }
 

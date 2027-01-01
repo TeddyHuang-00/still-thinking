@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { busyGame, loadSave, open, openMenu, reload, test } from './helpers'
+import { busyGame, calm, loadSave, open, openMenu, reload, test } from './helpers'
 
 /** The last page, which has another name in plain words. Dialogs may hide it from readers. */
 const last = (page: Page) => page.locator('nav button').last()
@@ -54,4 +54,33 @@ test('other themes keep their words', async ({ page }) => {
   await page.getByRole('dialog').getByText('Garden').click()
   await expect(last(page)).toHaveText('Progress')
   await expect(page.getByRole('switch', { name: 'Plain words' })).toBeChecked()
+})
+
+test('a language that fails to load leaves the previous choice intact', async ({
+  page,
+  browserName,
+}) => {
+  const german = /\/assets\/de-[^/]+\.js$/
+  await page.route(german, (route) => route.abort())
+  await open(page)
+  const saved = () => page.evaluate(() => localStorage.getItem('still-thinking:language'))
+  const previous = await saved()
+  const choose = page.getByRole('button', { name: 'Language', exact: true })
+  const picker = page.getByRole('dialog', { name: 'Language' })
+  const deutsch = picker.getByRole('button', { name: 'Deutsch' })
+  await choose.click()
+  await deutsch.click()
+  await calm(page)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  expect(await saved()).toBe(previous)
+  await expect(picker.getByRole('alert')).toBeVisible()
+  await page.unroute(german)
+  if (browserName === 'firefox') {
+    await reload(page)
+    await choose.click()
+  }
+  await deutsch.click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de')
+  await expect(picker).toBeHidden()
+  expect(await saved()).toBe('de')
 })
