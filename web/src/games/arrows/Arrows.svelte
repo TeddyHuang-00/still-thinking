@@ -73,7 +73,7 @@
   }
 
   const next = $derived(engine.view!.next.arrows)
-  const begun = $derived(inProgress.arrows(view))
+  const begun = $derived(inProgress('arrows', view))
 
   function ask() {
     if (begun) wanted = next

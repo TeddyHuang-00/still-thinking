@@ -75,7 +75,7 @@
   }
 
   const next = $derived(engine.view!.next.pipes)
-  const begun = $derived(inProgress.pipes(view))
+  const begun = $derived(inProgress('pipes', view))
 
   function ask() {
     if (begun) wanted = next

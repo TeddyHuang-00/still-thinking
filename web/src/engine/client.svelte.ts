@@ -1,4 +1,4 @@
-import type { Play } from './games'
+import { playing, type Play } from './games'
 import { untrack } from 'svelte'
 import type {
   GameId,
@@ -91,6 +91,8 @@ class EngineClient {
   #hoards = false
   #worker?: Worker
   #requests = new AbortController()
+  /** The first move may still be in transit when a player leaves or restarts. */
+  #pending = $state<Partial<Record<GameId, number>>>({})
 
   start() {
     try {
@@ -113,7 +115,19 @@ class EngineClient {
     })
   }
 
+  pending(game: GameId) {
+    return Boolean(this.#pending[game])
+  }
+
+  #track(action: Action, change: 1 | -1) {
+    const game = playing(action)
+    if (!game) return
+    const before = untrack(() => this.#pending[game] ?? 0)
+    this.#pending[game] = Math.max(0, before + change)
+  }
+
   act(action: Action) {
+    this.#track(action, 1)
     this.#send({ type: 'act', action })
     for (const hear of this.onact) hear(action)
   }
@@ -121,7 +135,8 @@ class EngineClient {
   /** Stops what moves by itself, for when the player looks elsewhere. */
   pause() {
     // An effect that asks for this must not run again with every step of the snake.
-    if (untrack(() => this.snake?.board.status) === 'live') this.act({ snake: 'pause' })
+    if (untrack(() => this.snake?.board.status === 'live' || this.pending('snake')))
+      this.act({ snake: 'pause' })
   }
 
   /** Asks for every step of the snake for as long as it can be seen. */
@@ -211,7 +226,12 @@ class EngineClient {
 
   #receive(update: Update) {
     switch (update.type) {
+      case 'refused':
+        this.#track(update.action, -1)
+        break
       case 'view': {
+        if (update.anew) this.#pending = {}
+        if (update.played) this.#track(update.played, -1)
         // What hasn't changed stays the same object, so that nothing redraws for it.
         const view = { ...(update.anew ? {} : this.view), ...update.parts } as View
         if (update.anew) this.records = undefined
@@ -272,6 +292,7 @@ class EngineClient {
 
   #leave(phase: Phase) {
     this.#requests.abort()
+    this.#pending = {}
     this.phase = phase
     this.view = undefined
     this.absence = undefined

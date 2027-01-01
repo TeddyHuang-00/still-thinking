@@ -89,7 +89,7 @@
   }
 
   const next = $derived(engine.view!.next.nonogram)
-  const begun = $derived(inProgress.nonogram(view))
+  const begun = $derived(inProgress('nonogram', view))
 
   function ask() {
     if (begun) wanted = next

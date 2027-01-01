@@ -133,6 +133,8 @@ export type Update =
    * begun, rather than the same one gone on.
    */
   | { type: 'view'; parts: Partial<View>; anew?: boolean; played?: Action }
+  /** Completes an input without crediting a move or dismissing a tip. */
+  | { type: 'refused'; action: Action }
   /** A snake moves more often than views are sent. */
   | { type: 'snake'; snake: SnakeDesk }
   /** The statistics, for as long as somebody is reading them. */

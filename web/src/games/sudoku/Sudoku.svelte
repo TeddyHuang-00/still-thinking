@@ -124,7 +124,7 @@
     size: engine.view!.next.sudoku,
     grade: engine.view!.next.grade,
   })
-  const begun = $derived(inProgress.sudoku(view))
+  const begun = $derived(inProgress('sudoku', view))
 
   function ask() {
     if (begun) wanted = next

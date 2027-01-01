@@ -359,6 +359,7 @@ function act(action: Action) {
     // as a click on a square that the newest board no longer has.
     if (error instanceof WebAssembly.RuntimeError) throw error
     console.warn(messageOf(error))
+    post({ type: 'refused', action })
     return
   }
   waitForStep()

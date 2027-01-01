@@ -199,7 +199,7 @@ function mines(): Command[] {
     ...fresh({
       options: { ...several(sizes), ...densities },
       most: view.densities ? 2 : 1,
-      begun: inProgress.mines(view),
+      begun: inProgress('mines', view),
       read: (words) => {
         const { next } = engine.view!
         const [size = next.mines, density] = pick(words, sizes, densities)
@@ -249,7 +249,7 @@ function merge(): Command[] {
       run: (_, __, flags) => {
         const missing = price - engine.view!.stock.ore
         if (missing > 0) refuse(say.missing(missing, text.stock.ore))
-        return another(inProgress.merge(board), flags.includes(FORCE), () =>
+        return another(inProgress('merge', board), flags.includes(FORCE), () =>
           engine.act({ merge: 'new' }),
         )
       },
@@ -307,7 +307,7 @@ function tower(): Command[] {
               ]).reverse(),
             )
           : {},
-      begun: inProgress.tower(board),
+      begun: inProgress('tower', board),
       read: ([word]) => {
         const disks = word === undefined ? engine.view!.next.disks : Number(word)
         if (!(disks >= shortest && disks <= tallest && Number.isInteger(disks))) {
@@ -336,9 +336,7 @@ function snake(): Command[] {
       name: 'pause',
       also: ['stop', 'wait'],
       about: say.about.pause,
-      run: () => {
-        if (board.status === 'live') engine.act({ snake: 'pause' })
-      },
+      run: () => engine.pause(),
     },
     {
       name: 'speed',
@@ -355,8 +353,8 @@ function snake(): Command[] {
       flags: FORCE,
       run: (_, __, flags) => {
         const force = flags.includes(FORCE)
-        if (!force && board.status === 'live') engine.pause()
-        return another(inProgress.snake(board), force, () => engine.act({ snake: 'new' }))
+        if (!force) engine.pause()
+        return another(inProgress('snake', board), force, () => engine.act({ snake: 'new' }))
       },
     },
   ]
@@ -427,7 +425,7 @@ function sudoku(): Command[] {
     ...fresh({
       options: { ...several(sizes), ...(view.grades ? techniques : {}) },
       most: 2,
-      begun: inProgress.sudoku(view),
+      begun: inProgress('sudoku', view),
       read: (words) => {
         const { next } = engine.view!
         const [wanted, technique] = pick(words, sizes, techniques)
@@ -520,7 +518,7 @@ function pipes(): Command[] {
     },
     ...fresh({
       options: several(sizes),
-      begun: inProgress.pipes(view),
+      begun: inProgress('pipes', view),
       read: ([word]) => ({
         size: word === undefined ? engine.view!.next.pipes : choose(word, sizes),
       }),
@@ -613,7 +611,7 @@ function nonogram(): Command[] {
     },
     ...fresh({
       options: several(sizes),
-      begun: inProgress.nonogram(view),
+      begun: inProgress('nonogram', view),
       read: ([word]) => ({
         size: word === undefined ? engine.view!.next.nonogram : choose(word, sizes),
       }),
@@ -663,7 +661,7 @@ function arrows(): Command[] {
     },
     ...fresh({
       options: several(sizes),
-      begun: inProgress.arrows(view),
+      begun: inProgress('arrows', view),
       read: ([word]) => ({
         size: word === undefined ? engine.view!.next.arrows : choose(word, sizes),
       }),

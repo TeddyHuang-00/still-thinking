@@ -1,4 +1,4 @@
-import type { GameId, Plug, Stock } from './protocol'
+import type { Action, GameId, Plug, Stock } from './protocol'
 
 /** Games that make nothing of their own and lean on all the others. */
 export type Guest = 'password' | 'reversi' | 'life'
@@ -22,7 +22,16 @@ export const games: GameId[] = [
 /** Those that make nothing, in the order in which they come. */
 export const guests: Guest[] = ['password', 'reversi', 'life']
 
-export const isGame = (page: PageId): page is GameId => games.some((game) => game === page)
+export const isGame = (page: string): page is GameId => games.some((game) => game === page)
+
+/** Moves that can put work on an untouched board. Excludes new boards,
+ * settings, banking, undo and pause. */
+export function playing(action: Action): GameId | undefined {
+  if (typeof action !== 'object') return
+  const [name, move] = Object.entries(action)[0]!
+  if (isGame(name) && typeof move === 'object' && !('new' in move) && !('speed' in move))
+    return name
+}
 
 /** Charge powers the seven other regular games. */
 export const canBoost = (game: Play) => isGame(game) && game !== 'snake'

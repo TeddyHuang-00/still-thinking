@@ -52,6 +52,36 @@ test('requesting a restart pauses the run being kept', async ({ page }) => {
   await expect(court(page)).toHaveAttribute('data-head', '56')
 })
 
+/** A second input before the first turn has had a round trip to the worker. */
+function turnAnd(page: Page, then: 'blur' | 'restart') {
+  return page.evaluate((then) => {
+    const press = (key: string) =>
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+    press('ArrowDown')
+    if (then === 'blur') window.dispatchEvent(new Event('blur'))
+    else press('n')
+  }, then)
+}
+
+test('leaving mid-turn pauses even before the first step is drawn', async ({ page }) => {
+  await openSnake(page)
+  await turnAnd(page, 'blur')
+  await pass(page, 5)
+  await expect(status(page)).toHaveText('Paused. Steer into a free square to resume.')
+  expect(await head(page)).toBe(55)
+})
+
+test('a restart while the first turn is in flight still asks before discarding it', async ({
+  page,
+}) => {
+  await openSnake(page)
+  await turnAnd(page, 'restart')
+  await pass(page, 5)
+  await page.getByRole('button', { name: 'Keep playing' }).click()
+  expect(await head(page)).toBe(55)
+  await expect(status(page)).toHaveText('Paused. Steer into a free square to resume.')
+})
+
 test('a snake sets off with the first turn and crashes into a wall', async ({ page }) => {
   await openSnake(page)
   await pass(page, 5)

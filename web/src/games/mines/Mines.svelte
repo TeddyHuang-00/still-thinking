@@ -99,7 +99,7 @@
     size: engine.view!.next.mines,
     density: engine.view!.next.density,
   })
-  const begun = $derived(inProgress.mines(view))
+  const begun = $derived(inProgress('mines', view))
 
   function ask() {
     if (begun) wanted = next

@@ -70,7 +70,7 @@
   }
 
   function ask() {
-    if (!inProgress.snake(board)) return start()
+    if (!inProgress('snake', board)) return start()
     pause()
     asking = true
   }

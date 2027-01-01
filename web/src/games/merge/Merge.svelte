@@ -71,7 +71,7 @@
 
   function ask() {
     if (!affordable) return
-    if (inProgress.merge(board)) asking = true
+    if (inProgress('merge', board)) asking = true
     else start()
   }
 

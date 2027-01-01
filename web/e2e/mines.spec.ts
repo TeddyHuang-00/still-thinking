@@ -24,6 +24,32 @@ test('holding N starts only one board', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /Quarry #/ })).toHaveText(before!)
 })
 
+test('the first dig is protected even before the engine replies', async ({ page }) => {
+  await open(page)
+  await cell(page, 27).evaluate((square: HTMLElement) => {
+    square.click()
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', bubbles: true }))
+  })
+  await calm(page)
+  await expect(page.getByRole('button', { name: 'Keep playing' })).toBeVisible()
+  await page.getByRole('button', { name: 'Keep playing' }).click()
+  await expect(page.getByRole('heading', { name: 'Quarry #1' })).toBeVisible()
+  await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
+})
+
+test('a refused dig does not leave an empty board waiting for confirmation', async ({ page }) => {
+  await open(page)
+  // A stale target from a larger board has no square on the new one.
+  await cell(page, 0).evaluate((square: HTMLElement) => {
+    square.dataset.cell = '128'
+    square.click()
+    square.dataset.cell = '0'
+  })
+  await calm(page)
+  await page.keyboard.press('n')
+  await expect(page.getByRole('heading', { name: 'Quarry #2' })).toBeVisible()
+})
+
 test('flags do not advance the count of safe squares', async ({ page }) => {
   await open(page, '/', { save: almostSolved() })
   await expect(page.getByText('1 safe left · Flags 0/10')).toBeVisible()

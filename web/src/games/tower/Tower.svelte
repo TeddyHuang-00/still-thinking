@@ -73,7 +73,7 @@
 
   function ask() {
     lifted = undefined
-    if (inProgress.tower(board)) asking = true
+    if (inProgress('tower', board)) asking = true
     else start()
   }
 
@@ -85,7 +85,7 @@
 
   /** Changes the next tower, which comes at once if there is nothing to lose. */
   function change(disks: number) {
-    if (!inProgress.tower(board)) play({ new: { disks } })
+    if (!inProgress('tower', board)) play({ new: { disks } })
     else engine.act({ next: { tower: { disks } } })
   }
 
