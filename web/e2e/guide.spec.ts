@@ -222,8 +222,18 @@ test('the shop shows the nearest tools, and says what a win has paid', async ({ 
   await loadSave(page, busyGame())
   const tools = page.locator('[data-upgrade].tool')
   await expect(tools).toHaveCount(4)
-  await page.getByRole('button', { name: /^Show \d+ more$/ }).click()
-  await expect(tools.nth(4)).toBeVisible()
+  const more = page.getByRole('button', { name: /^Show \d+ more$/ })
+  const hint = await more.innerText()
+  await more.click()
+  await expect(tools.nth(4)).toBeFocused()
+  const affordable = await tools.evaluateAll(
+    (buttons) => buttons.slice(4).filter((button) => !button.classList.contains('dear')).length,
+  )
+  expect(affordable).toBeGreaterThan(0)
+  expect(hint).toContain(`${affordable} affordable`)
+  await page.getByRole('button', { name: 'Show fewer tools' }).click()
+  await expect(tools).toHaveCount(4)
+  await expect(more).toBeFocused()
 })
 
 test('the agents stay right under the board, however long the shop is', async ({ page }) => {

@@ -866,6 +866,8 @@ const words = {
     numbers: 'Upgrades',
     owned: 'In use',
     more: (tools: number) => `Show ${tools} more`,
+    fewer: 'Show fewer tools',
+    affordable: (n: number) => `${n} affordable`,
     /** Marks a tool that an earlier version had, and which is cheap now. */
     again: 'Restore',
     free: 'Free',

@@ -811,6 +811,8 @@ const words: Text = {
     numbers: '업그레이드',
     owned: '사용 중',
     more: (tools) => `${tools}개 더 보기`,
+    fewer: '도구 접기',
+    affordable: (n) => `지금 ${n}개 구매 가능`,
     again: '복원',
     free: '무료',
     upgrades,

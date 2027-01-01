@@ -863,6 +863,8 @@ const words: Text = {
     numbers: 'Améliorations',
     owned: 'En service',
     more: (tools) => `En montrer ${tools} de plus`,
+    fewer: 'Voir moins d’outils',
+    affordable: (n) => `${n} à ta portée`,
     again: 'Restaurer',
     free: 'Gratuit',
     upgrades,

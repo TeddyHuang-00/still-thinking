@@ -851,6 +851,8 @@ const words: Text = {
     numbers: 'Mejoras',
     owned: 'En uso',
     more: (tools) => `Mostrar ${tools} más`,
+    fewer: 'Ver menos herramientas',
+    affordable: (n) => `Puedes comprar ${n}`,
     again: 'Restaurar',
     free: 'Gratis',
     upgrades,

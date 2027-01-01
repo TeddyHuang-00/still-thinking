@@ -774,6 +774,8 @@ const words: Text = {
     numbers: '升级',
     owned: '使用中',
     more: (tools) => `再看 ${tools} 件`,
+    fewer: '收起工具',
+    affordable: (n) => `${n} 件买得起`,
     again: '恢复',
     free: '免费',
     upgrades,

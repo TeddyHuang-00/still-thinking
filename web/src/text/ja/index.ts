@@ -823,6 +823,8 @@ const words: Text = {
     numbers: 'アップグレード',
     owned: '使用中',
     more: (tools) => `あと${tools}件を表示`,
+    fewer: '表示を減らす',
+    affordable: (n) => `今買えるのは${n}個`,
     again: '復元',
     free: '無料',
     upgrades,
