@@ -57,6 +57,23 @@ function solve({ rows, columns }: Awaited<ReturnType<typeof clues>>): boolean[] 
   return search([])!.flat()
 }
 
+test('painting a crossed square explains how to clear the mark without a penalty', async ({
+  page,
+}) => {
+  await openNonogram(page)
+  const at = solve(await clues(page)).indexOf(true)
+  const square = cell(page, at)
+  await square.click({ button: 'right' })
+  await expect(square).toHaveAccessibleName(/crossed out by you/)
+  await square.click()
+  await expect(status(page)).toHaveText('Cross it out again to remove your mark.')
+  await square.press('x')
+  await expect(status(page)).toHaveText(/to paint$/)
+  await square.press('Enter')
+  await expect(square).toHaveAccessibleName(/painted$/)
+  await expect(status(page)).not.toContainText('mistake')
+})
+
 test('a picture can be painted by touch or mouse', async ({ page }) => {
   await openNonogram(page)
   const picture = solve(await clues(page))

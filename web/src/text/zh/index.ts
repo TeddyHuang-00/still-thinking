@@ -464,7 +464,7 @@ const upgrades: Record<Upgrade, Sold> = {
   nonogramRoller: {
     name: '滚筒',
     effect: (_, next) => `一次刷完一整条，每幅 ${next} 次`,
-    tip: '选好滚筒，再点一行或一列的数字。',
+    tip: '选滚筒，再点行或列的提示数字，就能画完这一行或列。点格子会滚完所在行。',
   },
   nonogramHelper: {
     name: '副驾',
@@ -960,7 +960,7 @@ const words: Text = {
     },
     sudoku: { name: '需求又加了', about: '两条对角线上，每个数字也只出现一次。' },
     pipes: { name: '本地回环', about: '左右两边相通，上下两边仍是尽头。' },
-    nonogram: { name: '数据缺失', about: '有些行和列看不到数字。' },
+    nonogram: { name: '数据缺失', about: '问号表示线索缺失。别把它当成零，看看别的行和列。' },
     arrows: { name: '死锁', about: '有些箭头两两绑在一起，要走一起走。' },
   },
   steps: {

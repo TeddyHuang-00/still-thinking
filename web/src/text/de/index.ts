@@ -520,7 +520,7 @@ const upgrades: Record<Upgrade, Sold> = {
   nonogramRoller: {
     name: 'Farbrolle',
     effect: (_, next) => `Malt eine ganze Linie, ${repeats(next)} je Bild`,
-    tip: 'Wähl Rolle und dann die Zahlen einer Zeile oder Spalte.',
+    tip: 'Wähle die Rolle und dann einen Hinweis für die ganze Zeile oder Spalte. Ein Klick aufs Feld malt die Zeile aus.',
   },
   nonogramHelper: {
     name: 'Copilot',
@@ -1079,7 +1079,8 @@ const words: Text = {
     },
     nonogram: {
       name: 'Fehlende Daten',
-      about: 'Manche Zeilen und Spalten verraten ihre Zahlen nicht.',
+      about:
+        'Ein Fragezeichen verdeckt einen Hinweis. Es bedeutet keine Null. Nutze die übrigen Hinweise.',
     },
     arrows: {
       name: 'Deadlock',

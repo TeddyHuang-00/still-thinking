@@ -230,6 +230,7 @@ const words: Later = {
     cell: (row, column, pipe, state) => `Fila ${row}, columna ${column}, ${pipe}, ${state}`,
   },
   nonogram: {
+    unmark: 'Vuelve a tachar la casilla para quitar tu marca.',
     playing: (left) => `${left} por pintar`,
     unsure: 'Faltan algunas pistas',
     slips: (slips, most) => `${slips} de ${most} errores`,
@@ -698,23 +699,23 @@ const words: Later = {
     },
     nonogram: {
       cards: [
-        'Los números son los bloques pintados de cada fila y columna, en orden.',
-        'Entre dos bloques hay al menos un hueco.',
-        'Con tres errores se acaba el dibujo. Nunca tienes que adivinar.',
+        'Lee las pistas en orden. Cada número indica cuántas casillas seguidas hay que pintar.',
+        'Deja al menos un hueco entre bloques. Las cruces son opcionales. Tacha de nuevo para quitar tu marca.',
+        'Tres casillas mal pintadas terminan el dibujo. Los errores borrados no cuentan.',
       ],
       mouse: [
-        ['Clic', 'pintar'],
-        ['Clic derecho', 'tachar'],
+        ['Clic o arrastrar', 'usar la herramienta elegida'],
+        ['Clic derecho', 'alternar entre pintar y tachar una vez'],
       ],
       keys: [
         ['←↑↓→', 'moverse'],
-        ['Intro', 'pintar'],
-        ['X', 'tachar'],
+        ['Intro', 'usar la herramienta elegida'],
+        ['X', 'poner o quitar una cruz'],
         ['N', 'dibujo nuevo'],
       ],
       touch: [
-        ['Tocar', 'pintar'],
-        ['Mantener', 'tachar'],
+        ['Tocar', 'usar la herramienta elegida'],
+        ['Mantener', 'alternar entre pintar y tachar una vez'],
       ],
     },
     arrows: {

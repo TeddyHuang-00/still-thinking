@@ -224,6 +224,7 @@ const words: Later = {
     cell: (row, column, pipe, state) => `Zeile ${row}, Spalte ${column}, ${pipe}, ${state}`,
   },
   nonogram: {
+    unmark: 'Streich das Feld erneut, um dein Kreuz zu löschen.',
     playing: (left) => `Noch ${left} zu malen`,
     unsure: 'Manche Zahlen fehlen',
     slips: (slips, most) => `${slips} von ${most} Fehlern`,
@@ -685,23 +686,23 @@ const words: Later = {
     },
     nonogram: {
       cards: [
-        'Die Zahlen sind die gemalten Blöcke jeder Zeile und Spalte, der Reihe nach.',
-        'Zwischen zwei Blöcken ist mindestens eine Lücke.',
-        'Nach drei falschen Kästchen ist Schluss. Raten musst du nie.',
+        'Lies die Hinweise der Reihe nach. Jede Zahl steht für die Länge eines ausgemalten Blocks.',
+        'Zwischen zwei Blöcken bleibt mindestens ein Feld frei. Kreuze sind freiwillig. Noch ein Kreuz löscht die Markierung.',
+        'Nach drei falsch bemalten Feldern ist Schluss. Radierte Fehler zählen nicht.',
       ],
       mouse: [
-        ['Klick', 'malen'],
-        ['Rechtsklick', 'streichen'],
+        ['Klicken oder ziehen', 'gewähltes Werkzeug benutzen'],
+        ['Rechtsklick', 'einmal zwischen Malen und Streichen wechseln'],
       ],
       keys: [
         ['←↑↓→', 'bewegen'],
-        ['Enter', 'malen'],
-        ['X', 'streichen'],
+        ['Enter', 'gewähltes Werkzeug benutzen'],
+        ['X', 'Kreuz setzen oder entfernen'],
         ['N', 'neues Bild'],
       ],
       touch: [
-        ['Tippen', 'malen'],
-        ['Halten', 'streichen'],
+        ['Tippen', 'gewähltes Werkzeug benutzen'],
+        ['Halten', 'einmal zwischen Malen und Streichen wechseln'],
       ],
     },
     arrows: {

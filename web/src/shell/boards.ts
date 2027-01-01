@@ -4,6 +4,7 @@ import { engine } from '../engine/client.svelte'
 import { games, type Play } from '../engine/games'
 import { obstacle } from '../games/arrows/way'
 import { sight } from '../games/mines/sight.svelte'
+import { readFace } from '../games/nonogram/squares'
 import type {
   ArrowsSize,
   Density,
@@ -549,7 +550,14 @@ function nonogram(): Command[] {
       takes: 'c4',
       about: say.about.fill,
       follows: 'anything',
-      run: (words) => each(words, (cell) => engine.act({ nonogram: { fill: { cell } } })),
+      run: (words) => {
+        let skipped = false
+        each(words, (cell) => {
+          if (readFace(view.cells[cell]!) === 'guess') skipped = true
+          else engine.act({ nonogram: { fill: { cell } } })
+        })
+        if (skipped) return later.nonogram.unmark
+      },
     },
     {
       name: 'cross',

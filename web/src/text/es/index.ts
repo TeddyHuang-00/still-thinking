@@ -518,7 +518,7 @@ const upgrades: Record<Upgrade, Sold> = {
   nonogramRoller: {
     name: 'Rodillo',
     effect: (_, next) => `Pinta una línea entera, ${repeats(next)} por dibujo`,
-    tip: 'Elige Rodillo y luego la pista de una fila o columna.',
+    tip: 'Elige el rodillo y luego una pista para completar la fila o la columna. Si eliges una casilla, pintas su fila.',
   },
   nonogramHelper: {
     name: 'Copiloto',
@@ -1076,7 +1076,11 @@ const words: Text = {
       about:
         'Los extremos izquierdo y derecho se conectan entre sí. Por arriba y por abajo no se puede salir.',
     },
-    nonogram: { name: 'Datos perdidos', about: 'Algunas filas y columnas no dan su pista.' },
+    nonogram: {
+      name: 'Datos perdidos',
+      about:
+        'La interrogación oculta una pista. No significa cero. Usa las demás pistas para deducir lo que falta.',
+    },
     arrows: {
       name: 'Interbloqueo',
       about: 'Algunas flechas van atadas de dos en dos y solo salen juntas.',

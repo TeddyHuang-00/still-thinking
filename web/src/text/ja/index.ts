@@ -500,7 +500,7 @@ const upgrades: Record<Upgrade, Sold> = {
   nonogramRoller: {
     name: 'ローラー',
     effect: (_, next) => `1列まるごと塗る。絵ごとに${next}回`,
-    tip: '「ローラー」を選んでから、行か列の数字を選びます。',
+    tip: 'ローラーを選んで数字を押すと、その行や列を塗りきる。マスを押すと横一列だよ。',
   },
   nonogramHelper: {
     name: 'コパイロット',
@@ -1016,7 +1016,10 @@ const words: Text = {
     },
     sudoku: { name: '仕様追加', about: '2本の対角線にも、どの数字も1回ずつ入ります。' },
     pipes: { name: 'ループバック', about: '左右の端がつながる。上下の端は行き止まりのまま。' },
-    nonogram: { name: '欠損データ', about: 'いくつかの行と列は、手がかりを教えてくれません。' },
+    nonogram: {
+      name: '欠損データ',
+      about: '「？」はヒントが隠れている印。ゼロとは限らないので、ほかのヒントを使おう。',
+    },
     arrows: { name: 'デッドロック', about: '2本ひと組の矢印があり、いっしょにしか飛びません。' },
   },
   steps: {

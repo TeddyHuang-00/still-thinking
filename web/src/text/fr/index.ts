@@ -526,7 +526,7 @@ const upgrades: Record<Upgrade, Sold> = {
   nonogramRoller: {
     name: 'Rouleau',
     effect: (_, next) => `Peint toute une ligne, ${repeats(next)} par image`,
-    tip: 'Choisis Rouleau, puis l’indice d’une ligne ou d’une colonne.',
+    tip: 'Choisis le rouleau puis un indice pour finir la ligne ou la colonne. Si tu choisis une case, tu peins sa ligne.',
   },
   nonogramHelper: {
     name: 'Copilote',
@@ -1090,7 +1090,8 @@ const words: Text = {
     },
     nonogram: {
       name: 'Données manquantes',
-      about: 'Certaines lignes et colonnes ne donnent pas leur indice.',
+      about:
+        'Un point d’interrogation cache un indice. Il ne signifie pas zéro. Aide-toi des autres indices.',
     },
     arrows: {
       name: 'Interblocage',

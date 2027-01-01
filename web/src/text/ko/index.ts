@@ -493,7 +493,7 @@ const upgrades: Record<Upgrade, Sold> = {
   nonogramRoller: {
     name: '롤러',
     effect: (_, next) => `한 줄을 통째로 칠해요, 그림마다 ${next}번`,
-    tip: '롤러를 고른 다음 줄의 숫자를 고르세요.',
+    tip: '롤러를 고르고 숫자를 누르면 해당 행이나 열이 완성돼요. 칸을 누르면 가로 한 줄을 칠해요.',
   },
   nonogramHelper: {
     name: '코파일럿',
@@ -1003,7 +1003,10 @@ const words: Text = {
       name: '루프백',
       about: '왼쪽 끝과 오른쪽 끝이 이어져요. 위아래는 여전히 막혀 있어요.',
     },
-    nonogram: { name: '누락된 데이터', about: '몇몇 줄은 단서를 알려 주지 않아요.' },
+    nonogram: {
+      name: '누락된 데이터',
+      about: '물음표는 단서가 가려졌다는 뜻이에요. 0으로 단정하지 말고 다른 단서를 살펴보세요.',
+    },
     arrows: { name: '교착 상태', about: '둘씩 묶인 화살표가 있어서, 함께일 때만 나가요.' },
   },
   steps: {

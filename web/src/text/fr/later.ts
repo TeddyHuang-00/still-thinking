@@ -239,6 +239,7 @@ const words: Later = {
     cell: (row, column, pipe, state) => `Ligne ${row}, colonne ${column}, ${pipe}, ${state}`,
   },
   nonogram: {
+    unmark: 'Barre à nouveau cette case pour effacer ta marque.',
     playing: (left) => `Encore ${left} à peindre`,
     unsure: 'Il manque des indices',
     slips: (slips, most) => `${slips} erreurs sur ${most}`,
@@ -712,23 +713,23 @@ const words: Later = {
     },
     nonogram: {
       cards: [
-        'Les nombres sont les blocs peints de chaque ligne et colonne, dans l’ordre.',
-        'Entre deux blocs, il y a au moins un vide.',
-        'Trois cases fausses, et c’est fini. Il ne faut jamais deviner.',
+        'Lis les indices dans l’ordre. Chaque nombre indique la longueur d’un bloc de cases peintes.',
+        'Laisse au moins une case vide entre les blocs. Les croix sont facultatives. Barre à nouveau pour effacer ta marque.',
+        'Trois cases mal peintes et c’est fini. Les erreurs gommées ne comptent pas.',
       ],
       mouse: [
-        ['Clic', 'peindre'],
-        ['Clic droit', 'barrer'],
+        ['Clic ou glisser', 'utiliser l’outil choisi'],
+        ['Clic droit', 'inverser Peindre et Barrer pour un coup'],
       ],
       keys: [
         ['←↑↓→', 'se déplacer'],
-        ['Entrée', 'peindre'],
-        ['X', 'barrer'],
+        ['Entrée', 'utiliser l’outil choisi'],
+        ['X', 'mettre ou enlever une croix'],
         ['N', 'nouvelle image'],
       ],
       touch: [
-        ['Toucher', 'peindre'],
-        ['Maintenir', 'barrer'],
+        ['Toucher', 'utiliser l’outil choisi'],
+        ['Maintenir', 'inverser Peindre et Barrer pour un coup'],
       ],
     },
     arrows: {

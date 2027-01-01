@@ -523,7 +523,7 @@ const upgrades: Record<Upgrade, Sold> = {
   nonogramRoller: {
     name: 'Roller',
     effect: (_, next) => `Paints a whole line, ${repeats(next)} a picture`,
-    tip: 'Pick Roller, then the clue of a row or column.',
+    tip: 'Pick Roller, then a clue to finish its row or column. Pick a square to roll its row.',
   },
   nonogramHelper: {
     name: 'Copilot',
@@ -1092,7 +1092,10 @@ const words = {
       name: 'Loopback',
       about: 'Pipes wrap from left to right and back again. The top and bottom stay put.',
     },
-    nonogram: { name: 'Missing data', about: 'Some rows and columns don’t tell their clue.' },
+    nonogram: {
+      name: 'Missing data',
+      about: 'A question mark hides a clue. Use the other clues to fill in the gaps.',
+    },
     arrows: { name: 'Deadlock', about: 'Some arrows are tied in pairs and only leave together.' },
   } satisfies Record<GameId, { name: string; about: string }>,
   /** The big steps. */

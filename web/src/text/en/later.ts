@@ -209,6 +209,7 @@ const words = {
       `Row ${row}, column ${column}, ${pipe}, ${state}`,
   },
   nonogram: {
+    unmark: 'Cross it out again to remove your mark.',
     playing: (left: number) => `${left} to paint`,
     unsure: 'Some clues are missing',
     slips: (slips: number, most: number) => `${slips} of ${most} mistakes`,
@@ -671,23 +672,23 @@ const words = {
     },
     nonogram: {
       cards: [
-        'The numbers are the painted blocks in each row and column, in order.',
-        'Between two blocks there is at least one gap.',
-        'Three wrong squares end the picture. You never have to guess.',
+        'Read the clues in order. Each number is the length of a painted block.',
+        'Leave at least one gap between blocks. Crosses are optional. Cross a square again to erase your mark.',
+        'Three wrong fills end the picture. Erased mistakes don’t count.',
       ],
       mouse: [
-        ['Click', 'paint'],
-        ['Right-click', 'cross out'],
+        ['Click or drag', 'use selected tool'],
+        ['Right-click', 'swap paint and cross for one move'],
       ],
       keys: [
         ['←↑↓→', 'move'],
-        ['Enter', 'paint'],
-        ['X', 'cross out'],
+        ['Enter', 'use selected tool'],
+        ['X', 'toggle a cross'],
         ['N', 'new picture'],
       ],
       touch: [
-        ['Tap', 'paint'],
-        ['Hold', 'cross out'],
+        ['Tap', 'use selected tool'],
+        ['Hold', 'swap paint and cross for one move'],
       ],
     },
     arrows: {
