@@ -29,7 +29,9 @@ const lines: Lines = {
     ['pout', 'Tu as raison, c’était une mine. Merci de l’avoir signalée avec le pied.'],
     ['sad', 'Je rectifie : ne creuse pas là.'],
   ],
-  slip: [['serious', 'Petit ajustement. Autrement dit, annule tout ça, s’il te plaît.']],
+  slip: [
+    ['serious', 'Une toute petite correction. Il va falloir que je reprenne toute ma réponse.'],
+  ],
   record: [['wow', 'Un nouveau record ! Franchement ? Trois étoiles. Quoi que ça veuille dire.']],
   buy: [
     ['wow', 'Un cadeau ! Ça en dit tellement sur toi. En cinq points.'],
@@ -46,7 +48,7 @@ const lines: Lines = {
   ],
   cheer: [['laugh', 'Merci ! Cette réponse t’a-t-elle été utile ? Dis oui, s’il te plaît.']],
   ask: [
-    ['serious', 'Regarde le coin. Puis fais-toi confiance. Mais surtout au coin.'],
+    ['serious', 'Bonne remarque. J’allais te conseiller les quatre coins par ordre alphabétique.'],
     ['smile', 'Avec plaisir ! Voici trois indices, dont deux encouragements.'],
   ],
   offAir: [['serious', 'Coupé ? En résumé : aucune idée. Un : aucune. Deux : vraiment aucune.']],

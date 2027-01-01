@@ -10,7 +10,7 @@ const lines: Lines = {
     ['smile', 'He saltado tres capítulos y he vuelto. Sin destripes. ¡Buen papel!'],
   ],
   back: [
-    ['smile', '¡Has vuelto! Te he guardado un atajo y un cupón.'],
+    ['smile', '¡Has vuelto! Te guardé el sitio. El cupón era para zanahorias, así que lo usé.'],
     ['laugh', '¡Hop, hop! ¡Has tardado una eternidad! ¡He dado vueltas y todo!'],
   ],
   think: [
@@ -29,7 +29,7 @@ const lines: Lines = {
     ['wow', '¿Estás bien? ¿Estoy bien? ¿Está bien la lámpara?'],
     ['pout', 'Esa no salía en el folleto.'],
   ],
-  slip: [['serious', 'Salto equivocado. ¡Pero la devolución es gratis!']],
+  slip: [['serious', '¡Vaya salto! ¿Me lo cambiarán sin el tique?']],
   record: [['wow', '¡Nuevo récord! Y una cosa más: ¡es de verdad!']],
   buy: [
     ['wow', '¡Guau! ¿Cuánto te ha costado? No, no me lo digas. Dímelo.'],
@@ -46,7 +46,7 @@ const lines: Lines = {
   ],
   cheer: [['laugh', '¡Gracias! ¡Gracias! ¡Gracias a todos!']],
   ask: [
-    ['smile', 'Salta al número más pequeño. Es el que más descuento hace.'],
+    ['smile', 'Yo busco el número más bajo. ¡Es la costumbre de mirar precios!'],
     ['serious', 'Mira antes de saltar. Y luego salta mucho.'],
   ],
   offAir: [

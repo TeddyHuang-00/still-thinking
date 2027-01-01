@@ -48,7 +48,10 @@ const lines: Lines = {
   ],
   cheer: [['laugh', 'Je m’en souviendrai pendant deux millions de caractères.']],
   ask: [
-    ['serious', 'Reviens une page en arrière. L’indice était dans ce que tu as sauté.'],
+    [
+      'serious',
+      'Relis la dernière ligne. J’ai déjà vu toute une intrigue basculer sur une virgule.',
+    ],
     ['calm', 'Fais le grand tour par le bord. C’est plus court.'],
   ],
   offAir: [['shy', 'C’est coupé ? Un jour, j’ai sauté une page. La deux. J’y pense encore.']],

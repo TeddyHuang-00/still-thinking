@@ -29,7 +29,7 @@ const lines: Lines = {
     ['pout', 'Tienes razón, era una mina. Gracias por señalarla con el pie.'],
     ['sad', 'Me corrijo: no caves ahí.'],
   ],
-  slip: [['serious', 'Un pequeño ajuste. Es decir, por favor, deshaz todo eso.']],
+  slip: [['serious', 'Una pequeña corrección. Puede que tenga que rehacer toda mi respuesta.']],
   record: [
     ['wow', '¡Nuevo récord! ¿Sinceramente? Nivel de alta cocina. Signifique lo que signifique.'],
   ],
@@ -48,7 +48,7 @@ const lines: Lines = {
   ],
   cheer: [['laugh', '¡Gracias! ¿Te ha sido útil esta respuesta? Di que sí, por favor.']],
   ask: [
-    ['serious', 'Mira la esquina. Luego confía en ti. Pero sobre todo en la esquina.'],
+    ['serious', 'Buen apunte. Iba a recomendarte las cuatro esquinas por orden alfabético.'],
     ['smile', '¡Encantada! Aquí tienes tres pistas; dos de ellas son ánimos.'],
   ],
   offAir: [

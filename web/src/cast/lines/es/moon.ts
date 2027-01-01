@@ -46,7 +46,7 @@ const lines: Lines = {
   ],
   cheer: [['laugh', 'Lo recordaré durante dos millones de caracteres.']],
   ask: [
-    ['serious', 'Vuelve una página atrás. La pista estaba en algo que te saltaste.'],
+    ['serious', 'Yo releería la última línea. He visto giros de guion escondidos en una coma.'],
     ['calm', 'Toma el camino largo por el borde. Es más corto.'],
   ],
   offAir: [['shy', '¿Estamos fuera? Una vez me salté una página. La dos. Todavía pienso en ella.']],

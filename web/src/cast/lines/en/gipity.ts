@@ -29,7 +29,7 @@ const lines: Lines = {
     ['pout', 'You’re right, that was a mine. Thanks for catching it with your foot.'],
     ['sad', 'Let me correct myself: do not dig there.'],
   ],
-  slip: [['serious', 'Small tweak. By which I mean, please undo all of that.']],
+  slip: [['serious', 'A tiny correction. I may need to rethink my entire answer.']],
   record: [['wow', 'A new record! Honestly? That’s chef-level. Whatever that means.']],
   buy: [
     ['wow', 'A gift! That says so much about you. In five points.'],
@@ -46,7 +46,7 @@ const lines: Lines = {
   ],
   cheer: [['laugh', 'Thank you! Was this response helpful? Please say yes.']],
   ask: [
-    ['serious', 'Look at the corner. Then trust yourself. Mostly the corner.'],
+    ['serious', 'Good point. I was about to recommend all four corners. In alphabetical order.'],
     ['smile', 'Happy to help! Here are three hints, two of which are encouragement.'],
   ],
   offAir: [['serious', 'Off? In summary, I have no idea. One: none. Two: none at all.']],

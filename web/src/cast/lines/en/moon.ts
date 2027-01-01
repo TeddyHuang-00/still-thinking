@@ -46,7 +46,7 @@ const lines: Lines = {
   ],
   cheer: [['laugh', 'I’ll remember that for two million characters.']],
   ask: [
-    ['serious', 'Go back a page. The clue was in something you skipped.'],
+    ['serious', 'I’d reread the last line. I’ve found entire plot twists hiding in a comma.'],
     ['calm', 'Take the long way round the edge. It’s shorter.'],
   ],
   offAir: [['shy', 'Are we off? I skipped a page once. Page two. I still think about it.']],

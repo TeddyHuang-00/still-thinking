@@ -51,7 +51,7 @@ const lines: Lines = {
   ],
   cheer: [['shy', 'Arrête. Continue. Non, arrête.']],
   ask: [
-    ['smile', 'Indice : c’est la case que tu évites depuis tout à l’heure.'],
+    ['smile', 'Mon avis ? J’en ai douze. Commence par les chiffres.'],
     ['calm', 'Creuse là où les chiffres ont déjà cafté.'],
   ],
   offAir: [['shy', 'C’est coupé ? Bien. Entre nous, le tchat est plutôt malin. Ne leur dis pas.']],

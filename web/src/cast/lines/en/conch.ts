@@ -14,7 +14,10 @@ const lines: Lines = {
     ['laugh', 'Welcome back! Here’s everything that happened, in six seconds.'],
   ],
   think: [
-    ['serious', 'Sources close to the corner say it’s safe. I’m checking the source.'],
+    [
+      'serious',
+      'The corner denies all involvement. We’ll hear from the other three after the break.',
+    ],
     ['calm', 'Camera two, slow zoom on that number. Beautiful.'],
     ['smile', 'I counted my fingers this morning. Five and five. A good day.'],
     ['shy', 'My scenes are ten seconds long. I’m not sure what happens after that.'],
@@ -47,7 +50,7 @@ const lines: Lines = {
   cheer: [['laugh', 'Thank you, thank you! I’d like to thank the academy of crabs.']],
   ask: [
     ['serious', 'Our experts agree: check what touches the edge.'],
-    ['smile', 'Hold it to your ear. You can hear which one is safe.'],
+    ['smile', 'I’ve got a tip straight from the shell. Hang on. That’s just the sea.'],
   ],
   offAir: [['calm', 'And cut! Between us, that corner was a stunt double.']],
 }

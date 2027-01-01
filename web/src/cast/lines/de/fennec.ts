@@ -47,7 +47,7 @@ const lines: Lines = {
   cheer: [['laugh', 'Das habe ich gehört! Ich höre alles, aber das mochte ich.']],
   ask: [
     ['calm', 'Hör auf die Einsen. Die reden immer nur von einer Sache.'],
-    ['smile', 'Geh dorthin, wo es still ist. Stille Felder sind sichere Felder.'],
+    ['smile', 'Meine Ohren sind für eine Pause. Das linke schläft schon.'],
   ],
   offAir: [['calm', 'Aus? Dann gute Nacht. Falls jemand fragt: Ich denke nach.']],
 }

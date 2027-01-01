@@ -46,7 +46,7 @@ const lines: Lines = {
   ],
   cheer: [['shy', 'Stop it. Keep going. No, stop.']],
   ask: [
-    ['smile', 'Hint: it’s the square that you’ve been avoiding.'],
+    ['smile', 'Oh, you want my opinion? I’ve got twelve. Start with the numbers.'],
     ['calm', 'Dig where the numbers have already snitched.'],
   ],
   offAir: [['shy', 'Are we off? Good. Between us: chat’s pretty clever. Don’t tell them.']],

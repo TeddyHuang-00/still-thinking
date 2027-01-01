@@ -14,7 +14,7 @@ const lines: Lines = {
     ['laugh', '¡Hola de nuevo! Todo lo que ha pasado, en seis segundos.'],
   ],
   think: [
-    ['serious', 'Fuentes cercanas a la esquina dicen que es segura. Verifico la fuente.'],
+    ['serious', 'La esquina niega toda implicación. Enseguida hablamos con las otras tres.'],
     ['calm', 'Cámara dos, acércate despacio a ese número. Precioso.'],
     ['smile', 'Esta mañana me conté los dedos. Cinco y cinco. Un buen día.'],
     ['shy', 'Mis escenas duran diez segundos. No sé qué pasa después.'],
@@ -47,7 +47,7 @@ const lines: Lines = {
   cheer: [['laugh', '¡Gracias, gracias! Quiero dar las gracias a la academia de cangrejos.']],
   ask: [
     ['serious', 'Nuestros expertos coinciden: mira lo que toca el borde.'],
-    ['smile', 'Acércatela al oído. Se oye cuál es segura.'],
+    ['smile', 'Nos llega una exclusiva de la caracola. Un momento. Es el mar.'],
   ],
   offAir: [['calm', '¡Y corten! Entre nosotros: esa esquina era una doble.']],
 }

@@ -14,7 +14,7 @@ const lines: Lines = {
     ['laugh', 'Willkommen zurück! Alles, was geschah, in sechs Sekunden.'],
   ],
   think: [
-    ['serious', 'Laut Kreisen aus der Ecke ist es sicher. Ich prüfe die Kreise.'],
+    ['serious', 'Die Ecke streitet alles ab. Gleich fragen wir die anderen drei.'],
     ['calm', 'Kamera zwei, langsam auf die Zahl zu. Wunderbar.'],
     ['smile', 'Heute früh habe ich meine Finger gezählt. Fünf und fünf. Ein guter Tag.'],
     ['shy', 'Meine Szenen dauern zehn Sekunden. Was danach passiert, weiß ich nicht.'],
@@ -47,7 +47,7 @@ const lines: Lines = {
   cheer: [['laugh', 'Danke, danke! Ich danke der Akademie der Krabben.']],
   ask: [
     ['serious', 'Unsere Experten sind sich einig: Achte auf das, was den Rand berührt.'],
-    ['smile', 'Halt es ans Ohr. Man hört, welches sicher ist.'],
+    ['smile', 'Exklusiver Hinweis aus der Muschel. Moment. Das ist nur das Meer.'],
   ],
   offAir: [['calm', 'Und Schnitt! Unter uns: Die Ecke war ein Double.']],
 }

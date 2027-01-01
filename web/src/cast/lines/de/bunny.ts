@@ -10,7 +10,7 @@ const lines: Lines = {
     ['smile', 'Ich bin drei Kapitel vorgehopst und zurück. Ich verrate nichts. Schönes Papier!'],
   ],
   back: [
-    ['smile', 'Du bist wieder da! Ich habe dir eine Abkürzung aufgehoben. Und einen Gutschein.'],
+    ['smile', 'Du bist wieder da! Dein Platz ist frei. Den Möhrengutschein hab ich eingelöst.'],
     ['laugh', 'Hopp hopp! Du warst ewig weg! Ich bin Runden gelaufen!'],
   ],
   think: [
@@ -32,7 +32,7 @@ const lines: Lines = {
     ['wow', 'Alles okay? Bei mir? Bei der Lampe?'],
     ['pout', 'Die stand nicht im Prospekt.'],
   ],
-  slip: [['serious', 'Falscher Hüpfer. Rückgabe ist aber kostenlos!']],
+  slip: [['serious', 'Danebengehüpft. Ob die das ohne Kassenbon zurücknehmen?']],
   record: [['wow', 'Ein neuer Rekord! Und da ist noch etwas: Er ist echt!']],
   buy: [
     ['wow', 'Wow! Was hast du bezahlt? Nein, sag es nicht. Sag es.'],
@@ -49,7 +49,7 @@ const lines: Lines = {
   ],
   cheer: [['laugh', 'Danke! Danke! Danke euch allen!']],
   ask: [
-    ['smile', 'Hüpf zur kleinsten Zahl. Da gibt es den besten Rabatt.'],
+    ['smile', 'Ich such immer die kleinste Zahl. Kommt vom Preisvergleich!'],
     ['serious', 'Erst schauen, dann springen. Und dann viel springen.'],
   ],
   offAir: [

@@ -10,7 +10,7 @@ const lines: Lines = {
     ['smile', 'I hopped ahead three chapters and back. No spoilers. Nice paper!'],
   ],
   back: [
-    ['smile', 'You’re back! I saved you a shortcut, and a coupon.'],
+    ['smile', 'You’re back! I saved you a seat. The coupon was for carrots, so I used it.'],
     ['laugh', 'Hop hop! You were gone for ages! I did laps!'],
   ],
   think: [
@@ -29,7 +29,7 @@ const lines: Lines = {
     ['wow', 'Are you OK? Am I OK? Is the lamp OK?'],
     ['pout', 'That one wasn’t in the brochure.'],
   ],
-  slip: [['serious', 'Wrong hop. Free returns, though!']],
+  slip: [['serious', 'Missed by a whisker. Think they’ll take it back without a receipt?']],
   record: [['wow', 'A new record! And there’s one more thing: it’s real!']],
   buy: [
     ['wow', 'Wow! What did you pay? No, don’t tell me. Tell me.'],
@@ -46,7 +46,7 @@ const lines: Lines = {
   ],
   cheer: [['laugh', 'Thank you! Thank you! Thank you all!']],
   ask: [
-    ['smile', 'Hop to the smallest number. It gives the best discount.'],
+    ['smile', 'I’d start small. Sorry, force of habit. I’m usually looking at price tags.'],
     ['serious', 'Look before you leap. Then leap a lot.'],
   ],
   offAir: [['shy', 'Are we off? Then the truth: I paid full price for the carrots. Twice.']],

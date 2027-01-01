@@ -48,7 +48,7 @@ const lines: Lines = {
   ],
   cheer: [['shy', 'Hör auf. Mach weiter. Nein, hör auf.']],
   ask: [
-    ['smile', 'Tipp: Es ist das Feld, dem du die ganze Zeit ausweichst.'],
+    ['smile', 'Meine Meinung? Ich hab zwölf. Fang mit den Zahlen an.'],
     ['calm', 'Grab dort, wo die Zahlen schon gepetzt haben.'],
   ],
   offAir: [

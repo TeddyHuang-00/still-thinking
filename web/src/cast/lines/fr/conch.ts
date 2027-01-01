@@ -14,7 +14,7 @@ const lines: Lines = {
     ['laugh', 'Te revoilà ! Tout ce qui s’est passé, en six secondes.'],
   ],
   think: [
-    ['serious', 'Selon une source proche du coin, c’est sûr. Je vérifie la source.'],
+    ['serious', 'Le coin nie toute implication. On interrogera les trois autres après la pause.'],
     ['calm', 'Caméra deux, zoom lent sur ce chiffre. Magnifique.'],
     ['smile', 'J’ai compté mes doigts ce matin. Cinq et cinq. Une bonne journée.'],
     ['shy', 'Mes scènes durent dix secondes. Je ne sais pas trop ce qui se passe après.'],
@@ -47,7 +47,7 @@ const lines: Lines = {
   cheer: [['laugh', 'Merci, merci ! Je remercie l’académie des crabes.']],
   ask: [
     ['serious', 'Nos experts sont unanimes : regarde ce qui touche le bord.'],
-    ['smile', 'Colle-la à ton oreille. On entend laquelle est sûre.'],
+    ['smile', 'Scoop en direct du coquillage ! Un instant. C’est juste la mer.'],
   ],
   offAir: [['calm', 'Et coupez ! Entre nous, ce coin était une doublure.']],
 }

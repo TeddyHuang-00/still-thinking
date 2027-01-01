@@ -29,7 +29,7 @@ const lines: Lines = {
     ['pout', 'Du hast recht, das war eine Mine. Danke für den Hinweis mit dem Fuß.'],
     ['sad', 'Ich korrigiere mich: Bitte dort nicht graben.'],
   ],
-  slip: [['serious', 'Kleine Anpassung. Soll heißen: bitte alles rückgängig machen.']],
+  slip: [['serious', 'Eine winzige Korrektur. Ich muss wohl meine ganze Antwort überdenken.']],
   record: [['wow', 'Ein neuer Rekord! Ganz ehrlich? Sterneküche. Was auch immer das heißt.']],
   buy: [
     ['wow', 'Ein Geschenk! Das sagt so viel über dich aus. In fünf Punkten.'],
@@ -50,7 +50,7 @@ const lines: Lines = {
   ],
   cheer: [['laugh', 'Danke! War diese Antwort hilfreich? Bitte sag ja.']],
   ask: [
-    ['serious', 'Sieh dir die Ecke an. Und dann vertrau dir. Vor allem aber der Ecke.'],
+    ['serious', 'Guter Punkt. Ich wollte dir alle vier Ecken empfehlen. Alphabetisch sortiert.'],
     ['smile', 'Gern! Hier sind drei Tipps, zwei davon sind Zuspruch.'],
   ],
   offAir: [['serious', 'Aus? Fazit: Ich habe keine Ahnung. Eins: keine. Zwei: gar keine.']],

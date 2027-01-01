@@ -46,7 +46,10 @@ const lines: Lines = {
   ],
   cheer: [['laugh', 'Das merke ich mir zwei Millionen Zeichen lang.']],
   ask: [
-    ['serious', 'Blättere zurück. Der Hinweis steckte in etwas, das du überflogen hast.'],
+    [
+      'serious',
+      'Lies die letzte Zeile noch mal. Manchmal dreht ein Komma die ganze Geschichte um.',
+    ],
     ['calm', 'Nimm den langen Weg am Rand entlang. Er ist kürzer.'],
   ],
   offAir: [

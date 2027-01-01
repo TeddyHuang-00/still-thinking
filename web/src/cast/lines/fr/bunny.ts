@@ -10,7 +10,7 @@ const lines: Lines = {
     ['smile', 'J’ai sauté trois chapitres et je suis revenue. Je ne dis rien. Joli papier !'],
   ],
   back: [
-    ['smile', 'Te revoilà ! Je t’ai gardé un raccourci et un bon de réduction.'],
+    ['smile', 'Te revoilà ! Je t’ai gardé ta place. Le bon pour les carottes, je l’ai utilisé.'],
     ['laugh', 'Hop hop ! Tu en as mis, du temps ! J’ai fait des tours !'],
   ],
   think: [
@@ -29,7 +29,7 @@ const lines: Lines = {
     ['wow', 'Ça va ? Et moi, ça va ? Et la lampe, ça va ?'],
     ['pout', 'Celle-là n’était pas dans la brochure.'],
   ],
-  slip: [['serious', 'Mauvais saut. Mais les retours sont gratuits !']],
+  slip: [['serious', 'Oups, raté. Tu crois qu’ils le reprennent sans le ticket ?']],
   record: [['wow', 'Nouveau record ! Et une dernière chose : il est vrai !']],
   buy: [
     ['wow', 'Waouh ! Tu l’as payé combien ? Non, ne dis rien. Dis-moi.'],
@@ -46,7 +46,7 @@ const lines: Lines = {
   ],
   cheer: [['laugh', 'Merci ! Merci ! Merci à tous !']],
   ask: [
-    ['smile', 'Saute sur le plus petit chiffre. C’est lui qui fait la meilleure remise.'],
+    ['smile', 'Je repère toujours le plus petit chiffre. L’habitude de comparer les prix !'],
     ['serious', 'Regarde avant de sauter. Et ensuite, saute beaucoup.'],
   ],
   offAir: [['shy', 'C’est coupé ? La vérité : j’ai payé les carottes plein tarif. Deux fois.']],
