@@ -169,6 +169,8 @@ test('nothing is missing in Chinese', async ({ page }) => {
   await page.getByRole('button', { name: '菜单', exact: true }).click()
   await page.getByRole('button', { name: '存档', exact: true }).click()
   await page.getByLabel('把存档粘贴到这里').fill(pack(save))
+  await page.getByRole('button', { name: '查看存档' }).click()
+  await expect(page.getByText('要导入的存档')).toBeVisible()
   await page.getByRole('button', { name: '用它替换当前进度' }).click()
 
   const tabs = page.getByRole('navigation').getByRole('button')
