@@ -4,8 +4,8 @@
 
   /** Discs of the player and of the others, and where the next one goes. */
   const lessons = [
-    ['.....', '+oox.', '.....'],
-    ['..x..', 'xxxx.', '....x'],
+    ['+oox.', '.o...', '..x..'],
+    ['xxxx.', '.x...', '..x..'],
     ['xxxox', 'xxoxx', 'oxxxo'],
   ]
   const cells = $derived(Array.from(lessons[card]!.join('')))

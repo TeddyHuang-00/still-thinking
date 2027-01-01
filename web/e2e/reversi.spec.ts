@@ -15,7 +15,7 @@ import {
 
 const status = (page: Page) => page.getByRole('status').first()
 const opponent = (page: Page) => page.getByRole('region', { name: 'Opponent' })
-const score = (page: Page) => page.getByRole('img', { name: /discs are yours/ })
+const score = (page: Page) => page.getByRole('img', { name: /disc is yours|discs are yours/ })
 
 const units: Record<string, number> = { K: 1e3, M: 1e6, B: 1e9, T: 1e12 }
 
@@ -80,7 +80,7 @@ test('whatever is between two of your discs turns over', async ({ page }) => {
   await expect(cell(page, 13)).toHaveAccessibleName('Row 3, column 2, your disc')
   await expect(cell(page, 14)).toHaveAccessibleName('Row 3, column 3, your disc')
   await expect(status(page)).toHaveText('Version 1 is still thinking')
-  await expect(score(page)).toHaveAccessibleName('4 discs are yours, 1 are theirs')
+  await expect(score(page)).toHaveAccessibleName('4 discs are yours, 1 is theirs')
   await pass(page, 2)
   await expect(status(page)).toHaveText('Your move')
   await expect(score(page)).toHaveAccessibleName('3 discs are yours, 3 are theirs')
@@ -129,11 +129,16 @@ test('who can’t move is left out', async ({ page }) => {
     ......
     xo....`
   await openBoard(page, corners)
+  const worth = await amounts(page)
+  await expect(opponent(page)).toContainText('even empty squares')
   await cell(page, 2).click()
   await pass(page, 2)
   await expect(status(page)).toHaveText('Version 1 can’t move. Your move again.')
   await cell(page, 32).click()
   await expect(status(page)).toHaveText('6 to 0. You win!')
+  // All 36 squares pay out despite the 30 empty ones.
+  const paid = await amounts(page)
+  expect(paid.map((all, at) => Math.round(all / worth[at]!))).toEqual(worth.map(() => 36))
 })
 
 test('a larger board and a corner have to be bought', async ({ page }) => {

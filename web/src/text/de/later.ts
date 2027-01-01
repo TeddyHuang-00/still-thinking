@@ -368,7 +368,8 @@ const words: Later = {
     them: 'fremder Stein',
     empty: 'leer',
     turns: (discs) => (discs === 1 ? 'dreht 1 Stein um' : `dreht ${discs} Steine um`),
-    score: (yours, theirs) => `${yours} Steine für dich, ${theirs} für die anderen`,
+    score: (yours, theirs) =>
+      `${yours} ${yours === 1 ? 'Stein' : 'Steine'} für dich, ${theirs} für den Gegner`,
     plays: (version) => `Version ${version} spielt`,
     styles: {
       any: 'Legt Steine, wo gerade Platz ist.',
@@ -379,7 +380,8 @@ const words: Later = {
     opponent: 'Gegner',
     tally: (won, played) => `${count(won)} von ${count(played)} Brettern gewonnen`,
     worth: 'Jeder Stein bringt, was der Gegner in einer Sekunde verdient',
-    about: 'Wenn du gewinnst, zählen alle Steine auf dem Brett als deine.',
+    about:
+      'Bei einem Sieg zählt jedes Feld, auch ein leeres. Bei einem Unentschieden oder einer Niederlage bekommst du den Ertrag deiner Steine.',
     prize: (version) => `Version ${version} rückt heraus`,
   },
   life: {
@@ -747,9 +749,9 @@ const words: Later = {
     },
     reversi: {
       cards: [
-        'Leg einen Stein so, dass fremde Steine in einer Reihe zwischen ihm und einem anderen von dir liegen.',
-        'Alles dazwischen dreht sich um und gehört dir. Auch schräg.',
-        'Am Ende ist jeder deiner Steine eine Sekunde Arbeit der letzten Version wert. Wenn du gewinnst, gehören dir alle.',
+        'Schließe gegnerische Steine zwischen deinem neuen Stein und einem deiner anderen ein. In gerader Linie, auch diagonal.',
+        'Alle eingeschlossenen Steine drehen sich um. Wer nicht ziehen kann, setzt automatisch aus. Können beide nicht mehr ziehen, gewinnt die Seite mit mehr Steinen.',
+        'Jeder deiner Steine bringt dir den Verdienst des Gegners für eine Sekunde. Bei einem Sieg kassierst du für das ganze Brett, sogar für die leeren Felder.',
       ],
       mouse: [
         ['Klick', 'einen Stein legen'],

@@ -354,7 +354,8 @@ const words = {
     them: 'their disc',
     empty: 'empty',
     turns: (discs: number) => (discs === 1 ? 'turns over 1 disc' : `turns over ${discs} discs`),
-    score: (yours: number, theirs: number) => `${yours} discs are yours, ${theirs} are theirs`,
+    score: (yours: number, theirs: number) =>
+      `${yours === 1 ? '1 disc is' : `${yours} discs are`} yours, ${theirs} ${theirs === 1 ? 'is' : 'are'} theirs`,
     plays: (version: number) => `Version ${version} plays`,
     styles: {
       any: 'Puts its discs wherever there is room.',
@@ -365,7 +366,8 @@ const words = {
     opponent: 'Opponent',
     tally: (won: number, played: number) => `${count(won)} of ${count(played)} boards won`,
     worth: 'Each disc is worth a second of the opponent’s work',
-    about: 'If you win, every disc on the board counts as yours.',
+    about:
+      'Win and every square pays, even empty squares. Draw or lose and you still get paid for your discs.',
     prize: (version: number) => `Version ${version} hands over`,
   },
   life: {
@@ -731,9 +733,9 @@ const words = {
     },
     reversi: {
       cards: [
-        'Put a disc where their discs lie in a row between it and another one of yours.',
-        'Everything in between turns over and is yours. Diagonals count too.',
-        'In the end, each of your discs is worth a second of the last version’s work. If you win, all of them are yours.',
+        'Trap one or more of their discs between your new disc and one of yours. Straight lines only. Diagonals count!',
+        'Flip every disc you trap. No legal move? You pass automatically. When neither side can move, whoever has more discs wins.',
+        'Each of your discs pays a second of your opponent’s work. Win and you get the whole board, empty squares and all.',
       ],
       mouse: [
         ['Click', 'put a disc'],

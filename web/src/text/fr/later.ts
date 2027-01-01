@@ -384,7 +384,8 @@ const words: Later = {
     them: 'pion adverse',
     empty: 'vide',
     turns: (discs) => (discs === 1 ? 'retourne 1 pion' : `retourne ${discs} pions`),
-    score: (yours, theirs) => `${yours} pions à toi, ${theirs} à l’adversaire`,
+    score: (yours, theirs) =>
+      `${yours} pion${yours > 1 ? 's' : ''} à toi, ${theirs} à l’adversaire`,
     plays: (version) => `La version ${version} joue`,
     styles: {
       any: 'Pose ses pions là où il y a de la place.',
@@ -395,7 +396,8 @@ const words: Later = {
     opponent: 'Adversaire',
     tally: (won, played) => `${count(won)} plateaux gagnés sur ${count(played)}`,
     worth: 'Chaque pion vaut une seconde de travail de l’adversaire',
-    about: 'Si tu gagnes, tous les pions du plateau comptent comme les tiens.',
+    about:
+      'Si tu gagnes, chaque case rapporte, même vide. En cas d’égalité ou de défaite, tu touches quand même le gain de tes pions.',
     prize: (version) => `La version ${version} te cède`,
   },
   life: {
@@ -773,9 +775,9 @@ const words: Later = {
     },
     reversi: {
       cards: [
-        'Pose un pion là où une rangée adverse se retrouve entre lui et un autre des tiens.',
-        'Tous ceux du milieu se retournent et sont à toi. En diagonale aussi.',
-        'À la fin, chacun de tes pions vaut une seconde du travail de la dernière version. Si tu gagnes, ils sont tous à toi.',
+        'Coince au moins un pion adverse entre celui que tu poses et un autre des tiens. En ligne droite, même en diagonale !',
+        'Tous les pions pris se retournent. Si tu ne peux pas jouer, tu passes ton tour automatiquement. Quand plus personne ne peut jouer, le camp qui a le plus de pions gagne.',
+        'Chacun de tes pions te rapporte une seconde de travail de l’adversaire. Si tu gagnes, tu rafles tout le plateau, même les cases vides.',
       ],
       mouse: [
         ['Clic', 'poser un pion'],

@@ -372,7 +372,8 @@ const words: Later = {
     them: 'ficha suya',
     empty: 'vacía',
     turns: (discs) => (discs === 1 ? 'gira 1 ficha' : `gira ${discs} fichas`),
-    score: (yours, theirs) => `${yours} fichas tuyas, ${theirs} suyas`,
+    score: (yours, theirs) =>
+      `${yours} ${yours === 1 ? 'ficha tuya' : 'fichas tuyas'}, ${theirs} del rival`,
     plays: (version) => `Juega la versión ${version}`,
     styles: {
       any: 'Pone sus fichas donde haya sitio.',
@@ -383,7 +384,8 @@ const words: Later = {
     opponent: 'Rival',
     tally: (won, played) => `${count(won)} de ${count(played)} tableros ganados`,
     worth: 'Cada ficha vale un segundo de trabajo del rival',
-    about: 'Si ganas, cuentan como tuyas todas las fichas del tablero.',
+    about:
+      'Si ganas, cobras por todas las casillas, hasta las vacías. Si empatas o pierdes, cobras por tus fichas.',
     prize: (version) => `La versión ${version} entrega`,
   },
   life: {
@@ -759,9 +761,9 @@ const words: Later = {
     },
     reversi: {
       cards: [
-        'Pon una ficha donde encierres una fila de las suyas entre ella y otra tuya.',
-        'Todas las de en medio se dan la vuelta y son tuyas. En diagonal también vale.',
-        'Al final, cada ficha tuya vale un segundo del trabajo de la versión anterior. Si ganas, son tuyas todas.',
+        'Atrapa una o más fichas rivales entre la que colocas y otra tuya. Tienen que estar en línea recta. ¡Las diagonales también valen!',
+        'Dales la vuelta a todas las que atrapes. Si no puedes jugar, pasas automáticamente. Cuando nadie puede jugar, gana quien tenga más fichas.',
+        'Cada ficha tuya vale un segundo de trabajo del rival. Si ganas, te llevas el tablero entero, huecos incluidos.',
       ],
       mouse: [
         ['Clic', 'poner una ficha'],
