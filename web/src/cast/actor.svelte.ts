@@ -22,8 +22,11 @@ const PIXELS = 1_800_000
 /** The same for a picture that is only drawn once. */
 const STILL_DENSITY = { ...DENSITY, most: 2.5 }
 const STILL_PIXELS = 6_000_000
-/** From so many pixels for each unit of a drawing on, only drawings twice as large look sharp. */
-const FINE = { from: 1.2, times: 2, size: 4096 }
+/**
+ * From so many pixels for each unit of a drawing on, only drawings twice as large look sharp.
+ * Some of them are a little higher than 4096, and graphics chips only know powers of two.
+ */
+const FINE = { from: 1.2, times: 2, size: 8192 }
 /** How long an expression stays after the last word, or if there was none, in seconds. */
 const KEEPS = 7
 
@@ -430,6 +433,8 @@ class Actor {
     if (!event || !view) return
     const { puppet, eyes, stage } = this.#cast!
     const box = this.#root!.getBoundingClientRect()
+    // A window that closes has no size any more, and nobody could look away from nowhere again.
+    if (!box.width) return
     const scale = (stage?.canvas.width ?? 0) / box.width / view.scale
     if (!scale) return
     const x = (event.clientX - box.left) * scale - view.x / view.scale - eyes.x

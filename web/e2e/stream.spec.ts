@@ -81,6 +81,40 @@ test('the host can be watched in large while the game goes on', async ({ page })
   await expect(host(page).locator(picture).first()).toBeVisible()
 })
 
+test('the host is still there if the large view closes right before a frame', async ({ page }) => {
+  test.skip(cannotDraw(), 'there is only a drawing')
+  await enter(page)
+  await page.getByRole('button', { name: 'Watch in large' }).click()
+  const large = page.getByRole('dialog', { name: 'Whale' })
+  await expect(large.locator('.actor canvas')).toBeVisible()
+  await still(page)
+  await page.evaluate(() => window.halt(true))
+  await page.evaluate(async () => {
+    const before = window.frame()
+    window.halt(false)
+    await before
+    // It is hidden at once, and the page only hears of it after this frame.
+    document.querySelector<HTMLDialogElement>('dialog[open]')!.close()
+    dispatchEvent(new PointerEvent('pointermove', { clientX: 300, clientY: 300 }))
+  })
+  await expect(large).toBeHidden()
+  await expect(host(page).locator('.actor canvas')).toBeVisible()
+  await pass(page, 1)
+  await page.evaluate(() => window.halt(true))
+  // A picture that the graphics chip has drawn can only be read in the same frame.
+  const there = await page.evaluate(async () => {
+    window.halt(false)
+    await window.frame()
+    const canvas = document.querySelector<HTMLCanvasElement>('.actor canvas')!
+    const { width, height } = canvas
+    const copy = new OffscreenCanvas(width, height).getContext('2d')!
+    copy.drawImage(canvas, 0, 0)
+    const { data } = copy.getImageData(Math.round(width / 2), 0, 1, height)
+    return data.filter((value, index) => index % 4 === 3 && value > 200).length / height
+  })
+  expect(there).toBeGreaterThan(0.5)
+})
+
 test('another host brings other colours, and stays', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('still-thinking:theme', 'stream'))
   await enter(page)
