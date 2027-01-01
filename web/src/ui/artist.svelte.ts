@@ -1,11 +1,13 @@
 import type { GameId } from '../engine/protocol'
-import { pictures } from '../games/pictures'
 import { appearance } from '../themes/appearance.svelte'
 import type { Miniaturist } from './miniature'
 
 /** Draws small boards of any game the way the theme does, once it is ready for that. */
 export class Artist {
-  #of = $state.raw<(game: GameId) => Miniaturist>()
+  #paint =
+    $state.raw<
+      (game: GameId, board: unknown, canvas: HTMLCanvasElement, size: number, at: number) => void
+    >()
 
   /** Looks up the colours of the theme in some place. */
   readonly follow = (place: HTMLElement) => {
@@ -13,8 +15,8 @@ export class Artist {
       const theme = appearance.theme!
       void appearance.signature
       let late = false
-      Promise.all([import('./miniature'), theme.miniatures()])
-        .then(async ([{ Colours, Miniaturist }, { miniatures }]) => {
+      Promise.all([import('./miniature'), theme.miniatures(), import('../games/pictures')])
+        .then(async ([{ Colours, Miniaturist }, { miniatures }, { pictures }]) => {
           const colours = new Colours(place)
           const { display, body } = colours.fonts
           // Letters are drawn once, so their fonts have to be there. The usual ones will do, too.
@@ -29,7 +31,10 @@ export class Artist {
             }
             return known.get(game)!
           }
-          if (!late) this.#of = of
+          if (late) return
+          this.#paint = (game, board, canvas, size, at) => {
+            of(game).draw(canvas, pictures[game].picture(board), size, at)
+          }
         })
         // Without a connection, there is nothing to see.
         .catch(() => {})
@@ -43,9 +48,7 @@ export class Artist {
     $effect(() => {
       const now = board()
       const size = Math.round(canvas.clientWidth * devicePixelRatio)
-      if (now && this.#of && size > 0) {
-        this.#of(game).draw(canvas, pictures[game].picture(now), size, at)
-      }
+      if (now && size > 0) this.#paint?.(game, now, canvas, size, at)
     })
   }
 }
