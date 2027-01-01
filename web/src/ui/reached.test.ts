@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest'
 import { games, guests } from '../engine/games'
 import album from '../text/en/album'
-import { sheets } from './feats'
+import { sheets } from './sheets'
 import type { Part } from './reached'
 
 vi.mock('../engine/client.svelte', () => ({ engine: {} }))

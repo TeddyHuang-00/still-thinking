@@ -3,7 +3,8 @@
   import type { Feat, RecordsView } from '../engine/protocol'
   import { album } from '../text/album'
   import { appearance } from '../themes/appearance.svelte'
-  import { inkOf, isSecret, secrets } from './feats'
+  import { isSecret, secrets } from './feats'
+  import { inkOf } from './sheets'
   import { isKnown, reached, sheetsOf } from './reached'
 
   interface Props {

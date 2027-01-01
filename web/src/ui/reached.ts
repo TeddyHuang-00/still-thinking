@@ -1,7 +1,7 @@
 import { engine } from '../engine/client.svelte'
 import { games, guests, makes, type Guest } from '../engine/games'
 import type { Feat, GameId, RecordsView } from '../engine/protocol'
-import { sheets } from './feats'
+import { sheets } from './sheets'
 
 /**
  * What a player may already know of. The page about versions, the ones after a long

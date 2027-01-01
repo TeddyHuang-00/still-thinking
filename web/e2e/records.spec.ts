@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { sheets } from '../src/ui/feats'
+import { sheets } from '../src/ui/sheets'
 import {
   almostSolved,
   busyGame,
