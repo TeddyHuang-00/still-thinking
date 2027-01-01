@@ -212,6 +212,22 @@ impl Part {
         Self { bindings, ..self }
     }
 
+    /// Sews some of it to another bone. Says for each point how firmly, and how
+    /// far it is moved for that.
+    pub fn sew(&mut self, to: usize, hold: impl Fn(Vec2) -> (f32, Vec2)) {
+        if self.bindings.is_empty() {
+            self.bindings = self.mesh.bind(|_| vec![(self.bone, 1.0)]);
+        }
+        for (point, binding) in self.mesh.points.iter_mut().zip(&mut self.bindings) {
+            let (firm, shift) = hold(*point);
+            *point += shift;
+            for (_, weight) in binding.iter_mut() {
+                *weight *= 1.0 - firm;
+            }
+            binding.push((to, firm));
+        }
+    }
+
     #[must_use]
     pub fn shown(mut self, shown: impl IntoIterator<Item = Shown>) -> Self {
         self.shown.extend(shown);

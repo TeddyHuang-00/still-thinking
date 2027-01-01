@@ -126,6 +126,23 @@ pub struct Arm {
     pub grasps: [Grasp; 4],
 }
 
+/// How firmly the chest holds each point of a sleeve, and how far that pulls it
+/// under the collar. The outer edge is free, and so is everything at its end.
+fn inner_edge(
+    side: Side,
+    (from, to): (Vec2, Vec2),
+    (start, full, reach): (f32, f32, f32),
+    (width, end): (f32, f32),
+) -> impl Fn(Vec2) -> (f32, Vec2) {
+    let along = to - from;
+    move |point| {
+        let out = side.sign() * (point - from).cross(along) / along.length().max(1.0);
+        let firm = smooth(0.68, 0.08, out / width) * smooth(end, full, point.y);
+        let pull = side.sign() * reach * firm * smooth(start, full, point.y);
+        (firm, vec2(-pull, 0.0))
+    }
+}
+
 impl Arm {
     pub const fn dials(&self) -> ArmDials {
         if self.other {
@@ -245,8 +262,18 @@ impl Builder<'_> {
         };
         let cap = &mut self.parts[index];
         let own = cap.bone;
-        let lower = Part::new(tile, divide(&cap.mesh, joint, end, FOLDS), own).bound(follow(own));
+        let mut lower =
+            Part::new(tile, divide(&cap.mesh, joint, end, FOLDS), own).bound(follow(own));
         cap.mesh = divide(&cap.mesh, top, joint, 1);
+        if let Some(overlap) = arms.rest[side].overlap {
+            let piece = self.rig.pieces.iter().find(|piece| piece.id == sleeve);
+            let missing = || Missing(format!("seam of {sleeve:?}"));
+            let seam = piece.and_then(|piece| piece.seam).ok_or_else(missing)?;
+            let edge = inner_edge(side, seam, overlap, (tile.size.x, end));
+            let chest = self.skeleton.bones[own].parent.ok_or_else(missing)?;
+            cap.sew(chest, &edge);
+            lower.sew(chest, &edge);
+        }
         self.insert(index + 1, lower);
         for part in &mut self.parts {
             if self.skeleton.bones[part.bone].parent == Some(own) {

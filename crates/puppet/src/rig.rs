@@ -245,6 +245,12 @@ pub struct Rest {
     pub sleeve: (f32, f32),
     /// The same for the forearm: above its cuff, and at the elbow
     pub cloth: (f32, f32),
+    /// For a sleeve with a `seam`, which stays on the chest: from which height
+    /// down it slips under the collar, where it is as far in as it gets, and
+    /// how far that is
+    #[serde(default)]
+    #[tsify(optional)]
+    pub overlap: Option<(f32, f32, f32)>,
     #[serde(default)]
     #[tsify(optional)]
     pub joint: Joint,
