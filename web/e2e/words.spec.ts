@@ -22,6 +22,20 @@ test('some themes do without the words of the trade, unless they are wanted', as
   await expect(last(page)).toHaveText('Training')
 })
 
+test('the language picker shows each language by its own name alone', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: 'Language', exact: true }).click()
+  await expect(page.getByRole('dialog').locator('button[lang]')).toHaveText([
+    'English',
+    '简体中文',
+    '日本語',
+    '한국어',
+    'Español',
+    'Deutsch',
+    'Français',
+  ])
+})
+
 test('plain words come in every language', async ({ page }) => {
   await open(page, '/?theme=garden')
   await loadSave(page, busyGame())
