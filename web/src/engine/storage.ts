@@ -96,10 +96,11 @@ export class Storage {
     })
   }
 
-  forget(key: keyof Kept): Promise<void> {
+  forget(...keys: (keyof Kept)[]): Promise<void> {
     return this.#use(async (database) => {
       const transaction = database.transaction(STORE, 'readwrite')
-      transaction.objectStore(STORE).delete(key)
+      const store = transaction.objectStore(STORE)
+      for (const key of keys) store.delete(key)
       await finished(transaction)
     })
   }

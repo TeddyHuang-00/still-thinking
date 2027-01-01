@@ -68,15 +68,19 @@ export class Copy {
     })
 
   /** Leaves the file as it is from now on. */
-  unlink = () =>
-    this.#after(async () => {
+  unlink = () => this.#after(() => this.#forget(true))
+
+  async #forget(unlink: boolean) {
+    if (unlink) await this.#storage.forget('file', 'written')
+    else await this.#storage.forget('written')
+    this.signal?.throwIfAborted()
+    this.#written = []
+    this.#other = undefined
+    if (unlink) {
       this.#handle = undefined
-      this.#other = undefined
-      this.#written = []
-      await this.#storage.forget('file')
-      await this.#storage.forget('written')
       this.#owner.tell({ is: 'none' })
-    })
+    }
+  }
 
   /** Brings the file up to date. */
   refresh = () =>
@@ -84,11 +88,21 @@ export class Copy {
       if (!this.#other) await this.#visit()
     })
 
-  /** Another game has replaced the one that the file belongs to. */
-  doubt() {
-    this.#written = []
-    this.#other = undefined
-    return this.refresh()
+  /**
+   * Finish old writes and forget which file contents were safe to overwrite
+   * before installing a different game. Even a reload at the comparison must
+   * ask the player again. A full reset also leaves the file behind.
+   */
+  async replace(kind: 'import' | 'startOver', install: () => void) {
+    const change = this.#busy.then(async () => {
+      this.signal?.throwIfAborted()
+      await this.#forget(kind === 'startOver')
+      install()
+    })
+    // A failed change belongs to the caller. Later file operations can still run.
+    this.#busy = change.catch(() => {})
+    await change
+    if (kind === 'import') void this.refresh()
   }
 
   settle = (keep: 'here' | 'there') =>

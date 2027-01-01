@@ -760,6 +760,7 @@ export const problems: Record<SaveProblem, string> = {
   notASave: 'this text isn’t a save',
   damaged: 'the save is damaged',
   tooOld: 'the save is too old for this version of the game',
+  storage: 'the browser couldn’t update the backup settings. Check your storage and try again',
   tooNew: 'the save comes from a newer version of the game',
 }
 

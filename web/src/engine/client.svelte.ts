@@ -163,8 +163,10 @@ class EngineClient {
     this.#send({ type: 'takeOver' })
   }
 
-  startOver() {
-    this.#send({ type: 'startOver' })
+  async startOver(): Promise<SaveProblem | undefined> {
+    const { problem } = await this.#ask<ImportReply>({ type: 'startOver' })
+    if (problem && this.phase.name === 'unreadable') this.phase = { ...this.phase, problem }
+    return problem
   }
 
   async exportSave(): Promise<string> {

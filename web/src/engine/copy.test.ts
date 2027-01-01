@@ -38,7 +38,9 @@ function browser() {
   const storage = {
     read: async (key: string) => kept.get(key),
     keep: async (key: string, value: unknown) => void kept.set(key, value),
-    forget: async (key: string) => void kept.delete(key),
+    forget: async (...keys: string[]) => {
+      for (const key of keys) kept.delete(key)
+    },
   }
   return new Copy(storage as unknown as Storage, {
     save: () => here,
@@ -164,13 +166,52 @@ test('a browser that wants permission again is not asked behind the back', async
   expect(last()).toMatchObject({ is: 'asleep', handle: file })
 })
 
-test('starting over leaves the file alone, and another save asks', async () => {
+test('reloading before an import conflict is settled leaves the backup untouched', async () => {
+  const file = new File()
+  const copy = browser()
+  await copy.link(handle(file))
+  const original = file.text
+  await copy.replace('import', () => (here = game(12)))
+  await copy.refresh()
+  expect(last()).toMatchObject({ is: 'differs' })
+  await browser().open()
+  expect(file.text).toBe(original)
+  expect(here).toBe(game(12))
+  expect(last()).toMatchObject({ is: 'differs', here: { moves: 12 }, there: { moves: 5 } })
+})
+
+test('resetting the game leaves the old file even on an immediate reload', async () => {
+  const file = new File()
+  const copy = browser()
+  await copy.link(handle(file))
+  const original = file.text
+  await copy.replace('startOver', () => (here = game(0)))
+  expect(last()).toMatchObject({ is: 'none' })
+  await browser().open()
+  expect(file.text).toBe(original)
+  expect(here).toBe(game(0))
+})
+
+test('a pending write finishes with the old game before the new one can replace it', async () => {
+  const file = new File()
+  const copy = browser()
+  await copy.link(handle(file))
+  here = game(6)
+  const updating = copy.refresh()
+  await copy.replace('import', () => (here = game(12)))
+  await updating
+  await copy.refresh()
+  expect(await unpack(file.text)).toBe(game(6))
+  expect(last()).toMatchObject({ is: 'differs', here: { moves: 12 }, there: { moves: 6 } })
+})
+
+test('unlinking during a comparison leaves the file alone', async () => {
   const file = new File()
   const copy = browser()
   await copy.link(handle(file))
   const before = file.text
-  here = game(1)
-  await copy.doubt()
+  await copy.replace('import', () => (here = game(1)))
+  await copy.refresh()
   expect(last()).toMatchObject({ is: 'differs' })
   await copy.unlink()
   await copy.refresh()

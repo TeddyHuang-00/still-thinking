@@ -676,6 +676,7 @@ export const problems: Record<SaveProblem, string> = {
   notASave: '这段文字不是存档',
   damaged: '存档已经损坏',
   tooOld: '存档太旧，这个版本读不了',
+  storage: '浏览器无法更新备份设置，请检查存储空间后重试',
   tooNew: '存档来自更新的版本',
 }
 

@@ -50,10 +50,12 @@
     }
   }
 
-  async function load() {
+  async function load(reset = false) {
+    if (busy) return
+    confirming = false
     busy = true
     try {
-      problem = await engine.importSave(pasted)
+      problem = await (reset ? engine.startOver() : engine.importSave(pasted))
       if (!problem) ondone()
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
@@ -66,11 +68,6 @@
     const file = event.currentTarget.files?.[0]
     event.currentTarget.value = ''
     if (file) void review(file)
-  }
-
-  function startOver() {
-    engine.startOver()
-    ondone()
   }
 </script>
 
@@ -126,7 +123,7 @@
     oncopied={() => engine.achieve('backup')}
   />
   {#if confirming}
-    <Button onclick={startOver}>{words.confirm}</Button>
+    <Button onclick={() => load(true)}>{words.confirm}</Button>
   {:else}
     <Button disabled={busy} onclick={() => (confirming = true)}>{words.startOver}</Button>
   {/if}

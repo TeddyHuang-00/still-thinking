@@ -735,6 +735,8 @@ export const problems: Record<SaveProblem, string> = {
   notASave: 'この文字列はセーブデータではありません',
   damaged: 'セーブデータが壊れています',
   tooOld: 'セーブデータが古すぎて、このバージョンでは開けません',
+  storage:
+    'ブラウザでバックアップ設定を変更できませんでした。空き容量を確認して、もう一度お試しください',
   tooNew: 'セーブデータは、もっと新しいバージョンのものです',
 }
 

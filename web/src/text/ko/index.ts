@@ -723,6 +723,7 @@ export const problems: Record<SaveProblem, string> = {
   notASave: '이 글은 저장 데이터가 아니에요',
   damaged: '저장 데이터가 손상됐어요',
   tooOld: '저장 데이터가 너무 오래돼서 이 버전에서는 열 수 없어요',
+  storage: '브라우저에서 백업 설정을 바꾸지 못했어요. 저장 공간을 확인하고 다시 시도해 주세요',
   tooNew: '저장 데이터가 더 새로운 버전에서 왔어요',
 }
 

@@ -99,14 +99,12 @@ test('blocked copying leaves selectable save text and no backup sticker', async 
   expect(unpack(await manual.inputValue()).game.mines.number).toBe(5)
 })
 
-test('a game in memory offers a download when the database is denied', async ({ page }) => {
-  await withFiles(page)
-  await page.addInitScript(() => {
+/** Restrict storage inside the worker, leaving the test able to read the result. */
+async function restrictStorage(page: Page, deny: string) {
+  await page.addInitScript((deny) => {
     const Actual = window.Worker
     window.Worker = class extends Actual {
       constructor(url: string | URL, options?: WorkerOptions) {
-        const deny =
-          "IDBFactory.prototype.open = () => {throw new DOMException('Denied', 'SecurityError')}"
         const module = (text: string) =>
           URL.createObjectURL(new Blob([text], { type: 'text/javascript' }))
         super(
@@ -115,7 +113,15 @@ test('a game in memory offers a download when the database is denied', async ({ 
         )
       }
     }
-  })
+  }, deny)
+}
+
+test('a game in memory offers a download when the database is denied', async ({ page }) => {
+  await withFiles(page)
+  await restrictStorage(
+    page,
+    "IDBFactory.prototype.open = () => {throw new DOMException('Denied', 'SecurityError')}",
+  )
   await open(page)
   await expect(page.getByRole('alert')).toContainText('save')
   await cell(page, 27).click()
@@ -291,6 +297,41 @@ test.describe('a copy in a file', () => {
     await expect(copied(page)).toBeVisible()
     expect(unpack(await inFile(page)).game.mines.number).toBe(6)
     await expect(page.getByRole('dialog')).toBeHidden()
+  })
+
+  test('an import stops safely when the browser cannot forget the old backup', async ({ page }) => {
+    await withFiles(page)
+    await restrictStorage(
+      page,
+      "IDBObjectStore.prototype.delete = () => {throw new DOMException('Denied', 'SecurityError')}",
+    )
+    await open(page, '/', { save: almostSolved(), copied: true })
+    await expect(copied(page)).toBeVisible()
+    const original = await inFile(page)
+    await paste(page, busyGame())
+    await page.getByRole('button', { name: 'Replace my game with this' }).click()
+    await expect(page.getByRole('alert')).toContainText('couldn’t update the backup settings')
+    expect(JSON.parse(await stored(page)).game.editions.number).toBe(1)
+    expect((await inFile(page)) === original).toBe(true)
+    await page.getByRole('button', { name: 'Close' }).click()
+    await expect(page.getByText('3 solved')).toBeVisible()
+  })
+
+  test('an undecided import preserves both games through a reload', async ({ page }) => {
+    await withFiles(page)
+    await open(page, '/', { save: almostSolved(), copied: true })
+    await expect(copied(page)).toBeVisible()
+    const original = await inFile(page)
+    await paste(page, busyGame())
+    await page.getByRole('button', { name: 'Replace my game with this' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Which game goes on?' })
+    await expect(dialog.getByRole('region', { name: 'In the file' })).toContainText('Version 1')
+    await dialog.getByRole('button', { name: 'Close' }).click()
+    await reload(page)
+    await calm(page)
+    expect((await inFile(page)) === original).toBe(true)
+    await expect(dialog.getByRole('region', { name: 'In this browser' })).toContainText('Version 5')
+    await expect(dialog.getByRole('region', { name: 'In the file' })).toContainText('Version 1')
   })
 
   test('everybody can see how the copy is doing', async ({ page }) => {

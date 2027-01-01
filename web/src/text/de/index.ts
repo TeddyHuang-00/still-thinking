@@ -763,6 +763,8 @@ export const problems: Record<SaveProblem, string> = {
   notASave: 'Dieser Text ist kein Spielstand',
   damaged: 'Der Spielstand ist beschädigt',
   tooOld: 'Der Spielstand ist zu alt für diese Version des Spiels',
+  storage:
+    'Der Browser konnte die Einstellungen für die Sicherung nicht ändern. Prüfe den freien Speicherplatz und versuch es noch mal',
   tooNew: 'Der Spielstand stammt aus einer neueren Version des Spiels',
 }
 

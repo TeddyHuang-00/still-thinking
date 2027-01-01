@@ -56,6 +56,20 @@
 
   const phase = $derived(engine.phase)
   let replacing = $state.raw<typeof phase>()
+  let resetting = $state(false)
+
+  async function resetUnreadable() {
+    if (resetting) return
+    resetting = true
+    try {
+      await engine.startOver()
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
+    } finally {
+      resetting = false
+      replacing = undefined
+    }
+  }
 
   const pages = $derived.by(() => {
     const { build, offers, volume } = engine
@@ -264,8 +278,12 @@
         {#snippet actions()}
           <CopyButton label={text.unreadable.copy} value={() => phase.text} />
           {#if replacing === phase}
-            <Button onclick={() => (replacing = undefined)}>{text.menu.close}</Button>
-            <Button onclick={() => engine.startOver()}>{text.unreadable.confirm}</Button>
+            <Button disabled={resetting} onclick={() => (replacing = undefined)}>
+              {text.menu.close}
+            </Button>
+            <Button disabled={resetting} onclick={resetUnreadable}>
+              {resetting ? text.loading : text.unreadable.confirm}
+            </Button>
           {:else}
             <Button onclick={() => (replacing = phase)}>{text.unreadable.startOver}</Button>
           {/if}

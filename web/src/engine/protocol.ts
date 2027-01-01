@@ -69,7 +69,7 @@ export type {
 } from './pkg/engine'
 
 /** Why a save can't be opened. The engine uses the same words. */
-export type SaveProblem = 'notASave' | 'damaged' | 'tooOld' | 'tooNew' | 'unavailable'
+export type SaveProblem = 'notASave' | 'damaged' | 'tooOld' | 'tooNew' | 'unavailable' | 'storage'
 
 /** What tells two saves apart. */
 export interface Progress {

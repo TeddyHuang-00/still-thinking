@@ -755,6 +755,8 @@ export const problems: Record<SaveProblem, string> = {
   notASave: 'este texto no es una partida guardada',
   damaged: 'la partida guardada está dañada',
   tooOld: 'la partida guardada es demasiado antigua para esta versión del juego',
+  storage:
+    'el navegador no pudo actualizar los ajustes de la copia de seguridad. Revisa el espacio disponible y vuelve a intentarlo',
   tooNew: 'la partida guardada viene de una versión más nueva del juego',
 }
 

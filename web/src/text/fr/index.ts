@@ -768,6 +768,8 @@ export const problems: Record<SaveProblem, string> = {
   notASave: 'ce texte n’est pas une sauvegarde',
   damaged: 'la sauvegarde est abîmée',
   tooOld: 'la sauvegarde est trop ancienne pour cette version du jeu',
+  storage:
+    'le navigateur n’a pas pu modifier les réglages de la copie de secours. Vérifie l’espace disponible et réessaie',
   tooNew: 'la sauvegarde vient d’une version plus récente du jeu',
 }
 

@@ -306,19 +306,38 @@ async function preview(text: string, signal: AbortSignal): Promise<PreviewReply 
   }
 }
 
-async function importSave(text: string, signal: AbortSignal): Promise<ImportReply | Inactive> {
+async function replace(
+  request: Extract<Request, { type: 'startOver' | 'import' }>,
+  signal: AbortSignal,
+): Promise<ImportReply | Inactive> {
   const before = engine
+  let next: Engine
   try {
-    const next = await load(await unpack(text))
-    if (signal.aborted || engine !== before) {
-      next.free()
-      return inactive
-    }
-    use(next)
-    copy?.doubt()
-    return {}
+    next =
+      request.type === 'startOver'
+        ? new Engine(randomSeed())
+        : await load(await unpack(request.text))
   } catch (error) {
+    if (request.type === 'startOver' || error instanceof WebAssembly.RuntimeError) throw error
     return { problem: problemOf(error) }
+  }
+  const current = () => !signal.aborted && engine === before
+  let installed = false
+  const install = () => {
+    if (!current()) return
+    installed = true
+    use(next)
+  }
+  try {
+    if (!current()) return inactive
+    if (copy) await copy.replace(request.type, install)
+    else install()
+    return installed ? {} : inactive
+  } catch (error) {
+    if (installed) throw error
+    return current() ? { problem: 'storage' } : inactive
+  } finally {
+    if (!installed) next.free()
   }
 }
 
@@ -372,11 +391,6 @@ function handle({ data, ports }: MessageEvent<Request>) {
       countedAt = undefined
       if (data.on) count()
       break
-    case 'startOver':
-      use(new Engine(randomSeed()))
-      // What the file holds stays for those who change their mind.
-      copy?.unlink()
-      break
     case 'export':
       pack(engine!.save()).then((text) =>
         ports[0]?.postMessage(signal.aborted ? inactive : ({ text } satisfies ExportReply)),
@@ -385,8 +399,9 @@ function handle({ data, ports }: MessageEvent<Request>) {
     case 'preview':
       preview(data.text, signal).then((reply) => ports[0]?.postMessage(reply))
       break
+    case 'startOver':
     case 'import':
-      importSave(data.text, signal).then((reply) => ports[0]?.postMessage(reply))
+      replace(data, signal).then((reply) => ports[0]?.postMessage(reply))
       break
     case 'link':
       copy?.link(data.handle)
