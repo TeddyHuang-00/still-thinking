@@ -517,8 +517,13 @@ const words: Later = {
     next: 'Avancée vers le prochain',
     opening: (game, at) => `${game ?? 'Du nouveau'} : ouverture à ${count(at)} paramètres.`,
     gain: (points) => (points === 1 ? '1 prêt' : `${count(points)} prêts`),
-    question: (points) =>
-      `Repartir de zéro pour ${points === 1 ? '1 paramètre' : `${count(points)} paramètres`} ? Tes stocks, améliorations et agents s’en vont. Les outils que tu as eus reviennent pour une fraction du prix.`,
+    question: (gain, tools) =>
+      `Repartir de zéro pour ${gain} ? Tes stocks, tes agents et tes améliorations reviennent à leur niveau de départ. Tu gardes tes compétences. ${tools}`,
+    tools: {
+      discount: 'Tu peux racheter tes outils à prix réduit.',
+      free: 'Tu peux récupérer tes outils gratuitement.',
+      keep: 'Tu gardes tes outils.',
+    },
     coming: 'Nouveau la prochaine fois',
     cancel: 'Pas encore',
     talents: 'Compétences',

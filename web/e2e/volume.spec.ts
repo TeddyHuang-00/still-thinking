@@ -19,6 +19,26 @@ async function turn(page: Page, game: string) {
   await expect(page.getByRole('heading', { name: 'Generation 2' })).toBeVisible()
 }
 
+test('the training warning matches how tools actually come back', async ({ page }) => {
+  await open(page)
+  const train = page.getByRole('button', { name: 'Train a new version' })
+  for (const [checkpoint, town, note] of [
+    [false, false, 'buy back tools at a discount'],
+    [false, true, 'reclaim tools for free'],
+    [true, true, 'You keep your tools'],
+  ] as const) {
+    const save = unpack(busyGame())
+    save.game.editions.lifetime = 1e16
+    if (checkpoint) save.game.volumes = { number: 2, perks: ['keepsakes'], twisted: ['mines'] }
+    save.game.gallery = { hung: [0, 0, 0, 0, 0, town ? 6 : 0], easel: null }
+    await loadSave(page, pack(save))
+    await go(page, 'Training')
+    await train.click()
+    await expect(page.getByText('Start afresh for')).toContainText(note)
+    await page.getByRole('button', { name: 'Not yet' }).click()
+  }
+})
+
 test('a generation can be looked at before it is finished', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame())

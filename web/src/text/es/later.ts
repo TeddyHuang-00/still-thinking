@@ -504,8 +504,13 @@ const words: Later = {
     next: 'Lo que falta para el siguiente',
     opening: (game, at) => `${game ?? 'Algo nuevo'} se abre con ${count(at)} parámetros.`,
     gain: (points) => (points === 1 ? '1 listo' : `${count(points)} listos`),
-    question: (points) =>
-      `¿Empezar de nuevo por ${points === 1 ? '1 parámetro' : `${count(points)} parámetros`}? Tus existencias, mejoras y agentes se van. Las herramientas que tuviste vuelven por una fracción del precio.`,
+    question: (gain, tools) =>
+      `¿Empezar de nuevo a cambio de ${gain}? Los recursos, los agentes y las mejoras vuelven al estado inicial. Conservas tus habilidades. ${tools}`,
+    tools: {
+      discount: 'Puedes volver a comprar tus herramientas con descuento.',
+      free: 'Puedes recuperar tus herramientas gratis.',
+      keep: 'Conservas tus herramientas.',
+    },
     coming: 'Nuevo la próxima vez',
     cancel: 'Aún no',
     talents: 'Habilidades',

@@ -400,8 +400,13 @@ const words: Later = {
     next: '距离下一个参数',
     opening: (game, at) => `参数达到 ${count(at)} 时，解锁${game ?? '新东西'}。`,
     gain: (points) => `可得 ${count(points)} 个`,
-    question: (points) =>
-      `从头再来，换取 ${count(points)} 个参数？资源、升级和智能体都会清空。用过的工具可以低价买回。`,
+    question: (gain, tools) =>
+      `从头再来，换取 ${gain}？资源、智能体和升级会回到起始状态，已学的技能会保留。${tools}`,
+    tools: {
+      discount: '用过的工具可以打折买回。',
+      free: '用过的工具可以免费领回。',
+      keep: '用过的工具会直接保留。',
+    },
     coming: '下个版本会有',
     cancel: '再等等',
     talents: '技能',

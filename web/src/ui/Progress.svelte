@@ -9,7 +9,7 @@
   import Icon from './Icon.svelte'
   import { icons } from './icons'
   import PaneTitle from './PaneTitle.svelte'
-  import { refundQuestion } from './training'
+  import { refundQuestion, trainingQuestion } from './training'
   import Volume from './Volume.svelte'
 
   const build = $derived(engine.build!)
@@ -62,7 +62,7 @@
         </p>
       {/if}
       <Confirm
-        question={words.question(build.pending)}
+        question={trainingQuestion(build)}
         confirm={text.steps.newEdition}
         cancel={words.cancel}
         asking={asking === 'publish'}

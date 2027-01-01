@@ -1275,6 +1275,16 @@ impl Game {
         }
     }
 
+    fn tool_return(&self) -> ToolReturn {
+        if self.volumes.has(Perk::Keepsakes) {
+            ToolReturn::Keep
+        } else if self.gallery.has_all(Set::Town) {
+            ToolReturn::Free
+        } else {
+            ToolReturn::Discount
+        }
+    }
+
     fn publish(&mut self) -> Result<(), MoveError> {
         let gained = self.editions.pending();
         if gained == 0 {
@@ -1303,7 +1313,7 @@ impl Game {
         if habits {
             self.owned.add(Upgrade::Habits);
         }
-        if self.volumes.has(Perk::Keepsakes) {
+        if self.tool_return() == ToolReturn::Keep {
             self.set_up_desks(|game| {
                 for (&tool, &level) in &game.editions.known {
                     game.owned.raise(tool, level);
@@ -1678,6 +1688,7 @@ impl Game {
                 pending: self.editions.pending(),
                 progress: self.progress(),
                 refund: self.refund(),
+                tools: self.tool_return(),
                 talents: Talent::all()
                     .map(|talent| {
                         let known = self.build.has(talent);
@@ -2116,6 +2127,15 @@ pub struct CrewView {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
+pub enum ToolReturn {
+    Discount,
+    Free,
+    Keep,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+#[serde(rename_all = "camelCase")]
 pub struct Refund {
     pub points: u64,
     /// Whether skills can be unlearnt again in this edition.
@@ -2135,6 +2155,8 @@ pub struct BuildView {
     /// How far along the next point is, from 0 to 1.
     pub progress: f64,
     pub refund: Option<Refund>,
+    /// What happens to tools when training a new edition.
+    pub tools: ToolReturn,
     pub talents: Vec<TalentView>,
     /// Multiplies everything, thanks to acclaim.
     pub pay: f64,
@@ -2693,7 +2715,9 @@ mod tests {
     #[test]
     fn tools_stay_for_whoever_keeps_them() {
         let mut game = Game::new(2);
+        assert_eq!(game.view().build.tools, ToolReturn::Discount);
         turn(&mut game, &[Perk::Keepsakes], GameId::Snake);
+        assert_eq!(game.view().build.tools, ToolReturn::Keep);
         game.cheat(1e5);
         for upgrade in [
             Upgrade::MinesYield,
@@ -3070,6 +3094,7 @@ mod tests {
         game.earn(Stock::ore(100.0));
         assert!((game.editions.lifetime - lifetime - 200.0).abs() < 1e-3);
 
+        assert_eq!(game.view().build.tools, ToolReturn::Free);
         game.editions.known.insert(Upgrade::MinesFuse, 1);
         assert_eq!(game.price(Upgrade::MinesFuse), Some(Stock::default()));
         assert_ne!(game.price(Upgrade::MinesSweep), Some(Stock::default()));

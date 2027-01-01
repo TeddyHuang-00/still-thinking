@@ -453,8 +453,13 @@ const words: Later = {
     next: '次のひとつまで',
     opening: (game, at) => `パラメータ${count(at)}で${game ?? '新しい何か'}が開きます。`,
     gain: (points) => `${count(points)}獲得できます`,
-    question: (points) =>
-      `パラメータ${count(points)}を得て、最初からやり直しますか？ 在庫、アップグレード、エージェントはなくなります。持っていた道具は、わずかな値段で戻せます。`,
+    question: (gain, tools) =>
+      `${gain}を得て、最初からやり直しますか？ 在庫、エージェント、アップグレードは初期状態に戻ります。習得済みのスキルは残ります。${tools}`,
+    tools: {
+      discount: '入手済みの道具は割引価格で買い戻せます。',
+      free: '入手済みの道具は無料で取り戻せます。',
+      keep: '入手済みの道具はそのまま残ります。',
+    },
     coming: '次回の新要素',
     cancel: 'まだ',
     talents: 'スキル',

@@ -486,8 +486,13 @@ const words = {
     opening: (game: string | undefined, at: number) =>
       `${game ?? 'Something new'} opens at ${count(at)} parameters.`,
     gain: (points: number) => `${count(points)} ready`,
-    question: (points: number) =>
-      `Start afresh for ${points === 1 ? '1 parameter' : `${count(points)} parameters`}? Your stock, upgrades and agents go. Tools you had come back for a fraction of the price.`,
+    question: (gain: string, tools: string) =>
+      `Start afresh for ${gain}? Stock, agents and upgrades reset to their starting levels. You keep your skills. ${tools}`,
+    tools: {
+      discount: 'You can buy back tools at a discount.',
+      free: 'You can reclaim tools for free.',
+      keep: 'You keep your tools.',
+    },
     coming: 'New next time',
     cancel: 'Not yet',
     talents: 'Skills',

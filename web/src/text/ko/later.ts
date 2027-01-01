@@ -464,8 +464,13 @@ const words: Later = {
     next: '다음 하나까지',
     opening: (game, at) => `파라미터 ${count(at)}에서 열려요: ${game ?? '새로운 무언가'}`,
     gain: (points) => `${count(points)} 받을 수 있어요`,
-    question: (points) =>
-      `파라미터 ${count(points)}만큼을 받고 처음부터 다시 시작할까요? 재고, 업그레이드, 에이전트는 사라져요. 가졌던 도구는 아주 싼 값에 되찾을 수 있어요.`,
+    question: (gain, tools) =>
+      `${gain}만큼 받고 처음부터 다시 시작할까요? 자원, 에이전트, 업그레이드는 초기 상태로 돌아가고 배운 스킬은 남아요. ${tools}`,
+    tools: {
+      discount: '보유했던 도구는 할인된 가격으로 다시 살 수 있어요.',
+      free: '보유했던 도구는 무료로 다시 받을 수 있어요.',
+      keep: '보유했던 도구는 그대로 남아요.',
+    },
     coming: '다음번 새 소식',
     cancel: '아직이요',
     talents: '스킬',

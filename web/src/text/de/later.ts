@@ -500,8 +500,13 @@ const words: Later = {
     next: 'Bis zum nächsten',
     opening: (game, at) => `${game ?? 'Etwas Neues'} öffnet sich bei ${count(at)} Parametern.`,
     gain: (points) => `${count(points)} bereit`,
-    question: (points) =>
-      `Für ${points === 1 ? '1 Parameter' : `${count(points)} Parameter`} neu anfangen? Vorräte, Upgrades und Agenten sind dann weg. Werkzeuge, die du schon hattest, bekommst du für einen Bruchteil zurück.`,
+    question: (gain, tools) =>
+      `Für ${gain} neu anfangen? Vorräte, Agenten und Upgrades gehen auf den Startwert zurück. Deine Fähigkeiten bleiben. ${tools}`,
+    tools: {
+      discount: 'Bisherige Werkzeuge kannst du günstiger zurückkaufen.',
+      free: 'Bisherige Werkzeuge kannst du dir kostenlos zurückholen.',
+      keep: 'Deine Werkzeuge behältst du.',
+    },
     coming: 'Neu beim nächsten Mal',
     cancel: 'Noch nicht',
     talents: 'Skills',

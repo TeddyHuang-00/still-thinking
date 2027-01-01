@@ -15,7 +15,7 @@ import type { Tool } from '../themes/types'
 import { menu, type MenuTab } from '../ui/menu.svelte'
 import type { PageId } from '../engine/games'
 import { costs, soldOn } from '../ui/shop'
-import { refundQuestion } from '../ui/training'
+import { refundQuestion, trainingQuestion } from '../ui/training'
 import { update } from '../ui/update.svelte'
 import { choose, find, plain } from './choose'
 import { folders, resolve } from './folders'
@@ -455,9 +455,9 @@ export function general(shell: Shell): Command[] {
       about: say.about.train,
       known: () => engine.knowsVersions,
       run: () => {
-        const { pending } = engine.build!
-        if (pending === 0) refuse(say.notYet)
-        return { ask: later.progress.question(pending), yes: () => engine.act('publish') }
+        const build = engine.build!
+        if (build.pending === 0) refuse(say.notYet)
+        return { ask: trainingQuestion(build), yes: () => engine.act('publish') }
       },
     },
     {

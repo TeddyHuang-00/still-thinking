@@ -195,8 +195,6 @@ const words: Plain = {
       about: '从头再来一轮，把赚到的一切换成经验，再用经验学技能。',
       next: '距离下一点经验',
       gain: (points) => `可得 ${count(points)} 点`,
-      question: (points) =>
-        `从头再来，换取 ${count(points)} 点经验？资源、升级和机器人都会清空。用过的工具可以低价买回。`,
       coming: '下一轮会有',
       unspent: (points) => `还有 ${count(points)} 点可用`,
       price: (points) => `${count(points)} 点经验`,
