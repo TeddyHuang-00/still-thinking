@@ -34,20 +34,20 @@
       "tip": [820, 979]
     },
     {
-      "id": "back0",
-      "kind": "mane",
-      "on": "head",
-      "at": [128, 220],
-      "pivot": [198, 370],
-      "tip": [100, 979]
-    },
-    {
       "id": "return0",
       "kind": "bang",
       "on": "head",
       "at": [115, 579],
       "pivot": [172, 591],
       "tip": [126, 669]
+    },
+    {
+      "id": "back0",
+      "kind": "mane",
+      "on": "head",
+      "at": [128, 220],
+      "pivot": [198, 370],
+      "tip": [100, 979]
     },
     {
       "id": "pony",
