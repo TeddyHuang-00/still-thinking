@@ -62,6 +62,27 @@ async function clear(page: Page) {
   }
 }
 
+test('a fresh board puts Override away and shows the exhausted count', async ({ page }) => {
+  await openArrows(page, {
+    arrowsTrace: 1,
+    arrowsSizes: 1,
+    arrowsFlush: 1,
+    arrowsChain: 1,
+    arrowsBuffer: 1,
+    arrowsForce: 1,
+  })
+  await page.keyboard.press('n')
+  const force = page.getByRole('radio', { name: 'Override (1)' })
+  await expect(force).toBeEnabled()
+  await page.keyboard.press('r')
+  await expect(force).toBeChecked()
+  await page.keyboard.press('n')
+  await expect(page.getByRole('radio', { name: 'Send off' })).toBeChecked()
+  await page.keyboard.press('r')
+  await tap(page, false)
+  await expect(page.getByRole('radio', { name: 'Override (0)' })).toBeDisabled()
+})
+
 test('arrows leave if nothing is in their way', async ({ page }) => {
   await openArrows(page, { arrowsTrace: 1 })
   const arrows = await left(page)

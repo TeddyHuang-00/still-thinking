@@ -14,6 +14,7 @@
   import { shortcut, toolKeys } from '../../ui/keys'
   import { botNotes } from '../../ui/notes'
   import Board, { type Tool } from './Board.svelte'
+  import { selection } from '../selection.svelte'
   import Lesson from './Lesson.svelte'
   import { missing } from './squares'
 
@@ -50,21 +51,29 @@
     engine.gallery!.sets.some((set) => set.onEasel) && (over || view.easel === null),
   )
 
-  let wish = $state<Tool>('fill')
+  const pick = selection<Tool>(
+    'fill',
+    'roller',
+    () => view.number,
+    () => view.rollers,
+  )
   const tools = $derived({
     fill: words.tools.fill,
     cross: words.tools.cross,
-    ...(view.rollers > 0 ? { roller: words.tools.roller(view.rollers) } : {}),
+    ...(engine.level('nonogramRoller') > 0 || view.rollers > 0
+      ? { roller: words.tools.roller(view.rollers) }
+      : {}),
   } as Record<Tool, string>)
-  const tool = $derived(wish in tools ? wish : 'fill')
+  const tool = $derived(pick.value in tools ? pick.value : 'fill')
 
   function play(move: NonogramMove) {
+    if (wanted) return
     engine.act({ nonogram: move })
   }
 
   function roll(line: number) {
     // One stroke at a time, or the next tap would waste another.
-    wish = 'fill'
+    pick.reset()
     play({ roll: { line } })
   }
 
@@ -91,10 +100,10 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
+    if (wanted) return
     const key = shortcut(event)
     if (key === 'n') ask()
-    else if (key === toolKeys.nonogramRoller && 'roller' in tools)
-      wish = tool === 'roller' ? 'fill' : 'roller'
+    else if (key === toolKeys.nonogramRoller) pick.toggle('roller')
   }
 </script>
 
@@ -127,7 +136,8 @@
           legend={words.tool}
           options={tools}
           value={tool}
-          onchoose={(option) => (wish = option)}
+          disabled={pick.disabled}
+          onchoose={pick.choose}
         />
         <Button solid={over || waiting} onclick={() => ask()}>
           {waiting ? words.newPicture : words.newBoard}

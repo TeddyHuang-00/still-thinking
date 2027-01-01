@@ -14,6 +14,7 @@
   import { botNotes } from '../../ui/notes'
   import Research from '../../ui/Research.svelte'
   import Board from './Board.svelte'
+  import { selection } from '../selection.svelte'
   import Lesson from './Lesson.svelte'
 
   const MOST_SLIPS = 3
@@ -57,13 +58,20 @@
   const lit = $derived(view.digits[chosen] || used)
 
   type Mode = 'write' | 'cross' | 'stamp'
-  let wish = $state<Mode>('write')
+  const pick = selection<Mode>(
+    'write',
+    'stamp',
+    () => view.number,
+    () => view.stamps,
+  )
   const modes = $derived({
     write: words.modes.write,
     ...(view.marks ? { cross: words.modes.cross } : {}),
-    ...(view.stamps > 0 ? { stamp: words.modes.stamp(view.stamps) } : {}),
+    ...(engine.level('sudokuStamp') > 0 || view.stamps > 0
+      ? { stamp: words.modes.stamp(view.stamps) }
+      : {}),
   } as Record<Mode, string>)
-  const mode = $derived(wish in modes ? wish : 'write')
+  const mode = $derived(pick.value in modes ? pick.value : 'write')
 
   const pad = $derived(
     Array.from({ length: view.side }, (_, at) => ({
@@ -77,11 +85,11 @@
   }
 
   function press(digit: number) {
-    if (digit > view.side || over) return
+    if (wanted || digit > view.side || over) return
     used = digit
     if (mode === 'stamp') {
       // One stamp at a time, or the next digit would waste another.
-      wish = 'write'
+      pick.reset()
       if (pad[digit - 1]!.left > 0) play({ stamp: { digit } })
       return
     }
@@ -130,15 +138,14 @@
     else engine.act({ next: { sudoku: grid } })
   }
 
-  const toggle = (other: Mode) => (wish = mode === other || !(other in modes) ? 'write' : other)
-
   function onkeydown(event: KeyboardEvent) {
+    if (wanted) return
     const key = shortcut(event)
     if (!key) return
     if (/^[1-9]$/.test(key)) press(Number(key))
     else if (key === 'n') ask()
-    else if (key === toolKeys.sudokuMarks) toggle('cross')
-    else if (key === toolKeys.sudokuStamp) toggle('stamp')
+    else if (key === toolKeys.sudokuMarks && view.marks) pick.toggle('cross')
+    else if (key === toolKeys.sudokuStamp) pick.toggle('stamp')
   }
 </script>
 
@@ -181,7 +188,8 @@
             legend={words.mode}
             options={modes}
             value={mode}
-            onchoose={(option) => (wish = option)}
+            disabled={pick.disabled}
+            onchoose={pick.choose}
           />
         {/if}
         <Button solid={over} onclick={() => ask()}>{words.newGrid}</Button>

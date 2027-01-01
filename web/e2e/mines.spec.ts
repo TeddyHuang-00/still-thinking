@@ -38,6 +38,15 @@ test('flags do not advance the count of safe squares', async ({ page }) => {
   await expect(page.getByText('Solved!')).toBeVisible()
 })
 
+test('a regular tool stays selected between boards', async ({ page }) => {
+  await open(page)
+  const flag = page.getByRole('radio', { name: 'Flag' })
+  await page.locator('label', { has: flag }).click()
+  await page.keyboard.press('n')
+  await expect(page.getByRole('heading', { name: 'Quarry #2' })).toBeVisible()
+  await expect(flag).toBeChecked()
+})
+
 test('a reload restores the exact board', async ({ page }) => {
   await open(page)
   await cell(page, 27).click()
@@ -222,6 +231,10 @@ test('dynamite clears nine squares, mines and all', async ({ page }) => {
   }
   await page.keyboard.press('b')
   await expect(blast).toBeChecked()
+  await page.keyboard.press('n')
+  await expect(page.getByRole('heading', { name: 'Quarry #4' })).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'Dig' })).toBeChecked()
+  await page.keyboard.press('b')
   await cell(page, 55).click()
   await clears(55)
   await expect(blast, 'a first dig needs no dynamite').not.toBeChecked()
@@ -237,7 +250,8 @@ test('dynamite clears nine squares, mines and all', async ({ page }) => {
   await expect(page.getByRole('radio', { name: 'Dig' })).toBeChecked()
   // Its place stays, and there is nothing to pick up.
   const none = page.getByRole('radio', { name: 'Blast (0)' })
-  await none.click({ force: true })
+  await expect(none).toBeDisabled()
+  await page.keyboard.press('b')
   await calm(page)
   await expect(none).not.toBeChecked()
   await expect(page.getByRole('radio', { name: 'Dig' })).toBeChecked()

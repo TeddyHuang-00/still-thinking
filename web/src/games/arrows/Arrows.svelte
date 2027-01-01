@@ -14,6 +14,7 @@
   import { shortcut, toolKeys } from '../../ui/keys'
   import { botNotes } from '../../ui/notes'
   import Board from './Board.svelte'
+  import { selection } from '../selection.svelte'
   import Lesson from './Lesson.svelte'
 
   const view = $derived(engine.arrows!)
@@ -38,21 +39,29 @@
   )
 
   type Tool = 'launch' | 'force'
-  let wish = $state<Tool>('launch')
+  const pick = selection<Tool>(
+    'launch',
+    'force',
+    () => view.number,
+    () => view.force,
+  )
   const tools = $derived({
     launch: words.tools.launch,
-    ...(view.force > 0 ? { force: words.tools.force(view.force) } : {}),
+    ...(engine.level('arrowsForce') > 0 || view.force > 0
+      ? { force: words.tools.force(view.force) }
+      : {}),
   } as Record<Tool, string>)
-  const tool = $derived(wish in tools ? wish : 'launch')
+  const tool = $derived(pick.value in tools ? pick.value : 'launch')
 
   function play(move: ArrowsMove) {
     engine.act({ arrows: move })
   }
 
   function launch(cell: number, blocked: boolean) {
+    if (wanted) return
     bumped = blocked ? left : undefined
     play(tool === 'force' ? { force: { cell } } : { launch: { cell } })
-    wish = 'launch'
+    pick.reset()
   }
 
   /** A board waiting for the player to agree to discard the current one. */
@@ -78,10 +87,10 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
+    if (wanted) return
     const key = shortcut(event)
     if (key === 'n') ask()
-    else if (key === toolKeys.arrowsForce && 'force' in tools)
-      wish = tool === 'force' ? 'launch' : 'force'
+    else if (key === toolKeys.arrowsForce) pick.toggle('force')
   }
 </script>
 
@@ -115,7 +124,8 @@
             legend={words.tool}
             options={tools}
             value={tool}
-            onchoose={(option) => (wish = option)}
+            disabled={pick.disabled}
+            onchoose={pick.choose}
           />
         {/if}
         <Button solid={view.done} onclick={() => ask()}>{words.newBoard}</Button>

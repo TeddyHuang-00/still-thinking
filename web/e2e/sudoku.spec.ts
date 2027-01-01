@@ -93,6 +93,28 @@ test('three mistakes end a grid, unless they are erased', async ({ page }) => {
   await expect(status(page)).toHaveText(/^Too many mistakes/)
 })
 
+test('a new grid puts the stamp away until explicitly picked', async ({ page }) => {
+  await openSudoku(page, {
+    sudokuMarks: 1,
+    sudokuLast: 1,
+    sudokuGrids: 1,
+    sudokuHouse: 1,
+    sudokuHelper: 1,
+    sudokuDominoes: 1,
+    sudokuStamp: 1,
+  })
+  const stamp = page.getByRole('radio', { name: 'All (1)' })
+  await page.keyboard.press('n')
+  await expect(stamp).toBeEnabled()
+  await page.keyboard.press('s')
+  await expect(stamp).toBeChecked()
+  await page.keyboard.press('n')
+  await expect(page.getByRole('radio', { name: 'Write' })).toBeChecked()
+  await page.keyboard.press('s')
+  await page.keyboard.press('1')
+  await expect(page.getByRole('radio', { name: 'All (0)' })).toBeDisabled()
+})
+
 test('pencil marks can be crossed out and brought back', async ({ page }) => {
   await openSudoku(page, { sudokuMarks: 1 })
   const names = await board(page)

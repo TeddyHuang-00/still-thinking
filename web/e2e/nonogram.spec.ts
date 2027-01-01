@@ -139,5 +139,5 @@ test('a roller paints a whole line', async ({ page }) => {
     .click()
   await calm(page)
   expect((await board(page)).filter((name) => /painted/.test(name))).not.toEqual([])
-  await expect(page.getByText('Roller (')).toBeHidden()
+  await expect(page.getByRole('radio', { name: 'Roller (0)' })).toBeDisabled()
 })

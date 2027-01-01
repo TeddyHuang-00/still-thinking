@@ -115,7 +115,7 @@ test('tiles turn left, and an adapter fits anywhere', async ({ page }) => {
   await page.keyboard.press('r')
   await cell(page, corner).click()
   await expect(cell(page, corner)).toHaveAccessibleName(/adapter/)
-  await expect(page.getByText('Adapter (')).toBeHidden()
+  await expect(page.getByRole('radio', { name: 'Adapter (0)' })).toBeDisabled()
 })
 
 test('a straight pipe turns in the direction selected on the tool', async ({ page }) => {

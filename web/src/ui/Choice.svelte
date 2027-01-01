@@ -10,13 +10,15 @@
     tool?: Upgrade
     options: Partial<Record<Value, string>>
     value: Value
+    /** A spent tool stays visible until the next board refills it. */
+    disabled?: Value | undefined
     /** What the next board gets, if that may be something else than what this one has. */
     next?: Value
     /** With `now`, the player doesn't want to wait for the next board. */
     onchoose: (value: Value, now: boolean) => void
   }
 
-  let { legend, tool, options, value, next, onchoose }: Props = $props()
+  let { legend, tool, options, value, disabled, next, onchoose }: Props = $props()
   const coming = $derived(next ?? value)
   const waits = $derived(coming !== value)
   const upcoming = $derived(text.next.board(options[coming] ?? legend))
@@ -75,6 +77,7 @@
           {name}
           value={option}
           checked={option === coming}
+          disabled={option === disabled}
           aria-label={again(option) ? `${text.next.now} ${label}` : undefined}
           onclick={() => onclick(option as Value)}
           onkeyup={(event) => onkeyup(event, option)}
@@ -160,13 +163,18 @@
     flex-basis: clamp(0%, (var(--wide) + 5.6rem - 100%) * 999, 30%);
   }
 
+  label:has(:disabled) {
+    color: var(--text-soft);
+    cursor: not-allowed;
+  }
+
   label:has(:checked) {
     background: var(--text);
     color: var(--background);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    label:not(:has(:checked)):hover {
+    label:not(:has(:checked, :disabled)):hover {
       background: color-mix(in srgb, var(--text) 9%, var(--background));
     }
   }

@@ -13,6 +13,7 @@
   import { shortcut, toolKeys } from '../../ui/keys'
   import { settle } from '../../ui/settle'
   import Board, { type Tool } from './Board.svelte'
+  import { selection } from '../selection.svelte'
   import Lesson from './Lesson.svelte'
 
   const view = $derived(engine.mines!)
@@ -51,9 +52,13 @@
     ...(blasting ? { blast: words.blast(view.blasts) } : {}),
   } as Record<Tool, string>)
 
-  let chosen = $state<Tool>('dig')
-  /** Dynamite runs out. */
-  const tool = $derived(chosen === 'blast' && view.blasts === 0 ? 'dig' : chosen)
+  const pick = selection<Tool>(
+    'dig',
+    'blast',
+    () => view.number,
+    () => view.blasts,
+  )
+  const tool = $derived(pick.value)
   /** Whether wins in a row pay more, so that there is something to lose. */
   const chaining = $derived(engine.level('minesChain') > 0 || view.haul > 0)
   /** Whether it is time to choose between going on and what there is. */
@@ -71,14 +76,11 @@
     engine.act({ mines: move })
   }
 
-  function choose(option: Tool) {
-    if (option !== 'blast' || view.blasts > 0) chosen = option
-  }
-
   function use(tool: Tool, cell: number) {
+    if (wanted) return
     play({ [tool]: { cell } } as MinesMove)
     // One stick at a time, or the next click would be an expensive surprise.
-    if (tool === 'blast') chosen = 'dig'
+    if (tool === 'blast') pick.reset()
   }
 
   function start({ size, density }: Plot) {
@@ -111,10 +113,10 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
+    if (wanted) return
     const key = shortcut(event)
     if (key === 'n') ask()
-    else if (key === toolKeys.minesBlast && view.blasts > 0)
-      chosen = tool === 'blast' ? 'dig' : 'blast'
+    else if (key === toolKeys.minesBlast) pick.toggle('blast')
   }
 </script>
 
@@ -141,7 +143,13 @@
         <!-- Everything has a place of its own. A copilot is so quick that all below would
              jump if something came and went with every board. -->
         <div class={['tools', { short: !blasting }]}>
-          <Choice legend={words.tool} options={tools} value={tool} onchoose={choose} />
+          <Choice
+            legend={words.tool}
+            options={tools}
+            value={tool}
+            disabled={pick.disabled}
+            onchoose={pick.choose}
+          />
         </div>
         <div class={['next', { short: !blasting }]} {@attach settle}>
           <Button solid={over} onclick={() => ask()}>

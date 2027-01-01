@@ -14,6 +14,7 @@
   import Main from '../../ui/Main.svelte'
   import { botNotes } from '../../ui/notes'
   import Board, { type Tool } from './Board.svelte'
+  import { selection } from '../selection.svelte'
   import Lesson from './Lesson.svelte'
 
   const view = $derived(engine.pipes!)
@@ -36,13 +37,20 @@
     ) as Record<PipesSize, string>,
   )
 
-  let wish = $state<Tool>('right')
+  const pick = selection<Tool>(
+    'right',
+    'rubber',
+    () => view.number,
+    () => view.rubber,
+  )
   const tools = $derived({
     right: words.tools.right,
     ...(view.bothWays ? { left: words.tools.left } : {}),
-    ...(view.rubber > 0 ? { rubber: words.tools.rubber(view.rubber) } : {}),
+    ...(engine.level('pipesRubber') > 0 || view.rubber > 0
+      ? { rubber: words.tools.rubber(view.rubber) }
+      : {}),
   } as Record<Tool, string>)
-  const tool = $derived(wish in tools ? wish : 'right')
+  const tool = $derived(pick.value in tools ? pick.value : 'right')
 
   function play(move: PipesMove) {
     engine.act({ pipes: move })
@@ -51,7 +59,7 @@
   function move(cell: number, used: Tool) {
     if (wanted) return
     if (used === 'rubber') {
-      wish = 'right'
+      pick.reset()
       play({ loosen: { cell } })
     } else {
       play({ turn: { cell, left: used === 'left' } })
@@ -63,7 +71,6 @@
 
   function start(size: PipesSize) {
     wanted = undefined
-    if (wish === 'rubber') wish = 'right'
     play({ new: { size } })
   }
 
@@ -82,10 +89,10 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
+    if (wanted) return
     const key = shortcut(event)
     if (key === 'n') ask()
-    else if (key === toolKeys.pipesRubber && 'rubber' in tools)
-      wish = tool === 'rubber' ? 'right' : 'rubber'
+    else if (key === toolKeys.pipesRubber) pick.toggle('rubber')
   }
 </script>
 
@@ -114,7 +121,8 @@
             legend={words.tool}
             options={tools}
             value={tool}
-            onchoose={(option) => (wish = option)}
+            disabled={pick.disabled}
+            onchoose={pick.choose}
           />
         {/if}
         <Button solid={view.done} onclick={() => ask()}>{words.newBoard}</Button>
