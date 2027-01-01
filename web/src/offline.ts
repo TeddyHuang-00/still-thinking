@@ -11,6 +11,11 @@ export async function keepFiles() {
   active?.postMessage({ page: location.origin + location.pathname, files: [] })
   // These were asked for before anybody could keep them, and may still be on their way.
   new PerformanceObserver((list) => {
-    active?.postMessage({ files: list.getEntries().map(({ name }) => name) })
+    // Resources already handled by this worker are being written by their fetch event.
+    const files = list
+      .getEntries()
+      .filter((entry) => !(entry as PerformanceResourceTiming).workerStart)
+      .map(({ name }) => name)
+    if (files.length) active?.postMessage({ files })
   }).observe({ type: 'resource', buffered: true })
 }

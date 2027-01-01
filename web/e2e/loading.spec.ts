@@ -317,6 +317,28 @@ test.describe('with a cache of its own', () => {
     await expect.poll(names).toBe(1)
   })
 
+  test('a temporary server failure still opens the cached page', async ({
+    page,
+    context,
+    browserName,
+  }) => {
+    test.skip(
+      browserName !== 'chromium',
+      'Only Chromium can intercept network requests from a service worker',
+    )
+    await open(page)
+    await pass(page, 3)
+    await expect.poll(() => files(page)).toEqual({ wasm: true, pages: 1, missing: [] })
+    let unavailable = false
+    await context.route('**/?temporarily-down', (route) => {
+      unavailable = Boolean(route.request().serviceWorker())
+      return route.fulfill({ status: 503, body: 'Temporarily unavailable' })
+    })
+    await page.goto('/?temporarily-down')
+    await expect(cell(page, 0)).toBeVisible()
+    expect(unavailable).toBe(true)
+  })
+
   test('the game opens without a connection', async ({ page, context, browserName }) => {
     test.skip(
       !!process.env.SLOW && browserName === 'firefox',
