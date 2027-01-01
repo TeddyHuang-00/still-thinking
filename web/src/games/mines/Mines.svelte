@@ -21,7 +21,9 @@
   const Stamp = $derived(appearance.theme!.skins.stamp)
   const over = $derived(view.status === 'won' || view.status === 'lost')
   const status = $derived(
-    view.status === 'playing' ? words.playing(view.mines - view.flags) : words[view.status],
+    view.status === 'playing' || (view.status === 'fresh' && view.flags > 0)
+      ? words.playing(view.cells.replace(/[0-8]/g, '').length - view.mines, view.flags, view.mines)
+      : words[view.status],
   )
   /** The sizes that may be played so far. */
   const sizes = $derived(
@@ -56,6 +58,7 @@
   const chaining = $derived(engine.level('minesChain') > 0 || view.haul > 0)
   /** Whether it is time to choose between going on and what there is. */
   const tempting = $derived(over && view.haul > 0)
+  const bankable = $derived(view.status !== 'playing' && view.haul > 0)
   interface Plot {
     size: MinesSize
     density: Density
@@ -148,8 +151,8 @@
         </div>
         {#if chaining}
           <div class="haul">
-            <Button disabled={!tempting} onclick={() => play('bank')}>
-              {(tempting ? words.bank : words.haul)(view.haul)}
+            <Button disabled={!bankable} onclick={() => play('bank')}>
+              {(bankable ? words.bank : words.haul)(view.haul)}
             </Button>
           </div>
         {/if}

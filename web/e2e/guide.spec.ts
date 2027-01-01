@@ -179,7 +179,7 @@ test('a streak tells what can halve it in this game, if anything can', async ({ 
   await loadSave(page, pack(save))
   const streak = page.getByRole('button', { name: 'Streak 6' })
   for (const [game, risk] of [
-    ['Minesweeper', 'A mine halves it'],
+    ['Minesweeper', 'Losing the board blows half'],
     ['Hanoi', 'Nothing here can hurt it'],
     ['Sudoku', 'A failed grid halves it'],
     ['Nonogram', 'A failed picture halves it'],

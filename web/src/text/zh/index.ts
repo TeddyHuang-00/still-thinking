@@ -19,7 +19,7 @@ const every = (moves: number) =>
 
 /** What halves a streak, in the games where something does. */
 const halves: Partial<Record<GameId, string>> = {
-  mines: '踩雷会炸掉一半。',
+  mines: '输掉一盘才会炸掉一半。',
   sudoku: '一题填砸了，悄悄减半。',
   nonogram: '一幅画砸了就减半，艺术圈很残酷。',
 }
@@ -36,7 +36,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesChord: {
     name: '一键开格',
     effect: () => '一次挖开数字周围的所有格子',
-    tip: '先把数字周围的雷插上旗，再点数字本身，剩下的格子就全开了。',
+    tip: '周围旗数和数字一致时，挖开这个数字就能挖开其余邻格。旗插错了可会炸。',
   },
   minesFlags: {
     name: '自动插旗',
@@ -46,7 +46,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesChain: {
     name: '连锁',
     effect: () => '连赢几盘，收益最高 ×3',
-    tip: '赢来的沙子先攒成一笔收成。记得及时落袋，踩一颗雷就全没了。',
+    tip: '每盘结束后都能把收成落袋。输掉一盘可能血本无归。中途弃盘只断连胜，收成还在。',
   },
   minesPlots: {
     name: '更大的雷区',
@@ -86,7 +86,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesBlast: {
     name: '炸药',
     effect: (_, next) => `每盘 ${next} 次，炸开 3 × 3 的区域`,
-    tip: '选好爆破，再点一个格子。炸到的雷会变成旗。',
+    tip: '炸开 3 × 3 范围，安全格挖开，雷插旗。新盘第一下只挖开，不耗炸药。',
   },
   minesDensity: {
     name: '雷量自选',
@@ -802,23 +802,23 @@ const words: Text = {
     tools: '你的工具',
     mines: {
       cards: [
-        '挖开所有没有雷的格子。',
-        '数字表示周围有几颗雷。',
-        '给找到的雷插上旗。这里从来不用靠猜。',
+        '挖完所有安全格就能赢沙子。踩雷了也不白挖，清出来的地盘照样算钱。',
+        '数字表示周围有几颗雷，斜角也算。',
+        '插不插旗都行。每一盘都能靠推理过关。',
       ],
       mouse: [
-        ['左键', '挖开'],
+        ['左键', '使用选中的工具'],
         ['右键', '插旗'],
       ],
       keys: [
         ['←↑↓→', '移动'],
-        ['Enter', '挖开'],
+        ['Enter', '使用选中的工具'],
         ['F', '插旗'],
         ['N', '新的一盘'],
       ],
       touch: [
-        ['轻点', '挖开'],
-        ['长按', '插旗'],
+        ['轻点', '使用选中的工具'],
+        ['长按', '挖开模式下插旗，其他模式下挖开'],
       ],
     },
   },
@@ -922,7 +922,10 @@ const words: Text = {
     bank: (ore) => `落袋 ${amount(ore)} 沙子`,
     next: (bonus) => `下一盘收益 ×${times(bonus)}`,
     fresh: '随便挖，第一下一定安全。',
-    playing: (left) => (left >= 0 ? `还有 ${left} 颗雷没插旗` : '旗插多了'),
+    playing: (safe, flags, mines) =>
+      flags > mines
+        ? `旗插多了 · ${flags}/${mines}`
+        : `还剩 ${safe} 个安全格 · 旗 ${flags}/${mines}`,
     won: '解开了！',
     lost: '那是颗雷。',
     stamp: '已扫清',

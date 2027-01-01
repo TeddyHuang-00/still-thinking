@@ -26,7 +26,7 @@ const smarter = 'Tes agents viennent de gagner en jugeote. Ton copilote apprend 
 
 /** What halves a streak, in the games where something does. */
 const halves: Partial<Record<GameId, string>> = {
-  mines: 'Une mine en fait sauter la moitié.',
+  mines: 'Si tu perds la partie, la moitié part en fumée.',
   sudoku: 'Un sudoku raté la divise par deux, sans bruit.',
   nonogram: 'Une image ratée la divise par deux. L’art est cruel.',
 }
@@ -47,7 +47,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesChord: {
     name: 'Creusage rapide',
     effect: () => 'Creuse d’un coup tout autour d’un chiffre',
-    tip: 'Marque les mines d’un chiffre, puis creuse le chiffre lui-même. Tout le reste s’ouvre autour.',
+    tip: 'Quand le nombre de drapeaux voisins correspond au chiffre, creuse sur le chiffre pour ouvrir le reste. Un drapeau mal placé et boum !',
   },
   minesFlags: {
     name: 'Drapeaux auto',
@@ -57,7 +57,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesChain: {
     name: 'Série gagnante',
     effect: () => 'Les victoires d’affilée rapportent jusqu’à ×3',
-    tip: 'Les victoires s’accumulent dans un butin. Encaisse-le à temps : une mine emporte tout.',
+    tip: 'Encaisse le butin entre deux grilles. Une défaite peut te coûter le butin. Si tu abandonnes, seule la série s’arrête.',
   },
   minesPlots: {
     name: 'Grilles plus grandes',
@@ -101,7 +101,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesBlast: {
     name: 'Dynamite',
     effect: (_, next) => `Fait sauter 3 × 3 cases, ${repeats(next)} par grille`,
-    tip: 'Choisis Dynamiter, puis une case. Les mines touchées deviennent des drapeaux.',
+    tip: 'La dynamite ouvre les cases sûres et marque les mines sur 3 × 3 cases. Au premier coup, tu creuses normalement et tu gardes la dynamite.',
   },
   minesDensity: {
     name: 'Mines au choix',
@@ -890,23 +890,23 @@ const words: Text = {
     tools: 'Tes outils',
     mines: {
       cards: [
-        'Creuse toutes les cases qui ne cachent pas de mine.',
-        'Un chiffre compte les mines autour de lui.',
-        'Marque les mines que tu trouves. Il ne faut jamais deviner.',
+        'Creuse toutes les cases sûres pour gagner du sable. Même si ça saute, les cases déjà ouvertes rapportent.',
+        'Le chiffre compte les mines voisines, même en diagonale.',
+        'Les drapeaux sont facultatifs. Chaque grille a une solution sans coup de poker.',
       ],
       mouse: [
-        ['Clic', 'creuser'],
+        ['Clic', 'utiliser l’outil choisi'],
         ['Clic droit', 'marquer'],
       ],
       keys: [
         ['←↑↓→', 'se déplacer'],
-        ['Entrée', 'creuser'],
+        ['Entrée', 'utiliser l’outil choisi'],
         ['F', 'marquer'],
         ['N', 'nouvelle grille'],
       ],
       touch: [
-        ['Toucher', 'creuser'],
-        ['Maintenir', 'marquer'],
+        ['Toucher', 'utiliser l’outil choisi'],
+        ['Maintenir', 'marquer en mode Creuser, sinon creuser'],
       ],
     },
   },
@@ -1032,12 +1032,10 @@ const words: Text = {
     bank: (ore) => `Encaisser ${amount(ore)} de sable`,
     next: (bonus) => `La prochaine grille paie ×${times(bonus)}`,
     fresh: 'Creuse où tu veux. La première fois est sans danger.',
-    playing: (left) =>
-      left === 1
-        ? 'Encore 1 mine à marquer'
-        : left >= 0
-          ? `Encore ${left} mines à marquer`
-          : 'Trop de drapeaux',
+    playing: (safe, flags, mines) =>
+      flags > mines
+        ? `Trop de drapeaux · ${flags}/${mines}`
+        : `Encore ${safe} à creuser · Drapeaux ${flags}/${mines}`,
     won: 'Résolu !',
     lost: 'C’était une mine.',
     stamp: 'Résolu',

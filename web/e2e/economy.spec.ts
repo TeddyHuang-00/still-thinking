@@ -36,6 +36,15 @@ test('a solved board leads to a first upgrade', async ({ page }) => {
   await expect(page.getByText('Pay ×1.5')).toBeVisible()
 })
 
+test('the haul can still be banked on an untouched board', async ({ page }) => {
+  await open(page, '/', { save: busyGame({ stock: { ore: 0 }, owned: { minesOpening: 0 } }) })
+  await page.getByRole('button', { name: 'Next board pays ×1.5' }).click()
+  await expect(page.getByText('Dig anywhere. The first dig is safe.')).toBeVisible()
+  await page.getByRole('button', { name: 'Bank 5,531 sand' }).click()
+  await expect(stock(page, 'ore')).toHaveText(/^5,\d+$/)
+  await expect(page.getByRole('button', { name: /^Bank/ })).toBeHidden()
+})
+
 test('a chain of wins can be banked', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame({ stock: { ore: 0, alloy: 0, hours: 0, charge: 0 } }))

@@ -27,7 +27,7 @@ const smarter = 'Deine Agenten sind jetzt schlauer. Dein Copilot lernt das Gleic
 
 /** What halves a streak, in the games where something does. */
 const halves: Partial<Record<GameId, string>> = {
-  mines: 'Eine Mine sprengt die Hälfte weg.',
+  mines: 'Verlierst du das Spiel, fliegt die Hälfte in die Luft.',
   sudoku: 'Ein verpatztes Gitter halbiert die Serie, ganz leise.',
   nonogram: 'Ein verpatztes Bild halbiert die Serie. Kunst ist grausam.',
 }
@@ -48,7 +48,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesChord: {
     name: 'Rundum graben',
     effect: () => 'Gräbt auf einmal rund um eine Zahl',
-    tip: 'Markiere die Minen einer Zahl und grab dann die Zahl selbst an. Der Rest drum herum öffnet sich.',
+    tip: 'Passt die Zahl der Flaggen ringsum, grabe auf der Zahl, um den Rest zu öffnen. Eine falsche Flagge und es knallt!',
   },
   minesFlags: {
     name: 'Autoflagge',
@@ -58,7 +58,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesChain: {
     name: 'Siegesserie',
     effect: () => 'Siege in Folge bringen bis zu ×3',
-    tip: 'Siege häufen jetzt Beute an. Sichere sie rechtzeitig: Eine Mine kostet alles.',
+    tip: 'Sichere die Beute zwischen zwei Spielen. Bei einer Niederlage steht sie auf dem Spiel. Gibst du auf, endet nur die Serie.',
   },
   minesPlots: {
     name: 'Größere Felder',
@@ -100,7 +100,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesBlast: {
     name: 'Dynamit',
     effect: (_, next) => `Sprengt 3 × 3 Kästchen, ${repeats(next)} je Feld`,
-    tip: 'Wähl Sprengen und dann ein Kästchen. Getroffene Minen werden zu Flaggen.',
+    tip: 'Deckt in einem Bereich von 3 × 3 die sicheren Felder auf und markiert Minen. Beim ersten Spatenstich gräbst du ganz normal und sparst das Dynamit.',
   },
   minesDensity: {
     name: 'Minen nach Wahl',
@@ -886,23 +886,23 @@ const words: Text = {
     tools: 'Deine Werkzeuge',
     mines: {
       cards: [
-        'Grab jedes Kästchen auf, unter dem keine Mine liegt.',
-        'Eine Zahl zählt die Minen um sie herum.',
-        'Markiere gefundene Minen. Raten musst du nie.',
+        'Grab alle sicheren Felder auf und kassier Sand. Selbst wenn’s knallt, bekommst du etwas für die aufgedeckten Felder.',
+        'Die Zahl zählt alle benachbarten Minen, auch diagonal.',
+        'Flaggen sind freiwillig. Du kannst jedes Brett ohne Raten lösen.',
       ],
       mouse: [
-        ['Klick', 'graben'],
+        ['Klick', 'gewähltes Werkzeug benutzen'],
         ['Rechtsklick', 'markieren'],
       ],
       keys: [
         ['←↑↓→', 'bewegen'],
-        ['Enter', 'graben'],
+        ['Enter', 'gewähltes Werkzeug benutzen'],
         ['F', 'markieren'],
         ['N', 'neues Feld'],
       ],
       touch: [
-        ['Tippen', 'graben'],
-        ['Halten', 'markieren'],
+        ['Tippen', 'gewähltes Werkzeug benutzen'],
+        ['Halten', 'beim Graben markieren, sonst graben'],
       ],
     },
   },
@@ -1027,12 +1027,10 @@ const words: Text = {
     bank: (ore) => `${amount(ore)} Sand sichern`,
     next: (bonus) => `Das nächste Feld bringt ×${times(bonus)}`,
     fresh: 'Grab irgendwo. Das erste Mal ist sicher.',
-    playing: (left) =>
-      left === 1
-        ? 'Noch 1 Mine zu markieren'
-        : left >= 0
-          ? `Noch ${left} Minen zu markieren`
-          : 'Zu viele Flaggen',
+    playing: (safe, flags, mines) =>
+      flags > mines
+        ? `Zu viele Flaggen · ${flags}/${mines}`
+        : `Noch ${safe} aufzudecken · Flaggen ${flags}/${mines}`,
     won: 'Gelöst!',
     lost: 'Das war eine Mine.',
     stamp: 'Gelöst',

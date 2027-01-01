@@ -24,7 +24,7 @@ const smarter = '에이전트가 더 똑똑해졌어요. 코파일럿도 똑같�
 
 /** What halves a streak, in the games where something does. */
 const halves: Partial<Record<GameId, string>> = {
-  mines: '지뢰를 밟으면 절반이 날아가요.',
+  mines: '판에서 지면 절반이 날아가요.',
   sudoku: '한 문제를 망치면 조용히 반으로 줄어요.',
   nonogram: '그림 하나를 망치면 반으로 줄어요. 예술의 세계는 냉정하거든요.',
 }
@@ -45,7 +45,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesChord: {
     name: '한꺼번에 파기',
     effect: () => '숫자 주변을 한 번에 파요',
-    tip: '숫자 주변의 지뢰에 깃발을 꽂은 다음 그 숫자를 파 보세요. 나머지가 한 번에 열려요.',
+    tip: '주변 깃발 수가 숫자와 맞으면 숫자를 파서 한꺼번에 여세요. 깃발을 잘못 꽂았다면 펑!',
   },
   minesFlags: {
     name: '자동 깃발',
@@ -55,7 +55,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesChain: {
     name: '연쇄',
     effect: () => '연달아 이기면 보상이 최대 ×3',
-    tip: '이길 때마다 수확이 쌓여요. 제때 챙기세요. 지뢰를 밟으면 모두 사라져요.',
+    tip: '다음 판을 파기 전에 수확을 챙기세요. 지면 수확을 날릴 수 있어요. 중간에 포기하면 연승만 끊겨요.',
   },
   minesPlots: {
     name: '더 큰 판',
@@ -95,7 +95,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesBlast: {
     name: '다이너마이트',
     effect: (_, next) => `3 × 3칸 폭파, 판마다 ${next}번`,
-    tip: '폭파를 고른 다음 칸을 고르세요. 휘말린 지뢰는 깃발이 돼요.',
+    tip: '3 × 3 범위에서 안전한 칸은 파고 지뢰에는 깃발을 꽂아요. 첫 삽엔 그냥 파기만 하고 다이너마이트는 아껴 둬요.',
   },
   minesDensity: {
     name: '지뢰 고르기',
@@ -838,23 +838,23 @@ const words: Text = {
     tools: '가진 도구',
     mines: {
       cards: [
-        '지뢰가 없는 칸을 모두 파세요.',
-        '숫자는 주변에 있는 지뢰의 수예요.',
-        '찾은 지뢰에는 깃발을 꽂으세요. 찍을 일은 절대 없어요.',
+        '안전한 칸을 다 파면 모래를 받아요. 지뢰를 밟아도 판 만큼은 건져요.',
+        '숫자는 대각선까지 합쳐서 주변에 있는 지뢰의 수예요.',
+        '깃발은 안 꽂아도 돼요. 어느 판이든 찍지 않고 풀 수 있어요.',
       ],
       mouse: [
-        ['클릭', '파기'],
+        ['클릭', '선택한 도구 사용'],
         ['오른쪽 클릭', '깃발'],
       ],
       keys: [
         ['←↑↓→', '이동'],
-        ['Enter', '파기'],
+        ['Enter', '선택한 도구 사용'],
         ['F', '깃발'],
         ['N', '새 판'],
       ],
       touch: [
-        ['탭', '파기'],
-        ['길게 누르기', '깃발'],
+        ['탭', '선택한 도구 사용'],
+        ['길게 누르기', '파기 모드에선 깃발, 그 외엔 파기'],
       ],
     },
   },
@@ -959,7 +959,10 @@ const words: Text = {
     bank: (ore) => `모래 ${amount(ore)} 챙기기`,
     next: (bonus) => `다음 판 보상 ×${times(bonus)}`,
     fresh: '아무 데나 파 보세요. 첫 칸은 안전해요.',
-    playing: (left) => (left >= 0 ? `깃발을 꽂을 지뢰 ${left}개` : '깃발이 너무 많아요'),
+    playing: (safe, flags, mines) =>
+      flags > mines
+        ? `깃발이 너무 많아요 · ${flags}/${mines}`
+        : `안전한 칸 ${safe}개 남음 · 깃발 ${flags}/${mines}`,
     won: '해결!',
     lost: '지뢰였어요.',
     stamp: '해결',

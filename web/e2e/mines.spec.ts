@@ -24,12 +24,26 @@ test('holding N starts only one board', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /Quarry #/ })).toHaveText(before!)
 })
 
+test('flags do not advance the count of safe squares', async ({ page }) => {
+  await open(page, '/', { save: almostSolved() })
+  await expect(page.getByText('1 safe left · Flags 0/10')).toBeVisible()
+  for (const at of [0, 2, 4, 6, 9, 16, 20, 32, 34, 63]) {
+    await cell(page, at).click({ button: 'right' })
+  }
+  await expect(page.getByText('1 safe left · Flags 10/10')).toBeVisible()
+  await cell(page, 48).click({ button: 'right' })
+  await expect(page.getByText(/Too many flags/)).toBeVisible()
+  await cell(page, 63).click({ button: 'right' })
+  await cell(page, 63).click()
+  await expect(page.getByText('Solved!')).toBeVisible()
+})
+
 test('a reload restores the exact board', async ({ page }) => {
   await open(page)
   await cell(page, 27).click()
   await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
   await page.locator('[aria-label$="covered"]').first().click({ button: 'right' })
-  await expect(page.getByText('9 mines left to flag')).toBeVisible()
+  await expect(page.getByText(/safe left · Flags 1\/10$/)).toBeVisible()
 
   const before = await board(page)
   await reload(page)
@@ -175,9 +189,8 @@ test('the player picks how many mines there are', async ({ page }) => {
   // Without the tools that might finish the board at once.
   await loadSave(page, busyGame({ owned: { minesDensity: 1, minesSweep: 0, minesHelper: 0 } }))
   const mines = async () => {
-    const left = await page.getByText(/ left to flag$/).textContent()
-    const flags = (await board(page)).filter((name) => /flag/.test(name))
-    return parseInt(left!) + flags.length
+    const label = await page.getByText(/safe left · Flags/).textContent()
+    return Number(label!.split('/').at(-1))
   }
   await choice.getByText('Many ×').click()
   await expect.poll(mines).toBe(28)

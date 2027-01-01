@@ -31,7 +31,7 @@ const every = (moves: number) =>
 
 /** What halves a streak, in the games where something does. */
 const halves: Partial<Record<GameId, string>> = {
-  mines: 'A mine halves it, loudly.',
+  mines: 'Losing the board blows half of it sky-high.',
   sudoku: 'A failed grid halves it, quietly.',
   nonogram: 'A failed picture halves it. Everyone’s a critic.',
 }
@@ -52,7 +52,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesChord: {
     name: 'Quick dig',
     effect: () => 'Dig all around a number at once',
-    tip: 'Flag a number’s mines, then dig the number itself. The rest around it opens.',
+    tip: 'Dig a number once the flags around it match. A misplaced flag can get you blown up.',
   },
   minesFlags: {
     name: 'Auto-flag',
@@ -62,7 +62,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesChain: {
     name: 'Winning chain',
     effect: () => 'Wins in a row pay up to ×3',
-    tip: 'Wins now pile up in a haul. Bank it in time: a mine costs all of it.',
+    tip: 'Bank your haul between boards. Lose and the haul is at risk. Quit a board and only the chain breaks.',
   },
   minesPlots: {
     name: 'Larger boards',
@@ -97,13 +97,13 @@ const upgrades: Record<Upgrade, Sold> = {
   minesVeins: {
     name: 'Crystals',
     effect: (_, next) =>
-      `${next === 1 ? 'A crystal' : `${next} crystals`} on every board pays at once`,
+      `Earn sand instantly from ${next === 1 ? 'one crystal' : `${next} crystals`} per board`,
     tip: 'Crystals glitter. They are safe, and pay as soon as you dig them.',
   },
   minesBlast: {
     name: 'Dynamite',
     effect: (_, next) => `Blast 3 × 3 squares, ${repeats(next)} a board`,
-    tip: 'Pick Blast, then a square. Mines in the blast become flags.',
+    tip: 'Blast a 3 × 3 patch to dig safe squares and flag mines. On a fresh board you just dig for free.',
   },
   minesDensity: {
     name: 'Pick your mines',
@@ -895,23 +895,23 @@ const words = {
     tools: 'Your tools',
     mines: {
       cards: [
-        'Dig every square that hides no mine.',
-        'A number counts the mines around it.',
-        'Flag the mines you find. You never have to guess.',
+        'Dig every safe square to win sand. Even a blown board pays for the ground you cleared.',
+        'Numbers count nearby mines, diagonals included.',
+        'Flags are optional. Every board can be solved without guessing.',
       ],
       mouse: [
-        ['Click', 'dig'],
+        ['Click', 'use selected tool'],
         ['Right-click', 'flag'],
       ],
       keys: [
         ['←↑↓→', 'move'],
-        ['Enter', 'dig'],
+        ['Enter', 'use selected tool'],
         ['F', 'flag'],
         ['N', 'new board'],
       ],
       touch: [
-        ['Tap', 'dig'],
-        ['Hold', 'flag'],
+        ['Tap', 'use selected tool'],
+        ['Hold', 'flag in Dig mode, otherwise dig'],
       ],
     },
   } satisfies { open: string; close: string; tools: string; mines: HowTo },
@@ -1037,12 +1037,10 @@ const words = {
     bank: (ore: number) => `Bank ${amount(ore)} sand`,
     next: (bonus: number) => `Next board pays ×${times(bonus)}`,
     fresh: 'Dig anywhere. The first dig is safe.',
-    playing: (left: number) =>
-      left === 1
-        ? '1 mine left to flag'
-        : left >= 0
-          ? `${left} mines left to flag`
-          : 'Too many flags',
+    playing: (safe: number, flags: number, mines: number) =>
+      flags > mines
+        ? `Too many flags · ${flags}/${mines}`
+        : `${safe} safe left · Flags ${flags}/${mines}`,
     won: 'Solved!',
     lost: 'That was a mine.',
     stamp: 'Solved',

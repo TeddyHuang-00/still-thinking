@@ -44,7 +44,7 @@ test('a new player can play by typing', async ({ page }) => {
   await type(page, 'help')
   await expect(output(page).getByRole('button', { name: /^dig/ })).toBeVisible()
   await type(page, 'dig c4')
-  await expect(status(page)).toContainText('left to flag')
+  await expect(status(page)).toContainText('safe left · Flags')
   // The output makes way as soon as a command has nothing to say.
   await expect(output(page)).toBeHidden()
   await type(page, 'dig z99')
@@ -337,7 +337,7 @@ test('every path is a real one', async ({ page }) => {
   await expect(place).toHaveText('/home/guest')
   await expect(listed('2048/')).toHaveCount(0)
   await type(page, 'cat ~/mines/rules.txt')
-  await expect(output(page)).toContainText('Dig every square')
+  await expect(output(page)).toContainText('Dig every safe square')
   await type(page, 'cat rules.txt')
   await expect(output(page)).toContainText('rules.txt: no such file')
   await type(page, 'cd /', 'cd ..')

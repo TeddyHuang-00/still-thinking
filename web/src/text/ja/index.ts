@@ -24,7 +24,7 @@ const smarter = 'エージェントが賢くなりました。コパイロット
 
 /** What halves a streak, in the games where something does. */
 const halves: Partial<Record<GameId, string>> = {
-  mines: '地雷を踏むと、半分が吹き飛びます。',
+  mines: '盤面で負けると半分が吹き飛ぶよ。',
   sudoku: '1問しくじると、しれっと半分になります。',
   nonogram: '1枚しくじると半分に。芸術の世界は厳しいのです。',
 }
@@ -45,7 +45,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesChord: {
     name: 'まとめ掘り',
     effect: () => '数字のまわりを一度に掘る',
-    tip: '数字のまわりの地雷に旗を立てたら、その数字を掘りましょう。残りが一度に開きます。',
+    tip: 'まわりの旗の数が数字と合ったら、その数字を掘って一気に開けよう。旗の位置を間違えるとドカン！',
   },
   minesFlags: {
     name: '自動フラグ',
@@ -55,7 +55,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesChain: {
     name: '連鎖',
     effect: () => '続けて勝つと報酬が最大 ×3',
-    tip: '勝つたびに収穫がたまります。早めに確定しましょう。地雷を踏むと全部なくなります。',
+    tip: '収穫の確定は次の盤面を掘り始める前に。負けると収穫を失うかも。途中でやめても連勝が途切れるだけ。',
   },
   minesPlots: {
     name: '広い盤面',
@@ -95,7 +95,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesBlast: {
     name: 'ダイナマイト',
     effect: (_, next) => `3 × 3マスを爆破。盤面ごとに${next}回`,
-    tip: '「爆破」を選んでからマスを選びます。巻き込まれた地雷は旗になります。',
+    tip: '3 × 3 マスの安全な所を掘り、地雷には旗を立てる。最初のひと掘りは普通に掘るだけ。ダイナマイトは減らない。',
   },
   minesDensity: {
     name: '地雷の数を選ぶ',
@@ -850,23 +850,23 @@ const words: Text = {
     tools: '持っている道具',
     mines: {
       cards: [
-        '地雷のないマスをすべて掘ろう。',
-        '数字は、まわりの地雷の数。',
-        '見つけた地雷には旗を。運まかせになることはない。',
+        '安全なマスを全部掘ると砂がもらえる。地雷を踏んでも掘った分は手に入るよ。',
+        '数字はまわりの地雷の数。斜めも数えるよ。',
+        '旗はお好みで。どの盤面も当てずっぽうに頼らず解けるよ。',
       ],
       mouse: [
-        ['クリック', '掘る'],
+        ['クリック', '選んだ道具を使う'],
         ['右クリック', '旗'],
       ],
       keys: [
         ['←↑↓→', '移動'],
-        ['Enter', '掘る'],
+        ['Enter', '選んだ道具を使う'],
         ['F', '旗'],
         ['N', '新しい盤面'],
       ],
       touch: [
-        ['タップ', '掘る'],
-        ['長押し', '旗'],
+        ['タップ', '選んだ道具を使う'],
+        ['長押し', '「掘る」なら旗、それ以外は掘る'],
       ],
     },
   },
@@ -975,7 +975,10 @@ const words: Text = {
     bank: (ore) => `砂 ${amount(ore)}を確定`,
     next: (bonus) => `次の盤面の報酬 ×${times(bonus)}`,
     fresh: '好きな所を掘ろう。最初のひと掘りは安全。',
-    playing: (left) => (left >= 0 ? `旗を立てる地雷はあと${left}個` : '旗が多すぎます'),
+    playing: (safe, flags, mines) =>
+      flags > mines
+        ? `旗が多すぎる · ${flags}/${mines}`
+        : `安全なマスは残り${safe}マス · 旗 ${flags}/${mines}`,
     won: 'クリア！',
     lost: '地雷でした。',
     stamp: 'クリア',

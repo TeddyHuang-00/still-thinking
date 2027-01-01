@@ -25,7 +25,7 @@ const smarter = 'Tus agentes son ahora más listos. Tu copiloto aprende lo mismo
 
 /** What halves a streak, in the games where something does. */
 const halves: Partial<Record<GameId, string>> = {
-  mines: 'Una mina hace saltar la mitad por los aires.',
+  mines: 'Si pierdes la partida, la mitad salta por los aires.',
   sudoku: 'Un sudoku fallido se lleva la mitad, sin hacer ruido.',
   nonogram: 'Un dibujo fallido se lleva la mitad. El arte es cruel.',
 }
@@ -46,7 +46,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesChord: {
     name: 'Excavación rápida',
     effect: () => 'Excava de golpe todo alrededor de un número',
-    tip: 'Marca las minas de un número y luego excava el propio número. Se abre todo lo demás a su alrededor.',
+    tip: 'Cuando haya tantas banderas alrededor como indica el número, excávalo para abrir el resto. Una bandera mal puesta y… ¡bum!',
   },
   minesFlags: {
     name: 'Banderas automáticas',
@@ -56,7 +56,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesChain: {
     name: 'Cadena de victorias',
     effect: () => 'Las victorias seguidas pagan hasta ×3',
-    tip: 'Las victorias se acumulan en un botín. Guárdalo a tiempo: una mina se lo lleva todo.',
+    tip: 'Guarda el botín entre tableros. Una derrota te puede costar el botín. Si abandonas, solo rompes la racha.',
   },
   minesPlots: {
     name: 'Tableros más grandes',
@@ -98,7 +98,7 @@ const upgrades: Record<Upgrade, Sold> = {
   minesBlast: {
     name: 'Dinamita',
     effect: (_, next) => `Vuela 3 × 3 casillas, ${repeats(next)} por tablero`,
-    tip: 'Elige Volar y luego una casilla. Las minas alcanzadas se convierten en banderas.',
+    tip: 'Abre las casillas seguras y marca las minas en un área de 3 × 3. La primera vez solo excavas y no gastas dinamita.',
   },
   minesDensity: {
     name: 'Minas a la carta',
@@ -878,23 +878,23 @@ const words: Text = {
     tools: 'Tus herramientas',
     mines: {
       cards: [
-        'Excava todas las casillas que no esconden una mina.',
-        'Un número cuenta las minas que tiene alrededor.',
-        'Marca las minas que encuentres. Nunca tienes que adivinar.',
+        'Excava todas las casillas seguras para ganar arena. Si explotas, cobras por lo que ya excavaste.',
+        'El número cuenta las minas vecinas, también en diagonal.',
+        'Las banderas son opcionales. Siempre hay una solución sin jugar a la lotería.',
       ],
       mouse: [
-        ['Clic', 'excavar'],
+        ['Clic', 'usar la herramienta elegida'],
         ['Clic derecho', 'marcar'],
       ],
       keys: [
         ['←↑↓→', 'moverse'],
-        ['Intro', 'excavar'],
+        ['Intro', 'usar la herramienta elegida'],
         ['F', 'marcar'],
         ['N', 'tablero nuevo'],
       ],
       touch: [
-        ['Tocar', 'excavar'],
-        ['Mantener', 'marcar'],
+        ['Tocar', 'usar la herramienta elegida'],
+        ['Mantener', 'marcar en modo Excavar, excavar en los demás'],
       ],
     },
   },
@@ -1019,12 +1019,10 @@ const words: Text = {
     bank: (ore) => `Guardar ${amount(ore)} de arena`,
     next: (bonus) => `El siguiente paga ×${times(bonus)}`,
     fresh: 'Excava donde quieras. La primera vez es segura.',
-    playing: (left) =>
-      left === 1
-        ? 'Queda 1 mina por marcar'
-        : left >= 0
-          ? `Quedan ${left} minas por marcar`
-          : 'Demasiadas banderas',
+    playing: (safe, flags, mines) =>
+      flags > mines
+        ? `Sobran banderas · ${flags}/${mines}`
+        : `Quedan ${safe} por abrir · Banderas ${flags}/${mines}`,
     won: '¡Resuelto!',
     lost: 'Eso era una mina.',
     stamp: 'Resuelto',
