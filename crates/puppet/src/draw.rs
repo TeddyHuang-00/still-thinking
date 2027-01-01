@@ -2,9 +2,10 @@
 //! Everything is kept in a few long lists that the graphics card can read.
 
 use crate::{
+    arm::Elbow,
     dial::Dials,
     math::{Rect, Side, Vec2, vec2},
-    mesh::{Fade, Form, Mask, Part, Shown, Source},
+    mesh::{Form, Mask, Part, Shown, Source},
     skeleton::Skeleton,
     tube::{Spot, Tube},
 };
@@ -54,7 +55,7 @@ struct Piece {
     shadow: Option<Side>,
     shown: Vec<Shown>,
     forms: Vec<Form>,
-    fade: Option<Fade>,
+    elbow: Option<Elbow>,
     tube: Option<Tube>,
     /// The tile of a tube
     tile: Rect,
@@ -90,7 +91,7 @@ impl Piece {
             shadow: part.shadow,
             shown: part.shown,
             forms: part.forms,
-            fade: part.fade,
+            elbow: part.elbow,
             alphas: part
                 .tube
                 .iter()
@@ -137,10 +138,6 @@ impl Piece {
             .iter()
             .filter_map(|form| form.now(dials))
             .collect();
-        let fade = self
-            .fade
-            .as_ref()
-            .map(|fade| (fade.dial.map_or(1.0, |dial| dials[dial]), &fade.much));
         let mut links = self.links.as_slice();
         for (index, (&point, vertex)) in self.points.iter().zip(vertices).enumerate() {
             let down: f32 = forms
@@ -158,8 +155,11 @@ impl Piece {
                 skeleton.worlds[self.bone].apply(point)
             };
             top = top.min(at.y);
-            let gone = fade.map_or(0.0, |(much, points)| much * points[index]);
-            let seen = self.alphas.get(index).unwrap_or(&1.0) * (1.0 - gone);
+            let front = self
+                .elbow
+                .as_ref()
+                .map_or(1.0, |elbow| elbow.front(dials, index, point));
+            let seen = self.alphas.get(index).unwrap_or(&1.0) * front;
             // Nothing is drawn next to a point that is gone for good.
             *vertex = Vertex {
                 at: [at.x, at.y],

@@ -107,7 +107,7 @@ struct Links {
     angle: f32,
     tilt: f32,
     length: f32,
-    /// Whether both halves of the arm go the same way, from 0 to 1
+    /// Cosine between the two links, 1 when straight and 0 at a right angle
     straight: f32,
 }
 
@@ -183,7 +183,9 @@ impl Arm {
             }
         }
         self.place(skeleton, pose, &links);
-        links.straight
+        // A short sleeve starts covering the elbow while the arm is still
+        // quite bent, well before the point of the elbow flattens.
+        ramp(-0.42, 0.46, links.straight)
     }
 
     /// A way on the screen, given outwards and down in distances between the
@@ -417,7 +419,7 @@ impl Arm {
             angle,
             tilt: angle + (mix(free, tilt, firm) - angle).clamp(-bend, bend),
             length,
-            straight: smooth(0.62, 0.9, dot(upper, lower)),
+            straight: dot(upper, lower),
         }
     }
 
@@ -440,7 +442,7 @@ impl Arm {
         let long = vec2(1.0, links.length);
         worlds[bones.elbow] = put(forearm, links.elbow, links.angle, long);
         // The point of the elbow only shows when it is bent.
-        let round = vec2(1.0, 1.0 - 0.5 * links.straight);
+        let round = vec2(1.0, mix(1.0, 0.5, smooth(0.62, 0.9, links.straight)));
         worlds[bones.knob] = put(forearm, links.elbow, links.angle, round);
         // Only a cuff that points at the viewer gets shorter.
         let short = vec2(1.0, (links.length / 0.49).min(1.0));

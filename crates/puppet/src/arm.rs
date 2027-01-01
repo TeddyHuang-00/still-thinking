@@ -4,9 +4,9 @@
 use crate::{
     body::{Builder, Missing},
     cloth::loose,
-    dial::{Dial, Drawing},
+    dial::{Dial, Dials, Drawing},
     math::{Rect, Side, Vec2, mix, ramp, smooth, vec2},
-    mesh::{Binding, Fade, Mesh, Part, shown},
+    mesh::{Binding, Mesh, Part, shown},
     rig::{Joint, Rest},
     tube::{Ring, Tube},
 };
@@ -23,6 +23,41 @@ const AROUND: usize = 16;
 /// compared to the whole finger
 const JOINTS: [f32; 4] = [0.0, 0.46, 0.75, 1.0];
 const TURNS: [f32; 3] = [0.72, 1.1, 1.35];
+
+/// How the forearm in front meets the upper sleeve. A second copy of the
+/// forearm stays behind it, so there is always cloth under the hem.
+#[derive(Clone, Debug)]
+pub enum Elbow {
+    /// The two halves of one garment share a soft seam.
+    Seam(Vec<f32>),
+    /// The arm comes out from under a short sleeve.
+    Hem {
+        straight: Dial,
+        length: f32,
+        radius: f32,
+    },
+}
+
+impl Elbow {
+    /// How much of a point is in front of the sleeve, from 0 to 1.
+    pub fn front(&self, dials: &Dials, index: usize, at: Vec2) -> f32 {
+        match *self {
+            Self::Seam(ref weights) => weights[index],
+            Self::Hem {
+                straight,
+                length,
+                radius,
+            } => {
+                // Measure on the turned cloth. A point on the inside and one
+                // on the outside must meet the hem at the same height.
+                let across = at.x / radius;
+                let down = (at.y - length) / radius;
+                let edge = 1.18 - 2.2 * dials[straight] - 0.55 * across * across;
+                ramp(edge + 0.088, edge, down)
+            }
+        }
+    }
+}
 
 /// The bones of an arm. None of them follows its parent: the whole arm is
 /// placed at once, wherever the hand has to be.
@@ -425,10 +460,15 @@ impl Builder<'_> {
         let heights = |from: f32, to: f32, rows: usize| {
             (0..rows).map(move |row| mix(from, to, row as f32 / rows as f32))
         };
+        // A moving hem needs smaller triangles along the fold.
+        let (along, around) = match arm.rest.joint {
+            Joint::Under => (24, 12),
+            _ => (16, 7),
+        };
         let rows: Vec<_> = heights(0.0, arms.cuff, 5)
             .map(|y| (y * scale, y))
-            .chain(heights(arms.cuff, end, 16).map(|y| (shaft(y), y)))
-            .chain(heights(end, tile.size.y, 7).map(|y| {
+            .chain(heights(arms.cuff, end, along).map(|y| (shaft(y), y)))
+            .chain(heights(end, tile.size.y, around).map(|y| {
                 let down = ramp(end, tile.size.y, y);
                 (length + down * radius, y)
             }))
@@ -489,56 +529,48 @@ impl Builder<'_> {
         };
         let other = other.shown([shown(inside, 0.0, 1.0)]);
         let sides = [outer, other, tube(inner, true), tube(tile, false)];
-        let parts = sides.each_ref().map(|side| {
-            let points = side.mesh.points.iter().zip(&side.mesh.texture);
-            points
-                .map(|(point, texture)| {
-                    let across = (texture.x - middle) / half;
-                    vec2(across, (point.y - length) / radius)
-                })
-                .collect()
-        });
-        self.join(arm, sleeve, sides.into_iter().zip(parts))?;
+        self.join(arm, sleeve, sides, radius)?;
         Ok(radius)
     }
 
-    /// Lets a forearm go over into the sleeve. For each of its sides, it is
-    /// known where the points are around the elbow, in parts of its radius.
+    /// Each side of the turning sleeve meets the upper arm in the same way.
     fn join(
         &mut self,
         arm: &Arm,
         sleeve: &str,
-        sides: impl Iterator<Item = (Part, Vec<Vec2>)>,
+        sides: [Part; 4],
+        radius: f32,
     ) -> Result<(), Missing> {
-        let joint = arm.rest.joint;
-        let gone = |at: &Vec2| match joint {
-            // The line around the elbow is only seen next to the sleeve, and
-            // never on it.
-            Joint::Smooth => {
-                let out = at.x.hypot(at.y.max(0.0));
-                smooth(0.76, 0.93, out) * smooth(-0.9, 0.1, at.y)
-            }
-            Joint::Under => smooth(-0.75, -0.35, at.y),
-            Joint::Over => 0.0,
+        let length = arm.lower * arm.span;
+        let (left, right) = self.rig.arms.edges;
+        let seam = |(point, texture): (&Vec2, &Vec2)| {
+            // Hide the ink around the elbow only where it crosses the sleeve.
+            let x = (texture.x - f32::midpoint(left, right)) / ((right - left) / 2.0);
+            let y = (point.y - length) / radius;
+            let out = x.hypot(y.max(0.0));
+            1.0 - smooth(0.76, 0.93, out) * smooth(-0.9, 0.1, y)
         };
-        let dial = (joint == Joint::Under).then_some(arm.dials().straight);
         let mut index = self.find(sleeve)?;
-        for (number, (side, points)) in sides.enumerate() {
-            let front = Part {
-                shadow: (number == 0).then_some(arm.side),
-                ..side.clone()
+        for (number, mut side) in sides.into_iter().enumerate() {
+            let elbow = match arm.rest.joint {
+                Joint::Over => None,
+                Joint::Under => Some(Elbow::Hem {
+                    straight: arm.dials().straight,
+                    length,
+                    radius,
+                }),
+                Joint::Smooth => {
+                    let points = side.mesh.points.iter().zip(&side.mesh.texture);
+                    Some(Elbow::Seam(points.map(seam).collect()))
+                }
             };
-            if joint == Joint::Over {
-                self.parts.push(front);
-                continue;
+            if elbow.is_some() {
+                self.insert(index, side.clone());
+                index += 1;
             }
-            self.insert(index, side);
-            index += 1;
-            let much = points.iter().map(gone).collect();
-            self.parts.push(Part {
-                fade: Some(Fade { dial, much }),
-                ..front
-            });
+            side.elbow = elbow;
+            side.shadow = (number == 0).then_some(arm.side);
+            self.parts.push(side);
         }
         Ok(())
     }
@@ -663,4 +695,34 @@ fn nearest(digits: &[Digit], wrist: usize, scale: f32, point: Vec2) -> Binding {
         binding.extend(links.map(|(bone, part)| (bone, share * (part[0] - part[1]))));
     }
     binding
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_hem_moves_from_the_elbow_towards_the_wrist() {
+        let hem = Elbow::Hem {
+            straight: Dial::OtherStraight,
+            length: 300.0,
+            radius: 80.0,
+        };
+        let mut dials = Dials::default();
+        let visible = |dials: &Dials, at| hem.front(dials, 0, at);
+        let centre = vec2(0.0, 300.0);
+        let edge = vec2(64.0, 300.0);
+        dials[Dial::Straight] = 1.0;
+        assert_eq!(visible(&dials, centre), 1.0);
+        dials[Dial::OtherStraight] = 0.45;
+        // The curve has passed the edges but not the middle.
+        assert_eq!(visible(&dials, edge), 0.0);
+        assert_eq!(visible(&dials, vec2(-64.0, 300.0)), 0.0);
+        assert_eq!(visible(&dials, centre), 1.0);
+        dials[Dial::OtherStraight] = 1.0;
+        assert_eq!(visible(&dials, centre), 0.0);
+        assert_eq!(visible(&dials, Vec2::ZERO), 1.0);
+        dials[Dial::OtherStraight] = 0.0;
+        assert_eq!(visible(&dials, edge), 1.0);
+    }
 }

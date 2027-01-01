@@ -1,6 +1,7 @@
 //! Tiles that can bend, because they are made of small triangles.
 
 use crate::{
+    arm::Elbow,
     dial::{Dial, Dials},
     math::{Rect, Side, Vec2, ramp, vec2},
     tube::Tube,
@@ -145,14 +146,6 @@ impl Shown {
     }
 }
 
-/// Lets some points of a part disappear, always or when a dial is turned.
-#[derive(Clone, Debug)]
-pub struct Fade {
-    pub dial: Option<Dial>,
-    /// How far each point is gone when the dial is at 1
-    pub much: Vec<f32>,
-}
-
 /// Which picture a tile is in
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Source {
@@ -181,7 +174,8 @@ pub struct Part {
     pub forms: Vec<Form>,
     /// It can be seen as far as all of these allow.
     pub shown: Vec<Shown>,
-    pub fade: Option<Fade>,
+    /// Where the forearm passes in front of the sleeve
+    pub elbow: Option<Elbow>,
     /// It can only be seen while it turns, and then its points move.
     pub tube: Option<Tube>,
     pub mask: Mask,
@@ -199,7 +193,7 @@ impl Part {
             bindings: Vec::new(),
             forms: Vec::new(),
             shown: Vec::new(),
-            fade: None,
+            elbow: None,
             tube: None,
             mask: Mask::None,
             shadow: None,
