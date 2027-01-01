@@ -57,7 +57,7 @@
 
 <svelte:window {onkeydown} />
 
-<Guest game="life" number={view.fields + (over ? 0 : 1)} {status} {chips} company={words.work}>
+<Guest game="life" {status} {chips} company={words.work}>
   {#snippet surface()}
     <div class="all life">
       <Field

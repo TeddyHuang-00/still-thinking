@@ -1,7 +1,9 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { untrack } from 'svelte'
+  import { engine } from '../engine/client.svelte'
   import type { Guest } from '../engine/games'
+  import { numberOf } from '../engine/number'
   import { text } from '../text'
   import { appearance } from '../themes/appearance.svelte'
   import Chips from './Chips.svelte'
@@ -15,8 +17,6 @@
   /** The desk of a game that makes nothing, so there is nobody to hire. */
   interface Props {
     game: Guest
-    /** Of the board, counted from the first one ever. */
-    number: number
     status: string
     /** The board itself. */
     surface: Snippet
@@ -33,7 +33,6 @@
 
   let {
     game,
-    number,
     status,
     surface,
     controls,
@@ -46,6 +45,7 @@
 
   const id = $props.id()
   const Layout = $derived(appearance.theme!.layout?.desk ?? UsualDesk)
+  const number = $derived(numberOf(engine.view, game)!)
   const notes = $derived(chips.map((chip) => ({ ...chip, id: chip.about })))
 
   let learning = $state(untrack(() => !met.has(game)))

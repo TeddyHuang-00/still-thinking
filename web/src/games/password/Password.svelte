@@ -43,7 +43,7 @@
 
 <svelte:window {onkeydown} />
 
-<Guest game="password" number={view.cracked + (view.prize ? 0 : 1)} {status} {chips}>
+<Guest game="password" {status} {chips}>
   {#snippet surface()}<Lock {view} onplay={play} />{/snippet}
 
   {#snippet lesson(card)}<Lesson {card} />{/snippet}

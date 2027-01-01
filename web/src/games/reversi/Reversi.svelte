@@ -55,7 +55,7 @@
 
 <svelte:window {onkeydown} />
 
-<Guest game="reversi" number={view.played + (view.turn ? 1 : 0)} {status} company={words.opponent}>
+<Guest game="reversi" {status} company={words.opponent}>
   {#snippet surface()}
     <div class="all reversi">
       <div class="board">

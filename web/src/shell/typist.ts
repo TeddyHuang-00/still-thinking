@@ -1,5 +1,6 @@
 import { engine } from '../engine/client.svelte'
 import { games } from '../engine/games'
+import { numberOf } from '../engine/number'
 import type { Action, GameId, View } from '../engine/protocol'
 
 const gameOf = (action: Action): GameId | undefined =>
@@ -66,13 +67,6 @@ class Typist {
       if (this.#touched.get(game) !== number && !helped) engine.achieve('typist')
     }
   }
-}
-
-/** Of the board that a game shows, counted from the first one ever. */
-export function numberOf(view: View | undefined, game: GameId): number | undefined {
-  const desk = view?.[game]
-  if (!desk) return
-  return 'number' in desk ? desk.number : desk.board.number
 }
 
 export const typist = new Typist()
