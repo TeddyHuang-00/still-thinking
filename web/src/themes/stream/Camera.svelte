@@ -76,7 +76,7 @@
   .strip {
     --corners: var(--round);
     /* The words end before the button. */
-    --margin: 2.9rem;
+    --margin: 2.65rem;
   }
 
   .poke {

@@ -74,16 +74,17 @@
   }
 
   .beside {
-    --right: var(--margin, 0.7rem);
+    /* Leave room for a wave, giving it back down to the face on narrow strips. */
+    --end: calc(100cqw - var(--margin, 0.7rem));
+    --hand: clamp(94cqh, var(--end) - 7.75rem, 125cqh);
 
     top: 0;
     right: auto;
     bottom: 0;
-    /* Beside the face, whose place depends on the height. */
-    left: 94cqh;
+    left: var(--hand);
     align-content: center;
     justify-items: start;
-    width: min(63cqw, 100cqw - 94cqh - var(--right));
+    width: min(63cqw, var(--end) - var(--hand));
     font-size: 0.9rem;
   }
 </style>

@@ -27,6 +27,7 @@
 <style>
   p {
     position: relative;
+    isolation: isolate;
     max-width: none;
     margin: 0;
     padding: 0.5rem 0.85rem 0.55rem;
@@ -48,9 +49,10 @@
     }
   }
 
-  /* Points at who says it. */
+  /* Keep the pointer behind the letters, even with very little padding. */
   p::before {
     position: absolute;
+    z-index: -1;
     width: 14px;
     height: 14px;
     border: var(--thick) solid var(--stroke);
@@ -79,6 +81,16 @@
 
   .rest {
     visibility: hidden;
+  }
+
+  /* In the strip the whole line has to fit beside the hand. */
+  @container (width < 28rem) {
+    .left {
+      padding: 0.25rem;
+      overflow-wrap: anywhere;
+      font-size: clamp(0.8rem, 3.8cqw, 0.9rem);
+      line-height: 1.12;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

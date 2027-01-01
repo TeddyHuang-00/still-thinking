@@ -12,6 +12,7 @@ import {
   test,
   visit,
 } from './helpers'
+import bunny from '../src/cast/lines/de/bunny'
 
 const host = (page: Page, name = 'Whale') => page.getByRole('complementary', { name })
 const words = (page: Page) => page.locator('aside .words')
@@ -41,7 +42,7 @@ test('a host is there and reacts to being poked', async ({ page }) => {
   await expect(words(page)).not.toHaveText(before!)
 })
 
-test('on phones, neither the face nor the words are behind the button', async ({ page }) => {
+test('on phones there is room for a wave, a long line and the button', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 })
   await enter(page)
   await expect(words(page).locator('p')).toBeVisible()
@@ -49,7 +50,22 @@ test('on phones, neither the face nor the words are behind the button', async ({
   const place = async (selector: string) => (await page.locator(`aside ${selector}`).boundingBox())!
   const [poke, said, zoom] = [await place('.poke'), await place('.words p'), await place('.zoom')]
   expect(poke.x + poke.width).toBeLessThan(zoom.x)
+  // The hand reaches a little past the face, a picture height from the left.
+  expect(said.x).toBeGreaterThan(poke.x + poke.height)
   expect(said.x + said.width).toBeLessThan(zoom.x)
+
+  // Even Bunny's long German words fit, with room for the shadow below.
+  const bubble = words(page).locator('p')
+  const tallest = await bubble.evaluate((bubble, lines) => {
+    bubble.setAttribute('lang', 'de')
+    let height = 0
+    for (const [, line] of lines) {
+      bubble.textContent = line
+      height = Math.max(height, bubble.getBoundingClientRect().height)
+    }
+    return height
+  }, Object.values(bunny).flat())
+  expect(tallest + 12).toBeLessThanOrEqual(poke.height)
 })
 
 test('the menu has the faces of all hosts before it opens', async ({ page }) => {
