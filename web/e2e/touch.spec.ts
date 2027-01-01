@@ -66,6 +66,32 @@ test('holding works even if the page is too busy to notice in time', async ({ pa
   await expect(cell(page, 0)).toHaveAccessibleName(/flagged/)
 })
 
+for (const interruption of ['new board', 'blur']) {
+  test(`an interrupted hold cannot play after ${interruption}`, async ({ page }) => {
+    await open(page)
+    const square = cell(page, 0)
+    await square.dispatchEvent('pointerdown', {
+      pointerType: 'touch',
+      isPrimary: true,
+      pointerId: 31,
+    })
+    if (interruption === 'new board') await page.keyboard.press('n')
+    else await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+    await pass(page, 0.6)
+    await expect(square).toHaveAccessibleName(/covered/)
+    await square.dispatchEvent('pointerup', {
+      pointerType: 'touch',
+      isPrimary: true,
+      pointerId: 31,
+    })
+    await square.dispatchEvent('click', { detail: 1 })
+    await calm(page)
+    await expect(square).toHaveAccessibleName(/covered/)
+    await square.tap()
+    await expect(square).not.toHaveAccessibleName(/covered/)
+  })
+}
+
 test('a keyboard still works right after holding', async ({ page }) => {
   await open(page)
   await hold(page, 0)

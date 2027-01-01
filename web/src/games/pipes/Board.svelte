@@ -4,7 +4,7 @@
   import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
   import { toolKeys } from '../../ui/keys'
-  import { Hold } from '../hold'
+  import { Hold } from '../hold.svelte'
   import { between, met, sides, type Ends } from './turns'
 
   export type Tool = 'right' | 'left' | 'rubber'
@@ -110,14 +110,15 @@
   }
 
   // Holding a finger down turns a tile the other way.
-  const hold = new Hold()
+  const hold = new Hold(() => view.number)
   let touch = false
 
   function onpointerdown(event: PointerEvent) {
+    if (!event.isPrimary) return
     const cell = cellAt(event)
     touch = event.pointerType !== 'mouse'
     hold.reset()
-    if (cell === undefined || !touch || !event.isPrimary || !view.bothWays) return
+    if (cell === undefined || !touch || !view.bothWays) return
     hold.begin(event, () => move(cell, opposite))
   }
 

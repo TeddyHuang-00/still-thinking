@@ -6,7 +6,7 @@
   import type { NonogramView } from '../../engine/protocol'
   import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
-  import { Hold } from '../hold'
+  import { Hold } from '../hold.svelte'
   import { above, beside, readFace, type Clue, type Face } from './squares'
 
   export type Tool = 'fill' | 'cross' | 'roller'
@@ -108,14 +108,18 @@
   }
 
   // Holding a finger down does whatever a tap doesn't.
-  const hold = new Hold()
+  const hold = new Hold(
+    () => view.number,
+    () => (stroke = undefined),
+  )
   let mouse = false
 
   function onpointerdown(event: PointerEvent) {
+    if (!event.isPrimary) return
     const cell = cellAt(event)
     mouse = event.pointerType === 'mouse'
     hold.reset()
-    if (cell === undefined || !event.isPrimary) return
+    if (cell === undefined) return
     if (mouse) {
       if (event.button !== 0 && event.button !== 2) return
       const used = event.button === 2 && tool !== 'roller' ? opposite : tool
@@ -131,7 +135,8 @@
   function onpointerover(event: PointerEvent) {
     if (event.pointerType !== 'mouse') return
     pointed = cellAt(event)
-    if (pointed !== undefined) drag(pointed)
+    if (!event.buttons) stroke = undefined
+    else if (pointed !== undefined) drag(pointed)
   }
 
   function onclick(event: MouseEvent) {
@@ -165,7 +170,10 @@
   }
 </script>
 
-<svelte:window onpointerup={() => (stroke = undefined)} />
+<svelte:window
+  onpointerup={() => (stroke = undefined)}
+  onpointercancel={() => (stroke = undefined)}
+/>
 
 {#snippet clue(line: number, blocks: Clue, name: string, lit: boolean)}
   {const label = $derived(words.clue(name, (line % side) + 1, blocks))}

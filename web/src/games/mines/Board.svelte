@@ -3,7 +3,7 @@
   import type { MinesView } from '../../engine/protocol'
   import { text } from '../../text'
   import { appearance } from '../../themes/appearance.svelte'
-  import { Hold } from '../hold'
+  import { Hold } from '../hold.svelte'
   import { GLITTER, readCell, type Cell } from './cell'
   import { sight } from './sight.svelte'
   import { isTurned } from './turn'
@@ -127,14 +127,15 @@
 
   // Holding a finger down does whatever a tap doesn't. If the finger moves, the
   // browser starts scrolling and cancels the pointer.
-  const hold = new Hold()
+  const hold = new Hold(() => view.number)
   let touch = false
 
   function onpointerdown(event: PointerEvent) {
+    if (!event.isPrimary) return
     const cell = cellAt(event)
     touch = event.pointerType !== 'mouse'
     hold.reset()
-    if (cell === undefined || !touch || !event.isPrimary) return
+    if (cell === undefined || !touch) return
     hold.begin(event, () => move(tool === 'dig' ? 'flag' : 'dig', cell))
   }
 
