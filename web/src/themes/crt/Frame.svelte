@@ -475,6 +475,11 @@
       grid-template-columns: repeat(5, 1fr);
     }
 
+    /* Leave the whole last row visible when the sticky footer snaps to a pixel. */
+    footer {
+      padding-bottom: 1px;
+    }
+
     nav {
       gap: 2px;
     }
