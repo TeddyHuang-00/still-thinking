@@ -42,6 +42,8 @@ pub struct ArmBones {
 #[derive(Clone, Debug, Default)]
 pub struct Grasp {
     pub lean: f32,
+    /// Whether it shows the inner side of the arm
+    pub inside: bool,
     pub fingers: Vec<Digit>,
 }
 
@@ -108,6 +110,28 @@ pub struct Arm {
     pub span: f32,
     /// In the order of [`Drawing`]
     pub grasps: [Grasp; 4],
+}
+
+impl Arm {
+    /// Which drawing of its hand can be seen, how far its sleeve is turned, and
+    /// how straight it is
+    pub const fn dials(&self) -> [Dial; 3] {
+        if self.other {
+            [Dial::OtherHand, Dial::OtherInside, Dial::OtherStraight]
+        } else {
+            [Dial::Hand, Dial::Inside, Dial::Straight]
+        }
+    }
+
+    /// How far its sleeve is turned to the inner side. It starts a little later
+    /// than the hand, which is never quite at rest.
+    pub fn inside(&self, pose: &ArmPose) -> f32 {
+        if self.grasps[pose.drawing as usize].inside {
+            smooth(0.03, 1.0, pose.turned())
+        } else {
+            0.0
+        }
+    }
 }
 
 impl Builder<'_> {
@@ -278,13 +302,10 @@ impl Builder<'_> {
         };
         let grasp = Grasp {
             lean: hand.lean,
+            inside: hand.inside,
             fingers: digits.clone(),
         };
-        let dial = if arm.other {
-            Dial::OtherHand
-        } else {
-            Dial::Hand
-        };
+        let [dial, ..] = arm.dials();
         let this = drawing as usize as f32;
         let seen = [shown(dial, this - 1.0, this), shown(dial, this + 1.0, this)];
         let [columns, rows] = match hand.fingers.len() {
@@ -380,29 +401,41 @@ impl Builder<'_> {
             };
             vec![(bones.cuff, 1.0 - short), (bones.elbow, short)]
         });
-        let mut front = Part {
-            shadow: Some(arm.side),
+        let [_, inside, straight] = arm.dials();
+        // The inner side has the same outline, and appears on top of the outer
+        // one.
+        let inner = Part {
+            tile: self.tile("innerSleeve")?,
             ..part.clone()
         };
+        let inner = inner.shown([shown(inside, 0.0, 1.0)]);
         // Where the front of a straight arm begins and ends to be gone
         let fade = match arm.rest.joint {
             Joint::Smooth => Some((0.3, 0.93)),
             Joint::Under => Some((-0.75, -0.35)),
             Joint::Over => None,
         };
-        if let Some((from, to)) = fade {
-            let dial = if arm.other {
-                Dial::OtherStraight
-            } else {
-                Dial::Straight
-            };
+        let fade = fade.map(|(from, to)| {
             let gone = |point: &Vec2| smooth(from * radius, to * radius, point.y - length);
-            let much = front.mesh.points.iter().map(gone).collect();
-            front.fade = Some(Fade { dial, much });
+            Fade {
+                dial: straight,
+                much: part.mesh.points.iter().map(gone).collect(),
+            }
+        });
+        if fade.is_some() {
             let index = self.find(sleeve)?;
-            self.insert(index, part.shown([shown(dial, 0.0, 0.01)]));
+            for side in [&inner, &part] {
+                let side = side.clone().shown([shown(straight, 0.0, 0.01)]);
+                self.insert(index, side);
+            }
         }
-        self.parts.push(front);
+        for (side, shadow) in [(part, Some(arm.side)), (inner, None)] {
+            self.parts.push(Part {
+                shadow,
+                fade: fade.clone(),
+                ..side
+            });
+        }
         Ok(radius)
     }
 }

@@ -261,6 +261,9 @@ pub struct Hand {
     /// How far the drawing leans from the axis of the arm.
     #[tsify(optional)]
     pub lean: f32,
+    /// Whether it shows the inner side of a hand, and so of its sleeve.
+    #[tsify(optional)]
+    pub inside: bool,
     /// Where the thumb ends at each height, if something fits between it and
     /// the other fingers
     #[tsify(optional)]

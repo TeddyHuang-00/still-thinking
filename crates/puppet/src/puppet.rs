@@ -28,13 +28,6 @@ pub struct Host {
     pub acting: Acting,
 }
 
-/// Which drawing of a hand can be seen, and how straight the arm is: first for
-/// the one that is used
-const ARMS: [[Dial; 2]; 2] = [
-    [Dial::Hand, Dial::Straight],
-    [Dial::OtherHand, Dial::OtherStraight],
-];
-
 /// After a longer gap, time only goes on by this much, in seconds.
 const GAP: f32 = 0.1;
 
@@ -211,10 +204,12 @@ impl Puppet {
             page.turn(&mut self.skeleton, &dials);
         }
         let arms = self.arms.iter().zip(&self.performer.hands.poses);
-        for ((arm, pose), [hand, straight]) in arms.zip(ARMS) {
+        for (arm, pose) in arms {
+            let [hand, inside, straight] = arm.dials();
             let skeleton = &mut self.skeleton;
             dials[straight] = arm.reach(skeleton, &self.reach, pose, &dials);
             dials[hand] = pose.seen() as usize as f32;
+            dials[inside] = arm.inside(pose);
             arm.curl(skeleton, pose, &dials);
         }
         self.drawing.begin();

@@ -82,6 +82,9 @@ pub enum Dial {
     /// Which drawing of the hand can be seen, in the order of `Drawing`
     Hand,
     OtherHand,
+    /// How far the sleeve is turned to its inner side
+    Inside,
+    OtherInside,
     /// Whether upper arm and forearm go the same way.
     Straight,
     OtherStraight,

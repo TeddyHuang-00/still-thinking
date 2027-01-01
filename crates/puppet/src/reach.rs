@@ -40,13 +40,17 @@ impl ArmPose {
         }
     }
 
-    /// How wide the hand looks while it turns over to change its drawing
-    fn roll(&self) -> f32 {
+    /// How far the hand has turned over to change its drawing, from 0 to 1
+    pub fn turned(&self) -> f32 {
         if self.drawing == Drawing::Knuckles {
-            return 1.0;
+            return 0.0;
         }
-        let turned = PI * ramp(0.0, 2.0 * SEEN, self.lift);
-        turned.cos().abs().max(0.34)
+        ramp(0.0, 2.0 * SEEN, self.lift)
+    }
+
+    /// How wide the hand looks while it does
+    fn roll(&self) -> f32 {
+        (PI * self.turned()).cos().abs().max(0.34)
     }
 }
 
