@@ -1,11 +1,11 @@
 //! A book that can be held with both hands, with a page that turns.
 
-use std::f32::consts::PI;
+use std::f32::consts::{FRAC_PI_2, PI};
 
 use crate::{
     body::{Builder, Missing},
     dial::{Dial, Dials},
-    math::{Rect, Vec2, vec2},
+    math::{Rect, Vec2, mix, smooth, vec2},
     mesh::{Mesh, Part, Shown, Source, shown},
     reach::Hold,
     skeleton::{Follow, Skeleton},
@@ -14,6 +14,10 @@ use crate::{
 /// Where the middle of the book is, and how large it is
 const MIDDLE: Vec2 = vec2(468.0, 590.0);
 const SCALE: f32 = 1.42;
+/// As far up as this, somebody's hands are on it before it is lifted.
+pub const GRASPED: f32 = 0.19;
+/// How steep it is when it leaves the lap
+const TIPPED: f32 = 0.85;
 /// A page is bent at this many places, and is this wide and high.
 const BENDS: usize = 4;
 const PAGE: Vec2 = vec2(154.0, 131.0);
@@ -34,7 +38,8 @@ impl Builder<'_> {
         let chest = self.bone("chest")?;
         let follows = vec![
             Follow::down(Dial::Book, -480.0),
-            Follow::down(Dial::Grip, -3.0),
+            // It comes a little closer to the hand that turns a page.
+            Follow::down(Dial::Grip, 36.0),
             Follow::right(Dial::Grip, -4.0),
             Follow::right(Dial::Brace, 2.0),
             Follow::turn(Dial::Brace, 0.03),
@@ -136,6 +141,29 @@ fn curl(along: f32, turned: f32) -> Vec2 {
         -PAGE.x * along * cos - back,
         3.0 - (58.0 + 17.0 * sin) * rise,
     )
+}
+
+impl Hold {
+    /// Tips the book up from a lap, where it lies flat. Call it after the
+    /// skeleton has moved.
+    pub fn lift(&self, skeleton: &mut Skeleton, up: f32) {
+        let lap = Self::lap(up);
+        if lap == 0.0 {
+            return;
+        }
+        let flat = smooth(0.22, 0.0, up);
+        let book = &mut skeleton.worlds[self.book];
+        let middle = book.apply(self.middle);
+        let tipped = TIPPED * lap;
+        let lower = book.y * (330.0 * lap * tipped.cos() + 146.0 * flat);
+        book.y = book.y * mix(tipped, tipped + FRAC_PI_2 - TIPPED, flat).cos();
+        book.origin += middle + lower - book.apply(self.middle);
+    }
+
+    /// How much of its weight is still on the lap
+    pub fn lap(up: f32) -> f32 {
+        smooth(0.55, 0.0, up)
+    }
 }
 
 impl Page {

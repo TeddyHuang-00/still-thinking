@@ -4,6 +4,7 @@
 use std::{collections::HashMap, rc::Rc};
 
 use crate::{
+    book::GRASPED,
     dial::{Dial, Dials},
     keys::Curve,
     math::{mix, smooth},
@@ -48,6 +49,8 @@ impl Clip {
     }
 }
 
+/// How long it takes to put down a book, in seconds
+const PUT_DOWN: f32 = 0.56;
 /// How long something goes on after it is interrupted, in seconds
 const DRIFT: f32 = 0.05;
 
@@ -69,12 +72,32 @@ pub struct Layer {
 
 impl Layer {
     pub fn play(&mut self, clip: Rc<Clip>, weight: f32, fade: Option<f32>) {
+        // A scene that doesn't need the book leaves time to put it down.
+        if self.now[Dial::Book] > 0.0 && clip.curves.is_empty() {
+            self.stop(0.0);
+            return;
+        }
         let fade = fade.unwrap_or(clip.fade);
         self.change(Some(clip), weight, fade);
     }
 
     pub fn stop(&mut self, fade: f32) {
-        self.change(None, 0.0, fade);
+        if self.now[Dial::Book] == 0.0 {
+            self.change(None, 0.0, fade);
+        } else if self.clip.is_some() {
+            self.change(None, 0.0, PUT_DOWN);
+        }
+    }
+
+    /// Nobody drops a book: first it goes down, and then the hands let go. A
+    /// page that is being turned falls to the side that it is closer to.
+    fn put_down(&mut self) {
+        let part = self.time / self.fade;
+        let down = Curve::from([(0.0, 1.0), (0.65, GRASPED), (1.0, 0.0)]);
+        self.now[Dial::Book] = self.from[Dial::Book] * down.at(part);
+        self.now[Dial::Grip] = self.from[Dial::Grip] * smooth(0.55, 0.0, part);
+        let page = self.from[Dial::Page];
+        self.now[Dial::Page] = mix(page, page.round(), smooth(0.0, 0.4, part));
     }
 
     fn change(&mut self, clip: Option<Rc<Clip>>, weight: f32, fade: f32) {
@@ -120,9 +143,14 @@ impl Layer {
         let part = self.fades(self.time);
         let before = self.now;
         let values = self.now.values_mut().zip(self.from.values());
-        for (((now, from), target), dial) in values.zip(target.values()).zip(dials.values_mut()) {
+        for ((now, from), target) in values.zip(target.values()) {
             *now = mix(from, target, part);
-            *dial += *now;
+        }
+        if self.clip.is_none() && self.from[Dial::Book] > 0.0 {
+            self.put_down();
+        }
+        for (dial, now) in dials.values_mut().zip(self.now.values()) {
+            *dial += now;
         }
         if seconds > 0.0 {
             let ways = self.now.values().zip(before.values());
@@ -177,6 +205,25 @@ mod tests {
         let after = step(&mut layer, 0.001);
         assert!((before - after).abs() < 0.01);
         assert_eq!(step(&mut layer, 0.3), 0.0);
+    }
+
+    #[test]
+    fn a_book_is_put_down_whatever_comes_next() {
+        let held = [(Dial::Book, 1.0), (Dial::Page, 0.9)];
+        let mut layer = Layer::default();
+        layer.play(Rc::new(Clip::pose(held, 0.0)), 1.0, None);
+        layer.step(0.1, &mut Dials::default());
+        layer.stop(0.45);
+        layer.play(Rc::new(Clip::new(&HashMap::new(), 5.0, 0.0)), 1.0, None);
+        let mut before = 1.0;
+        for _ in 0..=28 {
+            let mut dials = Dials::default();
+            layer.step(PUT_DOWN / 28.0, &mut dials);
+            assert!(before - dials[Dial::Book] < 0.1);
+            assert!(dials[Dial::Book] == 0.0 || dials[Dial::Page] > 0.89);
+            before = dials[Dial::Book];
+        }
+        assert_eq!(before, 0.0);
     }
 
     #[test]
