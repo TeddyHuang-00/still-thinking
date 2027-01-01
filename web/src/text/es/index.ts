@@ -762,6 +762,8 @@ const places: Record<Play, string> = {
 
 /** Why a save can't be opened. */
 export const problems: Record<SaveProblem, string> = {
+  unavailable:
+    'no se pudo cargar la actualización de la partida. Comprueba la conexión e inténtalo de nuevo',
   notASave: 'este texto no es una partida guardada',
   damaged: 'la partida guardada está dañada',
   tooOld: 'la partida guardada es demasiado antigua para esta versión del juego',
@@ -794,6 +796,7 @@ const words: Text = {
     action: 'Jugar aquí',
   },
   unreadable: {
+    confirm: 'Sobrescribir esta partida',
     heading: 'No se pudo abrir tu partida',
     body: (problem) =>
       `Parece que ${problems[problem]}. No se ha cambiado nada. Copia la partida si quieres conservarla, porque una nueva la reemplazará.`,

@@ -14,6 +14,7 @@ import {
   pass,
   release,
   reload,
+  sample,
   test,
   unpack,
   withFiles,
@@ -46,7 +47,7 @@ const stored = (page: Page, value?: string) =>
 async function paste(page: Page, save: string) {
   await openMenu(page, 'Save')
   await page.getByLabel('Paste a save here').fill(save)
-  await page.getByRole('button', { name: 'Replace my game with this' }).click()
+  await page.getByRole('button', { name: 'Review save' }).click()
 }
 
 test('a copied save can be loaded in another browser', async ({ page, stranger, browserName }) => {
@@ -67,6 +68,7 @@ test('a copied save can be loaded in another browser', async ({ page, stranger, 
   await open(stranger)
   expect(await board(stranger)).not.toEqual(expected)
   await paste(stranger, await field.inputValue())
+  await stranger.getByRole('button', { name: 'Replace my game with this' }).click()
   await expect(stranger.getByRole('dialog')).toBeHidden()
   await expect(cell(stranger, 20)).toHaveAccessibleName(/clear/)
   expect(await board(stranger)).toEqual(expected)
@@ -133,6 +135,37 @@ test('a bad save is refused and the game is kept', async ({ page }) => {
   expect(await board(page)).toEqual(before)
 })
 
+test('selecting a file previews it without changing the game', async ({ page }) => {
+  await page.addInitScript(() => Reflect.deleteProperty(window, 'showSaveFilePicker'))
+  await open(page, '/?theme=film', { save: almostSolved() })
+  await pass(page, 6)
+  await openMenu(page, 'Save')
+  const chooser = page.waitForEvent('filechooser')
+  await page.getByRole('button', { name: 'Open a copy…' }).click()
+  const picker = await chooser
+  await picker.setFiles({
+    name: 'old.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(busyGame()),
+  })
+  const dialog = page.getByRole('dialog', { name: 'Which game goes on?' })
+  await expect(dialog.getByRole('region', { name: 'Imported save' })).toContainText('Round 5')
+  expect(JSON.parse(await stored(page)).game.editions.number).toBe(1)
+  await dialog.getByRole('button', { name: 'Not now' }).click()
+  await page.getByRole('button', { name: 'Close' }).click()
+  await expect(cell(page, 62)).toHaveAccessibleName(/clear/)
+})
+
+test('a missing save update leaves the current game playable', async ({ page }) => {
+  await page.route(/\/assets\/step-[^/]+\.js$/, (route) => route.abort())
+  await open(page, '/', { save: almostSolved() })
+  await paste(page, pack(sample('-new', 6)))
+  await expect(page.getByRole('alert')).toContainText('check your connection')
+  await page.getByRole('button', { name: 'Close' }).click()
+  await cell(page, 63).click()
+  await expect(cell(page, 63)).toHaveAccessibleName(/clear/)
+})
+
 test('a damaged save is reported and left alone until the player decides', async ({ page }) => {
   await open(page)
   await stored(page, 'damaged')
@@ -140,6 +173,9 @@ test('a damaged save is reported and left alone until the player decides', async
   await expect(page.getByRole('heading', { name: 'Your save couldn’t be opened' })).toBeVisible()
   expect(await stored(page)).toBe('damaged')
   await page.getByRole('button', { name: 'Start a new game' }).click()
+  await expect(page.getByRole('button', { name: 'Replace this save' })).toBeVisible()
+  expect(await stored(page)).toBe('damaged')
+  await page.getByRole('button', { name: 'Replace this save' }).click()
   await expect(cell(page, 0)).toBeVisible()
 })
 

@@ -1,4 +1,5 @@
 /** Turns saves into text that is short enough to send along with a link, and back. */
+import { Unreachable } from '../releases/steps'
 import type { SaveProblem } from './protocol'
 
 async function through(
@@ -7,6 +8,16 @@ async function through(
 ): Promise<Uint8Array<ArrayBuffer>> {
   const squeezed = new Blob([bytes]).stream().pipeThrough(stream)
   return new Uint8Array(await new Response(squeezed).arrayBuffer())
+}
+
+/** A missing update says nothing about the contents of the save. */
+export function problemOf(error: unknown): SaveProblem {
+  if (error instanceof Unreachable) return 'unavailable'
+  if (error instanceof Error) {
+    const { message } = error
+    if (message === 'notASave' || message === 'tooOld' || message === 'tooNew') return message
+  }
+  return 'damaged'
 }
 
 const refuse = (problem: SaveProblem) => new Error(problem)

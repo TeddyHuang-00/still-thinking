@@ -768,6 +768,7 @@ const places: Record<Play, string> = {
 
 /** Why a save can't be opened. */
 export const problems: Record<SaveProblem, string> = {
+  unavailable: 'the save update couldn’t load. Please check your connection and try again',
   notASave: 'this text isn’t a save',
   damaged: 'the save is damaged',
   tooOld: 'the save is too old for this version of the game',
@@ -805,6 +806,7 @@ const words = {
     action: 'Play here instead',
   },
   unreadable: {
+    confirm: 'Replace this save',
     heading: 'Your save couldn’t be opened',
     body: (problem: SaveProblem) =>
       `It seems that ${problems[problem]}. Nothing has been changed. Copy the save if you want to keep it, because a new game will replace it.`,

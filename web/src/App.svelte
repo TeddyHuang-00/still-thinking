@@ -55,6 +55,7 @@
   const REPORT_AFTER = 120
 
   const phase = $derived(engine.phase)
+  let replacing = $state.raw<typeof phase>()
 
   const pages = $derived.by(() => {
     const { build, offers, volume } = engine
@@ -247,7 +248,12 @@
       <Notice heading={text.unreadable.heading} body={text.unreadable.body(phase.problem)}>
         {#snippet actions()}
           <CopyButton label={text.unreadable.copy} value={() => phase.text} />
-          <Button onclick={() => engine.startOver()}>{text.unreadable.startOver}</Button>
+          {#if replacing === phase}
+            <Button onclick={() => (replacing = undefined)}>{text.menu.close}</Button>
+            <Button onclick={() => engine.startOver()}>{text.unreadable.confirm}</Button>
+          {:else}
+            <Button onclick={() => (replacing = phase)}>{text.unreadable.startOver}</Button>
+          {/if}
         {/snippet}
       </Notice>
     {:else if phase.name === 'crashed'}

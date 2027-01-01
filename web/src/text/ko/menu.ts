@@ -223,6 +223,7 @@ const words: MenuWords = {
     heading: '저장 데이터',
     about: '한 수 둘 때마다 이 브라우저에 저절로 저장돼요.',
     copy: '저장 데이터 복사',
+    review: '저장 데이터 확인',
     paste: '저장 데이터를 여기에 붙여 넣으세요',
     load: '내 게임을 이걸로 바꾸기',
     refused: (problem) => `아무것도 바꾸지 않았어요. ${problems[problem]}.`,
@@ -252,6 +253,8 @@ const words: MenuWords = {
       last: (at) => `마지막으로 내려받은 때: ${at}.`,
     },
     versus: {
+      imported: '불러올 데이터',
+      replace: '두 기록을 비교해 보세요. 불러오면 이 브라우저에 저장된 게임을 덮어써요.',
       heading: '어느 게임을 이어 갈까요?',
       about: (file) =>
         `이 브라우저와 ${file}에 서로 다른 게임이 들어 있어요. 고르지 않은 쪽은 덮어쓰게 돼요.`,

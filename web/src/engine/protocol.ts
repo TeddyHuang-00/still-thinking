@@ -69,7 +69,7 @@ export type {
 } from './pkg/engine'
 
 /** Why a save can't be opened. The engine uses the same words. */
-export type SaveProblem = 'notASave' | 'damaged' | 'tooOld' | 'tooNew'
+export type SaveProblem = 'notASave' | 'damaged' | 'tooOld' | 'tooNew' | 'unavailable'
 
 /** What tells two saves apart. */
 export interface Progress {
@@ -84,6 +84,13 @@ export interface Progress {
   at: number
 }
 
+export interface Comparison {
+  here: Progress
+  there: Progress
+}
+
+export type PreviewReply = Comparison | { problem: SaveProblem }
+
 /** How the copy of the save in a file of the player's is doing. */
 export type FileState =
   /** `problem` if the player has picked one that holds something else, or can't be used. */
@@ -92,7 +99,7 @@ export type FileState =
   | { is: 'asleep'; file: string; handle: FileSystemFileHandle }
   | { is: 'kept'; file: string; at: number }
   /** Somebody else has written there. Nothing is copied until the player decides. */
-  | { is: 'differs'; file: string; here: Progress; there: Progress }
+  | ({ is: 'differs'; file: string } & Comparison)
   /** It is gone, or can't be read or written. */
   | { is: 'lost'; file: string; problem?: SaveProblem }
 
@@ -108,6 +115,7 @@ export type Request =
   /** Discard the current save and begin again. */
   | { type: 'startOver' }
   | { type: 'export' }
+  | { type: 'preview'; text: string }
   | { type: 'import'; text: string }
   /** Copy the save to this file from now on. */
   | { type: 'link'; handle: FileSystemFileHandle }

@@ -228,6 +228,7 @@ const words: MenuWords = {
     heading: 'Dein Spielstand',
     about: 'Das Spiel speichert sich nach jedem Zug in diesem Browser.',
     copy: 'Spielstand kopieren',
+    review: 'Spielstand prüfen',
     paste: 'Hier einen Spielstand einfügen',
     load: 'Mein Spiel damit ersetzen',
     refused: (problem: SaveProblem) => `Es wurde nichts ersetzt. ${problems[problem]}.`,
@@ -257,6 +258,9 @@ const words: MenuWords = {
       last: (at) => `Zuletzt heruntergeladen: ${at}.`,
     },
     versus: {
+      imported: 'Spielstand zum Importieren',
+      replace:
+        'Vergleiche die beiden Spielstände. Beim Import wird der Spielstand in diesem Browser ersetzt.',
       heading: 'Welches Spiel geht weiter?',
       about: (file) =>
         `In diesem Browser und in ${file} stecken verschiedene Spiele. Das andere wird ersetzt.`,

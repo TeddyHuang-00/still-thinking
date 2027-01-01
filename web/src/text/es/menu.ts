@@ -237,6 +237,7 @@ const words: MenuWords = {
     heading: 'Tu partida',
     about: 'El juego se guarda solo en este navegador después de cada jugada.',
     copy: 'Copiar la partida',
+    review: 'Revisar partida',
     paste: 'Pega aquí una partida',
     load: 'Reemplazar la mía por esta',
     refused: (problem: SaveProblem) => `No se ha reemplazado nada: ${problems[problem]}.`,
@@ -266,6 +267,9 @@ const words: MenuWords = {
       last: (at) => `Última descarga: ${at}.`,
     },
     versus: {
+      imported: 'Partida para importar',
+      replace:
+        'Compara las dos partidas. Si importas la partida, sustituirá a la de este navegador.',
       heading: '¿Qué partida sigue?',
       about: (file) =>
         `Este navegador y ${file} tienen partidas distintas. La que no elijas se reemplazará.`,

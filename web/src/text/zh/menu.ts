@@ -222,6 +222,7 @@ const words: MenuWords = {
     heading: '存档',
     about: '每走一步，游戏都会自动存在这个浏览器里。',
     copy: '复制存档',
+    review: '查看存档',
     paste: '把存档粘贴到这里',
     load: '用它替换当前进度',
     refused: (problem) => `没有替换：${problems[problem]}。`,
@@ -249,6 +250,8 @@ const words: MenuWords = {
       last: (at) => `上次下载：${at}。`,
     },
     versus: {
+      imported: '要导入的存档',
+      replace: '先对比一下两份存档。导入后，这个浏览器里的进度会被覆盖。',
       heading: '接着玩哪一份？',
       about: (file) => `这个浏览器和 ${file} 里的进度不一样。没选的那份会被覆盖。`,
       here: '浏览器里的',

@@ -728,6 +728,8 @@ const places: Record<Play, string> = {
 
 /** Why a save can't be opened. */
 export const problems: Record<SaveProblem, string> = {
+  unavailable:
+    '저장 데이터 업데이트에 필요한 파일을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요',
   notASave: '이 글은 저장 데이터가 아니에요',
   damaged: '저장 데이터가 손상됐어요',
   tooOld: '저장 데이터가 너무 오래돼서 이 버전에서는 열 수 없어요',
@@ -754,6 +756,7 @@ const words: Text = {
     action: '여기서 하기',
   },
   unreadable: {
+    confirm: '이 저장 데이터 덮어쓰기',
     heading: '저장 데이터를 열지 못했어요',
     body: (problem) =>
       `${problems[problem]}. 아직 아무것도 바뀌지 않았어요. 새 게임을 시작하면 덮어쓰게 되니, 간직하고 싶다면 복사해 두세요.`,

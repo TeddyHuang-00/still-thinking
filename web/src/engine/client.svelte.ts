@@ -9,6 +9,7 @@ import type {
   FileState,
   ImportReply,
   Inactive,
+  PreviewReply,
   RecordsView,
   Request,
   SaveProblem,
@@ -160,6 +161,10 @@ class EngineClient {
     return text
   }
 
+  previewSave(text: string) {
+    return this.#ask<PreviewReply>({ type: 'preview', text })
+  }
+
   /** Replaces the current game. Resolves to the reason if it can't. */
   async importSave(text: string): Promise<SaveProblem | undefined> {
     const { problem } = await this.#ask<ImportReply>({ type: 'import', text })
@@ -265,7 +270,9 @@ class EngineClient {
     this.#worker?.postMessage(request, transfer)
   }
 
-  async #ask<Reply extends ImportReply | ExportReply>(request: Request): Promise<Reply> {
+  async #ask<Reply extends ImportReply | ExportReply | PreviewReply>(
+    request: Request,
+  ): Promise<Reply> {
     const { signal } = this.#requests
     signal.throwIfAborted()
     const { port1, port2 } = new MessageChannel()

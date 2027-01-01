@@ -3,7 +3,7 @@
  * may come back changed, for example by the same game on another computer. Then the
  * player decides which of the two goes on.
  */
-import { pack, unpack } from './pack'
+import { pack, problemOf, unpack } from './pack'
 import type { FileState, Progress, SaveProblem } from './protocol'
 import type { Storage } from './storage'
 
@@ -142,7 +142,7 @@ export class Copy {
       if (other === save) return this.#write(found)
       there = await this.#owner.look(other)
     } catch (error) {
-      const problem = (error as Error).message as SaveProblem
+      const problem = problemOf(error)
       this.#owner.tell({ is: 'lost', file: handle.name, problem })
       return problem
     }

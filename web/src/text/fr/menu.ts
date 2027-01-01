@@ -235,6 +235,7 @@ const words: MenuWords = {
     heading: 'Ta sauvegarde',
     about: 'Le jeu se sauvegarde tout seul dans ce navigateur après chaque coup.',
     copy: 'Copier la sauvegarde',
+    review: 'Vérifier la sauvegarde',
     paste: 'Colle une sauvegarde ici',
     load: 'Remplacer ma partie par celle-ci',
     refused: (problem: SaveProblem) => `Rien n’a été remplacé : ${problems[problem]}.`,
@@ -265,6 +266,9 @@ const words: MenuWords = {
       last: (at) => `Dernier téléchargement : ${at}.`,
     },
     versus: {
+      imported: 'Sauvegarde à importer',
+      replace:
+        'Compare les deux parties. Si tu importes cette sauvegarde, elle remplacera celle de ce navigateur.',
       heading: 'Quelle partie continue ?',
       about: (file) =>
         `Ce navigateur et ${file} contiennent des parties différentes. L’autre sera remplacée.`,

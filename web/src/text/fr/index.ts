@@ -773,6 +773,8 @@ const places: Record<Play, string> = {
 
 /** Why a save can't be opened. */
 export const problems: Record<SaveProblem, string> = {
+  unavailable:
+    'la mise à jour de la sauvegarde n’a pas pu se charger. Vérifie ta connexion et réessaie',
   notASave: 'ce texte n’est pas une sauvegarde',
   damaged: 'la sauvegarde est abîmée',
   tooOld: 'la sauvegarde est trop ancienne pour cette version du jeu',
@@ -806,6 +808,7 @@ const words: Text = {
     action: 'Jouer ici',
   },
   unreadable: {
+    confirm: 'Remplacer cette sauvegarde',
     heading: 'Impossible d’ouvrir ta sauvegarde',
     body: (problem) =>
       `Il semble que ${problems[problem]}. Rien n’a été modifié. Copie la sauvegarde si tu veux la garder, car une nouvelle partie la remplacera.`,

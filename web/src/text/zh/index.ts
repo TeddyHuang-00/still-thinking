@@ -685,6 +685,7 @@ const places: Record<Play, string> = {
 
 /** Why a save can't be opened. */
 export const problems: Record<SaveProblem, string> = {
+  unavailable: '存档升级所需的文件没能加载，请检查网络后重试',
   notASave: '这段文字不是存档',
   damaged: '存档已经损坏',
   tooOld: '存档太旧，这个版本读不了',
@@ -710,6 +711,7 @@ const words: Text = {
     action: '改在这里玩',
   },
   unreadable: {
+    confirm: '覆盖这份存档',
     heading: '存档打不开',
     body: (problem) =>
       `${problems[problem]}。原来的存档没有动过。新游戏会覆盖它，想留着就先复制一份。`,

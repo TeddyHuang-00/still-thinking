@@ -232,6 +232,7 @@ const words = {
     heading: 'Your save',
     about: 'The game saves itself in this browser after every move.',
     copy: 'Copy save',
+    review: 'Review save',
     paste: 'Paste a save here',
     load: 'Replace my game with this',
     refused: (problem: SaveProblem) => `Nothing was replaced: ${problems[problem]}.`,
@@ -262,6 +263,8 @@ const words = {
     },
     /** When the browser and the file disagree. */
     versus: {
+      imported: 'Imported save',
+      replace: 'Compare the two saves. Importing replaces the game in this browser.',
       heading: 'Which game goes on?',
       about: (file: string) =>
         `This browser and ${file} hold different games. The one you don’t choose is replaced.`,

@@ -220,6 +220,7 @@ const words: MenuWords = {
     heading: 'セーブデータ',
     about: '一手ごとに、このブラウザに自動で保存されます。',
     copy: 'セーブデータをコピー',
+    review: 'セーブを確認',
     paste: 'ここにセーブデータを貼り付け',
     load: 'これで上書きする',
     refused: (problem) => `上書きしませんでした。${problems[problem]}。`,
@@ -249,6 +250,8 @@ const words: MenuWords = {
       last: (at) => `前回のダウンロード：${at}。`,
     },
     versus: {
+      imported: '読み込むセーブ',
+      replace: '2つのセーブを見比べてください。読み込むと、このブラウザのセーブが上書きされます。',
       heading: 'どちらを続けますか？',
       about: (file) =>
         `このブラウザと${file}には、違うゲームが入っています。選ばなかったほうは上書きされます。`,

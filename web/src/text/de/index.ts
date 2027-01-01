@@ -768,6 +768,8 @@ const places: Record<Play, string> = {
 
 /** Why a save can't be opened. */
 export const problems: Record<SaveProblem, string> = {
+  unavailable:
+    'Die Datei zum Aktualisieren des Spielstands fehlt. Prüfe die Verbindung und versuche es noch einmal',
   notASave: 'Dieser Text ist kein Spielstand',
   damaged: 'Der Spielstand ist beschädigt',
   tooOld: 'Der Spielstand ist zu alt für diese Version des Spiels',
@@ -802,6 +804,7 @@ const words: Text = {
     action: 'Hier spielen',
   },
   unreadable: {
+    confirm: 'Diesen Spielstand ersetzen',
     heading: 'Dein Spielstand ließ sich nicht öffnen',
     body: (problem) =>
       `${problems[problem]}. Es wurde nichts verändert. Kopier den Spielstand, wenn du ihn behalten willst, denn ein neues Spiel ersetzt ihn.`,

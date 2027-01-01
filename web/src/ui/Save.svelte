@@ -1,11 +1,12 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
-  import type { SaveProblem } from '../engine/protocol'
+  import type { Comparison, SaveProblem } from '../engine/protocol'
   import { text } from '../text'
   import { menuWords } from '../text/menu'
   import { clock, moment } from '../text/format'
   import Button from './Button.svelte'
   import CopyButton from './CopyButton.svelte'
+  import Versus from './Versus.svelte'
   import { allow, canLink, choose, create, download, downloaded } from './file'
 
   interface Props {
@@ -22,6 +23,9 @@
   let pasted = $state('')
   let problem = $state<SaveProblem>()
   let confirming = $state(false)
+  let busy = $state(false)
+  let preview = $state<Comparison>()
+  let picker = $state<HTMLInputElement>()
   let fetched = $state(downloaded())
 
   async function fetch() {
@@ -29,19 +33,39 @@
     fetched = downloaded()
   }
 
+  async function review(file?: File) {
+    if (busy) return
+    busy = true
+    confirming = false
+    problem = undefined
+    try {
+      if (file) pasted = await file.text()
+      const reply = await engine.previewSave(pasted)
+      if ('problem' in reply) problem = reply.problem
+      else preview = reply
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) problem = 'notASave'
+    } finally {
+      busy = false
+    }
+  }
+
   async function load() {
+    busy = true
     try {
       problem = await engine.importSave(pasted)
       if (!problem) ondone()
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
+    } finally {
+      busy = false
     }
   }
 
-  async function read(event: Event & { currentTarget: HTMLInputElement }) {
-    pasted = (await event.currentTarget.files?.[0]?.text()) ?? ''
-    problem = undefined
-    if (pasted) await load()
+  function read(event: Event & { currentTarget: HTMLInputElement }) {
+    const file = event.currentTarget.files?.[0]
+    event.currentTarget.value = ''
+    if (file) void review(file)
   }
 
   function startOver() {
@@ -64,10 +88,8 @@
         <Button onclick={choose}>{words.file.choose}</Button>
       {:else}
         <Button solid onclick={fetch}>{words.file.download}</Button>
-        <label class="open">
-          <input class="visually-hidden" type="file" accept=".txt,text/plain" onchange={read} />
-          {words.file.open}
-        </label>
+        <input hidden bind:this={picker} type="file" accept=".txt,text/plain" onchange={read} />
+        <Button disabled={busy} onclick={() => picker?.click()}>{words.file.open}</Button>
       {/if}
     </div>
     {#if !canLink()}
@@ -106,13 +128,18 @@
   {#if confirming}
     <Button onclick={startOver}>{words.confirm}</Button>
   {:else}
-    <Button onclick={() => (confirming = true)}>{words.startOver}</Button>
+    <Button disabled={busy} onclick={() => (confirming = true)}>{words.startOver}</Button>
   {/if}
 </div>
+
+{#if preview}
+  <Versus state={{ ...preview, accept: load }} onclose={() => (preview = undefined)} />
+{/if}
 
 <label for="pasted-save">{words.paste}</label>
 <textarea
   id="pasted-save"
+  disabled={busy}
   rows="3"
   spellcheck="false"
   autocapitalize="none"
@@ -121,7 +148,9 @@
   oninput={() => (problem = undefined)}></textarea>
 <p id="save-problem" class="problem" role="alert">{problem ? words.refused(problem) : ''}</p>
 <div class="row">
-  <Button onclick={load} disabled={pasted.trim() === ''}>{words.load}</Button>
+  <Button onclick={() => review()} disabled={busy || pasted.trim() === ''}>
+    {busy ? text.loading : words.review}
+  </Button>
 </div>
 
 <style>
@@ -151,25 +180,6 @@
   label {
     margin-top: 0.25rem;
     font-weight: 600;
-  }
-
-  /* A field for files that looks like the buttons beside it. */
-  .open {
-    display: grid;
-    place-items: center;
-    min-height: 2.75rem;
-    margin: 0;
-    padding: 0.4rem 1rem;
-    border: calc(var(--line-width) * 1.5) solid var(--outline);
-    border-radius: var(--radius);
-    line-height: 1.2;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-
-  .open:has(:focus-visible) {
-    outline: 3px solid var(--text);
-    outline-offset: 2px;
   }
 
   textarea {

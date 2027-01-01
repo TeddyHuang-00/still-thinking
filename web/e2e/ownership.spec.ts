@@ -16,7 +16,7 @@ async function waiting(owner: Page) {
 /** A locked tab may still offer preferences, but it has no game to copy or replace. */
 async function noSaveActions(page: Page) {
   const actions = page.getByRole('button', {
-    name: /^(Copy save|Start over…|Erase everything and start over|Replace my game with this|Keep a copy in a file|Use a file I have|Download a copy)$/,
+    name: /^(Copy save|Start over…|Erase everything and start over|Review save|Open a copy…|Replace my game with this|Keep a copy in a file|Use a file I have|Download a copy)$/,
     disabled: false,
   })
   await expect(actions).toHaveCount(0)

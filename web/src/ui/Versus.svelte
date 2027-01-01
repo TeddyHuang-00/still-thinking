@@ -1,19 +1,20 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
-  import type { FileState, Progress } from '../engine/protocol'
+  import type { Comparison, Progress } from '../engine/protocol'
   import { menuWords } from '../text/menu'
   import { count, duration, moment } from '../text/format'
   import Button from './Button.svelte'
   import Dialog from './Dialog.svelte'
 
   interface Props {
-    state: Extract<FileState, { is: 'differs' }>
+    state: Comparison & ({ file: string } | { accept: () => void })
     onclose: () => void
   }
 
   let { state, onclose }: Props = $props()
 
   const words = $derived(menuWords.save.versus)
+  const manual = $derived('accept' in state)
   const sides = ['here', 'there'] as const
 
   /** What sets the two apart. Tells nothing that the player hasn't come across. */
@@ -48,11 +49,13 @@
 
 <Dialog heading={words.heading} {onclose} size="wide" long>
   {#snippet children(close)}
-    <p>{words.about(state.file)}</p>
+    <p>{'file' in state ? words.about(state.file) : words.replace}</p>
     <div class="sides">
       {#each sides as side (side)}
         <section aria-labelledby="versus-{side}">
-          <h3 id="versus-{side}">{side === 'here' ? words.here : words.there}</h3>
+          <h3 id="versus-{side}">
+            {side === 'here' ? words.here : manual ? words.imported : words.there}
+          </h3>
           <dl>
             {#each rows as { of, name, write } (of)}
               {const other = $derived(state[side === 'here' ? 'there' : 'here'])}
@@ -63,13 +66,18 @@
             {/each}
           </dl>
           <Button
-            solid={ahead === side}
+            solid={manual ? side === 'here' : ahead === side}
             onclick={() => {
-              engine.settle(side)
+              if ('file' in state) engine.settle(side)
+              else if (side === 'there') state.accept()
               close()
             }}
           >
-            {words.keep}
+            {manual
+              ? side === 'here'
+                ? menuWords.save.file.later
+                : menuWords.save.load
+              : words.keep}
           </Button>
         </section>
       {/each}

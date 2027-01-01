@@ -740,6 +740,8 @@ const places: Record<Play, string> = {
 
 /** Why a save can't be opened. */
 export const problems: Record<SaveProblem, string> = {
+  unavailable:
+    'セーブの更新に必要なファイルを読み込めませんでした。接続を確認してもう一度お試しください',
   notASave: 'この文字列はセーブデータではありません',
   damaged: 'セーブデータが壊れています',
   tooOld: 'セーブデータが古すぎて、このバージョンでは開けません',
@@ -766,6 +768,7 @@ const words: Text = {
     action: 'こちらで遊ぶ',
   },
   unreadable: {
+    confirm: 'このセーブを上書きする',
     heading: 'セーブデータを開けませんでした',
     body: (problem) =>
       `${problems[problem]}。まだ何も変えていません。新しいゲームを始めると上書きされるので、残したいときはコピーしておいてください。`,

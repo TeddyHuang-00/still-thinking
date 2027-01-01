@@ -5,12 +5,13 @@
  * other's progress. A Web Lock decides which.
  */
 import { Copy } from './copy'
-import { pack, unpack } from './pack'
+import { pack, problemOf, unpack } from './pack'
 import type {
   Action,
   ExportReply,
   ImportReply,
   Inactive,
+  PreviewReply,
   Progress,
   Request,
   SaveProblem,
@@ -76,8 +77,6 @@ async function load(text: string): Promise<Engine> {
   }
   return Engine.load(current)
 }
-
-const problemOf = (error: unknown) => messageOf(error) as SaveProblem
 
 function use(next: Engine) {
   engine?.free()
@@ -181,9 +180,11 @@ function progressOf(game: Engine): Progress {
 
 async function look(save: string): Promise<Progress> {
   const other = await load(save)
-  const progress = progressOf(other)
-  other.free()
-  return progress
+  try {
+    return progressOf(other)
+  } finally {
+    other.free()
+  }
 }
 
 function watchFile(storage: Storage, signal: AbortSignal) {
@@ -293,6 +294,17 @@ function claim(options: LockOptions) {
   })
 }
 
+async function preview(text: string, signal: AbortSignal): Promise<PreviewReply | Inactive> {
+  const here = engine
+  try {
+    const there = await look(await unpack(text))
+    if (signal.aborted || !here || here !== engine) return inactive
+    return { here: progressOf(here), there }
+  } catch (error) {
+    return { problem: problemOf(error) }
+  }
+}
+
 async function importSave(text: string, signal: AbortSignal): Promise<ImportReply | Inactive> {
   const before = engine
   try {
@@ -305,7 +317,6 @@ async function importSave(text: string, signal: AbortSignal): Promise<ImportRepl
     copy?.doubt()
     return {}
   } catch (error) {
-    if (error instanceof Unreachable) throw error
     return { problem: problemOf(error) }
   }
 }
@@ -364,6 +375,9 @@ function handle({ data, ports }: MessageEvent<Request>) {
       pack(engine!.save()).then((text) =>
         ports[0]?.postMessage(signal.aborted ? inactive : ({ text } satisfies ExportReply)),
       )
+      break
+    case 'preview':
+      preview(data.text, signal).then((reply) => ports[0]?.postMessage(reply))
       break
     case 'import':
       importSave(data.text, signal).then((reply) => ports[0]?.postMessage(reply))
