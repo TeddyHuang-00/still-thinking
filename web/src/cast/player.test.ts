@@ -103,6 +103,35 @@ describe.each(hostIds)('%s', (id) => {
     puppet.free()
   })
 
+  test('turns a sleeve over together with the hand', () => {
+    const { size, tiles } = sheets[`./art/${id}/sheets.json`]!.host
+    const { hands } = rigOf(id).arms
+    const puppet = wake(id)
+    /** How well the best visible corner of a piece can be seen */
+    const seen = (piece: string) => {
+      const [left, top, width, height] = tiles[piece]!
+      const texture = new Float32Array(memory.buffer, puppet.texture, 2 * puppet.firstProp)
+      const vertices = new Float32Array(memory.buffer, puppet.vertices, 3 * puppet.firstProp)
+      let most = 0
+      for (let at = 0; at < puppet.firstProp; at++) {
+        const [u, v] = [texture[2 * at]! * size[0]!, texture[2 * at + 1]! * size[1]!]
+        const inside = u >= left! && u <= left! + width! && v >= top! && v <= top! + height!
+        if (inside) most = Math.max(most, vertices[3 * at + 2]!)
+      }
+      return most
+    }
+    expect(tiles.innerSleeve!.slice(2)).toEqual(tiles.forearm!.slice(2))
+    for (const cue of [undefined, ...(Object.keys(actingOf(id).cues) as Cue[])]) {
+      puppet.pose('smile', cue)
+      const shown = (Object.keys(hands) as (keyof typeof hands)[]).filter(
+        (name) => seen(name) > 0.5,
+      )
+      const inside = shown.some((name) => hands[name].inside)
+      expect(seen('innerSleeve'), `${cue}: ${shown}`).toBeCloseTo(inside ? 1 : 0)
+    }
+    puppet.free()
+  })
+
   test.each([0.3, 0.38, 0.56])('fills a picture that is %d times as wide as high', (aspect) => {
     const { size, tiles } = sheets[`./art/${id}/sheets.json`]!.host
     const [x0, y0, width, height] = tiles.bodice!
