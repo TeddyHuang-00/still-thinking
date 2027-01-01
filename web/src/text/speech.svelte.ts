@@ -129,11 +129,11 @@ class Speech {
   /** The page is drawn afresh when it changes, because numbers change as well. */
   language = $state<Language>('en')
   plain = $state(false)
-  readonly #needed = new Set<Part>(['text'])
+  /** Parts in use on the page, including those requested at startup. */
+  readonly #inUse = new Set<Part>(['text'])
   #active: Voice = { language: 'en', plain: false }
   #wanted = this.#active
   #opening?: Promise<void>
-  readonly #ready = new Set<Part>()
   failed = $state(false)
 
   /**
@@ -153,6 +153,8 @@ class Speech {
       } catch {
         // The built-in English text is still active. The theme can fetch its
         // English dictionaries or fall back to the default look.
+        this.#inUse.clear()
+        this.#inUse.add('text')
         document.documentElement.lang = 'en'
       }
     })
@@ -182,14 +184,19 @@ class Speech {
 
   /** Fetches the words of a part. */
   async need(part: Part) {
-    this.#needed.add(part)
-    if (this.#opening) await this.#opening
-    if (this.#ready.has(part)) return
-    const voice = this.#active
-    const put = await parts[part](voice)
-    if (voice !== this.#active) return
-    put()
-    this.#ready.add(part)
+    if (this.#opening) {
+      this.#inUse.add(part)
+      await this.#opening
+    }
+    // A failed download is no reason to require this dictionary on the next
+    // language change. If the language changed first, fetch the new one.
+    while (!this.#inUse.has(part)) {
+      const voice = this.#active
+      const put = await parts[part](voice)
+      if (voice !== this.#active) continue
+      put()
+      this.#inUse.add(part)
+    }
   }
 
   /** Commit one complete voice, even if the player opened a new panel in the meantime. */
@@ -197,8 +204,8 @@ class Speech {
     const voice = (this.#wanted = { ...this.#wanted, ...change })
     const all: (() => void)[] = []
     try {
-      while (all.length < this.#needed.size) {
-        const missing = [...this.#needed].slice(all.length)
+      while (all.length < this.#inUse.size) {
+        const missing = [...this.#inUse].slice(all.length)
         all.push(...(await Promise.all(missing.map((part) => parts[part](voice)))))
         if (voice !== this.#wanted) return false
       }
@@ -214,7 +221,6 @@ class Speech {
     }
     this.#active = voice
     for (const put of all) put()
-    for (const part of this.#needed) this.#ready.add(part)
     const tag = tagOf(voice.language)
     setLanguage(tag, text.style)
     document.documentElement.lang = tag

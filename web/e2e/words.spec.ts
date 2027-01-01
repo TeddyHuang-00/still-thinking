@@ -120,6 +120,21 @@ test('other themes keep their words', async ({ page }) => {
   await expect(page.getByRole('switch', { name: 'Plain words' })).toBeChecked()
 })
 
+test('a missing story in a theme that never opened cannot block a language change', async ({
+  page,
+}) => {
+  await open(page)
+  await page.route(/\/assets\/tale-[^/]+\.js$/, (route) => route.abort())
+  await openMenu(page, 'Look')
+  await page.getByRole('radio', { name: 'Visual novel' }).check({ force: true })
+  await expect(page.getByText('The theme didn’t arrive.')).toBeVisible()
+  await page.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('button', { name: 'Language', exact: true }).click()
+  await page.getByRole('button', { name: 'Français' }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'book')
+})
+
 test('a language that fails to load leaves the previous choice intact', async ({
   page,
   browserName,
