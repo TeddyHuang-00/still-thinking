@@ -1,13 +1,14 @@
 /** Everything that has a place here, in the one tree that all commands and panes go by. */
 import { engine } from '../engine/client.svelte'
+import { numberOf } from '../engine/number'
 import { text } from '../text'
+import { howTo } from '../ui/keys'
 import { shellWords as say } from '../text/shell'
 import type { PageLink } from '../themes/types'
 import type { PageId } from '../engine/games'
 import { find, plain } from './choose'
 import { folderOf, folders, HOME } from './folders'
 import { line, refuse, type Piece } from './reply'
-import { numberOf } from './typist'
 import { reports } from './weather'
 
 export const README = 'readme.txt'
@@ -64,7 +65,7 @@ function ofPage(page: PageId): Node[] {
   const path = folderOf(page)
   const number = numberOf(engine.view, page)
   const rules = file(`${path}/${RULES}`, say.files.readable, () => [
-    line(text.howTo[page].cards.join('\n')),
+    line(howTo(page).cards.join('\n')),
   ])
   if (number === undefined) return [rules]
   const board = text.place(page, number)

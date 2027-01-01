@@ -207,10 +207,10 @@ test('skills are learnt, switched and used', async ({ page }) => {
 test('what is behind the locks is only found by those who look around', async ({ page }) => {
   await start(page, 'terminal', locked({ cracked: 3 }))
   const file = (name: RegExp) => output(page).getByRole('button', { name })
-  await type(page, 'ls', 'ls ..')
+  await type(page, 'ls', 'ls ~', 'ls ~/..')
   await expect(file(/^guest\//)).toBeVisible()
   await expect(output(page)).not.toContainText('weather')
-  await type(page, 'cd ../guest', 'ls')
+  await type(page, 'cd ~guest', 'ls')
   await file(/^weather\//).click()
   await expect(file(/^\d{4}\.txt/)).toHaveCount(3)
   await file(/^0001\.txt/).click()
@@ -225,7 +225,7 @@ test('what is behind the locks is only found by those who look around', async ({
 test('there is no such folder before the first lock is open', async ({ page }) => {
   await start(page, 'terminal', locked({ cracked: 0 }))
   await type(page, 'ls /home/guest', 'cat ~guest/weather/0001.txt')
-  await expect(output(page)).toContainText('Nothing here.')
+  await expect(output(page)).toContainText('Empty.')
   await expect(output(page)).toContainText('~guest/weather/0001.txt: no such file.')
 })
 
@@ -327,7 +327,7 @@ test('every path is a real one', async ({ page }) => {
   await expect(listed('readme.txt')).toBeVisible()
   // The board stays on the desk, and can be played from everywhere.
   await expect(page.getByRole('heading', { name: 'Quarry' })).toBeVisible()
-  await type(page, 'cd ../guest', 'ls')
+  await type(page, 'cd ~guest', 'ls')
   await expect(place).toHaveText('/home/guest')
   await expect(listed('2048/')).toHaveCount(0)
   await type(page, 'cat ~/mines/rules.txt')
@@ -372,7 +372,7 @@ test('no command overlooks what it has no use for', async ({ page }) => {
     const names = code.join('').match(/(?<=\b(name: |says\(|shrugs\(|press\()')\w+/g)!
     return [...new Set(names)].filter((name) => !talkative.test(name))
   }
-  await start(page)
+  await start(page, 'terminal', locked({ cracked: 3 }))
   const last = output(page).locator('.entry').last()
   const refuses = async (line: string) => {
     await prompt(page).fill(line)
@@ -392,6 +392,9 @@ test('no command overlooks what it has no use for', async ({ page }) => {
     'pipes',
     'nonogram',
     'arrows',
+    'password',
+    'reversi',
+    'life',
   ]) {
     await type(page, `cd ${folder}`)
     for (const name of named('boards')) await refuses(`${name} c4 banana split`)

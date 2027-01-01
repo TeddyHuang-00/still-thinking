@@ -22,6 +22,7 @@ import { shellWords as say } from '../text/shell'
 import { cellAt, cellName, cellsAt, columnAt } from './cells'
 import { choose, find, plain } from './choose'
 import { folders } from './folders'
+import { turned } from './obey'
 import { line, refuse, rows, type Command, type Reply } from './reply'
 
 /** For those who mean it. */
@@ -677,6 +678,7 @@ function password(): Command[] {
         .join(' '),
       about: say.about.try,
       known: () => !view.prize,
+      follows: 'anything',
       complete: (before) => Object.keys(named).filter((name) => !before.includes(name)),
       run: (all) => {
         settled()
@@ -703,6 +705,7 @@ function password(): Command[] {
       takes: `1 ${folders[view.choices[0]!]}`,
       about: say.about.put,
       known: () => !view.prize && !view.won,
+      follows: 2,
       complete: (words) =>
         words.length === 0 ? view.slots.map((_, at) => `${at + 1}`) : Object.keys(named),
       run: ([place, word]) => {
@@ -735,6 +738,7 @@ function password(): Command[] {
       also: ['new'],
       about: say.about.next,
       known: () => view.prize !== null,
+      flags: FORCE,
       run: () => (view.prize ? engine.act({ password: 'next' }) : refuse(say.notYet)),
     },
     switched(
@@ -759,10 +763,11 @@ const switched = (
   also,
   about,
   known: () => on !== null,
+  follows: 1,
   complete: () => ['on', 'off'],
   run: ([word]) => {
-    if (on === null) refuse(say.notYet)
-    const next = word === undefined ? !on : word === 'on'
+    if (on === null) return refuse(say.notYet)
+    const next = turned(word, on)
     turn(next)
     return next ? say.on : say.off
   },
@@ -778,6 +783,7 @@ function reversi(): Command[] {
       takes: view.moves[0] ? cellName(view.moves[0].cell, view.width) : 'c4',
       about: say.about.disc,
       known: () => view.turn !== null,
+      follows: 1,
       complete: () => view.moves.map(({ cell }) => cellName(cell, view.width)),
       run: ([word]) => {
         if (!view.turn) refuse(say.over)
@@ -794,6 +800,7 @@ function reversi(): Command[] {
       also: ['next'],
       about: say.about.new,
       known: () => view.turn === null,
+      flags: FORCE,
       run: () => (view.turn ? refuse(say.notYet) : engine.act({ reversi: 'next' })),
     },
     {
@@ -822,6 +829,7 @@ function life(): Command[] {
       also: ['put', 'cell'],
       takes: `f6 ${folders[view.games[0] ?? 'mines']}`,
       about: say.about.plant,
+      follows: 'anything',
       complete: (words) => (words.length > 0 ? Object.keys(named) : []),
       run: (words) => {
         const last = words.at(-1) ?? ''
@@ -852,7 +860,7 @@ function life(): Command[] {
       name: 'stop',
       about: say.about.stop,
       known: () => view.step !== null,
-      run: () => play('stop'),
+      run: () => (view.step === null ? refuse(say.notYet) : play('stop')),
     },
     { name: 'weed', about: say.about.weed, run: () => play('clear') },
     {
