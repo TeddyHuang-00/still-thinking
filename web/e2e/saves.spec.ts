@@ -50,6 +50,15 @@ async function paste(page: Page, save: string) {
   await page.getByRole('button', { name: 'Review save' }).click()
 }
 
+test('unlocking an old desk again leaves the current game in focus', async ({ page }) => {
+  await open(page, '/', { save: busyGame() })
+  await go(page, '2048')
+  await loadSave(page, almostSolved())
+  await expect(page.locator('main h2').first()).toContainText('Minesweeper')
+  await loadSave(page, busyGame())
+  await expect(page.locator('nav [aria-current]')).toHaveAccessibleName('Minesweeper')
+})
+
 test('a copied save can be loaded in another browser', async ({ page, stranger, browserName }) => {
   // Without a window, Chromium needs to be told that copying is fine.
   if (browserName === 'chromium') await page.context().grantPermissions(['clipboard-write'])

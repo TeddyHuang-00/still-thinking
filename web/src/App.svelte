@@ -80,7 +80,10 @@
 
   // The game comes back to the same page after a reload.
   $effect(() => {
-    if (phase.name === 'playing' && appearance.theme) session.set(PLACE_KEY, page)
+    if (phase.name !== 'playing' || !appearance.theme) return
+    // Forget a desk once it closes. Unlocking it again must not pull focus from a new board.
+    chosen = page
+    session.set(PLACE_KEY, page)
   })
 
   const agents = $derived.by(() => {
