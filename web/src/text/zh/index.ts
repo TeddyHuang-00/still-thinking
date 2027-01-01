@@ -366,7 +366,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesTurn: {
     name: '全双工',
     effect: () => '水管也能往左转',
-    tip: '右键点击或长按，水管就往左转。',
+    tip: '右键或长按会朝选定方向的反方向转。快捷键始终向左转。',
   },
   pipesSnug: {
     name: '即插即用',
@@ -395,7 +395,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesPatch: {
     name: '补丁',
     effect: (_, next) => `允许 ${next} 格没有水`,
-    tip: '还差一两格没通水，也算完工。',
+    tip: '每个补丁允许多一格不通水。剩余格数已经扣掉了这部分。',
   },
   pipesRubber: {
     name: '转接头',
@@ -959,7 +959,7 @@ const words: Text = {
       about: '吃到东西后，只要蛇尾有路可走，头尾就会对调。前方没几步路时会自动暂停。',
     },
     sudoku: { name: '需求又加了', about: '两条对角线上，每个数字也只出现一次。' },
-    pipes: { name: '本地回环', about: '水管从左边出去，从右边回来。' },
+    pipes: { name: '本地回环', about: '左右两边相通，上下两边仍是尽头。' },
     nonogram: { name: '数据缺失', about: '有些行和列看不到数字。' },
     arrows: { name: '死锁', about: '有些箭头两两绑在一起，要走一起走。' },
   },

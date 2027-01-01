@@ -414,7 +414,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesTurn: {
     name: 'Vollduplex',
     effect: () => 'Kacheln drehen sich auch nach links',
-    tip: 'Rechtsklick oder lang drücken dreht eine Kachel nach links.',
+    tip: 'Rechtsklick oder langes Drücken kehrt die gewählte Richtung um. Das Tastenkürzel dreht immer nach links.',
   },
   pipesSnug: {
     name: 'Plug and Play',
@@ -444,7 +444,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Patches',
     effect: (_, next) =>
       next === 1 ? 'Eine Kachel darf trocken bleiben' : `${next} Kacheln dürfen trocken bleiben`,
-    tip: 'Ein Feld ist fertig, auch wenn noch eine oder zwei Kacheln trocken sind.',
+    tip: 'Pro Patch darf eine weitere Kachel trocken bleiben. Der Zähler rechnet das schon ein.',
   },
   pipesRubber: {
     name: 'Adapter',
@@ -1072,7 +1072,10 @@ const words: Text = {
       name: 'Neue Anforderungen',
       about: 'Auch in beiden Diagonalen steht jede Ziffer einmal.',
     },
-    pipes: { name: 'Loopback', about: 'Rohre gehen links hinaus und kommen rechts wieder herein.' },
+    pipes: {
+      name: 'Loopback',
+      about: 'Der linke und der rechte Rand sind verbunden. Oben und unten ist weiter Schluss.',
+    },
     nonogram: {
       name: 'Fehlende Daten',
       about: 'Manche Zeilen und Spalten verraten ihre Zahlen nicht.',

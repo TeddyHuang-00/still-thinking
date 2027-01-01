@@ -697,9 +697,9 @@ const words: Later = {
     },
     pipes: {
       cards: [
-        'Tourne les pièces jusqu’à ce que l’eau les atteigne toutes.',
-        'Aucun tuyau ne sort de la grille : les bords sont un bon début.',
-        'Moins de tours, meilleure paie.',
+        'Tourne les tuiles pour amener l’eau de la source à chaque tuile.',
+        'Raccorde les tuyaux. Commence en haut ou en bas, là où les tuyaux ne peuvent pas sortir.',
+        'Moins tu tournes, plus tu gagnes.',
       ],
       mouse: [['Clic', 'tourner une pièce']],
       keys: [

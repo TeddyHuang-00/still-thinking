@@ -419,7 +419,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesTurn: {
     name: 'Full duplex',
     effect: () => 'Les pièces tournent aussi à gauche',
-    tip: 'Clic droit ou appui long sur une pièce pour la tourner à gauche.',
+    tip: 'Un clic droit ou un appui long inverse le sens choisi. Le raccourci tourne toujours à gauche.',
   },
   pipesSnug: {
     name: 'Plug and play',
@@ -449,7 +449,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Rustines',
     effect: (_, next) =>
       next === 1 ? 'Une pièce peut rester à sec' : `${next} pièces peuvent rester à sec`,
-    tip: 'Une grille est finie même s’il reste une pièce ou deux à sec.',
+    tip: 'Chaque rustine permet de laisser une tuile de plus au sec. Le compteur en tient déjà compte.',
   },
   pipesRubber: {
     name: 'Adaptateur',
@@ -1083,7 +1083,10 @@ const words: Text = {
       name: 'Nouvelles exigences',
       about: 'Les deux diagonales aussi contiennent chaque chiffre une fois.',
     },
-    pipes: { name: 'Loopback', about: 'Les tuyaux sortent à gauche et reviennent par la droite.' },
+    pipes: {
+      name: 'Loopback',
+      about: 'Les bords gauche et droit communiquent. En haut et en bas, ça s’arrête toujours là.',
+    },
     nonogram: {
       name: 'Données manquantes',
       about: 'Certaines lignes et colonnes ne donnent pas leur indice.',

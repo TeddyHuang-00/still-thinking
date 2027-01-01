@@ -7,16 +7,17 @@
   import { Hold } from '../hold'
   import { between, met, sides, type Ends } from './turns'
 
+  export type Tool = 'right' | 'left' | 'rubber'
+
   interface Props {
     view: PipesView
     /** Whether the left and right edges touch. Then each shows what lies beyond it. */
     wraps: boolean
-    /** Does whatever the chosen tool does, or the opposite. */
-    onmove: (cell: number, opposite: boolean) => void
-    onleft: (cell: number) => void
+    tool: Tool
+    onmove: (cell: number, used: Tool) => void
   }
 
-  let { view, wraps, onmove, onleft }: Props = $props()
+  let { view, wraps, tool, onmove }: Props = $props()
 
   /** Milliseconds for the water to get one tile further, and for a wave of turns. */
   const WATER = 26
@@ -93,12 +94,14 @@
 
   let grid: HTMLElement
 
-  function move(cell: number, opposite: boolean, left = false) {
+  const opposite = $derived(tool === 'left' ? 'right' : 'left')
+
+  function move(cell: number, used: Tool) {
     cursor = cell
+    if (view.done || loose.has(cell)) return
     touched = cell
-    leftward = opposite || left
-    if (left) onleft(cell)
-    else onmove(cell, opposite)
+    leftward = used === 'left'
+    onmove(cell, used)
   }
 
   function cellAt(event: Event): number | undefined {
@@ -115,19 +118,19 @@
     touch = event.pointerType !== 'mouse'
     hold.reset()
     if (cell === undefined || !touch || !event.isPrimary || !view.bothWays) return
-    hold.begin(event, () => move(cell, true))
+    hold.begin(event, () => move(cell, opposite))
   }
 
   function onclick(event: MouseEvent) {
     const cell = cellAt(event)
     // Clicks made with the keyboard have no click count.
-    if (cell !== undefined && !(hold.done && event.detail > 0)) move(cell, false)
+    if (cell !== undefined && !(hold.done && event.detail > 0)) move(cell, tool)
   }
 
   function oncontextmenu(event: MouseEvent) {
     event.preventDefault()
     const cell = cellAt(event)
-    if (cell !== undefined && !touch && view.bothWays) move(cell, true)
+    if (cell !== undefined && !touch && view.bothWays) move(cell, opposite)
   }
 
   function onkeydown(event: KeyboardEvent) {
@@ -147,7 +150,7 @@
       cursor = target
       grid.querySelector<HTMLElement>(`[data-cell="${target}"]`)?.focus()
     } else if (event.key.toLowerCase() === toolKeys.pipesTurn && view.bothWays) {
-      move(current, false, true)
+      move(current, 'left')
     }
   }
 </script>

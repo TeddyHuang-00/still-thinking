@@ -13,7 +13,7 @@
   import { shortcut, toolKeys } from '../../ui/keys'
   import Main from '../../ui/Main.svelte'
   import { botNotes } from '../../ui/notes'
-  import Board from './Board.svelte'
+  import Board, { type Tool } from './Board.svelte'
   import Lesson from './Lesson.svelte'
 
   const view = $derived(engine.pipes!)
@@ -36,7 +36,6 @@
     ) as Record<PipesSize, string>,
   )
 
-  type Tool = 'right' | 'left' | 'rubber'
   let wish = $state<Tool>('right')
   const tools = $derived({
     right: words.tools.right,
@@ -49,12 +48,13 @@
     engine.act({ pipes: move })
   }
 
-  function move(cell: number, opposite: boolean) {
-    if (tool === 'rubber' && !opposite) {
+  function move(cell: number, used: Tool) {
+    if (wanted) return
+    if (used === 'rubber') {
       wish = 'right'
       play({ loosen: { cell } })
     } else {
-      play({ turn: { cell, left: (tool === 'left') !== opposite } })
+      play({ turn: { cell, left: used === 'left' } })
     }
   }
 
@@ -63,6 +63,7 @@
 
   function start(size: PipesSize) {
     wanted = undefined
+    if (wish === 'rubber') wish = 'right'
     play({ new: { size } })
   }
 
@@ -92,12 +93,7 @@
 
 <Desk game="pipes" number={view.number} {status} {chips}>
   {#snippet surface()}
-    <Board
-      {view}
-      wraps={engine.isTwisted('pipes')}
-      onmove={move}
-      onleft={(cell) => play({ turn: { cell, left: true } })}
-    />
+    <Board {view} wraps={engine.isTwisted('pipes')} {tool} onmove={move} />
     {#if view.done}
       <div class="stamp"><Stamp text={words.stamp} /></div>
     {/if}

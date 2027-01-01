@@ -670,9 +670,9 @@ const words: Later = {
     },
     pipes: {
       cards: [
-        'Dreh die Kacheln, bis das Wasser alle erreicht.',
-        'Kein Rohr führt aus dem Feld heraus, der Rand ist also ein guter Anfang.',
-        'Je weniger Drehungen, desto mehr springt heraus.',
+        'Dreh die Kacheln, bis das Wasser von der Quelle zu allen Kacheln fließt.',
+        'Verbinde die Rohrenden. Oben und unten führen keine Rohre vom Brett. Fang dort an.',
+        'Weniger Drehungen bringen mehr ein.',
       ],
       mouse: [['Klick', 'eine Kachel drehen']],
       keys: [

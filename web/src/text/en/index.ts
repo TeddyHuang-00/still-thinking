@@ -413,7 +413,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesTurn: {
     name: 'Full duplex',
     effect: () => 'Tiles turn left as well',
-    tip: 'Right-click or hold a tile to turn it left.',
+    tip: 'Right-click or hold to reverse your chosen direction. The shortcut always turns left.',
   },
   pipesSnug: {
     name: 'Plug and play',
@@ -442,7 +442,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesPatch: {
     name: 'Patches',
     effect: (_, next) => (next === 1 ? 'One tile may stay dry' : `${next} tiles may stay dry`),
-    tip: 'A board is done although a tile or two are still dry.',
+    tip: 'Each patch lets you finish with one more dry tile. The counter already allows for them.',
   },
   pipesRubber: {
     name: 'Adapter',
@@ -1087,7 +1087,10 @@ const words = {
         'After eating, the snake swaps ends if the tail has a way out. Watch for a pause if the path ahead is short.',
     },
     sudoku: { name: 'Scope creep', about: 'Both diagonals hold every digit once, too.' },
-    pipes: { name: 'Loopback', about: 'Pipes leave on the left and come back on the right.' },
+    pipes: {
+      name: 'Loopback',
+      about: 'Pipes wrap from left to right and back again. The top and bottom stay put.',
+    },
     nonogram: { name: 'Missing data', about: 'Some rows and columns don’t tell their clue.' },
     arrows: { name: 'Deadlock', about: 'Some arrows are tied in pairs and only leave together.' },
   } satisfies Record<GameId, { name: string; about: string }>,

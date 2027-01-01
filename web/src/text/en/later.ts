@@ -657,9 +657,9 @@ const words = {
     },
     pipes: {
       cards: [
-        'Turn the tiles until water reaches them all.',
-        'No pipe leads off the board, so the edges are a good start.',
-        'The fewer the turns, the better the pay.',
+        'Turn tiles to carry water from the source to every tile.',
+        'Join matching ends. Start at the top or bottom, where pipes have nowhere else to go.',
+        'Finish in fewer turns for a bigger payout.',
       ],
       mouse: [['Click', 'turn a tile']],
       keys: [

@@ -395,7 +395,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesTurn: {
     name: '전이중 통신',
     effect: () => '타일을 왼쪽으로도 돌려요',
-    tip: '오른쪽 클릭이나 길게 누르기로 왼쪽으로 돌려요.',
+    tip: '오른쪽 클릭이나 길게 누르기는 선택한 방향과 반대로 돌려요. 단축키는 항상 왼쪽이에요.',
   },
   pipesSnug: {
     name: '플러그 앤 플레이',
@@ -420,7 +420,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesPatch: {
     name: '패치',
     effect: (_, next) => `타일 ${next}개까지는 말라 있어도 돼요`,
-    tip: '타일 한두 개가 아직 말라 있어도 판이 끝나요.',
+    tip: '패치 하나당 물이 안 닿는 칸 하나를 더 허용해요. 남은 칸 수에 이미 반영돼 있어요.',
   },
   pipesRubber: {
     name: '어댑터',
@@ -998,7 +998,10 @@ const words: Text = {
         '먹이를 먹으면 꼬리에 탈출구가 있는 한 머리와 꼬리가 뒤바뀌어요. 바로 앞이 막혀 있으면 잠시 멈춰요.',
     },
     sudoku: { name: '요구 사항 추가', about: '두 대각선에도 모든 숫자가 한 번씩 들어가요.' },
-    pipes: { name: '루프백', about: '왼쪽으로 나간 파이프가 오른쪽으로 돌아와요.' },
+    pipes: {
+      name: '루프백',
+      about: '왼쪽 끝과 오른쪽 끝이 이어져요. 위아래는 여전히 막혀 있어요.',
+    },
     nonogram: { name: '누락된 데이터', about: '몇몇 줄은 단서를 알려 주지 않아요.' },
     arrows: { name: '교착 상태', about: '둘씩 묶인 화살표가 있어서, 함께일 때만 나가요.' },
   },

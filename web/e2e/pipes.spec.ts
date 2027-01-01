@@ -118,6 +118,23 @@ test('tiles turn left, and an adapter fits anywhere', async ({ page }) => {
   await expect(page.getByText('Adapter (')).toBeHidden()
 })
 
+test('a straight pipe turns in the direction selected on the tool', async ({ page }) => {
+  await openPipes(page, { pipesTurn: 1 })
+  const straight = (await tiles(page)).findIndex((ends) => ends === 5 || ends === 10)
+  expect(straight).toBeGreaterThanOrEqual(0)
+  const pipe = cell(page, straight)
+  const turns = () =>
+    pipe
+      .locator('svg')
+      .first()
+      .evaluate((svg) => Number(svg.style.getPropertyValue('--quarters')))
+  await page.locator('label', { hasText: 'Left' }).click()
+  await pipe.click()
+  await expect.poll(turns).toBe(-1)
+  await pipe.click({ button: 'right' })
+  await expect.poll(turns).toBe(0)
+})
+
 test('the pipeline can be laid through any games', async ({ page }) => {
   await openPipes(page, { pipesTurn: 1, pipesSnug: 1, pipesWorks: 1, pipesCrew: 2 }, 1e11)
   await upgrade(page, 'main').click()

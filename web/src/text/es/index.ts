@@ -413,7 +413,7 @@ const upgrades: Record<Upgrade, Sold> = {
   pipesTurn: {
     name: 'Full duplex',
     effect: () => 'Las piezas también giran a la izquierda',
-    tip: 'Clic derecho o mantén pulsada una pieza para girarla a la izquierda.',
+    tip: 'Haz clic derecho o mantén pulsado para invertir el giro elegido. El atajo siempre gira a la izquierda.',
   },
   pipesSnug: {
     name: 'Plug and play',
@@ -443,7 +443,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Parches',
     effect: (_, next) =>
       next === 1 ? 'Una pieza puede quedar seca' : `${next} piezas pueden quedar secas`,
-    tip: 'Un tablero está listo aunque quede seca alguna pieza.',
+    tip: 'Cada parche te permite dejar una pieza más sin agua. El contador ya lo tiene en cuenta.',
   },
   pipesRubber: {
     name: 'Adaptador',
@@ -1072,7 +1072,8 @@ const words: Text = {
     },
     pipes: {
       name: 'Loopback',
-      about: 'Los tubos salen por la izquierda y vuelven por la derecha.',
+      about:
+        'Los extremos izquierdo y derecho se conectan entre sí. Por arriba y por abajo no se puede salir.',
     },
     nonogram: { name: 'Datos perdidos', about: 'Algunas filas y columnas no dan su pista.' },
     arrows: {

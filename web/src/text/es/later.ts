@@ -683,9 +683,9 @@ const words: Later = {
     },
     pipes: {
       cards: [
-        'Gira las piezas hasta que el agua llegue a todas.',
-        'Ningún tubo sale del tablero, así que los bordes son un buen comienzo.',
-        'Cuantos menos giros, mejor la paga.',
+        'Gira las piezas para llevar el agua desde la fuente hasta todas ellas.',
+        'Une las bocas de las tuberías. Empieza arriba o abajo, por donde no pueden salir.',
+        'Cuantos menos giros, más cobras.',
       ],
       mouse: [['Clic', 'girar una pieza']],
       keys: [
