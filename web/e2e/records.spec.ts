@@ -58,7 +58,7 @@ for (const [width, height, theme] of [
     await still(page)
     const box = (await note.boundingBox())!
     const others = page.locator(
-      'header .actions button, div.tools button, nav button, [data-cell], main [data-upgrade]',
+      'header .actions button, header .tools button, .bench > .tools button, nav button, [data-cell], main [data-upgrade]',
     )
     expect(await others.count()).toBeGreaterThan(8)
     const covered = await others.evaluateAll(

@@ -24,7 +24,9 @@
   /** Leave the tools and tabs usable even when a translated header wraps onto two rows. */
   function clearHeader(note: HTMLElement) {
     const place = note.parentElement!
-    const controls = document.querySelectorAll('header .actions, div.tools, nav')
+    const controls = document.querySelectorAll(
+      'header .actions, header .tools, .bench > .tools, nav',
+    )
     function position() {
       // Measure the unshifted slot so the offset never feeds back into the next measurement.
       const slot = place.getBoundingClientRect()
