@@ -24,7 +24,10 @@ const talents: Record<Talent, { name: string; about: string }> = {
   momentum: { name: '缓存预热', about: '你不插手，智能体会越干越快，4 小时内涨到 ×9。' },
   nightShift: { name: '守护进程', about: '你离开后，智能体能多干一倍的时间。' },
   veterans: { name: '脚手架', about: '开局解锁前四个游戏。每个已解锁的主线游戏至少有两个智能体。' },
-  foreman: { name: '自动批准', about: '便宜的升级，它自己就买了。' },
+  foreman: {
+    name: '自动批准',
+    about: '只自动买升级，不买工具。每升一级，每种资源最多花掉现有的 10%。',
+  },
   longHaul: { name: '通宵跑', about: '缓存继续预热，一天内可到 ×13。' },
   apprentices: {
     name: '少样本学习',
@@ -35,15 +38,24 @@ const talents: Record<Talent, { name: string; about: string }> = {
   openLessons: { name: '迁移学习', about: '你赢一盘，所有游戏的智能体都跟着学。' },
   duet: { name: '双手离开方向盘', about: '副驾独自干活时，也拿全额收益。' },
   growth: { name: '自动更新', about: '新盘面总用最好的尺寸。你要是另选一个，就听你的。' },
-  bulk: { name: '全部接受', about: '一键买下所有买得起的东西。' },
+  bulk: { name: '全部接受', about: '一键买下买得起的东西。先买工具，排队中的工具也会留好预算。' },
   routine: { name: '设置同步', about: '选好的尺寸、通电和队列，换了版本也会回来。' },
   finish: { name: '自动补全', about: '你的盘面，最后五分之一会自己解完。' },
-  reflex: { name: '即时编译', about: '电量充足时，你玩的游戏会自己短暂超频。' },
+  reflex: {
+    name: '即时编译',
+    about: '短时超频的费用不超过现有电量的 10% 时，自动给你在玩的游戏超频。',
+  },
   opening: { name: '样板代码', about: '你的盘面，开头五分之一会自己解好。' },
-  balance: { name: '负载均衡', about: '哪里赚得最多，电就通到哪里。' },
-  printer: { name: '每夜构建', about: '你不在时，只要参数能翻倍，就自动开始新版本。' },
+  balance: {
+    name: '负载均衡',
+    about: '你在玩时，优先给你的盘面插电。剩下的插座留给收益最高的队伍。',
+  },
+  printer: {
+    name: '每夜构建',
+    about: '离开游戏或挂机 10 分钟后，只要参数能翻倍就自动开启新版本。达到换代目标就停。',
+  },
   curator: { name: '过目不忘', about: '回忆会自己浮现，最多花掉一半像素。' },
-  buyer: { name: '待办清单', about: '新工具一买得起，就自动买下。' },
+  buyer: { name: '待办清单', about: '自动买工具，从最便宜的开始，给排队中的工具留好预算。' },
   headStart: { name: '待评审', about: '离开十分钟再回来，盘面已经解好了一大半。' },
   diploma: { name: '微调', about: '每赢一盘，智能体的 ×2.5 收益时间增加 2 小时，最多攒 16 小时。' },
 }

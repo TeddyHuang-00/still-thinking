@@ -45,7 +45,8 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   foreman: {
     name: 'Acceptation auto',
-    about: 'Achète les améliorations tout seul tant qu’elles coûtent peu.',
+    about:
+      'Achète les améliorations si chaque niveau coûte au plus 10 % de ton stock de chaque ressource. Les outils sont exclus.',
   },
   longHaul: {
     name: 'Nuit de calcul',
@@ -78,7 +79,11 @@ const talents: Record<Talent, { name: string; about: string }> = {
     about:
       'Les nouvelles grilles prennent la meilleure taille. Choisis-en une autre, et elle reste.',
   },
-  bulk: { name: 'Tout accepter', about: 'Un seul bouton achète tout ce que tu peux payer.' },
+  bulk: {
+    name: 'Tout accepter',
+    about:
+      'Un clic pour tout acheter, les outils d’abord. Les ressources des outils en attente restent de côté.',
+  },
   routine: {
     name: 'Synchro des réglages',
     about: 'Tailles, prises et file d’attente reviennent à chaque nouvelle version.',
@@ -89,22 +94,31 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   reflex: {
     name: 'Juste-à-temps',
-    about: 'Un court turbo part tout seul là où tu joues, quand la charge abonde.',
+    about: 'Déclenche un court turbo dans ton jeu si ça coûte au plus 10 % de ta charge.',
   },
   opening: {
     name: 'Code passe-partout',
     about: 'Le premier cinquième de ta grille se résout tout seul.',
   },
-  balance: { name: 'Répartiteur de charge', about: 'La charge va là où elle rapporte le plus.' },
+  balance: {
+    name: 'Répartiteur de charge',
+    about:
+      'Quand tu joues, tes grilles ont la priorité. Les prises libres vont aux équipes qui rapportent le plus.',
+  },
   printer: {
     name: 'Build nocturne',
-    about: 'En ton absence, une nouvelle version commence dès qu’elle double tes paramètres.',
+    about:
+      'En ton absence ou après 10 min d’inactivité, une nouvelle version démarre si elle double au moins tes paramètres. Arrêt à l’objectif de la génération.',
   },
   curator: {
     name: 'Mémoire photographique',
     about: 'Les souvenirs reviennent tout seuls, pour au plus la moitié de tes pixels.',
   },
-  buyer: { name: 'Backlog', about: 'Achète chaque nouvel outil dès que tu peux le payer.' },
+  buyer: {
+    name: 'Backlog',
+    about:
+      'Achète les outils en commençant par le moins cher et garde de quoi payer ceux en attente.',
+  },
   headStart: {
     name: 'Prêt pour la relecture',
     about: 'Après 10 minutes de pause, tes grilles sont déjà plus qu’à moitié résolues.',

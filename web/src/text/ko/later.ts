@@ -38,7 +38,11 @@ const talents: Record<Talent, { name: string; about: string }> = {
     about:
       '처음 네 게임을 열고 시작해요. 시작할 때 열린 각 기본 게임에 에이전트가 최소 둘씩 있어요.',
   },
-  foreman: { name: '자동 수락', about: '값이 쌀 때는 업그레이드를 알아서 사요.' },
+  foreman: {
+    name: '자동 수락',
+    about:
+      '도구를 빼고 업그레이드만 자동으로 사요. 한 단계에 드는 비용이 각 자원 보유량의 10% 이하여야 해요.',
+  },
   longHaul: { name: '밤샘 작업', about: '캐시가 하루에 걸쳐 ×13까지 계속 데워져요.' },
   apprentices: {
     name: '퓨샷',
@@ -62,7 +66,10 @@ const talents: Record<Talent, { name: string; about: string }> = {
     name: '자동 업데이트',
     about: '새 판이 가장 좋은 크기로 나와요. 다른 크기를 고르면 그대로 유지돼요.',
   },
-  bulk: { name: '모두 수락', about: '버튼 하나로 살 수 있는 걸 전부 사요.' },
+  bulk: {
+    name: '모두 수락',
+    about: '살 수 있는 걸 한 번에 사요. 도구부터 사고 대기 중인 도구를 살 몫은 남겨 둬요.',
+  },
   routine: {
     name: '설정 동기화',
     about: '크기, 전력, 대기열이 새 버전에서도 돌아와요.',
@@ -70,19 +77,26 @@ const talents: Record<Talent, { name: string; about: string }> = {
   finish: { name: '자동 완성', about: '판의 마지막 5분의 1이 저절로 풀려요.' },
   reflex: {
     name: '저스트 인 타임',
-    about: '전력이 넉넉하면 지금 하는 게임에서 짧은 터보가 저절로 켜져요.',
+    about: '짧은 터보 비용이 남은 전력의 10% 이하면 지금 하는 게임에서 자동으로 켜져요.',
   },
   opening: { name: '보일러플레이트', about: '판의 처음 5분의 1이 저절로 풀려요.' },
-  balance: { name: '로드 밸런서', about: '전력이 가장 많이 버는 곳으로 가요.' },
+  balance: {
+    name: '로드 밸런서',
+    about: '직접 플레이할 땐 내 판부터 전원을 연결해요. 남은 콘센트는 많이 버는 팀부터 써요.',
+  },
   printer: {
     name: '야간 빌드',
-    about: '자리를 비운 동안 파라미터가 두 배가 되면 새 버전을 시작해요.',
+    about:
+      '자리를 비우거나 10분간 쉬면 파라미터를 두 배 이상으로 늘릴 수 있을 때 새 버전을 자동으로 시작해요. 다음 세대 목표에 도달하면 멈춰요.',
   },
   curator: {
     name: '사진 같은 기억력',
     about: '픽셀을 절반까지 써서 기억이 저절로 돌아와요.',
   },
-  buyer: { name: '백로그', about: '새 도구를 살 수 있게 되는 대로 사요.' },
+  buyer: {
+    name: '백로그',
+    about: '싼 도구부터 자동으로 사요. 대기 중인 도구를 살 몫은 남겨 둬요.',
+  },
   headStart: {
     name: '리뷰 준비 완료',
     about: '10분 쉬고 오면 당신 판이 절반 넘게 풀려 있어요.',

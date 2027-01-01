@@ -43,7 +43,11 @@ const talents: Record<Talent, { name: string; about: string }> = {
     about:
       'Start with the first four games open and at least two agents in each unlocked main game.',
   },
-  foreman: { name: 'Auto-accept', about: 'Buys upgrades by itself while they cost little.' },
+  foreman: {
+    name: 'Auto-accept',
+    about:
+      'Buys upgrades automatically if each level costs at most 10% of your stock of each resource. Skips tools.',
+  },
   longHaul: { name: 'Overnight run', about: 'The cache goes on warming up to ×13 within a day.' },
   apprentices: {
     name: 'Few-shot',
@@ -63,7 +67,10 @@ const talents: Record<Talent, { name: string; about: string }> = {
     name: 'Auto-update',
     about: 'New boards take the best size there is. Pick another one, and it stays.',
   },
-  bulk: { name: 'Accept all', about: 'One button buys everything you can afford.' },
+  bulk: {
+    name: 'Accept all',
+    about: 'Buy what you can in one click, tools first. Resources for queued tools are set aside.',
+  },
   routine: {
     name: 'Settings sync',
     about: 'Your sizes, plugs and queue come back in every new version.',
@@ -71,19 +78,27 @@ const talents: Record<Talent, { name: string; about: string }> = {
   finish: { name: 'Autocomplete', about: 'The last fifth of your board solves itself.' },
   reflex: {
     name: 'Just in time',
-    about: 'A short turbo starts by itself where you play, while there is plenty of charge.',
+    about: 'Starts a short Turbo where you play if it costs at most 10% of your charge.',
   },
   opening: { name: 'Boilerplate', about: 'The first fifth of your board solves itself.' },
-  balance: { name: 'Load balancer', about: 'Charge goes wherever it earns the most.' },
+  balance: {
+    name: 'Load balancer',
+    about:
+      'While you play, your boards get the first socket. The rest go to the crews that earn the most.',
+  },
   printer: {
     name: 'Nightly builds',
-    about: 'While you’re away, a new version starts once it doubles your parameters.',
+    about:
+      'While you’re away or after 10 idle minutes, a new version starts automatically if it at least doubles your parameters. Stops at the generation goal.',
   },
   curator: {
     name: 'Photographic memory',
     about: 'Memories come back by themselves, for up to half of your pixels.',
   },
-  buyer: { name: 'Backlog', about: 'Buys every new tool as soon as you can afford it.' },
+  buyer: {
+    name: 'Backlog',
+    about: 'Auto-buys tools, cheapest first. Leaves resources set aside for queued tools.',
+  },
   headStart: {
     name: 'Ready for review',
     about: 'After a break of 10 minutes, your boards are more than half solved.',

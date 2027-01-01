@@ -224,7 +224,10 @@ const words: Plain = {
         reflex: { name: '灵机一动' },
         opening: { name: '抢跑' },
         balance: { name: '用在刀刃上' },
-        printer: { name: '睡着也行', about: '你不在时，只要经验能翻倍，就自动开始新的一轮。' },
+        printer: {
+          name: '睡着也行',
+          about: '离开游戏或挂机 10 分钟后，只要经验能翻倍就自动开启新的一轮。达到换代目标就停。',
+        },
         buyer: { name: '见一个买一个' },
         headStart: { name: '欢迎回来' },
         diploma: { name: '牢记在心' },

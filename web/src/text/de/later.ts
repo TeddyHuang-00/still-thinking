@@ -38,12 +38,16 @@ const talents: Record<Talent, { name: string; about: string }> = {
     about:
       'Du startest mit den ersten vier Spielen und mindestens zwei Agenten in jedem freigeschalteten Hauptspiel.',
   },
-  foreman: { name: 'Auto-Accept', about: 'Kauft Upgrades von allein, solange sie wenig kosten.' },
+  foreman: {
+    name: 'Auto-Accept',
+    about:
+      'Kauft automatisch Upgrades, keine Werkzeuge. Jede Stufe darf höchstens 10 % deines Vorrats je Ressource kosten.',
+  },
   longHaul: { name: 'Nachtlauf', about: 'Der Cache wird innerhalb eines Tages bis ×13 wärmer.' },
   apprentices: {
     name: 'Few-Shot',
     about:
-      'Jeder Sieg bringt den Agenten dieses Spiels 1 Stunde lang das 2,5-Fache. Bis zu 8 Stunden auf Vorrat.',
+      'Nach jedem Sieg verdienen die Agenten dieses Spiels 1 Stunde lang das 2,5-Fache. Bis zu 8 Stunden auf Vorrat.',
   },
   sharedNotes: {
     name: 'Geteilter Kontext',
@@ -66,7 +70,11 @@ const talents: Record<Talent, { name: string; about: string }> = {
     name: 'Auto-Update',
     about: 'Neue Felder nehmen die beste Größe. Wähl eine andere, und sie bleibt.',
   },
-  bulk: { name: 'Alle annehmen', about: 'Ein Knopf kauft alles, was du dir leisten kannst.' },
+  bulk: {
+    name: 'Alle annehmen',
+    about:
+      'Ein Klick kauft, was du dir leisten kannst. Werkzeuge zuerst. Für Werkzeuge in der Warteschlange bleibt etwas reserviert.',
+  },
   routine: {
     name: 'Einstellungs-Sync',
     about: 'Größen, Stecker und Warteschlange kommen in jeder neuen Version zurück.',
@@ -77,19 +85,29 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   reflex: {
     name: 'Just in time',
-    about: 'Ist genug Ladung da, startet dort, wo du spielst, von selbst ein kurzer Turbo.',
+    about:
+      'Startet beim Spielen automatisch einen kurzen Turbo, wenn er höchstens 10 % deiner Ladung kostet.',
   },
   opening: { name: 'Boilerplate', about: 'Das erste Fünftel deines Feldes löst sich von allein.' },
-  balance: { name: 'Load-Balancer', about: 'Ladung fließt dorthin, wo sie am meisten bringt.' },
+  balance: {
+    name: 'Load-Balancer',
+    about:
+      'Beim Spielen bekommen deine Felder zuerst Strom. Freie Steckdosen gehen an die Teams mit dem höchsten Ertrag.',
+  },
   printer: {
     name: 'Nightly Builds',
-    about: 'Bist du weg, startet eine neue Version, sobald sie deine Parameter verdoppelt.',
+    about:
+      'In deiner Abwesenheit oder nach 10 Minuten Leerlauf startet eine neue Version, wenn sie deine Parameter mindestens verdoppelt. Das endet am Generationsziel.',
   },
   curator: {
     name: 'Fotografisches Gedächtnis',
     about: 'Erinnerungen kommen von selbst zurück, für bis zur Hälfte deiner Pixel.',
   },
-  buyer: { name: 'Backlog', about: 'Kauft jedes neue Werkzeug, sobald es reicht.' },
+  buyer: {
+    name: 'Backlog',
+    about:
+      'Kauft automatisch die günstigsten Werkzeuge zuerst und spart für die in der Warteschlange.',
+  },
   headStart: {
     name: 'Bereit zum Review',
     about: 'Nach 10 Minuten Pause sind deine Felder schon mehr als halb gelöst.',

@@ -41,7 +41,11 @@ const talents: Record<Talent, { name: string; about: string }> = {
     about:
       'Empiezas con los cuatro primeros juegos abiertos y al menos dos agentes en cada juego principal desbloqueado.',
   },
-  foreman: { name: 'Autoaceptar', about: 'Compra mejoras por su cuenta mientras cuestan poco.' },
+  foreman: {
+    name: 'Autoaceptar',
+    about:
+      'Compra mejoras automáticamente si cada nivel cuesta como mucho el 10 % de cada recurso que tienes. No compra herramientas.',
+  },
   longHaul: {
     name: 'Trabajo nocturno',
     about: 'La caché sigue calentándose hasta ×13 en un día.',
@@ -71,7 +75,11 @@ const talents: Record<Talent, { name: string; about: string }> = {
     name: 'Actualización automática',
     about: 'Los tableros nuevos toman el mejor tamaño que haya. Elige otro y se queda.',
   },
-  bulk: { name: 'Aceptar todo', about: 'Un solo botón compra todo lo que puedas pagar.' },
+  bulk: {
+    name: 'Aceptar todo',
+    about:
+      'Compra todo lo que puedas de una vez. Primero las herramientas, reservando recursos para las que están en cola.',
+  },
   routine: {
     name: 'Ajustes sincronizados',
     about: 'Tus tamaños, enchufes y cola vuelven en cada versión nueva.',
@@ -79,22 +87,31 @@ const talents: Record<Talent, { name: string; about: string }> = {
   finish: { name: 'Autocompletar', about: 'El último quinto de tu tablero se resuelve solo.' },
   reflex: {
     name: 'Just in time',
-    about: 'Si sobra carga, un turbo corto arranca solo donde estés jugando.',
+    about: 'Activa un turbo corto en el juego actual si cuesta como mucho el 10 % de tu carga.',
   },
   opening: {
     name: 'Código repetitivo',
     about: 'El primer quinto de tu tablero se resuelve solo.',
   },
-  balance: { name: 'Balanceador de carga', about: 'La carga va a donde más rinde.' },
+  balance: {
+    name: 'Balanceador de carga',
+    about:
+      'Mientras juegas, tus tableros tienen prioridad. Los enchufes libres van a los equipos que más ganan.',
+  },
   printer: {
     name: 'Compilación nocturna',
-    about: 'Mientras no estás, empieza una versión nueva en cuanto duplica tus parámetros.',
+    about:
+      'En tu ausencia o tras 10 min de inactividad, empieza una versión nueva si al menos duplica tus parámetros. Para al llegar a la meta de la generación.',
   },
   curator: {
     name: 'Memoria fotográfica',
     about: 'Los recuerdos vuelven solos, por hasta la mitad de tus píxeles.',
   },
-  buyer: { name: 'Backlog', about: 'Compra cada herramienta nueva en cuanto puedas pagarla.' },
+  buyer: {
+    name: 'Backlog',
+    about:
+      'Compra herramientas de menor a mayor precio y reserva recursos para las que están en cola.',
+  },
   headStart: {
     name: 'Listo para revisión',
     about: 'Tras un descanso de 10 minutos, tus tableros ya están medio resueltos o más.',

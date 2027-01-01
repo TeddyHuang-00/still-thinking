@@ -14,7 +14,7 @@ const levels =
 const words: Plain = {
   words: [
     [/Das geht nur einmal pro Version\./g, 'Das geht nur einmal pro Runde.'],
-    [/\b(allen|deinen|ihren|von|und zwei) Agenten\b/g, '$1 Robotern'],
+    [/\b(allen|deinen|ihren|von|und zwei|mindestens zwei) Agenten\b/g, '$1 Robotern'],
     [/\bAgent(en)?/g, 'Roboter'],
     [/\bCopilot(en)?/g, 'Helfer'],
     [/\bHook/g, 'Trick'],

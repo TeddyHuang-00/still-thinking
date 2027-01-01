@@ -240,7 +240,8 @@ const words: Plain = {
         balance: { name: 'Good sense' },
         printer: {
           name: 'In your sleep',
-          about: 'While you’re away, a new round starts once it doubles your points.',
+          about:
+            'While you’re away or after 10 idle minutes, a new round starts automatically if it at least doubles your points. Stops at the generation goal.',
         },
         buyer: { name: 'Shopping spree' },
         headStart: { name: 'Welcome back' },

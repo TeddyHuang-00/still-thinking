@@ -228,7 +228,8 @@ const words: Plain = {
         balance: { name: '살림꾼' },
         printer: {
           name: '자는 동안에',
-          about: '자리를 비운 동안 점수가 두 배가 되면 새 라운드를 시작해요.',
+          about:
+            '자리를 비우거나 10분간 쉬면 점수를 두 배 이상으로 늘릴 수 있을 때 새 라운드를 자동으로 시작해요. 다음 세대 목표에 도달하면 멈춰요.',
         },
         buyer: { name: '충동구매' },
         headStart: { name: '어서 와요' },
