@@ -196,7 +196,8 @@ const words = {
   backgroundNote: 'It goes on while you are in another tab',
   story:
     'For everyone who is waiting for an answer: solve a few puzzles while your AI is still thinking. Or let the agents do it.',
-  privacy: 'No ads, no tracking, no account. Your game stays in this browser.',
+  privacy:
+    'No ads or tracking. No account needed to play. Your browser saves your progress locally.',
   source: 'Free and open source, under the MIT licence.',
   code: 'Source code',
   version: (number: number) => `Version ${number}`,
@@ -215,11 +216,13 @@ const words = {
   report: {
     tabs: { problem: 'A problem', idea: 'An idea', words: 'Better words' },
     problem:
-      'This opens a form on GitHub, where you need an account. The page you are on and your save are filled in, so that others can see just what you see.',
+      'GitHub will open a draft with the details below. You’ll need an account to submit it. Anyone can read the report once you post it.',
+    include: 'Include my save',
+    unavailable: 'Couldn’t read your save. You can still send the report without it.',
     long: 'Your save won’t fit in a link. Copy it here, then paste it into the form.',
-    idea: 'What would make the game better? This opens a form on GitHub, where you need an account. The page you are on is filled in.',
+    idea: 'What would make the game better? The GitHub form includes the page and version. You’ll need an account to post your idea publicly.',
     words:
-      'Does something read oddly, or is it simply wrong? This opens a form on GitHub, where you need an account. The language and the page are filled in.',
+      'Found an awkward phrase or a mistake? The GitHub form includes the details below. You’ll need an account to post your suggestion publicly.',
     /** In the list of languages */
     suggest: 'Something reads oddly?',
     language: 'Language',

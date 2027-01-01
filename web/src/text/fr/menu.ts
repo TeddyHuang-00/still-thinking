@@ -202,7 +202,8 @@ const words: MenuWords = {
   backgroundNote: 'Elle continue quand tu es dans un autre onglet',
   story:
     'Pour qui attend une réponse : résous quelques casse-têtes pendant que ton IA réfléchit encore. Ou laisse faire les agents.',
-  privacy: 'Pas de pub, pas de pistage, pas de compte. Ta partie reste dans ce navigateur.',
+  privacy:
+    'Ni pub ni pistage. Pas besoin de compte pour jouer. Ton navigateur sauvegarde ta partie sur cet appareil.',
   source: 'Gratuit et open source, sous licence MIT.',
   code: 'Code source',
   version: (number) => `Version ${number}`,
@@ -219,11 +220,13 @@ const words: MenuWords = {
   report: {
     tabs: { problem: 'Un problème', idea: 'Une idée', words: 'Mieux dit' },
     problem:
-      'Ceci ouvre un formulaire sur GitHub, où il te faut un compte. Ta page et ta sauvegarde y sont déjà, pour que les autres voient exactement ce que tu vois.',
+      'Un brouillon va s’ouvrir sur GitHub avec les informations ci-dessous. Il te faut un compte pour le publier. Tout le monde pourra alors le lire.',
+    include: 'Joindre ma sauvegarde',
+    unavailable: 'Impossible de lire ta sauvegarde. Tu peux quand même signaler le problème.',
     long: 'Ta sauvegarde est trop longue pour le lien. Copie-la ici, puis colle-la dans le formulaire.',
-    idea: 'Qu’est-ce qui rendrait le jeu meilleur ? Ceci ouvre un formulaire sur GitHub, où il te faut un compte. Ta page y est déjà.',
+    idea: 'Une idée pour améliorer le jeu ? La page et la version sont déjà indiquées dans le formulaire. Il te faut un compte GitHub pour publier ton idée.',
     words:
-      'Cette traduction est nouvelle, et personne dont le français est la langue maternelle ne l’a encore relue. Quelque chose sonne bizarre, ou c’est carrément faux ? Ceci ouvre un formulaire sur GitHub, où il te faut un compte. La langue et la page y sont déjà.',
+      'Une erreur ou une tournure bizarre ? Les informations ci-dessous figurent déjà dans le formulaire. Il te faut un compte GitHub pour publier ta suggestion.',
     suggest: 'Quelque chose sonne bizarre ?',
     language: 'Langue',
     where: 'Page',

@@ -421,6 +421,55 @@ test('a report comes with the page, the version and the save', async ({ page, co
   await expect(page.getByRole('dialog')).toBeHidden()
 })
 
+test('a report can leave the save out before GitHub opens', async ({ page, context }) => {
+  await context.route('https://github.com/**', (route) => route.fulfill({ body: 'a form' }))
+  await open(page)
+  await page.getByRole('button', { name: 'Feedback' }).click()
+  const include = page.getByRole('switch', { name: 'Include my save' })
+  await expect(include).toBeChecked()
+  await include.click()
+  await page.getByRole('button', { name: 'An idea' }).click()
+  await page.getByRole('button', { name: 'A problem' }).click()
+  await expect(include).not.toBeChecked()
+  const [form] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: 'Go to GitHub' }).click(),
+  ])
+  await form.waitForURL('https://github.com/**')
+  const fields = new URL(form.url()).searchParams
+  expect(fields.get('template')).toBe('problem.yml')
+  expect(fields.has('save')).toBe(false)
+})
+
+test('a damaged save is left out of a report unless requested', async ({ page }) => {
+  await open(page)
+  await stored(page, 'damaged')
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Your save couldn’t be opened' })).toBeVisible()
+  await page.getByRole('button', { name: 'Feedback' }).click()
+  const include = page.getByRole('switch', { name: 'Include my save' })
+  await expect(include).toBeVisible()
+  await expect(include).not.toBeChecked()
+  await expect(page.getByRole('button', { name: 'Go to GitHub' })).toBeEnabled()
+})
+
+test('a long save explains the manual step only when included', async ({ page }) => {
+  await open(page)
+  await stored(page, JSON.stringify(Array.from({ length: 8000 }, (_, index) => index)))
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Your save couldn’t be opened' })).toBeVisible()
+  await page.getByRole('button', { name: 'Feedback' }).click()
+  const include = page.getByRole('switch', { name: 'Include my save' })
+  await include.click()
+  const dialog = page.getByRole('dialog')
+  const note = dialog.getByText(/Your save won’t fit in a link/)
+  await expect(note).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Copy save' })).toBeVisible()
+  await include.click()
+  await expect(note).toBeHidden()
+  await expect(dialog.getByRole('button', { name: 'Copy save' })).toBeHidden()
+})
+
 test('an idea has a form of its own, without the save', async ({ page, context }) => {
   await context.route('https://github.com/**', (route) => route.fulfill({ body: 'a form' }))
   await open(page)

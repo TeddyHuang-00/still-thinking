@@ -204,7 +204,8 @@ const words: MenuWords = {
   backgroundNote: 'Sigue sonando mientras estás en otra pestaña',
   story:
     'Para quien espera una respuesta: resuelve unos puzles mientras tu IA sigue pensando. O déjaselos a los agentes.',
-  privacy: 'Sin anuncios, sin rastreo, sin cuenta. Tu partida se queda en este navegador.',
+  privacy:
+    'Sin anuncios ni rastreo. No necesitas una cuenta para jugar. Tu partida se guarda en este navegador.',
   source: 'Gratis y de código abierto, con licencia MIT.',
   code: 'Código fuente',
   version: (number) => `Versión ${number}`,
@@ -221,11 +222,13 @@ const words: MenuWords = {
   report: {
     tabs: { problem: 'Un problema', idea: 'Una idea', words: 'Mejor dicho' },
     problem:
-      'Se abrirá un formulario en GitHub, donde necesitas una cuenta. Ya incluye tu página y tu partida, para que otros vean lo mismo que tú.',
+      'Se abrirá un borrador en GitHub con los datos de abajo. Necesitas una cuenta para enviarlo. Una vez publicado, cualquiera podrá verlo.',
+    include: 'Incluir mi partida guardada',
+    unavailable: 'No se ha podido leer tu partida. Puedes enviar el informe sin ella.',
     long: 'Tu partida no cabe en el enlace. Cópiala aquí y pégala en el formulario.',
-    idea: '¿Qué haría mejor el juego? Se abrirá un formulario en GitHub, donde necesitas una cuenta. Ya incluye tu página.',
+    idea: '¿Qué haría el juego más divertido? El formulario de GitHub ya incluye la página y la versión. Necesitas una cuenta para publicar tu idea.',
     words:
-      'Esta traducción es nueva y nadie que hable español de nacimiento la ha revisado aún. ¿Algo suena raro o está mal? Se abrirá un formulario en GitHub, donde necesitas una cuenta. Ya incluye el idioma y la página.',
+      '¿Algo suena raro o está mal escrito? El formulario de GitHub ya incluye los datos de abajo. Necesitas una cuenta para publicar tu sugerencia.',
     suggest: '¿Algo suena raro?',
     language: 'Idioma',
     where: 'Página',

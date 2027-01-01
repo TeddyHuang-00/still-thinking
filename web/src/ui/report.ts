@@ -21,9 +21,10 @@ const form = (template: string, fields: object) =>
 
 /** About a problem */
 export function linkOf({ save, ...rest }: Report): { href: string; short: boolean } {
+  if (!save) return { href: form('problem.yml', rest), short: true }
   const full = form('problem.yml', { ...rest, save })
   if (full.length <= LONGEST) return { href: full, short: true }
-  return { href: form('problem.yml', { ...rest, save: '' }), short: false }
+  return { href: form('problem.yml', rest), short: false }
 }
 
 /** About something that would make the game better */

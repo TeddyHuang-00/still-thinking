@@ -195,7 +195,8 @@ const words: MenuWords = {
   backgroundNote: 'Sie spielt weiter, während du in einem anderen Tab bist',
   story:
     'Für alle, die auf eine Antwort warten: Löse ein paar Rätsel, während deine KI noch nachdenkt. Oder lass die Agenten ran.',
-  privacy: 'Keine Werbung, kein Tracking, kein Konto. Dein Spiel bleibt in diesem Browser.',
+  privacy:
+    'Keine Werbung, kein Tracking. Du spielst ohne Konto. Dein Browser speichert den Spielstand lokal.',
   source: 'Kostenlos und quelloffen, unter der MIT-Lizenz.',
   code: 'Quellcode',
   version: (number) => `Version ${number}`,
@@ -212,11 +213,13 @@ const words: MenuWords = {
   report: {
     tabs: { problem: 'Ein Problem', idea: 'Eine Idee', words: 'Bessere Worte' },
     problem:
-      'Das öffnet ein Formular auf GitHub, wo du ein Konto brauchst. Deine Seite und dein Spielstand sind schon eingetragen, damit andere genau das sehen, was du siehst.',
+      'GitHub öffnet einen Entwurf mit den Angaben unten. Zum Abschicken brauchst du ein Konto. Danach können alle deinen Bericht lesen.',
+    include: 'Meinen Spielstand mitsenden',
+    unavailable: 'Der Spielstand ließ sich nicht lesen. Du kannst den Fehler auch ohne ihn melden.',
     long: 'Dein Spielstand passt nicht in den Link. Kopiere ihn hier und füge ihn ins Formular ein.',
-    idea: 'Was würde das Spiel besser machen? Das öffnet ein Formular auf GitHub, wo du ein Konto brauchst. Die Seite ist schon eingetragen.',
+    idea: 'Was würde das Spiel noch besser machen? Seite und Version stehen schon im Formular. Um deine Idee auf GitHub zu veröffentlichen, brauchst du ein Konto.',
     words:
-      'Diese Übersetzung ist neu, und noch hat sie niemand mit Deutsch als Muttersprache geprüft. Klingt etwas schief oder ist es einfach falsch? Das öffnet ein Formular auf GitHub, wo du ein Konto brauchst. Sprache und Seite sind schon eingetragen.',
+      'Klingt etwas seltsam oder ist es falsch? Die Angaben unten stehen schon im Formular. Um deinen Vorschlag auf GitHub zu veröffentlichen, brauchst du ein Konto.',
     suggest: 'Klingt etwas schief?',
     language: 'Sprache',
     where: 'Seite',

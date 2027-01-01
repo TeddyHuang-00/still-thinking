@@ -12,6 +12,7 @@
   import CopyButton from './CopyButton.svelte'
   import Dialog from './Dialog.svelte'
   import { ideaLinkOf, linkOf, saveOf, setupOf, versionOf, wordsLinkOf } from './report'
+  import Switch from './Switch.svelte'
   import Tabs from './Tabs.svelte'
 
   interface Props {
@@ -32,13 +33,26 @@
   const setup = setupOf(speech.language) + reason
   const language = `${languages[speech.language]} (${tagOf(speech.language)})`
 
-  // Fetched right away, because browsers only let a click open another page.
+  // Prepare a save only for a bug report. A game we couldn't open might
+  // contain more than just game data, so never attach it by default.
+  const available = phase.name !== 'loading' && phase.name !== 'elsewhere'
+  let include = $state(phase.name === 'playing')
   let save = $state<string>()
   $effect(() => {
-    saveOf(phase).then((found) => (save = found))
+    if (tab !== 'problem' || !include || save !== undefined) return
+    let active = true
+    saveOf(phase).then((found) => {
+      if (active) save = found
+    })
+    return () => {
+      active = false
+    }
   })
+  const attachment = $derived(include ? save : '')
   const problem = $derived(
-    save === undefined ? undefined : linkOf({ page: where, version, setup, save }),
+    attachment === undefined
+      ? undefined
+      : linkOf({ page: where, version, setup, save: attachment }),
   )
   const link = $derived.by(() => {
     if (tab === 'problem') return problem
@@ -78,6 +92,13 @@
           <dt>{words.setup}</dt>
           <dd class="setup">{setup}</dd>
         </dl>
+        {#if available}
+          {#if save === ''}
+            <p role="status">{words.unavailable}</p>
+          {:else}
+            <Switch label={words.include} on={include} onchange={(on) => (include = on)} />
+          {/if}
+        {/if}
         {#if problem && !problem.short}
           <p>{words.long}</p>
           <CopyButton label={menuWords.save.copy} value={() => save!} />
