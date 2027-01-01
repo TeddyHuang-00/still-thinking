@@ -220,7 +220,7 @@ const words: MenuWords = {
     tabs: { problem: 'Un problème', idea: 'Une idée', words: 'Mieux dit' },
     problem:
       'Ceci ouvre un formulaire sur GitHub, où il te faut un compte. Ta page et ta sauvegarde y sont déjà, pour que les autres voient exactement ce que tu vois.',
-    long: 'Ta sauvegarde est trop longue pour un lien, elle sera donc copiée. Colle-la dans le formulaire.',
+    long: 'Ta sauvegarde est trop longue pour le lien. Copie-la ici, puis colle-la dans le formulaire.',
     idea: 'Qu’est-ce qui rendrait le jeu meilleur ? Ceci ouvre un formulaire sur GitHub, où il te faut un compte. Ta page y est déjà.',
     words:
       'Cette traduction est nouvelle, et personne dont le français est la langue maternelle ne l’a encore relue. Quelque chose sonne bizarre, ou c’est carrément faux ? Ceci ouvre un formulaire sur GitHub, où il te faut un compte. La langue et la page y sont déjà.',
@@ -241,7 +241,7 @@ const words: MenuWords = {
     startOver: 'Tout recommencer…',
     confirm: 'Tout effacer et recommencer',
     file: {
-      why: 'Mais les navigateurs oublient des choses. Laisse le jeu tenir une copie dans un fichier à toi, et rien ne se perdra.',
+      why: 'Si tu effaces les données du navigateur, tu risques de perdre ta partie. Garde une copie dans un fichier.',
       create: 'Tenir une copie dans un fichier',
       choose: 'Utiliser un fichier existant',
       kept: (file, at) => `Copié dans ${file} toutes les 30 secondes, la dernière fois à ${at}.`,
@@ -253,7 +253,7 @@ const words: MenuWords = {
         `${file} contient une autre partie. Rien n’est copié tant que tu n’as pas choisi.`,
       compare: 'Choisir',
       lost: (file) =>
-        `${file} a disparu ou ne peut pas être écrit. Ta partie est toujours à l’abri dans ce navigateur.`,
+        `Le fichier ${file} est introuvable ou inaccessible en écriture. Choisis un fichier pour reprendre les sauvegardes.`,
       refused: (problem) =>
         `Ce fichier n’a pas été utilisé : ${problem === 'unusable' ? 'le navigateur ne peut pas y écrire' : problems[problem]}.`,
       download: 'Télécharger une copie',

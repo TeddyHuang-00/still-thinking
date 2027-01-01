@@ -9,6 +9,7 @@
   import { menuWords } from '../text/menu'
   import { languages, speech, tagOf } from '../text/speech.svelte'
   import Button from './Button.svelte'
+  import CopyButton from './CopyButton.svelte'
   import Dialog from './Dialog.svelte'
   import { ideaLinkOf, linkOf, saveOf, setupOf, versionOf, wordsLinkOf } from './report'
   import Tabs from './Tabs.svelte'
@@ -48,7 +49,6 @@
 
   function go() {
     if (!link) return
-    if (!link.short) navigator.clipboard?.writeText(save!).catch(() => {})
     window.open(link.href, '_blank', 'noopener')
   }
 </script>
@@ -78,7 +78,10 @@
           <dt>{words.setup}</dt>
           <dd class="setup">{setup}</dd>
         </dl>
-        {#if problem && !problem.short}<p><strong>{words.long}</strong></p>{/if}
+        {#if problem && !problem.short}
+          <p>{words.long}</p>
+          <CopyButton label={menuWords.save.copy} value={() => save!} />
+        {/if}
       </div>
       <div class={{ off: tab !== 'idea' }}>
         <p>{words.idea}</p>

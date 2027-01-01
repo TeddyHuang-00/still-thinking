@@ -216,7 +216,7 @@ const words = {
     tabs: { problem: 'A problem', idea: 'An idea', words: 'Better words' },
     problem:
       'This opens a form on GitHub, where you need an account. The page you are on and your save are filled in, so that others can see just what you see.',
-    long: 'Your save is too long for a link, so it will be copied. Paste it into the form.',
+    long: 'Your save won’t fit in a link. Copy it here, then paste it into the form.',
     idea: 'What would make the game better? This opens a form on GitHub, where you need an account. The page you are on is filled in.',
     words:
       'Does something read oddly, or is it simply wrong? This opens a form on GitHub, where you need an account. The language and the page are filled in.',
@@ -239,7 +239,7 @@ const words = {
     confirm: 'Erase everything and start over',
     /** The copy in a file of the player's. */
     file: {
-      why: 'Browsers forget things, though. Let the game keep a copy in a file of yours, and nothing gets lost.',
+      why: 'Clearing browser data can erase your progress. Keep a spare copy in a file.',
       create: 'Keep a copy in a file',
       choose: 'Use a file I have',
       kept: (file: string, at: string) => `Copied to ${file} every 30 seconds, last at ${at}.`,
@@ -250,7 +250,7 @@ const words = {
       differs: (file: string) => `${file} holds another game. Nothing is copied until you choose.`,
       compare: 'Choose',
       lost: (file: string) =>
-        `${file} is gone, or can’t be written. Your game is still safe in this browser.`,
+        `${file} is gone, or can’t be written. Choose a file to resume backups.`,
       refused: (problem: SaveProblem | 'unusable') =>
         `That file wasn’t used: ${problem === 'unusable' ? 'the browser can’t write to it' : problems[problem]}.`,
       download: 'Download a copy',

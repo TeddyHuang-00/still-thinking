@@ -58,11 +58,12 @@
   }
 
   /** Does something about the copy, and tells how that went. */
-  async function use(way: () => Promise<void>) {
-    if (subject === 'offer') answer()
-    asked = way === download ? undefined : 'link'
-    await way()
-    if (way === download) asked = 'download'
+  async function use(way: typeof download) {
+    const offering = subject === 'offer'
+    const outcome = await way()
+    if (outcome === 'cancelled') return
+    if (offering && outcome === 'accepted') answer()
+    asked = way === download && outcome === 'accepted' ? 'download' : 'link'
   }
 
   $effect(() => {
@@ -78,7 +79,7 @@
 
   $effect(() => {
     // Asks browsers that decide by themselves not to throw the save away.
-    if (canLink && subject === 'offer') navigator.storage.persist().catch(() => {})
+    if (canLink() && subject === 'offer') navigator.storage?.persist?.().catch(() => {})
   })
 </script>
 
@@ -131,8 +132,8 @@
     {:else}
       <p>{words.suggest}</p>
       <div>
-        <Button solid onclick={() => use(canLink ? create : download)}>
-          {canLink ? words.create : words.download}
+        <Button solid onclick={() => use(canLink() ? create : download)}>
+          {canLink() ? words.create : words.download}
         </Button>
         <Button onclick={close}>{words.later}</Button>
       </div>

@@ -6,50 +6,61 @@ const NAME = 'still-thinking.txt'
 const types = [{ description: 'Still Thinking', accept: { 'text/plain': ['.txt'] } }]
 
 /** Whether this browser lets a page go on writing to a file. */
-export const canLink = 'showSaveFilePicker' in globalThis && 'showOpenFilePicker' in globalThis
+export const canLink = () =>
+  engine.saving && 'showSaveFilePicker' in globalThis && 'showOpenFilePicker' in globalThis
 
 const downloads = remembered('downloads')
 /** When the last copy was downloaded, in milliseconds since 1970. */
 export const downloaded = () => Number(downloads.all().at(-1)) || undefined
 
-/** Players who close the question have answered it. */
-async function unlessClosed(asking: Promise<void>) {
+/** Only an accepted choice should dismiss the backup offer. */
+type Outcome = 'accepted' | 'cancelled' | 'failed'
+async function attempt(work: () => Promise<void>): Promise<Outcome> {
+  const game = engine.phase
   try {
-    await asking
+    await work()
+    return game === engine.phase ? 'accepted' : 'cancelled'
   } catch (error) {
-    if ((error as Error).name !== 'AbortError') throw error
+    if (game !== engine.phase || (error as Error).name === 'AbortError') return 'cancelled'
+    if (engine.file.is === 'none') engine.file = { is: 'none', problem: 'unusable' }
+    return 'failed'
   }
 }
 
-/** Begins a new file. An old one of the same name is emptied by the browser. */
 export const create = () =>
-  unlessClosed(
-    window.showSaveFilePicker!({ types, suggestedName: NAME }).then((handle) =>
-      engine.link(handle),
-    ),
-  )
+  attempt(async () => {
+    const game = engine.phase
+    const file = await window.showSaveFilePicker!({ types, suggestedName: NAME })
+    if (game === engine.phase) engine.link(file)
+  })
 
-/** Goes on with a file that may hold a game already. */
 export const choose = () =>
-  unlessClosed(
-    window.showOpenFilePicker!({ types }).then(async ([handle]) => {
-      if (handle) await allow(handle)
-    }),
-  )
+  attempt(async () => {
+    const game = engine.phase
+    const [file] = await window.showOpenFilePicker!({ types })
+    if (file && game === engine.phase) await permit(file)
+  })
 
-/** Only works right after the player has touched something. */
-export async function allow(handle: FileSystemFileHandle) {
+async function permit(handle: FileSystemFileHandle) {
+  const game = engine.phase
   const answer = await handle.requestPermission?.({ mode: 'readwrite' })
-  if ((answer ?? 'granted') === 'granted') engine.link(handle)
+  if (answer && answer !== 'granted') throw new DOMException('Permission denied', 'NotAllowedError')
+  if (game === engine.phase) engine.link(handle)
 }
+
+export const allow = (handle: FileSystemFileHandle) => attempt(() => permit(handle))
 
 /** For browsers that only know downloads. */
-export async function download() {
-  engine.achieve('backup')
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([await engine.exportSave()], { type: 'text/plain' }))
-  link.download = NAME
-  link.click()
-  downloads.set([String(Date.now())])
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-}
+export const download = () =>
+  attempt(async () => {
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([await engine.exportSave()], { type: 'text/plain' }))
+    link.download = NAME
+    try {
+      link.click()
+      engine.achieve('backup')
+      downloads.set([String(Date.now())])
+    } finally {
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+    }
+  })

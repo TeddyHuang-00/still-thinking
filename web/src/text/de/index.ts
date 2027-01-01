@@ -795,7 +795,7 @@ const words: Text = {
   pages: 'Seiten',
   loading: 'Denkt nach …',
   notSaving:
-    'In diesem Browserfenster kann das Spiel nicht speichern. Dein Fortschritt geht verloren, wenn du es schließt.',
+    'Der Browser kann gerade nicht speichern. Lade vor dem Schließen im Menü eine Kopie herunter.',
   elsewhere: {
     heading: 'Schon in einem anderen Tab offen',
     body: 'Es kann immer nur ein Tab spielen, damit dein Fortschritt nicht durcheinanderkommt.',
@@ -810,12 +810,12 @@ const words: Text = {
   },
   crashed: {
     heading: 'Das Spiel ist abgestürzt',
-    body: 'Dein Fortschritt ist bis zum letzten Zug gespeichert. Lade neu, um weiterzuspielen.',
+    body: 'Lade das Spiel neu, um beim letzten Speicherstand weiterzuspielen. Die letzten Züge fehlen womöglich.',
     action: 'Neu laden',
   },
   missing: {
     heading: 'Diese Seite ist nicht angekommen',
-    body: 'Dein Fortschritt ist gespeichert. Prüf deine Verbindung und lade dann neu.',
+    body: 'Prüfe deine Verbindung und versuch es noch mal.',
     action: 'Neu laden',
   },
   update: {

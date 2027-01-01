@@ -703,7 +703,7 @@ const words: Text = {
   records: '日志',
   pages: '页面',
   loading: '思考中',
-  notSaving: '这个浏览器窗口不让游戏存档，关掉之后进度就没了。',
+  notSaving: '浏览器暂时无法存档。关掉游戏前，请到菜单的存档页下载一份。',
   elsewhere: {
     heading: '游戏已经在另一个标签页打开了',
     body: '同一时间只能在一个标签页里玩，这样进度才不会乱。',
@@ -718,12 +718,12 @@ const words: Text = {
   },
   crashed: {
     heading: '游戏停止运行了',
-    body: '进度已经保存到最后一步，刷新一下就能继续。',
+    body: '刷新后会从上次成功存档的地方继续，最近几步可能没存上。',
     action: '刷新',
   },
   missing: {
     heading: '这一页没能加载出来',
-    body: '进度已经保存。检查一下网络，然后刷新。',
+    body: '检查一下网络，再试一次。',
     action: '刷新',
   },
   update: {

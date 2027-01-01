@@ -798,7 +798,7 @@ const words = {
   pages: 'Pages',
   loading: 'Thinking…',
   notSaving:
-    'This browser window isn’t letting the game save. Your progress will be lost when you close it.',
+    'This browser can’t save right now. Download a copy from the Save menu before closing the game.',
   elsewhere: {
     heading: 'Already open in another tab',
     body: 'Only one tab can play at a time, so that your progress stays in step.',
@@ -813,12 +813,12 @@ const words = {
   },
   crashed: {
     heading: 'The game stopped working',
-    body: 'Your progress is saved up to the last move. Reload to carry on.',
+    body: 'Reload to resume from your last successful save. Recent moves may be missing.',
     action: 'Reload',
   },
   missing: {
     heading: 'This page didn’t arrive',
-    body: 'Your progress is saved. Check your connection, then reload.',
+    body: 'Check your connection and try again.',
     action: 'Reload',
   },
   /** For those who keep the game open for days. */

@@ -13,21 +13,32 @@ interface Kept {
   written: string[]
 }
 
-function settled<T>(request: IDBRequest<T>): Promise<T> {
-  return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error)
-    setTimeout(() => reject(new Error('The storage does not answer')), PATIENCE_MS)
+/** A stalled operation mustn't leave the game waiting forever. */
+function timed<T>(work: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>
+  const expired = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('The storage does not answer')), PATIENCE_MS)
   })
+  return Promise.race([work, expired]).finally(() => clearTimeout(timer))
+}
+
+function settled<T>(request: IDBRequest<T>): Promise<T> {
+  return timed(
+    new Promise<T>((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    }),
+  )
 }
 
 /** Only then is it on the disk, and it fails if that is full. */
 function finished(transaction: IDBTransaction): Promise<void> {
-  return new Promise((resolve, reject) => {
-    transaction.oncomplete = () => resolve()
-    transaction.onabort = () => reject(transaction.error)
-    setTimeout(() => reject(new Error('The storage does not answer')), PATIENCE_MS)
-  })
+  return timed(
+    new Promise<void>((resolve, reject) => {
+      transaction.oncomplete = () => resolve()
+      transaction.onabort = () => reject(transaction.error)
+    }),
+  )
 }
 
 function connect(): Promise<IDBDatabase> {
@@ -62,7 +73,9 @@ export class Storage {
       // Something else may have noticed first, and has a new one already.
       if (database === this.#database && !this.#closed) {
         database.close()
-        this.#database = await connect()
+        const replacement = await connect()
+        if (this.#closed || this.#database !== database) replacement.close()
+        else this.#database = replacement
       }
       if (this.#closed) throw error
       return work(this.#database)
@@ -104,6 +117,7 @@ export class Storage {
   /** Writes nothing more, because another tab does. */
   close() {
     this.#closed = true
+    this.#waiting = undefined
     this.#database.close()
   }
 

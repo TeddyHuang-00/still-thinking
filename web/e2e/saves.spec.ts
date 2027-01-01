@@ -72,6 +72,50 @@ test('a copied save can be loaded in another browser', async ({ page, stranger, 
   expect(await board(stranger)).toEqual(expected)
 })
 
+test('blocked copying leaves selectable save text and no backup sticker', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined })
+  })
+  await open(page)
+  await loadSave(page, almostSolved())
+  await openMenu(page, 'Save')
+  await page.getByRole('button', { name: 'Copy save' }).click()
+  await expect(page.getByRole('button', { name: 'The browser blocked copying' })).toBeVisible()
+  await calm(page)
+  expect(JSON.parse(await stored(page)).game.feats.got).not.toContain('backup')
+  const manual = page.getByRole('textbox', { name: 'Copy save' })
+  await expect(manual).toBeVisible()
+  expect(unpack(await manual.inputValue()).game.mines.number).toBe(5)
+})
+
+test('a game in memory offers a download when the database is denied', async ({ page }) => {
+  await withFiles(page)
+  await page.addInitScript(() => {
+    const Actual = window.Worker
+    window.Worker = class extends Actual {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        const deny =
+          "IDBFactory.prototype.open = () => {throw new DOMException('Denied', 'SecurityError')}"
+        const module = (text: string) =>
+          URL.createObjectURL(new Blob([text], { type: 'text/javascript' }))
+        super(
+          module(`import '${module(deny)}'; import '${new URL(url, document.baseURI)}'`),
+          options,
+        )
+      }
+    }
+  })
+  await open(page)
+  await expect(page.getByRole('alert')).toContainText('save')
+  await cell(page, 27).click()
+  await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
+  await openMenu(page, 'Save')
+  await expect(page.getByText(/saves itself/)).toBeHidden()
+  const received = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download a copy' }).click()
+  expect((await received).suggestedFilename()).toBe('still-thinking.txt')
+})
+
 test('a bad save is refused and the game is kept', async ({ page }) => {
   await open(page)
   await loadSave(page, almostSolved())

@@ -213,7 +213,7 @@ const words: MenuWords = {
     tabs: { problem: 'Ein Problem', idea: 'Eine Idee', words: 'Bessere Worte' },
     problem:
       'Das öffnet ein Formular auf GitHub, wo du ein Konto brauchst. Deine Seite und dein Spielstand sind schon eingetragen, damit andere genau das sehen, was du siehst.',
-    long: 'Dein Spielstand ist zu lang für einen Link und wird deshalb kopiert. Füg ihn in das Formular ein.',
+    long: 'Dein Spielstand passt nicht in den Link. Kopiere ihn hier und füge ihn ins Formular ein.',
     idea: 'Was würde das Spiel besser machen? Das öffnet ein Formular auf GitHub, wo du ein Konto brauchst. Die Seite ist schon eingetragen.',
     words:
       'Diese Übersetzung ist neu, und noch hat sie niemand mit Deutsch als Muttersprache geprüft. Klingt etwas schief oder ist es einfach falsch? Das öffnet ein Formular auf GitHub, wo du ein Konto brauchst. Sprache und Seite sind schon eingetragen.',
@@ -234,7 +234,7 @@ const words: MenuWords = {
     startOver: 'Von vorn beginnen …',
     confirm: 'Alles löschen und von vorn beginnen',
     file: {
-      why: 'Browser vergessen aber manches. Lass das Spiel eine Kopie in einer deiner Dateien führen, dann geht nichts verloren.',
+      why: 'Beim Löschen der Browserdaten kann dein Spielstand verloren gehen. Leg eine Kopie in einer Datei an.',
       create: 'Kopie in einer Datei führen',
       choose: 'Vorhandene Datei nehmen',
       kept: (file, at) => `Alle 30 Sekunden nach ${file} kopiert, zuletzt um ${at}.`,
@@ -245,7 +245,7 @@ const words: MenuWords = {
       differs: (file) => `In ${file} steckt ein anderes Spiel. Kopiert wird erst, wenn du wählst.`,
       compare: 'Wählen',
       lost: (file) =>
-        `${file} ist weg oder lässt sich nicht beschreiben. In diesem Browser ist dein Spiel weiterhin sicher.`,
+        `${file} fehlt oder lässt sich nicht beschreiben. Wähle eine Datei für weitere Sicherungen.`,
       refused: (problem) =>
         `Diese Datei wurde nicht genommen. ${problem === 'unusable' ? 'Der Browser kann sie nicht beschreiben' : problems[problem]}.`,
       download: 'Kopie herunterladen',

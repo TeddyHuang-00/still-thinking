@@ -222,7 +222,7 @@ const words: MenuWords = {
     tabs: { problem: 'Un problema', idea: 'Una idea', words: 'Mejor dicho' },
     problem:
       'Se abrirá un formulario en GitHub, donde necesitas una cuenta. Ya incluye tu página y tu partida, para que otros vean lo mismo que tú.',
-    long: 'Tu partida es demasiado larga para un enlace, así que se copiará. Pégala en el formulario.',
+    long: 'Tu partida no cabe en el enlace. Cópiala aquí y pégala en el formulario.',
     idea: '¿Qué haría mejor el juego? Se abrirá un formulario en GitHub, donde necesitas una cuenta. Ya incluye tu página.',
     words:
       'Esta traducción es nueva y nadie que hable español de nacimiento la ha revisado aún. ¿Algo suena raro o está mal? Se abrirá un formulario en GitHub, donde necesitas una cuenta. Ya incluye el idioma y la página.',
@@ -243,7 +243,7 @@ const words: MenuWords = {
     startOver: 'Empezar de cero…',
     confirm: 'Borrarlo todo y empezar de cero',
     file: {
-      why: 'Pero los navegadores olvidan cosas. Deja que el juego guarde una copia en un archivo tuyo y no se perderá nada.',
+      why: 'Si borras los datos del navegador, puedes perder la partida. Guarda una copia en un archivo.',
       create: 'Guardar una copia en un archivo',
       choose: 'Usar un archivo que ya tengo',
       kept: (file, at) => `Copiado en ${file} cada 30 segundos, la última vez a las ${at}.`,
@@ -254,7 +254,7 @@ const words: MenuWords = {
       differs: (file) => `En ${file} hay otra partida. No se copiará nada hasta que elijas.`,
       compare: 'Elegir',
       lost: (file) =>
-        `${file} ya no está o no se puede escribir. Tu partida sigue a salvo en este navegador.`,
+        `No se encuentra ${file} o no se puede escribir en él. Elige un archivo para reanudar las copias.`,
       refused: (problem) =>
         `No se ha usado ese archivo: ${problem === 'unusable' ? 'el navegador no puede escribir en él' : problems[problem]}.`,
       download: 'Descargar una copia',

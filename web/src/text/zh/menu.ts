@@ -207,7 +207,7 @@ const words: MenuWords = {
     tabs: { problem: '遇到问题', idea: '新点子', words: '改进文字' },
     problem:
       '点下面的按钮会打开 GitHub 上的表单，需要有账号。你所在的页面和当前存档已经填好，别人能看到和你一模一样的局面。',
-    long: '存档太长，放不进链接，点按钮时会替你复制好，粘贴到表单里就行。',
+    long: '链接装不下这么长的存档。先在这里复制，再粘贴到表单里。',
     idea: '有什么能让游戏更好玩的点子？点下面的按钮会打开 GitHub 上的表单，需要有账号。你所在的页面已经填好。',
     words:
       '哪里读着别扭，或者干脆写错了？点下面的按钮会打开 GitHub 上的表单，需要有账号。语言和页面已经填好。',
@@ -228,7 +228,7 @@ const words: MenuWords = {
     startOver: '重新开始',
     confirm: '清空一切，重新开始',
     file: {
-      why: '不过浏览器也会弄丢东西。留个存档文件，游戏会自动往里写，进度就丢不了。',
+      why: '清理浏览器数据时，存档也可能被清掉。留个文件备份更稳妥。',
       create: '新建存档文件',
       choose: '用已有的文件',
       kept: (file, at) => `每 30 秒写入 ${file}，上次是 ${at}。`,
@@ -238,7 +238,7 @@ const words: MenuWords = {
       allow: '允许',
       differs: (file) => `${file} 里是另一份进度。选好之前不会写入。`,
       compare: '去选',
-      lost: (file) => `${file} 找不到，或者写不进去。进度在这个浏览器里还是好好的。`,
+      lost: (file) => `找不到 ${file}，或是写不进去。重新选个文件就能继续备份。`,
       refused: (problem) =>
         `这个文件没有用上：${problem === 'unusable' ? '浏览器写不进去' : problems[problem]}。`,
       download: '下载存档',

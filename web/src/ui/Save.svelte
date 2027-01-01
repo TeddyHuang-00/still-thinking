@@ -1,6 +1,7 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
   import type { SaveProblem } from '../engine/protocol'
+  import { text } from '../text'
   import { menuWords } from '../text/menu'
   import { clock, moment } from '../text/format'
   import Button from './Button.svelte'
@@ -28,11 +29,6 @@
     fetched = downloaded()
   }
 
-  function copy() {
-    engine.achieve('backup')
-    return engine.exportSave()
-  }
-
   async function load() {
     try {
       problem = await engine.importSave(pasted)
@@ -54,12 +50,16 @@
   }
 </script>
 
-<p>{words.about} {file.is === 'none' ? words.file.why : ''}</p>
+{#if engine.saving}
+  <p>{words.about} {file.is === 'none' ? words.file.why : ''}</p>
+{:else}
+  <p class="problem">{text.notSaving}</p>
+{/if}
 
 <div class={{ file: true, kept: file.is === 'kept' }}>
   {#if file.is === 'none'}
     <div class="row">
-      {#if canLink}
+      {#if canLink()}
         <Button solid onclick={create}>{words.file.create}</Button>
         <Button onclick={choose}>{words.file.choose}</Button>
       {:else}
@@ -70,7 +70,7 @@
         </label>
       {/if}
     </div>
-    {#if !canLink}
+    {#if !canLink()}
       <p>{words.file.manual}</p>
       {#if fetched}<p role="status">{words.file.last(moment(fetched))}</p>{/if}
     {/if}
@@ -98,7 +98,11 @@
 </div>
 
 <div class="row">
-  <CopyButton label={words.copy} value={copy} />
+  <CopyButton
+    label={words.copy}
+    value={() => engine.exportSave()}
+    oncopied={() => engine.achieve('backup')}
+  />
   {#if confirming}
     <Button onclick={startOver}>{words.confirm}</Button>
   {:else}

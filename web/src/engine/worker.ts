@@ -223,7 +223,12 @@ async function reach(signal: AbortSignal, tries = 3): Promise<string | undefined
     return text
   } catch (error) {
     found?.close()
-    if (tries <= 1 || signal.aborted) throw error
+    if (
+      tries <= 1 ||
+      signal.aborted ||
+      (error instanceof DOMException && error.name === 'SecurityError')
+    )
+      throw error
     await new Promise((resolve) => setTimeout(resolve, 200))
     signal.throwIfAborted()
     return reach(signal, tries - 1)

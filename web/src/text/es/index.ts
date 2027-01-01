@@ -787,7 +787,7 @@ const words: Text = {
   pages: 'Páginas',
   loading: 'Pensando…',
   notSaving:
-    'Esta ventana del navegador no deja guardar la partida. Perderás tu progreso al cerrarla.',
+    'El navegador no puede guardar la partida ahora. Descarga una copia desde el menú antes de cerrar el juego.',
   elsewhere: {
     heading: 'Ya está abierto en otra pestaña',
     body: 'Solo se puede jugar en una pestaña a la vez, para que tu progreso no se descuadre.',
@@ -802,12 +802,12 @@ const words: Text = {
   },
   crashed: {
     heading: 'El juego ha dejado de funcionar',
-    body: 'Tu progreso está guardado hasta la última jugada. Recarga para seguir.',
+    body: 'Recarga para volver al último guardado. Puede que falten las últimas jugadas.',
     action: 'Recargar',
   },
   missing: {
     heading: 'Esta página no ha llegado',
-    body: 'Tu progreso está guardado. Comprueba tu conexión y recarga.',
+    body: 'Comprueba tu conexión y vuelve a intentarlo.',
     action: 'Recargar',
   },
   update: {

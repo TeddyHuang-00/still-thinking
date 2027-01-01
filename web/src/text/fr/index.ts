@@ -799,7 +799,7 @@ const words: Text = {
   pages: 'Pages',
   loading: 'Réflexion…',
   notSaving:
-    'Cette fenêtre du navigateur n’autorise pas la sauvegarde. Ta progression sera perdue à la fermeture.',
+    'Le navigateur ne peut pas enregistrer ta partie pour le moment. Télécharge une copie depuis le menu avant de quitter le jeu.',
   elsewhere: {
     heading: 'Déjà ouvert dans un autre onglet',
     body: 'Un seul onglet peut jouer à la fois, pour que ta progression reste cohérente.',
@@ -814,12 +814,12 @@ const words: Text = {
   },
   crashed: {
     heading: 'Le jeu s’est arrêté',
-    body: 'Ta progression est sauvegardée jusqu’au dernier coup. Recharge pour continuer.',
+    body: 'Recharge pour reprendre à la dernière sauvegarde. Il manque peut-être les derniers coups.',
     action: 'Recharger',
   },
   missing: {
     heading: 'Cette page n’est pas arrivée',
-    body: 'Ta progression est sauvegardée. Vérifie ta connexion, puis recharge.',
+    body: 'Vérifie ta connexion et réessaie.',
     action: 'Recharger',
   },
   update: {
