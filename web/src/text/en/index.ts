@@ -1022,7 +1022,7 @@ const words = {
     }),
     brakes: (stops: number) => ({
       label: stops === 1 ? '1 breakpoint' : `${stops} breakpoints`,
-      about: 'Your snake stops just before a crash, as often as this in this run.',
+      about: 'Stops left before a crash. You get them back each run.',
     }),
     skins: (skins: number) => ({
       label: skins === 1 ? '1 recovery' : `${skins} recoveries`,

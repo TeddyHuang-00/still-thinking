@@ -1010,7 +1010,8 @@ const words: Text = {
     }),
     brakes: (stops) => ({
       label: stops === 1 ? '1 Haltepunkt' : `${stops} Haltepunkte`,
-      about: 'So oft hält deine Schlange in diesem Lauf kurz vor einem Crash an.',
+      about:
+        'So oft bremst die Schlange noch vor einem Aufprall. Beim nächsten Lauf sind alle Bremsungen wieder da.',
     }),
     skins: (skins) => ({
       label: skins === 1 ? '1 Recovery' : `${skins} Recoverys`,

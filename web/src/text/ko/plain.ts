@@ -153,7 +153,7 @@ const words: Plain = {
       }),
       brakes: (stops) => ({
         label: `브레이크 ${stops}번`,
-        about: '이번 게임에서 이만큼까지 부딪히기 직전에 멈춰요.',
+        about: '부딪히기 직전에 멈출 수 있는 남은 횟수예요. 새로 시작하면 다시 채워져요.',
       }),
       skins: (skins) => ({
         label: `여분 목숨 ${skins}개`,

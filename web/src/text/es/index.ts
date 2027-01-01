@@ -1001,7 +1001,7 @@ const words: Text = {
     }),
     brakes: (stops) => ({
       label: stops === 1 ? '1 frenada' : `${stops} frenadas`,
-      about: 'Tu serpiente para justo antes de chocar, este número de veces en esta partida.',
+      about: 'Frenadas automáticas que te quedan. Las recuperas al empezar otra partida.',
     }),
     skins: (skins) => ({
       label: skins === 1 ? '1 recuperación' : `${skins} recuperaciones`,

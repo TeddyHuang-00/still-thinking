@@ -1013,7 +1013,8 @@ const words: Text = {
     }),
     brakes: (stops) => ({
       label: stops === 1 ? '1 point d’arrêt' : `${stops} points d’arrêt`,
-      about: 'Ton serpent s’arrête juste avant un crash, ce nombre de fois dans cette partie.',
+      about:
+        'Arrêts automatiques restants avant le choc. Tu les récupères à chaque nouvelle partie.',
     }),
     skins: (skins) => ({
       label: skins === 1 ? '1 reprise' : `${skins} reprises`,

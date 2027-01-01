@@ -136,14 +136,19 @@ test('a bite pays, and shows how much', async ({ page }) => {
 })
 
 test('a breakpoint stops just before a crash', async ({ page }) => {
-  await openSnake(page, { snakeBrake: 1 })
+  await openSnake(page, { snakeBrake: 1, snakeSpeed: 1 })
+  await pace(page, 'Fast')
   await expect(page.getByText('1 breakpoint')).toBeVisible()
   await page.keyboard.press('ArrowUp')
   await pass(page, 5)
   await expect(status(page)).toHaveText('Phew! Pick a way out.')
+  await expect(page.getByText('0 breakpoints')).toBeVisible()
   await page.keyboard.press('ArrowLeft')
   await pass(page, 5)
   await expect(status(page)).toHaveText(/^Ouch!/)
+  await expect(page.getByText('0 breakpoints')).toBeVisible()
+  await page.getByRole('button', { name: 'New run' }).click()
+  await expect(page.getByText('1 breakpoint')).toBeVisible()
 })
 
 test('larger courts are used at once when no run has begun', async ({ page }) => {

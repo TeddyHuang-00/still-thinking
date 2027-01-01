@@ -40,7 +40,7 @@
     }
   })
   const chips = $derived([
-    ...(board.brakes > 0 ? [text.chips.brakes(board.brakes)] : []),
+    ...(engine.level('snakeBrake') > 0 ? [text.chips.brakes(board.brakes)] : []),
     ...(board.skins > 0 ? [text.chips.skins(board.skins)] : []),
     ...(board.best > 0 ? [text.chips.longest(board.best)] : []),
   ])

@@ -277,6 +277,9 @@ impl Desk {
             // Whoever has time to choose shouldn't crash by mistake.
             return Played::default();
         }
+        if self.brake_before_trap(direction, tools.reach) {
+            return Played::default();
+        }
         if self.speed == Speed::Own {
             self.status = SnakeStatus::Waiting;
             return self.step(direction, self.speed.pay(), tools, rng);
@@ -285,6 +288,31 @@ impl Desk {
         // The first move comes at once.
         self.due = 0.0;
         self.step(direction, self.speed.pay(), tools, rng)
+    }
+
+    /// A legal step can seal the last exit. By the time the snake actually
+    /// hits the wall it would be too late to offer a turn.
+    fn brake_before_trap(&mut self, direction: Direction, reach: u8) -> bool {
+        let stopped = self.status == SnakeStatus::Braked;
+        if !stopped && self.brakes == 0 {
+            return false;
+        }
+        // Use the real move rules, including growth, reach and reversals.
+        // No rewards, random food or time pass on a rejected step.
+        let escapes = |way| {
+            let mut next = self.court.clone();
+            next.go(way, reach).is_some() && (next.is_full() || !next.is_stuck())
+        };
+        if escapes(direction) {
+            return false;
+        }
+        if stopped {
+            // Ignore a repeated bad turn without spending another brake.
+            // If no direction can save the run, let the player continue.
+            return Direction::ALL.into_iter().any(escapes);
+        }
+        self.crash();
+        true
     }
 
     /// Stops until the next turn, if the snake is moving by itself.
@@ -310,6 +338,9 @@ impl Desk {
             } else {
                 self.turns.remove(0)
             };
+            if self.brake_before_trap(direction, tools.reach) {
+                break;
+            }
             let step = self.step(direction, self.speed.pay(), tools, rng);
             played.charge += step.charge;
             played.wins += step.wins;
@@ -561,6 +592,72 @@ mod tests {
             Err(MoveError::NotNow),
             "faster speeds have to be earned"
         );
+    }
+
+    #[test]
+    fn a_long_snake_brakes_before_the_last_way_out_closes() {
+        let tools = Tools {
+            fastest: Speed::Fast,
+            brakes: 1,
+            skins: 1,
+            ..BARE
+        };
+        let (mut desk, mut rng) = ready(&tools);
+        desk.speed = Speed::Fast;
+        desk.status = SnakeStatus::Live;
+        // The head is on the top wall. Eating at 8 would keep the tail
+        // at 9 and leave the head boxed in by 7, 9, 18 and the wall.
+        desk.court.body = [7, 6, 5, 15, 25, 26, 27, 28, 18, 19, 9].into();
+        desk.court.growing = 1;
+        desk.court.food = vec![Food {
+            cell: 8,
+            left: None,
+        }];
+        assert!(desk.is_valid());
+        let before = desk.court.clone();
+
+        assert_eq!(desk.crawl(1.0, &tools, &mut rng), Played::default());
+        assert_eq!(desk.status, SnakeStatus::Braked);
+        assert_eq!((desk.brakes, desk.skins), (0, 1));
+        assert_eq!(desk.court, before);
+        assert_eq!((desk.moves, desk.bites, desk.due), (0, 0, 0.0));
+        turn(&mut desk, Right, &tools, &mut rng);
+        assert_eq!(desk.status, SnakeStatus::Braked);
+        turn(&mut desk, Down, &tools, &mut rng);
+        assert_eq!(desk.court.head(), 17);
+        assert_eq!(desk.status, SnakeStatus::Live);
+    }
+
+    #[test]
+    fn brakes_let_the_snake_follow_its_tail_and_fill_the_last_cell() {
+        let tools = Tools { brakes: 1, ..BARE };
+        let (mut desk, mut rng) = ready(&tools);
+        desk.court.body = [7, 6, 5, 15, 25, 26, 27, 28, 18, 19, 9].into();
+        desk.court.growing = 1;
+        desk.court.food.clear();
+        turn(&mut desk, Right, &tools, &mut rng);
+        desk.crawl(0.25, &tools, &mut rng);
+        assert_eq!(desk.court.head(), 9);
+        assert_eq!(desk.brakes, 1);
+
+        desk.get_ready(&tools, &mut rng);
+        desk.court.body = (1..100)
+            .map(|i| {
+                if i / 10 % 2 == 0 {
+                    i
+                } else {
+                    i / 10 * 10 + 9 - i % 10
+                }
+            })
+            .collect();
+        desk.court.food = vec![Food {
+            cell: 0,
+            left: None,
+        }];
+        assert!(desk.is_valid());
+        turn(&mut desk, Left, &tools, &mut rng);
+        assert_eq!(desk.status, SnakeStatus::Full);
+        assert_eq!(desk.brakes, 1);
     }
 
     #[test]

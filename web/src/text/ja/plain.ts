@@ -145,7 +145,7 @@ const words: Plain = {
       }),
       brakes: (stops) => ({
         label: `ブレーキ ${stops}回`,
-        about: 'このプレイでは、この回数までぶつかる直前に止まります。',
+        about: 'ぶつかる直前に止まれる残り回数です。次のプレイで元に戻ります。',
       }),
       skins: (skins) => ({
         label: `予備の命 ${skins}個`,

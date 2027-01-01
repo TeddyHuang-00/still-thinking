@@ -910,7 +910,7 @@ const words: Text = {
     longest: (bites) => ({ label: `最多 ${bites} 口`, about: '你一局里吃过的最多口数。' }),
     brakes: (stops) => ({
       label: `断点 ×${stops}`,
-      about: '这一局里，蛇还能在撞上之前停住这么多次。',
+      about: '本局还能自动刹车的次数。用完就得靠自己了，下局补满。',
     }),
     skins: (skins) => ({
       label: `崩溃恢复 ×${skins}`,

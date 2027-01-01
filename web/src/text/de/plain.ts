@@ -152,7 +152,8 @@ const words: Plain = {
       }),
       brakes: (stops) => ({
         label: stops === 1 ? '1 Bremsung' : `${stops} Bremsungen`,
-        about: 'So oft hält deine Schlange in diesem Lauf kurz vor einem Zusammenstoß an.',
+        about:
+          'So oft bremst die Schlange noch vor einem Aufprall. Beim nächsten Lauf sind alle Bremsungen wieder da.',
       }),
       skins: (skins) => ({
         label: `${skins} Extraleben`,

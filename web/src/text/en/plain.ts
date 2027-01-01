@@ -159,7 +159,7 @@ const words: Plain = {
       }),
       brakes: (stops) => ({
         label: stops === 1 ? '1 brake' : `${stops} brakes`,
-        about: 'Your snake stops just before a crash, as often as this in this run.',
+        about: 'Stops left before a crash. You get them back each run.',
       }),
       skins: (skins) => ({
         label: skins === 1 ? '1 spare life' : `${skins} spare lives`,

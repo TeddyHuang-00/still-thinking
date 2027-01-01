@@ -148,7 +148,8 @@ const words: Plain = {
       }),
       brakes: (stops) => ({
         label: stops === 1 ? '1 coup de frein' : `${stops} coups de frein`,
-        about: 'Ton serpent s’arrête juste avant un choc, ce nombre de fois dans cette partie.',
+        about:
+          'Arrêts automatiques restants avant le choc. Tu les récupères à chaque nouvelle partie.',
       }),
       skins: (skins) => ({
         label: skins === 1 ? '1 vie en plus' : `${skins} vies en plus`,
