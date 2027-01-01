@@ -138,7 +138,7 @@ const words: Later = {
     empty: 'vide',
   },
   tower: {
-    playing: (moves, fewest) => `${count(moves)} coups sur ${count(fewest)}`,
+    playing: (moves, fewest) => `Coups ${count(moves)} · Objectif ${count(fewest)}`,
     done: (moves, fewest) =>
       moves < fewest
         ? `Fini en ${moves}, mieux que le minimum !`
@@ -216,7 +216,8 @@ const words: Later = {
     },
   },
   pipes: {
-    playing: (dry, turns, fewest) => `Encore ${dry} · ${count(turns)} tours sur ${count(fewest)}`,
+    playing: (dry, turns, fewest) =>
+      `Encore ${dry} · Rotations ${count(turns)} · Objectif ${count(fewest)}`,
     done: (turns, fewest) =>
       turns < fewest
         ? `Fini en ${turns} tours au lieu de ${fewest} !`
@@ -649,16 +650,16 @@ const words: Later = {
     },
     tower: {
       cards: [
-        'Amène toute la tour au piquet marqué.',
-        'Un disque à la fois, jamais sur un plus petit.',
-        'Moins de coups, meilleure paie.',
+        'Transfère la tour sur la tige marquée, le plus grand disque en bas.',
+        'Prends le disque du haut. Pose-le sur une tige vide ou un disque plus grand. Certains outils permettent des exceptions.',
+        'Moins de coups, plus de puces. Tu peux continuer au-delà de l’objectif.',
       ],
-      mouse: [['Clic', 'soulever, puis déposer']],
+      mouse: [['Cliquer sur les deux tiges ou glisser', 'soulever, puis déposer']],
       keys: [
         ['digits', 'soulever ou déposer à ce piquet'],
         ['N', 'nouvelle tour'],
       ],
-      touch: [['Toucher', 'soulever, puis déposer']],
+      touch: [['Toucher les deux tiges ou glisser', 'soulever, puis déposer']],
     },
     snake: {
       cards: [

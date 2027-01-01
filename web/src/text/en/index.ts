@@ -193,8 +193,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   towerUndo: {
     name: 'Undo',
-    effect: () => 'Take back moves, as many as you like',
-    tip: 'Moves you take back don’t count.',
+    effect: () => 'Undo up to the last 100 moves',
+    tip: 'You can undo the last 100 moves until the tower is complete. Each undo takes a move off the count and restores any special use you spent.',
   },
   towerGuide: {
     name: 'Guide',
@@ -204,7 +204,7 @@ const upgrades: Record<Upgrade, Sold> = {
   towerFlawless: {
     name: 'Flawless',
     effect: () => 'Perfect towers in a row pay up to ×3',
-    tip: 'Finish in the fewest moves to raise the bonus. One wasted move resets it.',
+    tip: 'Match or beat the target to boost the next tower, up to ×3. Finish over target and the bonus resets.',
   },
   towerGrip: {
     name: 'Batching',
@@ -219,7 +219,7 @@ const upgrades: Record<Upgrade, Sold> = {
   towerLoose: {
     name: 'Force push',
     effect: (_, next) => `Put a disk on a smaller one, ${repeats(next)}`,
-    tip: 'Just try it: drop a disk on a smaller one. Fewer moves than the fewest pay extra.',
+    tip: 'Drop onto a smaller disk to spend a use. Beat the target for extra chips.',
   },
   towerNext: {
     name: 'while (true)',
@@ -982,7 +982,8 @@ const words = {
     }),
     flawless: (by: number) => ({
       label: `Flawless ×${times(by)}`,
-      about: 'Perfect towers in a row pay more, up to ×3. A wasted move resets it.',
+      about:
+        'Match or beat the target to boost the next tower, up to ×3. Finish over target and the bonus resets.',
     }),
     twist: (name: string, about: string) => ({ label: `Bug: ${name}`, about }),
     easel: {

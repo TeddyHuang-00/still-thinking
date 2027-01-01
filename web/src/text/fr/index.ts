@@ -192,8 +192,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   towerUndo: {
     name: 'Annuler',
-    effect: () => 'Reprends autant de coups que tu veux',
-    tip: 'Les coups repris ne comptent pas.',
+    effect: () => 'Annule jusqu’aux 100 derniers coups',
+    tip: 'Avant de finir, tu peux annuler les 100 derniers coups. Ils sont déduits du total et tu récupères les utilisations dépensées pour poser un disque sur un plus petit.',
   },
   towerGuide: {
     name: 'Guide',
@@ -203,7 +203,7 @@ const upgrades: Record<Upgrade, Sold> = {
   towerFlawless: {
     name: 'Sans faute',
     effect: () => 'Les tours parfaites d’affilée rapportent jusqu’à ×3',
-    tip: 'Finis en un minimum de coups pour faire monter le bonus. Un coup de trop le remet à zéro.',
+    tip: 'Atteins ou bats l’objectif pour augmenter le bonus de la tour suivante, jusqu’à ×3. Si tu finis au-dessus, il retombe.',
   },
   towerGrip: {
     name: 'Traitement par lots',
@@ -218,7 +218,7 @@ const upgrades: Record<Upgrade, Sold> = {
   towerLoose: {
     name: 'Force push',
     effect: (_, next) => `Pose un disque sur un plus petit, ${repeats(next)}`,
-    tip: 'Essaie donc : pose un disque sur un plus petit. Faire mieux que le minimum rapporte un extra.',
+    tip: 'Poser un disque sur un plus petit coûte une utilisation. Bats l’objectif pour gagner plus de puces.',
   },
   towerNext: {
     name: 'while (true)',
@@ -976,7 +976,8 @@ const words: Text = {
     }),
     flawless: (by) => ({
       label: `Sans faute ×${times(by)}`,
-      about: 'Les tours parfaites d’affilée paient plus, jusqu’à ×3. Un coup de trop remet à zéro.',
+      about:
+        'Atteins ou bats l’objectif pour augmenter le bonus de la tour suivante, jusqu’à ×3. Si tu finis au-dessus, il retombe.',
     }),
     twist: (name, about) => ({ label: `Bug : ${name}`, about }),
     easel: {

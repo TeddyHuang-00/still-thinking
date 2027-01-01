@@ -111,7 +111,7 @@ const words: Later = {
     empty: '빈칸',
   },
   tower: {
-    playing: (moves, fewest) => `${count(moves)} / ${count(fewest)}수`,
+    playing: (moves, fewest) => `${count(moves)}수 · 목표 ${count(fewest)}수`,
     done: (moves, fewest) =>
       moves < fewest
         ? `${moves}수로 완성, 최소보다 적어요!`
@@ -184,7 +184,8 @@ const words: Later = {
     },
   },
   pipes: {
-    playing: (dry, turns, fewest) => `${dry}개 남음 · ${count(turns)} / ${count(fewest)}번`,
+    playing: (dry, turns, fewest) =>
+      `${dry}칸 남음 · 회전 ${count(turns)}회 · 목표 ${count(fewest)}회`,
     done: (turns, fewest) =>
       turns < fewest
         ? `${fewest}번 대신 ${turns}번 만에 완성!`
@@ -584,16 +585,16 @@ const words: Later = {
     },
     tower: {
       cards: [
-        '탑을 통째로 표시된 기둥으로 옮기세요.',
-        '한 번에 하나씩, 더 작은 원판 위에는 놓을 수 없어요.',
-        '적은 수로 끝낼수록 더 많이 벌어요.',
+        '가장 큰 원반이 맨 아래에 오도록 탑 전체를 표시된 기둥에 옮기세요.',
+        '맨 위에서 집어 빈 기둥이나 더 큰 원반 위에 놓으세요. 도구가 있으면 예외도 있어요.',
+        '적게 옮길수록 칩을 더 받아요. 목표를 넘겨도 끝까지 할 수 있어요.',
       ],
-      mouse: [['클릭', '들고, 놓기']],
+      mouse: [['기둥을 차례로 클릭하거나 드래그', '들고, 놓기']],
       keys: [
         ['digits', '기둥에서 들거나 놓기'],
         ['N', '새 탑'],
       ],
-      touch: [['탭', '들고, 놓기']],
+      touch: [['기둥을 차례로 탭하거나 드래그', '들고, 놓기']],
     },
     snake: {
       cards: [

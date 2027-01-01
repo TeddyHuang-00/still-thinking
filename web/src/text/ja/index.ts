@@ -182,8 +182,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   towerUndo: {
     name: '元に戻す',
-    effect: () => '好きなだけ手を戻せる',
-    tip: '戻した手は手数に入りません。',
+    effect: () => '直近の100手まで戻せる',
+    tip: '完成前なら直近の100手まで戻せる。戻した分は手数に入らず、小さい円盤に載せるために使った回数も戻るよ。',
   },
   towerGuide: {
     name: 'ガイド',
@@ -193,7 +193,7 @@ const upgrades: Record<Upgrade, Sold> = {
   towerFlawless: {
     name: '完璧主義',
     effect: () => '最短手数で続けると最大 ×3',
-    tip: '最短で終えるとボーナスが上がります。1手でもむだにすると元どおりです。',
+    tip: '目標手数以内なら次の塔のボーナスが最大 ×3 まで上がる。目標を超えて完成するとリセット。',
   },
   towerGrip: {
     name: 'バッチ処理',
@@ -208,7 +208,7 @@ const upgrades: Record<Upgrade, Sold> = {
   towerLoose: {
     name: 'フォースプッシュ',
     effect: (_, next) => `小さい円盤の上に置ける。${next}回`,
-    tip: '小さい円盤の上に、そのまま置いてみましょう。最短より少ない手数なら、おまけがつきます。',
+    tip: '小さい円盤に載せると自動で1回消費。目標手数を下回ればチップが増えるよ。',
   },
   towerNext: {
     name: 'while (true)',
@@ -927,7 +927,8 @@ const words: Text = {
     }),
     flawless: (by) => ({
       label: `完璧 ×${times(by)}`,
-      about: '最短手数の塔が続くほど増え、最大 ×3です。むだな手で元に戻ります。',
+      about:
+        '目標手数以内なら次の塔のボーナスが最大 ×3 まで上がる。目標を超えて完成するとリセット。',
     }),
     twist: (name, about) => ({ label: `バグ: ${name}`, about }),
     easel: { label: '記憶', about: 'この絵を仕上げれば、もう忘れません。' },

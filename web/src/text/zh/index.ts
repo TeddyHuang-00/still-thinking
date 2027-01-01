@@ -168,8 +168,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   towerUndo: {
     name: '悔棋',
-    effect: () => '想收回几步就收回几步',
-    tip: '收回的步数不算数。',
+    effect: () => '最多能悔最近 100 步',
+    tip: '搬完前最多能悔最近 100 步。收回的步数不计，破例用掉的次数也会退回。',
   },
   towerGuide: {
     name: '指路箭头',
@@ -179,7 +179,7 @@ const upgrades: Record<Upgrade, Sold> = {
   towerFlawless: {
     name: '一步不差',
     effect: () => '连续完美搬完，收益最高 ×3',
-    tip: '用最少的步数搬完，加成就涨。多走一步就清零。',
+    tip: '步数不超过目标，下座塔的加成就涨，最高 ×3。超出目标才搬完，下次加成重置。',
   },
   towerGrip: {
     name: '批处理',
@@ -194,7 +194,7 @@ const upgrades: Record<Upgrade, Sold> = {
   towerLoose: {
     name: '强制推送',
     effect: (_, next) => `大盘可以压小盘，每座塔 ${next} 次`,
-    tip: '直接试试：把大盘放到小盘上。比最少步数还少，另有奖励。',
+    tip: '放到小盘子上时自动消耗一次。比目标步数还少，能多赚芯片。',
   },
   towerNext: {
     name: 'while (true)',
@@ -876,7 +876,7 @@ const words: Text = {
     }),
     flawless: (by) => ({
       label: `一步不差 ×${times(by)}`,
-      about: '连续完美搬完，收益越来越高，最高 ×3。多走一步就清零。',
+      about: '步数不超过目标，下座塔的加成就涨，最高 ×3。超出目标才搬完，下次加成重置。',
     }),
     twist: (name, about) => ({ label: `bug：${name}`, about }),
     easel: {

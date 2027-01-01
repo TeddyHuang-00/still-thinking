@@ -34,7 +34,7 @@ test('a partially moved tower asks before starting over', async ({ page }) => {
   const { from, to } = await way(page)
   await page.keyboard.press(String(from))
   await page.keyboard.press(String(to))
-  const moved = page.getByText('1 of 7 moves')
+  const moved = page.getByText('Moves 1 · Target 7')
   await expect(moved).toBeVisible()
   await page.keyboard.press('n')
   await expect(page.getByRole('button', { name: 'Keep playing' })).toBeFocused()
@@ -42,7 +42,19 @@ test('a partially moved tower asks before starting over', async ({ page }) => {
   await expect(moved).toBeVisible()
   await page.getByRole('button', { name: 'New tower' }).click()
   await page.getByRole('button', { name: 'Discard it' }).click()
-  await expect(page.getByText('0 of 7 moves')).toBeVisible()
+  await expect(page.getByText('Moves 0 · Target 7')).toBeVisible()
+})
+
+test('going past the target keeps the tower playable', async ({ page }) => {
+  await openTower(page)
+  const { from, spare } = await way(page)
+  for (let i = 0; i < 8; i++) {
+    await peg(page, i % 2 ? spare : from).click()
+    await peg(page, i % 2 ? from : spare).click()
+    await expect(page.getByText(`Moves ${i + 1} · Target 7`)).toBeVisible()
+  }
+  await page.getByRole('button', { name: 'How to play' }).click()
+  await expect(page.getByRole('dialog')).toContainText('the last 100 moves')
 })
 
 test('a tower can be moved with the mouse', async ({ page }) => {
@@ -84,7 +96,7 @@ test('a tower can be moved with number keys or by dragging', async ({ page }) =>
   await expect(peg(page, to)).toHaveAccessibleName(
     new RegExp(`^Peg ${to}, the goal, disks 2 from the bottom`),
   )
-  await expect(page.getByText('2 of 7 moves')).toBeVisible()
+  await expect(page.getByText('Moves 2 · Target 7')).toBeVisible()
 })
 
 test('a disk is never put on a smaller one', async ({ page }) => {
@@ -97,7 +109,7 @@ test('a disk is never put on a smaller one', async ({ page }) => {
   await page.keyboard.press(`${spare}`)
   // That peg has a smaller disk, so that one is lifted instead.
   await expect(peg(page, spare)).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByText('1 of 7 moves')).toBeVisible()
+  await expect(page.getByText('Moves 1 · Target 7')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(peg(page, spare)).toHaveAttribute('aria-pressed', 'false')
 })
@@ -109,10 +121,10 @@ test('a guide points at the best move, and moves can be taken back', async ({ pa
   await expect(peg(page, to)).toHaveAccessibleName(/drop here next/)
   await page.keyboard.press(`${from}`)
   await page.keyboard.press(`${to}`)
-  await expect(page.getByText('1 of 7 moves')).toBeVisible()
+  await expect(page.getByText('Moves 1 · Target 7')).toBeVisible()
   await expect(peg(page, spare)).toHaveAccessibleName(/drop here next/)
   await page.getByRole('button', { name: 'Undo', exact: true }).first().click()
-  await expect(page.getByText('0 of 7 moves')).toBeVisible()
+  await expect(page.getByText('Moves 0 · Target 7')).toBeVisible()
 })
 
 test('a rule can be bent once', async ({ page }) => {
@@ -134,7 +146,7 @@ test('a disk that moves by itself goes over the pegs, not through them', async (
   const { from, to } = await way(page)
   await page.keyboard.press(`${from}`)
   await page.keyboard.press(`${to}`)
-  await expect(page.getByText('1 of 7 moves')).toBeVisible()
+  await expect(page.getByText('Moves 1 · Target 7')).toBeVisible()
   await still(page)
   // What moves right after the player's own move isn't by itself.
   await pass(page, 1)
@@ -148,7 +160,7 @@ test('a disk that moves by itself goes over the pegs, not through them', async (
     }
   })
   await page.keyboard.press('u')
-  await expect(page.getByText('0 of 7 moves')).toBeVisible()
+  await expect(page.getByText('Moves 0 · Target 7')).toBeVisible()
   await calm(page)
   const tops = await page
     .locator('.disk')
@@ -178,13 +190,13 @@ test('another height waits for the next tower', async ({ page }) => {
   const { from, to } = await way(page)
   await page.keyboard.press(`${from}`)
   await page.keyboard.press(`${to}`)
-  await expect(page.getByText('1 of 15 moves')).toBeVisible()
+  await expect(page.getByText('Moves 1 · Target 15')).toBeVisible()
   await page.getByRole('button', { name: 'More disks' }).click()
   await expect(disks).toHaveText('Next: 5 disks')
-  await expect(page.getByText('1 of 15 moves')).toBeVisible()
+  await expect(page.getByText('Moves 1 · Target 15')).toBeVisible()
   await page.getByRole('button', { name: 'New tower' }).click()
   await page.getByRole('button', { name: 'Discard it' }).click()
   await expect(heading(4)).toBeVisible()
   await expect(disks).toHaveText('5 disks')
-  await expect(page.getByText('0 of 31 moves')).toBeVisible()
+  await expect(page.getByText('Moves 0 · Target 31')).toBeVisible()
 })

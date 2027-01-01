@@ -106,10 +106,10 @@ const words = {
     empty: 'empty',
   },
   tower: {
-    playing: (moves: number, fewest: number) => `${count(moves)} of ${count(fewest)} moves`,
+    playing: (moves: number, fewest: number) => `Moves ${count(moves)} · Target ${count(fewest)}`,
     done: (moves: number, fewest: number) =>
       moves < fewest
-        ? `Done in ${moves}, fewer than the fewest!`
+        ? `Beat the target of ${fewest} in ${moves} moves!`
         : moves === fewest
           ? `Perfect: done in ${moves} moves`
           : `Done in ${moves} moves. Perfect is ${fewest}.`,
@@ -186,7 +186,7 @@ const words = {
   },
   pipes: {
     playing: (dry: number, turns: number, fewest: number) =>
-      `${dry} to go · ${count(turns)} of ${count(fewest)} turns`,
+      `${dry} to go · Turns ${count(turns)} · Target ${count(fewest)}`,
     done: (turns: number, fewest: number) =>
       turns < fewest
         ? `Done in ${turns} turns instead of ${fewest}!`
@@ -610,16 +610,16 @@ const words = {
     },
     tower: {
       cards: [
-        'Bring the whole tower to the marked peg.',
-        'One disk at a time, never on a smaller one.',
-        'The fewer the moves, the better the pay.',
+        'Move the tower to the marked peg, largest disk at the bottom.',
+        'Lift from the top. Land on an empty peg or a larger disk, unless a tool lets you bend the rules.',
+        'Fewer moves pay more chips. Go past the target and you can still finish.',
       ],
-      mouse: [['Click', 'lift, then drop']],
+      mouse: [['Click or drag', 'lift, then drop']],
       keys: [
         ['digits', 'lift or drop, by peg'],
         ['N', 'new tower'],
       ],
-      touch: [['Tap', 'lift, then drop']],
+      touch: [['Tap or drag', 'lift, then drop']],
     },
     snake: {
       cards: [

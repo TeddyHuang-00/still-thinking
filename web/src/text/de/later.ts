@@ -123,7 +123,7 @@ const words: Later = {
     empty: 'leer',
   },
   tower: {
-    playing: (moves, fewest) => `${count(moves)} von ${count(fewest)} Zügen`,
+    playing: (moves, fewest) => `Züge ${count(moves)} · Ziel ${count(fewest)}`,
     done: (moves, fewest) =>
       moves < fewest
         ? `Fertig in ${moves}, weniger als die wenigsten!`
@@ -201,7 +201,8 @@ const words: Later = {
     },
   },
   pipes: {
-    playing: (dry, turns, fewest) => `Noch ${dry} · ${count(turns)} von ${count(fewest)} Drehungen`,
+    playing: (dry, turns, fewest) =>
+      `Noch ${dry} · Drehungen ${count(turns)} · Ziel ${count(fewest)}`,
     done: (turns, fewest) =>
       turns < fewest
         ? `Fertig in ${turns} statt ${fewest} Drehungen!`
@@ -622,16 +623,16 @@ const words: Later = {
     },
     tower: {
       cards: [
-        'Bring den ganzen Turm zum markierten Stab.',
-        'Immer nur eine Scheibe, und nie auf eine kleinere.',
-        'Je weniger Züge, desto mehr springt heraus.',
+        'Versetze den Turm auf den markierten Stab. Die größte Scheibe gehört nach unten.',
+        'Nimm die oberste Scheibe. Setz sie auf einen freien Stab oder eine größere Scheibe. Manche Werkzeuge erlauben Ausnahmen.',
+        'Je weniger Züge, desto mehr Chips. Auch über dem Ziel kannst du weiterspielen.',
       ],
-      mouse: [['Klick', 'anheben, dann ablegen']],
+      mouse: [['Stäbe anklicken oder ziehen', 'anheben, dann ablegen']],
       keys: [
         ['digits', 'am Stab anheben oder ablegen'],
         ['N', 'neuer Turm'],
       ],
-      touch: [['Tippen', 'anheben, dann ablegen']],
+      touch: [['Stäbe antippen oder ziehen', 'anheben, dann ablegen']],
     },
     snake: {
       cards: [

@@ -191,8 +191,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   towerUndo: {
     name: 'Rückgängig',
-    effect: () => 'Nimm so viele Züge zurück, wie du willst',
-    tip: 'Züge, die du zurücknimmst, zählen nicht.',
+    effect: () => 'Bis zu 100 Züge zurücknehmen',
+    tip: 'Bis der Turm fertig ist, kannst du die letzten 100 Züge zurücknehmen. Sie zählen dann nicht und du bekommst verbrauchte Sonderzüge zurück.',
   },
   towerGuide: {
     name: 'Wegweiser',
@@ -202,7 +202,7 @@ const upgrades: Record<Upgrade, Sold> = {
   towerFlawless: {
     name: 'Makellos',
     effect: () => 'Perfekte Türme in Folge bringen bis zu ×3',
-    tip: 'Mit den wenigsten Zügen steigt der Bonus. Ein Zug zu viel setzt ihn zurück.',
+    tip: 'Schaffst du das Ziel oder bist schneller, steigt der Bonus für den nächsten Turm auf bis zu ×3. Brauchst du mehr Züge, fällt er zurück.',
   },
   towerGrip: {
     name: 'Stapelverarbeitung',
@@ -217,7 +217,7 @@ const upgrades: Record<Upgrade, Sold> = {
   towerLoose: {
     name: 'Force-Push',
     effect: (_, next) => `Leg eine Scheibe auf eine kleinere, ${repeats(next)}`,
-    tip: 'Probier es: Leg eine Scheibe auf eine kleinere. Weniger Züge als die wenigsten zahlen extra.',
+    tip: 'Auf einer kleineren Scheibe abzulegen verbraucht einen Einsatz. Unterbietest du das Ziel, gibt’s extra Chips.',
   },
   towerNext: {
     name: 'while (true)',
@@ -971,7 +971,8 @@ const words: Text = {
     }),
     flawless: (by) => ({
       label: `Makellos ×${times(by)}`,
-      about: 'Perfekte Türme in Folge bringen mehr, bis zu ×3. Ein Zug zu viel setzt das zurück.',
+      about:
+        'Schaffst du das Ziel oder bist schneller, steigt der Bonus für den nächsten Turm auf bis zu ×3. Brauchst du mehr Züge, fällt er zurück.',
     }),
     twist: (name, about) => ({ label: `Bug: ${name}`, about }),
     easel: {

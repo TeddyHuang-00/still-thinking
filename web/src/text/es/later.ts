@@ -129,7 +129,7 @@ const words: Later = {
     empty: 'vacía',
   },
   tower: {
-    playing: (moves, fewest) => `${count(moves)} de ${count(fewest)} movimientos`,
+    playing: (moves, fewest) => `Movimientos ${count(moves)} · Meta ${count(fewest)}`,
     done: (moves, fewest) =>
       moves < fewest
         ? `¡Lista en ${moves}, menos que el mínimo!`
@@ -207,7 +207,8 @@ const words: Later = {
     },
   },
   pipes: {
-    playing: (dry, turns, fewest) => `Faltan ${dry} · ${count(turns)} de ${count(fewest)} giros`,
+    playing: (dry, turns, fewest) =>
+      `Faltan ${dry} · Giros ${count(turns)} · Meta ${count(fewest)}`,
     done: (turns, fewest) =>
       turns < fewest
         ? `¡Listo en ${turns} giros en vez de ${fewest}!`
@@ -635,16 +636,16 @@ const words: Later = {
     },
     tower: {
       cards: [
-        'Lleva la torre entera a la varilla marcada.',
-        'Los discos van de uno en uno, y nunca sobre otro más pequeño.',
-        'Cuantos menos movimientos, mejor la paga.',
+        'Lleva la torre al poste marcado, con el disco más grande abajo.',
+        'Toma el de arriba y déjalo en un poste vacío o sobre un disco mayor. Algunas herramientas permiten excepciones.',
+        'Cuantos menos movimientos, más chips. Puedes seguir aunque superes la meta.',
       ],
-      mouse: [['Clic', 'levantar y soltar']],
+      mouse: [['Clic en cada poste o arrastrar', 'levantar y soltar']],
       keys: [
         ['digits', 'levantar o soltar en esa varilla'],
         ['N', 'torre nueva'],
       ],
-      touch: [['Tocar', 'levantar y soltar']],
+      touch: [['Tocar cada poste o arrastrar', 'levantar y soltar']],
     },
     snake: {
       cards: [

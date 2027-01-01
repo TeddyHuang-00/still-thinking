@@ -181,8 +181,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   towerUndo: {
     name: '되돌리기',
-    effect: () => '원하는 만큼 무를 수 있어요',
-    tip: '무른 수는 세지 않아요.',
+    effect: () => '최근 100수까지 되돌리기',
+    tip: '완성 전에는 최근 100수까지 되돌릴 수 있어요. 그만큼 수가 줄고 작은 원반 위에 놓을 때 쓴 횟수도 돌아와요.',
   },
   towerGuide: {
     name: '길잡이',
@@ -192,7 +192,7 @@ const upgrades: Record<Upgrade, Sold> = {
   towerFlawless: {
     name: '완벽주의',
     effect: () => '완벽한 탑이 이어지면 최대 ×3',
-    tip: '최소 수로 끝내면 보너스가 올라요. 한 수라도 낭비하면 처음으로 돌아가요.',
+    tip: '목표 이내로 끝내면 다음 탑의 보너스가 최대 ×3까지 올라요. 목표를 넘겨 끝내면 초기화돼요.',
   },
   towerGrip: {
     name: '배치 처리',
@@ -207,7 +207,7 @@ const upgrades: Record<Upgrade, Sold> = {
   towerLoose: {
     name: '강제 푸시',
     effect: (_, next) => `더 작은 원판 위에 놓기, ${next}번`,
-    tip: '더 작은 원판 위에 그냥 놓아 보세요. 최소 수보다 적게 끝내면 더 벌어요.',
+    tip: '작은 원반 위에 놓으면 자동으로 1회 소모해요. 목표보다 적게 옮기면 칩을 더 받아요.',
   },
   towerNext: {
     name: 'while (true)',
@@ -913,7 +913,8 @@ const words: Text = {
     }),
     flawless: (by) => ({
       label: `완벽 ×${times(by)}`,
-      about: '완벽한 탑이 이어질수록 더 벌어요. 최대 ×3이고, 한 수라도 낭비하면 처음으로 돌아가요.',
+      about:
+        '목표 이내로 끝내면 다음 탑의 보너스가 최대 ×3까지 올라요. 목표를 넘겨 끝내면 초기화돼요.',
     }),
     twist: (name, about) => ({ label: `버그: ${name}`, about }),
     easel: { label: '기억', about: '이 그림을 끝내면 영원히 기억하게 돼요.' },

@@ -102,19 +102,19 @@ test('every game can be played by typing', async ({ page }) => {
   await expect(prompt(page)).toHaveValue('')
 
   await type(page, 'cd hanoi', 'new -f')
-  await expect(status(page)).toContainText('0 of')
+  await expect(status(page)).toContainText('Moves 0 ·')
   // Disks start on any peg, but one of these has some.
   await type(page, 'move 1 2 -f', 'move 2 3 -f', 'move 3 1 -f')
-  await expect(status(page)).not.toContainText('0 of')
+  await expect(status(page)).not.toContainText('Moves 0 ·')
   await type(page, 'new')
   await expect(output(page)).toContainText('Discard this unfinished board?')
   await type(page, 'n')
-  await expect(status(page)).not.toContainText('0 of')
+  await expect(status(page)).not.toContainText('Moves 0 ·')
   await type(page, 'new -f')
-  await expect(status(page)).toContainText('0 of')
+  await expect(status(page)).toContainText('Moves 0 ·')
 
   await type(page, 'cd pipes', 'turn a1')
-  await expect(status(page)).toContainText('1 of')
+  await expect(status(page)).toContainText('Turns 1 ·')
 
   await type(page, 'cd nonogram', 'fill b4:d4')
   await expect(status(page)).toContainText('10 to paint')

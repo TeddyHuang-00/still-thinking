@@ -189,8 +189,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   towerUndo: {
     name: 'Deshacer',
-    effect: () => 'Deshaz tantos movimientos como quieras',
-    tip: 'Los movimientos que deshaces no cuentan.',
+    effect: () => 'Deshaz hasta los últimos 100 movimientos',
+    tip: 'Antes de terminar puedes deshacer hasta los últimos 100 movimientos. Se restan del total y recuperas los usos gastados para poner un disco sobre otro menor.',
   },
   towerGuide: {
     name: 'Guía',
@@ -200,7 +200,7 @@ const upgrades: Record<Upgrade, Sold> = {
   towerFlawless: {
     name: 'Impecable',
     effect: () => 'Las torres perfectas seguidas pagan hasta ×3',
-    tip: 'Termina con los movimientos justos para subir la bonificación. Uno de más la reinicia.',
+    tip: 'Cumple la meta o mejórala y la próxima torre pagará más, hasta ×3. Si terminas por encima, el bonus se reinicia.',
   },
   towerGrip: {
     name: 'Por lotes',
@@ -215,7 +215,7 @@ const upgrades: Record<Upgrade, Sold> = {
   towerLoose: {
     name: 'Force push',
     effect: (_, next) => `Pon un disco sobre otro menor, ${repeats(next)}`,
-    tip: 'Pruébalo: suelta un disco sobre uno más pequeño. Bajar del mínimo de movimientos paga más.',
+    tip: 'Al soltar un disco sobre otro menor gastas un uso. Mejora la meta para ganar más chips.',
   },
   towerNext: {
     name: 'while (true)',
@@ -964,7 +964,8 @@ const words: Text = {
     }),
     flawless: (by) => ({
       label: `Impecable ×${times(by)}`,
-      about: 'Las torres perfectas seguidas pagan más, hasta ×3. Un movimiento de más lo reinicia.',
+      about:
+        'Cumple la meta o mejórala y la próxima torre pagará más, hasta ×3. Si terminas por encima, el bonus se reinicia.',
     }),
     twist: (name, about) => ({ label: `Bug: ${name}`, about }),
     easel: {

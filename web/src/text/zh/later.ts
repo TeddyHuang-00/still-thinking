@@ -64,7 +64,7 @@ const words: Later = {
     empty: '空',
   },
   tower: {
-    playing: (moves, fewest) => `已走 ${count(moves)} 步，最少 ${count(fewest)} 步`,
+    playing: (moves, fewest) => `已走 ${count(moves)} 步 · 目标 ${count(fewest)} 步`,
     done: (moves, fewest) =>
       moves < fewest
         ? `只用了 ${moves} 步，比最少还少！`
@@ -131,7 +131,7 @@ const words: Later = {
   },
   pipes: {
     playing: (dry, turns, fewest) =>
-      `还差 ${dry} 格 · 已转 ${count(turns)} 次，最少 ${count(fewest)} 次`,
+      `还差 ${dry} 格 · 已转 ${count(turns)} 次 · 目标 ${count(fewest)} 次`,
     done: (turns, fewest) =>
       turns < fewest
         ? `只转了 ${turns} 次，原本要 ${fewest} 次！`
@@ -521,16 +521,16 @@ const words: Later = {
     },
     tower: {
       cards: [
-        '把整座塔搬到有标记的柱子上。',
-        '一次搬一层，大盘不能压小盘。',
-        '步数越少，收益越高。',
+        '把整座塔搬到标记的柱子上，大盘在下，小盘在上。',
+        '从顶上拿，放到空柱子或更大的盘子上。有些工具能让你破例。',
+        '步数越少，芯片越多。超出目标也能接着玩。',
       ],
-      mouse: [['点击', '拿起，再放下']],
+      mouse: [['点选两根柱子或拖动', '拿起，再放下']],
       keys: [
         ['digits', '按柱子拿放'],
         ['N', '新的一座'],
       ],
-      touch: [['轻点', '拿起，再放下']],
+      touch: [['轻点两根柱子或拖动', '拿起，再放下']],
     },
     snake: {
       cards: [

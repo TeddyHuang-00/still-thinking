@@ -111,7 +111,7 @@ const words: Later = {
     empty: '空き',
   },
   tower: {
-    playing: (moves, fewest) => `${count(moves)} / ${count(fewest)}手`,
+    playing: (moves, fewest) => `${count(moves)}手 · 目標 ${count(fewest)}手`,
     done: (moves, fewest) =>
       moves < fewest
         ? `${moves}手で完成。最短より少ない！`
@@ -177,7 +177,7 @@ const words: Later = {
     },
   },
   pipes: {
-    playing: (dry, turns, fewest) => `あと${dry}枚 · ${count(turns)} / ${count(fewest)}回`,
+    playing: (dry, turns, fewest) => `あと${dry}枚 · ${count(turns)}回転 · 目標 ${count(fewest)}回`,
     done: (turns, fewest) =>
       turns < fewest
         ? `${fewest}回のところを${turns}回で完成！`
@@ -577,16 +577,16 @@ const words: Later = {
     },
     tower: {
       cards: [
-        '塔をまるごと、印のある杭へ移そう。',
-        '一度に1枚。小さい円盤の上には置けない。',
-        '手数が少ないほど、報酬は増える。',
+        '一番大きな円盤を下にして、印のある棒へ塔を丸ごと移そう。',
+        '一番上から取り、空の棒か、より大きい円盤の上に置こう。道具があれば例外も。',
+        '少ない手数ほどチップが増える。目標を過ぎても続けられるよ。',
       ],
-      mouse: [['クリック', '持ち上げる、置く']],
+      mouse: [['棒を順にクリックかドラッグ', '持ち上げる、置く']],
       keys: [
         ['digits', '杭を選んで持ち上げる、置く'],
         ['N', '新しい塔'],
       ],
-      touch: [['タップ', '持ち上げる、置く']],
+      touch: [['棒を順にタップかドラッグ', '持ち上げる、置く']],
     },
     snake: {
       cards: [
