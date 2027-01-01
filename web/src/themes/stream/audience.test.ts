@@ -110,6 +110,28 @@ test('the bot can report wins before the player opens the log', async () => {
   stop()
 })
 
+test('the viewer interrupted by the moderator gets to finish their sentence', async () => {
+  const exchange: Exchange = ['the answer is', ['mod', 'no spoilers'], 'I was going to say 7']
+  await open(4, { ...en, chatter: [['hi', 'hey'], exchange], arrivals: [exchange], polls: [] })
+  watch(90)
+  const spoken = every.filter((it) => 'who' in it && !isAside(it.words))
+  const index = spoken.findIndex((it) => 'words' in it && it.words === 'the answer is')
+  const start = spoken[index]
+  if (!start || !('who' in start)) throw new Error('No conversation')
+  expect(spoken[index + 1]).toMatchObject({ rank: 'mod' })
+  expect(spoken[index + 2]).toMatchObject({ who: start.who, words: 'I was going to say 7' })
+})
+
+test('the two people in the opening exchange have distinct names', async () => {
+  await open(1, { ...en, chatter: [['hi', 'hey']], polls: [] })
+  for (let n = 0; n < 100; n++) {
+    audience.listen(() => 'progress', String(n))
+    const [, a, b] = audience.messages
+    if (!a || !b || !('who' in a && 'who' in b)) throw new Error('Missing greeting')
+    expect(a.who).not.toBe(b.who)
+  }
+})
+
 test('whoever is interrupted says whom they mean', async () => {
   await open(3, { ...en, chatter: [['one', 'two', 'three']], arrivals: [['new', 'hi']], polls: [] })
   watch(900)

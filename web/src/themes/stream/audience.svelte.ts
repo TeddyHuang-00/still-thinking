@@ -36,7 +36,12 @@ export const HELPER = 1
 /** Keeps order. */
 const MODERATOR = 2
 /** The others who are always here have the numbers up to this one. */
-const REGULARS = 39
+const LAST_REGULAR = 39
+
+const regulars = Array.from(
+  { length: LAST_REGULAR - MODERATOR },
+  (_, index) => MODERATOR + 1 + index,
+)
 
 /** More of them don't fit into the window. */
 const KEPT = 24
@@ -110,8 +115,9 @@ class Audience {
   #id = 0
   #page: () => PageId = () => 'progress'
   #whose?: string
+  #opening?: Exchange
   #began = performance.now()
-  #newest = REGULARS
+  #newest = LAST_REGULAR
   #shouted = -Infinity
   #excited = -Infinity
   #timers = new Set<ReturnType<typeof setTimeout>>()
@@ -124,7 +130,7 @@ class Audience {
     if (who === HELPER) return 'bot'
     if (who === MODERATOR) return 'mod'
     // Some have been here for longer than others.
-    if (who > REGULARS) return 'fresh'
+    if (who > LAST_REGULAR) return 'fresh'
     return who % 4 === 3 ? 'member' : undefined
   }
 
@@ -157,14 +163,12 @@ class Audience {
 
   /** One of the regulars, but for some. */
   #anybody(...but: number[]): number {
-    const who = MODERATOR + 1 + Math.floor(Math.random() * (REGULARS - MODERATOR))
-    return but.includes(who) ? this.#anybody(...but) : who
+    return pick(regulars.filter((who) => !but.includes(who)))!
   }
 
   /** Somebody who still has something to ask, like how to get a star */
   #asker(): number {
-    const who = this.#anybody()
-    return this.rankOf(who) ? this.#asker() : who
+    return pick(regulars.filter((who) => !this.rankOf(who)))!
   }
 
   #give(gift: Purchase) {
@@ -185,13 +189,13 @@ class Audience {
   }
 
   /** Several want to say the same at once, and nobody spells it like the others. */
-  #rush(ways: readonly string[], size: number, face?: Face) {
-    const crowd: number[] = []
+  #rush(ways: readonly string[], size: number, excluded: number[], face?: Face) {
     let wait = 0
     for (let left = size; left > 0; left--) {
-      crowd.push(this.#anybody(...crowd))
+      const who = this.#anybody(...excluded)
+      excluded.push(who)
       wait += between(RUSH)
-      const [words, who] = [pick(ways)!, crowd.at(-1)]
+      const words = this.#draw(ways)!
       this.#later(wait, () => this.#say(words, who, face))
     }
     return wait
@@ -200,17 +204,19 @@ class Audience {
   #shout({ moment }: Happening) {
     const now = performance.now()
     const crowd = crowds[moment]
-    const words = this.#draw(studio.shouts[moment] ?? [])
     const often = calm[host.talk]
     const rest = asked.includes(moment) ? PROMPT : HOARSE * often
-    if (!crowd || !words || now - this.#shouted < rest) return
+    if (!crowd || now - this.#shouted < rest) return
+    const words = this.#draw(studio.shouts[moment] ?? [])
+    if (!words) return
+    const who = this.#anybody()
     this.#shouted = now
-    this.#say(words, undefined, crowd.face)
+    this.#say(words, who, crowd.face)
     if (!crowd.rare && now - this.#excited < EXCITED * often) return
     this.#excited = now
     const ways = this.#draw(studio.echoes[moment] ?? [])
     const most = host.talk === 'quiet' ? 1 : crowd.size
-    if (ways) this.#rush(ways, 1 + Math.floor(most * Math.random()), crowd.face)
+    if (ways) this.#rush(ways, 1 + Math.floor(most * Math.random()), [who], crowd.face)
   }
 
   /** What is true right now, for those who mention it. */
@@ -228,16 +234,21 @@ class Audience {
   }
 
   /** Lets them say one line after another. Somebody else may have a word to say in between. */
-  #play([line, ...rest]: Exchange, cast: Cast, done: () => void, last?: number, answers = false) {
+  #play(
+    [line, ...rest]: Exchange,
+    cast: Cast,
+    done: () => void,
+    next: keyof Cast = 'one',
+    answerTo?: number,
+  ) {
     if (line === undefined) return done()
-    const [voice, text, cue] = isTagged(line)
-      ? line
-      : ([last === cast.one ? 'other' : 'one', line] as const)
+    const [voice, text, cue] = isTagged(line) ? line : ([next, line] as const)
     const words = typeof text === 'function' ? text(this.#scene(cast)) : text
     let wait = between(REPLY) + lengthOf(rest[0]) * LETTER
-    let who = last
+    let who: number | undefined
     if (voice === 'notice') this.#add({ notice: words })
-    else if (voice === 'crowd') wait += this.#rush([words], 3 + Math.floor(3 * Math.random()))
+    else if (voice === 'crowd')
+      wait += this.#rush([words], 3 + Math.floor(3 * Math.random()), Object.values(cast))
     else if (voice === 'host') {
       // Without an answer, the others have nothing more to say, either.
       if (!host.answer(words, cue)) return done()
@@ -245,15 +256,20 @@ class Audience {
       this.#say(words, voice === 'mod' ? MODERATOR : HELPER, 'serious')
     } else {
       who = cast[voice]
-      const to = answers && last !== undefined && last !== who ? `@${nameOf(last)} ` : ''
+      const to = answerTo !== undefined && answerTo !== who ? `@${nameOf(answerTo)} ` : ''
+      // Give a viewer the floor again after an interruption from the host,
+      // a moderator or the crowd. Otherwise the two regulars take turns.
+      if (voice === 'third') next = 'one'
+      else if (rest[0] && isTagged(rest[0])) next = voice
+      else next = voice === 'one' ? 'other' : 'one'
       this.#say(to + words, who)
     }
-    const aside = rest.length > 0 && !answers && who !== undefined && chance(ASIDE)
+    const aside = rest.length > 0 && answerTo === undefined && who !== undefined && chance(ASIDE)
     if (aside) {
       const other = this.#anybody(...Object.values(cast))
       this.#later(wait / 2, () => this.#say(this.#draw(studio.asides)!, other))
     }
-    this.#later(wait, () => this.#play(rest, cast, done, who, aside))
+    this.#later(wait, () => this.#play(rest, cast, done, next, aside ? who : undefined))
   }
 
   /** Lets a few of them talk to each other, and others after a while. */
@@ -270,7 +286,12 @@ class Audience {
     const one = newcomer ? ++this.#newest : this.#asker()
     const other = this.#anybody(one)
     if (newcomer) this.#add({ notice: studio.joined(nameOf(one)) })
-    this.#play(this.#draw(from)!, { one, other, third: this.#anybody(one, other) }, again)
+    let lines = this.#draw(from)!
+    if (from === studio.chatter) {
+      if (lines === this.#opening && from.length > 1) lines = this.#draw(from)!
+      this.#opening = undefined
+    }
+    this.#play(lines, { one, other, third: this.#anybody(one, other) }, again)
   }
 
   /** Asks everybody for their opinion now and then, which changes nothing. */
@@ -300,14 +321,18 @@ class Audience {
     const shout = (what: Happening) => this.#shout(what)
     if (whose !== this.#whose) {
       this.#whose = whose
-      this.#newest = REGULARS
+      this.#newest = LAST_REGULAR
       this.messages = []
       // They have been here for a while.
       this.#say(this.#draw(studio.shouts.hello!)!)
-      const [one, other] = [this.#anybody(), this.#anybody()]
-      const simple = studio.chatter.filter((lines) => lines.every((it) => typeof it === 'string'))
-      for (const [at, words] of pick(simple)!.entries())
-        this.#say(words as string, at % 2 ? other : one)
+      const one = this.#anybody()
+      const other = this.#anybody(one)
+      const simple = studio.chatter.filter((lines): lines is string[] =>
+        lines.every((it) => typeof it === 'string'),
+      )
+      const opening = pick(simple) ?? []
+      this.#opening = opening
+      for (const [at, words] of opening.entries()) this.#say(words, at % 2 ? other : one)
     }
     this.#page = page
     engine.onchange.add(bought)
