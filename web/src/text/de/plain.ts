@@ -268,7 +268,7 @@ const words: Plain = {
       speedrun: { how: 'Beende eine Runde in unter zehn Minuten.' },
       allOfThem: { how: 'Löse sieben Spiele in einer Runde.' },
       ifThisThenThat: { how: 'Denk dir einen Trick aus.' },
-      boomer: { how: 'Gewinn ein Brett Reversi gegen die Roboter deiner letzten Runde.' },
+      boomer: { how: 'Gewinne bei Reversi gegen die Roboter der letzten Runde.' },
       groundhogDay: { how: 'Beginn 100 neue Runden.' },
       plotTwist: { how: 'Beende je eine Generation mit jeder Macke.' },
       fridayDeploy: { how: 'Beginn an einem Freitag eine neue Runde.' },

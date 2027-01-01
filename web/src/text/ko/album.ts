@@ -379,7 +379,7 @@ const stamps: Record<Feat, Stamp> = {
   boomer: {
     face: 'v1',
     name: '나 때는 말이야',
-    how: '리버시에서 지난 버전 이기기.',
+    how: '리버시에서 이전 버전 이기기.',
     quip: '그때는 모래도 귀했대요.',
   },
   move37: {
@@ -654,8 +654,8 @@ const words: Album = {
     heading: '공유',
     invite: '답을 기다리는 사람이 또 있나요?',
     message: (solved) =>
-      solved > 1
-        ? `AI가 생각하는 동안 퍼즐을 ${count(solved)}개 풀었어요.`
+      solved > 0
+        ? `AI는 아직 생각 중인데 벌써 ${count(solved)}승을 올렸어요.`
         : 'AI가 생각하는 동안 하기 좋은 게임.',
     send: '공유하기',
     save: '그림 저장',
@@ -664,26 +664,26 @@ const words: Album = {
     wechat: 'WeChat',
     scan: 'WeChat으로 스캔하세요.',
     picture: '당신의 기록과 판이 담긴 그림',
-    solved: () => '푼 퍼즐',
+    solved: () => '승리 횟수',
     open: '생각한 시간',
-    streak: '연승',
+    streak: '최고 연승 점수',
   },
   figures: {
     spans: { edition: '이번 버전', volume: '이번 세대', all: '전체' },
     span: '기간',
     open: '게임을 열어 둔 시간',
-    played: '직접 한 시간',
+    played: '직접 플레이한 시간',
     away: '자리를 비운 시간',
     moves: '직접 둔 수',
-    solved: '직접 푼 판',
+    solved: '내 판에서 거둔 승리',
     lost: '진 판',
     bought: '산 업그레이드',
     earned: '번 것',
-    share: (percent) => `${percent}% 직접`,
-    hand: '직접',
+    share: (percent) => `내 판에서 ${percent}%`,
+    hand: '내 판',
     bots: '에이전트',
     bests: '최고 기록',
-    streak: '최다 연승',
+    streak: '최고 연승 점수',
     tile: '2048 최고 타일',
     bites: '가장 긴 뱀',
     bitten: (bites) => `${count(bites)}입`,

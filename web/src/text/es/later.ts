@@ -382,7 +382,7 @@ const words: Later = {
       ahead: 'Piensa varias jugadas por delante.',
     },
     opponent: 'Rival',
-    tally: (won, played) => `${count(won)} de ${count(played)} tableros ganados`,
+    tally: (won, played) => `Victorias: ${count(won)} de ${count(played)}`,
     worth: 'Cada ficha vale un segundo de trabajo del rival',
     about:
       'Si ganas, cobras por todas las casillas, hasta las vacías. Si empatas o pierdes, cobras por tus fichas.',

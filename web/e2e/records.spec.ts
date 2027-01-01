@@ -109,6 +109,7 @@ test('statistics follow the game', async ({ page }) => {
   await loadSave(page, busyGame())
   await page.getByRole('button', { name: 'Log', exact: true }).click()
   await page.getByRole('button', { name: 'Statistics' }).click()
+  await expect(page.getByRole('heading', { name: 'Wins on your boards' })).toBeVisible()
   const opened = page.getByText('Game open').locator('..')
   const text = await opened.innerText()
   await pass(page, 5)

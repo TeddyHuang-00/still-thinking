@@ -378,7 +378,7 @@ const words: Later = {
       ahead: 'Denkt ein paar Züge voraus.',
     },
     opponent: 'Gegner',
-    tally: (won, played) => `${count(won)} von ${count(played)} Brettern gewonnen`,
+    tally: (won, played) => `${count(won)} von ${count(played)} gewonnen`,
     worth: 'Jeder Stein bringt, was der Gegner in einer Sekunde verdient',
     about:
       'Bei einem Sieg zählt jedes Feld, auch ein leeres. Bei einem Unentschieden oder einer Niederlage bekommst du den Ertrag deiner Steine.',

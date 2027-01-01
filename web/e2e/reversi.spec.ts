@@ -104,12 +104,12 @@ test('both sides mark their last move with a square on the CRT', async ({ page }
 
 test('a win brings home every disc on the board', async ({ page }) => {
   await openBoard(page, LAST, { won: 2, played: 2 })
-  await expect(opponent(page)).toContainText('2 of 2 boards won')
+  await expect(opponent(page)).toContainText('Won 2 of 2')
   const worth = await amounts(page)
   expect(worth.length).toBeGreaterThan(4)
   await cell(page, 35).click()
   await expect(status(page)).toHaveText('30 to 6. You win!')
-  await expect(opponent(page)).toContainText('3 of 3 boards won')
+  await expect(opponent(page)).toContainText('Won 3 of 3')
   // 36 seconds of the version before, although 6 discs are still theirs.
   const times = async () => (await amounts(page)).map((all, at) => Math.round(all / worth[at]!))
   await expect.poll(times).toEqual(worth.map(() => 36))
@@ -197,7 +197,7 @@ test('the version of today plays by itself, until somebody joins in', async ({ p
   await page.getByRole('switch', { name: 'Version 2 plays' }).click()
   await expect(status(page)).toHaveText('Version 2 plays version 1. Join in any time.')
   await passUntil(page, page.getByRole('heading', { name: 'Arena #3' }))
-  await expect(opponent(page)).toContainText('of 2 boards won')
+  await expect(opponent(page)).toContainText(/Won \d of 2/)
   await passUntil(page, page.getByRole('gridcell', { name: /turns over/ }))
   await page
     .getByRole('gridcell', { name: /turns over/ })

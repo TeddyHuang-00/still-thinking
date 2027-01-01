@@ -7,7 +7,7 @@ const stamps: Record<Feat, Stamp> = {
   helloWorld: {
     face: 'Hi!',
     name: 'Hallo, Welt!',
-    how: 'Löse ein Feld.',
+    how: 'Gewinne eine Runde.',
     quip: 'So fangen alle großen Programme an. Du auch.',
   },
   myMachine: {
@@ -68,13 +68,13 @@ const stamps: Record<Feat, Stamp> = {
   chainOfThought: {
     face: '>>>',
     name: 'Chain of Thought',
-    how: 'Schaff in Minesweeper fünf Felder in Serie.',
+    how: 'Verkette fünf Runden Minesweeper.',
     quip: 'Schritt für Schritt denken. Und aufpassen, wohin du trittst.',
   },
   theAnswer: {
     face: '42',
     name: 'Die Antwort',
-    how: 'Löse 42 Felder.',
+    how: 'Gewinne 42 Runden.',
     quip: 'Jetzt muss sich nur noch jemand an die Frage erinnern.',
   },
 
@@ -187,13 +187,13 @@ const stamps: Record<Feat, Stamp> = {
   seriesOfTubes: {
     face: 'www',
     name: 'Eine Reihe von Röhren',
-    how: 'Löse ein Feld in Rohre.',
+    how: 'Verbinde alle Rohre.',
     quip: 'Es ist kein großer Lastwagen.',
   },
   waterEverywhere: {
     face: 'H2O',
     name: 'Wasser, überall Wasser',
-    how: 'Löse ein Feld in Rohre mit 11 × 15.',
+    how: 'Verbinde alle Rohre auf einem Spielfeld mit 11 × 15 Feldern.',
     quip: 'Und keine Kachel mehr zu drehen.',
   },
   rubberDuck: {
@@ -279,7 +279,7 @@ const stamps: Record<Feat, Stamp> = {
   hallucination: {
     face: '[1]',
     name: 'Halluzination',
-    how: 'Verlier ein Feld mit einer Flagge, wo keine Mine war.',
+    how: 'Verliere eine Runde Minesweeper mit einer falsch gesetzten Flagge.',
     quip: 'Du klangst so überzeugt.',
   },
   ouroboros: {
@@ -384,7 +384,7 @@ const stamps: Record<Feat, Stamp> = {
   boomer: {
     face: 'v1',
     name: 'OK, Boomer',
-    how: 'Gewinn ein Brett Reversi gegen deine letzte Version.',
+    how: 'Gewinne eine Partie Reversi gegen deine vorige Version.',
     quip: 'Zu ihrer Zeit war Sand noch etwas wert.',
   },
   move37: {
@@ -483,7 +483,7 @@ const stamps: Record<Feat, Stamp> = {
   rtfm: {
     face: 'RTFM',
     name: 'Lies das freundliche Handbuch',
-    how: 'Öffne die Regeln eines Spiels, nachdem du 100 Felder davon gelöst hast.',
+    how: 'Öffne die Regeln eines Spiels, nachdem du darin 100 Runden gewonnen hast.',
     quip: 'Ach, dafür sind die Zahlen da.',
   },
   tableFlip: {
@@ -537,7 +537,7 @@ const stamps: Record<Feat, Stamp> = {
   typist: {
     face: '>_',
     name: 'Mauslos',
-    how: 'Löse ein Feld nur mit Befehlen.',
+    how: 'Gewinne eine Runde nur mit Befehlen.',
     quip: 'Die Maus lässt grüßen.',
   },
   unanswered: {
@@ -677,8 +677,8 @@ const words: Album = {
     heading: 'Teilen',
     invite: 'Wer wartet noch auf eine Antwort?',
     message: (solved) =>
-      solved > 1
-        ? `Ich habe ${count(solved)} Rätsel gelöst, während meine KI noch nachdenkt.`
+      solved > 0
+        ? `Schon ${count(solved)} ${solved === 1 ? 'Sieg' : 'Siege'} und meine KI grübelt immer noch.`
         : 'Etwas zum Spielen, während deine KI noch nachdenkt.',
     send: 'Teilen',
     save: 'Bild speichern',
@@ -687,33 +687,33 @@ const words: Album = {
     wechat: 'WeChat',
     scan: 'Mit WeChat scannen.',
     picture: 'Ein Bild mit deinen Zahlen und deinem Feld',
-    solved: () => 'Rätsel gelöst',
+    solved: (solved) => (solved === 1 ? 'Sieg' : 'Siege'),
     open: 'nachgedacht',
-    streak: 'Siege in Folge',
+    streak: 'beste Serie',
   },
   figures: {
     spans: { edition: 'Diese Version', volume: 'Diese Generation', all: 'Insgesamt' },
     span: 'Zeitraum',
     open: 'Spiel offen',
-    played: 'Selbst gespielt',
+    played: 'Aktiv gespielt',
     away: 'Weg',
     moves: 'Eigene Züge',
-    solved: 'Selbst gelöste Felder',
-    lost: 'Verlorene Felder',
+    solved: 'Siege auf deinen Spielfeldern',
+    lost: 'Verlorene Runden',
     bought: 'Gekaufte Upgrades',
     earned: 'Verdient',
-    share: (percent) => `${percent}\u00a0% selbst`,
-    hand: 'selbst',
-    bots: 'von Agenten',
+    share: (percent) => `${percent}\u00a0% auf deinen Spielfeldern`,
+    hand: 'deine Spielfelder',
+    bots: 'Agenten',
     bests: 'Rekorde',
-    streak: 'Längste Serie',
+    streak: 'Beste Serie',
     tile: 'Höchste Kachel in 2048',
     bites: 'Längster Lauf in Snake',
     bitten: (bites) => (bites === 1 ? '1 Bissen' : `${count(bites)} Bissen`),
     signal: 'Längstes Signal',
     passed: (hooks) => (hooks === 1 ? '1 Hook' : `${count(hooks)} Hooks`),
     cracked: 'Geknackte Passwörter',
-    outplayed: 'Gewonnene Bretter in Reversi',
+    outplayed: 'Siege bei Reversi',
     of: (won, played) => `${count(won)} von ${count(played)}`,
     alive: 'Meiste lebende Zellen am Ende',
     quickest: 'Schnellste Version',

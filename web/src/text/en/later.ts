@@ -363,7 +363,7 @@ const words = {
       ahead: 'Thinks a few moves ahead.',
     } satisfies Record<Style, string>,
     opponent: 'Opponent',
-    tally: (won: number, played: number) => `${count(won)} of ${count(played)} boards won`,
+    tally: (won: number, played: number) => `Won ${count(won)} of ${count(played)}`,
     worth: 'Each disc is worth a second of the opponent’s work',
     about:
       'Win and every square pays, even empty squares. Draw or lose and you still get paid for your discs.',

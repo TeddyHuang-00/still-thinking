@@ -1,6 +1,18 @@
 import { readFileSync } from 'node:fs'
 import { expect, type Page } from '@playwright/test'
-import { busyGame, calm, loadSave, open, openMenu, pass, still, tabsOf, test } from './helpers'
+import {
+  almostSolved,
+  busyGame,
+  calm,
+  cell,
+  loadSave,
+  open,
+  openMenu,
+  pass,
+  still,
+  tabsOf,
+  test,
+} from './helpers'
 
 const menu = (page: Page) => page.getByRole('dialog', { name: 'Menu' })
 
@@ -45,8 +57,24 @@ test('the game can be shared without anything from other sites', async ({ page, 
     expect((await link.boundingBox())!.y).toBeCloseTo((await links.first().boundingBox())!.y, 0)
   }
   const reddit = await links.nth(1).getAttribute('href')
-  expect(new URL(reddit!).searchParams.get('title')).toMatch(/^I solved [\d,]+ puzzles while/)
+  expect(new URL(reddit!).searchParams.get('title')).toMatch(
+    /^[\d,]+ wins and my AI is still thinking\./,
+  )
   expect(elsewhere).toEqual([])
+})
+
+test('one win gets a singular share message', async ({ page }) => {
+  await open(page)
+  await loadSave(page, almostSolved())
+  await cell(page, 63).click()
+  await expect(cell(page, 63)).toHaveAccessibleName(/clear/)
+  await openMenu(page, 'About')
+  await expect(menu(page).getByRole('button', { name: 'Save picture' })).toBeEnabled()
+  const reddit = await menu(page)
+    .getByRole('link', { name: /^Share on/ })
+    .nth(1)
+    .getAttribute('href')
+  expect(new URL(reddit!).searchParams.get('title')).toBe('1 win and my AI is still thinking.')
 })
 
 test('a share card is encoded once while agents keep playing', async ({ page }) => {

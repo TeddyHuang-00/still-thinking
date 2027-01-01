@@ -394,7 +394,7 @@ const words: Later = {
       ahead: 'Réfléchit quelques coups à l’avance.',
     },
     opponent: 'Adversaire',
-    tally: (won, played) => `${count(won)} plateaux gagnés sur ${count(played)}`,
+    tally: (won, played) => `Victoires : ${count(won)} sur ${count(played)}`,
     worth: 'Chaque pion vaut une seconde de travail de l’adversaire',
     about:
       'Si tu gagnes, chaque case rapporte, même vide. En cas d’égalité ou de défaite, tu touches quand même le gain de tes pions.',
