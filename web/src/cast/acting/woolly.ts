@@ -9,8 +9,8 @@ export default {
   both: { gesture: 'paw', delay: 0.11, up: 0.77 },
   rest: 'sway',
   cues: {
-    hello: 'greet',
-    back: 'wave',
+    hello: 'greetWide',
+    back: 'waveWide',
     think: 'ponder',
     win: 'heart',
     boom: 'sink',

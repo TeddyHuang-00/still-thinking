@@ -233,6 +233,23 @@ export const gestures: Record<string, Gesture> = {
     turn: { 0.36: -0.29, 0.61: 0.46, 0.92: -0.38, 1.26: 0.29, 1.61: 0 },
     sweep: 0.045,
   }),
+  /** Both of these again, with an elbow that stays away from a wide hood */
+  waveWide: raise('palm', 'peek', {
+    there: 0.55,
+    up: 0.978,
+    until: 1.59,
+    across: -0.61,
+    turn: { 0.31: -0.14, 0.55: 0.84, 0.85: 0.09, 1.15: 0.82, 1.45: 0.05, 1.86: 0.18, 2.06: 0 },
+    sweep: 0.09,
+  }),
+  greetWide: raise('palm', 'sway', {
+    there: 0.55,
+    up: 0.952,
+    until: 1.37,
+    across: -0.58,
+    turn: { 0.36: 0.02, 0.61: 0.61, 0.92: 0.01, 1.26: 0.55, 1.61: 0.16 },
+    sweep: 0.071,
+  }),
   heart: raise('knuckles', 'incline', {
     there: 0.55,
     up: 0.763,
