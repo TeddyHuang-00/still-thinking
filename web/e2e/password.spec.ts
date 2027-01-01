@@ -104,6 +104,27 @@ test('keys and the mouse change what is in the slots', async ({ page }) => {
   await expect.poll(() => filled(page)).toEqual(['Arrows', 'Snake', 'empty'])
 })
 
+test('dragging a game off the lock does not swallow the next keyboard pick', async ({ page }) => {
+  await openLock(page, { slots: ['mines', 'tower', 'snake'] })
+  await slot(page, 1).dragTo(page.getByRole('heading', { level: 2 }).first())
+  await expect.poll(() => filled(page)).toEqual(['Minesweeper', 'empty', 'Snake'])
+  await shelf(page).getByRole('button', { name: 'Arrows' }).press('Enter')
+  await expect.poll(() => filled(page)).toEqual(['Minesweeper', 'Arrows', 'Snake'])
+})
+
+test('a drag interrupted by switching windows leaves the guess alone', async ({ page }) => {
+  await openLock(page, { slots: ['mines', 'tower', 'snake'] })
+  await slot(page, 1).hover()
+  await page.mouse.down()
+  await slot(page, 0).hover()
+  await expect(page.locator('.carried')).toBeVisible()
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  await page.mouse.up()
+  await expect(page.locator('.carried')).toHaveCount(0)
+  await calm(page)
+  expect(await filled(page)).toEqual(['Minesweeper', 'Hanoi', 'Snake'])
+})
+
 test('a slot leads to its game, and the game back to the lock', async ({ page }) => {
   await openLock(page, { slots: ['mines', 'tower', 'arrows'], won: [false, false, false] })
   await slot(page, 1).click()

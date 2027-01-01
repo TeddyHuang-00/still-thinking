@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { onDestroy, untrack } from 'svelte'
   import { engine } from '../../engine/client.svelte'
   import type { GameId, PasswordMove, PasswordView } from '../../engine/protocol'
   import { text } from '../../text'
@@ -74,6 +74,17 @@
   /** The slot below it. */
   let below = $state<number>()
   let dropped = false
+  let drag: AbortController | undefined
+
+  function cancelDrag() {
+    drag?.abort()
+    drag = carried = below = undefined
+  }
+
+  onDestroy(() => {
+    cancelDrag()
+    clearTimeout(patience)
+  })
 
   const slotAt = ({ clientX, clientY }: PointerEvent) => {
     const slot = document.elementFromPoint(clientX, clientY)?.closest('[data-at]')
@@ -81,38 +92,41 @@
   }
 
   const carry = (game: GameId | null, from?: number) => (start: PointerEvent) => {
+    if (!start.isPrimary) return
+    cancelDrag()
     dropped = false
     if (!game || game === noted || settled || start.pointerType === 'touch' || start.button !== 0)
       return
+    drag = new AbortController()
+    const { signal } = drag
     const move = (event: PointerEvent) => {
+      if (event.pointerId !== start.pointerId) return
       const { clientX: x, clientY: y } = event
       if (!carried && Math.hypot(x - start.clientX, y - start.clientY) < FAR) return
       carried = { game, from, x, y }
       below = slotAt(event)
     }
     const end = (event: PointerEvent) => {
-      removeEventListener('pointermove', move)
-      removeEventListener('pointerup', end)
-      removeEventListener('pointercancel', end)
-      if (!carried) return
-      const at = slotAt(event)
-      if (event.type === 'pointerup') {
+      if (event.pointerId !== start.pointerId) return
+      if (carried && event.type === 'pointerup' && !settled) {
         dropped = true
+        const at = slotAt(event)
         if (at !== undefined) put(at, game)
         else if (from !== undefined) put(from, null)
       }
-      carried = below = undefined
+      cancelDrag()
     }
-    addEventListener('pointermove', move)
-    addEventListener('pointerup', end)
-    addEventListener('pointercancel', end)
+    window.addEventListener('pointermove', move, { signal })
+    window.addEventListener('pointerup', end, { signal })
+    window.addEventListener('pointercancel', end, { signal })
+    window.addEventListener('blur', cancelDrag, { signal })
   }
 
   /** Presses a button, unless that click only ends a drag. */
   const on =
     (act: (button: HTMLElement) => void) =>
     ({ currentTarget, detail }: MouseEvent & { currentTarget: HTMLElement }) => {
-      if (!dropped) act(currentTarget)
+      if (!dropped || detail === 0) act(currentTarget)
       dropped = false
       // After the mouse, Enter is for the lock and not for the button that was clicked.
       if (detail > 0) currentTarget.blur()
