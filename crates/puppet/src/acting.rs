@@ -197,6 +197,10 @@ impl Beat {
 pub struct Prop {
     /// The name of its tile
     pub tile: String,
+    /// In a scene this tile can leave its place and fly under another name.
+    #[serde(default)]
+    #[tsify(optional)]
+    pub flies_as: Option<String>,
     /// Whether the host is in front of it.
     #[serde(default)]
     #[tsify(optional)]

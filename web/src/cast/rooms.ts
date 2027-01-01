@@ -20,13 +20,21 @@ export const roomOf = (host: HostId, shape: Shape, night: boolean): string =>
 
 /** Things in a room that something happens to, in widths and heights of the picture. */
 const things: Partial<Record<HostId, Partial<Record<Shape, Places>>>> = {
-  bunny: { room: { dock: [0.188, 0.397] }, strip: { dock: [0.5, 0.158] } },
   noodle: { room: { cabin: [0.187, 0.314], 'far cabin': [0.82, 0.318] } },
   woolly: { room: { cup: [0.852, 0.628] } },
 }
 
 /** Where they are if the picture covers a place that is so many times as wide as high. */
 export function thingsIn(host: HostId, shape: Shape, aspect: number): Places {
+  // The dock follows the left ribbon, between the ear and the waving hand.
+  if (host === 'bunny') {
+    if (shape === 'strip') return { dock: [0.17 / aspect, 0.48] }
+    if (shape === 'room') {
+      // In a tall room the host is framed from the bottom.
+      const ribbon = Math.max(0.36, 0.49 - 0.14 * aspect, 1 - 1.35 * aspect)
+      return { dock: [0.17, ribbon] }
+    }
+  }
   const wider = aspect / shapes[shape]
   const [across, down] = [Math.max(1, 1 / wider), Math.max(1, wider)]
   const covered = ([x, y]: Places[string]): Places[string] => [

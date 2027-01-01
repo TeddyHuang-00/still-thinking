@@ -41,8 +41,29 @@ struct Style {
 pub struct Show {
     pub take: Rc<Take>,
     pub time: f32,
+    /// When the scene was interrupted. The clock runs on while the props leave.
+    pub cut: Option<f32>,
     /// How much of them can still be seen
     pub left: f32,
+}
+
+impl Show {
+    const fn new(take: Rc<Take>) -> Self {
+        Self {
+            take,
+            time: 0.0,
+            cut: None,
+            left: 1.0,
+        }
+    }
+
+    fn leave(&mut self, seconds: f32) {
+        if self.take.lasts.is_finite() {
+            self.cut.get_or_insert(self.time);
+            self.left -= seconds / LEAVES;
+        }
+        self.time += seconds;
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -140,15 +161,11 @@ impl Performer {
             time: 0.0,
             crying: TEAR,
             rustle: chance.between(1.6, 3.5),
-            shows: vec![Show {
-                take: Rc::new(Take {
-                    lasts: f32::INFINITY,
-                    props: acting.props.clone(),
-                    ..Take::default()
-                }),
-                time: 0.0,
-                left: 1.0,
-            }],
+            shows: vec![Show::new(Rc::new(Take {
+                lasts: f32::INFINITY,
+                props: acting.props.clone(),
+                ..Take::default()
+            }))],
             dials: Dials::default(),
             chance,
         };
@@ -368,24 +385,21 @@ impl Performer {
         if let Some(scene) = self.director.begun() {
             let clip = Clip::new(&scene.take.dials, scene.take.lasts, 0.0);
             self.scene.play(Rc::new(clip), 1.0, Some(0.0));
-            self.shows.push(Show {
-                take: scene.take.clone(),
-                time: 0.0,
-                left: 1.0,
-            });
+            self.shows.push(Show::new(scene.take.clone()));
         }
-        let scene = self.director.scene.as_ref();
-        self.shows.retain_mut(|show| {
-            if let Some(scene) = scene.filter(|scene| Rc::ptr_eq(&scene.take, &show.take)) {
-                show.time = scene.time;
-            } else {
-                show.time += seconds;
-                if show.take.lasts.is_finite() {
-                    show.left -= seconds / LEAVES;
-                }
-            }
-            show.left > 0.0 && show.time < show.take.lasts
-        });
+        // A take can play again before its previous props have left.
+        // Only the most recent instance follows the director's clock.
+        let mut shows = self.shows.iter_mut();
+        if let Some(scene) = &self.director.scene
+            && let Some(current) = shows.next_back()
+        {
+            current.time = scene.time;
+        }
+        for show in shows {
+            show.leave(seconds);
+        }
+        self.shows
+            .retain(|show| show.left > 0.0 && show.time < show.take.lasts);
     }
 
     /// Lets time pass, for at most one step of a spring.

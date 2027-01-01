@@ -314,6 +314,41 @@ test.each([
   }
 })
 
+test.each([4, 138, 239])('bunny keeps one courier when interrupted at frame %i', (cut) => {
+  const puppet = wake('bunny')
+  const { size, tiles } = sheets['./art/bunny/sheets.json']!.props
+  const [x, y] = thingsIn('bunny', 'room', 1).dock!
+  const couriers = [tiles.courier!, tiles.docked!]
+  puppet.speak('laugh', 'win', 'We won!')
+  let travelled = false
+  try {
+    for (let frame = 1; frame <= cut + 30; frame++) {
+      if (frame === cut) puppet.speak('smile', 'back', 'Hello again.')
+      puppet.step(1 / 60)
+      const uv = new Float32Array(memory.buffer, puppet.texture, 2 * puppet.verticesInUse)
+      const points = new Float32Array(memory.buffer, puppet.vertices, 3 * puppet.verticesInUse)
+      const centres: [number, number][] = []
+      for (let i = puppet.firstProp; i < puppet.verticesInUse; i += 4) {
+        // Identify either sprite by its centre in the atlas, ignoring the trail.
+        const u = ((uv[2 * i]! + uv[2 * i + 6]!) * size[0]!) / 2
+        const v = ((uv[2 * i + 1]! + uv[2 * i + 7]!) * size[1]!) / 2
+        if (!couriers.some(([l, t, w, h]) => l < u && u < l + w && t < v && v < t + h)) continue
+        const a = 3 * i
+        expect(points[a + 2], `opacity at ${frame}`).toBe(1)
+        centres.push([(points[a]! + points[a + 9]!) / 2, (points[a + 1]! + points[a + 10]!) / 2])
+      }
+      expect(centres, `couriers at ${frame}`).toHaveLength(1)
+      const [cx, cy] = centres[0]!
+      const distance = Math.hypot(cx - 1000 * x, cy - 1000 * y)
+      travelled ||= distance > 1
+      if (frame >= cut + 25) expect(distance).toBeLessThan(0.01)
+    }
+    expect(travelled).toBe(cut > 9)
+  } finally {
+    puppet.free()
+  }
+})
+
 /** Follow a point on the open hand in distances between the eyes. */
 function palm(puppet: Puppet, id: HostId, down: number) {
   const { size, tiles } = sheets[`./art/${id}/sheets.json`]!.host
