@@ -85,6 +85,11 @@ pub enum Dial {
     /// How far the sleeve is turned to its inner side
     Inside,
     OtherInside,
+    /// The same in radians, for its cuff, and for the cloth at the elbow
+    Cuff,
+    OtherCuff,
+    Cloth,
+    OtherCloth,
     /// Whether upper arm and forearm go the same way.
     Straight,
     OtherStraight,

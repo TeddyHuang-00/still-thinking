@@ -213,11 +213,11 @@ export class Stage {
     }
   }
 
-  /** Sends what has changed. The places in a picture only do for props. */
+  /** Sends what has changed. The places in a picture only do for props, and for sleeves that turn. */
   #upload() {
     const { memory, puppet } = this
     const gl = this.#gl
-    const [first, used] = [puppet.firstProp, puppet.verticesInUse]
+    const [first, used] = [puppet.firstMoving, puppet.verticesInUse]
     gl.bindBuffer(gl.ARRAY_BUFFER, this.#vertices)
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(memory.buffer, puppet.vertices, 3 * used))
     if (used === first) return

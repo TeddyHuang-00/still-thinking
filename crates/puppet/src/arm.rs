@@ -3,12 +3,12 @@
 
 use crate::{
     body::{Builder, Missing},
-    dial::{Dial, Dials, Drawing},
-    math::{Affine, Rect, Side, Vec2, mix, ramp, smooth, vec2},
+    cloth::loose,
+    dial::{Dial, Drawing},
+    math::{Rect, Side, Vec2, mix, ramp, smooth, vec2},
     mesh::{Binding, Fade, Mesh, Part, shown},
-    reach::ArmPose,
     rig::{Joint, Rest},
-    skeleton::Skeleton,
+    tube::{Ring, Tube},
 };
 
 /// The tiles of arms fit a drawing whose eyes are this far apart.
@@ -17,6 +17,8 @@ const DRAWN: f32 = 150.0;
 const HEEL: f32 = 59.0;
 /// From here on, the cloth of a sleeve is divided more finely.
 const FOLDS: usize = 22;
+/// How finely the sleeve of a forearm is divided around the arm
+const AROUND: usize = 16;
 /// Where a finger bends, as parts of its length, and how far each link turns
 /// compared to the whole finger
 const JOINTS: [f32; 4] = [0.0, 0.46, 0.75, 1.0];
@@ -34,6 +36,8 @@ pub struct ArmBones {
     /// round end of it, which doesn't
     pub elbow: usize,
     pub knob: usize,
+    /// Its cloth, where that hangs free
+    pub free: usize,
     pub cuff: usize,
     pub wrist: usize,
 }
@@ -48,10 +52,10 @@ pub struct Grasp {
 }
 
 impl Grasp {
-    /// Which way the middle finger is drawn, compared to the arm
-    pub fn axis(&self) -> f32 {
-        let middle = self.fingers.get(self.fingers.len() / 2);
-        middle.map_or(0.0, |digit| digit.to.x.atan2(-digit.to.y))
+    /// Which way a finger is drawn, compared to the arm
+    pub fn axis(&self, finger: usize) -> f32 {
+        let digit = self.fingers.get(finger);
+        digit.map_or(0.0, |digit| digit.to.x.atan2(-digit.to.y))
     }
 }
 
@@ -64,19 +68,27 @@ pub struct Digit {
     bend: f32,
     curl: f32,
     /// The bone of its first link
-    bone: usize,
+    pub bone: usize,
 }
 
 impl Digit {
-    /// Where its joints and its tip are when it is bent. A link that points
-    /// into the picture looks shorter.
-    fn bent(&self, fold: f32) -> [Vec2; 4] {
+    /// Where its joints and its tip are when it is straight
+    pub fn straight(&self) -> [Vec2; 4] {
+        JOINTS.map(|joint| self.from.towards(self.to, joint))
+    }
+
+    /// The same when it is bent. At 2, it is as good as gone into the hand. A
+    /// link that points into the picture looks shorter.
+    pub fn bent(&self, fold: f32) -> [Vec2; 4] {
         let way = self.to - self.from;
         let mut points = [self.from; 4];
+        let loose = fold.min(1.0);
         for link in 0..3 {
-            let into = self.curl * fold * (link + 1) as f32 / 3.0;
+            let part = (link + 1) as f32 / 3.0;
+            let into = self.curl * loose * part;
+            let into = mix(into, 1.06 + 0.4 * part, smooth(1.0, 2.0, fold));
             let length = (JOINTS[link + 1] - JOINTS[link]) * into.cos();
-            let turn = self.bend * fold * TURNS[link];
+            let turn = self.bend * loose * TURNS[link];
             points[link + 1] = points[link] + way.turned(turn) * length;
         }
         points
@@ -108,30 +120,43 @@ pub struct Arm {
     pub lower: f32,
     pub pole: f32,
     pub span: f32,
+    /// How far the cloth of its sleeve can hang down
+    pub slack: f32,
     /// In the order of [`Drawing`]
     pub grasps: [Grasp; 4],
 }
 
 impl Arm {
-    /// Which drawing of its hand can be seen, how far its sleeve is turned, and
-    /// how straight it is
-    pub const fn dials(&self) -> [Dial; 3] {
+    pub const fn dials(&self) -> ArmDials {
         if self.other {
-            [Dial::OtherHand, Dial::OtherInside, Dial::OtherStraight]
+            ArmDials {
+                hand: Dial::OtherHand,
+                straight: Dial::OtherStraight,
+                inside: Dial::OtherInside,
+                turns: [Dial::OtherCuff, Dial::OtherCloth],
+            }
         } else {
-            [Dial::Hand, Dial::Inside, Dial::Straight]
+            ArmDials {
+                hand: Dial::Hand,
+                straight: Dial::Straight,
+                inside: Dial::Inside,
+                turns: [Dial::Cuff, Dial::Cloth],
+            }
         }
     }
+}
 
-    /// How far its sleeve is turned to the inner side. It starts a little later
-    /// than the hand, which is never quite at rest.
-    pub fn inside(&self, pose: &ArmPose) -> f32 {
-        if self.grasps[pose.drawing as usize].inside {
-            smooth(0.03, 1.0, pose.turned())
-        } else {
-            0.0
-        }
-    }
+/// What can be seen of an arm
+#[derive(Clone, Copy, Debug)]
+pub struct ArmDials {
+    /// Which drawing of its hand
+    pub hand: Dial,
+    /// Whether upper arm and forearm go the same way
+    pub straight: Dial,
+    /// Whether the outline of the forearm is the one of its inner side
+    pub inside: Dial,
+    /// How far its sleeve is turned, at the cuff and at the elbow
+    pub turns: [Dial; 2],
 }
 
 impl Builder<'_> {
@@ -150,6 +175,7 @@ impl Builder<'_> {
             hem: add(),
             elbow: add(),
             knob: add(),
+            free: add(),
             cuff: add(),
             wrist: add(),
         };
@@ -172,6 +198,7 @@ impl Builder<'_> {
             lower: rig.arms.lower,
             pole: rig.arms.elbow,
             span: self.span(),
+            slack: rig.arms.slack * self.span(),
             grasps: Default::default(),
         };
         for drawing in Drawing::ALL {
@@ -305,7 +332,7 @@ impl Builder<'_> {
             inside: hand.inside,
             fingers: digits.clone(),
         };
-        let [dial, ..] = arm.dials();
+        let dial = arm.dials().hand;
         let this = drawing as usize as f32;
         let seen = [shown(dial, this - 1.0, this), shown(dial, this + 1.0, this)];
         let [columns, rows] = match hand.fingers.len() {
@@ -362,6 +389,7 @@ impl Builder<'_> {
         let length = arm.lower * arm.span;
         let trim = arms.cuff * scale;
         let half = (arms.edges.1 - arms.edges.0) / 2.0;
+        let middle = f32::midpoint(arms.edges.0, arms.edges.1);
         let (full, narrow) = arm.rest.cloth;
         let radius = wide * half * narrow;
         // The half circle begins this far down in the tile.
@@ -381,15 +409,18 @@ impl Builder<'_> {
             .map(|(at, y)| (at, y / tile.size.y))
             .collect();
         let mut mesh = Mesh::rows(-wide / 2.0, wide / 2.0, 14, &rows);
-        for point in &mut mesh.points {
+        for (point, texture) in mesh.points.iter_mut().zip(&mesh.texture) {
             let along = ramp(trim, length, point.y);
             let belly = mix(1.0, full, smooth(0.0, 0.36, along));
-            point.x *= mix(belly, narrow, smooth(0.3, 1.0, along));
+            // It is painted around the wrist, and turns around the elbow.
+            point.x -= (middle - 0.5) * wide * along;
+            point.x *= mix(belly, narrow, smooth(0.3, 0.6, along));
+            point.x *= mix(arms.flare, 1.0, smooth(0.0, 0.42, texture.y));
         }
         let flip = if arm.rest.flipped { -1.0 } else { 1.0 };
         let mesh = mirrored(mesh, -arm.side.sign() * flip);
         let bones = arm.bones;
-        let part = Part::new(tile, mesh, bones.elbow).bound(|point| {
+        let weigh = |point: Vec2| {
             if point.y > length {
                 return vec![(bones.knob, 1.0)];
             }
@@ -399,45 +430,119 @@ impl Builder<'_> {
             } else {
                 0.0
             };
-            vec![(bones.cuff, 1.0 - short), (bones.elbow, short)]
-        });
-        let [_, inside, straight] = arm.dials();
-        // The inner side has the same outline, and appears on top of the outer
-        // one.
-        let inner = Part {
-            tile: self.tile("innerSleeve")?,
-            ..part.clone()
+            let free = short * loose(ramp(trim, length, point.y));
+            vec![
+                (bones.cuff, 1.0 - short),
+                (bones.elbow, short - free),
+                (bones.free, free),
+            ]
         };
-        let inner = inner.shown([shown(inside, 0.0, 1.0)]);
-        // Where the front of a straight arm begins and ends to be gone
-        let fade = match arm.rest.joint {
-            Joint::Smooth => Some((0.3, 0.93)),
-            Joint::Under => Some((-0.75, -0.35)),
-            Joint::Over => None,
+        let ArmDials { inside, turns, .. } = arm.dials();
+        let rings = rings(&mesh, &self.sheets.host.outline, arm.rest.flipped)?;
+        let tube = |tile, inner| {
+            let mesh = Mesh::rows(0.0, 0.0, AROUND, &rows);
+            let tube = Tube {
+                turns,
+                inner,
+                columns: AROUND,
+                rings: rings.clone(),
+            };
+            Part {
+                tube: Some(tube),
+                ..Part::new(tile, mesh, bones.elbow).bound(weigh)
+            }
         };
-        let fade = fade.map(|(from, to)| {
-            let gone = |point: &Vec2| smooth(from * radius, to * radius, point.y - length);
-            Fade {
-                dial: straight,
-                much: part.mesh.points.iter().map(gone).collect(),
-            }
+        // Both sides have the same outline. What is between its lines turns on
+        // top of that.
+        let inner = self.tile("innerSleeve")?;
+        let outer = Part::new(tile, mesh, bones.elbow).bound(weigh);
+        let other = Part {
+            tile: inner,
+            ..outer.clone()
+        };
+        let other = other.shown([shown(inside, 0.0, 1.0)]);
+        let sides = [outer, other, tube(inner, true), tube(tile, false)];
+        let parts = sides.each_ref().map(|side| {
+            let points = side.mesh.points.iter().zip(&side.mesh.texture);
+            points
+                .map(|(point, texture)| {
+                    let across = (texture.x - middle) / half;
+                    vec2(across, (point.y - length) / radius)
+                })
+                .collect()
         });
-        if fade.is_some() {
-            let index = self.find(sleeve)?;
-            for side in [&inner, &part] {
-                let side = side.clone().shown([shown(straight, 0.0, 0.01)]);
-                self.insert(index, side);
-            }
-        }
-        for (side, shadow) in [(part, Some(arm.side)), (inner, None)] {
-            self.parts.push(Part {
-                shadow,
-                fade: fade.clone(),
-                ..side
-            });
-        }
+        self.join(arm, sleeve, sides.into_iter().zip(parts))?;
         Ok(radius)
     }
+
+    /// Lets a forearm go over into the sleeve. For each of its sides, it is
+    /// known where the points are around the elbow, in parts of its radius.
+    fn join(
+        &mut self,
+        arm: &Arm,
+        sleeve: &str,
+        sides: impl Iterator<Item = (Part, Vec<Vec2>)>,
+    ) -> Result<(), Missing> {
+        let joint = arm.rest.joint;
+        let gone = |at: &Vec2| match joint {
+            // The line around the elbow is only seen next to the sleeve, and
+            // never on it.
+            Joint::Smooth => {
+                let out = at.x.hypot(at.y.max(0.0));
+                smooth(0.76, 0.93, out) * smooth(-0.9, 0.1, at.y)
+            }
+            Joint::Under => smooth(-0.75, -0.35, at.y),
+            Joint::Over => 0.0,
+        };
+        let dial = (joint == Joint::Under).then_some(arm.dials().straight);
+        let mut index = self.find(sleeve)?;
+        for (number, (side, points)) in sides.enumerate() {
+            let front = Part {
+                shadow: (number == 0).then_some(arm.side),
+                ..side.clone()
+            };
+            if joint == Joint::Over {
+                self.parts.push(front);
+                continue;
+            }
+            self.insert(index, side);
+            index += 1;
+            let much = points.iter().map(gone).collect();
+            self.parts.push(Part {
+                fade: Some(Fade { dial, much }),
+                ..front
+            });
+        }
+        Ok(())
+    }
+}
+
+/// Takes the rows of a grid that go around a sleeve.
+fn rings(mesh: &Mesh, outline: &[(f32, f32)], flipped: bool) -> Result<Vec<Ring>, Missing> {
+    if outline.len() < 2 {
+        return Err(Missing("outline of the sleeves".into()));
+    }
+    let last = outline.len() - 1;
+    let columns = mesh.columns();
+    let ends = mesh.points.iter().skip(columns);
+    let rows = mesh.points.iter().zip(&mesh.texture).zip(ends);
+    let rings = rows.step_by(columns + 1).map(|((point, texture), end)| {
+        let down = texture.y * last as f32;
+        let row = (down as usize).min(last - 1);
+        let [above, below] = [outline[row], outline[row + 1]];
+        let part = down - row as f32;
+        let (left, right) = (mix(above.0, below.0, part), mix(above.1, below.1, part));
+        Ring {
+            edges: if flipped {
+                (right, left)
+            } else {
+                (left, right)
+            },
+            tile: (point.x, end.x),
+            late: smooth(0.22, 0.87, texture.y),
+        }
+    });
+    Ok(rings.collect())
 }
 
 /// Turns a left hand into a right one.
@@ -531,29 +636,4 @@ fn nearest(digits: &[Digit], wrist: usize, scale: f32, point: Vec2) -> Binding {
         binding.extend(links.map(|(bone, part)| (bone, share * (part[0] - part[1]))));
     }
     binding
-}
-
-impl Arm {
-    /// How far the fingers are bent. A hand that rests has a way of its own.
-    pub fn fold(&self, pose: &ArmPose, dials: &Dials) -> f32 {
-        mix(
-            self.rest.hand.1,
-            dials[Dial::Fold],
-            smooth(0.0, 0.31, pose.lift),
-        )
-    }
-
-    /// Bends the fingers, after the wrist is placed.
-    pub fn curl(&self, skeleton: &mut Skeleton, pose: &ArmPose, dials: &Dials) {
-        let wrist = skeleton.worlds[self.bones.wrist];
-        let fold = self.fold(pose, dials);
-        for digit in &self.grasps[pose.seen() as usize].fingers {
-            let straight = JOINTS.map(|joint| digit.from.towards(digit.to, joint));
-            let bent = digit.bent(fold);
-            for (link, (from, to)) in straight.windows(2).zip(bent.windows(2)).enumerate() {
-                let turned = Affine::lay([from[0], from[1]], [to[0], to[1]], 1.0);
-                skeleton.worlds[digit.bone + link] = wrist.after(&turned);
-            }
-        }
-    }
 }

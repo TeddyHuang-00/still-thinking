@@ -85,6 +85,8 @@ describe.each(hostIds)('%s', (id) => {
     const { size, tiles } = sheets[`./art/${id}/sheets.json`]!.host
     const [left, top, width, height] = tiles.forearm!
     const puppet = wake(id)
+    // Arms hang down a long way.
+    puppet.camera(-200, -200, 1200, 2400)
     const [middle] = puppet.eyes
     for (const cue of [undefined, ...(Object.keys(actingOf(id).cues) as Cue[])]) {
       puppet.pose('smile', cue)
@@ -107,27 +109,40 @@ describe.each(hostIds)('%s', (id) => {
     const { size, tiles } = sheets[`./art/${id}/sheets.json`]!.host
     const { hands } = rigOf(id).arms
     const puppet = wake(id)
-    /** How well the best visible corner of a piece can be seen */
-    const seen = (piece: string) => {
+    puppet.camera(-200, -200, 1200, 2400)
+    const indices = new Uint16Array(memory.buffer, puppet.indices, puppet.indexCount).slice()
+    /** How much room a piece takes on the screen, apart from parts before some vertex */
+    const seen = (piece: string, first = 0) => {
       const [left, top, width, height] = tiles[piece]!
       const texture = new Float32Array(memory.buffer, puppet.texture, 2 * puppet.firstProp)
       const vertices = new Float32Array(memory.buffer, puppet.vertices, 3 * puppet.firstProp)
-      let most = 0
-      for (let at = 0; at < puppet.firstProp; at++) {
-        const [u, v] = [texture[2 * at]! * size[0]!, texture[2 * at + 1]! * size[1]!]
-        const inside = u >= left! && u <= left! + width! && v >= top! && v <= top! + height!
-        if (inside) most = Math.max(most, vertices[3 * at + 2]!)
+      let area = 0
+      for (let at = 0; at < indices.length; at += 3) {
+        const corners = [...indices.subarray(at, at + 3)]
+        if (corners.some((corner) => corner < first || corner >= puppet.firstProp)) continue
+        const inside = corners.every((corner) => {
+          const u = texture[2 * corner]! * size[0]! - left!
+          const v = texture[2 * corner + 1]! * size[1]! - top!
+          return u > -0.5 && u < width! + 0.5 && v > -0.5 && v < height! + 0.5
+        })
+        if (!inside) continue
+        const [from, next, last] = corners.map((corner) => vertices.subarray(3 * corner))
+        const [a, b] = [next, last].map((to) => [to![0]! - from![0]!, to![1]! - from![1]!])
+        const alpha = Math.min(from![2]!, next![2]!, last![2]!)
+        area += (alpha * Math.abs(a![0]! * b![1]! - a![1]! * b![0]!)) / 2
       }
-      return most
+      return area
     }
     expect(tiles.innerSleeve!.slice(2)).toEqual(tiles.forearm!.slice(2))
     for (const cue of [undefined, ...(Object.keys(actingOf(id).cues) as Cue[])]) {
       puppet.pose('smile', cue)
-      const shown = (Object.keys(hands) as (keyof typeof hands)[]).filter(
-        (name) => seen(name) > 0.5,
-      )
+      const shown = (Object.keys(hands) as (keyof typeof hands)[]).filter((name) => seen(name) > 1)
+      const turns = puppet.firstMoving < puppet.firstProp
+      const inner = turns
+        ? seen('innerSleeve', puppet.firstMoving) > seen('forearm', puppet.firstMoving)
+        : seen('innerSleeve') > 1
       const inside = shown.some((name) => hands[name].inside)
-      expect(seen('innerSleeve'), `${cue}: ${shown}`).toBeCloseTo(inside ? 1 : 0)
+      expect(inner, `${cue}: ${shown}`).toBe(Boolean(inside))
     }
     puppet.free()
   })
@@ -257,7 +272,8 @@ describe.each(hostIds)('%s', (id) => {
 
   test('knows everything that props are fastened to', () => {
     const pieces = rigOf(id).pieces.map((piece) => piece.id)
-    const known = [...pieces, ...Object.keys(thingsIn(id, 'room', 1)), 'left', 'top', 'right']
+    const places = ['middle', 'left', 'top', 'right']
+    const known = [...pieces, ...Object.keys(thingsIn(id, 'room', 1)), ...places]
     for (const { tile, path } of propsOf(actingOf(id))) {
       for (const [, , from] of Object.values(path)) {
         if (from) expect(known, tile).toContain(from.replace(/\.tip$/, ''))

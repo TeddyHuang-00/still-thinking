@@ -8,6 +8,7 @@ use crate::{
     arm::Arm,
     body::{Builder, Missing},
     book::Page,
+    cloth::Cloth,
     dial::{Dial, Drawing as Hand, Face},
     draw::Drawing,
     math::{Side, Vec2, mix, ramp, vec2},
@@ -41,6 +42,7 @@ pub struct Puppet {
     body: usize,
     /// The one that is used, and the other one
     arms: [Arm; 2],
+    cloths: [Cloth; 2],
     /// Whether the other one ever does anything but rest
     both: bool,
     page: Option<Page>,
@@ -104,6 +106,7 @@ impl Puppet {
             drawing: Drawing::new(builder.parts, sizes),
             body,
             arms,
+            cloths: Default::default(),
             both,
             page,
             reach,
@@ -120,6 +123,7 @@ impl Puppet {
             sheets: sheets.clone(),
             side,
         };
+        puppet.place("middle".to_owned(), centre);
         puppet.performer.begin(Face::Smile);
         puppet.step(0.0);
         Ok(puppet)
@@ -140,6 +144,7 @@ impl Puppet {
         self.around.beside = (left.min(right) / self.around.span - 0.45).clamp(1.3, 2.25);
         let above = vec2(0.0, top - self.around.centre.y);
         let edges = [
+            ("middle", Vec2::ZERO),
             ("left", vec2(-left, 0.0)),
             ("top", above),
             ("right", vec2(right, 0.0)),
@@ -173,8 +178,15 @@ impl Puppet {
     fn go_on(&mut self, seconds: f32) {
         self.performer.step(seconds);
         self.performer.dials[Dial::Narrow] = self.narrow();
+        let arms = self.arms.iter().zip(&self.performer.hands.poses);
+        for ((arm, pose), cloth) in arms.zip(&mut self.cloths) {
+            cloth.step(arm, pose, seconds);
+        }
         let dials = &self.performer.dials;
         self.skeleton.swing(0..self.body, dials, seconds);
+        if let Some(book) = &self.reach.book {
+            book.lift(&mut self.skeleton, dials[Dial::Book]);
+        }
     }
 
     /// Holds still in the best moment of a gesture, with a face. Only words go
@@ -183,6 +195,7 @@ impl Puppet {
         let before = std::mem::replace(&mut self.performer, self.rested.clone());
         self.performer.poses = true;
         self.skeleton.rest();
+        self.cloths = Default::default();
         let seconds = self.performer.strike(face, cue);
         for _ in 0..(seconds / STEP).ceil() as usize {
             self.go_on(STEP);
@@ -204,13 +217,13 @@ impl Puppet {
             page.turn(&mut self.skeleton, &dials);
         }
         let arms = self.arms.iter().zip(&self.performer.hands.poses);
-        for (arm, pose) in arms {
-            let [hand, inside, straight] = arm.dials();
+        for ((arm, pose), cloth) in arms.zip(&self.cloths) {
+            let own = arm.dials();
             let skeleton = &mut self.skeleton;
-            dials[straight] = arm.reach(skeleton, &self.reach, pose, &dials);
-            dials[hand] = pose.seen() as usize as f32;
-            dials[inside] = arm.inside(pose);
+            dials[own.straight] = arm.reach(skeleton, &self.reach, pose, &dials);
+            dials[own.hand] = arm.seen(pose) as usize as f32;
             arm.curl(skeleton, pose, &dials);
+            cloth.dress(arm, pose, skeleton, &mut dials);
         }
         self.drawing.begin();
         self.show_props(true);

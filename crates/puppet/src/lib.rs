@@ -9,6 +9,7 @@ pub mod arm;
 pub mod body;
 pub mod book;
 pub mod chance;
+pub mod cloth;
 pub mod dial;
 pub mod director;
 pub mod draw;
@@ -28,6 +29,8 @@ pub mod rig;
 pub mod skeleton;
 pub mod speech;
 pub mod spring;
+pub mod tube;
+pub mod turn;
 
 use tsify::Ts;
 use wasm_bindgen::prelude::*;
@@ -165,16 +168,22 @@ impl Handle {
         self.0.drawing.vertices_in_use()
     }
 
-    /// Two numbers for each vertex: its place in the picture. Only those from
-    /// the first prop on ever change.
+    /// Two numbers for each vertex: its place in the picture. Nothing changes
+    /// before the first one that moves.
     #[wasm_bindgen(getter)]
     pub fn texture(&self) -> *const f32 {
         self.0.drawing.texture.as_ptr().cast()
     }
 
+    /// Where the host ends and the props begin
     #[wasm_bindgen(getter, js_name = firstProp)]
     pub fn first_prop(&self) -> usize {
         self.0.drawing.first_prop()
+    }
+
+    #[wasm_bindgen(getter, js_name = firstMoving)]
+    pub fn first_moving(&self) -> usize {
+        self.0.drawing.first_moving()
     }
 
     #[wasm_bindgen(getter)]

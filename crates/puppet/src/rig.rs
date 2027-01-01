@@ -27,6 +27,11 @@ pub struct Sheet {
     pub size: Vec2,
     #[tsify(type = "Record<string, Rect>")]
     pub tiles: HashMap<String, Rect>,
+    /// Where the left and right edges of the sleeves of a forearm are, from 0
+    /// to 1, in even steps from the cuff to the elbow
+    #[serde(default)]
+    #[tsify(optional)]
+    pub outline: Vec<(f32, f32)>,
 }
 
 #[derive(Clone, Debug, Deserialize, Tsify)]
@@ -112,9 +117,13 @@ pub enum Kind {
     /// It opens when its owner is glad, and its skin is carried along.
     Wing,
     Tail,
+    /// A tail that ends in two lobes, which paddle
+    Fluke,
     /// Long hair, in front of the shoulders and behind them
     Lock,
     Mane,
+    /// The same, but tied, so that it swings from there
+    Pony,
     /// The loose end of a lock
     Strand,
     Bang,
@@ -142,6 +151,9 @@ pub struct Feel {
     /// How far it can turn, in radians.
     #[tsify(optional)]
     pub travel: Option<f32>,
+    /// How far the middle and the end of a tail can
+    #[tsify(optional)]
+    pub curl: Option<(f32, f32)>,
 }
 
 impl Default for Feel {
@@ -150,6 +162,7 @@ impl Default for Feel {
             stiffness: 1.0,
             tip: 1.0,
             travel: None,
+            curl: None,
         }
     }
 }
@@ -199,6 +212,10 @@ pub struct Arms {
     pub sleeve: f32,
     /// How much of the tile of a forearm is cuff and never gets shorter
     pub cuff: f32,
+    /// How much wider than painted it begins at the hand
+    pub flare: f32,
+    /// How far its cloth can hang down
+    pub slack: f32,
     /// Where its left and right edges are at the elbow, from 0 to 1
     pub edges: (f32, f32),
     /// How far below the shoulder a sleeve begins to follow the arm

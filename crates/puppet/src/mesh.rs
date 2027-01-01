@@ -3,6 +3,7 @@
 use crate::{
     dial::{Dial, Dials},
     math::{Rect, Side, Vec2, ramp, vec2},
+    tube::Tube,
 };
 
 /// How much each bone has to say about a point
@@ -43,6 +44,10 @@ impl Mesh {
             texture: all().map(|(u, (_, v))| vec2(u, v)).collect(),
             columns,
         }
+    }
+
+    pub const fn columns(&self) -> usize {
+        self.columns
     }
 
     /// The height of each row, and its place in the tile
@@ -140,10 +145,10 @@ impl Shown {
     }
 }
 
-/// Lets some points of a part disappear when a dial is turned.
+/// Lets some points of a part disappear, always or when a dial is turned.
 #[derive(Clone, Debug)]
 pub struct Fade {
-    pub dial: Dial,
+    pub dial: Option<Dial>,
     /// How far each point is gone when the dial is at 1
     pub much: Vec<f32>,
 }
@@ -177,6 +182,8 @@ pub struct Part {
     /// It can be seen as far as all of these allow.
     pub shown: Vec<Shown>,
     pub fade: Option<Fade>,
+    /// It can only be seen while it turns, and then its points move.
+    pub tube: Option<Tube>,
     pub mask: Mask,
     /// Where the shadow falls that it casts on everything behind it
     pub shadow: Option<Side>,
@@ -193,6 +200,7 @@ impl Part {
             forms: Vec::new(),
             shown: Vec::new(),
             fade: None,
+            tube: None,
             mask: Mask::None,
             shadow: None,
         }
