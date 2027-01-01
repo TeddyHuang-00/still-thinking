@@ -50,7 +50,8 @@ export function setupOf(language: string): string {
 
 /** The save, which is most telling when the game no longer runs. */
 export async function saveOf(phase: Phase): Promise<string> {
-  if (phase.name === 'playing') return engine.exportSave()
+  if (phase.name === 'playing') return engine.exportSave().catch(() => '')
+  if (phase.name === 'elsewhere' || phase.name === 'loading') return ''
   if (phase.name === 'unreadable') return phase.text
   try {
     const kept = await (await Storage.open()).read('current')

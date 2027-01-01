@@ -8,6 +8,7 @@ import type {
   Feat,
   FileState,
   ImportReply,
+  Inactive,
   RecordsView,
   Request,
   SaveProblem,
@@ -87,6 +88,7 @@ class EngineClient {
   /** Whether the game was taken from another tab just now. */
   #hoards = false
   #worker?: Worker
+  #requests = new AbortController()
 
   start() {
     this.#worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
@@ -142,6 +144,8 @@ class EngineClient {
   }
 
   takeOver() {
+    if (this.phase.name !== 'elsewhere') return
+    this.#requests = new AbortController()
     this.phase = { name: 'loading' }
     this.#hoards = true
     this.#send({ type: 'takeOver' })
@@ -200,7 +204,7 @@ class EngineClient {
         this.absence = update.absence
         break
       case 'elsewhere':
-        this.phase = { name: 'elsewhere' }
+        this.#leave({ name: 'elsewhere' })
         break
       case 'unreadable':
         this.phase = { name: 'unreadable', problem: update.problem, text: update.text }
@@ -241,21 +245,44 @@ class EngineClient {
     }
   }
 
+  #leave(phase: Phase) {
+    this.#requests.abort()
+    this.phase = phase
+    this.view = undefined
+    this.absence = undefined
+    this.records = undefined
+    this.file = { is: 'none' }
+    this.#hoards = false
+  }
+
   #crash(reason: string) {
     this.#worker?.terminate()
-    this.phase = { name: 'crashed', reason }
+    this.#worker = undefined
+    this.#leave({ name: 'crashed', reason })
   }
 
   #send(request: Request, transfer: Transferable[] = []) {
     this.#worker?.postMessage(request, transfer)
   }
 
-  #ask<Reply>(request: Request): Promise<Reply> {
+  async #ask<Reply extends ImportReply | ExportReply>(request: Request): Promise<Reply> {
+    const { signal } = this.#requests
+    signal.throwIfAborted()
     const { port1, port2 } = new MessageChannel()
-    return new Promise((resolve) => {
-      port1.onmessage = ({ data }: MessageEvent<Reply>) => {
+    return new Promise((resolve, reject) => {
+      const close = () => {
+        signal.removeEventListener('abort', cancel)
         port1.close()
-        resolve(data)
+      }
+      const cancel = () => {
+        close()
+        reject(new DOMException('Game closed', 'AbortError'))
+      }
+      signal.addEventListener('abort', cancel)
+      port1.onmessage = ({ data }: MessageEvent<Reply | Inactive>) => {
+        if ('problem' in data && data.problem === 'inactive') return cancel()
+        close()
+        resolve(data as Reply)
       }
       this.#send(request, [port2])
     })

@@ -10,6 +10,7 @@ import type {
   Action,
   ExportReply,
   ImportReply,
+  Inactive,
   Progress,
   Request,
   SaveProblem,
@@ -32,6 +33,9 @@ const COUNT_EVERY_MS = 1000
 /** For a page that nobody sees. */
 const SHOW_HIDDEN_EVERY_MS = 1000
 
+/** A new lifetime on every takeover. Work started in an older one must never publish a game. */
+let owner: AbortController | undefined
+let elsewhere = false
 let engine: Engine | undefined
 let storage: Storage | undefined
 let copy: Copy | undefined
@@ -132,9 +136,10 @@ function save() {
   if (!engine) return
   savedAt = Date.now()
   // The next save is another try, so that nothing is lost for longer than it has to be.
-  storage?.write(engine.save()).then(
-    () => tellSaving(true),
-    () => tellSaving(false),
+  const here = storage
+  here?.write(engine.save()).then(
+    () => here === storage && tellSaving(true),
+    () => here === storage && tellSaving(false),
   )
 }
 
@@ -181,60 +186,99 @@ async function look(save: string): Promise<Progress> {
   return progress
 }
 
-function watchFile(storage: Storage) {
-  copy = new Copy(storage, {
-    save: () => engine?.save(),
-    progress: () => engine && progressOf(engine),
-    look,
-    use: async (save) => use(await load(save)),
-    tell: (state) => post({ type: 'file', state }),
-  })
+function watchFile(storage: Storage, signal: AbortSignal) {
+  copy = new Copy(
+    storage,
+    {
+      save: () => engine?.save(),
+      progress: () => engine && progressOf(engine),
+      look,
+      use: async (save) => {
+        const before = engine
+        const next = await load(save)
+        if (signal.aborted || engine !== before) {
+          next.free()
+          throw new DOMException('Game changed', 'AbortError')
+        }
+        use(next)
+      },
+      tell: (state) => {
+        if (!signal.aborted) post({ type: 'file', state })
+      },
+    },
+    signal,
+  )
   copiedAt = Date.now()
   copy.open()
 }
 
 /** Opens the storage and reads the save. Phones may need more than one try. */
-async function reach(tries = 3): Promise<string | undefined> {
+async function reach(signal: AbortSignal, tries = 3): Promise<string | undefined> {
+  let found: Storage | undefined
   try {
-    const found = await Storage.open()
+    found = await Storage.open()
     const text = await found.read('current')
+    signal.throwIfAborted()
     storage = found
     return text
   } catch (error) {
-    if (tries <= 1) throw error
+    found?.close()
+    if (tries <= 1 || signal.aborted) throw error
     await new Promise((resolve) => setTimeout(resolve, 200))
-    return reach(tries - 1)
+    signal.throwIfAborted()
+    return reach(signal, tries - 1)
   }
 }
 
-async function open() {
+async function open(session: AbortController) {
+  const { signal } = session
   let text: string | undefined
   try {
-    text = await reach()
+    text = await reach(signal)
   } catch {
+    if (signal.aborted) return
     tellSaving(false)
   }
   try {
-    use(text === undefined ? new Engine(randomSeed()) : await load(text))
+    const next = text === undefined ? new Engine(randomSeed()) : await load(text)
+    if (signal.aborted) return next.free()
+    owner = session
+    use(next)
   } catch (error) {
-    // Nothing is wrong with the save, so that trying again is all it takes.
+    if (signal.aborted) return
     if (error instanceof Unreachable) return post({ type: 'crashed', reason: messageOf(error) })
-    post({ type: 'unreadable', problem: problemOf(error), text: await pack(text!) })
+    const raw = await pack(text!)
+    if (signal.aborted) return
+    owner = session
+    post({ type: 'unreadable', problem: problemOf(error), text: raw })
   }
-  if (storage) watchFile(storage)
+  if (storage) watchFile(storage, signal)
 }
 
 function claim(options: LockOptions) {
+  const session = new AbortController()
+  elsewhere = false
   // Browsers have locks only for pages with a safe connection. Without them, nobody
   // notices a second tab, but the game can be played.
-  if (!('locks' in navigator)) return void open()
+  if (!('locks' in navigator)) return void open(session)
   const held = navigator.locks.request('still-thinking', options, async () => {
-    await open()
-    // Hold the lock for as long as this tab lives.
-    await new Promise(() => {})
+    await open(session)
+    // Keep the lock until this tab leaves or another takes over.
+    if (!session.signal.aborted) {
+      await new Promise<void>((resolve) =>
+        session.signal.addEventListener('abort', () => resolve()),
+      )
+    }
   })
   // Rejected if another tab has the game open, or takes it over later.
   held.catch(() => {
+    session.abort()
+    owner = undefined
+    elsewhere = true
+    clearTimeout(step)
+    watched = false
+    countedAt = undefined
+    known = {}
     engine?.free()
     engine = undefined
     storage?.close()
@@ -244,9 +288,15 @@ function claim(options: LockOptions) {
   })
 }
 
-async function importSave(text: string): Promise<ImportReply> {
+async function importSave(text: string, signal: AbortSignal): Promise<ImportReply | Inactive> {
+  const before = engine
   try {
-    use(await load(await unpack(text)))
+    const next = await load(await unpack(text))
+    if (signal.aborted || engine !== before) {
+      next.free()
+      return inactive
+    }
+    use(next)
     copy?.doubt()
     return {}
   } catch (error) {
@@ -269,7 +319,25 @@ function act(action: Action) {
   save()
 }
 
+const inactive: Inactive = { problem: 'inactive' }
+
 function handle({ data, ports }: MessageEvent<Request>) {
+  if (data.type === 'takeOver') {
+    if (elsewhere) claim({ steal: true })
+    return
+  }
+  if (data.type === 'hidden') {
+    hidden = data.on
+    if (hidden) refresh()
+    else show()
+    return
+  }
+  // A damaged save can still be replaced. A locked tab cannot even do that.
+  if (!owner || (!engine && data.type !== 'startOver')) {
+    ports[0]?.postMessage(inactive)
+    return
+  }
+  const { signal } = owner
   switch (data.type) {
     case 'act':
       act(data.action)
@@ -282,33 +350,24 @@ function handle({ data, ports }: MessageEvent<Request>) {
       countedAt = undefined
       if (data.on) count()
       break
-    case 'takeOver':
-      claim({ steal: true })
-      break
     case 'startOver':
       use(new Engine(randomSeed()))
       // What the file holds stays for those who change their mind.
       copy?.unlink()
       break
     case 'export':
-      pack(engine?.save() ?? '').then((text) =>
-        ports[0]?.postMessage({ text } satisfies ExportReply),
+      pack(engine!.save()).then((text) =>
+        ports[0]?.postMessage(signal.aborted ? inactive : ({ text } satisfies ExportReply)),
       )
       break
     case 'import':
-      importSave(data.text).then((reply) => ports[0]?.postMessage(reply))
+      importSave(data.text, signal).then((reply) => ports[0]?.postMessage(reply))
       break
     case 'link':
       copy?.link(data.handle)
       break
     case 'unlink':
       copy?.unlink()
-      break
-    case 'hidden':
-      hidden = data.on
-      // This may be the last that the page says before it is closed.
-      if (hidden) refresh()
-      else show()
       break
     case 'settle':
       copy?.settle(data.keep)

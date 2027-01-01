@@ -35,7 +35,11 @@ export class Copy {
   /** One thing after the other. */
   #busy: Promise<void> = Promise.resolve()
 
-  constructor(storage: Storage, owner: Owner) {
+  constructor(
+    storage: Storage,
+    owner: Owner,
+    private readonly signal?: AbortSignal,
+  ) {
     this.#storage = storage
     this.#owner = owner
   }
@@ -97,10 +101,15 @@ export class Copy {
     })
 
   #after(next: () => Promise<void>): Promise<void> {
-    this.#busy = this.#busy.then(next).catch((error) => {
-      console.warn(error)
-      if (this.#handle) this.#owner.tell({ is: 'lost', file: this.#handle.name })
-    })
+    this.#busy = this.#busy
+      .then(() => {
+        if (!this.signal?.aborted) return next()
+      })
+      .catch((error) => {
+        if (this.signal?.aborted) return
+        console.warn(error)
+        if (this.#handle) this.#owner.tell({ is: 'lost', file: this.#handle.name })
+      })
     return this.#busy
   }
 
@@ -143,12 +152,21 @@ export class Copy {
     const save = this.#owner.save()
     if (save === undefined) return
     const code = await pack(save)
+    this.signal?.throwIfAborted()
     // The browser may close at any moment, before or after the file has changed.
     await this.#storage.keep('written', [found, code])
     this.#written = [found, code]
+    this.signal?.throwIfAborted()
     const file = await handle.createWritable()
-    await file.write(code)
-    await file.close()
+    try {
+      this.signal?.throwIfAborted()
+      await file.write(code)
+      this.signal?.throwIfAborted()
+      await file.close()
+    } catch (error) {
+      await file.abort().catch(() => {})
+      throw error
+    }
     this.#owner.tell({ is: 'kept', file: handle.name, at: Date.now() })
   }
 }

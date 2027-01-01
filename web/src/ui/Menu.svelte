@@ -42,10 +42,12 @@
   /** Without a keyboard, its keys are of no use. */
   const touch = matchMedia('(hover: none), (pointer: coarse)').matches
   const tabs = $derived.by((): Partial<Record<MenuTab, string>> => {
-    const { keys: _, ...others } = words.tabs
-    return touch ? others : words.tabs
+    const tabs: Partial<typeof words.tabs> = { ...words.tabs }
+    if (touch || engine.phase.name !== 'playing') delete tabs.keys
+    if (engine.phase.name !== 'playing') delete tabs.save
+    return tabs
   })
-  if (touch && menu.tab === 'keys') menu.tab = 'look'
+  const selected = $derived(menu.tab in tabs ? menu.tab : 'look')
   const fileNeedsHelp = $derived(!['none', 'kept'].includes(engine.file.is))
   /** Phones whose silent mode goes for pages as well. */
   const hushes = 'audioSession' in navigator && matchMedia('(pointer: coarse)').matches
@@ -95,12 +97,12 @@
   </div>
 {/snippet}
 
-<Dialog heading={text.menu.open} {onclose} size="wide" long steady clear={menu.tab === 'look'}>
+<Dialog heading={text.menu.open} {onclose} size="wide" long steady clear={selected === 'look'}>
   {#snippet top()}
     <Tabs
       label={text.menu.open}
       {tabs}
-      value={menu.tab}
+      value={selected}
       hints={fileNeedsHelp ? ['save'] : []}
       onchoose={(tab) => (menu.tab = tab)}
     />
@@ -113,7 +115,7 @@
       </div>
     {/if}
 
-    {#if menu.tab === 'look'}
+    {#if selected === 'look'}
       <fieldset class="themes" bind:this={themes}>
         <legend>{words.theme}</legend>
         {#each Object.entries(previews) as [id, Preview] (id)}
@@ -137,7 +139,7 @@
         {/if}
       </ThemeOptions>
       <Notations />
-    {:else if menu.tab === 'sound'}
+    {:else if selected === 'sound'}
       <div class="sound" role="group" aria-label={words.sound}>
         <Slider
           label={words.music}
@@ -164,14 +166,14 @@
           {/if}
         </div>
       </div>
-    {:else if menu.tab === 'keys'}
+    {:else if selected === 'keys'}
       <div class="lists">
         {@render keys(words.anywhere, words.global, 'var(--text)')}
         {#each known as game (game)}
           {@render keys(text.games[game], keysOf(game), accentOf(game))}
         {/each}
       </div>
-    {:else if menu.tab === 'save'}
+    {:else if selected === 'save'}
       <Save
         ondone={close}
         oncompare={() => {

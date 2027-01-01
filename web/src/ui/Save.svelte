@@ -34,8 +34,12 @@
   }
 
   async function load() {
-    problem = await engine.importSave(pasted)
-    if (!problem) ondone()
+    try {
+      problem = await engine.importSave(pasted)
+      if (!problem) ondone()
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
+    }
   }
 
   async function read(event: Event & { currentTarget: HTMLInputElement }) {

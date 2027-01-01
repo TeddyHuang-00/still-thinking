@@ -139,5 +139,7 @@ export type Update =
   /** The engine failed. The last save predates the failure, so it is still good. */
   | { type: 'crashed'; reason: string }
 
+/** The request outlived the tab's ownership of the save. */
+export type Inactive = { problem: 'inactive' }
 export type ExportReply = { text: string }
 export type ImportReply = { problem?: SaveProblem }

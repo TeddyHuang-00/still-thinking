@@ -96,6 +96,7 @@
   })
 
   function turnTo(id: PageId) {
+    if (phase.name !== 'playing' || !pages.some((page) => page.id === id)) return
     if (id !== page)
       sound.play(
         'page',
@@ -194,7 +195,7 @@
     const key = shortcut(event)
     if (key === 'm') sound.toggle()
     const step = { '[': -1, ']': 1 }[key ?? '']
-    if (!step) return
+    if (!step || phase.name !== 'playing' || pages.length === 0) return
     const at = pages.findIndex(({ id }) => id === page) + step
     turnTo(pages.at(at % pages.length)!.id)
   }
@@ -203,6 +204,14 @@
   let announced = $state(false)
   $effect(() => {
     if (news.waiting.length > 0) announced = true
+  })
+
+  $effect(() => {
+    if (phase.name === 'elsewhere' || phase.name === 'crashed') {
+      dialog = undefined
+      edge.reached = false
+      news.skip()
+    }
   })
 
   $effect(() => void furnish(engine))
