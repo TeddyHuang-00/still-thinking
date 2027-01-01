@@ -1,9 +1,11 @@
+import type { PageId } from './engine/games'
+import { load } from './pages'
 import { latest, newsSince } from './releases/news'
 import { languages, speech, withAlbum, withMenu } from './text/speech.svelte'
 import { isSparing } from './sparing'
 import { ahead } from './themes/ahead'
 import { appearance } from './themes/appearance.svelte'
-import { furnishAhead } from './ui/beside.svelte'
+import { panels } from './ui/panels'
 
 /**
  * What opens on top of the page, those first that are likely to open first. The game
@@ -52,20 +54,35 @@ const fetchPictures = () =>
 /** What the browser's own timeline calls the moment from which nothing is missing. */
 const ALL_HERE = 'all here'
 
-let begun = false
+const jobs: (() => Promise<unknown>)[] = []
+const scheduled = new Set<PageId>()
+let running = false
 
-/**
- * Fetches all of them, one after the other, so that each opens at once. Without a
- * connection, they are fetched when they are needed.
- */
-export async function fetchAhead() {
-  if (begun || isSparing()) return
-  begun = true
-  for (const fetchOne of [furnishAhead, ...Object.values(windows)]) {
-    await idle()
-    await fetchOne()
+/** Leave the network free for the board. A missing file does not cancel unrelated jobs. */
+async function warm() {
+  running = true
+  try {
+    while (jobs.length > 0) {
+      await idle()
+      if (isSparing() || !navigator.onLine) return
+      await Promise.allSettled(jobs.splice(0, 2).map(async (get) => get()))
+    }
+    performance.mark(ALL_HERE)
+  } finally {
+    running = false
   }
-  await fetchPictures()
-  await fetchLetters()
-  performance.mark(ALL_HERE)
+}
+
+/** Schedule each page once, including ones unlocked while playing. */
+export function fetchAhead(pages: readonly { id: PageId }[]) {
+  if (isSparing() || !navigator.onLine) return
+  const first = scheduled.size === 0
+  if (first) jobs.push(...Object.values(windows))
+  for (const { id } of pages) {
+    if (scheduled.has(id)) continue
+    scheduled.add(id)
+    if (id !== 'mines') jobs.push(() => load(id))
+  }
+  if (first) jobs.push(...Object.values(panels), fetchPictures, fetchLetters)
+  if (!running && jobs.length > 0) void warm()
 }

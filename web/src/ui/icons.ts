@@ -78,5 +78,13 @@ type Icons = Record<Upgrade, string>
 export const [icons, setIcons] = live<Icons>(first as Partial<Icons> as Icons)
 
 /** Fetches the icons for later pages. Until then, their places are empty. */
-export const needIcons = async () =>
-  setIcons({ ...first, ...(await import('./icons-later')).default })
+let loading: Promise<void> | undefined
+export function needIcons() {
+  return (loading ??= import('./icons-later').then(
+    (module) => setIcons({ ...first, ...module.default }),
+    (error) => {
+      loading = undefined
+      throw error
+    },
+  ))
+}

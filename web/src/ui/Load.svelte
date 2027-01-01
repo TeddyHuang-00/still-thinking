@@ -12,13 +12,14 @@
     load,
     children,
     onclose,
-    placeholder,
+    reserve,
   }: {
     load: () => Promise<T>
     children: Snippet<[T]>
     /** A window can also be dismissed while the download is pending. */
     onclose?: () => void
-    placeholder?: Snippet
+    /** The space a panel needs while its files arrive. */
+    reserve?: string
   } = $props()
 
   let attempt = $state(0)
@@ -31,8 +32,8 @@
 
 {#key attempt}
   {#await load()}
-    {#if placeholder}
-      {@render placeholder()}
+    {#if reserve}
+      <section style:min-height={reserve}><span role="status">{text.loading}</span></section>
     {:else}
       <Pending {onclose} />
     {/if}
@@ -51,6 +52,16 @@
 {/key}
 
 <style>
+  section {
+    animation: show 150ms ease-out 450ms backwards;
+  }
+
+  @keyframes show {
+    from {
+      opacity: 0;
+    }
+  }
+
   .ways {
     display: flex;
     flex-wrap: wrap;

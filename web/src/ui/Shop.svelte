@@ -3,7 +3,8 @@
   import type { Play } from '../engine/games'
   import type { Offer, Stock } from '../engine/protocol'
   import { text } from '../text'
-  import { beside } from './beside.svelte'
+  import Load from './Load.svelte'
+  import { panels } from './panels'
   import BuyAll from './BuyAll.svelte'
   import Chips, { type Chip } from './Chips.svelte'
   import { icons } from './icons'
@@ -45,7 +46,11 @@
 </script>
 
 <div class="all"><BuyAll /></div>
-{#if queue && beside.Queue}<beside.Queue {queue} />{/if}
+{#if queue}
+  <Load load={panels.queue} reserve="5.75rem">
+    {#snippet children(Queue)}<Queue queue={queue!} />{/snippet}
+  </Load>
+{/if}
 {#each shelves as { name: shelf, items }, at (shelf)}
   {#if items.length > 0}
     <section aria-labelledby="{id}-{at}">

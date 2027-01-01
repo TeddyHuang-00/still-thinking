@@ -24,7 +24,6 @@
   import { speech } from './text/speech.svelte'
   import { appearance } from './themes/appearance.svelte'
   import type { Tool } from './themes/types'
-  import { furnish } from './ui/beside.svelte'
   import Button from './ui/Button.svelte'
   import CopyButton from './ui/CopyButton.svelte'
   import { edge } from './ui/edge.svelte'
@@ -216,17 +215,19 @@
     }
   })
 
-  $effect(() => void furnish(engine))
-
-  // By the time that the player opens something, it should be there.
-  $effect(() => {
-    if (!engine.offers) return
-    for (const { id } of pages) if (id !== 'mines') load(id).catch(() => {})
-    fetchAhead().catch(() => {})
-  })
+  function warm() {
+    if (phase.name === 'playing' && engine.offers) fetchAhead(pages)
+  }
+  $effect(warm)
 </script>
 
-<svelte:window {onkeydown} ontouchstart={touch} ontouchend={lift} onbeforeprint={print} />
+<svelte:window
+  ononline={warm}
+  {onkeydown}
+  ontouchstart={touch}
+  ontouchend={lift}
+  onbeforeprint={print}
+/>
 
 {#if appearance.theme}
   {const Frame = $derived(appearance.theme.layout?.frame ?? UsualFrame)}

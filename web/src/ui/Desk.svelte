@@ -6,14 +6,14 @@
   import type { GameId } from '../engine/protocol'
   import { text } from '../text'
   import { appearance } from '../themes/appearance.svelte'
-  import { beside } from './beside.svelte'
+  import Load from './Load.svelte'
+  import { panels } from './panels'
   import Chips from './Chips.svelte'
   import Gain from './Gain.svelte'
   import HowTo from './HowTo.svelte'
   import { shortcut } from './keys'
   import { met } from './memory'
   import Plug from './Plug.svelte'
-  import Shop from './Shop.svelte'
   import Switch from './Switch.svelte'
   import Tip from './Tip.svelte'
   import UsualDesk from './UsualDesk.svelte'
@@ -130,17 +130,25 @@
   <!-- Charge does nothing for the game that makes it. -->
   {#if engine.power && game !== 'snake'}
     <Plug plug="hand" />
-    {#if engine.power.surge && beside.Surge}
-      <beside.Surge {game} surge={engine.power.surge} />
+    {#if engine.power.surge}
+      <Load load={panels.surge} reserve="5.5rem">
+        {#snippet children(Surge)}<Surge {game} surge={engine.power!.surge!} />{/snippet}
+      </Load>
     {/if}
   {/if}
-  {#if engine.password && beside.Wanted}<beside.Wanted {game} view={engine.password} />{/if}
+  {#if engine.password}
+    <Load load={panels.wanted} reserve="2.75rem">
+      {#snippet children(Wanted)}<Wanted {game} view={engine.password!} />{/snippet}
+    </Load>
+  {/if}
   <Chips chips={notes} label={text.games[game]} />
 {/snippet}
 
 {#snippet shop()}
   {#if started}
-    <Shop {game} />
+    <Load load={panels.shop} reserve="6rem">
+      {#snippet children(Shop)}<Shop {game} />{/snippet}
+    </Load>
     {@render stall?.()}
   {/if}
 {/snippet}
