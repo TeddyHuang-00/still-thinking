@@ -145,11 +145,11 @@ const words: Plain = {
       twist: (name, about) => ({ label: `별난 점: ${name}`, about }),
       grace: (taps) => ({
         label: `봐주기 ${taps}번`,
-        about: '이 판에서는 막힌 화살표를 이만큼 눌러도 연쇄가 끊기지 않아요.',
+        about: '가로막힌 화살표를 눌러도 연쇄가 끊기지 않는 남은 횟수예요.',
       }),
       solved: (boards) => ({
         label: `${count(boards)}판 완료`,
-        about: '모든 라운드를 통틀어 당신이 직접 끝낸 판이에요.',
+        about: '지금까지 모든 라운드에서 깬 판 수예요. 짝꿍이 깬 판도 포함해요.',
       }),
       brakes: (stops) => ({
         label: `브레이크 ${stops}번`,
@@ -157,7 +157,8 @@ const words: Plain = {
       }),
       skins: (skins) => ({
         label: `여분 목숨 ${skins}개`,
-        about: '부딪혀도 끝나지 않고 꼬리만 반으로 줄어요.',
+        about:
+          '이번 판에 남은 복구 횟수예요. 움직일 수 있을 때까지 꼬리가 짧아져도 한 입당 보상은 그대로예요.',
       }),
     },
     away: {

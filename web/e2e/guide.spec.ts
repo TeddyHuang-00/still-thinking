@@ -90,9 +90,13 @@ test('chips explain themselves', async ({ page }) => {
   await loadSave(page, busyGame())
   const fuses = page.getByRole('button', { name: '2 fuses' })
   await fuses.click()
-  await expect(page.getByText('A mine you hit on this board turns into a flag.')).toBeVisible()
+  await expect(
+    page.getByText('Each fuse left on this board turns a mine you hit into a flag.'),
+  ).toBeVisible()
   await fuses.click()
-  await expect(page.getByText('A mine you hit on this board turns into a flag.')).toBeHidden()
+  await expect(
+    page.getByText('Each fuse left on this board turns a mine you hit into a flag.'),
+  ).toBeHidden()
   await page.getByRole('button', { name: 'Auto-flag' }).click()
   await expect(page.getByText('they are flagged for you')).toBeVisible()
 })

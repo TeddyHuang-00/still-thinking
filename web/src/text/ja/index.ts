@@ -258,8 +258,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeSkin: {
     name: 'クラッシュ復旧',
-    effect: (_, next) => `ぶつかっても尻尾が半分になるだけ。1プレイ${next}回`,
-    tip: '尻尾は半分になりますが、そのまま続きます。ひと口の報酬は下がりません。',
+    effect: (_, next) => `ぶつかっても続行。1プレイに${next}回`,
+    tip: '尻尾はだいたい半分に。まだ動けないときはさらに短くなります。ひと口の報酬はそのままです。',
   },
   snakeHelper: {
     name: 'コパイロット',
@@ -909,8 +909,8 @@ const words: Text = {
       about: 'あなたの盤面の報酬です。アップグレードとエージェントで増えます。',
     }),
     streak: (wins, risky) => ({
-      label: `${wins}連勝`,
-      about: `1勝ごとに、あなたの盤面の報酬が5%増えます。${(risky && halves[risky]) ?? 'ここでは何があっても減りません。どうぞごゆっくり。'}`,
+      label: `連勝ポイント ${wins}`,
+      about: `連勝ポイントが1増えるごとに、あなたの盤面の報酬が5%増えます。${(risky && halves[risky]) ?? 'ここでは何があっても減りません。どうぞごゆっくり。'}`,
     }),
     focus: (seconds) => ({
       label: `新鮮なコンテキスト ${duration(seconds)}`,
@@ -918,11 +918,11 @@ const words: Text = {
     }),
     eraser: (erasers) => ({
       label: `消しゴム ${erasers}個`,
-      about: 'この盤面の間違いは、この回数まで数えません。',
+      about: 'この盤面であと何回ミスを消せるか。消した分は報酬も減りません。',
     }),
     fuse: (fuses) => ({
       label: `信管 ${fuses}個`,
-      about: 'この盤面で地雷を踏んでも、旗に変わります。',
+      about: '信管が残っていれば、地雷を踏むたびに1本使って旗に変えます。',
     }),
     combo: (by) => ({
       label: `コンボ ×${times(by)}`,
@@ -930,7 +930,8 @@ const words: Text = {
     }),
     rescue: (rescues) => ({
       label: `掃除 ${rescues}回`,
-      about: 'この盤面で動けなくなると、小さいタイルが消えて続けられます。',
+      about:
+        '手詰まりになると1回分を使って小さいタイルを消します。手を戻せるのはそこから先だけです。',
     }),
     stars: (highest) => ({
       label: `星は${highest}まで`,
@@ -945,15 +946,15 @@ const words: Text = {
     easel: { label: '記憶', about: 'この絵を仕上げれば、もう忘れません。' },
     patches: (tiles) => ({
       label: `パッチ ${tiles}枚`,
-      about: 'どの盤面でも、この枚数までは乾いたままで大丈夫です。',
+      about: 'この枚数まで水が届かなくてもクリアできます。',
     }),
     grace: (taps) => ({
       label: `ソフトフェイル ${taps}回`,
-      about: 'この盤面では、この回数までふさがれた矢印を押しても連鎖が切れません。',
+      about: 'この盤面で、ふさがれた矢印を押しても連鎖が切れない残り回数です。',
     }),
     solved: (boards) => ({
       label: `${count(boards)}面クリア`,
-      about: 'すべてのバージョンで、あなたが自分で解いた盤面の数です。',
+      about: 'これまでの全バージョンでクリアした盤面の数です。コパイロットが解いた分も含みます。',
     }),
     best: (tile) => ({
       label: `最高 ${tile}`,
@@ -969,7 +970,7 @@ const words: Text = {
     }),
     skins: (skins) => ({
       label: `復旧 ${skins}回`,
-      about: 'ぶつかっても終わらず、尻尾が半分になるだけです。',
+      about: '今回あと何回復旧できるか。動けるまで尻尾が短くなっても、ひと口の報酬は変わりません。',
     }),
   },
   away: {

@@ -257,8 +257,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeSkin: {
     name: '충돌 복구',
-    effect: (_, next) => `부딪혀도 꼬리만 반으로, 게임마다 ${next}번`,
-    tip: '꼬리는 반으로 줄지만 게임은 계속돼요. 한 입의 보상은 그대로예요.',
+    effect: (_, next) => `부딪혀도 한 판에 ${next}번까지 계속 달려요`,
+    tip: '꼬리가 보통 절반으로 줄고, 그래도 갇혀 있으면 더 짧아져요. 한 입당 보상은 그대로예요.',
   },
   snakeHelper: {
     name: '코파일럿',
@@ -897,8 +897,8 @@ const words: Text = {
       about: '당신이 직접 푼 판의 보상이에요. 업그레이드와 에이전트가 늘수록 커져요.',
     }),
     streak: (wins, risky) => ({
-      label: `${wins}연승`,
-      about: `한 번 이길 때마다 당신 판의 보상이 5%씩 늘어요. ${(risky && halves[risky]) ?? '여기서는 무슨 일이 있어도 줄지 않아요. 마음 놓으세요.'}`,
+      label: `연승 점수 ${wins}`,
+      about: `연승 점수가 1점 오를 때마다 내 판의 보상이 5%씩 늘어요. ${(risky && halves[risky]) ?? '여기서는 무슨 일이 있어도 줄지 않아요. 마음 놓으세요.'}`,
     }),
     focus: (seconds) => ({
       label: `새 컨텍스트 ${duration(seconds)}`,
@@ -906,11 +906,11 @@ const words: Text = {
     }),
     eraser: (erasers) => ({
       label: `지우개 ${erasers}개`,
-      about: '이 판에서는 이만큼까지 실수를 세지 않아요.',
+      about: '이 판에서 더 지울 수 있는 실수 횟수예요. 지운 실수는 보상에도 영향을 주지 않아요.',
     }),
     fuse: (fuses) => ({
       label: `신관 ${fuses}개`,
-      about: '이 판에서 지뢰를 밟으면 깃발로 바뀌어요.',
+      about: '남은 신관 하나마다 밟은 지뢰 하나가 깃발로 바뀌어요.',
     }),
     combo: (by) => ({
       label: `콤보 ×${times(by)}`,
@@ -918,7 +918,7 @@ const words: Text = {
     }),
     rescue: (rescues) => ({
       label: `청소 ${rescues}번`,
-      about: '이 판이 막히면 작은 타일이 사라지고 계속할 수 있어요.',
+      about: '막힐 때마다 한 번씩 작은 타일을 치워요. 그전 수는 되돌릴 수 없어요.',
     }),
     stars: (highest) => ({
       label: `별은 ${highest}까지`,
@@ -932,15 +932,15 @@ const words: Text = {
     easel: { label: '기억', about: '이 그림을 끝내면 영원히 기억하게 돼요.' },
     patches: (tiles) => ({
       label: `패치 ${tiles}개`,
-      about: '모든 판에서 이만큼의 타일은 말라 있어도 돼요.',
+      about: '이만큼은 물이 안 통해도 판을 끝낼 수 있어요.',
     }),
     grace: (taps) => ({
       label: `소프트 페일 ${taps}번`,
-      about: '이 판에서는 막힌 화살표를 이만큼 눌러도 연쇄가 끊기지 않아요.',
+      about: '가로막힌 화살표를 눌러도 연쇄가 끊기지 않는 남은 횟수예요.',
     }),
     solved: (boards) => ({
       label: `${count(boards)}판 완료`,
-      about: '모든 버전을 통틀어 당신이 직접 끝낸 판이에요.',
+      about: '지금까지 모든 버전에서 깬 판 수예요. 코파일럿이 깬 판도 포함해요.',
     }),
     best: (tile) => ({ label: `최고 ${tile}`, about: '지금까지 만든 가장 큰 타일이에요.' }),
     longest: (bites) => ({
@@ -953,7 +953,8 @@ const words: Text = {
     }),
     skins: (skins) => ({
       label: `복구 ${skins}번`,
-      about: '부딪혀도 끝나지 않고 꼬리만 반으로 줄어요.',
+      about:
+        '이번 판에 남은 복구 횟수예요. 움직일 수 있을 때까지 꼬리가 짧아져도 한 입당 보상은 그대로예요.',
     }),
   },
   away: {

@@ -124,7 +124,7 @@ const words = {
     bites: (bites: number) => (bites === 1 ? '1 bite' : `${count(bites)} bites`),
     paused: 'Paused. Any turn goes on.',
     braked: 'Phew! Pick a way out.',
-    shed: 'That cost half your tail. Go on!',
+    shed: 'Tail optional. Snacks mandatory. Pick a direction!',
     crashed: (bites: number) => `Ouch! That was ${bites === 1 ? '1 bite' : `${bites} bites`}.`,
     full: 'You filled the whole court!',
     stamp: 'Full',

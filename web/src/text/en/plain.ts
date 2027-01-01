@@ -151,11 +151,11 @@ const words: Plain = {
       twist: (name, about) => ({ label: `Quirk: ${name}`, about }),
       grace: (taps) => ({
         label: taps === 1 ? '1 free miss' : `${taps} free misses`,
-        about: 'As many taps on blocked arrows won’t break a chain on this board.',
+        about: 'Blocked arrows you can still tap without breaking your chain.',
       }),
       solved: (boards) => ({
         label: `${count(boards)} solved`,
-        about: 'Boards you have finished yourself, in all rounds.',
+        about: 'Boards cleared across all rounds, including clears by your helper.',
       }),
       brakes: (stops) => ({
         label: stops === 1 ? '1 brake' : `${stops} brakes`,
@@ -163,7 +163,8 @@ const words: Plain = {
       }),
       skins: (skins) => ({
         label: skins === 1 ? '1 spare life' : `${skins} spare lives`,
-        about: 'A crash costs half the tail instead of the run.',
+        about:
+          'Recoveries left this run. You shed enough tail to get moving again. Each bite pays the same.',
       }),
     },
     away: {

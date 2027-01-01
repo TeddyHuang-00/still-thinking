@@ -144,7 +144,7 @@ const words: Plain = {
       twist: (name, about) => ({ label: `Manie : ${name}`, about }),
       solved: (boards) => ({
         label: boards === 1 ? '1 résolue' : `${count(boards)} résolues`,
-        about: 'Les grilles que tu as finies à la main, toutes manches confondues.',
+        about: 'Grilles résolues au fil des manches, y compris celles de ton compagnon.',
       }),
       brakes: (stops) => ({
         label: stops === 1 ? '1 coup de frein' : `${stops} coups de frein`,
@@ -153,7 +153,8 @@ const words: Plain = {
       }),
       skins: (skins) => ({
         label: skins === 1 ? '1 vie en plus' : `${skins} vies en plus`,
-        about: 'Un choc coûte la moitié de la queue au lieu de la partie.',
+        about:
+          'Reprises restantes. Ta queue raccourcit jusqu’à te laisser passer. Chaque bouchée rapporte toujours autant.',
       }),
     },
     twists: {

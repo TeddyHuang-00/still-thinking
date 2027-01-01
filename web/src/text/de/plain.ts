@@ -139,16 +139,15 @@ const words: Plain = {
       twist: (name, about) => ({ label: `Macke: ${name}`, about }),
       patches: (tiles) => ({
         label: `${tiles} Flicken`,
-        about: 'So viele Kacheln dürfen auf jedem Feld trocken bleiben.',
+        about: 'So viele Kacheln dürfen trocken bleiben, wenn du das Feld abschließt.',
       }),
       grace: (taps) => ({
         label: taps === 1 ? '1 Freiversuch' : `${taps} Freiversuche`,
-        about:
-          'So oft darfst du auf diesem Feld blockierte Pfeile antippen, ohne die Kette zu brechen.',
+        about: 'So oft kannst du noch blockierte Pfeile antippen, ohne die Kette zu unterbrechen.',
       }),
       solved: (boards) => ({
         label: `${count(boards)} gelöst`,
-        about: 'Felder, die du selbst gelöst hast, in allen Runden.',
+        about: 'Gelöste Felder aus allen Runden. Die deines Helfers zählen mit.',
       }),
       brakes: (stops) => ({
         label: stops === 1 ? '1 Bremsung' : `${stops} Bremsungen`,
@@ -157,7 +156,8 @@ const words: Plain = {
       }),
       skins: (skins) => ({
         label: `${skins} Extraleben`,
-        about: 'Ein Zusammenstoß kostet den halben Schwanz statt des Laufs.',
+        about:
+          'So oft kannst du noch weiterspielen. Der Schwanz schrumpft, bis du Platz hast. Pro Bissen gibt’s genauso viel.',
       }),
     },
     away: {

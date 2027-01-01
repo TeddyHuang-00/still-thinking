@@ -156,7 +156,7 @@ const words: Later = {
     bites: (bites) => (bites === 1 ? '1 bouchée' : `${count(bites)} bouchées`),
     paused: 'En pause. N’importe quel virage relance.',
     braked: 'Ouf ! Trouve une sortie.',
-    shed: 'Voilà la moitié de ta queue en moins. Continue !',
+    shed: 'Ça repousse ! Choisis ta direction et bon appétit.',
     crashed: (bites) => `Aïe ! ${bites === 1 ? '1 bouchée' : `${bites} bouchées`} cette fois.`,
     full: 'Tu as rempli tout le terrain !',
     stamp: 'Plein',

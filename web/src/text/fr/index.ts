@@ -268,8 +268,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeSkin: {
     name: 'Reprise sur crash',
-    effect: (_, next) => `Un crash coûte la moitié de la queue, ${repeats(next)} par partie`,
-    tip: 'Tu perds la moitié de la queue mais tu continues, et les bouchées paient autant qu’avant.',
+    effect: (_, next) => `Survis à un choc ${repeats(next)} par partie`,
+    tip: 'Tu perds en général la moitié de ta queue, plus si tu es encore coincé. Chaque bouchée rapporte toujours autant.',
   },
   snakeHelper: {
     name: 'Copilote',
@@ -958,7 +958,7 @@ const words: Text = {
     }),
     streak: (wins, risky) => ({
       label: `Série ${wins}`,
-      about: `Victoires d’affilée. Chacune ajoute 5 % à tes grilles. ${(risky && halves[risky]) ?? 'Ici, rien ne peut l’abîmer. Profites-en.'}`,
+      about: `Chaque point de série rapporte 5 % de plus sur tes grilles. ${(risky && halves[risky]) ?? 'Ici, rien ne peut l’abîmer. Profites-en.'}`,
     }),
     focus: (seconds) => ({
       label: `Contexte frais ${duration(seconds)}`,
@@ -966,11 +966,11 @@ const words: Text = {
     }),
     eraser: (erasers) => ({
       label: erasers === 1 ? '1 gomme' : `${erasers} gommes`,
-      about: 'Sur cette grille, ce nombre d’erreurs ne compte pas.',
+      about: 'Erreurs que tu peux encore effacer sur cette grille. Elles ne te coûtent rien.',
     }),
     fuse: (fuses) => ({
       label: fuses === 1 ? '1 fusible' : `${fuses} fusibles`,
-      about: 'Une mine touchée sur cette grille se change en drapeau.',
+      about: 'Chaque fusible restant transforme une mine que tu touches en drapeau.',
     }),
     combo: (by) => ({
       label: `Combo ×${times(by)}`,
@@ -979,7 +979,8 @@ const words: Text = {
     }),
     rescue: (rescues) => ({
       label: rescues === 1 ? '1 nettoyage' : `${rescues} nettoyages`,
-      about: 'Si cette grille se bloque, ses petites tuiles disparaissent et tu continues.',
+      about:
+        'Si tu es bloqué, un nettoyage retire de petites tuiles. Tu ne peux plus annuler les coups précédents.',
     }),
     stars: (highest) => ({
       label: `Étoiles jusqu’à ${highest}`,
@@ -997,15 +998,15 @@ const words: Text = {
     },
     patches: (tiles) => ({
       label: tiles === 1 ? '1 rustine' : `${tiles} rustines`,
-      about: 'Ce nombre de pièces peut rester à sec sur chaque grille.',
+      about: 'Tu peux finir la grille avec autant de pièces encore à sec.',
     }),
     grace: (taps) => ({
       label: taps === 1 ? '1 raté permis' : `${taps} ratés permis`,
-      about: 'Ce nombre d’appuis sur des flèches bloquées ne casse pas la chaîne sur cette grille.',
+      about: 'Appuis qu’il te reste sur les flèches bloquées avant de casser la chaîne.',
     }),
     solved: (boards) => ({
       label: boards === 1 ? '1 résolue' : `${count(boards)} résolues`,
-      about: 'Les grilles que tu as finies à la main, toutes versions confondues.',
+      about: 'Grilles résolues au fil des versions, y compris celles de ton copilote.',
     }),
     best: (tile) => ({
       label: `Record ${tile}`,
@@ -1022,7 +1023,8 @@ const words: Text = {
     }),
     skins: (skins) => ({
       label: skins === 1 ? '1 reprise' : `${skins} reprises`,
-      about: 'Un crash coûte la moitié de la queue au lieu de la partie.',
+      about:
+        'Reprises restantes. Ta queue raccourcit jusqu’à te laisser passer. Chaque bouchée rapporte toujours autant.',
     }),
   },
   away: {

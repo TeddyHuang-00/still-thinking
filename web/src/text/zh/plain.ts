@@ -145,16 +145,16 @@ const words: Plain = {
       }),
       rescue: (rescues) => ({
         label: `大扫除 ×${rescues}`,
-        about: '这一盘走进死局时，小方块会消失，你接着玩。',
+        about: '卡死时自动清掉一批小方块，撤销记录也会一起清空。',
       }),
       twist: (name, about) => ({ label: `怪脾气：${name}`, about }),
       grace: (taps) => ({
         label: `点错没关系 ×${taps}`,
-        about: '这一盘点到走不了的箭头，还有这么多次不会断连锁。',
+        about: '这盘点到被挡住的箭头，还有这么多次机会保住连锁。',
       }),
       solved: (boards) => ({
         label: `解开 ${count(boards)} 盘`,
-        about: '从第一轮到现在，你亲手完成的盘面。',
+        about: '从第一轮到现在你过的关，帮手帮忙过的也算。',
       }),
       brakes: (stops) => ({
         label: `急刹车 ×${stops}`,
@@ -162,7 +162,7 @@ const words: Plain = {
       }),
       skins: (skins) => ({
         label: `皮糙肉厚 ×${skins}`,
-        about: '撞了只丢半条尾巴，不会结束。',
+        about: '这局还能救场这么多次。撞了就缩短尾巴，直到能走为止。每一口的收益照旧。',
       }),
     },
     away: { versions: (versions) => `这段时间里，又开始了 ${versions} 轮。` },

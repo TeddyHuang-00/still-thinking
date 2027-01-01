@@ -271,8 +271,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeSkin: {
     name: 'Crash recovery',
-    effect: (_, next) => `A crash costs half your tail, ${repeats(next)} a run`,
-    tip: 'You lose half the tail but go on, and bites keep paying as much as before.',
+    effect: (_, next) => `Survive a crash, ${repeats(next)} a run`,
+    tip: 'You usually lose half your tail, more if you’re boxed in. Each bite still pays the same.',
   },
   snakeHelper: {
     name: 'Copilot',
@@ -967,7 +967,7 @@ const words = {
     }),
     streak: (wins: number, risky?: GameId) => ({
       label: `Streak ${wins}`,
-      about: `Wins in a row. Each adds 5% to your boards. ${(risky && halves[risky]) ?? 'Nothing here can hurt it. Enjoy that.'}`,
+      about: `Each streak point adds 5% to your board pay. ${(risky && halves[risky]) ?? 'Nothing here can hurt it. Enjoy that.'}`,
     }),
     focus: (seconds: number) => ({
       label: `Fresh context ${duration(seconds)}`,
@@ -975,11 +975,11 @@ const words = {
     }),
     eraser: (erasers: number) => ({
       label: erasers === 1 ? '1 eraser' : `${erasers} erasers`,
-      about: 'A mistake on this board doesn’t count, as often as this.',
+      about: 'Each eraser left on this board cancels one mistake and its penalty.',
     }),
     fuse: (fuses: number) => ({
       label: fuses === 1 ? '1 fuse' : `${fuses} fuses`,
-      about: 'A mine you hit on this board turns into a flag.',
+      about: 'Each fuse left on this board turns a mine you hit into a flag.',
     }),
     combo: (by: number) => ({
       label: `Combo ×${times(by)}`,
@@ -987,7 +987,8 @@ const words = {
     }),
     rescue: (rescues: number) => ({
       label: rescues === 1 ? '1 clean-up' : `${rescues} clean-ups`,
-      about: 'When this board is stuck, its smaller tiles vanish and you play on.',
+      about:
+        'Each clean-up clears small tiles when you’re stuck. It also clears your undo history.',
     }),
     stars: (highest: number) => ({
       label: `Stars up to ${highest}`,
@@ -1005,15 +1006,15 @@ const words = {
     },
     patches: (tiles: number) => ({
       label: tiles === 1 ? '1 patch' : `${tiles} patches`,
-      about: 'As many tiles may stay dry on every board.',
+      about: 'You can finish with this many dry tiles.',
     }),
     grace: (taps: number) => ({
       label: taps === 1 ? '1 soft fail' : `${taps} soft fails`,
-      about: 'As many taps on blocked arrows won’t break a chain on this board.',
+      about: 'Blocked arrows you can still tap without breaking your chain.',
     }),
     solved: (boards: number) => ({
       label: `${count(boards)} solved`,
-      about: 'Boards you have finished yourself, in all versions.',
+      about: 'Boards cleared across all versions, including clears by your copilot.',
     }),
     best: (tile: number) => ({
       label: `Best ${tile}`,
@@ -1029,7 +1030,8 @@ const words = {
     }),
     skins: (skins: number) => ({
       label: skins === 1 ? '1 recovery' : `${skins} recoveries`,
-      about: 'A crash costs half the tail instead of the run.',
+      about:
+        'Recoveries left this run. You shed enough tail to get moving again. Each bite pays the same.',
     }),
   },
   away: {

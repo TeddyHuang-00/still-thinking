@@ -130,7 +130,7 @@ const words: Later = {
     bites: (bites) => `${count(bites)}口`,
     paused: '一時停止中。曲がると再開します。',
     braked: '危ない！ 逃げ道を選びましょう。',
-    shed: '尻尾が半分になりました。そのままどうぞ！',
+    shed: '尻尾はまた伸びます。方向を選んで、いただきます！',
     crashed: (bites) => `いたた！ ${bites}口でした。`,
     full: 'コートを埋めつくしました！',
     stamp: '満腹',

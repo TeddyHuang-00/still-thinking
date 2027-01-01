@@ -265,8 +265,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeSkin: {
     name: 'Recuperación de fallos',
-    effect: (_, next) => `Un choque cuesta media cola, ${repeats(next)} por partida`,
-    tip: 'Pierdes media cola pero sigues, y los bocados pagan igual que antes.',
+    effect: (_, next) => `Sobrevive a un choque ${repeats(next)} por partida`,
+    tip: 'Sueles perder media cola. Si sigues sin salida, pierdes un poco más. Cada bocado vale lo mismo.',
   },
   snakeHelper: {
     name: 'Copiloto',
@@ -946,7 +946,7 @@ const words: Text = {
     }),
     streak: (wins, risky) => ({
       label: `Racha ${wins}`,
-      about: `Victorias seguidas. Cada una suma un 5% a tus tableros. ${(risky && halves[risky]) ?? 'Aquí nada puede romperla. Disfruta.'}`,
+      about: `Cada punto de racha suma un 5 % a lo que ganas en tus tableros. ${(risky && halves[risky]) ?? 'Aquí nada puede romperla. Disfruta.'}`,
     }),
     focus: (seconds) => ({
       label: `Contexto fresco ${duration(seconds)}`,
@@ -954,11 +954,11 @@ const words: Text = {
     }),
     eraser: (erasers) => ({
       label: erasers === 1 ? '1 goma' : `${erasers} gomas`,
-      about: 'En este tablero, este número de errores no cuenta.',
+      about: 'Errores que aún puedes borrar en este tablero. Si los borras, cobras lo mismo.',
     }),
     fuse: (fuses) => ({
       label: fuses === 1 ? '1 mecha' : `${fuses} mechas`,
-      about: 'Si das con una mina en este tablero, se convierte en bandera.',
+      about: 'Cada mecha que te queda convierte una mina que pises en una bandera.',
     }),
     combo: (by) => ({
       label: `Combo ×${times(by)}`,
@@ -967,7 +967,8 @@ const words: Text = {
     }),
     rescue: (rescues) => ({
       label: rescues === 1 ? '1 limpieza' : `${rescues} limpiezas`,
-      about: 'Si este tablero se atasca, desaparecen las fichas pequeñas y sigues jugando.',
+      about:
+        'Cada limpieza quita fichas pequeñas si te atascas. También borra el historial de movimientos.',
     }),
     stars: (highest) => ({
       label: `Estrellas hasta ${highest}`,
@@ -985,15 +986,15 @@ const words: Text = {
     },
     patches: (tiles) => ({
       label: tiles === 1 ? '1 parche' : `${tiles} parches`,
-      about: 'Este número de piezas puede quedar seco en cada tablero.',
+      about: 'Puedes terminar con este número de piezas sin agua.',
     }),
     grace: (taps) => ({
       label: taps === 1 ? '1 fallo leve' : `${taps} fallos leves`,
-      about: 'Este número de toques en flechas bloqueadas no rompe la cadena en este tablero.',
+      about: 'Toques que te quedan en flechas bloqueadas sin romper la cadena.',
     }),
     solved: (boards) => ({
       label: boards === 1 ? '1 resuelto' : `${count(boards)} resueltos`,
-      about: 'Tableros que has acabado tú, en todas las versiones.',
+      about: 'Tableros resueltos en todas las versiones, incluidos los que resolvió tu copiloto.',
     }),
     best: (tile) => ({
       label: `Récord ${tile}`,
@@ -1009,7 +1010,8 @@ const words: Text = {
     }),
     skins: (skins) => ({
       label: skins === 1 ? '1 recuperación' : `${skins} recuperaciones`,
-      about: 'Un choque cuesta media cola en vez de la partida.',
+      about:
+        'Recuperaciones que te quedan. La cola se acorta hasta abrirte paso y cada bocado vale lo mismo.',
     }),
   },
   away: {

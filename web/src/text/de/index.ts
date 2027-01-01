@@ -267,8 +267,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeSkin: {
     name: 'Crash-Recovery',
-    effect: (_, next) => `Ein Crash kostet den halben Schwanz, ${repeats(next)} je Lauf`,
-    tip: 'Du verlierst den halben Schwanz, aber es geht weiter, und Bissen bringen so viel wie zuvor.',
+    effect: (_, next) => `Übersteh einen Crash, ${repeats(next)} je Lauf`,
+    tip: 'Meist verlierst du den halben Schwanz. Sitzt du noch fest, wird er kürzer. Jeder Bissen bringt genauso viel wie vorher.',
   },
   snakeHelper: {
     name: 'Copilot',
@@ -954,7 +954,7 @@ const words: Text = {
     }),
     streak: (wins, risky) => ({
       label: `Serie ${wins}`,
-      about: `Siege in Folge. Jeder bringt deinen Feldern 5\u00a0% mehr. ${(risky && halves[risky]) ?? 'Hier kann der Serie nichts passieren. Genieß es.'}`,
+      about: `Jeder Punkt deiner Serie bringt dir auf deinen Feldern 5\u00a0% mehr. ${(risky && halves[risky]) ?? 'Hier kann der Serie nichts passieren. Genieß es.'}`,
     }),
     focus: (seconds) => ({
       label: `Frischer Kontext ${duration(seconds)}`,
@@ -962,11 +962,11 @@ const words: Text = {
     }),
     eraser: (erasers) => ({
       label: erasers === 1 ? '1 Radierer' : `${erasers} Radierer`,
-      about: 'So viele Fehler zählen auf diesem Feld nicht.',
+      about: 'So viele Fehler kannst du auf diesem Feld noch wegradieren. Sie kosten dich nichts.',
     }),
     fuse: (fuses) => ({
       label: fuses === 1 ? '1 Zünder' : `${fuses} Zünder`,
-      about: 'Eine Mine, die du auf diesem Feld triffst, wird zur Flagge.',
+      about: 'Jeder übrige Zünder verwandelt eine Mine, die du triffst, in eine Flagge.',
     }),
     combo: (by) => ({
       label: `Combo ×${times(by)}`,
@@ -975,7 +975,7 @@ const words: Text = {
     rescue: (rescues) => ({
       label: rescues === 1 ? '1 Aufräumen' : `${rescues} × Aufräumen`,
       about:
-        'Geht auf diesem Brett nichts mehr, verschwinden die kleinen Kacheln und du spielst weiter.',
+        'Sitzt du fest, räumt eine Rettung kleine Kacheln ab. Frühere Züge kannst du dann nicht mehr zurücknehmen.',
     }),
     stars: (highest) => ({
       label: `Sterne bis ${highest}`,
@@ -993,16 +993,15 @@ const words: Text = {
     },
     patches: (tiles) => ({
       label: tiles === 1 ? '1 Patch' : `${tiles} Patches`,
-      about: 'So viele Kacheln dürfen auf jedem Feld trocken bleiben.',
+      about: 'So viele Kacheln dürfen trocken bleiben, wenn du das Feld abschließt.',
     }),
     grace: (taps) => ({
       label: taps === 1 ? '1 Soft Fail' : `${taps} Soft Fails`,
-      about:
-        'So oft darfst du auf diesem Feld blockierte Pfeile antippen, ohne die Kette zu brechen.',
+      about: 'So oft kannst du noch blockierte Pfeile antippen, ohne die Kette zu unterbrechen.',
     }),
     solved: (boards) => ({
       label: `${count(boards)} gelöst`,
-      about: 'Felder, die du selbst gelöst hast, in allen Versionen.',
+      about: 'Gelöste Felder aus allen Versionen. Die deines Copiloten zählen mit.',
     }),
     best: (tile) => ({
       label: `Rekord ${tile}`,
@@ -1018,8 +1017,9 @@ const words: Text = {
         'So oft bremst die Schlange noch vor einem Aufprall. Beim nächsten Lauf sind alle Bremsungen wieder da.',
     }),
     skins: (skins) => ({
-      label: skins === 1 ? '1 Recovery' : `${skins} Recoverys`,
-      about: 'Ein Crash kostet den halben Schwanz statt des Laufs.',
+      label: skins === 1 ? '1 Recovery' : `${skins} Recoveries`,
+      about:
+        'So oft kannst du noch weiterspielen. Der Schwanz schrumpft, bis du Platz hast. Pro Bissen gibt’s genauso viel.',
     }),
   },
   away: {

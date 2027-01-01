@@ -139,15 +139,16 @@ const words: Plain = {
       twist: (name, about) => ({ label: `Rareza: ${name}`, about }),
       grace: (taps) => ({
         label: taps === 1 ? '1 fallo gratis' : `${taps} fallos gratis`,
-        about: 'Este número de toques en flechas bloqueadas no rompe la cadena en este tablero.',
+        about: 'Toques que te quedan en flechas bloqueadas sin romper la cadena.',
       }),
       solved: (boards) => ({
         label: boards === 1 ? '1 resuelto' : `${count(boards)} resueltos`,
-        about: 'Tableros que has acabado tú, en todas las rondas.',
+        about: 'Tableros resueltos en todas las rondas, incluidos los que resolvió tu ayudante.',
       }),
       skins: (skins) => ({
         label: skins === 1 ? '1 vida extra' : `${skins} vidas extra`,
-        about: 'Un choque cuesta media cola en vez de la partida.',
+        about:
+          'Recuperaciones que te quedan. La cola se acorta hasta abrirte paso y cada bocado vale lo mismo.',
       }),
     },
     away: {

@@ -137,11 +137,11 @@ const words: Plain = {
       twist: (name, about) => ({ label: `くせ: ${name}`, about }),
       grace: (taps) => ({
         label: `おまけ ${taps}回`,
-        about: 'この盤面では、この回数までふさがれた矢印を押しても連鎖が切れません。',
+        about: 'この盤面で、ふさがれた矢印を押しても連鎖が切れない残り回数です。',
       }),
       solved: (boards) => ({
         label: `${count(boards)}面クリア`,
-        about: 'これまでのすべてのラウンドで、あなたが自分で解いた盤面の数です。',
+        about: 'これまでの全ラウンドでクリアした盤面の数です。お手伝いが解いた分も含みます。',
       }),
       brakes: (stops) => ({
         label: `ブレーキ ${stops}回`,
@@ -149,7 +149,8 @@ const words: Plain = {
       }),
       skins: (skins) => ({
         label: `予備の命 ${skins}個`,
-        about: 'ぶつかっても終わらず、尻尾が半分になるだけです。',
+        about:
+          '今回あと何回復旧できるか。動けるまで尻尾が短くなっても、ひと口の報酬は変わりません。',
       }),
     },
     away: {

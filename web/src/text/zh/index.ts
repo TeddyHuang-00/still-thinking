@@ -241,8 +241,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   snakeSkin: {
     name: '崩溃恢复',
-    effect: (_, next) => `撞了只丢半条尾巴，每局 ${next} 次`,
-    tip: '尾巴短一半，但游戏继续，每一口的收益也不变。',
+    effect: (_, next) => `撞了还能继续，每局 ${next} 次`,
+    tip: '尾巴一般会短一半，还被堵着就再缩一点。每一口的收益照旧。',
   },
   snakeHelper: {
     name: '副驾',
@@ -862,7 +862,7 @@ const words: Text = {
     }),
     streak: (wins, risky) => ({
       label: `连胜 ${wins}`,
-      about: `每连赢一盘，你的盘面收益加 5%。${(risky && halves[risky]) ?? '在这里怎么玩都不会掉，放心。'}`,
+      about: `连胜值每加 1，你的盘面收益就多 5%。${(risky && halves[risky]) ?? '在这里怎么玩都不会掉，放心。'}`,
     }),
     focus: (seconds) => ({
       label: `全新上下文 ${duration(seconds)}`,
@@ -870,11 +870,11 @@ const words: Text = {
     }),
     eraser: (erasers) => ({
       label: `橡皮 ×${erasers}`,
-      about: '这一盘还能出错这么多次，不算数。',
+      about: '这盘还能擦掉这么多次失误。擦掉的既不计次，也不扣收益。',
     }),
     fuse: (fuses) => ({
       label: `防爆盾 ×${fuses}`,
-      about: '这一盘踩到的雷会变成旗。',
+      about: '这盘还能替你挡这么多颗雷。踩到的雷会自动插旗。',
     }),
     combo: (by) => ({
       label: `连击 ×${times(by)}`,
@@ -882,7 +882,7 @@ const words: Text = {
     }),
     rescue: (rescues) => ({
       label: `垃圾回收 ×${rescues}`,
-      about: '这一盘走进死局时，小方块会消失，你接着玩。',
+      about: '卡死时自动清掉一批小方块，撤销记录也会一起清空。',
     }),
     stars: (highest) => ({
       label: `星星上限 ${highest}`,
@@ -899,15 +899,15 @@ const words: Text = {
     },
     patches: (tiles) => ({
       label: `补丁 ×${tiles}`,
-      about: '每一盘允许这么多格没有水。',
+      about: '每盘最多可以有这么多格没通水。',
     }),
     grace: (taps) => ({
       label: `软失败 ×${taps}`,
-      about: '这一盘点到走不了的箭头，还有这么多次不会断连锁。',
+      about: '这盘点到被挡住的箭头，还有这么多次机会保住连锁。',
     }),
     solved: (boards) => ({
       label: `解开 ${count(boards)} 盘`,
-      about: '历来各个版本里，你亲手完成的盘面。',
+      about: '历代版本里你过的关，副驾帮忙过的也算。',
     }),
     best: (tile) => ({ label: `最高 ${tile}`, about: '你合出过的最大方块。' }),
     longest: (bites) => ({ label: `最多 ${bites} 口`, about: '你一局里吃过的最多口数。' }),
@@ -917,7 +917,7 @@ const words: Text = {
     }),
     skins: (skins) => ({
       label: `崩溃恢复 ×${skins}`,
-      about: '撞了只丢半条尾巴，不会结束。',
+      about: '这局还能救场这么多次。撞了就缩短尾巴，直到能走为止。每一口的收益照旧。',
     }),
   },
   away: {

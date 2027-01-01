@@ -83,7 +83,7 @@ const words: Later = {
     bites: (bites) => `${count(bites)} 口`,
     paused: '已暂停，转个弯就继续。',
     braked: '好险！挑一条出路吧。',
-    shed: '丢了半条尾巴，继续！',
+    shed: '尾巴可以再长。选个方向，接着吃！',
     crashed: (bites) => `哎哟！这局吃了 ${bites} 口。`,
     full: '整个场地都被你填满了！',
     stamp: '满场',
