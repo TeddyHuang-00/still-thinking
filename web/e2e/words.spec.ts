@@ -29,6 +29,24 @@ test('an unavailable starting language falls back to English throughout the them
   await expect(page.getByRole('radio', { name: 'Terminal', exact: true })).toBeChecked()
 })
 
+test('Plain words stays off if the translation never arrives', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('still-thinking:options:garden', JSON.stringify({ words: false })),
+  )
+  await page.route(/\/assets\/plain-[^/]+\.js$/, (route) => route.abort())
+  await open(page, '/?theme=garden', { save: busyGame() })
+  await openMenu(page, 'Look')
+  const plain = page.getByRole('switch', { name: 'Plain words' })
+  await expect(plain).not.toBeChecked()
+  await plain.click()
+  await calm(page)
+  await expect(plain).not.toBeChecked()
+  await expect(last(page)).toHaveText('Training')
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Check your connection')
+  const saved = await page.evaluate(() => localStorage.getItem('still-thinking:options:garden'))
+  expect(JSON.parse(saved!).words).toBe(false)
+})
+
 test('some themes do without the words of the trade, unless they are wanted', async ({ page }) => {
   await open(page, '/?theme=toybox')
   await loadSave(page, busyGame())

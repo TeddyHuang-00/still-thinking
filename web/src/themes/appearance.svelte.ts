@@ -84,6 +84,7 @@ class Appearance {
   fetching = $state<number>()
   /** Whether the last one didn't arrive. */
   failed = $state(false)
+  wording = $state<'pending' | 'failed'>()
   #wish = {}
   #device = $state<Scheme>('light')
   #chosen = $state<string>()
@@ -162,8 +163,8 @@ class Appearance {
     const theme: Theme = await themes[id]()
     const saved = local.get(modeKey(id))
     const changed = kept(theme)
-    // Without a connection, the words stay as they are.
-    await speech.simplify(plain(theme, changed)).catch(() => {})
+    // A saved theme can be available offline without its optional wording.
+    await this.#wording(plain(theme, changed))
     this.#chosen = saved !== null && Object.hasOwn(theme.palettes, saved) ? saved : undefined
     this.#changed = changed
     this.theme = theme
@@ -183,6 +184,7 @@ class Appearance {
 
   /** What one of the theme's options is set to. */
   option(id: string): Value {
+    if (id === 'words') return speech.plain
     return this.#changed[id] ?? this.theme!.options![id]!.usual()
   }
 
@@ -192,10 +194,25 @@ class Appearance {
     return [this.theme!.id, this.mode, ...options].join()
   }
 
-  change(id: string, value: Value) {
+  async #wording(plain: boolean) {
+    this.wording = 'pending'
+    try {
+      await speech.simplify(plain)
+      this.wording = undefined
+    } catch {
+      this.wording = 'failed'
+    }
+  }
+
+  async change(id: string, value: Value) {
+    const theme = this.theme!
+    if (id === 'words') {
+      if (this.wording === 'pending') return
+      await this.#wording(value === true)
+      if (theme !== this.theme || speech.plain !== value) return
+    }
     this.#changed = { ...this.#changed, [id]: value }
-    local.set(optionsKey(this.theme!.id), JSON.stringify(this.#changed))
-    void speech.simplify(plain(this.theme!, this.#changed)).catch(() => {})
+    local.set(optionsKey(theme.id), JSON.stringify(this.#changed))
   }
 
   /** Puts the theme's tokens on the page. Call from an effect. */

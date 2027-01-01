@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import { text } from '../text'
   import { appearance } from '../themes/appearance.svelte'
   import Choice from './Choice.svelte'
   import Portraits from './Portraits.svelte'
@@ -45,7 +46,15 @@
     {const { name, of } = $derived(appearance.names.options![id]!)}
     {const value = $derived(appearance.option(id))}
     {#if option.is === 'switch'}
-      <Switch label={name} on={value as boolean} onchange={(on) => appearance.change(id, on)} />
+      {const state = $derived(id === 'words' ? appearance.wording : undefined)}
+      <Switch
+        label={name}
+        on={value as boolean}
+        fixed={state === 'pending'}
+        note={state === 'pending' ? text.loading : undefined}
+        onchange={(on) => appearance.change(id, on)}
+      />
+      {#if state === 'failed'}<p role="alert">{text.missing.body}</p>{/if}
     {:else if option.is === 'amount'}
       <div
         data-tried={id === held ? '' : undefined}
