@@ -15,7 +15,6 @@ import type { Tool } from '../themes/types'
 import { menu, type MenuTab } from '../ui/menu.svelte'
 import type { PageId } from '../engine/games'
 import { costs, soldOn } from '../ui/shop'
-import { tips } from '../ui/tips.svelte'
 import { update } from '../ui/update.svelte'
 import { choose, find, plain } from './choose'
 import { folders, resolve } from './folders'
@@ -324,7 +323,6 @@ export function general(shell: Shell): Command[] {
           return refuse(say.missing(offer.price![short] - stock[short], text.stock[short]))
         }
         engine.act({ buy: offer.upgrade })
-        tips.bought(offer.upgrade)
       },
     },
     {
