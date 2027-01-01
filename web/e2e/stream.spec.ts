@@ -78,9 +78,9 @@ test('the menu has the faces of all hosts before it opens', async ({ page }) => 
   expect(icons.size).toBe(16)
 })
 
-test('the host can be watched in large while the game goes on', async ({ page }) => {
+test('the host can be enlarged while the game goes on', async ({ page }) => {
   await enter(page)
-  const zoom = page.getByRole('button', { name: 'Watch in large' })
+  const zoom = page.getByRole('button', { name: 'Enlarge host' })
   await zoom.click()
   const large = page.getByRole('dialog', { name: 'Whale' })
   await expect(large.locator(picture).first()).toBeVisible()
@@ -100,7 +100,7 @@ test('the host can be watched in large while the game goes on', async ({ page })
 test('the host is still there if the large view closes right before a frame', async ({ page }) => {
   test.skip(cannotDraw(), 'there is only a drawing')
   await enter(page)
-  await page.getByRole('button', { name: 'Watch in large' }).click()
+  await page.getByRole('button', { name: 'Enlarge host' }).click()
   const large = page.getByRole('dialog', { name: 'Whale' })
   await expect(large.locator('.actor canvas')).toBeVisible()
   await still(page)
@@ -169,6 +169,18 @@ test('what the player does to the host is seen in the chat', async ({ page }) =>
   const mine = page.locator('aside li', { has: page.getByText('You', { exact: true }) })
   await expect(mine).toHaveCount(1)
   await expect(mine).toContainText('Nice one')
+})
+
+test('the bot chat labels the team count and lets the player ask for an opinion', async ({
+  page,
+}) => {
+  await open(page, '/?theme=stream')
+  const chat = page.locator('aside .window.chat')
+  await expect(chat.getByText('Bot chat')).toBeVisible()
+  await expect(chat.getByText('Team of 1', { exact: true })).toBeVisible()
+  await chat.getByRole('button', { name: 'Thoughts?' }).click()
+  const mine = chat.locator('li', { has: page.getByText('You', { exact: true }) })
+  await expect(mine).toContainText('Thoughts?')
 })
 
 test('viewers talk to each other while nothing happens', async ({ page }) => {
