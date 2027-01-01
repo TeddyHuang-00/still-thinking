@@ -59,6 +59,7 @@ pub struct Hands {
     both: Option<Both>,
     lift: Spring,
     across: Spring,
+    sweep: Spring,
     wrist: Spring,
     fold: Spring,
     shoulder: Spring,
@@ -101,6 +102,8 @@ impl Hands {
             both,
             lift: Spring::new(204.0, 26.0),
             across: Spring::new(166.0, 24.0),
+            // The forearm reverses a little before the wrist.
+            sweep: Spring::new(565.0, 32.0),
             wrist: Spring::new(299.0, 24.0),
             fold: Spring::new(165.0, 21.0),
             shoulder: Spring::new(175.0, 21.0),
@@ -192,7 +195,7 @@ impl Hands {
             self.raise(play.motion.clone());
         }
         self.time += seconds * self.tempo;
-        let (mut lift, mut across, mut wave) = (0.0, 0.0, 0.0);
+        let (mut lift, mut across, mut sweep, mut wave) = (0.0, 0.0, 0.0, 0.0);
         let (mut lead, mut follow) = (0.0, 0.0);
         if let Some(lowering) = &mut self.lowering {
             lowering.left -= seconds * self.tempo;
@@ -202,6 +205,8 @@ impl Hands {
             lift = lowering.from * left;
             follow = lowering.other * smooth(0.21, LOWERING, lowering.left);
             across = self.across.at;
+            // Finish the turn where the interruption caught it.
+            sweep = self.sweep.at;
             wave = self.wrist.at * left;
             if lowering.left <= 0.0 {
                 self.lowering = None;
@@ -213,9 +218,14 @@ impl Hands {
             let hold = hand.hold(time);
             let drop = window([0.32, 0.58, 0.58, 0.86], time);
             lift = hand.up * hold - hand.drop * drop;
-            // The elbow leads, and the wrist follows.
-            across = hand.across - hand.sweep * (10.2 * time - 0.7).sin() - 0.16 * (1.0 - hold);
             wave = hand.turn.at(time) * self.vigour;
+            across = hand.across;
+            if hand.drawing == Drawing::Palm {
+                sweep = hand.sweep * ArmPose::inward(wave);
+            } else {
+                across -= hand.sweep * (10.2 * time - 0.7).sin();
+            }
+            across -= 0.16 * (1.0 - hold);
             lead = window([0.0, 0.23, hand.until + 0.06, hand.until + 0.49], time);
             if let Some(both) = &self.both
                 && both.gesture == motion.name
@@ -231,18 +241,19 @@ impl Hands {
                 self.current = None;
             }
         }
-        self.move_to(seconds, [lift, across, wave, follow], lead, dials);
+        self.move_to(seconds, [lift, across, sweep, wave, follow], lead, dials);
         if reads {
             self.read(dials);
         }
         next
     }
 
-    fn move_to(&mut self, seconds: f32, to: [f32; 4], lead: f32, dials: &mut Dials) {
-        let [lift, across, wave, follow] = to;
+    fn move_to(&mut self, seconds: f32, to: [f32; 5], lead: f32, dials: &mut Dials) {
+        let [lift, across, sweep, wave, follow] = to;
         let sign = self.side.sign();
         let lift = self.lift.to(lift, seconds).clamp(0.0, 1.0);
         let across = self.across.to(across, seconds);
+        let sweep = self.sweep.to(sweep, seconds);
         let wave = self.wrist.to(wave, seconds);
         // Nobody drops a hand just because the other one has something to do.
         let follow = follow.max(self.other.at - 0.21);
@@ -252,6 +263,7 @@ impl Hands {
                 drawing: self.drawing,
                 lift,
                 across,
+                sweep,
                 wave,
                 swing: (0.33 * self.lift.speed).clamp(-1.0, 1.0),
             },
@@ -259,6 +271,7 @@ impl Hands {
                 drawing: Drawing::Fist,
                 lift: other,
                 across: 0.45 + 0.12 * wave,
+                sweep: 0.0,
                 // At rest, it doesn't wave along.
                 wave: (0.28 - 0.5 * wave) * other,
                 swing: 0.0,
@@ -271,7 +284,11 @@ impl Hands {
             Drawing::Point => 0.72,
             Drawing::Knuckles => 0.55,
         };
-        let gather = (0.56 * lead + 0.44 * lift) * effort;
+        let mut gather = (0.56 * lead + 0.44 * lift) * effort;
+        if self.drawing == Drawing::Palm {
+            // Let the shoulder settle a little on each inward beat.
+            gather -= 0.46 * lift * sweep;
+        }
         let gather = self.shoulder.to(gather, seconds).clamp(0.0, 1.0);
         let shift = 0.37 * lift * across - 0.8 * (gather - other);
         dials[Dial::Gather] = gather;

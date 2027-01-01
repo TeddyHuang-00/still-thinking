@@ -217,21 +217,22 @@ const raise = (
 /** Everything that somebody can do. To add something, give it a name here and use it in any acting. */
 export const gestures: Record<string, Gesture> = {
   ...moves,
+  /** The shoulder lifts first. Each turn carries the forearm and wrist together. */
   wave: raise('palm', 'peek', {
     there: 0.55,
     up: 0.98,
     until: 1.59,
     across: 0.12,
-    turn: { 0.32: -0.5, 0.56: 0.51, 0.85: -0.58, 1.14: 0.36, 1.46: -0.17, 1.88: 0 },
-    sweep: 0.13,
+    turn: { 0.31: -0.34, 0.58: 0.76, 0.84: -1, 1.12: 0.9, 1.39: -0.69, 1.71: 0.23, 2.05: 0 },
+    sweep: 0.146,
   }),
   greet: raise('palm', 'sway', {
     there: 0.55,
     up: 0.909,
     until: 1.37,
     across: -0.045,
-    turn: { 0.36: -0.29, 0.61: 0.46, 0.92: -0.38, 1.26: 0.29, 1.61: 0 },
-    sweep: 0.045,
+    turn: { 0.36: -0.29, 0.62: 0.72, 0.94: -0.91, 1.27: 0.56, 1.62: -0.18, 1.89: 0 },
+    sweep: 0.119,
   }),
   /** Both of these again, with an elbow that stays away from a wide hood */
   waveWide: raise('palm', 'peek', {
@@ -239,16 +240,16 @@ export const gestures: Record<string, Gesture> = {
     up: 0.978,
     until: 1.59,
     across: -0.61,
-    turn: { 0.31: -0.14, 0.55: 0.84, 0.85: 0.09, 1.15: 0.82, 1.45: 0.05, 1.86: 0.18, 2.06: 0 },
-    sweep: 0.09,
+    turn: { 0.31: -0.14, 0.59: 0.71, 0.87: -0.9, 1.17: 0.83, 1.46: -0.58, 1.8: 0.17, 2.06: 0 },
+    sweep: 0.132,
   }),
   greetWide: raise('palm', 'sway', {
     there: 0.55,
     up: 0.952,
     until: 1.37,
     across: -0.58,
-    turn: { 0.36: 0.02, 0.61: 0.61, 0.92: 0.01, 1.26: 0.55, 1.61: 0.16 },
-    sweep: 0.071,
+    turn: { 0.36: -0.17, 0.62: 0.62, 0.94: -0.94, 1.29: 0.51, 1.64: -0.13, 1.9: 0 },
+    sweep: 0.113,
   }),
   heart: raise('knuckles', 'incline', {
     there: 0.55,
@@ -278,7 +279,8 @@ export const gestures: Record<string, Gesture> = {
     up: 0.93,
     until: 1.41,
     across: 0.09,
-    turn: { 0.35: -0.41, 0.77: 0.52, 1.19: -0.31, 1.9: 0 },
+    turn: { 0.35: -0.41, 0.79: 0.91, 1.19: -0.89, 1.67: 0.14, 1.9: 0 },
+    sweep: 0.153,
   }),
   hint: raise('point', 'read', {
     up: 0.88,

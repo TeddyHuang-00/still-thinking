@@ -66,12 +66,14 @@ pub struct HandArc {
     pub until: f32,
     /// How far towards the middle
     pub across: f32,
-    /// What the wrist does.
+    /// On a wave, -1 is the outside turn and 1 is the inside turn.
     pub turn: Curve,
-    /// How far the hand swings from side to side, and drops once.
+    /// Half the swing, in radians about the elbow for an open palm and in
+    /// distances between the eyes for other hands.
     #[serde(default = "HandArc::usual_sweep")]
     #[tsify(optional)]
     pub sweep: f32,
+    /// How far the hand drops once on the way up
     #[serde(default)]
     #[tsify(optional)]
     pub drop: f32,

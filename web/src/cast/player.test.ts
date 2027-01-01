@@ -282,6 +282,48 @@ describe.each(hostIds)('%s', (id) => {
   })
 })
 
+test.each([
+  ['claudia', 'back', 3.3],
+  ['callie', 'hello', 3.3],
+  ['woolly', 'back', 2.64],
+] as const)('%s waves all the way to the fingertips', (id, cue, room) => {
+  const { side, tempo } = actingOf(id)
+  const { size, tiles } = sheets[`./art/${id}/sheets.json`]!.host
+  const [left, top, width, height] = tiles.palm!
+  const puppet = wake(id)
+  const [x, y, apart] = puppet.eyes as unknown as [number, number, number]
+  puppet.camera(x - room * apart, y - 3 * apart, x + room * apart, y + 6 * apart)
+  puppet.speak('smile', cue, 'Good to see you.')
+
+  // Follow the same two points on the raised hand through an outward turn.
+  let frame = 0
+  const at = (beat: number) => {
+    for (; frame < Math.round((60 * beat) / tempo); frame++) puppet.step(1 / 60)
+    const texture = new Float32Array(memory.buffer, puppet.texture, 2 * puppet.firstProp)
+    const vertices = new Float32Array(memory.buffer, puppet.vertices, 3 * puppet.firstProp)
+    const out = (down: number) => {
+      const point = [...Array(puppet.firstProp).keys()].find(
+        (i) =>
+          vertices[3 * i + 2]! > 0.9 &&
+          Math.abs(texture[2 * i]! * size[0]! - left! - width! / 2) < 0.5 &&
+          Math.abs(texture[2 * i + 1]! * size[1]! - top! - down * height!) < 0.5,
+      )
+      expect(point).toBeDefined()
+      return (side * (vertices[3 * point!]! - x)) / apart
+    }
+    return { wrist: out(0.75), fingers: out(0.25) }
+  }
+  const before = at(0.68)
+  const outside = at(0.95)
+  const after = at(1.25)
+  puppet.free()
+  for (const inside of [before, after]) {
+    const wrist = outside.wrist - inside.wrist
+    expect(wrist).toBeGreaterThan(0.14)
+    expect(outside.fingers - inside.fingers).toBeGreaterThan(wrist + 0.08)
+  }
+})
+
 test.each(hostIds)('the drawings of %s are twice as large as their sheets say', async (id) => {
   const { host, props } = sheets[`./art/${id}/sheets.json`]!
   for (const [name, { size }] of Object.entries({ atlas: host, props })) {

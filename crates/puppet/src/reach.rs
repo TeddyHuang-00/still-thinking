@@ -26,12 +26,28 @@ pub struct ArmPose {
     pub lift: f32,
     /// How far towards the middle
     pub across: f32,
-    /// How far the wrist is bent, and how fast the arm goes up or down
+    /// Radians the forearm has swung in from the outside of a wave
+    pub sweep: f32,
+    /// How far the wrist is bent
     pub wave: f32,
+    /// How fast the arm goes up or down
     pub swing: f32,
 }
 
 impl ArmPose {
+    /// Measure the turn from its outer limit, in half swings.
+    pub const fn inward(turn: f32) -> f32 {
+        (1.0 + turn).clamp(0.0, 2.0)
+    }
+
+    fn waving(&self) -> f32 {
+        if self.drawing == Drawing::Palm {
+            smooth(0.55, 0.9, self.lift)
+        } else {
+            0.0
+        }
+    }
+
     /// How much room to leave between a raised palm and the shoulder.
     /// A hand that already sweeps wide of the face needs none.
     fn opening(&self) -> f32 {
@@ -182,6 +198,13 @@ impl Arm {
                 links = self.bend(skeleton, pose, progress, &target);
             }
         }
+        // Fit the outside turn to the frame first. Correcting each beat
+        // separately would pin the fingertips to the edge of the picture.
+        let waving = pose.waving();
+        if waving > 0.0 && target.touch.firm == 0.0 {
+            let shoulder = skeleton.worlds[self.sleeve].apply(self.shoulder);
+            self.wave(&mut links, shoulder, pose, waving);
+        }
         self.place(skeleton, pose, &links);
         // A short sleeve starts covering the elbow while the arm is still
         // quite bent, well before the point of the elbow flattens.
@@ -217,7 +240,12 @@ impl Arm {
         } else {
             0.0
         };
-        let end = out - 1.14 * pose.across - 0.14 * pose.wave + 0.46 * heart;
+        let drift = if pose.drawing == Drawing::Palm {
+            0.12 - 0.41 * pose.sweep
+        } else {
+            -0.14 * pose.wave
+        };
+        let end = out - 1.14 * pose.across + drift + 0.46 * heart;
         let down = 5.64 - 4.63 * way + 0.15 * close + 0.23 * heart + if fist { 0.07 } else { 0.0 };
         let lean = self.grasps[pose.drawing as usize].lean;
         let bend = match pose.drawing {
@@ -233,16 +261,27 @@ impl Arm {
             // Wave beside this shoulder, wherever the chest has taken it.
             // Let the elbow drop inside the wrist and tip the palm back in.
             let shoulder = skeleton.worlds[self.sleeve].apply(self.shoulder);
-            let away = self.lower * 0.42 - pose.across * 0.55 - pose.wave * 0.14;
+            let away = self.lower * 0.42 - pose.across * 0.55 + drift;
             wrist.x = mix(wrist.x, shoulder.x + self.out(away, 0.0).x, open);
             pole = mix(pole, self.pole * 0.07, open);
+        }
+        let mut turn = bend - 0.26 * heart * smooth(0.38, 0.73, way) - 0.21 * open;
+        let waving = pose.waving();
+        if waving > 0.0 {
+            // Keep the elbow visible beside the sleeve in a close shot.
+            let room = smooth(2.62, 3.3, reach.room);
+            pole += waving * (0.066 * (1.0 - room) - 0.205 * pose.sweep);
+            wrist.y += self.span * 0.49 * waving * pose.sweep;
+            // Line up the middle finger, wherever it points in the drawing.
+            let outside = mix(0.026, 0.11, room) - self.side.sign() * self.middle(pose);
+            turn = mix(turn, outside, waving);
         }
         Target {
             guided: pose.drawing == Drawing::Point && (reach.cheek || reach.glasses.is_some()),
             wrist,
             depth: mix(2.15, 1.96 - 0.78 * close, way) + 0.64 * arc,
             pole,
-            turn: bend - 0.26 * heart * smooth(0.38, 0.73, way) - 0.21 * open,
+            turn,
             touch: Touch {
                 tilt: 0.0,
                 firm: 0.0,
@@ -432,6 +471,25 @@ impl Arm {
             .map(|point| sign * point.turned(links.tilt).x / self.span + 0.13)
             .fold(least, f32::max);
         sign * (links.wrist.x - reach.centre.x) / self.span + extent - reach.room
+    }
+
+    /// Swing about the elbow. The wrist follows through after the forearm.
+    fn wave(&self, links: &mut Links, shoulder: Vec2, pose: &ArmPose, raised: f32) {
+        let sign = self.side.sign();
+        let space = sign * (links.wrist.x - shoulder.x) / self.span;
+        let room = mix(0.53, 1.0, smooth(0.24, 1.05, space));
+        let swing = -sign * raised * room * pose.sweep;
+        let lower = links.wrist - links.elbow;
+        let shift = lower.turned(swing) - lower;
+        links.wrist += shift;
+        links.angle += swing;
+        let follow = 0.14 * ArmPose::inward(pose.wave) * room.sqrt();
+        links.tilt += swing - sign * raised * follow;
+
+        // Depth and both lengths stay the same. Only the in-plane part
+        // of the dot product used by the sleeve changes.
+        let upper = links.elbow - shoulder;
+        links.straight += upper.dot(shift) / (self.span * self.span * self.upper * self.lower);
     }
 
     fn place(&self, skeleton: &mut Skeleton, pose: &ArmPose, links: &Links) {
