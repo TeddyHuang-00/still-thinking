@@ -245,11 +245,12 @@ async function shared() {
   const names = lettersIn(read('src/text/speech.svelte.ts')).join('')
   // Without fractions and joined letters, which look the same as separate ones here.
   const single = { ...weights(400, 800), noLayoutClosure: true }
+  const display = { ...weights(400, 900), noLayoutClosure: true }
   await Promise.all([
-    copy('book/fonts/besley', upright('besley'), usual, weights(400, 900)),
+    copy('book/fonts/besley', upright('besley'), usual, display),
     copy('book/fonts/libre-franklin', upright('libre-franklin'), usual, single),
     // Nobody has to wait for these who doesn't need them.
-    copy('book/fonts/besley-accents', upright('besley'), accents, weights(400, 900)),
+    copy('book/fonts/besley-accents', upright('besley'), accents, display),
     copy('book/fonts/libre-franklin-accents', upright('libre-franklin'), accents, single),
 
     copy('terminal/fonts/mono', mono('latin-wght-normal'), latin + signs, weights(400, 800)),
