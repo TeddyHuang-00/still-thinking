@@ -97,6 +97,18 @@ test('chips explain themselves', async ({ page }) => {
   await expect(page.getByText('they are flagged for you')).toBeVisible()
 })
 
+test('a chip stays open as its wording changes', async ({ page }) => {
+  await open(page, '/', { save: busyGame() })
+  await page.getByRole('button', { name: '2 fuses' }).click()
+  const expanded = page.locator('.chips button[aria-expanded="true"]')
+  await expect(expanded).toHaveCount(1)
+  await page.getByRole('button', { name: 'Language', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: '简体中文' }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', /^zh/)
+  await expect(expanded).toHaveCount(1)
+  await expect(expanded).toContainText('2')
+})
+
 test('a streak tells what can halve it in this game, if anything can', async ({ page }) => {
   await open(page)
   const save = unpack(busyGame())

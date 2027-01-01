@@ -30,7 +30,10 @@
     return alive < view.seeds ? words.left(view.seeds - alive) : words.ready
   })
   const percent = $derived(view.hand * 100)
-  const chips = $derived([words.seeds(view.seeds, view.more ?? undefined), words.hand(percent)])
+  const chips = $derived({
+    seeds: words.seeds(view.seeds, view.more ?? undefined),
+    hand: words.hand(percent),
+  })
 
   let wish = $state<GameId>('mines')
   /** The colour of the next cell. */

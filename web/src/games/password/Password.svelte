@@ -24,13 +24,12 @@
     const last = guesses.at(-1)
     return last?.games.join() === slots.join() ? words.answer(last.right, last.near) : words.tried
   })
-  const chips = $derived([
-    ...(view.left === null || view.prize ? [] : [words.left(view.left)]),
-    ...(view.prize ? [] : [words.inside(view.worth)]),
-    words.par(view.par),
-    // Without a codebreaker, nobody could help.
-    ...(view.alone === null || view.helped ? [] : [words.alone]),
-  ])
+  const chips = $derived({
+    left: view.left !== null && !view.prize && words.left(view.left),
+    inside: !view.prize && words.inside(view.worth),
+    par: words.par(view.par),
+    alone: view.alone !== null && !view.helped && words.alone,
+  })
 
   function play(move: PasswordMove) {
     engine.act({ password: move })

@@ -8,7 +8,7 @@
   import { appearance } from '../themes/appearance.svelte'
   import Load from './Load.svelte'
   import { panels } from './panels'
-  import Chips from './Chips.svelte'
+  import Chips, { named, type Notes } from './Chips.svelte'
   import Gain from './Gain.svelte'
   import HowTo from './HowTo.svelte'
   import { shortcut } from './keys'
@@ -30,7 +30,7 @@
     /** Draws the picture on one of the three cards about the rules. */
     lesson: Snippet<[number]>
     /** Notes about this board, besides those that every game has. */
-    chips?: { label: string; about: string }[]
+    chips?: Notes
     bots: Snippet
     /** What the game does for all the others. */
     system?: Snippet
@@ -46,7 +46,7 @@
     surface,
     controls,
     lesson,
-    chips = [],
+    chips = {},
     bots,
     system,
     stall,
@@ -69,16 +69,13 @@
   const twist = $derived(engine.isTwisted(game) && text.twists[game])
 
   const notes = $derived(
-    [
-      twist && text.chips.twist(twist.name, twist.about),
-      pay > 1.005 && text.chips.pay(pay),
-      form.streak > 0 && text.chips.streak(form.streak, risky ? game : undefined),
-      form.focus > 0 && text.chips.focus(form.focus),
+    named({
+      twist: twist && text.chips.twist(twist.name, twist.about),
+      pay: pay > 1.005 && text.chips.pay(pay),
+      streak: form.streak > 0 && text.chips.streak(form.streak, risky ? game : undefined),
+      focus: form.focus > 0 && text.chips.focus(form.focus),
       ...chips,
-    ]
-      .filter((note) => note !== false)
-      // A chip keeps its place and stays open while its number changes.
-      .map((note) => ({ ...note, id: note.about })),
+    }),
   )
 
   let learning = $state(untrack(() => !met.has(game)))
@@ -141,7 +138,7 @@
       {#snippet children(Wanted)}<Wanted {game} view={engine.password!} />{/snippet}
     </Load>
   {/if}
-  <Chips chips={notes} label={text.games[game]} />
+  <Chips group={game} chips={notes} label={text.games[game]} />
 {/snippet}
 
 {#snippet shop()}

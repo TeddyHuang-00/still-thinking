@@ -1,6 +1,14 @@
 <script module lang="ts">
   import type { Upgrade } from '../engine/protocol'
 
+  /** Names stay the same when counts, explanations or the language change. */
+  export type Notes = Record<string, false | { label: string; about: string }>
+  export const named = (notes: Notes): Chip[] =>
+    Object.entries(notes).flatMap(([id, note]) => (note ? [{ id, ...note }] : []))
+
+  /** A language change remounts the whole page. Keep the last choice for each list. */
+  const expanded = new Map<string, string>()
+
   export interface Chip {
     id: string
     label: string
@@ -15,13 +23,14 @@
 </script>
 
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { text } from '../text'
   import Advice from './Advice.svelte'
   import Icon from './Icon.svelte'
   import { arrive } from './motion'
   import { settle } from './settle'
 
-  let { chips, label }: { chips: Chip[]; label: string } = $props()
+  let { chips, label, group }: { chips: Chip[]; label: string; group: string } = $props()
 
   const id = $props.id()
   let order: string[] = []
@@ -37,8 +46,15 @@
     if (chips.length > 0) met = true
   })
 
-  let chosen = $state<string>()
+  let chosen = $state(untrack(() => expanded.get(group)))
   const open = $derived(chips.find((chip) => chip.id === chosen))
+  $effect(() => {
+    if (open) expanded.set(group, open.id)
+    else {
+      expanded.delete(group)
+      chosen = undefined
+    }
+  })
 </script>
 
 {#if chips.length > 0 || met}

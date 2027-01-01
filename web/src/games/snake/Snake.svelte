@@ -39,11 +39,11 @@
         return words.bites(board.bites)
     }
   })
-  const chips = $derived([
-    ...(engine.level('snakeBrake') > 0 ? [text.chips.brakes(board.brakes)] : []),
-    ...(board.skins > 0 ? [text.chips.skins(board.skins)] : []),
-    ...(board.best > 0 ? [text.chips.longest(board.best)] : []),
-  ])
+  const chips = $derived({
+    brakes: engine.level('snakeBrake') > 0 && text.chips.brakes(board.brakes),
+    skins: engine.level('snakeSkin') > 0 && text.chips.skins(board.skins),
+    longest: board.best > 0 && text.chips.longest(board.best),
+  })
   const speeds = $derived(
     Object.fromEntries(
       desk.speeds.map(({ speed, pay }) => [speed, words.choice(words.speeds[speed], pay)]),

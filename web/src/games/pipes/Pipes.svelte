@@ -25,10 +25,10 @@
       ? words.done(view.turns, view.fewest)
       : words.playing(dry - view.patches, view.turns, view.fewest),
   )
-  const chips = $derived([
-    ...(view.patches > 0 ? [text.chips.patches(view.patches)] : []),
-    ...(view.solved > 0 ? [text.chips.solved(view.solved)] : []),
-  ])
+  const chips = $derived({
+    patches: view.patches > 0 && text.chips.patches(view.patches),
+    solved: view.solved > 0 && text.chips.solved(view.solved),
+  })
   const sizes = $derived(
     Object.fromEntries(
       Object.entries(words.sizes).slice(0, engine.level('pipesWorks') + 1),

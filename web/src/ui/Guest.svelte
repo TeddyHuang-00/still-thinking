@@ -6,7 +6,7 @@
   import { numberOf } from '../engine/number'
   import { text } from '../text'
   import { appearance } from '../themes/appearance.svelte'
-  import Chips from './Chips.svelte'
+  import Chips, { named, type Notes } from './Chips.svelte'
   import HowTo from './HowTo.svelte'
   import { shortcut } from './keys'
   import { met } from './memory'
@@ -23,7 +23,7 @@
     controls: Snippet
     /** Draws the picture on one of the three cards about the rules. */
     lesson: Snippet<[number]>
-    chips?: { label: string; about: string }[]
+    chips?: Notes
     /** What can be switched here. */
     switches: Snippet
     /** Who else there is, where others have their bots, and what that is called. */
@@ -37,7 +37,7 @@
     surface,
     controls,
     lesson,
-    chips = [],
+    chips = {},
     switches,
     others = nobody,
     company,
@@ -46,7 +46,6 @@
   const id = $props.id()
   const Layout = $derived(appearance.theme!.layout?.desk ?? UsualDesk)
   const number = $derived(numberOf(engine.view, game)!)
-  const notes = $derived(chips.map((chip) => ({ ...chip, id: chip.about })))
 
   let learning = $state(untrack(() => !met.has(game)))
 
@@ -61,7 +60,7 @@
 {#snippet aside()}
   <Tip {game} />
   {@render switches()}
-  <Chips chips={notes} label={text.games[game]} />
+  <Chips group={game} chips={named(chips)} label={text.games[game]} />
 {/snippet}
 
 {#snippet nobody()}{/snippet}

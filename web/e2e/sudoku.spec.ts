@@ -77,11 +77,17 @@ test('three mistakes end a grid, unless they are erased', async ({ page }) => {
       : [1, 2, 3, 4].filter((d) => !options(grid, at).includes(d)).map((d) => ({ at, d })),
   )
   await expect(page.getByRole('button', { name: '1 eraser' })).toBeVisible()
+  await page.getByRole('button', { name: '1 eraser' }).click()
   for (const [turn, { at, d }] of wrong.slice(0, 4).entries()) {
     await cell(page, at).click()
     await page.keyboard.press(String(d))
     await expect(cell(page, at)).toHaveAccessibleName(new RegExp(`not .*${d}`))
-    if (turn === 0) await expect(page.getByRole('button', { name: '1 eraser' })).toBeHidden()
+    if (turn === 0) {
+      await expect(page.getByRole('button', { name: '0 erasers' })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      )
+    }
     if (turn === 1) await expect(status(page)).toHaveText(/1 of 3 mistakes/)
   }
   await expect(status(page)).toHaveText(/^Too many mistakes/)

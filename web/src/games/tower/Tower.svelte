@@ -25,12 +25,11 @@
   const height = $derived(board.pegs.flat().length)
 
   const canUndo = $derived(engine.level('towerUndo') > 0)
-  const chips = $derived([
-    ...(engine.level('towerFlawless') > 0 && board.bonus > 1
-      ? [text.chips.flawless(board.bonus)]
-      : []),
-    ...(board.solved > 0 ? [text.chips.solved(board.solved)] : []),
-  ])
+  const chips = $derived({
+    flawless:
+      engine.level('towerFlawless') > 0 && board.bonus > 1 && text.chips.flawless(board.bonus),
+    solved: board.solved > 0 && text.chips.solved(board.solved),
+  })
 
   function play(move: TowerMove) {
     engine.act({ tower: move })

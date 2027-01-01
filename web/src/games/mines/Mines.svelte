@@ -37,10 +37,10 @@
     ])
     return Object.fromEntries(options) as Record<Density, string>
   })
-  const chips = $derived([
-    ...(view.fuses > 0 ? [text.chips.fuse(view.fuses)] : []),
-    ...(view.solved > 0 ? [text.chips.solved(view.solved)] : []),
-  ])
+  const chips = $derived({
+    fuse: engine.level('minesFuse') > 0 && text.chips.fuse(view.fuses),
+    solved: view.solved > 0 && text.chips.solved(view.solved),
+  })
   /** Its place stays when there is none left. */
   const blasting = $derived(engine.level('minesBlast') > 0 || view.blasts > 0)
   const tools = $derived({

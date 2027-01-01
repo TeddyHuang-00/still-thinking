@@ -31,10 +31,10 @@
         ? `${words.playing(empty)} · ${words.slips(view.slips, MOST_SLIPS)}`
         : words.playing(empty),
   )
-  const chips = $derived([
-    ...(view.erasers > 0 ? [text.chips.eraser(view.erasers)] : []),
-    ...(view.solved > 0 ? [text.chips.solved(view.solved)] : []),
-  ])
+  const chips = $derived({
+    eraser: engine.level('sudokuEraser') > 0 && text.chips.eraser(view.erasers),
+    solved: view.solved > 0 && text.chips.solved(view.solved),
+  })
   const sizes = $derived(
     Object.fromEntries(
       Object.entries(words.sizes).slice(0, engine.level('sudokuGrids') + 1),

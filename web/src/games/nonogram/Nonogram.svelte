@@ -32,11 +32,11 @@
         ? `${playing} · ${words.slips(view.slips, MOST_SLIPS)}`
         : playing,
   )
-  const chips = $derived([
-    ...(view.easel === null ? [] : [text.chips.easel]),
-    ...(view.erasers > 0 ? [text.chips.eraser(view.erasers)] : []),
-    ...(view.solved > 0 ? [text.chips.solved(view.solved)] : []),
-  ])
+  const chips = $derived({
+    easel: view.easel !== null && text.chips.easel,
+    eraser: engine.level('nonogramEraser') > 0 && text.chips.eraser(view.erasers),
+    solved: view.solved > 0 && text.chips.solved(view.solved),
+  })
   const sizes = $derived(
     Object.fromEntries(
       Object.entries(words.sizes).slice(0, engine.level('nonogramSizes') + 1),

@@ -75,7 +75,7 @@
 {#if owned.length > 0}
   <section aria-labelledby="{id}-owned">
     <h3 id="{id}-owned">{words.owned}</h3>
-    <Chips chips={owned} label={words.owned} />
+    <Chips group="shop-{game}" chips={owned} label={words.owned} />
   </section>
 {/if}
 

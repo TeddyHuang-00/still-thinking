@@ -26,12 +26,12 @@
   const crews = $derived(engine.crews!)
   const waiting = $derived(crews.boards.merge.some((cells) => cells.every((power) => power === 0)))
 
-  const chips = $derived([
-    ...(board.combo > 1 ? [text.chips.combo(board.combo)] : []),
-    ...(board.rescues > 0 ? [text.chips.rescue(board.rescues)] : []),
-    ...(engine.level('mergeWild') > 0 ? [text.chips.stars(2 ** board.reach)] : []),
-    ...(board.best > 0 ? [text.chips.best(2 ** board.best)] : []),
-  ])
+  const chips = $derived({
+    combo: board.combo > 1 && text.chips.combo(board.combo),
+    rescue: engine.level('mergeRescue') > 0 && text.chips.rescue(board.rescues),
+    stars: engine.level('mergeWild') > 0 && text.chips.stars(2 ** board.reach),
+    best: board.best > 0 && text.chips.best(2 ** board.best),
+  })
 
   let asking = $state(false)
   let swinging = $state(false)

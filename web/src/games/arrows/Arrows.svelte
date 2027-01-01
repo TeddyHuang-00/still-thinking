@@ -26,10 +26,10 @@
     if (view.done) return words.done(view.longest)
     return bumped === left ? words.bumped : words.playing(left, view.chain)
   })
-  const chips = $derived([
-    ...(view.grace > 0 ? [text.chips.grace(view.grace)] : []),
-    ...(view.solved > 0 ? [text.chips.solved(view.solved)] : []),
-  ])
+  const chips = $derived({
+    grace: engine.level('arrowsGrace') > 0 && text.chips.grace(view.grace),
+    solved: view.solved > 0 && text.chips.solved(view.solved),
+  })
   const sizes = $derived(
     Object.fromEntries(
       Object.entries(words.sizes).slice(0, engine.level('arrowsSizes') + 1),
