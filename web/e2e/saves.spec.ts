@@ -173,6 +173,10 @@ test.describe('a copy in a file', () => {
       return (await file.getFile()).text()
     }, text)
 
+  /** Says so once the file is complete. Nobody can read it while it is being replaced. */
+  const copied = (page: Page) =>
+    page.getByRole('banner').getByRole('button', { name: /^Copied to mine\.txt at \d/ })
+
   test('the game is copied, and still is after a reload', async ({ page }) => {
     await withFiles(page)
     await open(page)
@@ -186,14 +190,17 @@ test.describe('a copy in a file', () => {
     await calm(page)
     const solved = async () => unpack(await inFile(page)).game.mines.solved
     expect(await solved(), 'not after every move').toBe(3)
+    const first = await copied(page).getAttribute('aria-label')
     await pass(page, 31)
-    await expect.poll(solved).toBe(4)
+    await expect(copied(page)).not.toHaveAccessibleName(first!)
+    expect(await solved()).toBe(4)
 
     // Without waiting for the next one.
     await page.getByRole('button', { name: 'New board' }).click()
     await calm(page)
     await reload(page)
-    await expect.poll(async () => unpack(await inFile(page)).game.mines.number).toBe(6)
+    await expect(copied(page)).toBeVisible()
+    expect(unpack(await inFile(page)).game.mines.number).toBe(6)
     await expect(page.getByRole('dialog')).toBeHidden()
   })
 
@@ -285,7 +292,8 @@ test.describe('a copy in a file', () => {
     await page.getByRole('button', { name: 'Choose' }).click()
     await file.getByRole('button', { name: 'Go on with this one' }).click()
     await expect(page.getByRole('navigation').getByText('Nonogram')).toBeVisible()
-    await expect.poll(async () => unpack(await inFile(page)).game.editions.number).toBe(5)
+    await expect(copied(page)).toBeVisible()
+    expect(unpack(await inFile(page)).game.editions.number).toBe(5)
   })
 
   test('is offered once there is something to lose', async ({ page }) => {
