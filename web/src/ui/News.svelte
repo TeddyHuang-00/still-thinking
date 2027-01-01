@@ -21,6 +21,34 @@
     leave = setTimeout(() => news.next(), STAY_MS)
   }
 
+  /** Leave the tools and tabs usable even when a translated header wraps onto two rows. */
+  function clearHeader(note: HTMLElement) {
+    const place = note.parentElement!
+    const controls = document.querySelectorAll('header .actions, div.tools, nav')
+    function position() {
+      // Measure the unshifted slot so the offset never feeds back into the next measurement.
+      const slot = place.getBoundingClientRect()
+      let top = slot.top
+      for (const el of controls) {
+        const box = el.getBoundingClientRect()
+        if (box.left >= slot.right || box.right <= slot.left || box.height === 0) continue
+        if (box.top < top + slot.height && box.bottom > top) top = box.bottom + 3
+      }
+      note.style.top = `${top - slot.top}px`
+    }
+    const sizes = new ResizeObserver(position)
+    sizes.observe(place)
+    for (const el of controls) sizes.observe(el)
+    window.addEventListener('scroll', position)
+    window.addEventListener('resize', position)
+    position()
+    return () => {
+      sizes.disconnect()
+      window.removeEventListener('scroll', position)
+      window.removeEventListener('resize', position)
+    }
+  }
+
   $effect(() => {
     if (feat) stay()
     return () => clearTimeout(leave)
@@ -36,6 +64,7 @@
         class="note notice"
         role="group"
         style:--ink={inkOf(feat)}
+        {@attach clearHeader}
         transition:descend
         onpointermove={stay}
       >
@@ -68,7 +97,7 @@
 
     position: fixed;
     z-index: 5;
-    /* Away from the tabs and from every board. Themes know where that is. */
+    /* Themes can also put the notice in a side panel. */
     inset: var(
       --notice-inset,
       calc(var(--notice-top, 0.5rem) + env(safe-area-inset-top, 0px)) 0.5rem auto auto
@@ -155,7 +184,7 @@
   /* No taller than the title of the page, but for those that few will ever see. */
   @media (max-width: 47.99rem) {
     .place {
-      --size: 0.42;
+      --size: min(var(--notice-size, 0.42), 0.42);
     }
 
     .quip:not(.secret) {

@@ -1,6 +1,9 @@
 /* The hues of all diagrams. Shapes are filled with a tint of their outline. */
 :root[data-theme='research'] {
   --tint: 22%;
+  /* The keywords are all the room a sticker has above the first figure. */
+  --notice-size: 0.38;
+  --notice-quip: none;
   --blue: #5a84c4;
   --teal: #3b979c;
   --green: #4f9a52;

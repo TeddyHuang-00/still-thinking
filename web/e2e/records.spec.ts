@@ -57,7 +57,9 @@ for (const [width, height, theme] of [
     await expect(note).toBeVisible()
     await still(page)
     const box = (await note.boundingBox())!
-    const others = page.locator('nav button, [data-cell], main [data-upgrade]')
+    const others = page.locator(
+      'header .actions button, div.tools button, nav button, [data-cell], main [data-upgrade]',
+    )
     expect(await others.count()).toBeGreaterThan(8)
     const covered = await others.evaluateAll(
       (all, { x, y, width, height }) =>
