@@ -22,6 +22,7 @@ export function botNotes(game: GameId): string[] {
   const main = engine.view!.main?.stops.find((stop) => stop.game === game)
   const sizes = larger[game]
   return [
+    text.bots.shift(engine.view!.night),
     sizes && engine.level(sizes) > 0 && text.bots.boards,
     example > 1 && text.bots.example(example),
     main && main.upstream > 0 && text.bots.main(main.pay),

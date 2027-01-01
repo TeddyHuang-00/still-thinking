@@ -8,7 +8,7 @@ export const multiplies =
   (now, next) =>
     `×${times(now)} → ×${times(next)} ${what}`
 const crew: Effect = (now, next) =>
-  now === 0 ? 'Juega solo, día y noche' : `${now} → ${next} agentes`
+  now === 0 ? 'Juega por ti en su propio tablero' : `${now} → ${next} agentes`
 const pace: Effect = (now, next) => `${times(now)} → ${times(next)} jugadas por segundo`
 /** For upgrades whose every level is different. */
 const levels =
@@ -304,7 +304,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   nights: {
     name: 'Disponibilidad',
-    effect: (now, next) => `Los agentes siguen sin ti: ${now} → ${next} h`,
+    effect: (now, next) =>
+      now === next ? 'Ya no hay límite de tiempo' : `Los agentes siguen sin ti: ${now} → ${next} h`,
   },
   overtime: { name: 'Más núcleos', effect: multiplies('velocidad de todos los agentes') },
   calendar: { name: 'Ley de Moore', effect: multiplies('en todo') },
@@ -868,6 +869,8 @@ const words: Text = {
   },
   bots: {
     heading: (bots) => (bots === 1 ? 'Tu agente' : `Tus ${bots} agentes`),
+    shift: (seconds) =>
+      seconds === null ? 'Sin límite de tiempo' : `Hasta ${duration(seconds)} en tu ausencia`,
     waiting: 'Esperando arena',
     boards: 'Juegan a lo mismo que tú',
     merging: 'Arena para tableros nuevos',

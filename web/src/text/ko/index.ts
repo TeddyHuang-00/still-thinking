@@ -8,7 +8,7 @@ export const multiplies =
   (now, next) =>
     `${what} ×${times(now)} → ×${times(next)}`
 const crew: Effect = (now, next) =>
-  now === 0 ? '밤낮없이 혼자서 플레이해요' : `에이전트 ${now} → ${next}명`
+  now === 0 ? '별도의 판에서 대신 플레이해요' : `에이전트 ${now} → ${next}명`
 const pace: Effect = (now, next) => `초당 ${times(now)} → ${times(next)}수`
 /** For upgrades whose every level is different. */
 const levels =
@@ -296,7 +296,10 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   nights: {
     name: '가동 시간',
-    effect: (now, next) => `없는 동안에도 에이전트가 일해요: ${now} → ${next}시간`,
+    effect: (now, next) =>
+      now === next
+        ? '이미 시간제한 없이 일해요'
+        : `없는 동안에도 에이전트가 일해요: ${now} → ${next}시간`,
   },
   overtime: { name: '코어 추가', effect: multiplies('모든 에이전트 속도') },
   calendar: { name: '무어의 법칙', effect: multiplies('모든 보상') },
@@ -828,6 +831,8 @@ const words: Text = {
   },
   bots: {
     heading: (bots) => `에이전트 ${bots}명`,
+    shift: (seconds) =>
+      seconds === null ? '시간제한 없음' : `자리를 비워도 최대 ${duration(seconds)}`,
     waiting: '모래를 기다리는 중',
     boards: '당신이 하는 판을 그대로 따라 해요',
     merging: '새 판에 쓸 모래',

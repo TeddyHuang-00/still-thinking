@@ -8,7 +8,7 @@ export const multiplies =
   (now, next) =>
     `${what} ×${times(now)} → ×${times(next)}`
 const crew: Effect = (now, next) =>
-  now === 0 ? '昼も夜も、ひとりで解き続ける' : `エージェント ${now} → ${next}体`
+  now === 0 ? '別の盤面で代わりにプレイ' : `エージェント ${now} → ${next}体`
 const pace: Effect = (now, next) => `毎秒 ${times(now)} → ${times(next)}手`
 /** For upgrades whose every level is different. */
 const levels =
@@ -297,7 +297,10 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   nights: {
     name: '稼働時間',
-    effect: (now, next) => `留守中もエージェントが働く: ${now} → ${next}時間`,
+    effect: (now, next) =>
+      now === next
+        ? 'すでに留守中の時間制限はありません'
+        : `留守中もエージェントが働く: ${now} → ${next}時間`,
   },
   overtime: { name: 'コア増設', effect: multiplies('全エージェントの速さ') },
   calendar: { name: 'ムーアの法則', effect: multiplies('すべての報酬') },
@@ -840,6 +843,8 @@ const words: Text = {
   },
   bots: {
     heading: (bots) => `エージェント ${bots}体`,
+    shift: (seconds) =>
+      seconds === null ? '留守中の制限なし' : `留守中は最長${duration(seconds)}`,
     waiting: '砂を待っています',
     boards: 'あなたと同じ盤面で勤務中',
     merging: '新しい盤面のための砂',

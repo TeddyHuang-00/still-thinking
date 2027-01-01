@@ -18,7 +18,7 @@ export const multiplies =
   (now, next) =>
     `×${times(now)} → ×${times(next)} ${what}`
 const crew: Effect = (now, next) =>
-  now === 0 ? 'Plays on its own, day and night' : `${now} → ${next} agents`
+  now === 0 ? 'Plays on a separate board for you' : `${now} → ${next} agents`
 const pace: Effect = (now, next) => `${times(now)} → ${times(next)} moves a second`
 /** For upgrades whose every level is different. */
 const levels =
@@ -308,7 +308,10 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   nights: {
     name: 'Uptime',
-    effect: (now, next) => `Agents run on without you: ${now} → ${next} h`,
+    effect: (now, next) =>
+      now === next
+        ? 'No time limit, even before this upgrade'
+        : `Agents run on without you: ${now} → ${next} h`,
   },
   overtime: { name: 'More cores', effect: multiplies('speed for all agents') },
   calendar: { name: 'Moore’s law', effect: multiplies('for everything') },
@@ -885,6 +888,8 @@ const words = {
   },
   bots: {
     heading: (bots: number) => (bots === 1 ? 'Your agent' : `Your ${bots} agents`),
+    shift: (seconds: number | null) =>
+      seconds === null ? 'No time limit' : `Up to ${duration(seconds)} while away`,
     waiting: 'Waiting for sand',
     boards: 'Playing what you play',
     merging: 'Sand for new boards',

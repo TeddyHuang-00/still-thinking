@@ -9,10 +9,12 @@ import {
   NOW,
   open,
   openMenu,
+  pack,
   pass,
   reload,
   stock,
   test,
+  unpack,
   upgrade,
 } from './helpers'
 
@@ -75,6 +77,24 @@ test('a chain of wins can be banked', async ({ page }) => {
   await page.getByRole('button', { name: 'Bank 5,531 sand' }).click()
   await expect(stock(page, 'ore')).toHaveText(/^5,\d+$/)
   await expect(page.getByRole('button', { name: /^Bank/ })).toBeHidden()
+})
+
+test('agents and the Uptime offer show the same effective time away', async ({ page }) => {
+  await open(page)
+  const save = unpack(busyGame())
+  save.game.gallery = { hung: [0, 0, 0, 2, 0, 0], easel: null }
+  await loadSave(page, pack(save))
+  await go(page, 'Hanoi')
+  await expect(upgrade(page, 'nights')).toContainText('14 → 18 h')
+  await expect(page.getByText('Up to 14h while away', { exact: true })).toBeVisible()
+  await upgrade(page, 'nights').click()
+  await expect(page.getByText('Up to 18h while away', { exact: true })).toBeVisible()
+
+  save.game.gallery.hung[3] = 6
+  await loadSave(page, pack(save))
+  await go(page, 'Hanoi')
+  await expect(upgrade(page, 'nights')).toContainText('No time limit')
+  await expect(page.getByText('No time limit', { exact: true })).toBeVisible()
 })
 
 test('agents play real boards and earn while time passes', async ({ page }) => {

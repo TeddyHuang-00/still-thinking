@@ -7,7 +7,7 @@ export const multiplies =
   (what: string): Effect =>
   (now, next) =>
     `${what} ×${times(now)} → ×${times(next)}`
-const crew: Effect = (now, next) => (now === 0 ? '自己会玩，昼夜不停' : `${now} → ${next} 个`)
+const crew: Effect = (now, next) => (now === 0 ? '自己开一盘，替你赚资源' : `${now} → ${next} 个`)
 const pace: Effect = (now, next) => `每秒 ${times(now)} → ${times(next)} 步`
 /** For upgrades whose every level is different. */
 const levels =
@@ -278,7 +278,8 @@ const upgrades: Record<Upgrade, Sold> = {
   },
   nights: {
     name: '在线时长',
-    effect: (now, next) => `你离开后，智能体能干 ${now} → ${next} 小时`,
+    effect: (now, next) =>
+      now === next ? '已经不限时，升级前后都一样' : `你离开后，智能体能干 ${now} → ${next} 小时`,
   },
   overtime: { name: '多核', effect: multiplies('所有智能体速度') },
   calendar: { name: '摩尔定律', effect: multiplies('一切收益') },
@@ -791,6 +792,7 @@ const words: Text = {
   },
   bots: {
     heading: (bots) => (bots === 1 ? '你的智能体' : `你的 ${bots} 个智能体`),
+    shift: (seconds) => (seconds === null ? '离开后不限时' : `离开后最多工作 ${duration(seconds)}`),
     waiting: '在等沙子',
     boards: '你玩什么，它们玩什么',
     merging: '开新盘要用的沙子',

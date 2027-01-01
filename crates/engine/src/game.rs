@@ -1593,7 +1593,10 @@ impl Game {
         const SLICE: f64 = 120.0;
         /// Two weeks. Whoever is away for longer shouldn't have to wait.
         const MOST: f64 = 10_080.0;
-        let worked = seconds.min(self.night());
+        // Keep the simulation bound even if the player has removed the
+        // ordinary time limit.
+        const ALWAYS: f64 = 1e9;
+        let worked = seconds.min(self.night().unwrap_or(ALWAYS));
         let slices = (worked / SLICE).ceil().min(MOST);
         let slice = worked / slices.max(1.0);
         let mut total = Stock::default();
@@ -1636,13 +1639,13 @@ impl Game {
     }
 
     /// Seconds that bots go on without the player.
-    fn night(&self) -> f64 {
-        /// Longer than anybody stays away.
-        const ALWAYS: f64 = 1e9;
-        if self.gallery.has_all(Set::Sea) {
-            return ALWAYS;
-        }
-        (self.owned.night() + self.gallery.effect(Set::Sea)) * self.build.night()
+    fn night(&self) -> Option<f64> {
+        self.night_with(self.owned.night())
+    }
+
+    fn night_with(&self, seconds: f64) -> Option<f64> {
+        (!self.gallery.has_all(Set::Sea))
+            .then(|| (seconds + self.gallery.effect(Set::Sea)) * self.build.night())
     }
 
     /// Lets a bot finish the picture on the easel, if it had the time.
@@ -1888,6 +1891,16 @@ impl Game {
                 let level = self.owned.level(upgrade);
                 let price = self.price(upgrade);
                 let terms = upgrade.terms();
+                let effect = |level| {
+                    let base = Owned::effect(upgrade, level);
+                    // Uptime is shown in effective hours. With the full set
+                    // there is no longer a cap at either level.
+                    if upgrade == Upgrade::Nights {
+                        self.night_with(base * 3600.0).unwrap_or_default() / 3600.0
+                    } else {
+                        base
+                    }
+                };
                 Offer {
                     upgrade,
                     level,
@@ -1896,8 +1909,8 @@ impl Game {
                     known: level < self.known(upgrade),
                     price,
                     affordable: price.is_some_and(|price| self.stock.covers(price)),
-                    now: Owned::effect(upgrade, level),
-                    next: Owned::effect(upgrade, level + 1),
+                    now: effect(level),
+                    next: effect(level + 1),
                 }
             })
             .collect()
@@ -1984,8 +1997,8 @@ pub struct View {
     /// What the player's tools multiply the pay of each game's bots by.
     pub examples: Each<f64>,
     pub build: BuildView,
-    /// Seconds that bots keep working while the game is closed.
-    pub night: f64,
+    /// Seconds that bots work while the game is closed, or no limit.
+    pub night: Option<f64>,
     pub mines: mines::MinesView,
     /// Missing until 2048 is open.
     pub merge: Option<MergeDesk>,
@@ -3069,6 +3082,27 @@ mod tests {
     }
 
     #[test]
+    fn uptime_offers_match_the_actual_limit_with_bonuses() {
+        let mut game = Game::new(4);
+        game.owned.add(Upgrade::TowerDesk);
+        let limits = |game: &Game| {
+            let offer = game
+                .offers()
+                .into_iter()
+                .find(|offer| offer.upgrade == Upgrade::Nights)
+                .unwrap();
+            (offer.now, offer.next)
+        };
+        assert_eq!(limits(&game), (4.0, 8.0));
+        game.build.talents.insert(Talent::NightShift);
+        assert_eq!(limits(&game), (8.0, 16.0));
+        game.owned.add(Upgrade::Nights);
+        assert_eq!(game.rest(1e6).worked, 16.0 * 3600.0);
+        hang_all(&mut game, Set::Sea);
+        assert_eq!(limits(&game), (0.0, 0.0));
+    }
+
+    #[test]
     fn whole_sets_change_the_rules() {
         let mut game = wealthy();
         game.build.form.streak = 8;
@@ -3078,7 +3112,7 @@ mod tests {
             crews.next().unwrap().highest
         };
         let room = rooms(&game).unwrap();
-        let night = game.night();
+        assert!(game.night().is_some());
         for set in Set::ALL {
             hang_all(&mut game, set);
         }
@@ -3088,7 +3122,8 @@ mod tests {
         assert_eq!(rooms(&game), Some(room + 2));
         assert_eq!(game.with_practice(1), 2);
         assert_eq!(game.with_practice(0), 0);
-        assert!(game.night() > 1000.0 * night);
+        assert_eq!(game.night(), None);
+        assert_eq!(game.rest(90_000.0).worked, 90_000.0);
 
         let lifetime = game.editions.lifetime;
         game.earn(Stock::ore(100.0));
