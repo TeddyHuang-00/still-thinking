@@ -82,7 +82,8 @@ pub struct SudokuView {
     /// choose.
     pub grades: Option<Vec<f64>>,
     pub status: SudokuStatus,
-    /// A new grid would discard digits, guesses or the player's own pencil marks.
+    /// A new grid would discard digits, guesses or the player's own pencil
+    /// marks.
     pub started: bool,
     /// The digit in each cell, or 0.
     pub digits: Vec<u8>,
