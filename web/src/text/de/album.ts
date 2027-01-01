@@ -24,9 +24,9 @@ const stamps: Record<Feat, Stamp> = {
   },
   over9000: {
     face: '9K+',
-    name: 'Es ist über 9000!',
+    name: 'Über 9000!',
     how: 'Hab mehr als 9000 Sand.',
-    quip: 'Das kann unmöglich stimmen.',
+    quip: 'Das Ding muss kaputt sein.',
   },
   mergeConflict: {
     face: '<<<',
@@ -56,7 +56,7 @@ const stamps: Record<Feat, Stamp> = {
   snaaake: {
     face: '!',
     name: 'Snake? Snake?! SNAAAKE!',
-    how: 'Fahr deine Schlange zu Schrott.',
+    how: 'Bau mit deiner Schlange einen Unfall.',
     quip: 'Da hätte nicht mal ein Pappkarton geholfen.',
   },
   nokia: {
@@ -99,9 +99,9 @@ const stamps: Record<Feat, Stamp> = {
   },
   letThemCook: {
     face: '8 h',
-    name: 'Lass sie kochen',
+    name: 'Lass sie mal machen',
     how: 'Lass deine Agenten acht Stunden arbeiten, während du weg bist.',
-    quip: 'Sie haben tatsächlich gekocht.',
+    quip: 'Und wie sie abgeliefert haben.',
   },
   unlimitedPower: {
     face: 'ZAPP',
@@ -260,7 +260,7 @@ const stamps: Record<Feat, Stamp> = {
 
   pressF: {
     face: 'F',
-    name: 'Drück F, um Respekt zu zollen',
+    name: 'F in den Chat',
     how: 'Verliere bei Minesweeper, bevor du die Beute aus mindestens fünf Runden gesichert hast.',
     quip: 'Du hättest sie sichern können. Wie wir alle.',
   },
@@ -482,7 +482,7 @@ const stamps: Record<Feat, Stamp> = {
   },
   rtfm: {
     face: 'RTFM',
-    name: 'Lies das freundliche Handbuch',
+    name: 'Lies doch mal die Anleitung',
     how: 'Öffne die Regeln eines Spiels, nachdem du darin 100 Runden gewonnen hast.',
     quip: 'Ach, dafür sind die Zahlen da.',
   },

@@ -18,7 +18,7 @@ const stamps: Record<Feat, Stamp> = {
   },
   skillIssue: {
     face: 'ㅋㅋ',
-    name: '실력 문제',
+    name: '실력 이슈',
     how: '지뢰를 파내기.',
     quip: '다른 데를 파 볼 생각은 해 보셨어요?',
   },
@@ -49,14 +49,14 @@ const stamps: Record<Feat, Stamp> = {
   },
   thatsTheGame: {
     face: '2048',
-    name: '이게 게임의 전부',
+    name: '이게 끝이라고요?',
     how: '2048 타일 만들기.',
     quip: '대부분은 여기서 멈춰요. 대부분에겐 에이전트가 없거든요.',
   },
   snaaake: {
     face: '!',
     name: '스네이크? 스네이크?! 스네에에이크!',
-    how: '뱀을 부딪히기.',
+    how: '스네이크에서 한 번 충돌하기.',
     quip: '종이 상자가 있었어도 소용없었을 거예요.',
   },
   nokia: {
@@ -99,9 +99,9 @@ const stamps: Record<Feat, Stamp> = {
   },
   letThemCook: {
     face: '8h',
-    name: '요리하게 놔둬',
-    how: '자리를 비운 동안 에이전트에게 8시간 일 시키기.',
-    quip: '진짜로 요리하고 있었네요.',
+    name: '일단 좀 지켜보죠',
+    how: '자리를 비운 동안 에이전트에게 8시간 일시키기.',
+    quip: '오, 이 집 잘하네.',
   },
   unlimitedPower: {
     face: 'MAX',
@@ -491,9 +491,9 @@ const stamps: Record<Feat, Stamp> = {
   },
   touchGrass: {
     face: '\\|/',
-    name: '밖에 좀 나가요',
+    name: '바깥 공기도 좀 쐬세요',
     how: '하루 종일 자리 비우기.',
-    quip: '어땠어요? 초록색이던가요?',
+    quip: '밖은 어때요? 그래픽 좋죠?',
   },
   sandwich: {
     face: 'BLT',

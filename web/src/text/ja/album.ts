@@ -18,15 +18,15 @@ const stamps: Record<Feat, Stamp> = {
   },
   skillIssue: {
     face: '草',
-    name: '腕の問題',
+    name: 'これはプレミ',
     how: '地雷を掘り当てる。',
-    quip: '別の場所を掘るという手もありましたね。',
+    quip: 'そこ以外を掘るという手もありましたね。',
   },
   over9000: {
     face: '9K+',
-    name: '9000以上だ！',
+    name: '9000を超えたぞ！',
     how: '砂を9,000より多く持つ。',
-    quip: '原作では8000以上だった。どちらにしても、故障ではない。',
+    quip: '待て、スカウターが壊れたんじゃないのか？',
   },
   mergeConflict: {
     face: '<<<',
@@ -49,13 +49,13 @@ const stamps: Record<Feat, Stamp> = {
   },
   thatsTheGame: {
     face: '2048',
-    name: 'これでゲームは全部',
+    name: 'これで終わり？',
     how: '2048のタイルを作る。',
     quip: 'たいていの人はここでやめる。たいていの人にはエージェントがいない。',
   },
   snaaake: {
     face: '!',
-    name: 'スネーク？ スネーク!? スネェェク!',
+    name: 'スネーク？ スネーク！？ スネーーーク！',
     how: 'ヘビをぶつける。',
     quip: 'ダンボール箱があっても無理だった。',
   },
@@ -106,7 +106,7 @@ const stamps: Record<Feat, Stamp> = {
     face: '8h',
     name: 'まあ見てなって',
     how: '留守中、エージェントに8時間働いてもらう。',
-    quip: '本当にやってくれた。',
+    quip: 'ほらね、やってくれた。',
   },
   unlimitedPower: {
     face: 'MAX',
@@ -506,9 +506,9 @@ const stamps: Record<Feat, Stamp> = {
   },
   touchGrass: {
     face: '\\|/',
-    name: '外に出よう',
+    name: 'たまには外へ',
     how: 'まる1日留守にする。',
-    quip: 'どうでした？ 緑でしたか？',
+    quip: '外のグラフィック、なかなかでしょ？',
   },
   sandwich: {
     face: 'BLT',

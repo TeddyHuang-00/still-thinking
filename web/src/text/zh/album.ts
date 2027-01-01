@@ -20,11 +20,11 @@ const stamps: Record<Feat, Stamp> = {
     face: '菜',
     name: '菜就多练',
     how: '挖到一颗雷。',
-    quip: '输不起就别玩。',
+    quip: '复盘完了。下次别挖这格。',
   },
   over9000: {
     face: '9K+',
-    name: '战斗力过九千',
+    name: '战斗力超过九千了！',
     how: '沙子超过 9,000。',
     quip: '探测器又炸了一个。',
   },
@@ -55,8 +55,8 @@ const stamps: Record<Feat, Stamp> = {
   },
   snaaake: {
     face: '！',
-    name: '斯内克？斯内克！',
-    how: '撞死一次贪吃蛇。',
+    name: '斯内克？斯内克？！斯内克啊啊啊！',
+    how: '让贪吃蛇撞一次。',
     quip: '躲进纸箱也没用。',
   },
   nokia: {
@@ -267,7 +267,7 @@ const stamps: Record<Feat, Stamp> = {
     face: 'F',
     name: '大意了，没有闪',
     how: '扫雷连锁至少五盘后，在收成落袋前输掉一盘。',
-    quip: '早点落袋不就好了，下次注意。',
+    quip: '刚才怎么就没点落袋呢？我也想问。',
   },
   taskFailed: {
     face: '0x0',
@@ -518,7 +518,7 @@ const stamps: Record<Feat, Stamp> = {
     face: '草',
     name: '出门走走',
     how: '离开一整天。',
-    quip: '外面怎么样？绿吗？',
+    quip: '外面的草地，画质怎么样？',
   },
   sandwich: {
     face: '三明治',

@@ -18,13 +18,13 @@ const stamps: Record<Feat, Stamp> = {
   },
   skillIssue: {
     face: 'L',
-    name: 'Falta de habilidad',
+    name: 'Faltan manos',
     how: 'Desentierra una mina.',
-    quip: '¿Has probado a excavar en otro sitio?',
+    quip: '¿Y si pruebas a cavar en otra casilla?',
   },
   over9000: {
     face: '9K+',
-    name: '¡Es de más de 9000!',
+    name: '¡Más de 9000!',
     how: 'Ten más de 9000 de arena.',
     quip: 'No puede ser. El contador estará roto.',
   },
@@ -49,9 +49,9 @@ const stamps: Record<Feat, Stamp> = {
   },
   thatsTheGame: {
     face: '2048',
-    name: 'Este era todo el juego',
+    name: '¿Ya está?',
     how: 'Consigue una ficha de 2048.',
-    quip: 'Casi todo el mundo para aquí. Casi todo el mundo no tiene agentes.',
+    quip: 'La mayoría lo deja aquí. La mayoría tampoco tiene agentes.',
   },
   snaaake: {
     face: '!',
@@ -106,7 +106,7 @@ const stamps: Record<Feat, Stamp> = {
     face: '8 h',
     name: 'Déjalos cocinar',
     how: 'Haz que tus agentes trabajen ocho horas mientras no estás.',
-    quip: 'Y sí, estaban cocinando.',
+    quip: 'Y vaya si cocinaron.',
   },
   unlimitedPower: {
     face: 'ZAP',
@@ -511,7 +511,7 @@ const stamps: Record<Feat, Stamp> = {
   },
   touchGrass: {
     face: '\\|/',
-    name: 'Tocar césped',
+    name: 'Sal a tocar césped',
     how: 'Quédate fuera un día entero.',
     quip: '¿Qué tal? ¿Verde?',
   },

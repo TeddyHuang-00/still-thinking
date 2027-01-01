@@ -25,9 +25,9 @@ const stamps: Record<Feat, Stamp> = {
   },
   over9000: {
     face: '9K+',
-    name: 'C’est plus de 9000 !',
+    name: 'Plus de 9 000 !',
     how: 'Possède plus de 9000 de sable.',
-    quip: 'C’est impossible, il doit y avoir une erreur.',
+    quip: 'Le détecteur doit être en panne.',
   },
   mergeConflict: {
     face: '<<<',
@@ -57,7 +57,7 @@ const stamps: Record<Feat, Stamp> = {
   snaaake: {
     face: '!',
     name: 'Snake ? Snake ?! SNAAAKE !',
-    how: 'Plante ton serpent.',
+    how: 'Provoque un accident dans Snake.',
     quip: 'Même un carton n’y aurait rien changé.',
   },
   nokia: {
@@ -100,9 +100,9 @@ const stamps: Record<Feat, Stamp> = {
   },
   letThemCook: {
     face: '8 h',
-    name: 'Laisse-les cuisiner',
+    name: 'Laisse mijoter',
     how: 'Fais travailler tes agents huit heures en ton absence.',
-    quip: 'Et en effet, ça mijotait.',
+    quip: 'Huit heures à feu doux. Un régal.',
   },
   unlimitedPower: {
     face: 'ZAP',
@@ -261,7 +261,7 @@ const stamps: Record<Feat, Stamp> = {
 
   pressF: {
     face: 'F',
-    name: 'Appuie sur F',
+    name: 'Un F dans le chat',
     how: 'Perds au Démineur avant d’encaisser le butin d’au moins cinq grilles.',
     quip: 'Tu aurais pu l’encaisser. On aurait tous pu.',
   },
@@ -488,7 +488,7 @@ const stamps: Record<Feat, Stamp> = {
   },
   rtfm: {
     face: 'RTFM',
-    name: 'Lis le gentil manuel',
+    name: 'Lis donc la notice',
     how: 'Ouvre les règles d’un jeu après en avoir résolu 100 grilles.',
     quip: 'Ah, voilà ce que les chiffres veulent dire.',
   },
@@ -512,7 +512,7 @@ const stamps: Record<Feat, Stamp> = {
   },
   touchGrass: {
     face: '\\|/',
-    name: 'Toucher de l’herbe',
+    name: 'Va toucher de l’herbe',
     how: 'Absente-toi une journée entière.',
     quip: 'Alors ? Verte ?',
   },
