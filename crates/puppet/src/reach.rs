@@ -15,6 +15,9 @@ use crate::{
 /// towards the viewer
 type Way = [f32; 3];
 
+/// The elbow no longer needs to make room when the hand can change drawings.
+pub const DOWN: f32 = 0.06;
+
 /// What an arm is asked to do
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ArmPose {
@@ -143,12 +146,13 @@ impl Progress {
         } else {
             lift
         };
-        // The forearm is quick to start, and slow to arrive.
-        let t = ramp(0.0, 0.76, lift);
-        let forearm = t + t * (1.0 - t) * (0.35 + 0.65 * t);
+        // The forearm starts ahead of the elbow. The last part of the
+        // swing ends with zero speed and acceleration beside the cheek.
+        let t = ramp(0.0, 0.85, lift);
+        let forearm = 1.0 - (1.0 - t).powi(3) * (1.0 + 1.5 * t + 1.5 * t * t);
         Self {
             way,
-            elbow: smooth(0.0, 0.74, lift).max(firm),
+            elbow: smooth(0.0, 0.8, lift).max(firm),
             forearm: forearm.max(firm),
             arc: 4.0 * way * (1.0 - way),
         }
@@ -287,7 +291,11 @@ impl Arm {
             (at, smooth(0.58, 0.835, pose.lift), -0.17 - 0.14 * pose.wave)
         } else if let Some((bone, rim)) = reach.glasses {
             let at = skeleton.worlds[bone].apply(rim);
-            (at, smooth(0.82, 0.921, pose.lift), -0.19 - 0.19 * pose.wave)
+            (
+                at,
+                smooth(0.745, 0.921, pose.lift),
+                -0.19 - 0.19 * pose.wave,
+            )
         } else {
             return;
         };
@@ -395,6 +403,7 @@ impl Arm {
             Drawing::Fist => 0.13,
             _ => 0.09,
         };
+        let room = room * smooth(DOWN, 0.56, pose.lift);
         let t = progress.forearm;
         let aside = vec2(upper[0], upper[1]).turned(-room * 4.0 * t * (1.0 - t));
         let upper = [aside.x, aside.y, upper[2]];
@@ -495,12 +504,12 @@ fn swing(from: Way, to: Way, part: f32) -> (f32, f32) {
     // From straight down, it goes up on the inside.
     let start = if start > 0.0 { start - 2.0 * PI } else { start };
     // The wrist takes its time where the arc is the widest.
-    let part = part + 0.6 * part * (1.0 - part) * (0.5 - part);
+    let part = part + 0.48 * part * (1.0 - part) * (0.5 - part);
     let angle = mix(start, end, part);
     let arc = 4.0 * part * (1.0 - part);
     // A long way goes around the body instead of across it.
     let around = angle.sin().powi(2) * smooth(1.2, 2.8, end - start);
-    let front = arc / (0.45 + 0.55 * arc);
+    let front = arc / (0.55 + 0.45 * arc);
     let near = mix(mix(low, high, part), 0.68 + 0.125 * around, front);
     (angle, near)
 }

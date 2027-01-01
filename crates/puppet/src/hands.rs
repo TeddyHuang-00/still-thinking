@@ -8,7 +8,7 @@ use crate::{
     dial::{Dial, Dials, Drawing},
     layer::Clip,
     math::{Side, ramp, smooth, window},
-    reach::ArmPose,
+    reach::{ArmPose, DOWN},
     spring::Spring,
 };
 
@@ -33,15 +33,13 @@ pub struct Play {
     pub fade: Option<f32>,
 }
 
-/// A hand below this is out of sight.
-const DOWN: f32 = 0.06;
 /// How long it takes to put a hand down for another drawing
-const LOWERING: f32 = 0.57;
+const LOWERING: f32 = 0.74;
 /// How much of the time that it is up goes into the way there, and into the way
 /// back
-const EASE: f32 = 0.1;
+const EASE: f32 = 0.18;
 /// How long it takes to go down after that
-const RETURN: f32 = 0.69;
+const RETURN: f32 = 0.76;
 
 #[derive(Clone, Copy, Debug)]
 struct Lowering {
@@ -74,6 +72,24 @@ pub struct Hands {
     pub poses: [ArmPose; 2],
 }
 
+/// Ease the speed at both ends of a reach. In between, let the arm swing
+/// through the widest part of its arc without speeding up again.
+fn travel(time: f32, duration: f32) -> f32 {
+    // Each ramp takes this fraction of the trip. Integrating smoothstep
+    // over one ramp gives half as much distance as at full speed.
+    const RAMP: f32 = 0.18;
+    let t = (time / duration).clamp(0.0, 1.0);
+    let end = t.min(1.0 - t);
+    let distance = if end < RAMP {
+        let u = end / RAMP;
+        RAMP * u.powi(3) * (1.0 - 0.5 * u)
+    } else {
+        end - 0.5 * RAMP
+    };
+    let part = distance / (1.0 - RAMP);
+    if t < 0.5 { part } else { 1.0 - part }
+}
+
 impl HandArc {
     /// How much later it arrives, and how much earlier it leaves. Even a short
     /// gesture gets all the way up.
@@ -88,8 +104,8 @@ impl HandArc {
 
     /// How far it is up, from 0 to 1
     fn hold(&self, time: f32) -> f32 {
-        let leaves = self.until - self.ease();
-        window([0.0, self.arrival(), leaves, self.until + RETURN], time)
+        let left = self.until + RETURN - time;
+        travel(time, self.arrival()) * travel(left, RETURN + self.ease())
     }
 }
 
@@ -201,9 +217,9 @@ impl Hands {
             lowering.left -= seconds * self.tempo;
             // Two fists don't meet on the way: the second one goes first.
             let pair = smooth(0.2, 0.54, lowering.other);
-            let left = smooth(0.0, LOWERING - 0.08 * pair, lowering.left);
+            let left = travel(lowering.left, LOWERING - 0.08 * pair);
             lift = lowering.from * left;
-            follow = lowering.other * smooth(0.21, LOWERING, lowering.left);
+            follow = lowering.other * travel(lowering.left - 0.21, LOWERING - 0.21);
             across = self.across.at;
             // Finish the turn where the interruption caught it.
             sweep = self.sweep.at;
@@ -232,8 +248,7 @@ impl Hands {
             {
                 // The second hand is a little late, and relaxes first.
                 let ago = time - both.delay;
-                let up =
-                    smooth(0.0, 0.56, ago) * smooth(hand.until + 0.47, hand.until - 0.12, time);
+                let up = travel(ago, 0.65) * travel(hand.until + 0.58 - time, 0.7);
                 let drop = 0.75 * hand.drop * window([0.28, 0.54, 0.54, 0.84], ago);
                 follow = up * (both.up - drop);
             }

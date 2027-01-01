@@ -314,14 +314,70 @@ test.each([
   }
 })
 
+/** Follow a point on the open hand in distances between the eyes. */
+function palm(puppet: Puppet, id: HostId, down: number) {
+  const { size, tiles } = sheets[`./art/${id}/sheets.json`]!.host
+  const [left, top, width, height] = tiles.palm!
+  const u = left! + width! / 2
+  const v = top! + down * height!
+  const texture = new Float32Array(memory.buffer, puppet.texture, 2 * puppet.firstProp)
+  const vertices = new Float32Array(memory.buffer, puppet.vertices, 3 * puppet.firstProp)
+  for (let i = 0; i < puppet.firstProp; i++) {
+    if (vertices[3 * i + 2]! <= 0.9) continue
+    if (Math.abs(texture[2 * i]! * size[0]! - u) >= 0.5) continue
+    if (Math.abs(texture[2 * i + 1]! * size[1]! - v) >= 0.5) continue
+    const [x, y, apart] = puppet.eyes as unknown as [number, number, number]
+    return {
+      out: (actingOf(id).side * (vertices[3 * i]! - x)) / apart,
+      down: (vertices[3 * i + 1]! - y) / apart,
+    }
+  }
+  return undefined
+}
+
+test.each([
+  ['bunny', 'hello', 0],
+  ['noodle', 'buy', 0],
+  ['callie', 'hello', 45],
+] as const)('%s brings the hand up and down without a lurch', (id, cue, interrupt) => {
+  const puppet = wake(id)
+  puppet.speak('smile', cue, 'Good to see you.')
+  let last: ReturnType<typeof palm>
+  let speed: { x: number; y: number } | undefined
+  let seen = 0
+  try {
+    for (let frame = 1; frame <= 165; frame++) {
+      puppet.step(1 / 60)
+      if (frame === interrupt) puppet.speak('serious', 'think', 'Wait a minute.')
+      const wrist = palm(puppet, id, 0.75)
+      if (last && wrist) {
+        const x = wrist.out - last.out
+        const y = wrist.down - last.down
+        // The fastest wave covers about a quarter of the eye spacing per frame.
+        expect(Math.hypot(x, y), `speed at ${frame}`).toBeLessThan(0.28)
+        if (speed)
+          expect(Math.hypot(x - speed.x, y - speed.y), `acceleration at ${frame}`).toBeLessThan(
+            0.055,
+          )
+        speed = { x, y }
+        seen++
+      } else {
+        speed = undefined
+      }
+      last = wrist
+    }
+    expect(seen).toBeGreaterThan(interrupt ? 50 : 90)
+  } finally {
+    puppet.free()
+  }
+})
+
 test.each([
   ['claudia', 'back', 3.3],
   ['callie', 'hello', 3.3],
   ['woolly', 'back', 2.64],
 ] as const)('%s waves all the way to the fingertips', (id, cue, room) => {
-  const { side, tempo } = actingOf(id)
-  const { size, tiles } = sheets[`./art/${id}/sheets.json`]!.host
-  const [left, top, width, height] = tiles.palm!
+  const { tempo } = actingOf(id)
   const puppet = wake(id)
   const [x, y, apart] = puppet.eyes as unknown as [number, number, number]
   puppet.camera(x - room * apart, y - 3 * apart, x + room * apart, y + 6 * apart)
@@ -331,19 +387,7 @@ test.each([
   let frame = 0
   const at = (beat: number) => {
     for (; frame < Math.round((60 * beat) / tempo); frame++) puppet.step(1 / 60)
-    const texture = new Float32Array(memory.buffer, puppet.texture, 2 * puppet.firstProp)
-    const vertices = new Float32Array(memory.buffer, puppet.vertices, 3 * puppet.firstProp)
-    const out = (down: number) => {
-      const point = [...Array(puppet.firstProp).keys()].find(
-        (i) =>
-          vertices[3 * i + 2]! > 0.9 &&
-          Math.abs(texture[2 * i]! * size[0]! - left! - width! / 2) < 0.5 &&
-          Math.abs(texture[2 * i + 1]! * size[1]! - top! - down * height!) < 0.5,
-      )
-      expect(point).toBeDefined()
-      return (side * (vertices[3 * point!]! - x)) / apart
-    }
-    return { wrist: out(0.75), fingers: out(0.25) }
+    return { wrist: palm(puppet, id, 0.75)!.out, fingers: palm(puppet, id, 0.25)!.out }
   }
   const before = at(0.68)
   const outside = at(0.95)

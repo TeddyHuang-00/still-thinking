@@ -295,7 +295,7 @@ export const gestures: Record<string, Gesture> = {
     turn: { 0.33: -0.52, 0.59: 0.23, 0.83: -0.12, 1.11: 0 },
   }),
   adjust: raise('point', 'arch', {
-    there: 0.355,
+    there: 0.44,
     up: 0.948,
     until: 1.13,
     across: 0.475,
