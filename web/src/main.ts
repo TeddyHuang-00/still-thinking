@@ -27,10 +27,11 @@ function begin() {
   engine.start()
   sound.start()
   update.start()
+  const words = speech.start()
   // `?theme=` lets the tests run the game in any theme, even in one that isn't offered.
   const dressed = appearance.start(new URLSearchParams(location.search).get('theme'))
   // The theme has a say in the words.
-  Promise.all([dressed, speech.start()]).then(
+  Promise.all([dressed, words]).then(
     () => {
       mount(Root, { target: document.getElementById('app')! })
       document.getElementById('wait')?.remove()

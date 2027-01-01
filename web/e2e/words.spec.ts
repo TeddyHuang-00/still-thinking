@@ -4,6 +4,31 @@ import { busyGame, calm, loadSave, open, openMenu, reload, test } from './helper
 /** The last page, which has another name in plain words. Dialogs may hide it from readers. */
 const last = (page: Page) => page.locator('nav button').last()
 
+test('the CRT starts in Chinese without fetching a second set of dictionaries', async ({
+  page,
+}) => {
+  const dictionaries: string[] = []
+  page.on('request', (request) => {
+    const match = request.url().match(/\/assets\/(menu|later|shell)-[^/]+\.js$/)
+    if (match) dictionaries.push(match[1]!)
+  })
+  await open(page, '/zh/?theme=crt')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+  await expect(page.locator('main')).toContainText('扫雷')
+  expect(dictionaries.sort()).toEqual(['later', 'menu', 'shell'])
+})
+
+test('an unavailable starting language falls back to English throughout the theme', async ({
+  page,
+}) => {
+  await page.route(/\/assets\/de-[^/]+\.js$/, (route) => route.abort())
+  await open(page, '/de/?theme=terminal')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeVisible()
+  await openMenu(page, 'Look')
+  await expect(page.getByRole('radio', { name: 'Terminal', exact: true })).toBeChecked()
+})
+
 test('some themes do without the words of the trade, unless they are wanted', async ({ page }) => {
   await open(page, '/?theme=toybox')
   await loadSave(page, busyGame())

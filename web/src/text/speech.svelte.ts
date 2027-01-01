@@ -132,6 +132,7 @@ class Speech {
   readonly #needed = new Set<Part>(['text'])
   #active: Voice = { language: 'en', plain: false }
   #wanted = this.#active
+  #opening?: Promise<void>
   readonly #ready = new Set<Part>()
   failed = $state(false)
 
@@ -144,8 +145,19 @@ class Speech {
     const page = document.documentElement.lang
     const wanted = page === 'en' ? navigator.languages : [page]
     const language = best(chosen ? [chosen] : wanted)
-    // Without a connection, English has to do.
-    await this.#speak({ language }).catch(() => {})
+    // The starting theme registers its dictionaries in the same turn. Fetch
+    // them alongside the main text, all in the language the player chose.
+    this.#opening = Promise.resolve().then(async () => {
+      try {
+        await this.#speak({ language })
+      } catch {
+        // The built-in English text is still active. The theme can fetch its
+        // English dictionaries or fall back to the default look.
+        document.documentElement.lang = 'en'
+      }
+    })
+    await this.#opening
+    this.#opening = undefined
   }
 
   async choose(language: Language) {
@@ -162,13 +174,15 @@ class Speech {
 
   /** Goes on in plain words, or no longer. */
   async simplify(plain: boolean) {
+    if (this.#opening) await this.#opening
     if (plain !== this.#wanted.plain) await this.#speak({ plain })
   }
 
   /** Fetches the words of a part. */
   async need(part: Part) {
-    if (this.#ready.has(part)) return
     this.#needed.add(part)
+    if (this.#opening) await this.#opening
+    if (this.#ready.has(part)) return
     const voice = this.#active
     const put = await parts[part](voice)
     if (voice !== this.#active) return
