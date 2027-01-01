@@ -1,4 +1,7 @@
+import { prefersReducedMotion } from 'svelte/motion'
+import { isSparing } from '../sparing'
 import type { HostId } from './hosts'
+import type { Eyes } from './shots'
 
 /**
  * Finds the drawings of each host, which the build makes from those in `art`. To add one, give it
@@ -33,6 +36,14 @@ export const propsOf = pictures(
     import: 'default',
   }),
 )
+/** Take the same path for advance downloads and the actual performance. */
+export const usePortrait = () => prefersReducedMotion.current || isSparing()
+const eyes = import.meta.glob<Eyes>('./pictures/*/eyes.json', {
+  eager: true,
+  import: 'default',
+})
+export const eyesOf = (id: HostId) => eyes[`./pictures/${id}/eyes.json`]!
+
 /** For where nothing can move. */
 export const stillOf = pictures(
   import.meta.glob<string>('./pictures/*/still.avif', {

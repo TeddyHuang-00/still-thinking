@@ -3,9 +3,9 @@ import '../cosy/look.css'
 import './fonts.css'
 import './look.css'
 import './guests.css'
-import { atlasOf, facesOf } from '../../cast/art'
+import { facesOf } from '../../cast/art'
 import type { HostId } from '../../cast/hosts'
-import { program } from '../../cast/player'
+import { filesFor } from '../../cast/player'
 import { roomOf } from '../../cast/rooms'
 import { serifs } from '../book/letters'
 import { BODY } from '../cosy'
@@ -72,7 +72,7 @@ const novel: Theme = {
   files: (option) => {
     const id = option('host') as HostId
     const night = matchMedia('(prefers-color-scheme: dark)').matches
-    const all = [upright, italic, nunito, program, atlasOf(id), facesOf(id)]
+    const all = [upright, italic, nunito, ...filesFor(id), facesOf(id)]
     return [...all, roomOf(id, 'page', night)]
   },
   miniatures: () => import('./miniatures'),

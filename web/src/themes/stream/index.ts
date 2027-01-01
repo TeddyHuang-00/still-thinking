@@ -3,9 +3,9 @@ import './deck.css'
 import './fonts.css'
 import './look.css'
 import './guests.css'
-import { atlasOf, facesOf } from '../../cast/art'
+import { facesOf } from '../../cast/art'
 import type { HostId } from '../../cast/hosts'
-import { program } from '../../cast/player'
+import { filesFor } from '../../cast/player'
 import { roomOf } from '../../cast/rooms'
 import { letters } from '../cosy'
 import { palettesFor } from '../hosted/colours'
@@ -72,7 +72,7 @@ const stream: Theme = {
     const id = option('host') as HostId
     const night = matchMedia('(prefers-color-scheme: dark)').matches
     const shape = matchMedia(BROAD).matches ? 'room' : 'strip'
-    return [pop, rounded, bold, program, atlasOf(id), facesOf(id), roomOf(id, shape, night)]
+    return [pop, rounded, bold, ...filesFor(id), facesOf(id), roomOf(id, shape, night)]
   },
   miniatures: () => import('./miniatures'),
 }

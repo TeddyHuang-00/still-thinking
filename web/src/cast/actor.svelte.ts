@@ -1,7 +1,7 @@
 import { prefersReducedMotion } from 'svelte/motion'
 import { isSparing } from '../sparing'
 import { Album } from './album'
-import { atlasOf, fineAtlasOf, propsOf, stillOf } from './art'
+import { atlasOf, eyesOf, fineAtlasOf, propsOf, stillOf, usePortrait } from './art'
 import type { HostId } from './hosts'
 import { Pace } from './pace'
 import type { Cue, Face, Puppet } from './pkg/puppet'
@@ -33,7 +33,7 @@ const KEEPS = 7
 /** Somebody who is there and can act. */
 interface Cast {
   id: HostId
-  puppet: Puppet
+  puppet?: Puppet
   eyes: Eyes
   /** Without it, there is only one picture. */
   stage?: Stage
@@ -62,8 +62,8 @@ export interface Place {
 const LEAVES_AFTER = 250
 
 /** A picture whose decoding holds up nothing else */
-async function picture(url: string): Promise<ImageBitmap> {
-  const answer = await fetch(url)
+async function picture(url: string, signal?: AbortSignal): Promise<ImageBitmap> {
+  const answer = await fetch(url, { signal })
   if (!answer.ok) throw new Error(`${answer.status} for ${url}`)
   return createImageBitmap(await answer.blob(), { premultiplyAlpha: 'premultiply' })
 }
@@ -74,8 +74,6 @@ async function picture(url: string): Promise<ImageBitmap> {
  * can be drawn on by the graphics chip, and moving this one costs nothing.
  */
 class Actor {
-  /** Who is there. Somebody else may still be on the way. */
-  id = $state<HostId>()
   /** The line that is being spoken, and how much of it has been said. */
   line = $state('')
   said = $state('')
@@ -83,7 +81,7 @@ class Actor {
   #places: (Place & { element: HTMLElement })[] = []
   #album?: Album
   #cast?: Cast
-  #wanted?: HostId
+  #wanted?: { id: HostId; portrait: boolean; ready: Promise<void>; request: AbortController }
   #view?: View
   #pace = new Pace()
   #request?: number
@@ -122,40 +120,55 @@ class Actor {
   }
 
   /** Takes the place of whoever was there. */
-  async enter(id: HostId) {
-    if (id === this.#wanted) return
-    this.#wanted = id
+  enter(id: HostId) {
+    const portrait = usePortrait()
+    const last = this.#wanted
+    if (last?.id === id && last.portrait === portrait) return last.ready
+    last?.request.abort()
+    const request = new AbortController()
+    const ready = this.#appear(id, portrait, request.signal)
+    this.#wanted = { id, portrait, ready, request }
+    return ready
+  }
+
+  /** A failed download or unavailable WebGL leaves a portrait and the dialogue. */
+  async #prepare(cast: Cast, signal: AbortSignal) {
+    const { id } = cast
+    const [player, atlas] = await Promise.allSettled([wake(id), picture(atlasOf(id), signal)])
+    // Either half can arrive after the other failed or the player left.
+    if (signal.aborted || player.status === 'rejected' || atlas.status === 'rejected') {
+      if (player.status === 'fulfilled') player.value.puppet.free()
+      if (atlas.status === 'fulfilled') atlas.value.close()
+      return
+    }
+
+    const { puppet, memory } = player.value
+    cast.puppet = puppet
+    const canvas = document.createElement('canvas')
     try {
-      await this.#appear(id)
-    } catch (error) {
-      // The next wish may be the same one, once there is a connection.
-      if (id === this.#wanted) this.#wanted = undefined
-      throw error
+      cast.stage = new Stage(canvas, puppet, memory)
+      cast.stage.showHost(atlas.value)
+      cast.layer = canvas
+      this.#watch(cast, memory)
+    } catch {
+      atlas.value.close()
+      cast.stage?.leave()
+      cast.stage = undefined
     }
   }
 
-  async #appear(id: HostId) {
-    const [{ puppet, memory }, atlas] = await Promise.all([wake(id), picture(atlasOf(id))])
-    // The player may have asked for somebody else in the meantime.
-    if (id !== this.#wanted) return puppet.free()
-    const [x, y, apart] = puppet.eyes as unknown as [number, number, number]
-    const canvas = document.createElement('canvas')
-    const next: Cast = { id, puppet, eyes: { x, y, apart }, layer: canvas, pose: ['smile'] }
-    try {
-      next.stage = new Stage(canvas, puppet, memory)
-      next.stage.showHost(atlas)
-      this.#watch(next, memory)
-      void this.#furnish(next)
-    } catch {
-      this.#freeze(next)
-    }
+  async #appear(id: HostId, portrait: boolean, signal: AbortSignal) {
+    const next: Cast = { id, eyes: eyesOf(id), layer: new Image(), pose: ['smile'] }
+    if (!portrait) await this.#prepare(next, signal)
+    if (signal.aborted) return this.#dismiss(next)
+    if (!next.stage) this.#freeze(next)
     const before = this.#cast
     this.#cast = next
-    this.id = id
+    if (next.stage) void this.#furnish(next)
     this.line = this.said = ''
     if (before) this.#dismiss(before)
     this.#fit(!!before)
-    if (before && !this.#still) {
+    if (before && next.stage && !this.#still) {
       const from = { translate: '0 24%', opacity: 0 }
       next.layer.animate([from, {}], { duration: 420, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' })
     }
@@ -167,7 +180,8 @@ class Actor {
     const url = propsOf(cast.id)
     if (!url) return
     const props = await picture(url).catch(() => undefined)
-    if (props && cast === this.#cast) cast.stage?.showProps(props)
+    if (cast !== this.#cast || !cast.stage) props?.close()
+    else if (props) cast.stage.showProps(props)
   }
 
   /** Fetches the large drawings, once somebody is so large on the page that it makes a difference. */
@@ -178,14 +192,14 @@ class Actor {
     const atlas = await picture(fineAtlasOf(cast.id)).catch(() => undefined)
     // Without a connection, the usual ones have to do until the next time.
     if (!atlas) cast.fine = false
-    if (!atlas || cast !== this.#cast || stage !== cast.stage) return
+    if (!atlas || cast !== this.#cast || stage !== cast.stage) return atlas?.close()
     stage.showHost(atlas, FINE.times)
     this.#draw(true)
   }
 
   /** A graphics chip may forget everything, for example while a laptop sleeps. */
   #watch(cast: Cast, memory: WebAssembly.Memory) {
-    const canvas = cast.stage!.canvas
+    const { canvas, puppet } = cast.stage!
     canvas.addEventListener('webglcontextlost', (event) => {
       event.preventDefault()
       if (cast !== this.#cast) return
@@ -194,9 +208,15 @@ class Actor {
     })
     canvas.addEventListener('webglcontextrestored', async () => {
       const atlas = await picture(atlasOf(cast.id)).catch(() => undefined)
-      if (!atlas || cast !== this.#cast) return
-      cast.stage = new Stage(canvas, cast.puppet, memory)
-      cast.stage.showHost(atlas)
+      if (!atlas || cast !== this.#cast) return atlas?.close()
+      try {
+        cast.stage = new Stage(canvas, puppet, memory)
+        cast.stage.showHost(atlas)
+      } catch {
+        atlas.close()
+        cast.stage = undefined
+        return
+      }
       cast.fine = false
       cast.layer = canvas
       this.#fit()
@@ -206,7 +226,7 @@ class Actor {
 
   /** Shows a picture of somebody who can't move. */
   #freeze(cast: Cast) {
-    const image = new Image()
+    const image = cast.layer instanceof HTMLImageElement ? cast.layer : new Image()
     image.alt = ''
     image.src = stillOf(cast.id)
     cast.layer = image
@@ -225,15 +245,20 @@ class Actor {
 
   #dismiss({ stage, puppet }: Cast) {
     stage?.leave()
-    puppet.free()
+    puppet?.free()
   }
 
   /** Makes a face and a gesture, and says something, or nothing. Returns how long that takes. */
   act(face: Face, cue: Cue, line = ''): number {
     const cast = this.#cast
-    const seconds = cast ? lasts(line) : 0
+    if (!cast?.puppet) {
+      if (line) this.line = this.said = line
+      // Leave an instant line on screen long enough to read it.
+      return line ? Math.max(2, Array.from(line).length / 14) : 0
+    }
+    const seconds = lasts(line)
     // A face alone would end what is being said.
-    if (!cast || (!line && this.speaks)) return seconds
+    if (!line && this.speaks) return seconds
     // Whoever wants to have less going on, or can't see it, gets all of the words at once.
     const told = this.#goes(cast) && !prefersReducedMotion.current
     if (line) {
@@ -264,7 +289,7 @@ class Actor {
     const [before, how] = cast.pose
     if (face === before && cue === how) return
     cast.pose = [face, cue]
-    cast.puppet.pose(face, cue)
+    cast.puppet?.pose(face, cue)
     this.#draw(true)
   }
 
@@ -320,7 +345,7 @@ class Actor {
     const follow = (event: PointerEvent) => (this.#pointer = event)
     addEventListener('pointermove', follow, options)
     addEventListener('pointerdown', follow, options)
-    document.addEventListener('pointerleave', () => this.#cast?.puppet.look(0, 0, 1), options)
+    document.addEventListener('pointerleave', () => this.#cast?.puppet?.look(0, 0, 1), options)
     document.addEventListener('visibilitychange', () => this.#start(), options)
   }
 
@@ -334,9 +359,9 @@ class Actor {
     this.#request = undefined
     clearTimeout(this.#rest)
     if (this.#cast) this.#dismiss(this.#cast)
+    this.#wanted?.request.abort()
     this.#cast = this.#wanted = this.#root = this.#view = this.#album = undefined
     this.#seen = false
-    this.id = undefined
     this.line = this.said = ''
   }
 
@@ -353,14 +378,15 @@ class Actor {
     const ratio = Math.min(dense * Math.sqrt(share), Math.sqrt((all * share) / (width * height)))
     const [w, h] = [Math.round(width * ratio), Math.round(height * ratio)]
     cast.stage.resize(w, h)
-    const view = framing(cast.eyes, place.shot(), w, h, cast.puppet.foot)
+    const { puppet } = cast.stage
+    const view = framing(cast.eyes, place.shot(), w, h, puppet.foot)
     this.#view = view
     const [left, top] = [-view.x / view.scale, -view.y / view.scale]
-    cast.puppet.camera(left, top, left + w / view.scale, top + h / view.scale)
+    puppet.camera(left, top, left + w / view.scale, top + h / view.scale)
     for (const [name, [x, y]] of Object.entries(place.things?.(cast.id, w / h) ?? {})) {
-      cast.puppet.place(name, (x * w - view.x) / view.scale, (y * h - view.y) / view.scale)
+      puppet.place(name, (x * w - view.x) / view.scale, (y * h - view.y) / view.scale)
     }
-    if (this.#still) cast.puppet.pose(...cast.pose)
+    if (this.#still) puppet.pose(...cast.pose)
     this.#draw(fades)
     if (view.scale > FINE.from) void this.#refine(cast)
   }
@@ -378,7 +404,7 @@ class Actor {
 
   /** Whether somebody can go on with anything. Words need no drawing. */
   #goes(cast = this.#cast) {
-    return this.#shown && !!cast && (this.#still || !!cast.stage)
+    return this.#shown && !!cast?.puppet && (this.#still || !!cast.stage)
   }
 
   /** Whether there is something to do in every frame. */
@@ -401,7 +427,7 @@ class Actor {
       return
     }
     this.#request = requestAnimationFrame(this.#tick)
-    const { puppet } = this.#cast!
+    const puppet = this.#cast!.puppet!
     if (this.#still) {
       puppet.talk(Math.max(0, now - this.#before) / 1000)
       this.#before = now
@@ -431,11 +457,13 @@ class Actor {
     const [event, view] = [this.#pointer, this.#view]
     this.#pointer = undefined
     if (!event || !view) return
-    const { puppet, eyes, stage } = this.#cast!
+    const { eyes, stage } = this.#cast!
+    if (!stage) return
+    const { puppet } = stage
     const box = this.#root!.getBoundingClientRect()
     // A window that closes has no size any more, and nobody could look away from nowhere again.
     if (!box.width) return
-    const scale = (stage?.canvas.width ?? 0) / box.width / view.scale
+    const scale = stage.canvas.width / box.width / view.scale
     if (!scale) return
     const x = (event.clientX - box.left) * scale - view.x / view.scale - eyes.x
     const y = (event.clientY - box.top) * scale - view.y / view.scale - eyes.y

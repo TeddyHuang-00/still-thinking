@@ -23,13 +23,13 @@ class Host {
   readonly onmoment = new Set<(what: Happening) => void>()
   #manners = new Manners()
   #bags = new Map<Moment, Bag<Line>>()
-  #wanted?: string
+  #wanted?: object
   /** What to begin with instead, once somebody is there. */
   #first?: Moment
 
   /** Hands over to somebody, or to the same one in another language. */
   async take(id: HostId, language: Language, opening: Moment = 'hello') {
-    const wish = (this.#wanted = `${id} ${language}`)
+    const wish = (this.#wanted = {})
     const [lines] = await Promise.all([linesOf(id, language), actor.enter(id)])
     if (wish !== this.#wanted) return
     this.#bags = new Map(

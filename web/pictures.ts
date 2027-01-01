@@ -8,6 +8,7 @@ import { readFile } from 'node:fs/promises'
 import { availableParallelism } from 'node:os'
 import { basename, dirname } from 'node:path'
 import sharp from 'sharp'
+import type { Rig } from './src/cast/pkg/puppet'
 import { at, making, Store, versionOf, web, write } from './making.ts'
 
 /** Lines keep their colours, unlike in WebP. More effort takes much longer and saves little. */
@@ -26,7 +27,7 @@ const copies: Record<string, Record<string, number>> = {
  */
 const blurs: Record<string, number> = { room: 2, strip: 2, page: 1.6 }
 
-const inputs = () => globSync('src/cast/art/*/*.avif', { cwd: web }).sort()
+const inputs = () => globSync('src/cast/art/*/{*.avif,rig.json}', { cwd: web }).sort()
 const store = new Store('pictures', 'avif')
 
 async function shrink(source: Buffer, share: number, blur?: number): Promise<Buffer> {
@@ -43,6 +44,21 @@ async function shrink(source: Buffer, share: number, blur?: number): Promise<Buf
 async function copy(path: string) {
   const [host, name] = [basename(dirname(path)), basename(path, '.avif')]
   const source = await readFile(at(path))
+  if (name === 'rig.json') {
+    // A still portrait needs only these three numbers to fit the same camera shot.
+    const {
+      eyes: [
+        {
+          at: [left, y1],
+        },
+        {
+          at: [right, y2],
+        },
+      ],
+    } = JSON.parse(source.toString()) as Rig
+    const eyes = { x: (left + right) / 2, y: (y1 + y2) / 2, apart: right - left }
+    return write(`src/cast/pictures/${host}/eyes.json`, JSON.stringify(eyes))
+  }
   const hash = createHash('sha256').update(source).digest('hex')
   const blur = blurs[name.split('-')[0]!]
   for (const [file, share] of Object.entries(copies[name] ?? { [name]: 1 })) {

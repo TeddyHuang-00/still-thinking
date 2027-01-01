@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import sharp from 'sharp'
 import { beforeAll, describe, expect, test } from 'vitest'
+import { eyesOf } from './art'
 import { expressions, faces } from './faces'
 import { gestures } from './gestures'
 import { hostIds, type HostId } from './hosts'
@@ -65,6 +66,14 @@ const propsOf = ({ props = [], idles, win }: Acting): Prop[] => [
 ]
 
 describe.each(hostIds)('%s', (id) => {
+  test('the portrait and the puppet share the same camera framing', () => {
+    const puppet = wake(id)
+    const { x, y, apart } = eyesOf(id)
+    const eyes = puppet.eyes
+    puppet.free()
+    for (const [i, coordinate] of [x, y, apart].entries()) expect(eyes[i]).toBeCloseTo(coordinate)
+  })
+
   test('makes every face, and has a gesture for each occasion', () => {
     const puppet = wake(id)
     const cues = Object.keys(actingOf(id).cues) as Cue[]

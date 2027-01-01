@@ -1,3 +1,4 @@
+import { atlasOf, stillOf, usePortrait } from './art'
 import { expressions } from './faces'
 import { gestures } from './gestures'
 import type { HostId } from './hosts'
@@ -9,7 +10,7 @@ const sheets = import.meta.glob<Sheets>('./art/*/sheets.json', { import: 'defaul
 const actings = import.meta.glob<Acting>('./acting/*.ts', { import: 'default' })
 
 /** The program that moves everybody. It is only fetched once somebody is there. */
-export const program = wasm
+export const filesFor = (id: HostId) => (usePortrait() ? [stillOf(id)] : [wasm, atlasOf(id)])
 
 let memory: Promise<WebAssembly.Memory> | undefined
 const start = async () => (await init({ module_or_path: wasm })).memory
