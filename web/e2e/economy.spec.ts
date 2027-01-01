@@ -12,6 +12,7 @@ import {
   pack,
   pass,
   reload,
+  still,
   stock,
   test,
   unpack,
@@ -112,6 +113,29 @@ test('agents play real boards and earn while time passes', async ({ page }) => {
   await expect(stock(page, 'alloy')).not.toHaveText('0')
 })
 
+test('offscreen agents earn without repainting and catch up when scrolled back', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 568 })
+  await open(page, '/', { save: busyGame({ stock: { alloy: 0 } }) })
+  const board = page.locator('canvas').first()
+  const picture = () => board.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())
+  await board.scrollIntoViewIfNeeded()
+  await expect
+    .poll(() => board.evaluate((canvas: HTMLCanvasElement) => canvas.width === canvas.height))
+    .toBe(true)
+  await still(page)
+  const first = await picture()
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await still(page)
+  await expect(board).not.toBeInViewport()
+  await pass(page, 10)
+  await expect(stock(page, 'alloy')).not.toHaveText('0')
+  expect((await picture()) === first).toBe(true)
+  await board.scrollIntoViewIfNeeded()
+  await expect.poll(async () => (await picture()) !== first).toBe(true)
+})
+
 test('the boards of agents stay square at any size', async ({ page }) => {
   await open(page)
   // A canvas starts out 300 pixels wide, so one of that size looks as if it had been set up.
@@ -124,6 +148,9 @@ test('the boards of agents stay square at any size', async ({ page }) => {
       .first()
       .evaluate((canvas: HTMLCanvasElement) => [canvas.width, canvas.height])
   await expect.poll(pixels).toEqual([300, 300])
+  // No worker tick is needed to follow a new size.
+  await page.addStyleTag({ content: `canvas { width: ${width / 2}px !important }` })
+  await expect.poll(pixels).toEqual([150, 150])
 })
 
 test.describe('on a real clock', () => {

@@ -1,9 +1,11 @@
+import { devicePixelRatio } from 'svelte/reactivity/window'
 import type { GameId } from '../engine/protocol'
 import { appearance } from '../themes/appearance.svelte'
 import type { Miniaturist } from './miniature'
 
 /** Draws small boards of any game the way the theme does, once it is ready for that. */
 export class Artist {
+  #near = $state(false)
   #paint =
     $state.raw<
       (game: GameId, board: unknown, canvas: HTMLCanvasElement, size: number, at: number) => void
@@ -11,7 +13,18 @@ export class Artist {
 
   /** Looks up the colours of the theme in some place. */
   readonly follow = (place: HTMLElement) => {
+    // Load just before the row comes into view. Keep its artwork between visits.
+    let needed = $state(false)
+    const sight = new IntersectionObserver(
+      (entries) => {
+        this.#near = entries.at(-1)!.isIntersecting
+        if (this.#near) needed = true
+      },
+      { rootMargin: '160px' },
+    )
+    sight.observe(place)
     $effect(() => {
+      if (!needed) return
       const theme = appearance.theme!
       void appearance.signature
       let late = false
@@ -38,17 +51,29 @@ export class Artist {
         })
         // Without a connection, there is nothing to see.
         .catch(() => {})
-      return () => (late = true)
+      return () => {
+        late = true
+        this.#paint = undefined
+      }
     })
+    return () => {
+      sight.disconnect()
+      this.#near = false
+    }
   }
 
   /** Keeps a canvas up to date. `at` is the number of the bot, for boards that don't all look
    * the same. */
   draws = (game: GameId, at: number, board: () => unknown) => (canvas: HTMLCanvasElement) => {
+    let width = $state(0)
+    const sizes = new ResizeObserver(([entry]) => (width = entry!.contentRect.width))
+    sizes.observe(canvas)
     $effect(() => {
+      if (!this.#near || !this.#paint || !width) return
       const now = board()
-      const size = Math.round(canvas.clientWidth * devicePixelRatio)
-      if (now && size > 0) this.#paint?.(game, now, canvas, size, at)
+      const size = Math.round(width * (devicePixelRatio.current ?? 1))
+      if (now && size > 0) this.#paint(game, now, canvas, size, at)
     })
+    return () => sizes.disconnect()
   }
 }
