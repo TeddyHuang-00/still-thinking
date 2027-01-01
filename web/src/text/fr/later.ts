@@ -401,7 +401,7 @@ const words: Later = {
   life: {
     empty: 'Rien ne vit ici, à part ce que tu y mets.',
     left: (cells) =>
-      cells === 1 ? 'Encore 1 cellule à placer' : `Encore ${cells} cellules à placer`,
+      `Tu peux démarrer ou ajouter encore ${cells} cellule${cells === 1 ? '' : 's'}.`,
     ready: 'Tout est placé. Laisse-les vivre !',
     running: (step, of, alive) => `Étape ${step} sur ${of}, ${alive} en vie`,
     over: (alive, steps) =>
@@ -412,6 +412,8 @@ const words: Later = {
     clear: 'Vider',
     again: 'L’équipe actuelle',
     hire: 'Embaucher celles-ci',
+    hired: 'Au boulot !',
+    noCrew: 'Aucune survivante',
     cell: (game) => `cellule de ${game}`,
     empties: 'vide',
     colours: 'Couleur de la prochaine cellule',
@@ -428,7 +430,7 @@ const words: Later = {
     }),
     hand: (percent) => ({
       label: `Une survivante : +${times(percent)} %`,
-      about: `Pour chaque cellule en vie à la fin, les agents de son jeu gagnent ${times(percent)} % de plus. Le plus grand groupe à ce jour reste au travail.`,
+      about: `Chaque cellule au travail fait gagner ${times(percent)} % de plus aux agents de son jeu. Une équipe de taille égale ou supérieure prend automatiquement la relève. Tu peux aussi embaucher une équipe plus petite.`,
     }),
     work: 'Au travail',
     nobody: 'Personne pour l’instant.',
@@ -788,18 +790,28 @@ const words: Later = {
     },
     life: {
       cards: [
-        'Place quelques cellules. Chacune a la couleur d’un jeu.',
-        'Avec deux ou trois voisines, une cellule survit. Avec moins, elle meurt d’ennui ; avec plus, elle étouffe. Avec trois tout juste, une case vide prend vie.',
-        'Celles qui vivent encore après 100 étapes vont travailler et aident les agents de leur jeu.',
+        'Une cellule suffit pour démarrer. Sélectionne-la à nouveau avec la même couleur pour l’enlever, ou avec une autre pour la repeindre.',
+        'Avec deux ou trois voisines, une cellule survit. Avec moins, elle meurt d’ennui. Avec plus, elle étouffe. Avec trois voisines pile, une case vide prend vie.',
+        'Après 100 étapes, les survivantes peuvent aider les agents de leur jeu. Si elles sont au moins aussi nombreuses que l’équipe en poste, elles sont embauchées sans entretien !',
       ],
-      mouse: [['Clic', 'placer ou enlever une cellule']],
+      mouse: [
+        ['Clic', 'poser, recolorer ou enlever une cellule. En cours de partie, revenir au départ'],
+      ],
       keys: [
         ['←↑↓→', 'se déplacer'],
         ['digits', 'choisir une couleur'],
-        ['Entrée', 'placer une cellule'],
+        [
+          'Entrée',
+          'poser, recolorer ou enlever une cellule. En cours de partie, revenir au départ',
+        ],
         ['S', 'laisser vivre, ou arrêter'],
       ],
-      touch: [['Toucher', 'placer ou enlever une cellule']],
+      touch: [
+        [
+          'Toucher',
+          'poser, recolorer ou enlever une cellule. En cours de partie, revenir au départ',
+        ],
+      ],
     },
   },
 }

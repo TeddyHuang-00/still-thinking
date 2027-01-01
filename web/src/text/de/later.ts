@@ -384,7 +384,8 @@ const words: Later = {
   },
   life: {
     empty: 'Hier lebt nichts, was du nicht hinsetzt.',
-    left: (cells) => (cells === 1 ? 'Noch 1 Zelle zu setzen' : `Noch ${cells} Zellen zu setzen`),
+    left: (cells) =>
+      `Jetzt starten oder noch ${cells} ${cells === 1 ? 'Zelle setzen' : 'Zellen setzen'}.`,
     ready: 'Alle gesetzt. Lass sie leben!',
     running: (step, of, alive) => `Schritt ${step} von ${of}, ${alive} am Leben`,
     over: (alive, steps) =>
@@ -395,6 +396,8 @@ const words: Later = {
     clear: 'Leeren',
     again: 'Aktuelle Truppe',
     hire: 'Lieber diese einstellen',
+    hired: 'Im Dienst!',
+    noCrew: 'Keine Überlebenden',
     cell: (game) => `Zelle von ${game}`,
     empties: 'leer',
     colours: 'Farbe der nächsten Zelle',
@@ -410,7 +413,7 @@ const words: Later = {
     }),
     hand: (percent) => ({
       label: `Pro Überlebender: +${times(percent)}\u00a0%`,
-      about: `Für jede Zelle, die am Ende lebt, verdienen die Agenten ihres Spiels ${times(percent)}\u00a0% mehr. Die bisher größte Truppe bleibt bei der Arbeit.`,
+      about: `Für jede arbeitende Zelle verdienen die Agenten ihres Spiels ${times(percent)} % mehr. Eine gleich große oder größere Truppe übernimmt automatisch. Eine kleinere kannst du selbst einstellen.`,
     }),
     work: 'Bei der Arbeit',
     nobody: 'Noch niemand.',
@@ -761,18 +764,22 @@ const words: Later = {
     },
     life: {
       cards: [
-        'Setz ein paar Zellen. Jede hat die Farbe eines Spiels.',
-        'Mit zwei oder drei Nachbarn lebt eine Zelle weiter. Mit weniger geht sie ein, mit mehr wird es ihr zu eng. Mit genau drei entsteht auf einem leeren Platz eine neue.',
-        'Wer nach 100 Schritten noch lebt, geht zur Arbeit und hilft den Agenten seines Spiels.',
+        'Eine Zelle reicht zum Starten. Wähle sie mit derselben Farbe erneut aus, um sie zu entfernen. Mit einer anderen färbst du sie um.',
+        'Eine Zelle braucht zwei oder drei Nachbarn. Sonst stirbt sie an Einsamkeit oder Platzmangel. Auf einem leeren Feld mit genau drei Nachbarn entsteht neues Leben.',
+        'Wer 100 Schritte überlebt, kann den Agenten seines Spiels helfen. Ist die neue Truppe mindestens so groß wie die alte, spart sie sich das Vorstellungsgespräch und legt gleich los.',
       ],
-      mouse: [['Klick', 'eine Zelle setzen oder wegnehmen']],
+      mouse: [
+        ['Klick', 'Zelle setzen, umfärben oder entfernen. Im laufenden Spiel zurück zum Anfang'],
+      ],
       keys: [
         ['←↑↓→', 'bewegen'],
         ['digits', 'eine Farbe wählen'],
-        ['Enter', 'eine Zelle setzen'],
+        ['Enter', 'Zelle setzen, umfärben oder entfernen. Im laufenden Spiel zurück zum Anfang'],
         ['S', 'leben lassen oder anhalten'],
       ],
-      touch: [['Tippen', 'eine Zelle setzen oder wegnehmen']],
+      touch: [
+        ['Tippen', 'Zelle setzen, umfärben oder entfernen. Im laufenden Spiel zurück zum Anfang'],
+      ],
     },
   },
 }

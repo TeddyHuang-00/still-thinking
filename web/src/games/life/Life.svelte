@@ -99,7 +99,10 @@
         disabled={alive === 0 || (over ? same : !placing)}
         onclick={() => play(over ? 'hire' : 'clear')}
       >
-        <Either labels={[words.clear, words.hire]} at={over ? 1 : 0} />
+        <Either
+          labels={[words.clear, words.hire, words.hired, words.noCrew]}
+          at={!over ? 0 : alive === 0 ? 3 : same ? 2 : 1}
+        />
       </Button>
       {#if engine.level('lifeMemory') > 0}
         <Button

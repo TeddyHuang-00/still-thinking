@@ -389,7 +389,7 @@ const words: Later = {
   life: {
     empty: 'Aquí no vive nada que no pongas tú.',
     left: (cells) =>
-      cells === 1 ? 'Puedes poner 1 célula más' : `Puedes poner ${cells} células más`,
+      `Ya puedes empezar o añadir ${cells} ${cells === 1 ? 'célula' : 'células'} más.`,
     ready: 'Ya están todas. ¡A vivir!',
     running: (step, of, alive) => `Paso ${step} de ${of}, ${alive} vivas`,
     over: (alive, steps) =>
@@ -400,6 +400,8 @@ const words: Later = {
     clear: 'Vaciar',
     again: 'El turno actual',
     hire: 'Contratar a estas',
+    hired: '¡A trabajar!',
+    noCrew: 'Sin supervivientes',
     cell: (game) => `célula de ${game}`,
     empties: 'vacía',
     colours: 'Color de la próxima célula',
@@ -415,7 +417,7 @@ const words: Later = {
     }),
     hand: (percent) => ({
       label: `Una superviviente: +${times(percent)}%`,
-      about: `Por cada célula viva al final, los agentes de su juego ganan un ${times(percent)}% más. El grupo más grande hasta ahora sigue trabajando.`,
+      about: `Cada célula en activo hace que los agentes de su juego ganen un ${times(percent)}% más. Si sobreviven tantas como las que trabajan o más, toman el relevo. Si son menos, tú decides.`,
     }),
     work: 'Trabajando',
     nobody: 'Nadie todavía.',
@@ -774,18 +776,18 @@ const words: Later = {
     },
     life: {
       cards: [
-        'Coloca unas pocas células. Cada una tiene el color de un juego.',
-        'Con dos o tres vecinas, una célula sigue viva. Con menos se muere de pena; con más, de agobio. Con tres justas, en una casilla vacía nace otra.',
-        'Las que sigan vivas tras 100 pasos van a trabajar y ayudan a los agentes de su juego.',
+        'Basta una célula para empezar. Vuelve a elegir la misma casilla con el mismo color para quitarla o con otro para cambiarle el color.',
+        'Con dos o tres vecinas, una célula vive. Con menos, muere de aburrimiento. Con más, de agobio. Con justo tres, una casilla vacía cobra vida.',
+        'Tras 100 pasos, las supervivientes pueden ayudar a los agentes de su juego. Si igualan o superan al equipo actual en número, ¡contratadas sin entrevista!',
       ],
-      mouse: [['Clic', 'poner o quitar una célula']],
+      mouse: [['Clic', 'poner, cambiar de color o quitar. En marcha, volver al inicio']],
       keys: [
         ['←↑↓→', 'moverse'],
         ['digits', 'elegir un color'],
-        ['Intro', 'poner una célula'],
+        ['Intro', 'poner, cambiar de color o quitar. En marcha, volver al inicio'],
         ['S', 'dejarlas vivir o parar'],
       ],
-      touch: [['Tocar', 'poner o quitar una célula']],
+      touch: [['Tocar', 'poner, cambiar de color o quitar. En marcha, volver al inicio']],
     },
   },
 }

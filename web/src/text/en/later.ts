@@ -370,8 +370,7 @@ const words = {
   },
   life: {
     empty: 'Nothing lives here unless you put it there.',
-    left: (cells: number) =>
-      cells === 1 ? '1 more cell to place' : `${cells} more cells to place`,
+    left: (cells: number) => `Start now or add ${cells} more ${cells === 1 ? 'cell' : 'cells'}.`,
     ready: 'All of them placed. Let them live!',
     running: (step: number, of: number, alive: number) => `Step ${step} of ${of}, ${alive} alive`,
     over: (alive: number, steps: number) =>
@@ -382,6 +381,8 @@ const words = {
     clear: 'Clear',
     again: 'Current crew',
     hire: 'Hire these instead',
+    hired: 'On the job!',
+    noCrew: 'No survivors',
     cell: (game: string) => `a cell of ${game}`,
     empties: 'empty',
     colours: 'Colour of the next cell',
@@ -397,7 +398,7 @@ const words = {
     }),
     hand: (percent: number) => ({
       label: `A survivor: +${times(percent)}%`,
-      about: `For each cell that is alive in the end, the agents of its game earn ${times(percent)}% more. The largest crew so far stays at work.`,
+      about: `Each cell at work boosts its game’s agent earnings by ${times(percent)}%. A crew at least as big as the current one takes over automatically. You can hire a smaller crew yourself.`,
     }),
     work: 'At work',
     nobody: 'Nobody yet.',
@@ -747,18 +748,18 @@ const words = {
     },
     life: {
       cards: [
-        'Place a few cells. Each has the colour of a game.',
-        'With two or three neighbours, a cell lives on. Fewer, and it dies of boredom. More, and it’s the crowd. With exactly three, an empty square comes to life.',
-        'Whoever is alive after 100 steps goes to work, and helps the agents of its game.',
+        'Start with one or more cells. Use the same colour again to remove a cell, or another to repaint it.',
+        'A cell survives with two or three neighbours. Any fewer and it dies of boredom. Any more and it suffocates. Exactly three bring an empty square to life.',
+        'After 100 steps, survivors can boost their games’ agents. Match or beat the crew at work and they’re hired on the spot.',
       ],
-      mouse: [['Click', 'place a cell, or take it away']],
+      mouse: [['Click', 'place, recolour or remove a cell. During a run, return to the start']],
       keys: [
         ['←↑↓→', 'move'],
         ['digits', 'pick a colour'],
-        ['Enter', 'place a cell'],
+        ['Enter', 'place, recolour or remove a cell. During a run, return to the start'],
         ['S', 'let them live, or stop'],
       ],
-      touch: [['Tap', 'place a cell, or take it away']],
+      touch: [['Tap', 'place, recolour or remove a cell. During a run, return to the start']],
     },
   } satisfies Record<Exclude<Play, 'mines'>, HowTo>,
 }

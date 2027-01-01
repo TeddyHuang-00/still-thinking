@@ -74,10 +74,11 @@ test('whoever is alive in the end goes to work', async ({ page }) => {
   await colour(page, 'Hanoi').click()
   await cell(page, at(7, 6)).click()
   await cell(page, at(7, 7)).click()
-  await expect(status(page)).toHaveText('1 more cell to place')
+  await expect(status(page)).toHaveText('Start now or add 1 more cell.')
   await expect(cell(page, at(7, 7))).toHaveAccessibleName('Row 8, column 8, a cell of Hanoi')
   await button(page, 'Let them live').click()
   await passUntil(page, page.getByText('4 alive after 100 steps'))
+  await expect(button(page, 'On the job!')).toBeDisabled()
   const mines = crew(page).getByRole('listitem').filter({ hasText: 'Minesweeper' })
   await expect(mines).toContainText('2 cells')
   await expect(mines).toContainText('+4%')
@@ -141,7 +142,7 @@ test('fewer survivors have to be hired by hand', async ({ page }) => {
   await expect(crew(page).getByRole('listitem')).toContainText('Snake')
   await button(page, 'Hire these instead').click()
   await expect(crew(page).getByRole('listitem')).toContainText('Minesweeper')
-  await expect(button(page, 'Hire these instead')).toBeDisabled()
+  await expect(button(page, 'On the job!')).toBeDisabled()
   await expect(crew(page)).toContainText('Most that ever lived: 20')
 })
 
@@ -199,7 +200,7 @@ test('everything works with keys', async ({ page }) => {
   await page.keyboard.press('s')
   await expect(status(page)).toHaveText('Step 0 of 100, 3 alive')
   await page.keyboard.press('s')
-  await expect(status(page)).toHaveText('2 more cells to place')
+  await expect(status(page)).toHaveText('Start now or add 2 more cells.')
 })
 
 test('cells can be typed', async ({ page }) => {
@@ -229,6 +230,7 @@ test('cells can be typed', async ({ page }) => {
   await type('plant f6')
   await type('grow')
   await passUntil(page, page.getByText('Nobody made it.'))
+  await expect(button(page, 'No survivors')).toBeDisabled()
   await type('hire')
   await expect(page.getByRole('log')).toContainText('Nobody made it.')
   await expect(crew(page).getByRole('listitem')).toHaveCount(2)
