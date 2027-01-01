@@ -346,7 +346,7 @@ const stamps: Record<Feat, Stamp> = {
   forcePush: {
     face: '-f',
     name: 'フォースプッシュ',
-    how: '矢印を力ずくで飛ばす。',
+    how: '進路をふさがれた矢印を強引に飛ばす。',
     quip: '誰かの作業がじゃまだった。',
   },
   comingTogether: {

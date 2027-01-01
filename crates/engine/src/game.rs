@@ -816,8 +816,7 @@ impl Game {
         }
         let tools = self.arrows_tools();
         let played = self.arrows.play(action, tools, &mut self.rng)?;
-        let forced = matches!(action, arrows::ArrowsMove::Force { .. });
-        self.achieve(Feat::ForcePush, forced);
+        self.achieve(Feat::ForcePush, played.forced);
         if by_hand {
             self.moved(GameId::Arrows);
         }

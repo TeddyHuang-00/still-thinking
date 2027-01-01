@@ -330,6 +330,29 @@ mod tests {
     }
 
     #[test]
+    fn force_push_needs_an_arrow_that_was_actually_blocked() {
+        use crate::arrows::ArrowsMove;
+
+        let mut game = rich();
+        for free in [true, false] {
+            let desk = game.view().arrows.unwrap();
+            let cell = desk
+                .arrows
+                .iter()
+                .find(|arrow| !arrow.gone && arrow.free == Some(free))
+                .unwrap()
+                .cells[0];
+            game.act(Action::Arrows(ArrowsMove::Force { cell }))
+                .unwrap();
+            assert_eq!(game.feats.has(Feat::ForcePush), !free);
+            assert_eq!(
+                game.view().arrows.unwrap().force,
+                desk.force - u8::from(!free)
+            );
+        }
+    }
+
+    #[test]
     fn a_mine_brings_the_stamp_for_it() {
         let mut game = Game::new(1);
         let dig = |cell| Action::Mines(MinesMove::Dig { cell });

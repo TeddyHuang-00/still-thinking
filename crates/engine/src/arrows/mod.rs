@@ -195,6 +195,8 @@ pub struct Desk {
 pub struct Played {
     /// Before any upgrade.
     pub signals: f64,
+    /// Only a blocked arrow actually spends an override.
+    pub forced: bool,
     /// Whether the move finished the board.
     pub won: bool,
     /// The length of the chain at its longest.
@@ -314,6 +316,7 @@ impl Desk {
         let link = pay::LINK * (1.0 + 0.5 * f64::from(tools.strength));
         Played {
             signals: pay::launch(self.size, count, arrows, self.chain, link),
+            forced,
             won: false,
             chain: self.chain,
         }

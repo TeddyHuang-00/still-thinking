@@ -62,7 +62,7 @@ async function clear(page: Page) {
   }
 }
 
-test('a fresh board puts Override away and shows the exhausted count', async ({ page }) => {
+async function openWithOverride(page: Page) {
   await openArrows(page, {
     arrowsTrace: 1,
     arrowsSizes: 1,
@@ -72,6 +72,31 @@ test('a fresh board puts Override away and shows the exhausted count', async ({ 
     arrowsForce: 1,
   })
   await page.keyboard.press('n')
+  await expect(page.getByRole('radio', { name: 'Override (1)' })).toBeEnabled()
+}
+
+test('Override earns its sticker only when it breaks through a blocked arrow', async ({ page }) => {
+  await openWithOverride(page)
+  const override = page.getByRole('radio', { name: 'Override (1)' })
+  const stamp = page.locator('[data-feat="forcePush"]')
+  await page.getByText('Override (1)', { exact: true }).click()
+  await expect(override).toBeChecked()
+  await tap(page, true)
+  await expect(override).toBeEnabled()
+  await page.getByRole('button', { name: 'Log', exact: true }).click()
+  await expect(stamp).toBeVisible()
+  await expect(stamp).not.toHaveClass(/has/)
+  await page.keyboard.press('Escape')
+  await page.getByText('Override (1)', { exact: true }).click()
+  await expect(override).toBeChecked()
+  await tap(page, false)
+  await expect(page.getByRole('radio', { name: 'Override (0)' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Log', exact: true }).click()
+  await expect(stamp).toHaveClass(/has/)
+})
+
+test('a fresh board puts Override away and shows the exhausted count', async ({ page }) => {
+  await openWithOverride(page)
   const force = page.getByRole('radio', { name: 'Override (1)' })
   await expect(force).toBeEnabled()
   await page.keyboard.press('r')

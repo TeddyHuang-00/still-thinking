@@ -336,7 +336,7 @@ const stamps: Record<Feat, Stamp> = {
   forcePush: {
     face: '-f',
     name: '강제 푸시',
-    how: '화살표를 억지로 날리기.',
+    how: '길이 막힌 화살표를 강제로 날리기.',
     quip: '다른 사람의 작업이 앞을 막고 있었어요.',
   },
   comingTogether: {

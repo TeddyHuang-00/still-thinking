@@ -346,7 +346,7 @@ const stamps: Record<Feat, Stamp> = {
   forcePush: {
     face: '-f',
     name: '强推',
-    how: '强行放走一支箭头。',
+    how: '强行放走一支被挡住的箭头。',
     quip: '别人的提交，没了。',
   },
   comingTogether: {

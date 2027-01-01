@@ -355,7 +355,7 @@ const stamps: Record<Feat, Stamp> = {
   forcePush: {
     face: '-f',
     name: 'Force push',
-    how: 'Send an arrow off by force.',
+    how: 'Force a blocked arrow through.',
     quip: 'Somebody else’s work was in the way.',
   },
   comingTogether: {
