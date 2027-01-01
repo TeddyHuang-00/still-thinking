@@ -54,10 +54,14 @@ export async function saveOf(phase: Phase): Promise<string> {
   if (phase.name === 'playing') return engine.exportSave().catch(() => '')
   if (phase.name === 'elsewhere' || phase.name === 'loading') return ''
   if (phase.name === 'unreadable') return phase.text
+  let storage: Storage | undefined
   try {
-    const kept = await (await Storage.open()).read('current')
+    storage = await Storage.open()
+    const kept = await storage.read('current')
     return kept ? await pack(kept) : ''
   } catch {
     return ''
+  } finally {
+    storage?.close()
   }
 }

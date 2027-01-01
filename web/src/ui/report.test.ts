@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import { expect, test } from 'vitest'
-import { ideaLinkOf, linkOf, wordsLinkOf } from './report'
+import { expect, test, vi } from 'vitest'
+import { Storage } from '../engine/storage'
+import { ideaLinkOf, linkOf, saveOf, wordsLinkOf } from './report'
 
 const report = { page: 'Hanoi', version: 'c0ffee'.repeat(7), setup: 'en', save: 'eJy_-' }
 
@@ -42,6 +43,27 @@ test('every form asks to search first', () => {
     expect(form, name).toMatch(/id: searched\n[^]*?required: true/)
   }
 })
+
+test.each([true, false])(
+  'reporting after a crash closes its storage connection, read succeeds %s',
+  async (ok) => {
+    const close = vi.fn()
+    const read = async () => {
+      if (!ok) throw new Error('unavailable')
+      return 'a game'
+    }
+    const opened = vi
+      .spyOn(Storage, 'open')
+      .mockResolvedValue({ read, close } as unknown as Storage)
+    try {
+      const save = await saveOf({ name: 'crashed', reason: 'test' })
+      expect(Boolean(save)).toBe(ok)
+      expect(close).toHaveBeenCalledOnce()
+    } finally {
+      opened.mockRestore()
+    }
+  },
+)
 
 test('a save that is too long for a link is left out', () => {
   const { href, short } = linkOf({ ...report, save: 'x'.repeat(9000) })
