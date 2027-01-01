@@ -11,7 +11,10 @@ import { appearance } from './themes/appearance.svelte'
 import { update } from './ui/update.svelte'
 
 // Some part of the game didn't arrive.
-addEventListener('vite:preloadError', () => renew().catch(() => {}))
+addEventListener('vite:preloadError', () => {
+  // Reloading a game that only lives in memory would lose it.
+  if (engine.saving) void renew().catch(() => {})
+})
 
 declare global {
   interface Window {

@@ -16,6 +16,7 @@
   import Dialog from './Dialog.svelte'
   // Has to be there before anything can fail to arrive.
   import './Fetching.svelte'
+  import Load from './Load.svelte'
   import { keysOf } from './keys'
   import { menu, type MenuTab } from './menu.svelte'
   import { SOURCE, versionOf } from './report'
@@ -185,9 +186,9 @@
       <p>{words.story}</p>
       {#if engine.build}
         <section>
-          {#await windows.share() then { default: Share }}
-            <Share />
-          {/await}
+          <Load load={windows.share}>
+            {#snippet children({ default: Share })}<Share />{/snippet}
+          </Load>
         </section>
       {/if}
       <section>

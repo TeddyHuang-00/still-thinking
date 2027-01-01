@@ -821,6 +821,7 @@ const words: Text = {
     action: 'Recharger',
   },
   missing: {
+    retry: 'Réessayer',
     heading: 'Cette page n’est pas arrivée',
     body: 'Vérifie ta connexion et réessaie.',
     action: 'Recharger',

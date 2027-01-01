@@ -1,7 +1,6 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
   import { engine } from '../engine/client.svelte'
-  import { newsSince, toldTo, type News } from '../releases/news'
+  import { toldTo, type News } from '../releases/news'
   import { menuWords } from '../text/menu'
   import { day } from '../text/format'
   import { speech } from '../text/speech.svelte'
@@ -16,19 +15,13 @@
 
   /** Whatever came after some version, one by one or as one long list. */
   let {
-    since,
+    published,
     list = false,
     onclose,
-  }: { since: number; list?: boolean; onclose: () => void } = $props()
+  }: { published: News[]; list?: boolean; onclose: () => void } = $props()
 
   const words = $derived(menuWords.news)
 
-  let fetched = $state.raw<News[]>()
-  // Without a connection, it can wait until the next visit.
-  newsSince(untrack(() => since)).then(
-    (news) => (fetched = news),
-    () => {},
-  )
   $effect(() => {
     engine.count(true)
     return () => engine.count(false)
@@ -37,8 +30,8 @@
   // Decided once, or pages would come and go while they are read.
   let news = $state.raw<News[]>()
   $effect(() => {
-    if (!fetched || !engine.records || news) return
-    news = toldTo(reached(engine.records), fetched)
+    if (!engine.records || news) return
+    news = toldTo(reached(engine.records), published)
     if (news.length === 0) onclose()
   })
   const items = $derived(

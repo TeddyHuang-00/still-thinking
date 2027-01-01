@@ -781,6 +781,7 @@ const words: Text = {
     action: '再読み込み',
   },
   missing: {
+    retry: 'もう一度試す',
     heading: 'ページが届きませんでした',
     body: '接続を確認して、もう一度お試しください。',
     action: '再読み込み',

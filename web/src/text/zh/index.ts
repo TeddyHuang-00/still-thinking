@@ -724,6 +724,7 @@ const words: Text = {
     action: '刷新',
   },
   missing: {
+    retry: '重试',
     heading: '这一页没能加载出来',
     body: '检查一下网络，再试一次。',
     action: '刷新',

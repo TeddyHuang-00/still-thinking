@@ -1,0 +1,51 @@
+import { expect } from '@playwright/test'
+import { board, calm, cell, open, reload, test } from './helpers'
+
+test('a menu still on its way can be dismissed without it opening later', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true } }),
+  )
+  await open(page)
+  let finish = () => {}
+  const wait = new Promise<void>((resolve) => (finish = resolve))
+  await page.route(/\/assets\/Menu-[^/]+\.js$/, async (route) => {
+    await wait
+    await route.continue()
+  })
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  try {
+    const loading = page.getByRole('dialog')
+    await expect(loading).toBeVisible()
+    await loading.getByRole('button', { name: 'Close' }).click()
+    await expect(loading).toBeHidden()
+  } finally {
+    finish()
+  }
+  await calm(page)
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await cell(page, 27).click()
+  await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
+})
+
+test('a missing menu can be opened again without losing a move', async ({ page, browserName }) => {
+  const menu = /\/assets\/Menu-[^/]+\.js$/
+  await page.route(menu, (route) => route.abort())
+  await open(page)
+  await cell(page, 27).click()
+  await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
+  const before = await board(page)
+  const button = page.getByRole('button', { name: 'Menu', exact: true })
+  await button.click()
+  const retry = page.getByRole('button', { name: /retry|try again|reload/i }).first()
+  await expect(retry).toBeVisible()
+  await page.unroute(menu)
+  // Firefox remembers a failed import for the life of the document.
+  if (browserName === 'firefox') {
+    await reload(page)
+    await button.click()
+  } else {
+    await retry.click()
+  }
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible()
+  expect(await board(page)).toEqual(before)
+})

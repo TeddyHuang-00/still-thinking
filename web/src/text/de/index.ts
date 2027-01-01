@@ -817,6 +817,7 @@ const words: Text = {
     action: 'Neu laden',
   },
   missing: {
+    retry: 'Erneut versuchen',
     heading: 'Diese Seite ist nicht angekommen',
     body: 'Prüfe deine Verbindung und versuch es noch mal.',
     action: 'Neu laden',

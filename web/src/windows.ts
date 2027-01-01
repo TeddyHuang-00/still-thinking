@@ -1,4 +1,4 @@
-import { newest } from './releases/news'
+import { latest, newsSince } from './releases/news'
 import { languages, speech, withAlbum, withMenu } from './text/speech.svelte'
 import { isSparing } from './sparing'
 import { ahead } from './themes/ahead'
@@ -18,8 +18,8 @@ export const windows = {
   records: () => withAlbum(import('./ui/Records.svelte')),
   news: () => withAlbum(import('./ui/News.svelte')),
   share: () => withAlbum(import('./ui/share/Share.svelte')),
-  changes: () =>
-    withMenu(Promise.all([import('./ui/WhatsNew.svelte'), newest()])).then(([it]) => it),
+  changes: (since = latest - 1) =>
+    withMenu(Promise.all([import('./ui/WhatsNew.svelte'), newsSince(since)])),
   away: () => import('./ui/AwayDialog.svelte'),
   reminder: () => withMenu(import('./ui/Reminder.svelte')),
   versus: () => withMenu(import('./ui/Versus.svelte')),

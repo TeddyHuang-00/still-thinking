@@ -29,6 +29,7 @@
   import CopyButton from './ui/CopyButton.svelte'
   import { edge } from './ui/edge.svelte'
   import { news } from './ui/news.svelte'
+  import Load from './ui/Load.svelte'
   import Notice from './ui/Notice.svelte'
   import UsualFrame from './ui/UsualFrame.svelte'
   import { shortcut } from './ui/keys'
@@ -202,6 +203,7 @@
 
   /** Whether there have been news. Their place stays, so that the last ones can leave. */
   let announced = $state(false)
+  let newsLater = $state(false)
   $effect(() => {
     if (news.waiting.length > 0) announced = true
   })
@@ -266,86 +268,104 @@
       {#if page === 'mines'}
         <Mines />
       {:else}
-        {#await load(page)}
-          <p class="loading">{text.loading}</p>
-        {:then Page}
-          <Page />
-        {:catch}
-          <Notice heading={text.missing.heading} body={text.missing.body}>
-            {#snippet actions()}
-              <Button solid onclick={restart}>{text.missing.action}</Button>
-            {/snippet}
-          </Notice>
-        {/await}
+        {const game = $derived(page)}
+        <Load load={() => load(game)}>
+          {#snippet children(Page)}<Page />{/snippet}
+        </Load>
       {/if}
     {/if}
   </Frame>
 
   {#if dialog === 'menu'}
-    {#await windows.menu() then { default: Menu }}
-      <Menu
-        onclose={() => dialog === 'menu' && (dialog = undefined)}
-        oncompare={() => (deferred = undefined)}
-        onnews={() => (dialog = 'changes')}
-        onreport={() => (dialog = 'report')}
-      />
-    {/await}
+    <Load load={windows.menu} onclose={() => (dialog = undefined)}>
+      {#snippet children({ default: Menu })}
+        <Menu
+          onclose={() => dialog === 'menu' && (dialog = undefined)}
+          oncompare={() => (deferred = undefined)}
+          onnews={() => (dialog = 'changes')}
+          onreport={() => (dialog = 'report')}
+        />
+      {/snippet}
+    </Load>
   {:else if dialog === 'report' || dialog === 'words'}
-    {#await windows.report() then { default: Report }}
-      <Report
-        page={pages.find(({ id }) => id === page)?.name ?? text.title}
-        first={dialog === 'words' ? 'words' : 'problem'}
-        onclose={() => (dialog = undefined)}
-      />
-    {/await}
+    <Load load={windows.report} onclose={() => (dialog = undefined)}>
+      {#snippet children({ default: Report })}
+        <Report
+          page={pages.find(({ id }) => id === page)?.name ?? text.title}
+          first={dialog === 'words' ? 'words' : 'problem'}
+          onclose={() => (dialog = undefined)}
+        />
+      {/snippet}
+    </Load>
   {:else if dialog === 'languages'}
-    {#await windows.languages() then { default: Languages }}
-      <Languages
-        onclose={() => dialog === 'languages' && (dialog = undefined)}
-        onsuggest={() => (dialog = 'words')}
-      />
-    {/await}
+    <Load load={windows.languages} onclose={() => (dialog = undefined)}>
+      {#snippet children({ default: Languages })}
+        <Languages
+          onclose={() => dialog === 'languages' && (dialog = undefined)}
+          onsuggest={() => (dialog = 'words')}
+        />
+      {/snippet}
+    </Load>
   {:else if dialog === 'changes'}
-    {#await windows.changes() then { default: WhatsNew }}
-      <WhatsNew since={0} list onclose={() => (dialog = undefined)} />
-    {/await}
+    <Load load={() => windows.changes(0)} onclose={() => (dialog = undefined)}>
+      {#snippet children([{ default: WhatsNew }, published])}
+        <WhatsNew {published} list onclose={() => (dialog = undefined)} />
+      {/snippet}
+    </Load>
   {:else if dialog === 'records' && engine.feats}
-    {#await windows.records() then { default: Records }}
-      <Records onclose={() => (dialog = undefined)} />
-    {/await}
+    <Load load={windows.records} onclose={() => (dialog = undefined)}>
+      {#snippet children({ default: Records })}
+        <Records onclose={() => (dialog = undefined)} />
+      {/snippet}
+    </Load>
   {:else if edge.reached}
-    {#await windows.edge() then { default: Edge }}
-      <Edge onclose={() => (edge.reached = false)} />
-    {/await}
+    <Load load={windows.edge} onclose={() => (edge.reached = false)}>
+      {#snippet children({ default: Edge })}
+        <Edge onclose={() => (edge.reached = false)} />
+      {/snippet}
+    </Load>
   {:else if engine.file.is === 'differs' && engine.file !== deferred}
     {const file = $derived(engine.file)}
-    {#await windows.versus() then { default: Versus }}
-      <Versus state={file} onclose={() => (deferred = file)} />
-    {/await}
+    <Load load={windows.versus} onclose={() => (deferred = file)}>
+      {#snippet children({ default: Versus })}
+        <Versus state={file} onclose={() => (deferred = file)} />
+      {/snippet}
+    </Load>
   {:else if engine.absence && engine.absence.seconds > REPORT_AFTER && earned}
     {const absence = $derived(engine.absence)}
-    {#await windows.away() then { default: AwayDialog }}
-      <AwayDialog {absence} onclose={() => (engine.absence = undefined)} />
-    {/await}
-  {:else if phase.name === 'playing' && engine.view && engine.view.news < latest}
-    {#await windows.changes() then { default: WhatsNew }}
-      <WhatsNew since={engine.view.news} onclose={() => engine.act({ read: latest })} />
-    {/await}
+    <Load load={windows.away} onclose={() => (engine.absence = undefined)}>
+      {#snippet children({ default: AwayDialog })}
+        <AwayDialog {absence} onclose={() => (engine.absence = undefined)} />
+      {/snippet}
+    </Load>
+  {:else if phase.name === 'playing' && engine.view && !newsLater && engine.view.news < latest}
+    {const since = $derived(engine.view.news)}
+    <Load load={() => windows.changes(since)} onclose={() => (newsLater = true)}>
+      {#snippet children([{ default: WhatsNew }, published])}
+        <WhatsNew {published} onclose={() => engine.act({ read: latest })} />
+      {/snippet}
+    </Load>
   {/if}
 
   {#if appearance.fetching !== undefined || appearance.failed}
-    {#await windows.fetching() then { default: Fetching }}<Fetching />{/await}
+    {#await windows.fetching() then { default: Fetching }}<Fetching />{:catch}<p role="alert">
+        {text.fetching.failed}
+      </p>{/await}
   {/if}
 
   {#if phase.name === 'playing' && engine.build && mayRemind}
     {#await windows.reminder() then { default: Reminder }}
       <Reminder />
+    {:catch}
+      <!-- The file status stays available in the header. -->
     {/await}
   {/if}
 
   {#if news.waiting.length > 0 || announced}
     {#await windows.news() then { default: News }}
       <News onopen={() => (dialog = 'records')} />
+    {:catch}
+      <!-- The log still marks unread stickers. -->
     {/await}
   {/if}
 {/if}

@@ -819,6 +819,7 @@ const words = {
     action: 'Reload',
   },
   missing: {
+    retry: 'Try again',
     heading: 'This page didn’t arrive',
     body: 'Check your connection and try again.',
     action: 'Reload',

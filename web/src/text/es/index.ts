@@ -809,6 +809,7 @@ const words: Text = {
     action: 'Recargar',
   },
   missing: {
+    retry: 'Reintentar',
     heading: 'Esta página no ha llegado',
     body: 'Comprueba tu conexión y vuelve a intentarlo.',
     action: 'Recargar',
