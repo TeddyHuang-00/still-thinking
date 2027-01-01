@@ -40,12 +40,18 @@ const talents: Record<Talent, { name: string; about: string }> = {
   growth: { name: '自动更新', about: '新盘面总用最好的尺寸。你要是另选一个，就听你的。' },
   bulk: { name: '全部接受', about: '一键买下买得起的东西。先买工具，排队中的工具也会留好预算。' },
   routine: { name: '设置同步', about: '选好的尺寸、通电和队列，换了版本也会回来。' },
-  finish: { name: '自动补全', about: '你的盘面，最后五分之一会自己解完。' },
+  finish: {
+    name: '自动补全',
+    about: '你玩到最后 20% 时，它会帮你收尾。适用于除 2048 和贪吃蛇外的主线游戏。',
+  },
   reflex: {
     name: '即时编译',
     about: '短时超频的费用不超过现有电量的 10% 时，自动给你在玩的游戏超频。',
   },
-  opening: { name: '样板代码', about: '你的盘面，开头五分之一会自己解好。' },
+  opening: {
+    name: '样板代码',
+    about: '你动手后，它会帮你解开头的 20%。适用于除 2048 和贪吃蛇外的主线游戏。',
+  },
   balance: {
     name: '负载均衡',
     about: '你在玩时，优先给你的盘面插电。剩下的插座留给收益最高的队伍。',
@@ -56,7 +62,10 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   curator: { name: '过目不忘', about: '回忆会自己浮现，最多花掉一半像素。' },
   buyer: { name: '待办清单', about: '自动买工具，从最便宜的开始，给排队中的工具留好预算。' },
-  headStart: { name: '待评审', about: '离开十分钟再回来，盘面已经解好了一大半。' },
+  headStart: {
+    name: '待评审',
+    about: '离开游戏满 10 分钟，回来时它会尽量把主线游戏的盘面解到 60%。2048 和贪吃蛇除外。',
+  },
   diploma: { name: '微调', about: '每赢一盘，智能体的 ×2.5 收益时间增加 2 小时，最多攒 16 小时。' },
 }
 

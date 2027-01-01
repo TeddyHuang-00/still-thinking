@@ -75,12 +75,18 @@ const talents: Record<Talent, { name: string; about: string }> = {
     name: 'Settings sync',
     about: 'Your sizes, plugs and queue come back in every new version.',
   },
-  finish: { name: 'Autocomplete', about: 'The last fifth of your board solves itself.' },
+  finish: {
+    name: 'Autocomplete',
+    about: 'Helps with the last 20% as you play. Works on main games except 2048 and Snake.',
+  },
   reflex: {
     name: 'Just in time',
     about: 'Starts a short Turbo where you play if it costs at most 10% of your charge.',
   },
-  opening: { name: 'Boilerplate', about: 'The first fifth of your board solves itself.' },
+  opening: {
+    name: 'Boilerplate',
+    about: 'Helps with the first 20% as you play. Works on main games except 2048 and Snake.',
+  },
   balance: {
     name: 'Load balancer',
     about:
@@ -101,7 +107,7 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   headStart: {
     name: 'Ready for review',
-    about: 'After a break of 10 minutes, your boards are more than half solved.',
+    about: 'After 10 minutes away, tries to get each main board to 60%. Skips 2048 and Snake.',
   },
   diploma: {
     name: 'Fine-tuning',

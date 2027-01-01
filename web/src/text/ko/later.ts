@@ -74,12 +74,18 @@ const talents: Record<Talent, { name: string; about: string }> = {
     name: '설정 동기화',
     about: '크기, 전력, 대기열이 새 버전에서도 돌아와요.',
   },
-  finish: { name: '자동 완성', about: '판의 마지막 5분의 1이 저절로 풀려요.' },
+  finish: {
+    name: '자동 완성',
+    about: '직접 플레이하면 마지막 20%를 도와줘요. 기본 게임 중 2048과 스네이크는 제외돼요.',
+  },
   reflex: {
     name: '저스트 인 타임',
     about: '짧은 터보 비용이 남은 전력의 10% 이하면 지금 하는 게임에서 자동으로 켜져요.',
   },
-  opening: { name: '보일러플레이트', about: '판의 처음 5분의 1이 저절로 풀려요.' },
+  opening: {
+    name: '보일러플레이트',
+    about: '직접 플레이하면 처음 20%를 도와줘요. 기본 게임 중 2048과 스네이크는 제외돼요.',
+  },
   balance: {
     name: '로드 밸런서',
     about: '직접 플레이할 땐 내 판부터 전원을 연결해요. 남은 콘센트는 많이 버는 팀부터 써요.',
@@ -99,7 +105,7 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   headStart: {
     name: '리뷰 준비 완료',
-    about: '10분 쉬고 오면 당신 판이 절반 넘게 풀려 있어요.',
+    about: '10분 이상 자리를 비우면 기본 게임마다 60%까지 풀어 봐요. 2048과 스네이크는 제외돼요.',
   },
   diploma: {
     name: '파인 튜닝',

@@ -84,14 +84,19 @@ const talents: Record<Talent, { name: string; about: string }> = {
     name: 'Ajustes sincronizados',
     about: 'Tus tamaños, enchufes y cola vuelven en cada versión nueva.',
   },
-  finish: { name: 'Autocompletar', about: 'El último quinto de tu tablero se resuelve solo.' },
+  finish: {
+    name: 'Autocompletar',
+    about:
+      'Te echa una mano con el último 20 % mientras juegas. Funciona en los juegos principales salvo 2048 y Snake.',
+  },
   reflex: {
     name: 'Just in time',
     about: 'Activa un turbo corto en el juego actual si cuesta como mucho el 10 % de tu carga.',
   },
   opening: {
     name: 'Código repetitivo',
-    about: 'El primer quinto de tu tablero se resuelve solo.',
+    about:
+      'Te echa una mano con el primer 20 % mientras juegas. Funciona en los juegos principales salvo 2048 y Snake.',
   },
   balance: {
     name: 'Balanceador de carga',
@@ -114,7 +119,8 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   headStart: {
     name: 'Listo para revisión',
-    about: 'Tras un descanso de 10 minutos, tus tableros ya están medio resueltos o más.',
+    about:
+      'Tras 10 min de ausencia, intenta completar el 60 % de cada tablero principal, salvo en 2048 y Snake.',
   },
   diploma: {
     name: 'Fine-tuning',

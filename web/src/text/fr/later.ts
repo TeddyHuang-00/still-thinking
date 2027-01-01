@@ -90,7 +90,8 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   finish: {
     name: 'Autocomplétion',
-    about: 'Le dernier cinquième de ta grille se résout tout seul.',
+    about:
+      'Un coup de pouce sur les 20 % de la fin quand tu joues. Pour les jeux principaux sauf 2048 et Snake.',
   },
   reflex: {
     name: 'Juste-à-temps',
@@ -98,7 +99,8 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   opening: {
     name: 'Code passe-partout',
-    about: 'Le premier cinquième de ta grille se résout tout seul.',
+    about:
+      'Un coup de pouce sur les 20 % du début quand tu joues. Pour les jeux principaux sauf 2048 et Snake.',
   },
   balance: {
     name: 'Répartiteur de charge',
@@ -121,7 +123,8 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   headStart: {
     name: 'Prêt pour la relecture',
-    about: 'Après 10 minutes de pause, tes grilles sont déjà plus qu’à moitié résolues.',
+    about:
+      'Après 10 min d’absence, essaie de remplir 60 % de chaque grille des jeux principaux, sauf 2048 et Snake.',
   },
   diploma: {
     name: 'Fine-tuning',

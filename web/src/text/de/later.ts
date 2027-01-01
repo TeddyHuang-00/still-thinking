@@ -81,14 +81,19 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   finish: {
     name: 'Autovervollständigung',
-    about: 'Das letzte Fünftel deines Feldes löst sich von allein.',
+    about:
+      'Hilft dir beim Spielen mit den letzten 20 %. Gilt für alle Hauptspiele außer 2048 und Snake.',
   },
   reflex: {
     name: 'Just in time',
     about:
       'Startet beim Spielen automatisch einen kurzen Turbo, wenn er höchstens 10 % deiner Ladung kostet.',
   },
-  opening: { name: 'Boilerplate', about: 'Das erste Fünftel deines Feldes löst sich von allein.' },
+  opening: {
+    name: 'Boilerplate',
+    about:
+      'Hilft dir beim Spielen mit den ersten 20 %. Gilt für alle Hauptspiele außer 2048 und Snake.',
+  },
   balance: {
     name: 'Load-Balancer',
     about:
@@ -110,7 +115,8 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   headStart: {
     name: 'Bereit zum Review',
-    about: 'Nach 10 Minuten Pause sind deine Felder schon mehr als halb gelöst.',
+    about:
+      'Nach 10 Minuten Abwesenheit versucht die Hilfe, jedes Hauptspiel zu 60 % zu lösen. Ausgenommen sind 2048 und Snake.',
   },
   diploma: {
     name: 'Fine-Tuning',
