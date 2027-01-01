@@ -726,9 +726,9 @@ const words: Later = {
     },
     password: {
       cards: [
-        'Das Passwort ist eine Reihenfolge von Spielen, keins davon doppelt. Errate sie, und ihre Agenten erledigen auf einen Schlag einen Berg Arbeit.',
-        'Wähl für jeden Platz ein Spiel und probier es aus. Jetzt muss jedes davon einmal gewinnen. Überall ist ein Agent dran, aber du darfst ein Feld öffnen und ihm zuvorkommen.',
-        'Dann sagt das Schloss, wie viele am richtigen Platz sind und wie viele an einen anderen gehören. Welche das sind, sagt es nicht. Es ist da eher verschlossen.',
+        'Errate die Reihenfolge der Spiele. Eins pro Platz, keines doppelt. Knackst du das Schloss, erledigen die Agenten dieser Spiele einen ganzen Berg Arbeit auf einmal.',
+        'Gib deinen Tipp ab. Jetzt brauchst du in jedem gewählten Spiel einen Sieg. Lass die Agenten ran oder öffne ein Spielfeld und komm ihnen zuvor.',
+        'Das Schloss verrät, wie viele Spiele richtig sitzen und wie viele woanders hingehören. Welche genau? Netter Versuch.',
       ],
       mouse: [
         ['Klick', 'erst einen Platz wählen, dann ein Spiel'],

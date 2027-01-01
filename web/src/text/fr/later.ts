@@ -752,9 +752,9 @@ const words: Later = {
     },
     password: {
       cards: [
-        'Le mot de passe est un ordre de jeux, aucun en double. Devine-le, et leurs agents abattent d’un coup une montagne de travail.',
-        'Choisis un jeu pour chaque case, puis essaie. Chacun doit alors gagner une fois. Partout, un agent s’en occupe, mais tu peux ouvrir une grille et gagner avant lui.',
-        'La serrure te dit alors combien sont à la bonne place, et combien vont ailleurs. Lesquels ? Là-dessus, elle reste fermée.',
+        'Trouve les jeux dans le bon ordre. Un par case, sans répétition. Ouvre la serrure et les agents de ces jeux abattent une montagne de travail d’un coup.',
+        'Valide ton essai. Il faut maintenant une victoire dans chaque jeu choisi. Laisse faire les agents ou ouvre un plateau pour les prendre de vitesse.',
+        'La serrure indique combien de jeux sont à la bonne place et combien vont ailleurs. Lesquels ? Bien essayé.',
       ],
       mouse: [
         ['Clic', 'choisir une case, puis un jeu'],

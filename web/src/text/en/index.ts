@@ -649,7 +649,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Autofill',
     effect: () => 'Fills in a code that can still be right',
     tip: (at) =>
-      `Stuck? The button ${at} fills the empty slots with games that can still be right. What you have picked stays, as long as that makes sense.`,
+      `The button ${at} fills empty slots, keeping your picks if they fit the clues. If they don’t, or all slots are full, it rolls the whole guess again.`,
   },
   passwordSizes: {
     name: 'Stronger passwords',

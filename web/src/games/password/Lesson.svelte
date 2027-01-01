@@ -6,30 +6,27 @@
   /** Which of the three cards about the rules to draw. */
   let { card }: { card: number } = $props()
 
-  /** Games in their slots, and what is known about each: won, or right and near. */
-  const lessons: { games: GameId[]; won?: number; right?: number; near?: number }[] = [
-    { games: ['merge', 'mines', 'tower'] },
-    { games: ['merge', 'mines', 'tower'], won: 2 },
-    { games: ['merge', 'tower', 'mines'], right: 1, near: 2 },
-  ]
-  const { games, won, right, near } = $derived(lessons[card]!)
+  /** Keep the same guess while the agents play and the lock answers. */
+  const games: GameId[] = ['merge', 'mines', 'tower']
+  const won = $derived(card === 1 ? 2 : 0)
 </script>
 
 <!-- Themes draw marks in here as they do on the lock itself. -->
 <div class="lock">
   {#each games as game, at (game)}
     <span
-      class={{ won: won !== undefined && at < won }}
+      class={{ won: at < won }}
       style:--colour="var(--{game}-accent)"
       style:--on-colour="var(--{game}-on-accent)"
     >
-      <Icon path={won !== undefined && at < won ? 'M5 12.5l5 5L19.5 7' : pageIcons[game]} />
+      <Icon path={at < won ? 'M5 12.5l5 5L19.5 7' : pageIcons[game]} />
     </span>
   {/each}
-  {#if right !== undefined && near !== undefined}
+  {#if card === 2}
     <p class="legend">
-      {#each { length: right }, at (at)}<i class="right"></i>{/each}
-      {#each { length: near }, at (at)}<i class="near"></i>{/each}
+      <i class="right"></i>
+      <i class="near"></i>
+      <i class="near"></i>
     </p>
   {/if}
 </div>

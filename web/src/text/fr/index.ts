@@ -654,7 +654,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Remplissage auto',
     effect: () => 'Place un code qui peut encore être le bon',
     tip: (at) =>
-      `En panne d’idées ? Le bouton ${at} remplit les cases vides avec des jeux encore possibles. Ce que tu as choisi reste, tant que ça se tient.`,
+      `Le bouton ${at} remplit les cases vides. Il garde tes choix s’ils collent aux indices. Sinon, ou si toutes les cases sont pleines, il propose une nouvelle combinaison.`,
   },
   passwordSizes: {
     name: 'Mots de passe plus sûrs',

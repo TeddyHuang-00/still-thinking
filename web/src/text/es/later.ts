@@ -738,9 +738,9 @@ const words: Later = {
     },
     password: {
       cards: [
-        'La contraseña es un orden de juegos, ninguno repetido. Adivínala y sus agentes harán un montón de trabajo de golpe.',
-        'Elige un juego para cada hueco y prueba. Ahora cada uno tiene que ganar una vez. En cada juego ya hay un agente en ello, pero puedes abrir el tablero y adelantarte.',
-        'Entonces la cerradura te dice cuántos están en su sitio y cuántos van en otro hueco. Cuáles son no lo suelta: por algo es una cerradura.',
+        'Adivina el orden de los juegos. Uno por casilla, sin repetir. Al abrir la cerradura, los agentes de esos juegos adelantan un montón de trabajo.',
+        'Envía tu combinación. Ahora hace falta una victoria en cada juego elegido. Puedes dejar que ganen los agentes o abrir un tablero y adelantarte.',
+        'La cerradura te dice cuántos juegos están en su sitio y cuántos van en otra casilla. ¿Cuáles son? Buen intento.',
       ],
       mouse: [
         ['Clic', 'elegir un hueco y luego un juego'],

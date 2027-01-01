@@ -649,7 +649,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Ausfüllhilfe',
     effect: () => 'Setzt einen Code ein, der noch stimmen kann',
     tip: (at) =>
-      `Ratlos? Der Knopf ${at} füllt die leeren Plätze mit Spielen, die noch stimmen können. Was du gewählt hast, bleibt stehen, solange das Sinn ergibt.`,
+      `Die Schaltfläche ${at} füllt leere Plätze auf. Passt deine Auswahl nicht zu den Hinweisen oder ist schon alles voll, wird neu kombiniert.`,
   },
   passwordSizes: {
     name: 'Stärkere Passwörter',

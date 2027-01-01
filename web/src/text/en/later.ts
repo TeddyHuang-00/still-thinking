@@ -301,8 +301,7 @@ const words = {
     fill: 'Autofill',
     left: (codes: number) => ({
       label: codes === 1 ? '1 code left' : `${count(codes)} codes left`,
-      about:
-        'So many orders of games agree with everything the lock has said so far. One of them is right.',
+      about: 'These combinations still fit every clue. One of them opens the lock.',
     }),
     inside: (moves: number) => ({
       label: `Inside: ${count(moves)} moves`,
@@ -710,9 +709,9 @@ const words = {
     },
     password: {
       cards: [
-        'The password is an order of games, none of them twice. Guess it, and their agents get a pile of work done at once.',
-        'Pick a game for every slot, then try it. Now each of them has to win once. An agent is on it in every game, but you may open a board and beat it to it.',
-        'Then the lock tells you how many are in the right slot, and how many belong in another one. Which ones? It keeps that locked up.',
+        'Guess the games in order, one per slot, no repeats. Crack the lock and those games’ agents get a burst of work done.',
+        'Submit your guess. Each game you picked now needs one win. Let an agent do it or open the board and beat them to it.',
+        'The lock counts games in the right slot and games that belong elsewhere. Which ones? Nice try.',
       ],
       mouse: [
         ['Click', 'pick a slot, then a game'],

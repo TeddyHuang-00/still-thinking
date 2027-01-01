@@ -646,7 +646,7 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Autorrelleno',
     effect: () => 'Pone un código que aún puede ser el bueno',
     tip: (at) =>
-      `¿Sin ideas? El botón que hay ${at} llena los huecos vacíos con juegos que aún pueden acertar. Lo que hayas elegido se queda, mientras tenga sentido.`,
+      `Usa el botón ${at} para rellenar los huecos. Conserva tu selección si encaja con las pistas. Si no encaja o ya has llenado todas las casillas, elige una combinación nueva.`,
   },
   passwordSizes: {
     name: 'Contraseñas más seguras',
