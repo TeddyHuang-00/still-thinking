@@ -283,6 +283,38 @@ describe.each(hostIds)('%s', (id) => {
 })
 
 test.each([
+  ['claudia', 'back'],
+  ['callie', 'hello'],
+  ['bunny', 'win'],
+] as const)('%s keeps the same gesture as the picture narrows', (id, cue) => {
+  const wide = wake(id)
+  const narrow = wake(id)
+  const [x, y, apart] = wide.eyes as unknown as [number, number, number]
+  // Compare the host in drawing units. Props can move with the frame.
+  const host = (puppet: Puppet) =>
+    Buffer.from(
+      memory.buffer,
+      puppet.vertices,
+      3 * puppet.firstProp * Float32Array.BYTES_PER_ELEMENT,
+    )
+  try {
+    for (const puppet of [wide, narrow]) {
+      const half = (puppet === wide ? 5 : 2.63) * apart
+      puppet.camera(x - half, y - 3 * apart, x + half, y + 7 * apart)
+      puppet.speak('smile', cue, 'Good to see you.')
+    }
+    for (let frame = 1; frame <= 120; frame++) {
+      wide.step(1 / 30)
+      narrow.step(1 / 30)
+      expect(host(narrow).equals(host(wide)), `frame ${frame}`).toBe(true)
+    }
+  } finally {
+    wide.free()
+    narrow.free()
+  }
+})
+
+test.each([
   ['claudia', 'back', 3.3],
   ['callie', 'hello', 3.3],
   ['woolly', 'back', 2.64],

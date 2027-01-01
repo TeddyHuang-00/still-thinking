@@ -35,17 +35,15 @@ const GAP: f32 = 0.1;
 #[derive(Debug)]
 pub struct Puppet {
     sheets: Sheets,
-    /// The side of the hand that is used
-    side: Side,
     skeleton: Skeleton,
     /// How many bones follow each other. After them come the arms.
     body: usize,
     /// The one that is used, and the other one
     arms: [Arm; 2],
     cloths: [Cloth; 2],
-    /// Whether the other one ever does anything but rest
-    both: bool,
     page: Option<Page>,
+    /// How far to close the book in a narrow picture
+    narrow: f32,
     reach: Reach,
     around: Surroundings,
     /// The drawing goes down to here at least, whatever somebody does.
@@ -78,7 +76,6 @@ impl Puppet {
             let gesture = library.gestures.get(&both.gesture)?;
             Some(gesture.hand.as_ref()?.drawing)
         });
-        let both = reads || second.is_some();
         // A hand that rests shows its back, just like one that holds a book.
         let second = second.filter(|_| !reads).unwrap_or(Hand::Knuckles);
         let arms = [
@@ -96,7 +93,6 @@ impl Puppet {
             chest: builder.bone("chest")?,
             face: builder.bone("face")?,
             book: hold,
-            room: 5.0,
         };
         let lines = Face::ALL.map(|face| rig.mouth.lines.contains_key(&face));
         let performer = Performer::new(library, acting, lines, seed)?;
@@ -107,8 +103,8 @@ impl Puppet {
             body,
             arms,
             cloths: Default::default(),
-            both,
             page,
+            narrow: 0.0,
             reach,
             around: Surroundings {
                 centre,
@@ -121,7 +117,6 @@ impl Puppet {
             rested: performer.clone(),
             performer,
             sheets: sheets.clone(),
-            side,
         };
         puppet.place("middle".to_owned(), centre);
         puppet.performer.begin(Face::Smile);
@@ -132,16 +127,13 @@ impl Puppet {
     /// The edges of the picture that can be seen, in units of the drawing
     pub fn camera(&mut self, left: f32, top: f32, right: f32, bottom: f32) {
         let (left, right) = (self.reach.centre.x - left, right - self.reach.centre.x);
-        let least = if self.both {
-            left.min(right)
-        } else if self.side == Side::Right {
-            right
-        } else {
-            left
-        };
-        let room = least / self.around.span;
-        self.reach.room = room.clamp(1.6, 5.0);
-        self.around.beside = (left.min(right) / self.around.span - 0.45).clamp(1.3, 2.25);
+        let room = left.min(right) / self.around.span;
+        self.around.beside = (room - 0.45).clamp(1.3, 2.25);
+        if self.page.is_some() {
+            // Both hands follow the covers as the book closes.
+            let much = mix(1.0, 0.79, ramp(1.6, 2.22, room));
+            self.narrow = much * ramp(2.5, 2.22, room);
+        }
         let above = vec2(0.0, top - self.around.centre.y);
         let edges = [
             ("middle", Vec2::ZERO),
@@ -177,7 +169,7 @@ impl Puppet {
 
     fn go_on(&mut self, seconds: f32) {
         self.performer.step(seconds);
-        self.performer.dials[Dial::Narrow] = self.narrow();
+        self.performer.dials[Dial::Narrow] = self.narrow;
         let arms = self.arms.iter().zip(&self.performer.hands.poses);
         for ((arm, pose), cloth) in arms.zip(&mut self.cloths) {
             cloth.step(arm, pose, seconds);
@@ -202,13 +194,6 @@ impl Puppet {
         }
         self.performer.repeat(&before);
         self.draw();
-    }
-
-    /// A book opens less far where there isn't much room.
-    fn narrow(&self) -> f32 {
-        let room = self.reach.room;
-        let much = mix(1.0, 0.79, ramp(1.6, 2.22, room));
-        much * ramp(2.5, 2.22, room)
     }
 
     fn draw(&mut self) {
