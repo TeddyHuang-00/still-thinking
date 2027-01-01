@@ -11,6 +11,11 @@ export class Artist {
       (game: GameId, board: unknown, canvas: HTMLCanvasElement, size: number, at: number) => void
     >()
 
+  /** Until then, a game that opens another board can keep its usual icon. */
+  get ready() {
+    return this.#paint !== undefined
+  }
+
   /** Looks up the colours of the theme in some place. */
   readonly follow = (place: HTMLElement) => {
     // Load just before the row comes into view. Keep its artwork between visits.

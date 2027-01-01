@@ -181,7 +181,7 @@
   class={['lock', { trying, open: view.prize, carrying: carried }]}
   style:--slots={size}
   style:--across={size === 4 ? 2 : 3}
-  {@attach artist.follow}
+  {@attach trying ? artist.follow : undefined}
 >
   <ol class="past" aria-label={words.past} bind:this={past}>
     {#each { length: blank }, at (at)}
@@ -259,7 +259,7 @@
         <span class="window">
           {#if game}
             {#key game}
-              {#if playing && boardOf(game)}
+              {#if playing && artist.ready && boardOf(game)}
                 <canvas {@attach artist.draws(game, 0, () => boardOf(game))}></canvas>
               {:else}
                 <Icon path={pageIcons[game]} />

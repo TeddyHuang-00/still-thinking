@@ -150,6 +150,22 @@ async function drawn(page: Page, at: number) {
   return picture()
 }
 
+test('a missing board preview leaves a recognizable game that still opens', async ({ page }) => {
+  let missed = false
+  await page.route(/\/assets\/miniature-[^/]+\.js$/, (route) => {
+    missed = true
+    return route.abort()
+  })
+  await openLock(page, { slots: ['mines', 'tower', 'snake'], won: [false, false, false] })
+  await calm(page)
+  expect(missed).toBe(true)
+  const hanoi = slot(page, 1)
+  await expect(hanoi.locator('.window svg')).toBeVisible()
+  await expect(hanoi).toHaveAccessibleName('Hanoi, no win yet. Open the board')
+  await hanoi.click()
+  await expect(page.getByRole('heading', { level: 2 }).first()).toContainText('Hanoi')
+})
+
 test('a slot shows the board that it opens, and not that of an agent', async ({ page }) => {
   const { crews, tower } = sample('-guests').game
   const [first, second, ...others] = crews.tower.bots
