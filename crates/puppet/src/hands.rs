@@ -36,9 +36,12 @@ pub struct Play {
 /// A hand below this is out of sight.
 const DOWN: f32 = 0.06;
 /// How long it takes to put a hand down for another drawing
-const LOWERING: f32 = 0.36;
-/// When a hand begins to move
-const START: f32 = 0.032;
+const LOWERING: f32 = 0.57;
+/// How much of the time that it is up goes into the way there, and into the way
+/// back
+const EASE: f32 = 0.1;
+/// How long it takes to go down after that
+const RETURN: f32 = 0.69;
 
 #[derive(Clone, Copy, Debug)]
 struct Lowering {
@@ -71,9 +74,21 @@ pub struct Hands {
 }
 
 impl HandArc {
+    /// How much later it arrives, and how much earlier it leaves. Even a short
+    /// gesture gets all the way up.
+    fn ease(&self) -> f32 {
+        EASE.min(0.5 * (self.until - self.there))
+    }
+
+    /// When it is there
+    fn arrival(&self) -> f32 {
+        self.there + self.ease()
+    }
+
     /// How far it is up, from 0 to 1
     fn hold(&self, time: f32) -> f32 {
-        window([START, self.there, self.until, self.until + 0.59], time)
+        let leaves = self.until - self.ease();
+        window([0.0, self.arrival(), leaves, self.until + RETURN], time)
     }
 }
 
@@ -108,7 +123,7 @@ impl Hands {
     pub fn is_starting(&self, motion: &Rc<Motion>) -> bool {
         let current = self.current.as_ref();
         current.is_some_and(|current| Rc::ptr_eq(current, motion))
-            && (motion.hand.as_ref()).is_some_and(|hand| self.time < hand.there)
+            && (motion.hand.as_ref()).is_some_and(|hand| self.time < hand.arrival())
     }
 
     /// Begins a gesture. Returns what the body can do right now: if there is
@@ -138,8 +153,9 @@ impl Hands {
         self.lowering = None;
         if let Some(hand) = &motion.hand {
             // A hand that is half up already goes on from there.
-            self.time = if self.lift.at > DOWN {
-                START + (hand.there - START) * ramp(0.0, hand.up, self.lift.at)
+            let soon = self.lift.at + 0.1 * self.lift.speed.max(0.0);
+            self.time = if soon > DOWN {
+                hand.arrival() * ramp(0.0, hand.up, soon)
             } else {
                 0.0
             };
@@ -149,9 +165,13 @@ impl Hands {
     }
 
     fn lower(&mut self) {
-        if self.lift.at > DOWN && self.lowering.is_none() {
-            // It doesn't stop if it is already on its way down.
-            let from = |spring: &Spring| (spring.at + 0.1 * spring.speed.min(0.0)).max(0.0);
+        let moves = self.lift.at > DOWN || self.lift.speed > 0.0;
+        if moves && self.lowering.is_none() {
+            // It goes on for a moment in the way that it was going.
+            let from = |spring: &Spring| {
+                let ahead = if spring.speed > 0.0 { 0.13 } else { 0.05 };
+                (spring.at + ahead * spring.speed).clamp(0.0, 1.0)
+            };
             self.lowering = Some(Lowering {
                 left: LOWERING,
                 from: from(&self.lift),
@@ -176,9 +196,11 @@ impl Hands {
         let (mut lead, mut follow) = (0.0, 0.0);
         if let Some(lowering) = &mut self.lowering {
             lowering.left -= seconds * self.tempo;
-            let left = smooth(0.0, LOWERING, lowering.left);
+            // Two fists don't meet on the way: the second one goes first.
+            let pair = smooth(0.2, 0.54, lowering.other);
+            let left = smooth(0.0, LOWERING - 0.08 * pair, lowering.left);
             lift = lowering.from * left;
-            follow = lowering.other * left;
+            follow = lowering.other * smooth(0.21, LOWERING, lowering.left);
             across = self.across.at;
             wave = self.wrist.at * left;
             if lowering.left <= 0.0 {
@@ -201,11 +223,11 @@ impl Hands {
                 // The second hand is a little late, and relaxes first.
                 let ago = time - both.delay;
                 let up =
-                    smooth(0.0, 0.39, ago) * smooth(hand.until + 0.43, hand.until - 0.08, time);
+                    smooth(0.0, 0.56, ago) * smooth(hand.until + 0.47, hand.until - 0.12, time);
                 let drop = 0.75 * hand.drop * window([0.28, 0.54, 0.54, 0.84], ago);
                 follow = up * (both.up - drop);
             }
-            if time > hand.until + 0.6 {
+            if time > hand.until + RETURN {
                 self.current = None;
             }
         }
@@ -222,6 +244,8 @@ impl Hands {
         let lift = self.lift.to(lift, seconds).clamp(0.0, 1.0);
         let across = self.across.to(across, seconds);
         let wave = self.wrist.to(wave, seconds);
+        // Nobody drops a hand just because the other one has something to do.
+        let follow = follow.max(self.other.at - 0.21);
         let other = self.other.to(follow, seconds).clamp(0.0, 1.0);
         self.poses = [
             ArmPose {

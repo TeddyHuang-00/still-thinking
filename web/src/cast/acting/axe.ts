@@ -8,7 +8,7 @@ export default {
   lids: 0.055,
   rest: 'arch',
   cues: {
-    hello: 'flourish',
+    hello: 'salute',
     back: 'wave',
     think: 'arch',
     win: 'toss',

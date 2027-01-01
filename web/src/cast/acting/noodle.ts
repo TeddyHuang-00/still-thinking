@@ -6,7 +6,7 @@ export default {
   energy: 0.98,
   side: -1,
   lids: 0.035,
-  both: { gesture: 'paw', delay: 0.065, up: 0.84 },
+  both: { gesture: 'paw', delay: 0.115, up: 0.84 },
   rest: 'listen',
   cues: {
     hello: 'perk',

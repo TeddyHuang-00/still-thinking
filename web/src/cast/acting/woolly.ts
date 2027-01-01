@@ -6,7 +6,7 @@ export default {
   energy: 0.78,
   side: 1,
   lids: 0.12,
-  both: { gesture: 'paw', delay: 0.17, up: 0.77 },
+  both: { gesture: 'paw', delay: 0.11, up: 0.77 },
   rest: 'sway',
   cues: {
     hello: 'greet',
@@ -90,8 +90,8 @@ export default {
     beats: {
       0: { face: 'laugh', gesture: 'incline' },
       1.42: { face: 'shy' },
-      2.64: { face: 'smile' },
-      3.16: { face: 'smile', gesture: 'paw', weight: 0.63 },
+      2.24: { face: 'shy', gesture: 'paw', weight: 0.63 },
+      3.27: { face: 'smile' },
     },
     props: [
       ...each(4, (i) => {

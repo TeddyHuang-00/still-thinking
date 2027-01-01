@@ -1,10 +1,11 @@
 //! Finds out where an elbow goes when the hand wants to be somewhere. Arms keep
 //! their lengths, and get shorter on the screen when they point at the viewer.
 
-use std::f32::consts::{PI, TAU};
+use std::f32::consts::PI;
 
 use crate::{
     arm::Arm,
+    book::GRASPED,
     dial::{Dial, Dials, Drawing},
     math::{Affine, Vec2, mix, ramp, smooth, vec2},
     skeleton::Skeleton,
@@ -14,8 +15,8 @@ use crate::{
 /// towards the viewer
 type Way = [f32; 3];
 
-/// A hand below this shows its back, whatever it is about to do.
-const SEEN: f32 = 0.12;
+/// Where a hand begins to keep away from the edge of the picture
+const EDGE: f32 = 0.16;
 
 /// What an arm is asked to do
 #[derive(Clone, Copy, Debug, Default)]
@@ -28,30 +29,6 @@ pub struct ArmPose {
     /// How far the wrist is bent, and how fast the arm goes up or down
     pub wave: f32,
     pub swing: f32,
-}
-
-impl ArmPose {
-    /// The drawing that can be seen
-    pub fn seen(&self) -> Drawing {
-        if self.lift < SEEN {
-            Drawing::Knuckles
-        } else {
-            self.drawing
-        }
-    }
-
-    /// How far the hand has turned over to change its drawing, from 0 to 1
-    pub fn turned(&self) -> f32 {
-        if self.drawing == Drawing::Knuckles {
-            return 0.0;
-        }
-        ramp(0.0, 2.0 * SEEN, self.lift)
-    }
-
-    /// How wide the hand looks while it does
-    fn roll(&self) -> f32 {
-        (PI * self.turned()).cos().abs().max(0.34)
-    }
 }
 
 /// What a hand can touch
@@ -87,6 +64,8 @@ pub struct Hold {
 /// Where the hand wants to be
 #[derive(Clone, Copy, Debug)]
 struct Target {
+    /// Whether it is on its way to something that it touches
+    guided: bool,
     wrist: Vec2,
     /// How far in front of the shoulder, in distances between the eyes
     depth: f32,
@@ -141,10 +120,13 @@ impl Progress {
         } else {
             lift
         };
+        // The forearm is quick to start, and slow to arrive.
+        let t = ramp(0.0, 0.76, lift);
+        let forearm = t + t * (1.0 - t) * (0.35 + 0.65 * t);
         Self {
             way,
             elbow: smooth(0.0, 0.74, lift).max(firm),
-            forearm: ramp(0.0, 0.76, lift).max(firm),
+            forearm: forearm.max(firm),
             arc: 4.0 * way * (1.0 - way),
         }
     }
@@ -160,8 +142,14 @@ impl Arm {
         dials: &Dials,
     ) -> f32 {
         let held = reach.book.filter(|_| dials[Dial::Book] > 0.0);
-        let firm = held.map_or(0.0, |_| smooth(0.0, 0.19, dials[Dial::Book]));
-        let progress = Progress::new(pose.lift, firm);
+        let firm = held.map_or(0.0, |_| smooth(0.0, GRASPED, dials[Dial::Book]));
+        let mut progress = Progress::new(pose.lift, firm);
+        if held.is_some() {
+            // Arms are a little ahead of the book, and there in time.
+            let t = ramp(0.0, GRASPED, dials[Dial::Book]);
+            let up = smooth(0.0, 1.0, t + (0.35 + 0.15 * t) * t * (1.0 - t));
+            (progress.elbow, progress.forearm) = (up, up);
+        }
         let mut target = self.free(skeleton, reach, pose, progress);
         self.touch(skeleton, reach, pose, dials, &mut target);
         if let Some(hold) = held {
@@ -169,7 +157,13 @@ impl Arm {
         }
         let mut links = self.bend(skeleton, pose, progress, &target);
         if target.touch.firm == 0.0 {
+            // It begins to bend a little before it gets there.
             let over = self.sticks_out(reach, pose.drawing, &links);
+            let over = if over < EDGE {
+                (over + EDGE).max(0.0).powi(2) / (4.0 * EDGE)
+            } else {
+                over
+            };
             if over > 0.0 {
                 // Bends more, instead of moving the shoulder.
                 target.wrist.x -= self.side.sign() * self.span * over;
@@ -216,13 +210,10 @@ impl Arm {
             Drawing::Palm | Drawing::Fist => {
                 lean + (0.035 + 0.12 * arc - turn * pose.wave).clamp(-0.32, 0.32)
             }
-            // A finger at the chin leaves the mouth free.
-            Drawing::Point => {
-                (0.08 + 0.4 * arc + 0.33 * close - turn * pose.wave).clamp(-0.54, 0.63)
-            }
-            Drawing::Knuckles => (0.08 + 0.4 * arc - turn * pose.wave).clamp(-0.54, 0.63),
+            _ => (0.08 + 0.4 * arc - turn * pose.wave).clamp(-0.54, 0.63),
         };
         Target {
+            guided: pose.drawing == Drawing::Point && (reach.cheek || reach.glasses.is_some()),
             wrist: centre + self.out(mix(0.86, end, way) - 0.36 * arc, down),
             depth: mix(2.15, 1.96 - 0.78 * close, way) + 0.64 * arc,
             pole: self.pole + 0.2 * close + 0.064 * arc,
@@ -263,6 +254,12 @@ impl Arm {
         } else {
             return;
         };
+        if !reach.cheek {
+            // The elbow and the wrist know a little earlier where to go.
+            let soon = smooth(0.565, 0.921, pose.lift) - firm;
+            target.pole += 0.106 * soon;
+            target.turn += 0.082 * soon;
+        }
         if firm > 0.0 {
             let tilt = press * self.side.sign();
             let wrist = self.wrist_for(pose.drawing, 0, at, tilt, self.fold(pose, dials));
@@ -288,16 +285,21 @@ impl Arm {
         let page = 0.068 + 0.52 * smooth(0.01, 0.62, dials[Dial::Page]);
         let sign = self.side.sign();
         let tilt = book.angle() - sign * mix(0.32 + 0.038 * brace, page, grip);
-        let cover = vec2(sign * hold.cover.x, hold.cover.y);
+        // Hands begin at the lower edge, and slide along the cover.
+        let slide = 142.0 * smooth(0.8, 0.22, up);
+        let cover = vec2(sign * hold.cover.x, hold.cover.y - slide);
         let lower = if self.other { 7.1 } else { 0.0 };
         let shift = vec2(-5.7 * sign, -8.5) * brace + vec2(0.0, lower);
         let mut wrist = book.apply(hold.middle + cover + shift);
         if grip > 0.0 {
-            let corner = skeleton.worlds[hold.corner].apply(hold.corner_at);
+            // The corner itself stays in view.
+            let edge = hold.corner_at + vec2(0.0, 18.0);
+            let corner = skeleton.worlds[hold.corner].apply(edge);
             let fold = dials[Dial::Fold];
             let there = self.wrist_for(Drawing::Knuckles, 1, corner, tilt, fold);
             wrist = wrist.towards(there, grip);
         }
+        target.guided = true;
         target.wrist = wrist;
         target.touch = Touch {
             tilt,
@@ -311,8 +313,10 @@ impl Arm {
         let pole = 0.05 + 0.25 * settled - 0.65 * closed
             + 0.11 * smooth(0.47, 0.69, up)
             + 0.25 * smooth(0.47, 0.22, up);
+        let pole = mix(0.69, pole, smooth(0.5, 1.0, up));
         target.pole = mix(target.pole, pole, firm);
-        target.depth = mix(target.depth, 2.5 - 0.4 * settled, firm);
+        let depth = 2.5 - 0.4 * settled - 0.75 * Hold::lap(up);
+        target.depth = mix(target.depth, depth, firm);
     }
 
     /// Turns each part of the arm on its own, so that the way up is an arc.
@@ -348,26 +352,41 @@ impl Arm {
         let upper = [upper[0], upper[1], mix(shy(upper[2]), upper[2], firm)];
         let down = 1.0 - upper[0].hypot(upper[2]).powi(2);
         let upper = [upper[0], down.max(0.0).sqrt() * upper[1].signum(), upper[2]];
+        // The elbow makes room while the hand passes the waist.
+        let room = match pose.drawing {
+            _ if target.guided => 0.0,
+            Drawing::Fist => 0.13,
+            _ => 0.09,
+        };
+        let t = progress.forearm;
+        let aside = vec2(upper[0], upper[1]).turned(-room * 4.0 * t * (1.0 - t));
+        let upper = [aside.x, aside.y, upper[2]];
         let bent = shoulder + self.out(self.upper * upper[0], self.upper * upper[1]);
 
-        // The forearm swings up in front of the body.
-        let t = progress.forearm;
-        let lower = blend([
-            ((1.0 - t).powi(2), hangs(self.rest.lower)),
-            (2.0 * t * (1.0 - t), [-0.82, 0.0, 0.57]),
-            (t.powi(2), blend([(1.0, aim)])),
-        ]);
-        let length = lower[0].hypot(lower[1]);
-        // From straight down, it goes up on the inside.
-        let angle = lower[0].atan2(-lower[1]);
-        let angle = if angle > 0.6 * PI { angle - TAU } else { angle };
+        let lower = swing(
+            hangs(self.rest.lower),
+            blend([(1.0, aim)]),
+            progress.forearm,
+        );
+        let (angle, near) = lower;
+        let length = near.cos();
+        let lower = [angle.sin() * length, -angle.cos() * length, near.sin()];
         let angle = sign * angle;
 
         // At rest, it is known where the middle finger points.
-        let axis = sign * self.grasps[pose.seen() as usize].axis();
+        let axis = sign * self.middle(pose);
         let hand = (self.rest.lower.0 - self.rest.hand.0).to_radians() - axis;
-        let lead = pose.swing * 4.0 * progress.elbow * (1.0 - progress.elbow);
-        let turn = mix(hand, target.turn, smooth(0.0, 1.0, pose.lift).max(firm)) - 0.1 * lead;
+        let lead = pose.swing * 2.0 * progress.elbow * (1.0 - progress.elbow);
+        let (turn, there) = if target.guided {
+            (target.turn, progress.elbow)
+        } else if pose.drawing == Drawing::Point {
+            // The forearm leads. A finger at the chin leaves the mouth free.
+            let aside = 0.34 * smooth(0.5, 0.73, pose.across);
+            (target.turn + aside, smooth(0.28, 1.0, pose.lift))
+        } else {
+            (target.turn, smooth(0.0, 1.0, pose.lift))
+        };
+        let turn = mix(hand, turn, there) - 0.1 * lead;
         let free = angle + sign * turn.clamp(-0.54, 0.57);
         Links {
             elbow: bent,
@@ -403,8 +422,9 @@ impl Arm {
         // Only a cuff that points at the viewer gets shorter.
         let short = vec2(1.0, (links.length / 0.49).min(1.0));
         worlds[bones.cuff] = put(Vec2::ZERO, links.wrist, links.angle, short);
-        let roll = vec2(pose.roll(), 1.0);
-        worlds[bones.wrist] = put(Vec2::ZERO, links.wrist, links.tilt, roll);
+        let straight = vec2(1.0, 1.0);
+        let wrist = put(Vec2::ZERO, links.wrist, links.tilt, straight);
+        worlds[bones.wrist] = wrist.after(&self.roll(pose));
 
         // The sleeve is laid along the upper arm, and ends inside of the elbow.
         let mount = worlds[self.sleeve];
@@ -437,6 +457,24 @@ fn blend<const COUNT: usize>(ways: [(f32, Way); COUNT]) -> Way {
 
 fn dot(a: Way, b: Way) -> f32 {
     a.iter().zip(b).map(|(a, b)| a * b).sum()
+}
+
+/// Takes a forearm from one direction to another, in front of the body. Returns
+/// its angle from straight up, and how far it points at the viewer.
+fn swing(from: Way, to: Way, part: f32) -> (f32, f32) {
+    let angles = |way: Way| (way[0].atan2(-way[1]), way[2].clamp(-1.0, 1.0).asin());
+    let ((start, low), (end, high)) = (angles(from), angles(to));
+    // From straight down, it goes up on the inside.
+    let start = if start > 0.0 { start - 2.0 * PI } else { start };
+    // The wrist takes its time where the arc is the widest.
+    let part = part + 0.6 * part * (1.0 - part) * (0.5 - part);
+    let angle = mix(start, end, part);
+    let arc = 4.0 * part * (1.0 - part);
+    // A long way goes around the body instead of across it.
+    let around = angle.sin().powi(2) * smooth(1.2, 2.8, end - start);
+    let front = arc / (0.45 + 0.55 * arc);
+    let near = mix(mix(low, high, part), 0.68 + 0.125 * around, front);
+    (angle, near)
 }
 
 /// An elbow doesn't like to be pushed at the viewer.

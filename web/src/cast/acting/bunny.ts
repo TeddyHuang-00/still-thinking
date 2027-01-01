@@ -6,7 +6,7 @@ export default {
   energy: 1.14,
   side: -1,
   lids: -0.025,
-  both: { gesture: 'cheer', delay: 0.12, up: 0.9 },
+  both: { gesture: 'cheer', delay: 0.12, up: 0.816 },
   rest: 'perk',
   cues: {
     hello: 'wave',

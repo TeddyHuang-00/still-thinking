@@ -1,7 +1,7 @@
 import type { Drawing, Gesture, HandArc } from './pkg/puppet'
 
-/** Eyes that are shut for a short while */
-const shut = { 0.13: 1, 0.47: 1, 0.82: 0 }
+/** Eyes that are shut for a short while, all the way or only as far as `much` */
+const shut = (much = 1) => ({ 0.13: much, 0.47: much, 0.82: 0 })
 
 /** What body and head do. Curves are `{ seconds: value }`, and begin and end at rest. */
 const moves = {
@@ -176,6 +176,8 @@ const moves = {
     lasts: 1.2,
     body: {
       wink: { 0.18: 1, 0.45: 1, 0.64: 0 },
+      // Even while laughing, the other eye stays open.
+      joy: shut(-1),
       arch: { 0.18: 0.47 },
       cant: { 0.28: 0.11, 0.75: -0.029 },
       lift: { 0.24: 0.86, 0.54: -0.12 },
@@ -199,7 +201,7 @@ const moves = {
     body: { wink: { 0.18: 1, 0.45: 1, 0.64: 0 }, arch: { 0.18: 0.38, 0.74: 0 } },
   },
   /** Shuts the eyes */
-  laugh: { lasts: 1.24, body: { joy: shut } },
+  laugh: { lasts: 1.24, body: { joy: shut() } },
 } satisfies Record<string, Gesture>
 
 /** A hand joins in. */
@@ -216,6 +218,7 @@ const raise = (
 export const gestures: Record<string, Gesture> = {
   ...moves,
   wave: raise('palm', 'peek', {
+    there: 0.55,
     up: 0.98,
     until: 1.59,
     across: 0.12,
@@ -223,6 +226,7 @@ export const gestures: Record<string, Gesture> = {
     sweep: 0.13,
   }),
   greet: raise('palm', 'sway', {
+    there: 0.55,
     up: 0.909,
     until: 1.37,
     across: -0.045,
@@ -230,13 +234,14 @@ export const gestures: Record<string, Gesture> = {
     sweep: 0.045,
   }),
   heart: raise('knuckles', 'incline', {
+    there: 0.55,
     up: 0.763,
     until: 1.56,
     across: 0.86,
     turn: { 0.29: 0.12, 0.84: 0.27, 1.43: 0.2, 1.98: 0.075 },
   }),
   cheer: raise('fist', 'bounce', {
-    there: 0.46,
+    there: 0.55,
     up: 1,
     until: 1.23,
     across: 0.21,
@@ -245,10 +250,18 @@ export const gestures: Record<string, Gesture> = {
     sweep: 0.09,
   }),
   flourish: raise('knuckles', 'toss', {
+    there: 0.55,
     up: 0.93,
     until: 1.41,
     across: 0.12,
     turn: { 0.35: 0.58, 0.85: -0.67, 1.23: -0.39, 1.9: 0 },
+  }),
+  salute: raise('palm', 'toss', {
+    there: 0.55,
+    up: 0.93,
+    until: 1.41,
+    across: 0.09,
+    turn: { 0.35: -0.41, 0.77: 0.52, 1.19: -0.31, 1.9: 0 },
   }),
   hint: raise('point', 'read', {
     up: 0.88,
@@ -279,7 +292,7 @@ export const gestures: Record<string, Gesture> = {
     body: { ...moves.avert.body, squint: { 0.18: 0.21, 0.46: 0 } },
   },
   pump: raise('fist', 'perk', {
-    there: 0.46,
+    there: 0.55,
     up: 0.94,
     until: 0.89,
     across: 0.43,
@@ -287,7 +300,7 @@ export const gestures: Record<string, Gesture> = {
     sweep: 0.09,
   }),
   protest: raise('fist', 'huff', {
-    there: 0.46,
+    there: 0.55,
     up: 0.86,
     until: 0.86,
     across: 0.27,
@@ -296,7 +309,7 @@ export const gestures: Record<string, Gesture> = {
     sweep: 0.09,
   }),
   paw: raise('fist', 'peek', {
-    there: 0.46,
+    there: 0.55,
     up: 0.865,
     until: 1.21,
     across: 0.48,
