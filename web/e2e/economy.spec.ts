@@ -36,6 +36,29 @@ test('a solved board leads to a first upgrade', async ({ page }) => {
   await expect(page.getByText('Pay ×1.5')).toBeVisible()
 })
 
+test('the first affordable upgrade is reachable from the board without a surprise purchase', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 740 })
+  await open(page, '/', { save: almostSolved() })
+  const hint = page.getByRole('button', { name: 'See first upgrade · Purer quartz' })
+  await expect(hint).toBeHidden()
+  await cell(page, 63).click()
+  await expect(hint).toBeInViewport()
+  await hint.click()
+  const quartz = upgrade(page, 'minesYield')
+  await expect(quartz).toBeFocused()
+  await expect(quartz).toBeInViewport()
+  await expect(quartz).toHaveCSS('outline-style', 'solid')
+  await expect(stock(page, 'ore')).toHaveText('216')
+  await page.keyboard.press('Enter')
+  await expect(stock(page, 'ore')).toHaveText('156')
+  await expect(hint).toBeHidden()
+  await expect(quartz).toContainText('Fancy sand!')
+  await pass(page, 5)
+  await expect(quartz).not.toContainText('Fancy sand!')
+})
+
 test('the haul can still be banked on an untouched board', async ({ page }) => {
   await open(page, '/', { save: busyGame({ stock: { ore: 0 }, owned: { minesOpening: 0 } }) })
   await page.getByRole('button', { name: 'Next board pays ×1.5' }).click()

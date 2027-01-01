@@ -860,6 +860,8 @@ const words = {
   amount,
   price,
   shop: {
+    see: (name: string) => `See first upgrade · ${name}`,
+    quartz: 'Fancy sand!',
     tools: 'Tools',
     numbers: 'Upgrades',
     owned: 'In use',

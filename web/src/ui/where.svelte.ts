@@ -18,6 +18,16 @@ export function seenFrom(here: Box, there?: Box): Place {
   return 'near'
 }
 
+/** Only offer a shortcut once the shop and the actual price are mounted. */
+export const firstUpgrade = $state<{ button?: HTMLButtonElement }>({})
+
+export const suggest: Attachment<HTMLButtonElement> = (button) => {
+  firstUpgrade.button = button
+  return () => {
+    if (firstUpgrade.button === button) firstUpgrade.button = undefined
+  }
+}
+
 /** What tools have brought to the page, so that their tips can say where it is. */
 export const brought = new SvelteMap<Upgrade, Element>()
 

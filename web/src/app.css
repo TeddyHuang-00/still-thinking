@@ -85,7 +85,9 @@ button {
   color: inherit;
 }
 
-:focus-visible {
+:focus-visible,
+/* Show the offer a pointer user jumped to, too. */
+[data-intro]:focus {
   outline: 3px solid var(--text);
   outline-offset: 2px;
 }

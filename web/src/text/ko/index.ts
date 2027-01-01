@@ -805,6 +805,8 @@ const words: Text = {
   amount,
   price,
   shop: {
+    see: (name) => `첫 업그레이드 보기 · ${name}`,
+    quartz: '모래도 몸값이 올랐어요!',
     tools: '도구',
     numbers: '업그레이드',
     owned: '사용 중',

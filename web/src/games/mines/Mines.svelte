@@ -12,6 +12,7 @@
   import { botNotes } from '../../ui/notes'
   import { shortcut, toolKeys } from '../../ui/keys'
   import { settle } from '../../ui/settle'
+  import { firstUpgrade } from '../../ui/where.svelte'
   import Board, { type Tool } from './Board.svelte'
   import { selection } from '../selection.svelte'
   import Lesson from './Lesson.svelte'
@@ -112,6 +113,11 @@
     else engine.act({ next: { mines: plot } })
   }
 
+  function seeUpgrade() {
+    firstUpgrade.button?.focus({ preventScroll: true })
+    firstUpgrade.button?.scrollIntoView({ block: 'center', inline: 'nearest' })
+  }
+
   function onkeydown(event: KeyboardEvent) {
     if (wanted) return
     const key = shortcut(event)
@@ -157,6 +163,13 @@
             {#if chaining}<span class={{ away: !tempting }}>{words.next(view.bonus)}</span>{/if}
           </Button>
         </div>
+        {#if firstUpgrade.button}
+          <div class="suggestion">
+            <Button onclick={seeUpgrade}>
+              {text.shop.see(text.shop.upgrades.minesYield.name)}
+            </Button>
+          </div>
+        {/if}
         {#if chaining}
           <div class="haul">
             <Button disabled={!bankable} onclick={() => play('bank')}>
@@ -218,6 +231,7 @@
   .tools,
   .next,
   .haul,
+  .suggestion,
   .sizes {
     display: grid;
     grid-column: 1 / -1;

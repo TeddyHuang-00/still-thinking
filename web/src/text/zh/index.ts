@@ -768,6 +768,8 @@ const words: Text = {
   amount,
   price,
   shop: {
+    see: (name) => `看看第一个升级「${name}」`,
+    quartz: '这沙子身价涨了！',
     tools: '工具',
     numbers: '升级',
     owned: '使用中',

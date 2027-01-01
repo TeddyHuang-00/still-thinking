@@ -5,6 +5,7 @@
   import Deal from './Deal.svelte'
   import { icons } from './icons'
   import { costs } from './shop'
+  import { suggest } from './where.svelte'
 
   /** Something on sale, which has a price as long as there is more of it. */
   let { offer }: { offer: Offer } = $props()
@@ -40,10 +41,26 @@
   const hasRoom = $derived(queue && queue.upgrades.length < queue.slots)
   const queued = $derived(queue?.upgrades.includes(offer.upgrade) ?? false)
 
+  // The first affordable upgrade can be below the fold, past an expensive tool.
+  const first = $derived(
+    offer.upgrade === 'minesYield' &&
+      offer.affordable &&
+      engine.build?.edition === 1 &&
+      !engine.volume &&
+      !engine.offers?.some(({ level }) => level > 0),
+  )
+  let boughtFirst = $state(false)
+  $effect(() => {
+    if (!boughtFirst) return
+    const timer = setTimeout(() => (boughtFirst = false), 3200)
+    return () => clearTimeout(timer)
+  })
+
   /** Buys it, or else puts it on the queue or takes it off. */
   function choose() {
     const { affordable, upgrade } = offer
     if (affordable) {
+      boughtFirst = first
       engine.act({ buy: upgrade })
     } else if (queued || hasRoom) {
       engine.act({ queue: { upgrade, on: !queued } })
@@ -57,11 +74,16 @@
   icon={icons[offer.upgrade]}
   price={resources.map((resource) => [resource, price[resource]])}
   effect={sold.effect(offer.now, offer.next)}
-  extra={[queued && words.queue.listed(offer.tool), note]}
+  extra={[
+    queued && words.queue.listed(offer.tool),
+    boughtFirst && offer.level === 1 ? words.quartz : note,
+  ]}
   dear={!offer.affordable}
   {queued}
   level={offer.level}
   data-upgrade={offer.upgrade}
+  data-intro={first || undefined}
   aria-disabled={!offer.affordable && !queued && !hasRoom}
   onclick={choose}
+  {@attach first ? suggest : undefined}
 />

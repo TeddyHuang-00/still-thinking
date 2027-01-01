@@ -857,6 +857,8 @@ const words: Text = {
   amount,
   price,
   shop: {
+    see: (name) => `Voir la première amélioration · ${name}`,
+    quartz: 'Du sable de luxe !',
     tools: 'Outils',
     numbers: 'Améliorations',
     owned: 'En service',
