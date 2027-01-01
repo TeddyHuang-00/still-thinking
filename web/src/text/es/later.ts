@@ -13,10 +13,11 @@ const gains =
     now === next ? `×${times(now)} ${what}` : multiplies(what)(now, next)
 
 const talents: Record<Talent, { name: string; about: string }> = {
-  streak: { name: 'Racha', about: 'Cada victoria seguida suma un 5% para ti, hasta ×2.' },
+  streak: { name: 'Racha', about: 'Cada punto de racha te da un 5 % más, hasta ×2.' },
   rested: {
     name: 'Contexto fresco',
-    about: 'Una noche de descanso da una hora de ×4 a tus tableros.',
+    about:
+      'Tras un minuto sin jugar, cada 8 s de descanso guardas 1 s de ganancias ×4 para ti. Hasta 1 h.',
   },
   nerve: {
     name: 'try / catch',
@@ -37,7 +38,8 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   veterans: {
     name: 'Kit de inicio',
-    about: 'Empieza con todos los juegos abiertos y dos agentes en cada uno.',
+    about:
+      'Empiezas con los cuatro primeros juegos abiertos y al menos dos agentes en cada juego principal desbloqueado.',
   },
   foreman: { name: 'Autoaceptar', about: 'Compra mejoras por su cuenta mientras cuestan poco.' },
   longHaul: {
@@ -46,7 +48,8 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   apprentices: {
     name: 'Few-shot',
-    about: 'Si ganas, los agentes de ese juego ganan ×2,5 durante una hora.',
+    about:
+      'Cada victoria añade 1 h de ganancias ×2,5 para los agentes de ese juego. Acumula hasta 8 h.',
   },
   sharedNotes: {
     name: 'Contexto compartido',
@@ -54,7 +57,7 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   rounds: {
     name: 'Cambio de contexto',
-    about: 'Cambia de juego y tus tableros pagan ×2 hasta que ganes.',
+    about: 'Tras ganar, cobras el doble en los demás juegos hasta tu próxima victoria.',
   },
   openLessons: {
     name: 'Aprendizaje por transferencia',
@@ -98,7 +101,7 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   diploma: {
     name: 'Fine-tuning',
-    about: 'Lo que los agentes aprenden de tus victorias dura el doble.',
+    about: 'Ahora cada victoria suma 2 h de ganancias ×2,5 para los agentes, hasta 16 h en total.',
   },
 }
 

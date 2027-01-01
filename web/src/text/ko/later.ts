@@ -13,10 +13,11 @@ const gains =
     now === next ? `${what} ×${times(now)}` : multiplies(what)(now, next)
 
 const talents: Record<Talent, { name: string; about: string }> = {
-  streak: { name: '연승', about: '한 번 이길 때마다 당신의 보상이 5%씩 늘어요. 최대 ×2.' },
+  streak: { name: '연승', about: '연승 점수 1점마다 내 보상이 5%씩 올라요. 최대 ×2.' },
   rested: {
     name: '새 컨텍스트',
-    about: '하룻밤 쉬면 한 시간 동안 당신 판의 보상이 ×4.',
+    about:
+      '마지막 수를 둔 지 1분 뒤부터 8초 쉴 때마다 내 보상이 4배가 되는 시간이 1초씩 쌓여요. 최대 1시간이에요.',
   },
   nerve: {
     name: 'try / catch',
@@ -34,13 +35,15 @@ const talents: Record<Talent, { name: string; about: string }> = {
   nightShift: { name: '데몬', about: '자리를 비운 동안 에이전트가 두 배 오래 일해요.' },
   veterans: {
     name: '스타터 키트',
-    about: '모든 게임이 열린 채, 에이전트 두 명씩 데리고 시작해요.',
+    about:
+      '처음 네 게임을 열고 시작해요. 시작할 때 열린 각 기본 게임에 에이전트가 최소 둘씩 있어요.',
   },
   foreman: { name: '자동 수락', about: '값이 쌀 때는 업그레이드를 알아서 사요.' },
   longHaul: { name: '밤샘 작업', about: '캐시가 하루에 걸쳐 ×13까지 계속 데워져요.' },
   apprentices: {
     name: '퓨샷',
-    about: '당신이 이기면 그 게임의 에이전트가 한 시간 동안 ×2.5를 벌어요.',
+    about:
+      '이길 때마다 그 게임의 에이전트 보상이 2.5배가 되는 시간이 1시간씩 늘어요. 최대 8시간이에요.',
   },
   sharedNotes: {
     name: '공유 컨텍스트',
@@ -48,7 +51,7 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   rounds: {
     name: '컨텍스트 전환',
-    about: '게임을 바꾸면 이길 때까지 당신 판의 보상이 ×2.',
+    about: '한 번 이기면 다음에 이길 때까지 다른 게임에서 직접 번 보상이 두 배가 돼요.',
   },
   openLessons: {
     name: '전이 학습',
@@ -86,7 +89,8 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   diploma: {
     name: '파인 튜닝',
-    about: '당신의 승리에서 배운 효과가 두 배 오래가요.',
+    about:
+      '이제 이길 때마다 에이전트 보상이 2.5배가 되는 시간이 2시간씩 늘어요. 최대 16시간이에요.',
   },
 }
 

@@ -13,10 +13,10 @@ const gains =
     now === next ? `${what} ×${times(now)}` : multiplies(what)(now, next)
 
 const talents: Record<Talent, { name: string; about: string }> = {
-  streak: { name: '連勝', about: '1勝続くごとに、あなたの報酬が5%増える。最大 ×2。' },
+  streak: { name: '連勝', about: '連勝ポイント1点につき、あなたの報酬が5%増える。最大 ×2。' },
   rested: {
     name: '新鮮なコンテキスト',
-    about: 'ひと晩休むと、1時間ぶん、あなたの盤面の報酬が ×4。',
+    about: '最後の一手から1分後、8秒休むごとに自分の報酬が4倍になる時間が1秒貯まる。最大1時間。',
   },
   nerve: {
     name: 'try / catch',
@@ -34,13 +34,14 @@ const talents: Record<Talent, { name: string; about: string }> = {
   nightShift: { name: 'デーモン', about: '留守中、エージェントが2倍長く働く。' },
   veterans: {
     name: 'スターターキット',
-    about: '全ゲームが開いた状態で、エージェント2体ずつから始まる。',
+    about:
+      '最初の4ゲームが開いた状態でスタート。解放済みの各メインゲームにエージェントが最低2体つく。',
   },
   foreman: { name: '自動承認', about: '安いうちのアップグレードを自動で買う。' },
   longHaul: { name: '夜間ジョブ', about: 'キャッシュが1日かけて ×13まで温まり続ける。' },
   apprentices: {
     name: 'フューショット',
-    about: 'あなたが勝つと、そのゲームのエージェントの報酬が1時間 ×2.5。',
+    about: '勝つたびにそのゲームのエージェントの報酬が2.5倍になる時間が1時間延びる。最大8時間。',
   },
   sharedNotes: {
     name: '共有コンテキスト',
@@ -48,7 +49,7 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   rounds: {
     name: 'コンテキストスイッチ',
-    about: 'ゲームを切り替えると、勝つまであなたの盤面の報酬が ×2。',
+    about: '勝つと、次に勝つまでほかのゲームでの自分の報酬が2倍になる。',
   },
   openLessons: {
     name: '転移学習',
@@ -86,7 +87,7 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   diploma: {
     name: 'ファインチューニング',
-    about: 'あなたの勝ちから学んだことが2倍長く続く。',
+    about: '1勝ごとにエージェントの報酬が2.5倍になる時間が2時間延びる。最大16時間。',
   },
 }
 

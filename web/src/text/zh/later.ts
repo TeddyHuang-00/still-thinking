@@ -13,19 +13,25 @@ const gains =
     now === next ? `${what} ×${times(now)}` : multiplies(what)(now, next)
 
 const talents: Record<Talent, { name: string; about: string }> = {
-  streak: { name: '手感火热', about: '每连赢一盘，你的收益加 5%，最高 ×2。' },
-  rested: { name: '全新上下文', about: '休息一晚，攒下一小时，你的盘面收益 ×4。' },
+  streak: { name: '手感火热', about: '每点连胜让你的收益增加 5%，最高 ×2。' },
+  rested: {
+    name: '全新上下文',
+    about: '停手 1 分钟后，每休息 8 秒就攒下 1 秒的手动收益 ×4，最多攒 1 小时。',
+  },
   nerve: { name: 'try / catch', about: '踩雷只丢一半收成。每次获胜，连胜算两次。' },
   secondNature: { name: '失败重试', about: '防爆盾、锤子、断点之类，每盘多用一次。' },
   virtuoso: { name: '心流', about: '连胜加成最高可到 ×3。' },
   momentum: { name: '缓存预热', about: '你不插手，智能体会越干越快，4 小时内涨到 ×9。' },
   nightShift: { name: '守护进程', about: '你离开后，智能体能多干一倍的时间。' },
-  veterans: { name: '脚手架', about: '开局解锁所有游戏，每个自带两个智能体。' },
+  veterans: { name: '脚手架', about: '开局解锁前四个游戏。每个已解锁的主线游戏至少有两个智能体。' },
   foreman: { name: '自动批准', about: '便宜的升级，它自己就买了。' },
   longHaul: { name: '通宵跑', about: '缓存继续预热，一天内可到 ×13。' },
-  apprentices: { name: '少样本学习', about: '你赢一盘，那个游戏的智能体一小时内收益 ×2.5。' },
+  apprentices: {
+    name: '少样本学习',
+    about: '每赢一盘，该游戏的智能体就多享受 1 小时的 ×2.5 收益，最多攒 8 小时。',
+  },
   sharedNotes: { name: '共享上下文', about: '你赢一盘，额外拿到那个游戏的智能体一分钟的收益。' },
-  rounds: { name: '切换上下文', about: '换个游戏玩，在赢之前你的盘面收益 ×2。' },
+  rounds: { name: '切换上下文', about: '赢下一局后，玩其他游戏时手动收益翻倍，直到你再次获胜。' },
   openLessons: { name: '迁移学习', about: '你赢一盘，所有游戏的智能体都跟着学。' },
   duet: { name: '双手离开方向盘', about: '副驾独自干活时，也拿全额收益。' },
   growth: { name: '自动更新', about: '新盘面总用最好的尺寸。你要是另选一个，就听你的。' },
@@ -39,7 +45,7 @@ const talents: Record<Talent, { name: string; about: string }> = {
   curator: { name: '过目不忘', about: '回忆会自己浮现，最多花掉一半像素。' },
   buyer: { name: '待办清单', about: '新工具一买得起，就自动买下。' },
   headStart: { name: '待评审', about: '离开十分钟再回来，盘面已经解好了一大半。' },
-  diploma: { name: '微调', about: '你赢一盘教会智能体的，效果持续两倍时间。' },
+  diploma: { name: '微调', about: '每赢一盘，智能体的 ×2.5 收益时间增加 2 小时，最多攒 16 小时。' },
 }
 
 /** The words for what comes much later, which are fetched with those pages. */

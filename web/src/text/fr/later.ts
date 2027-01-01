@@ -14,10 +14,11 @@ const gains =
     now === next ? `×${times(now)} ${what}` : multiplies(what)(now, next)
 
 const talents: Record<Talent, { name: string; about: string }> = {
-  streak: { name: 'Série', about: 'Chaque victoire d’affilée ajoute 5 % pour toi, jusqu’à ×2.' },
+  streak: { name: 'Série', about: 'Chaque point de série augmente tes gains de 5 %, jusqu’à ×2.' },
   rested: {
     name: 'Contexte frais',
-    about: 'Une nuit de repos donne une heure de ×4 à tes grilles.',
+    about:
+      'Une minute après ton dernier coup, tu gagnes 1 s de gains ×4 pour 8 s de repos. Tu peux en garder jusqu’à 1 h.',
   },
   nerve: {
     name: 'try / catch',
@@ -39,7 +40,8 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   veterans: {
     name: 'Kit de démarrage',
-    about: 'Commence avec tous les jeux ouverts et deux agents dans chacun.',
+    about:
+      'Tu débutes avec les quatre premiers jeux ouverts et au moins deux agents par jeu principal débloqué.',
   },
   foreman: {
     name: 'Acceptation auto',
@@ -51,7 +53,8 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   apprentices: {
     name: 'Few-shot',
-    about: 'Si tu gagnes, les agents de ce jeu gagnent ×2,5 pendant une heure.',
+    about:
+      'Chaque victoire ajoute 1 h de gains ×2,5 pour les agents de ce jeu. Cumulable jusqu’à 8 h.',
   },
   sharedNotes: {
     name: 'Contexte partagé',
@@ -59,7 +62,8 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   rounds: {
     name: 'Changement de contexte',
-    about: 'Change de jeu, et tes grilles paient ×2 jusqu’à ta victoire.',
+    about:
+      'Après une victoire, tes gains doublent dans les autres jeux jusqu’à ta prochaine victoire.',
   },
   openLessons: {
     name: 'Apprentissage par transfert',
@@ -107,7 +111,8 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   diploma: {
     name: 'Fine-tuning',
-    about: 'Ce que les agents apprennent de tes victoires dure deux fois plus longtemps.',
+    about:
+      'Chaque victoire ajoute désormais 2 h de gains ×2,5 pour les agents. Cumulable jusqu’à 16 h.',
   },
 }
 

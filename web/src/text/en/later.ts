@@ -21,8 +21,12 @@ const gains =
     now === next ? `×${times(now)} ${what}` : multiplies(what)(now, next)
 
 const talents: Record<Talent, { name: string; about: string }> = {
-  streak: { name: 'Streak', about: 'Each win in a row adds 5% for you, up to ×2.' },
-  rested: { name: 'Fresh context', about: 'A night off charges an hour of ×4 for your boards.' },
+  streak: { name: 'Streak', about: 'Each streak point adds 5% to your earnings, up to ×2.' },
+  rested: {
+    name: 'Fresh context',
+    about:
+      'A minute after your last move, every 8 seconds of rest saves up 1 second of ×4 pay for you. Stores up to 1 hour.',
+  },
   nerve: {
     name: 'try / catch',
     about: 'A mine takes only half the haul. Wins count twice for the streak.',
@@ -34,12 +38,16 @@ const talents: Record<Talent, { name: string; about: string }> = {
   virtuoso: { name: 'Flow state', about: 'Your streak goes on up to ×3.' },
   momentum: { name: 'Warm cache', about: 'Left alone, agents work up to ×9 within 4 hours.' },
   nightShift: { name: 'Daemon', about: 'Agents work twice as long while you’re away.' },
-  veterans: { name: 'Starter kit', about: 'Start with every game open and two agents in each.' },
+  veterans: {
+    name: 'Starter kit',
+    about:
+      'Start with the first four games open and at least two agents in each unlocked main game.',
+  },
   foreman: { name: 'Auto-accept', about: 'Buys upgrades by itself while they cost little.' },
   longHaul: { name: 'Overnight run', about: 'The cache goes on warming up to ×13 within a day.' },
   apprentices: {
     name: 'Few-shot',
-    about: 'Your win makes that game’s agents earn ×2.5 for an hour.',
+    about: 'Each win adds 1 hour of ×2.5 pay for that game’s agents. Stack up to 8 hours.',
   },
   sharedNotes: {
     name: 'Shared context',
@@ -47,7 +55,7 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   rounds: {
     name: 'Context switch',
-    about: 'Switch games, and your boards pay ×2 until you win.',
+    about: 'After a win, your boards in all other games pay double until your next win.',
   },
   openLessons: { name: 'Transfer learning', about: 'Your win trains the agents of every game.' },
   duet: { name: 'Look, no hands', about: 'Your copilots earn full pay when they play alone.' },
@@ -80,7 +88,10 @@ const talents: Record<Talent, { name: string; about: string }> = {
     name: 'Ready for review',
     about: 'After a break of 10 minutes, your boards are more than half solved.',
   },
-  diploma: { name: 'Fine-tuning', about: 'What agents learn from your wins lasts twice as long.' },
+  diploma: {
+    name: 'Fine-tuning',
+    about: 'Wins now give agents 2 hours at ×2.5 each, up to 16 hours in all.',
+  },
 }
 
 /** The words for what comes much later, which are fetched with those pages. */

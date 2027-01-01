@@ -13,10 +13,11 @@ const gains =
     now === next ? `×${times(now)} ${what}` : multiplies(what)(now, next)
 
 const talents: Record<Talent, { name: string; about: string }> = {
-  streak: { name: 'Serie', about: 'Jeder Sieg in Folge bringt dir 5\u00a0% mehr, bis zu ×2.' },
+  streak: { name: 'Serie', about: 'Jeder Punkt deiner Serie bringt dir 5 % mehr, bis zu ×2.' },
   rested: {
     name: 'Frischer Kontext',
-    about: 'Eine Nacht Pause lädt eine Stunde ×4 für deine Felder auf.',
+    about:
+      'Eine Minute nach deinem letzten Zug sparst du alle 8 s Pause 1 s mit vierfachem Ertrag für dich an. Bis zu 1 Stunde.',
   },
   nerve: {
     name: 'try / catch',
@@ -34,13 +35,15 @@ const talents: Record<Talent, { name: string; about: string }> = {
   nightShift: { name: 'Daemon', about: 'Agenten arbeiten doppelt so lange, wenn du weg bist.' },
   veterans: {
     name: 'Starterpaket',
-    about: 'Beginne mit allen Spielen offen und zwei Agenten in jedem.',
+    about:
+      'Du startest mit den ersten vier Spielen und mindestens zwei Agenten in jedem freigeschalteten Hauptspiel.',
   },
   foreman: { name: 'Auto-Accept', about: 'Kauft Upgrades von allein, solange sie wenig kosten.' },
   longHaul: { name: 'Nachtlauf', about: 'Der Cache wird innerhalb eines Tages bis ×13 wärmer.' },
   apprentices: {
     name: 'Few-Shot',
-    about: 'Gewinnst du, verdienen die Agenten dieses Spiels eine Stunde lang ×2,5.',
+    about:
+      'Jeder Sieg bringt den Agenten dieses Spiels 1 Stunde lang das 2,5-Fache. Bis zu 8 Stunden auf Vorrat.',
   },
   sharedNotes: {
     name: 'Geteilter Kontext',
@@ -48,7 +51,8 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   rounds: {
     name: 'Kontextwechsel',
-    about: 'Wechsle das Spiel, und deine Felder bringen ×2, bis du gewinnst.',
+    about:
+      'Nach einem Sieg verdienst du in allen anderen Spielen doppelt so viel, bis du wieder gewinnst.',
   },
   openLessons: {
     name: 'Transfer Learning',
@@ -92,7 +96,8 @@ const talents: Record<Talent, { name: string; about: string }> = {
   },
   diploma: {
     name: 'Fine-Tuning',
-    about: 'Was Agenten aus deinen Siegen lernen, hält doppelt so lange.',
+    about:
+      'Pro Sieg verdienen die Agenten jetzt 2 Stunden lang das 2,5-Fache. Bis zu 16 Stunden auf Vorrat.',
   },
 }
 
