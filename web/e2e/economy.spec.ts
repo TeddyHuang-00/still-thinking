@@ -154,6 +154,7 @@ test('unlearning shows the refund and protects the one reset until confirmed', a
   await expect(page.getByText(/get 3 parameters back/)).toContainText('once')
   await expect(page.getByRole('button', { name: 'Not yet' })).toBeFocused()
   await page.keyboard.press('Escape')
+  await expect(reset).toBeFocused()
   await expect(learn).toContainText('Learnt')
   await reset.click()
   await reset.click()
