@@ -115,7 +115,8 @@ class Appearance {
     this.random = chosen === RANDOM
     const id = this.random ? pick() : isTheme(chosen) ? chosen : defaultTheme
     // Without a connection, any theme that is there will do.
-    await this.#wear(id).catch(() => this.#wear(defaultTheme))
+    const theme = await themes[id]().catch(() => themes[defaultTheme]())
+    await this.#wear(theme)
     // This one looks much the same without its own, and nobody should wait on the first visit.
     if (this.theme!.id === defaultTheme) return
     await Promise.race([loadLetters(), new Promise((resolve) => setTimeout(resolve, LETTERS_MS))])
@@ -127,11 +128,15 @@ class Appearance {
    */
   async wear(choice: Choice, first?: Offered) {
     const wish = (this.#wish = {})
+    const current = () => wish === this.#wish
     const id = choice === RANDOM ? (first ?? pick(this.theme!.id)) : choice
+    // A superseded download must never leave the switch waiting.
+    if (this.fetching !== undefined) this.wording = undefined
     this.failed = false
     this.fetching = 0
     try {
       const theme: Theme = await themes[id]()
+      if (!current()) return
       this.fetching = FIRST_STEP
       const { language } = speech
       const changed = kept(theme)
@@ -139,32 +144,34 @@ class Appearance {
       await Promise.all([
         theme.letters?.[language]?.load?.(),
         ahead([...theme.files(option), ...(theme.letters?.[language]?.files ?? [])], (share) => {
-          if (wish === this.#wish) this.fetching = FIRST_STEP + (1 - FIRST_STEP) * share
+          if (current()) this.fetching = FIRST_STEP + (1 - FIRST_STEP) * share
         }),
       ])
       // The player may have thought of another one in the meantime.
       await loadLetters()
-      if (wish !== this.#wish) return
-      await this.#wear(id)
+      if (!current()) return
+      await this.#wear(theme, current)
+      if (!current()) return
     } catch {
-      if (wish !== this.#wish) return
+      if (!current()) return
       this.failed = true
-      setTimeout(() => wish === this.#wish && (this.failed = false), SAY_SO_MS)
+      setTimeout(() => current() && (this.failed = false), SAY_SO_MS)
       return
     } finally {
-      if (wish === this.#wish) this.fetching = undefined
+      if (current()) this.fetching = undefined
     }
     if (choice === RANDOM) local.set(PICKED_KEY, id)
     this.random = choice === RANDOM
     local.set(THEME_KEY, choice)
   }
 
-  async #wear(id: ThemeId) {
-    const theme: Theme = await themes[id]()
+  async #wear(theme: Theme, current = () => true) {
+    const { id } = theme
     const saved = local.get(modeKey(id))
     const changed = kept(theme)
     // A saved theme can be available offline without its optional wording.
-    await this.#wording(plain(theme, changed))
+    await this.#wording(plain(theme, changed), current)
+    if (!current()) return
     this.#chosen = saved !== null && Object.hasOwn(theme.palettes, saved) ? saved : undefined
     this.#changed = changed
     this.theme = theme
@@ -194,13 +201,13 @@ class Appearance {
     return [this.theme!.id, this.mode, ...options].join()
   }
 
-  async #wording(plain: boolean) {
+  async #wording(plain: boolean, current: () => boolean) {
     this.wording = 'pending'
     try {
-      await speech.simplify(plain)
-      this.wording = undefined
+      await speech.simplify(plain, current)
+      if (current()) this.wording = undefined
     } catch {
-      this.wording = 'failed'
+      if (current()) this.wording = 'failed'
     }
   }
 
@@ -208,7 +215,7 @@ class Appearance {
     const theme = this.theme!
     if (id === 'words') {
       if (this.wording === 'pending') return
-      await this.#wording(value === true)
+      await this.#wording(value === true, () => theme === this.theme)
       if (theme !== this.theme || speech.plain !== value) return
     }
     this.#changed = { ...this.#changed, [id]: value }

@@ -29,6 +29,27 @@ test('an unavailable starting language falls back to English throughout the them
   await expect(page.getByRole('radio', { name: 'Terminal', exact: true })).toBeChecked()
 })
 
+test('a late Plain words download cannot put the old theme back', async ({ page }) => {
+  await open(page)
+  let release = () => {}
+  const wait = new Promise<void>((resolve) => (release = resolve))
+  const plain = /\/assets\/plain-[^/]+\.js$/
+  await page.route(plain, async (route) => {
+    await wait
+    await route.continue()
+  })
+  await openMenu(page, 'Look')
+  const requested = page.waitForRequest(plain)
+  await page.getByRole('radio', { name: 'Garden' }).check({ force: true })
+  await requested
+  await page.getByRole('radio', { name: 'Editor' }).check({ force: true })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'editor')
+  release()
+  await calm(page)
+  expect(await page.locator('html').getAttribute('data-theme')).toBe('editor')
+  expect(await page.evaluate(() => localStorage.getItem('still-thinking:theme'))).toBe('editor')
+})
+
 test('Plain words stays off if the translation never arrives', async ({ page }) => {
   await page.addInitScript(() =>
     localStorage.setItem('still-thinking:options:garden', JSON.stringify({ words: false })),

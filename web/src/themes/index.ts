@@ -56,4 +56,5 @@ export type Choice = Offered | typeof RANDOM
 
 export const defaultTheme: ThemeId = 'book'
 
-export const isTheme = (id: string | null): id is ThemeId => id !== null && id in themes
+export const isTheme = (id: string | null): id is ThemeId =>
+  id !== null && Object.hasOwn(themes, id)

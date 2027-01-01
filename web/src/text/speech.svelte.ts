@@ -173,9 +173,11 @@ class Speech {
   }
 
   /** Goes on in plain words, or no longer. */
-  async simplify(plain: boolean) {
+  async simplify(plain: boolean, current: () => boolean) {
     if (this.#opening) await this.#opening
-    if (plain !== this.#wanted.plain) await this.#speak({ plain })
+    if (!current()) return
+    if (plain !== this.#active.plain || plain !== this.#wanted.plain)
+      await this.#speak({ plain }, current)
   }
 
   /** Fetches the words of a part. */
@@ -191,7 +193,7 @@ class Speech {
   }
 
   /** Commit one complete voice, even if the player opened a new panel in the meantime. */
-  async #speak(change: Partial<Voice>): Promise<boolean> {
+  async #speak(change: Partial<Voice>, current = () => true): Promise<boolean> {
     const voice = (this.#wanted = { ...this.#wanted, ...change })
     const all: (() => void)[] = []
     try {
@@ -204,6 +206,11 @@ class Speech {
       if (voice !== this.#wanted) return false
       this.#wanted = this.#active
       throw error
+    }
+    // A theme may have been replaced while its wording was on the way.
+    if (!current()) {
+      this.#wanted = this.#active
+      return false
     }
     this.#active = voice
     for (const put of all) put()

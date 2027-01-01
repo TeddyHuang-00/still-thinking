@@ -379,6 +379,7 @@ test('the first game is playable when the browser blocks preference storage', as
 test('bad preferences do not block the next visit', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('still-thinking:ground', '{')
+    localStorage.setItem('still-thinking:theme', '__proto__')
     sessionStorage.setItem('still-thinking:builds', 'ouch')
   })
   await open(page)
