@@ -3,7 +3,7 @@
   import { album } from '../text/album'
   import { appearance } from '../themes/appearance.svelte'
   import { isSecret } from './feats'
-  import { inkOf } from './sheets'
+  import { inkOf } from './sticker-sheets'
   import Icon from './Icon.svelte'
   import { descend } from './motion'
   import { news } from './news.svelte'

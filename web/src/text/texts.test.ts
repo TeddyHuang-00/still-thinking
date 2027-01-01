@@ -1,6 +1,6 @@
 import { globSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { sheets } from '../ui/sheets'
+import { sheets } from '../ui/sticker-sheets'
 import type { Text } from './en'
 import type { Album } from './en/album'
 import type { Later } from './en/later'

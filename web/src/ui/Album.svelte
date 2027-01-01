@@ -4,7 +4,7 @@
   import { album } from '../text/album'
   import { appearance } from '../themes/appearance.svelte'
   import { isSecret, secrets } from './feats'
-  import { inkOf } from './sheets'
+  import { inkOf } from './sticker-sheets'
   import { isKnown, reached, sheetsOf } from './reached'
 
   interface Props {
