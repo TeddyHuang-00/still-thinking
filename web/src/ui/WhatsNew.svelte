@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte'
   import { engine } from '../engine/client.svelte'
   import { toldTo, type News } from '../releases/news'
   import { menuWords } from '../text/menu'
@@ -22,18 +23,20 @@
 
   const words = $derived(menuWords.news)
 
-  $effect(() => {
-    engine.count(true)
-    return () => engine.count(false)
-  })
-
   // Decided once, or pages would come and go while they are read.
   let news = $state.raw<News[]>()
-  $effect(() => {
-    if (!engine.records || news) return
-    news = toldTo(reached(engine.records), published)
-    if (news.length === 0) onclose()
+  onMount(() => {
+    let active = true
+    engine.snapshot().then((records) => {
+      if (!active || !records) return
+      news = toldTo(reached(records), published)
+      if (news.length === 0) onclose()
+    })
+    return () => {
+      active = false
+    }
   })
+
   const items = $derived(
     news?.flatMap(({ name, items }) => items.map((item) => ({ name, ...item }))) ?? [],
   )

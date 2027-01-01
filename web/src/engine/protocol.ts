@@ -108,6 +108,8 @@ export type Request =
   | { type: 'act'; action: Action }
   /** Whether anybody is looking at the snake, which is shown step by step. */
   | { type: 'watch'; on: boolean }
+  /** Fetch the statistics once, without following the clock. */
+  | { type: 'snapshot' }
   /** Whether anybody is reading the statistics. */
   | { type: 'count'; on: boolean }
   /** Play here, and stop the tab that has the game open. */

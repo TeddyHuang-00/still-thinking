@@ -8,6 +8,8 @@ const MARGIN = 72
 const BOARD = 426
 /** Larger boards show their middle. */
 const MOST = 12
+/** Fall back to the local font if a download never finishes. */
+const FONT_WAIT_MS = 1500
 
 export interface Facts {
   title: string
@@ -21,10 +23,18 @@ export interface Facts {
 
 const FLAG = 'M7 3v18M7 4l11 4-11 5'
 
-/** Draws it, or gives up without a canvas. */
-export async function draw(canvas: HTMLCanvasElement, facts: Facts) {
+/** A browser can refuse a canvas or its export. Links are still available. */
+export async function draw(canvas: HTMLCanvasElement, facts: Facts, signal: AbortSignal) {
+  try {
+    return await paint(canvas, facts, signal)
+  } catch {
+    return null
+  }
+}
+
+async function paint(canvas: HTMLCanvasElement, facts: Facts, signal: AbortSignal) {
   const pen = canvas.getContext('2d')
-  if (!pen) return
+  if (!pen) return null
   const look = getComputedStyle(document.documentElement)
   const token = (name: string) => look.getPropertyValue(`--${name}`).trim()
   const [display, body] = [token('font-display'), token('font-body')]
@@ -41,11 +51,17 @@ export async function draw(canvas: HTMLCanvasElement, facts: Facts) {
 
   const words = [facts.title, facts.address, ...facts.slogan, ...facts.numbers.flat()].join('')
   // The page may not have needed all of its fonts so far.
-  await Promise.all(
+  const fonts = Promise.all(
     [`900 90px ${display}`, `700 90px ${display}`, `600 30px ${body}`].map((font) =>
       document.fonts.load(font, words),
     ),
   ).catch(() => {})
+  let timer: ReturnType<typeof setTimeout>
+  const fallback = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, FONT_WAIT_MS)
+  })
+  await Promise.race([fonts, fallback]).finally(() => clearTimeout(timer))
+  if (signal.aborted) return null
 
   const write = (words: string, x: number, y: number, font: string, colour: string) => {
     pen.font = font
@@ -142,4 +158,5 @@ export async function draw(canvas: HTMLCanvasElement, facts: Facts) {
     }
   }
   pen.textAlign = 'start'
+  return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve))
 }

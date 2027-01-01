@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { getAbortSignal, onMount, untrack } from 'svelte'
+  import type { RecordsView } from '../../engine/protocol'
   import { engine } from '../../engine/client.svelte'
   import { text } from '../../text'
   import { album } from '../../text/album'
@@ -8,28 +9,33 @@
   import { appearance } from '../../themes/appearance.svelte'
   import Button from '../Button.svelte'
   import CopyButton from '../CopyButton.svelte'
-  import { draw, HEIGHT, WIDTH } from './card'
+  import { draw, HEIGHT, WIDTH, type Facts } from './card'
   import { homeIn, networksFor, wechat } from './networks'
 
   const words = $derived(album.share)
   const url = homeIn(speech.language)
   const networks = networksFor(speech.language)
 
-  let canvas: HTMLCanvasElement
+  let canvas = $state<HTMLCanvasElement>()
+  let unavailable = $state(false)
   /** Ready before it is asked for, since a browser shares only what a click has at hand. */
   let picture = $state.raw<File>()
   let scanning = $state(false)
 
-  const sum = (each: number[]) => each.reduce((all, one) => all + one, 0)
-  const solved = $derived(sum(engine.records?.all.solved ?? []))
+  // The link and the picture describe the same moment, even if agents keep working.
+  const board = untrack(() => engine.mines)
+  let records = $state.raw<RecordsView>()
+  const solved = $derived(records?.all.solved.reduce((sum, n) => sum + n, 0) ?? 0)
   const message = $derived(words.message(solved))
   const sends = 'share' in navigator
+  onMount(() => {
+    engine.snapshot().then((found) => (records = found))
+  })
 
-  async function paint() {
-    const { records, mines } = engine
-    if (!records || !mines) return
+  const facts = $derived.by((): Facts | undefined => {
+    if (!records || !board) return
     const streak = records.longestStreak
-    await draw(canvas, {
+    return {
       title: text.title,
       slogan: text.about,
       numbers:
@@ -41,23 +47,20 @@
               ...(streak > 1 ? [[count(streak), words.streak] as [string, string]] : []),
             ],
       address: url.replace('https://', ''),
-      board: mines,
-    })
-    canvas.toBlob((blob) => {
-      if (blob) picture = new File([blob], 'still-thinking.png', { type: 'image/png' })
-    })
-  }
-
-  onMount(() => {
-    engine.count(true)
-    return () => engine.count(false)
+      board,
+    }
   })
 
-  // Once is enough: the numbers would change every second.
-  const ready = $derived(Boolean(engine.records && engine.mines))
   $effect(() => {
     void appearance.palette
-    if (ready) void paint()
+    if (!facts || !canvas) return
+    picture = undefined
+    const signal = getAbortSignal()
+    draw(canvas, facts, signal).then((blob) => {
+      if (signal.aborted) return
+      if (blob) picture = new File([blob], 'still-thinking.png', { type: 'image/png' })
+      else unavailable = true
+    })
   })
 
   async function send() {
@@ -79,13 +82,17 @@
 <h3>{words.heading}</h3>
 <p>{words.invite}</p>
 <div class="share">
-  <div class="picture" role="img" aria-label={words.picture}>
-    <canvas bind:this={canvas} width={WIDTH} height={HEIGHT}></canvas>
-  </div>
+  {#if !unavailable}
+    <div class="picture" role="img" aria-label={words.picture}>
+      <canvas bind:this={canvas} width={WIDTH} height={HEIGHT}></canvas>
+    </div>
+  {/if}
   <div class="ways">
     <div class="row">
       {#if sends}<Button solid onclick={send}>{words.send}</Button>{/if}
-      <Button solid={!sends} disabled={!picture} onclick={save}>{words.save}</Button>
+      {#if !unavailable}
+        <Button solid={!sends} disabled={!picture} onclick={save}>{words.save}</Button>
+      {/if}
       <CopyButton label={words.copy} value={() => url} />
     </div>
   </div>

@@ -83,6 +83,7 @@ function use(next: Engine) {
   engine = next
   pass()
   show(true)
+  if (countedAt !== undefined) count()
   save()
 }
 
@@ -363,6 +364,9 @@ function handle({ data, ports }: MessageEvent<Request>) {
     case 'watch':
       watched = data.on
       waitForStep()
+      break
+    case 'snapshot':
+      ports[0]?.postMessage(engine!.records())
       break
     case 'count':
       countedAt = undefined

@@ -120,8 +120,19 @@ class EngineClient {
     this.#send({ type: 'watch', on })
   }
 
+  /** A fixed set of figures for one card or one reading of the news. */
+  async snapshot() {
+    try {
+      return await this.#ask<RecordsView>({ type: 'snapshot' })
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
+      return undefined
+    }
+  }
+
   /** Asks for statistics for as long as somebody reads them. */
   count(on: boolean) {
+    this.records = undefined
     this.#send({ type: 'count', on })
   }
 
@@ -192,7 +203,8 @@ class EngineClient {
       case 'view': {
         // What hasn't changed stays the same object, so that nothing redraws for it.
         const view = { ...(update.anew ? {} : this.view), ...update.parts } as View
-        if (!update.anew) this.#follow(view)
+        if (update.anew) this.records = undefined
+        else this.#follow(view)
         this.#show(view, update.anew)
         if (update.anew || update.played) this.onplayed?.(update.played)
         if (this.phase.name !== 'playing') this.phase = { name: 'playing' }
@@ -264,7 +276,7 @@ class EngineClient {
     this.#worker?.postMessage(request, transfer)
   }
 
-  async #ask<Reply extends ImportReply | ExportReply | PreviewReply>(
+  async #ask<Reply extends ImportReply | ExportReply | PreviewReply | RecordsView>(
     request: Request,
   ): Promise<Reply> {
     const { signal } = this.#requests

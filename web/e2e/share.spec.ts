@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, type Page } from '@playwright/test'
-import { busyGame, calm, loadSave, open, openMenu, still, tabsOf, test } from './helpers'
+import { busyGame, calm, loadSave, open, openMenu, pass, still, tabsOf, test } from './helpers'
 
 const menu = (page: Page) => page.getByRole('dialog', { name: 'Menu' })
 
@@ -47,6 +47,57 @@ test('the game can be shared without anything from other sites', async ({ page, 
   const reddit = await links.nth(1).getAttribute('href')
   expect(new URL(reddit!).searchParams.get('title')).toMatch(/^I solved [\d,]+ puzzles while/)
   expect(elsewhere).toEqual([])
+})
+
+test('a share card is encoded once while agents keep playing', async ({ page }) => {
+  await open(page)
+  await loadSave(page, busyGame())
+  await page.evaluate(() => {
+    const encode = HTMLCanvasElement.prototype.toBlob
+    HTMLCanvasElement.prototype.toBlob = function (...args) {
+      if (this.width === 1200 && this.height === 630)
+        this.dataset.encodes = String(Number(this.dataset.encodes ?? 0) + 1)
+      encode.call(this, ...args)
+    }
+  })
+  await openMenu(page, 'About')
+  await expect(menu(page).getByRole('button', { name: 'Save picture' })).toBeEnabled()
+  const card = menu(page).locator('canvas[width="1200"]')
+  await expect(card).toHaveAttribute('data-encodes', '1')
+  for (let i = 0; i < 4; i++) await pass(page, 2)
+  await still(page)
+  expect(await card.getAttribute('data-encodes')).toBe('1')
+})
+
+test('a stalled font cannot block a share card', async ({ page }) => {
+  await open(page)
+  await page.evaluate(() => {
+    const load = document.fonts.load.bind(document.fonts)
+    document.fonts.load = (font, sample) => {
+      if (!font.startsWith('900 90px')) return load(font, sample)
+      document.body.dataset.waitingForCard = 'true'
+      return new Promise<FontFace[]>(() => {})
+    }
+  })
+  await openMenu(page, 'About')
+  await expect(page.locator('body')).toHaveAttribute('data-waiting-for-card', 'true')
+  await pass(page, 2)
+  await expect(menu(page).getByRole('button', { name: 'Save picture' })).toBeEnabled()
+})
+
+test('copying a link still works if the browser cannot make a picture', async ({ page }) => {
+  await open(page)
+  await page.evaluate(() => {
+    const encode = HTMLCanvasElement.prototype.toBlob
+    HTMLCanvasElement.prototype.toBlob = function (callback, ...args) {
+      if (this.width === 1200 && this.height === 630) return callback(null)
+      encode.call(this, callback, ...args)
+    }
+  })
+  await openMenu(page, 'About')
+  await expect(menu(page).getByRole('button', { name: 'Copy link' })).toBeEnabled()
+  await expect(menu(page).getByRole('button', { name: 'Save picture' })).toBeHidden()
+  await expect(menu(page).getByRole('link', { name: /^Share on/ })).toHaveCount(8)
 })
 
 test('there is a picture to keep', async ({ page }) => {
