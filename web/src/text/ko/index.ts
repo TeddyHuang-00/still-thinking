@@ -960,6 +960,9 @@ const words: Text = {
       worked < seconds
         ? `${duration(seconds)} 동안 자리를 비웠어요. 에이전트는 그중 ${duration(worked)} 동안 일했어요.`
         : `${duration(seconds)} 동안 자리를 비웠고, 에이전트는 내내 일했어요.`,
+    before: '구매 및 초기화 전 수입과 지출',
+    spent: (sand) =>
+      `에이전트가 2048 새 판에 모래 ${amount(sand)}만큼 썼어요. 위 금액에서 이미 뺀 값이에요.`,
     bought: '대신 산 것',
     versions: (versions) => `그사이 새 버전이 ${versions}번 시작됐어요.`,
     item: (name, times) => (times > 1 ? `${name} ×${times}` : name),

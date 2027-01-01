@@ -976,6 +976,9 @@ const words: Text = {
       worked < seconds
         ? `${duration(seconds)}留守にしていました。エージェントはそのうち${duration(worked)}働きました。`
         : `${duration(seconds)}留守にしていました。エージェントはずっと働いていました。`,
+    before: '購入・リセット前の収支',
+    spent: (sand) =>
+      `エージェントが2048の新しい盤面に砂を${amount(sand)}使いました。上の数字からは差し引いてあります。`,
     bought: '代わりに買ったもの',
     versions: (versions) => `そのあいだに、新しいバージョンが${versions}つ始まりました。`,
     item: (name, times) => (times > 1 ? `${name} ×${times}` : name),

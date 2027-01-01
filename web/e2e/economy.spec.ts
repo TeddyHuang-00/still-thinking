@@ -150,6 +150,25 @@ test('time away is worked and reported', async ({ page }) => {
   await expect(report).toBeHidden()
 })
 
+test('time away accounts for sand spent by the 2048 agents', async ({ page }) => {
+  await open(page)
+  const save = unpack(
+    busyGame({
+      clock: NOW - 10 * 60_000,
+      owned: { minesYield: 0, minesPace: 0, mergePace: 15, mergeCrew: 8 },
+      stock: { ore: 1e7 },
+    }),
+  )
+  const merge = save.game.crews.merge
+  merge.bots = Array(8).fill(merge.bots[0])
+  await loadSave(page, pack(save))
+  const report = page.getByRole('dialog', { name: 'While you were away' })
+  const sand = report.locator('dl > div').filter({ hasText: 'Sand' })
+  await expect(sand.getByRole('definition')).toHaveText(/^−[1-9]/)
+  await expect(report).toContainText(/spent .* sand on 2048 boards/)
+  await expect(report.getByRole('definition').nth(1)).toHaveText(/^\+/)
+})
+
 test('a short absence is not reported', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame({ clock: NOW - 121 * 1000 }))

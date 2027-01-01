@@ -121,7 +121,16 @@
     engine.isOpen('tower') || engine.build!.edition > 1 || engine.file.is !== 'none' || update.asks,
   )
 
-  const earned = $derived(Object.values(engine.absence?.earned ?? {}).some((amount) => amount > 0))
+  const report = $derived.by(() => {
+    const away = engine.absence
+    if (!away || away.seconds <= REPORT_AFTER) return
+    if (
+      away.editions ||
+      away.bought.length ||
+      Object.values(away.earned).some((amount) => amount !== 0)
+    )
+      return away
+  })
 
   $effect(() => appearance.apply())
   $effect(admire)
@@ -335,11 +344,10 @@
         <Versus state={file} onclose={() => (deferred = file)} />
       {/snippet}
     </Load>
-  {:else if engine.absence && engine.absence.seconds > REPORT_AFTER && earned}
-    {const absence = $derived(engine.absence)}
+  {:else if report}
     <Load load={windows.away} onclose={() => (engine.absence = undefined)}>
       {#snippet children({ default: AwayDialog })}
-        <AwayDialog {absence} onclose={() => (engine.absence = undefined)} />
+        <AwayDialog absence={report} onclose={() => (engine.absence = undefined)} />
       {/snippet}
     </Load>
   {:else if phase.name === 'playing' && engine.view && !newsLater && engine.view.news < latest}

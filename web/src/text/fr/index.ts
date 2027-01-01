@@ -1030,6 +1030,9 @@ const words: Text = {
       worked < seconds
         ? `Ton absence a duré ${duration(seconds)}. Tes agents en ont travaillé ${duration(worked)}.`
         : `Ton absence a duré ${duration(seconds)}, et tes agents ont travaillé tout du long.`,
+    before: 'Avant les achats et les remises à zéro',
+    spent: (sand) =>
+      `Tes agents ont dépensé ${amount(sand)} de sable pour les grilles de 2048. C’est déjà déduit.`,
     bought: 'Acheté pour toi',
     versions: (versions) =>
       versions === 1

@@ -918,6 +918,8 @@ const words: Text = {
       worked < seconds
         ? `你离开了 ${duration(seconds)}，智能体干了其中的 ${duration(worked)}。`
         : `你离开了 ${duration(seconds)}，智能体一刻也没停。`,
+    before: '购买和重置前的收支',
+    spent: (sand) => `智能体为开 2048 新局花了 ${amount(sand)} 沙子，已经从上面的收支里扣除了。`,
     bought: '替你买了',
     versions: (versions) => `期间自动开始了 ${versions} 个新版本。`,
     item: (name, times) => (times > 1 ? `${name} ×${times}` : name),

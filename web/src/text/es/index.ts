@@ -1015,6 +1015,9 @@ const words: Text = {
       worked < seconds
         ? `Has estado fuera ${duration(seconds)}. Tus agentes han trabajado ${duration(worked)} de ese tiempo.`
         : `Has estado fuera ${duration(seconds)}, y tus agentes han trabajado todo el rato.`,
+    before: 'Antes de compras y reinicios',
+    spent: (sand) =>
+      `Tus agentes gastaron ${amount(sand)} de arena en tableros de 2048. Ya está descontado.`,
     bought: 'Comprado para ti',
     versions: (versions) =>
       versions === 1

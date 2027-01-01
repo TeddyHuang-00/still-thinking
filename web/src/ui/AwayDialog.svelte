@@ -15,7 +15,7 @@
   const words = $derived(text.away)
   const Greeting = $derived(appearance.theme!.layout?.greeting)
   const changed = $derived(
-    (Object.keys(absence.earned) as (keyof Stock)[]).filter((name) => absence.earned[name] > 0),
+    (Object.keys(absence.earned) as (keyof Stock)[]).filter((name) => absence.earned[name] !== 0),
   )
   const bought = $derived.by(() => {
     const times = new Map<Upgrade, number>()
@@ -29,14 +29,19 @@
     {#if Greeting}<Greeting />{/if}
     <p>{words.about(absence.seconds, absence.worked)}</p>
     {#if absence.editions > 0}<p>{words.versions(absence.editions)}</p>{/if}
-    <dl>
-      {#each changed as name (name)}
-        <div>
-          <dt>{text.stock[name]}</dt>
-          <dd>+{text.amount(absence.earned[name])}</dd>
-        </div>
-      {/each}
-    </dl>
+    {#if changed.length > 0}
+      {#if bought.length || absence.editions}<h3>{words.before}</h3>{/if}
+      <dl>
+        {#each changed as name (name)}
+          {const net = $derived(absence.earned[name])}
+          <div>
+            <dt>{text.stock[name]}</dt>
+            <dd class={{ spent: net < 0 }}>{net < 0 ? '−' : '+'}{text.amount(Math.abs(net))}</dd>
+          </div>
+        {/each}
+      </dl>
+    {/if}
+    {#if absence.oreUsed > 0}<p>{words.spent(absence.oreUsed)}</p>{/if}
     {#if bought.length > 0}
       <h3>{words.bought}</h3>
       <ul>
@@ -112,6 +117,10 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
+  }
+
+  dd.spent {
+    color: var(--danger);
   }
 
   dd {

@@ -184,11 +184,15 @@ const AWAY: f64 = 15.0;
 /// What happened while the game was closed.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+#[serde(rename_all = "camelCase")]
 pub struct Absence {
     pub seconds: f64,
     /// The part of the time that the bots worked.
     pub worked: f64,
+    /// Production net of sand used for 2048, before shopping or resets.
     pub earned: Stock,
+    /// Sand already deducted from production to start new boards.
+    pub ore_used: f64,
     /// Every level that was bought in that time.
     pub bought: Vec<Upgrade>,
     /// How many editions began by themselves.
@@ -1600,6 +1604,7 @@ impl Game {
         let slices = (worked / SLICE).ceil().min(MOST);
         let slice = worked / slices.max(1.0);
         let mut total = Stock::default();
+        let mut ore_used = 0.0;
         let mut bought = vec![];
         let first = self.editions.number;
         // Nobody is there to make use of it.
@@ -1616,6 +1621,7 @@ impl Game {
             self.stock = self.stock.map(|amount| amount.max(0.0));
             total += flow.earned;
             total -= used;
+            ore_used += flow.ore_used;
             self.build.pass(slice);
             self.feats.pass(slice);
             bought.extend(self.do_chores(slice));
@@ -1633,6 +1639,7 @@ impl Game {
             seconds,
             worked,
             earned: total,
+            ore_used,
             bought,
             editions: self.editions.number - first,
         }
@@ -2554,6 +2561,7 @@ mod tests {
         let absence = game.advance(100.0 * HOUR).unwrap();
         assert_eq!(absence.worked, 8.0 * 3600.0, "one level of nights");
         assert!(absence.earned.alloy > 0.0 && absence.earned.hours > 0.0);
+        assert!(absence.ore_used > 0.0);
         let stock = game.stock;
         game.advance(100.0 * HOUR);
         assert_eq!(game.stock, stock);

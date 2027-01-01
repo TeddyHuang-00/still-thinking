@@ -1035,6 +1035,9 @@ const words = {
       worked < seconds
         ? `You were gone for ${duration(seconds)}. Your agents worked for ${duration(worked)} of it.`
         : `You were gone for ${duration(seconds)}, and your agents worked all the while.`,
+    before: 'Before purchases and resets',
+    spent: (sand: number) =>
+      `Your agents spent ${amount(sand)} sand on 2048 boards. That’s already deducted.`,
     bought: 'Bought for you',
     versions: (versions: number) =>
       versions === 1
