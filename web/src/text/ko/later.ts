@@ -92,8 +92,13 @@ const talents: Record<Talent, { name: string; about: string }> = {
 
 const words: Later = {
   merge: {
+    lastTile: '마지막 타일은 남겨 둬야죠. 그래야 밀 게 있잖아요.',
+    owed: (value) => ({
+      label: `갚을 실리콘 ${price(value)}`,
+      about: '되돌려도 받은 실리콘은 그대로예요. 이번 판에서 다음에 합쳐서 번 돈으로 먼저 갚아요.',
+    }),
     highest: (tile) => `가장 큰 타일: ${tile}`,
-    stuck: '더는 움직일 수 없어요.',
+    stuck: '더는 밀 수 없어요.',
     newBoard: (ore) => `새 판 (모래 ${price(ore)})`,
     undo: (left) => `되돌리기 (${left})`,
     hammer: (left) => `망치 (${left})`,
@@ -306,7 +311,7 @@ const words: Later = {
     behind: '자물쇠 안',
     wants: {
       win: '비밀번호에 여기서의 1승이 필요해요',
-      merge: '비밀번호에 256 이상의 타일이 필요해요',
+      merge: (tile) => `비밀번호에 ${tile} 이상의 타일이 필요해요`,
       snake: (bites) => `비밀번호에 ${bites}입이 더 필요해요`,
       won: '여기서의 1승은 비밀번호가 챙겼어요',
       idle: '비밀번호는 여기에 볼일이 없어요',
@@ -566,11 +571,11 @@ const words: Later = {
   howTo: {
     merge: {
       cards: [
-        '모든 타일을 한꺼번에 미세요.',
-        '같은 타일 두 개가 하나로 합쳐져요.',
-        '합칠 때마다 실리콘을 벌어요. 큰 타일일수록 훨씬 많이요.',
+        '모든 타일을 한꺼번에 미세요. 새 판을 열려면 모래가 들어요.',
+        '같은 숫자끼리 합치면 실리콘을 벌어요. 숫자가 클수록 두둑해져요.',
+        (goal) => `${goal}부터는 이번 판 최고 숫자를 경신할 때마다 1승이에요. 쭉 가 볼까요?`,
       ],
-      mouse: [],
+      mouse: [['드래그', '밀기']],
       keys: [
         ['←↑↓→ / WASD', '밀기'],
         ['N', '새 판'],

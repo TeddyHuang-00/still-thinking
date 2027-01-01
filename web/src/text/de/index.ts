@@ -138,7 +138,8 @@ const upgrades: Record<Upgrade, Sold> = {
       'Nimm 3 Züge je Brett zurück',
       'Nimm 9 Züge je Brett zurück',
     ),
-    tip: (at) => `Einen Zug bereut? Nimm ihn ${at} mit dem Knopf zurück.`,
+    tip: (at) =>
+      `Mit dem Knopf ${at} nimmst du einen Zug zurück. Das Silizium behältst du. Die nächsten Paare auf diesem Brett gleichen es aus.`,
   },
   mergeCombo: {
     name: 'Combo',
@@ -148,7 +149,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeHammer: {
     name: 'Hammer',
     effect: (_, next) => `Zerschlag ${next === 1 ? 'eine Kachel' : `${next} Kacheln`} je Brett`,
-    tip: 'Wähl den Hammer und dann die Kachel, die dir im Weg ist.',
+    tip: 'Wähle erst den Hammer, dann eine Kachel. Der Schlag löscht den Zugverlauf. Die letzte Kachel bleibt.',
   },
   mergeSeeds: {
     name: 'Größere Kacheln',
@@ -159,7 +160,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeRescue: {
     name: 'Garbage Collector',
     effect: (_, next) => `Volle Bretter gehen weiter, ${repeats(next)}`,
-    tip: 'Geht nichts mehr, verschwindet die kleinere Hälfte der Kacheln und du spielst weiter.',
+    tip: 'Festgefahren? Die Reinigung räumt kleine Kacheln ab und löscht den Zugverlauf.',
   },
   mergeHelper: {
     name: 'Copilot',

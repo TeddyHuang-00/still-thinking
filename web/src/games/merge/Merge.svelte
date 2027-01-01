@@ -1,6 +1,6 @@
 <script lang="ts">
   import { engine } from '../../engine/client.svelte'
-  import { inProgress } from '../../engine/board'
+  import { canSmash, inProgress } from '../../engine/board'
   import type { Direction, MergeMove } from '../../engine/protocol'
   import { text } from '../../text'
   import { later } from '../../text/later'
@@ -28,6 +28,7 @@
   const waiting = $derived(crews.boards.merge.some((cells) => cells.every((power) => power === 0)))
 
   const chips = $derived({
+    owed: board.owed > 0 && words.owed(board.owed),
     combo: board.combo > 1 && text.chips.combo(board.combo),
     rescue: engine.level('mergeRescue') > 0 && text.chips.rescue(board.rescues),
     stars: engine.level('mergeWild') > 0 && text.chips.stars(2 ** board.reach),
@@ -35,9 +36,13 @@
   })
 
   let asking = $state(false)
-  let swinging = $state(false)
+  let armedOn = $state<number>()
+  const ready = $derived(canSmash(board))
   /** Whether the next tile that is picked gets smashed. */
-  const smashing = $derived(swinging && board.hammers > 0)
+  const smashing = $derived(armedOn === board.number && ready)
+  function toggleHammer() {
+    armedOn = !smashing && ready ? board.number : undefined
+  }
 
   const arrows: [Direction, string][] = [
     ['left', '←'],
@@ -47,16 +52,16 @@
   ]
 
   function play(move: MergeMove) {
+    armedOn = undefined
     engine.act({ merge: move })
   }
 
   function slide(direction: Direction) {
-    if (!board.stuck && !empty) play({ slide: { direction } })
+    if (!asking && !board.stuck && !empty) play({ slide: { direction } })
   }
 
   function smash(cell: number) {
-    swinging = false
-    play({ smash: { cell } })
+    if (!asking && ready) play({ smash: { cell } })
   }
 
   function start() {
@@ -78,8 +83,8 @@
       slide(directions[key])
     } else if (key === 'n') ask()
     else if (key === toolKeys.mergeUndo && board.undos > 0) play('undo')
-    else if (key === toolKeys.mergeHammer && board.hammers > 0) swinging = !swinging
-    else if (key === 'escape') swinging = false
+    else if (key === toolKeys.mergeHammer) toggleHammer()
+    else if (key === 'escape') armedOn = undefined
   }
 </script>
 
@@ -88,7 +93,13 @@
 <Desk
   game="merge"
   number={board.number}
-  status={smashing ? words.smash : board.stuck ? words.stuck : words.highest(2 ** top)}
+  status={smashing
+    ? words.smash
+    : empty
+      ? words.newBoard(desk.price)
+      : board.stuck
+        ? words.stuck
+        : words.highest(2 ** top)}
   {chips}
 >
   {#snippet surface()}
@@ -108,7 +119,11 @@
       <div class="controls">
         <div class="arrows">
           {#each arrows as [direction, arrow] (direction)}
-            <Button aria-label={words.slide[direction]} onclick={() => slide(direction)}>
+            <Button
+              disabled={board.stuck || empty}
+              aria-label={words.slide[direction]}
+              onclick={() => slide(direction)}
+            >
               {arrow}
             </Button>
           {/each}
@@ -124,11 +139,7 @@
             </Button>
             {#if engine.level('mergeHammer') > 0}
               <div class="hammer" in:arrive>
-                <Button
-                  disabled={board.hammers === 0}
-                  aria-pressed={smashing}
-                  onclick={() => (swinging = !swinging)}
-                >
+                <Button disabled={!ready} aria-pressed={smashing} onclick={toggleHammer}>
                   {words.hammer(board.hammers)}
                 </Button>
               </div>

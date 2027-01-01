@@ -120,7 +120,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeUndo: {
     name: '悔棋',
     effect: levels('可以收回一步', '每盘可以收回 3 步', '每盘可以收回 9 步'),
-    tip: (at) => `手滑了？用${at}的按钮收回来。`,
+    tip: (at) => `用${at}的按钮悔棋。硅料先留着，这盘接下来合并的收益会优先抵扣。`,
   },
   mergeCombo: {
     name: '连击',
@@ -130,7 +130,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeHammer: {
     name: '锤子',
     effect: (_, next) => `每盘可以砸掉 ${next} 个方块`,
-    tip: '拿起锤子，再点那个碍事的方块。',
+    tip: '拿起锤子，再点方块。砸完会清空悔棋记录。最后一块得留着。',
   },
   mergeSeeds: {
     name: '起点更高',
@@ -140,7 +140,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeRescue: {
     name: '垃圾回收',
     effect: (_, next) => `走进死局还能继续，每盘 ${next} 次`,
-    tip: '走不动的时候，较小的一半方块会消失，你接着玩。',
+    tip: '走不动了？自动清掉一些小方块，悔棋记录也会一起清掉。',
   },
   mergeHelper: {
     name: '副驾',

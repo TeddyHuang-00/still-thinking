@@ -1,5 +1,5 @@
 /** The commands that play the board on the page. */
-import { inProgress } from '../engine/board'
+import { canSmash, inProgress } from '../engine/board'
 import { engine } from '../engine/client.svelte'
 import { games, type Play } from '../engine/games'
 import { obstacle } from '../games/arrows/way'
@@ -237,6 +237,7 @@ function merge(): Command[] {
         if (board.hammers === 0) refuse(say.noneLeft)
         const cell = cellAt(word, { width: board.side, height: board.side })
         if (!board.tiles.some((tile) => tile.cell === cell)) refuse(say.nothingThere)
+        if (!canSmash(board)) refuse(later.merge.lastTile)
         engine.act({ merge: { smash: { cell } } })
       },
     },

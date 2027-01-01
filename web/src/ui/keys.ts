@@ -74,7 +74,13 @@ export function howTo(game: Play) {
     key === 'digits' ? digits(game) : key,
     does,
   ])
-  return { ...lesson, keys }
+  const [first, second, last] = lesson.cards
+  const cards = [
+    first,
+    second,
+    typeof last === 'string' ? last : last(2 ** engine.merge!.board.firstWin),
+  ]
+  return { ...lesson, cards, keys }
 }
 
 /** Every key that does something in a game, and what that is. */

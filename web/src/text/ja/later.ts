@@ -92,8 +92,13 @@ const talents: Record<Talent, { name: string; about: string }> = {
 
 const words: Later = {
   merge: {
+    lastTile: '最後の1枚は残そう。すべらせるものがなくなっちゃう。',
+    owed: (value) => ({
+      label: `精算待ちのシリコン ${price(value)}`,
+      about: '手を戻してもシリコンは手元に残るよ。この盤面で次に稼いだ分から順に差し引かれる。',
+    }),
     highest: (tile) => `最大のタイル: ${tile}`,
-    stuck: 'もう動かせません。',
+    stuck: 'もうすべらせません。',
     newBoard: (ore) => `新しい盤面（砂 ${price(ore)}）`,
     undo: (left) => `戻す（${left}）`,
     hammer: (left) => `ハンマー（${left}）`,
@@ -297,7 +302,7 @@ const words: Later = {
     behind: '錠の中身',
     wants: {
       win: 'パスワードが、ここでの一勝を待っています',
-      merge: 'パスワードが、256以上のタイルを待っています',
+      merge: (tile) => `パスワードが、${tile}以上のタイルを待っています`,
       snake: (bites) => `パスワードが、あと${bites}口を待っています`,
       won: 'ここの一勝はパスワードに届きました',
       idle: 'パスワードはここに用がありません',
@@ -559,11 +564,11 @@ const words: Later = {
   howTo: {
     merge: {
       cards: [
-        'すべてのタイルを一度にすべらせよう。',
-        '同じ数字のタイルがくっつく。',
-        'くっつくたびにシリコンがもらえる。大きいほど、ずっと多く。',
+        'タイルを一斉にすべらせよう。新しい盤面には砂が必要。',
+        '同じ数字がくっつくとシリコンがもらえる。大きいほどたっぷり。',
+        (goal) => `${goal}以上でこの盤面の最高記録を更新するたびに1勝。まだまだいける！`,
       ],
-      mouse: [],
+      mouse: [['ドラッグ', 'すべらせる']],
       keys: [
         ['←↑↓→ / WASD', 'すべらせる'],
         ['N', '新しい盤面'],

@@ -104,8 +104,14 @@ const talents: Record<Talent, { name: string; about: string }> = {
 
 const words: Later = {
   merge: {
+    lastTile: 'La última ficha se queda. Algo habrá que deslizar.',
+    owed: (value) => ({
+      label: `${price(value)} de silicio por devolver`,
+      about:
+        'Te quedaste con el silicio al deshacer la jugada. Las siguientes uniones de este tablero saldan la deuda primero.',
+    }),
     highest: (tile) => `Ficha más alta: ${tile}`,
-    stuck: 'No quedan movimientos.',
+    stuck: 'Ya no puedes deslizar fichas.',
     newBoard: (ore) => `Tablero nuevo por ${price(ore)} de arena`,
     undo: (left) => `Deshacer (${left})`,
     hammer: (left) => `Martillo (${left})`,
@@ -338,7 +344,7 @@ const words: Later = {
     behind: 'Tras la cerradura',
     wants: {
       win: 'La contraseña necesita una victoria de aquí',
-      merge: 'La contraseña necesita una ficha de 256 o más',
+      merge: (tile) => `La contraseña necesita una ficha de ${tile} o más`,
       snake: (bites) =>
         bites === 1
           ? 'La contraseña necesita un bocado más'
@@ -615,11 +621,12 @@ const words: Later = {
   howTo: {
     merge: {
       cards: [
-        'Desliza todas las fichas a la vez.',
-        'Dos fichas iguales se unen en una.',
-        'Cada unión paga silicio. Las fichas altas pagan mucho más.',
+        'Desliza todas las fichas a la vez. Un tablero nuevo cuesta arena.',
+        'Une dos fichas iguales para ganar silicio. Cuanto más grandes, más ganas.',
+        (goal) =>
+          `A partir de ${goal}, cada nuevo récord del tablero cuenta como victoria. ¡Sigue!`,
       ],
-      mouse: [],
+      mouse: [['Arrastrar', 'deslizar']],
       keys: [
         ['←↑↓→ / WASD', 'deslizar'],
         ['N', 'tablero nuevo'],

@@ -136,7 +136,8 @@ const upgrades: Record<Upgrade, Sold> = {
       'Deshaz 3 movimientos por tablero',
       'Deshaz 9 movimientos por tablero',
     ),
-    tip: (at) => `¿Te arrepientes? Deshazlo con el botón que hay ${at}.`,
+    tip: (at) =>
+      `Deshaz la jugada con el botón ${at}. Conservas el silicio y lo devuelves con las próximas uniones de este tablero.`,
   },
   mergeCombo: {
     name: 'Combo',
@@ -146,7 +147,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeHammer: {
     name: 'Martillo',
     effect: (_, next) => `Rompe ${next === 1 ? 'una ficha' : `${next} fichas`} por tablero`,
-    tip: 'Elige el martillo y luego la ficha que te estorba.',
+    tip: 'Elige el martillo y luego una ficha. Al romperla pierdes el historial de jugadas. La última ficha se queda.',
   },
   mergeSeeds: {
     name: 'Fichas más grandes',
@@ -157,7 +158,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeRescue: {
     name: 'Recolector de basura',
     effect: (_, next) => `Los tableros atascados siguen, ${repeats(next)}`,
-    tip: 'Si te atascas, la mitad más pequeña de las fichas desaparece y sigues jugando.',
+    tip: '¿Sin salida? La limpieza se lleva fichas pequeñas y borra el historial de jugadas.',
   },
   mergeHelper: {
     name: 'Copiloto',

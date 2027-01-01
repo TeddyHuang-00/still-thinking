@@ -98,8 +98,14 @@ const talents: Record<Talent, { name: string; about: string }> = {
 
 const words: Later = {
   merge: {
+    lastTile: 'Die letzte Kachel bleibt. Irgendwas musst du ja schieben.',
+    owed: (value) => ({
+      label: `${price(value)} Silizium offen`,
+      about:
+        'Das Silizium aus dem zurückgenommenen Zug hast du behalten. Die nächsten Paare auf diesem Brett gleichen das zuerst aus.',
+    }),
     highest: (tile) => `Höchste Kachel: ${tile}`,
-    stuck: 'Kein Zug mehr möglich.',
+    stuck: 'Nichts lässt sich mehr schieben.',
     newBoard: (ore) => `Neues Brett für ${price(ore)} Sand`,
     undo: (left) => `Rückgängig (${left})`,
     hammer: (left) => `Hammer (${left})`,
@@ -334,7 +340,7 @@ const words: Later = {
     behind: 'Hinter dem Schloss',
     wants: {
       win: 'Das Passwort braucht einen Sieg von hier',
-      merge: 'Das Passwort braucht eine Kachel ab 256',
+      merge: (tile) => `Das Passwort braucht eine Kachel ab ${tile}`,
       snake: (bites) =>
         bites === 1
           ? 'Das Passwort braucht noch einen Bissen'
@@ -602,11 +608,12 @@ const words: Later = {
   howTo: {
     merge: {
       cards: [
-        'Schieb alle Kacheln auf einmal.',
-        'Zwei gleiche Kacheln werden zu einer.',
-        'Jedes Paar bringt Silizium. Hohe Kacheln bringen weit mehr.',
+        'Schieb alle Kacheln auf einmal. Ein neues Brett kostet Sand.',
+        'Gleiche Kacheln verschmelzen und bringen Silizium. Große bringen besonders viel.',
+        (goal) =>
+          `Ab ${goal} zählt jeder neue Höchstwert auf diesem Brett als Sieg. Weiter geht’s!`,
       ],
-      mouse: [],
+      mouse: [['Ziehen', 'schieben']],
       keys: [
         ['←↑↓→ / WASD', 'schieben'],
         ['N', 'neues Brett'],

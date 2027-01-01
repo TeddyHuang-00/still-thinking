@@ -3,10 +3,13 @@ import type { GameId, View } from './protocol'
 type Board<G extends GameId> =
   NonNullable<View[G]> extends { board: infer B } ? B : NonNullable<View[G]>
 
+/** The last tile has to stay on the board. */
+export const canSmash = (board: Board<'merge'>) => board.hammers > 0 && board.tiles.length > 1
+
 /** What would be lost by starting over. Buttons, keyboard and shell share this decision. */
 export const inProgress: { [G in GameId]: (board: Board<G>) => boolean } = {
   mines: (board) => board.status === 'playing' || (board.status === 'fresh' && board.flags > 0),
-  merge: (board) => board.tiles.length > 0 && !board.stuck,
+  merge: (board) => board.tiles.length > 0 && (!board.stuck || board.undos > 0 || canSmash(board)),
   tower: (board) => !board.done && board.moves > 0,
   snake: ({ status }) => status !== 'fresh' && status !== 'crashed' && status !== 'full',
   sudoku: (board) => board.status === 'playing' && board.started,

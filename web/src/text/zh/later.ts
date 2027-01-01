@@ -45,8 +45,13 @@ const talents: Record<Talent, { name: string; about: string }> = {
 /** The words for what comes much later, which are fetched with those pages. */
 const words: Later = {
   merge: {
+    lastTile: '最后一块不能砸。总得留点什么滑吧。',
+    owed: (value) => ({
+      label: `待抵扣 ${price(value)} 硅料`,
+      about: '悔棋不退硅料。这盘后面合并赚到的硅料会先抵掉这笔账。',
+    }),
     highest: (tile) => `最大方块：${tile}`,
-    stuck: '走不动了。',
+    stuck: '滑不动了。',
     newBoard: (ore) => `花 ${price(ore)} 沙子开新盘`,
     undo: (left) => `悔棋（${left}）`,
     hammer: (left) => `锤子（${left}）`,
@@ -249,7 +254,7 @@ const words: Later = {
     behind: '锁后面',
     wants: {
       win: '密码需要这里赢一盘',
-      merge: '密码需要一个 256 或更大的方块',
+      merge: (tile) => `密码需要一个 ${tile} 或更大的方块`,
       snake: (bites) => `密码需要这条蛇再吃 ${bites} 口`,
       won: '密码要的那一盘，这里已经赢到了',
       idle: '密码眼下用不着这里',
@@ -503,11 +508,11 @@ const words: Later = {
   howTo: {
     merge: {
       cards: [
-        '一滑，所有方块一起动。',
-        '两个相同的方块合成一个。',
-        '每次合并都产硅料。数字越大，给得越多。',
+        '一滑，所有方块一起动。另开一盘要花沙子。',
+        '相同的方块合成一个，赚到硅料。数字越大，给得越多。',
+        (goal) => `从 ${goal} 开始，每次刷新本盘最高数字都算赢一次。别停！`,
       ],
-      mouse: [],
+      mouse: [['拖动', '滑动']],
       keys: [
         ['←↑↓→ / WASD', '滑动'],
         ['N', '新的一盘'],

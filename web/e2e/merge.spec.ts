@@ -26,6 +26,75 @@ function laidOut(rows: number[][]) {
   return pack(save)
 }
 
+test('the hammer cannot take the last tile or stay armed across boards', async ({ page }) => {
+  await openMerge(
+    page,
+    laidOut([
+      [1, 2, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+    ]),
+  )
+  const hammer = page.getByRole('button', { name: /^Hammer \(/ })
+  await hammer.click()
+  await page.locator('[data-smash]').first().click()
+  await expect(hammer).toBeDisabled()
+  await page.keyboard.press('h')
+  await expect(page.locator('[data-smash]')).toHaveCount(0)
+  await page.keyboard.press('ArrowDown')
+  await expect(hammer).toBeEnabled()
+  await hammer.click()
+  await page.keyboard.press('n')
+  await page.getByRole('button', { name: 'Discard it' }).click()
+  await expect(page.getByRole('heading', { name: 'Refinery #2' })).toBeVisible()
+  await expect(hammer).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('Undo shows the silicon to repay and the cards use the current win threshold', async ({
+  page,
+}) => {
+  await openMerge(
+    page,
+    laidOut([
+      [1, 1, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+    ]),
+  )
+  await page.getByRole('button', { name: 'How to play' }).click()
+  await expect(page.getByRole('dialog')).toContainText('from 512')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await page.keyboard.press('ArrowLeft')
+  await page.getByRole('button', { name: /^Undo \(/ }).click()
+  const balance = page.getByRole('button', { name: /silicon to repay/ })
+  await balance.click()
+  await expect(page.getByText(/You kept the silicon/)).toBeVisible()
+  await page.keyboard.press('ArrowLeft')
+  await expect(balance).toBeHidden()
+})
+
+test('a stuck board that a hammer can save still asks before discarding', async ({ page }) => {
+  await openMerge(
+    page,
+    laidOut([
+      [1, 2, 1, 2],
+      [2, 1, 2, 1],
+      [1, 2, 1, 2],
+      [2, 1, 2, 1],
+    ]),
+  )
+  await expect(page.getByText('No more slides.')).toBeVisible()
+  await expect(page.locator('[aria-label="Slide left"]')).toBeDisabled()
+  await page.keyboard.press('n')
+  await page.getByRole('button', { name: 'Keep playing' }).click()
+  await page.keyboard.press('h')
+  await page.locator('[data-smash]').first().click()
+  await expect(page.locator('[aria-label="Slide left"]')).toBeEnabled()
+})
+
 test('arrow keys slide the tiles, and a reload keeps them', async ({ page }) => {
   await openMerge(page)
   const before = await rows(page)

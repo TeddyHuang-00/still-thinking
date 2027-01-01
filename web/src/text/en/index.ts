@@ -140,7 +140,8 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeUndo: {
     name: 'Undo',
     effect: levels('Take back a slide', 'Take back 3 slides a board', 'Take back 9 slides a board'),
-    tip: (at) => `Regret a slide? Take it back with the button ${at}.`,
+    tip: (at) =>
+      `Take back a slide with the button ${at}. You keep the silicon. Your next merges here pay it back.`,
   },
   mergeCombo: {
     name: 'Combo',
@@ -150,7 +151,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeHammer: {
     name: 'Hammer',
     effect: (_, next) => `Smash ${next === 1 ? 'a tile' : `${next} tiles`} on every board`,
-    tip: 'Pick the hammer, then the tile that is in your way.',
+    tip: 'Pick the hammer, then a tile. Smashing clears your undo history. The last tile stays.',
   },
   mergeSeeds: {
     name: 'Bigger tiles',
@@ -161,7 +162,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeRescue: {
     name: 'Garbage collection',
     effect: (_, next) => `Stuck boards go on, ${repeats(next)}`,
-    tip: 'When you are stuck, the smaller half of the tiles vanishes and you play on.',
+    tip: 'Stuck? A clean-up sweeps away small tiles and clears your undo history.',
   },
   mergeHelper: {
     name: 'Copilot',
@@ -764,7 +765,7 @@ export type Control = [press: string, does: string]
 
 export interface HowTo {
   /** Captions for three pictures. */
-  cards: [string, string, string]
+  cards: [string, string, string | ((goal: number) => string)]
   mouse: Control[]
   keys: Control[]
   touch: Control[]

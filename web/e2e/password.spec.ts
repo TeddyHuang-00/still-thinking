@@ -169,7 +169,7 @@ test('a game tells what the lock wants from it', async ({ page }) => {
   await loadSave(page, locked({ ...desk, ...guess }, {}, { snake: { ...snake, bites: 63 } }))
   await go(page, '2048')
   await expect(page.getByRole('button', { name: /^The password/ })).toHaveText(
-    'The password needs a tile of 256 or more',
+    'The password needs a tile of 16384 or more',
   )
   await go(page, 'Snake')
   await expect(page.getByRole('button', { name: /^The password/ })).toHaveText(

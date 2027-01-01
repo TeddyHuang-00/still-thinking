@@ -113,8 +113,14 @@ const talents: Record<Talent, { name: string; about: string }> = {
 
 const words: Later = {
   merge: {
+    lastTile: 'La dernière tuile reste en place. Il faut bien avoir quelque chose à faire glisser.',
+    owed: (value) => ({
+      label: `${price(value)} de silicium à rembourser`,
+      about:
+        'Tu as gardé le silicium du coup annulé. Les prochaines fusions de cette grille le remboursent en priorité.',
+    }),
     highest: (tile) => `Plus haute tuile : ${tile}`,
-    stuck: 'Plus aucun coup possible.',
+    stuck: 'Plus rien ne glisse.',
     newBoard: (ore) => `Nouvelle grille pour ${price(ore)} de sable`,
     undo: (left) => `Annuler (${left})`,
     hammer: (left) => `Marteau (${left})`,
@@ -349,7 +355,7 @@ const words: Later = {
     behind: 'Derrière la serrure',
     wants: {
       win: 'Le mot de passe attend une victoire ici',
-      merge: 'Le mot de passe attend une tuile de 256 ou plus',
+      merge: (tile) => `Le mot de passe attend une tuile de ${tile} ou plus`,
       snake: (bites) =>
         bites === 1
           ? 'Le mot de passe attend encore une bouchée'
@@ -629,11 +635,12 @@ const words: Later = {
   howTo: {
     merge: {
       cards: [
-        'Fais glisser toutes les tuiles d’un coup.',
-        'Deux tuiles égales n’en font plus qu’une.',
-        'Chaque fusion rapporte du silicium. Les hautes tuiles bien plus.',
+        'Fais glisser toutes les tuiles à la fois. Une nouvelle grille coûte du sable.',
+        'Deux tuiles identiques fusionnent et rapportent du silicium. Les grosses paient bien plus.',
+        (goal) =>
+          `À partir de ${goal}, chaque nouveau record sur cette grille vaut une victoire. Continue !`,
       ],
-      mouse: [],
+      mouse: [['Glisser', 'glisser']],
       keys: [
         ['←↑↓→ / WASD', 'glisser'],
         ['N', 'nouvelle grille'],

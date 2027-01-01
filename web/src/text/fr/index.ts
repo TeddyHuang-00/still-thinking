@@ -139,7 +139,8 @@ const upgrades: Record<Upgrade, Sold> = {
       'Reprends 3 coups par grille',
       'Reprends 9 coups par grille',
     ),
-    tip: (at) => `Un coup regretté ? Reprends-le avec le bouton ${at}.`,
+    tip: (at) =>
+      `Annule un coup avec le bouton ${at}. Tu gardes le silicium et tes prochaines fusions sur cette grille le remboursent.`,
   },
   mergeCombo: {
     name: 'Combo',
@@ -149,7 +150,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeHammer: {
     name: 'Marteau',
     effect: (_, next) => `Casse ${next === 1 ? 'une tuile' : `${next} tuiles`} par grille`,
-    tip: 'Choisis le marteau, puis la tuile qui te gêne.',
+    tip: 'Choisis le marteau, puis une tuile. Le coup efface l’historique des coups à annuler. La dernière tuile reste.',
   },
   mergeSeeds: {
     name: 'Tuiles plus grosses',
@@ -160,7 +161,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeRescue: {
     name: 'Ramasse-miettes',
     effect: (_, next) => `Les grilles bloquées continuent, ${repeats(next)}`,
-    tip: 'Quand ça bloque, la moitié des tuiles, les plus petites, disparaît et tu continues.',
+    tip: 'Bloqué ? Le ménage emporte de petites tuiles et efface l’historique des coups à annuler.',
   },
   mergeHelper: {
     name: 'Copilote',

@@ -19,7 +19,7 @@
   const says = $derived.by(() => {
     const words = later.password.wants
     if (is !== 'playing') return words[is]
-    if (game === 'merge') return words.merge
+    if (game === 'merge' && engine.merge) return words.merge(2 ** engine.merge.board.firstWin)
     if (game !== 'snake' || !engine.snake) return words.win
     return words.snake(BITES - (engine.snake.board.bites % BITES))
   })

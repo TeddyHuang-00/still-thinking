@@ -129,7 +129,8 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeUndo: {
     name: '되돌리기',
     effect: levels('한 수 무르기', '판마다 3수 무르기', '판마다 9수 무르기'),
-    tip: (at) => `아차 싶으면 ${at}에 있는 버튼으로 되돌리세요.`,
+    tip: (at) =>
+      `${at} 버튼으로 한 수 되돌려요. 실리콘은 그대로 두고 이번 판에서 다음에 벌 때 먼저 갚아요.`,
   },
   mergeCombo: {
     name: '콤보',
@@ -139,7 +140,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeHammer: {
     name: '망치',
     effect: (_, next) => `판마다 타일 ${next}개를 부숴요`,
-    tip: '망치를 고른 다음 방해되는 타일을 고르세요.',
+    tip: '망치를 고른 다음 타일을 고르세요. 부수면 되돌리기 기록도 지워져요. 마지막 한 개는 남겨 둬요.',
   },
   mergeSeeds: {
     name: '더 큰 타일',
@@ -149,7 +150,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeRescue: {
     name: '가비지 컬렉션',
     effect: (_, next) => `막혀도 ${next}번까지 계속해요`,
-    tip: '더는 움직일 수 없으면 작은 타일 절반이 사라지고 계속할 수 있어요.',
+    tip: '막히면 작은 타일 몇 개를 치워 줘요. 되돌리기 기록도 함께 사라져요.',
   },
   mergeHelper: {
     name: '코파일럿',

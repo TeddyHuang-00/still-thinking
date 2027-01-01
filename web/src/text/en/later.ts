@@ -86,8 +86,14 @@ const talents: Record<Talent, { name: string; about: string }> = {
 /** The words for what comes much later, which are fetched with those pages. */
 const words = {
   merge: {
+    lastTile: 'The last tile stays. You need something to slide.',
+    owed: (value: number) => ({
+      label: `${price(value)} silicon to repay`,
+      about:
+        'You kept the silicon from the slide you undid. Merges on this board pay it back first.',
+    }),
     highest: (tile: number) => `Highest tile: ${tile}`,
-    stuck: 'No moves left.',
+    stuck: 'No more slides.',
     newBoard: (ore: number) => `New board for ${price(ore)} sand`,
     undo: (left: number) => `Undo (${left})`,
     hammer: (left: number) => `Hammer (${left})`,
@@ -321,7 +327,7 @@ const words = {
     behind: 'Behind the lock',
     wants: {
       win: 'The password needs one win from here',
-      merge: 'The password needs a tile of 256 or more',
+      merge: (tile: number) => `The password needs a tile of ${tile} or more`,
       snake: (bites: number) =>
         bites === 1 ? 'The password needs one more bite' : `The password needs ${bites} more bites`,
       won: 'The password already has its win from here',
@@ -591,11 +597,11 @@ const words = {
   howTo: {
     merge: {
       cards: [
-        'Slide all the tiles at once.',
-        'Two equal tiles merge into one.',
-        'Every merge pays silicon. High tiles pay far more.',
+        'Slide the whole board. A new board costs sand.',
+        'Equal tiles merge and earn silicon. Bigger tiles pay much more.',
+        (goal) => `Each new high on this board from ${goal} up counts as a win. Keep going!`,
       ],
-      mouse: [],
+      mouse: [['Drag', 'slide']],
       keys: [
         ['←↑↓→ / WASD', 'slide'],
         ['N', 'new board'],

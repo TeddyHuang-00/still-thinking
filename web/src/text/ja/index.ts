@@ -129,7 +129,8 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeUndo: {
     name: '元に戻す',
     effect: levels('1手戻せる', '盤面ごとに3手戻せる', '盤面ごとに9手戻せる'),
-    tip: (at) => `しまった、と思ったら、${at}のボタンで戻せます。`,
+    tip: (at) =>
+      `${at}のボタンで一手戻せる。もらったシリコンは、この盤面で次に稼いだ分から差し引かれるよ。`,
   },
   mergeCombo: {
     name: 'コンボ',
@@ -139,7 +140,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeHammer: {
     name: 'ハンマー',
     effect: (_, next) => `盤面ごとにタイルを${next}個たたき割る`,
-    tip: 'ハンマーを選んでから、じゃまなタイルを選びます。',
+    tip: 'ハンマーを選んでからタイルを選ぼう。割ると手を戻せる履歴が消える。最後の1枚は割れないよ。',
   },
   mergeSeeds: {
     name: '大きなタイル',
@@ -150,7 +151,7 @@ const upgrades: Record<Upgrade, Sold> = {
   mergeRescue: {
     name: 'ガベージコレクション',
     effect: (_, next) => `詰まっても${next}回まで続けられる`,
-    tip: '動けなくなると、小さいほうの半分のタイルが消えて続けられます。',
+    tip: '手詰まりになると、小さいタイルがいくつか消える。手を戻せる履歴も一緒に消えるよ。',
   },
   mergeHelper: {
     name: 'コパイロット',

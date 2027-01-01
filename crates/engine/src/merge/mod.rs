@@ -88,6 +88,10 @@ pub struct MergeView {
     pub best: u8,
     /// The highest power that a wild tile merges with.
     pub reach: u8,
+    /// The lowest displayed power that counts as a win at a new high.
+    pub first_win: u8,
+    /// Silicon already kept after taking back slides on this board.
+    pub owed: f64,
     /// What the combo multiplies the next merge by.
     pub combo: f64,
     /// Slides that can be taken back right now.
@@ -351,6 +355,8 @@ impl Desk {
             number: self.number,
             best: self.best,
             reach: slide::shown(slide::WILD_LIMIT, seeds),
+            first_win: slide::shown(FIRST_WIN, seeds),
+            owed: self.owed,
             combo: self.bonus(),
             undos: self.undos.min(self.past.len() as u8),
             hammers: self.hammers,
@@ -465,7 +471,9 @@ mod tests {
             (&before.tiles, before.combo)
         );
         desk.slide(direction, tools, &mut rng).unwrap();
+        assert_eq!(desk.view(0).owed, 5.0);
         assert_eq!(desk.paid(5.0), 0.0, "already paid once");
+        assert_eq!(desk.view(0).owed, 0.0);
         assert_eq!(desk.paid(5.0), 5.0);
         desk.undo().unwrap();
         desk.undo().unwrap();
@@ -526,5 +534,6 @@ mod tests {
         let lifted: Vec<u8> = powers(0).map(|power| power + 2).collect();
         assert!(powers(2).eq(lifted));
         assert_eq!(desk.view(2).reach, desk.view(0).reach + 2);
+        assert_eq!(desk.view(2).first_win, FIRST_WIN + 2);
     }
 }
