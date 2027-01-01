@@ -27,10 +27,10 @@
   const over = $derived(view.status !== 'playing')
   const left = $derived(missing(view.clues, view.cells))
   const playing = $derived(left === undefined ? words.unsure : words.playing(left))
-  let blocked = $state<{ number: number; cell: number }>()
+  let tried = $state<{ number: number; cell: number }>()
   const status = $derived.by(() => {
     if (view.status !== 'playing') return words[view.status]
-    if (blocked?.number === view.number && readFace(view.cells[blocked.cell]!) === 'guess')
+    if (tried?.number === view.number && readFace(view.cells[tried.cell]!) === 'guess')
       return words.unmark
     return view.slips > 0 ? `${playing} · ${words.slips(view.slips, MOST_SLIPS)}` : playing
   })
@@ -68,11 +68,9 @@
 
   function play(move: NonogramMove) {
     if (wanted) return
-    if ('fill' in move && readFace(view.cells[move.fill.cell]!) === 'guess') {
-      blocked = { number: view.number, cell: move.fill.cell }
-      return
-    }
-    blocked = undefined
+    // A cross can still be on its way to the worker. Let it judge the two
+    // moves in order and use the resulting face to explain a refused fill.
+    tried = 'fill' in move ? { number: view.number, cell: move.fill.cell } : undefined
     engine.act({ nonogram: move })
   }
 

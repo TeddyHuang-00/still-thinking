@@ -150,12 +150,14 @@
 
   function onkeydown(event: KeyboardEvent) {
     if (event.ctrlKey || event.metaKey || event.altKey) return
-    const [y, x] = [row(current), column(current)]
+    const cell = cellAt(event)
+    if (cell === undefined) return
+    const [y, x] = [row(cell), column(cell)]
     const targets: Record<string, number> = {
-      ArrowLeft: current - (x > 0 ? 1 : 0),
-      ArrowRight: current + (x < side - 1 ? 1 : 0),
-      ArrowUp: current - (y > 0 ? side : 0),
-      ArrowDown: current + (y < side - 1 ? side : 0),
+      ArrowLeft: cell - (x > 0 ? 1 : 0),
+      ArrowRight: cell + (x < side - 1 ? 1 : 0),
+      ArrowUp: cell - (y > 0 ? side : 0),
+      ArrowDown: cell + (y < side - 1 ? side : 0),
       Home: y * side,
       End: y * side + side - 1,
     }
@@ -165,7 +167,7 @@
       cursor = target
       grid.querySelector<HTMLElement>(`[data-cell="${target}"]`)?.focus()
     } else if (event.key.toLowerCase() === 'x') {
-      move('cross', current)
+      move('cross', cell)
     }
   }
 </script>

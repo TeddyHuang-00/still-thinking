@@ -74,6 +74,24 @@ test('painting a crossed square explains how to clear the mark without a penalty
   await expect(status(page)).not.toContainText('mistake')
 })
 
+test('cross and paint inputs stay in order even before the worker can reply', async ({ page }) => {
+  await openNonogram(page)
+  const square = cell(page, solve(await clues(page)).indexOf(true))
+  const markAndPaint = () =>
+    square.evaluate((el) => {
+      // X, then the click Enter would send, both in the same task.
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true }))
+      ;(el as HTMLButtonElement).click()
+    })
+  await square.focus()
+  await markAndPaint()
+  await expect(square).toHaveAccessibleName(/crossed out by you/)
+  await expect(status(page)).toHaveText('Cross it out again to remove your mark.')
+  await markAndPaint()
+  await expect(square).toHaveAccessibleName(/painted$/)
+  await expect(status(page)).toHaveText(/to paint$/)
+})
+
 test('a picture can be painted by touch or mouse', async ({ page }) => {
   await openNonogram(page)
   const picture = solve(await clues(page))
