@@ -92,6 +92,20 @@ test.each(['here', 'there'] as const)('two games are left to the player: %s', as
   expect(last()).toMatchObject({ is: 'kept' })
 })
 
+test.each(['here', 'there'] as const)(
+  'a stale choice never replaces a newer file: %s',
+  async (side) => {
+    const file = new File(await pack(game(12)))
+    const copy = browser()
+    await copy.link(handle(file))
+    file.text = await pack(game(18))
+    await copy.settle(side)
+    expect(here).toBe(game(5))
+    expect(await unpack(file.text)).toBe(game(18))
+    expect(last()).toMatchObject({ is: 'differs', there: { moves: 18 } })
+  },
+)
+
 test('another computer that writes to the file is noticed while playing', async () => {
   const file = new File()
   const copy = browser()

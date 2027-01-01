@@ -110,10 +110,7 @@
   $effect(() => void (pager.turnTo = turnTo))
 
   /** Whether the player would rather decide later which of two games goes on. */
-  let undecided = $state(false)
-  $effect(() => {
-    if (engine.file.is !== 'differs') undecided = false
-  })
+  let deferred = $state.raw<typeof engine.file>()
 
   /** Newcomers have nothing to lose yet. */
   const mayRemind = $derived(
@@ -282,7 +279,7 @@
     {#await windows.menu() then { default: Menu }}
       <Menu
         onclose={() => dialog === 'menu' && (dialog = undefined)}
-        oncompare={() => (undecided = false)}
+        oncompare={() => (deferred = undefined)}
         onnews={() => (dialog = 'changes')}
         onreport={() => (dialog = 'report')}
       />
@@ -314,10 +311,10 @@
     {#await windows.edge() then { default: Edge }}
       <Edge onclose={() => (edge.reached = false)} />
     {/await}
-  {:else if engine.file.is === 'differs' && !undecided}
+  {:else if engine.file.is === 'differs' && engine.file !== deferred}
     {const file = $derived(engine.file)}
     {#await windows.versus() then { default: Versus }}
-      <Versus state={file} onclose={() => (undecided = true)} />
+      <Versus state={file} onclose={() => (deferred = file)} />
     {/await}
   {:else if engine.absence && engine.absence.seconds > REPORT_AFTER && earned}
     {const absence = $derived(engine.absence)}

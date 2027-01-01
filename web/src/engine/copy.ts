@@ -96,6 +96,10 @@ export class Copy {
       const other = this.#other
       if (!this.#handle || !other) return
       this.#other = undefined
+      if ((await this.#read()) !== other) {
+        await this.#meet()
+        return
+      }
       if (keep === 'there') await this.#owner.use(await unpack(other))
       await this.#write(other)
     })
@@ -120,11 +124,16 @@ export class Copy {
     else this.#owner.tell({ is: 'asleep', file: handle.name, handle })
   }
 
+  async #read() {
+    const file = await this.#handle!.getFile()
+    return (await file.text()).trim()
+  }
+
   /** Compares the file with the game, and writes only if nobody could lose anything. */
   async #meet(): Promise<SaveProblem | undefined> {
     const handle = this.#handle!
     const save = this.#owner.save()
-    const found = (await (await handle.getFile()).text()).trim()
+    const found = await this.#read()
     if (found === '') return this.#write(found)
     if (save !== undefined && this.#written.includes(found)) return this.#write(found)
     let there: Progress
@@ -155,6 +164,11 @@ export class Copy {
     this.signal?.throwIfAborted()
     // The browser may close at any moment, before or after the file has changed.
     await this.#storage.keep('written', [found, code])
+    // Packing and updating the database took time. A sync client may have got there first.
+    if ((await this.#read()) !== found) {
+      await this.#meet()
+      return
+    }
     this.#written = [found, code]
     this.signal?.throwIfAborted()
     const file = await handle.createWritable()
