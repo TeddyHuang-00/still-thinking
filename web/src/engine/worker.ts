@@ -109,7 +109,7 @@ function showStep() {
 }
 
 /** Sends what the page doesn't know yet, since most of the view stays as it is. */
-function show(anew = false) {
+function show(anew = false, played?: Action) {
   if (!engine) return
   shownAt = Date.now()
   if (anew) known = {}
@@ -122,7 +122,7 @@ function show(anew = false) {
     known[key] = now
     Object.assign(parts, { [key]: view[key] })
   }
-  if (anew || Object.keys(parts).length > 0) post({ type: 'view', parts, anew })
+  if (anew || played || Object.keys(parts).length > 0) post({ type: 'view', parts, anew, played })
 }
 
 function count() {
@@ -322,16 +322,18 @@ async function importSave(text: string, signal: AbortSignal): Promise<ImportRepl
 }
 
 function act(action: Action) {
+  if (!engine) return
   try {
-    engine?.act(JSON.stringify(action))
+    engine.act(JSON.stringify(action))
   } catch (error) {
     // A trap means the engine is broken. Anything else is a refused move, such
     // as a click on a square that the newest board no longer has.
     if (error instanceof WebAssembly.RuntimeError) throw error
     console.warn(messageOf(error))
+    return
   }
   waitForStep()
-  show()
+  show(false, action)
   save()
 }
 

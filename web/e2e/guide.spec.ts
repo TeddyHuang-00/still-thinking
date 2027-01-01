@@ -85,6 +85,44 @@ test('a new tool comes with one tip', async ({ page }) => {
   await expect(page.locator('[data-tip]')).toHaveCount(0)
 })
 
+test('using Undo in Hanoi leaves the 2048 Undo tip alone', async ({ page }) => {
+  await open(page, '/', { save: busyGame({ owned: { mergeUndo: 1 } }) })
+  await go(page, '2048')
+  await upgrade(page, 'mergeUndo').click()
+  const tip = page.locator('[data-tip="mergeUndo"]')
+  await expect(tip).toBeVisible()
+  await go(page, 'Hanoi')
+  await page.getByRole('button', { name: 'New tower' }).click()
+  await expect(page.getByText(/^0 of \d+ moves/)).toBeVisible()
+  await page.locator('[data-peg]:not([aria-label*="empty"])').first().click()
+  await page.locator('[data-peg][aria-label*="empty"]').first().click()
+  await expect(page.getByText(/^1 of \d+ moves/)).toBeVisible()
+  await page.keyboard.press('u')
+  await expect(page.getByText(/^0 of \d+ moves/)).toBeVisible()
+  await go(page, '2048')
+  await expect(tip).toBeVisible()
+})
+
+test('a refused purchase cannot teach a tool the player never got', async ({ page }) => {
+  await open(page, '/', { save: busyGame({ owned: { mergeHammer: 1 } }) })
+  await go(page, '2048')
+  // Simulate the worker rejecting a stale offer by asking for a desk we already own.
+  await page.evaluate(() => {
+    const send = Worker.prototype.postMessage
+    Worker.prototype.postMessage = function (
+      message,
+      options?: StructuredSerializeOptions | Transferable[],
+    ) {
+      if (message.action?.buy === 'mergeHammer')
+        message = { type: 'act', action: { buy: 'mergeDesk' } }
+      send.call(this, message, Array.isArray(options) ? { transfer: options } : options)
+    }
+  })
+  await upgrade(page, 'mergeHammer').click()
+  await calm(page)
+  await expect(page.locator('[data-tip]')).toHaveCount(0)
+})
+
 test('chips explain themselves', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame())

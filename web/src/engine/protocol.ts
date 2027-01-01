@@ -130,7 +130,7 @@ export type Update =
    * The parts of the view that have changed, or all of them `anew` if another game has
    * begun, rather than the same one gone on.
    */
-  | { type: 'view'; parts: Partial<View>; anew?: boolean }
+  | { type: 'view'; parts: Partial<View>; anew?: boolean; played?: Action }
   /** A snake moves more often than views are sent. */
   | { type: 'snake'; snake: SnakeDesk }
   /** The statistics, for as long as somebody is reading them. */

@@ -78,6 +78,8 @@ class EngineClient {
   file = $state.raw<FileState>({ is: 'none' })
   /** Those who hear of every action, before the engine has carried it out. */
   readonly onact: ((action: Action) => void)[] = []
+  /** An accepted move, or a fresh start when the game was replaced. */
+  onplayed?: (action?: Action) => void
   /** Hears of what the queue has bought. */
   onbought?: (upgrade: Upgrade) => void
   /** Hears of new achievements. */
@@ -192,6 +194,7 @@ class EngineClient {
         const view = { ...(update.anew ? {} : this.view), ...update.parts } as View
         if (!update.anew) this.#follow(view)
         this.#show(view, update.anew)
+        if (update.anew || update.played) this.onplayed?.(update.played)
         if (this.phase.name !== 'playing') this.phase = { name: 'playing' }
         if (this.#hoards) this.achieve('tabHoarder')
         this.#hoards = false

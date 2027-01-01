@@ -5,7 +5,6 @@
   import Deal from './Deal.svelte'
   import { icons } from './icons'
   import { costs } from './shop'
-  import { tips } from './tips.svelte'
 
   /** Something on sale, which has a price as long as there is more of it. */
   let { offer }: { offer: Offer } = $props()
@@ -46,7 +45,6 @@
     const { affordable, upgrade } = offer
     if (affordable) {
       engine.act({ buy: upgrade })
-      tips.bought(upgrade)
     } else if (queued || hasRoom) {
       engine.act({ queue: { upgrade, on: !queued } })
     }
