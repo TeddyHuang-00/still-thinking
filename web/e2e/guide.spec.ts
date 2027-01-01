@@ -222,7 +222,7 @@ test('the shop shows the nearest tools, and says what a win has paid', async ({ 
   await loadSave(page, busyGame())
   const tools = page.locator('[data-upgrade].tool')
   await expect(tools).toHaveCount(4)
-  const more = page.getByRole('button', { name: /^Show \d+ more$/ })
+  const more = page.getByRole('button', { name: /^Show \d+ more \d+ affordable$/ })
   const hint = await more.innerText()
   await more.click()
   await expect(tools.nth(4)).toBeFocused()
@@ -239,7 +239,7 @@ test('the shop shows the nearest tools, and says what a win has paid', async ({ 
 test('the agents stay right under the board, however long the shop is', async ({ page }) => {
   await open(page)
   await loadSave(page, busyGame())
-  const rest = page.getByRole('button', { name: /^Show \d+ more$/ })
+  const rest = page.getByRole('button', { name: /^Show \d+ more \d+ affordable$/ })
   await expect(rest).toBeVisible()
   await still(page)
   // Measured on the page, because a click may scroll it.

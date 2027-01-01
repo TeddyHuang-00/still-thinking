@@ -51,7 +51,7 @@ for (const look of looks) {
     for (const [game, tool, brings] of tools) {
       await page.setViewportSize({ width: 1440, height: 900 })
       await go(page, game)
-      const more = page.getByRole('main').getByRole('button', { name: /^Show \d+ more$/ })
+      const more = page.getByRole('main').getByRole('button', { name: /^Show \d+ more\b/ })
       if ((await upgrade(page, tool).count()) === 0) await more.click()
       await upgrade(page, tool).first().click()
       const note = page.locator(`[data-tip="${tool}"] p`)

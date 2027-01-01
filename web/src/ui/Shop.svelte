@@ -86,12 +86,10 @@
             <button
               type="button"
               aria-expanded={all}
-              aria-labelledby="{id}-toggle"
-              aria-describedby={all ? undefined : `${id}-affordable`}
               onclick={(event) => toggle(event.currentTarget)}
             >
-              <span id="{id}-toggle">{all ? words.fewer : words.more(extra.length)}</span>
-              {#if !all}<small id="{id}-affordable">{words.affordable(affordable)}</small>{/if}
+              <span>{all ? words.fewer : words.more(extra.length)}</span>
+              {#if !all}<small>{words.affordable(affordable)}</small>{/if}
             </button>
           </li>
         {/if}
