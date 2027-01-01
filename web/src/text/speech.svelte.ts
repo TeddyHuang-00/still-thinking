@@ -1,3 +1,4 @@
+import { local } from '../preferences'
 import { setText, text } from '.'
 import { setAlbum } from './album'
 import english, { type Text } from './en'
@@ -136,7 +137,7 @@ class Speech {
    * folder of a language speaks that one to everyone who hasn't chosen.
    */
   async start() {
-    const chosen = localStorage.getItem(STORAGE_KEY)
+    const chosen = local.get(STORAGE_KEY)
     const page = document.documentElement.lang
     const wanted = page === 'en' ? navigator.languages : [page]
     const language = best(chosen ? [chosen] : wanted)
@@ -145,7 +146,7 @@ class Speech {
   }
 
   async choose(language: Language) {
-    localStorage.setItem(STORAGE_KEY, language)
+    local.set(STORAGE_KEY, language)
     await this.#speak({ language })
   }
 

@@ -1,10 +1,12 @@
 <script lang="ts" module>
   import type { PageId } from './engine/games'
 
+  import { session } from './preferences'
+
   const PLACE_KEY = 'still-thinking:page'
 
   // Kept here, so that another language opens in the same place.
-  let chosen = $state((sessionStorage.getItem(PLACE_KEY) ?? 'mines') as PageId)
+  let chosen = $state((session.get(PLACE_KEY) ?? 'mines') as PageId)
   let dialog = $state<'menu' | 'records' | 'report' | 'words' | 'changes' | 'languages'>()
 </script>
 
@@ -77,7 +79,7 @@
 
   // The game comes back to the same page after a reload.
   $effect(() => {
-    if (phase.name === 'playing' && appearance.theme) sessionStorage.setItem(PLACE_KEY, page)
+    if (phase.name === 'playing' && appearance.theme) session.set(PLACE_KEY, page)
   })
 
   const agents = $derived.by(() => {

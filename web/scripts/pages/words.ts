@@ -12,6 +12,7 @@ interface Words {
   alt: string
   genre: string[]
   loading: string
+  retry: string
   story: string
   terms: string
   code: string
@@ -30,6 +31,7 @@ export const words: Record<Language, Words> = {
     summary: 'Small puzzles for while the AI thinks. Solve them by hand, or deploy agents that do.',
     alt: 'The words Still Thinking and three dots, above small boards of Minesweeper, 2048 and the Tower of Hanoi',
     genre: ['Idle game', 'Incremental game', 'Puzzle'],
+    retry: 'Try again',
     loading: 'Loading',
     story:
       'It starts with Minesweeper and a handful of sand. Solve the puzzles by hand, or deploy agents that do. What comes of it, and which puzzles follow, is for you to find out.',
@@ -47,6 +49,7 @@ export const words: Record<Language, Words> = {
     summary: 'AI 思考的时候，来解几道小谜题。自己动手，或者让智能体替你解。',
     alt: '思考中三个字和三个点，下面是扫雷、2048 和汉诺塔的小棋盘',
     genre: ['放置游戏', '增量游戏', '解谜游戏'],
+    retry: '重试',
     loading: '正在载入',
     story:
       '从扫雷和一把沙子开始。自己动手解谜，或者部署智能体替你解。这些沙子会变成什么，后面还有哪些谜题，等你自己来发现。',
@@ -64,6 +67,7 @@ export const words: Record<Language, Words> = {
       'AIが考えているあいだに、小さなパズルを。自分で解いても、エージェントに任せてもかまいません。',
     alt: '「考え中」の文字と3つの点。その下に、マインスイーパ、2048、ハノイの塔の小さな盤面',
     genre: ['放置ゲーム', 'インクリメンタルゲーム', 'パズル'],
+    retry: 'もう一度試す',
     loading: '読み込み中',
     story:
       'マインスイーパとひと握りの砂から始まります。パズルは自分で解いても、エージェントに任せてもかまいません。砂が何になり、次にどんなパズルが現れるかは、自分の目で確かめてください。',
@@ -81,6 +85,7 @@ export const words: Record<Language, Words> = {
     summary: 'AI가 생각하는 동안 작은 퍼즐을 풀어 보세요. 직접 풀어도, 에이전트에게 맡겨도 돼요.',
     alt: '생각 중이라는 글자와 점 세 개, 그 아래 지뢰찾기, 2048, 하노이 탑의 작은 판',
     genre: ['방치형 게임', '증분 게임', '퍼즐'],
+    retry: '다시 시도',
     loading: '불러오는 중',
     story:
       '지뢰찾기와 모래 한 줌으로 시작해요. 퍼즐은 직접 풀어도 되고, 에이전트에게 맡겨도 돼요. 모래가 무엇이 되고 다음에 어떤 퍼즐이 나올지는 직접 알아보세요.',
@@ -98,6 +103,7 @@ export const words: Record<Language, Words> = {
       'Pequeños puzles para cuando la IA piensa. Resuélvelos a mano, o despliega agentes que lo hagan.',
     alt: 'Las palabras Still Thinking y tres puntos, sobre pequeños tableros de Buscaminas, 2048 y la torre de Hanói',
     genre: ['Juego idle', 'Juego incremental', 'Puzles'],
+    retry: 'Volver a intentar',
     loading: 'Cargando',
     story:
       'Empieza con el Buscaminas y un puñado de arena. Resuelve los puzles a mano, o despliega agentes que lo hagan. En qué se convierte la arena y qué puzles vienen después, te toca descubrirlo.',
@@ -116,6 +122,7 @@ export const words: Record<Language, Words> = {
       'Kleine Rätsel für die Zeit, in der die KI nachdenkt. Löse sie von Hand, oder starte Agenten, die das tun.',
     alt: 'Die Wörter Still Thinking und drei Punkte, über kleinen Feldern von Minesweeper, 2048 und den Türmen von Hanoi',
     genre: ['Idle-Spiel', 'Incremental-Spiel', 'Rätsel'],
+    retry: 'Erneut versuchen',
     loading: 'Lädt',
     story:
       'Es beginnt mit Minesweeper und einer Handvoll Sand. Löse die Rätsel von Hand, oder starte Agenten, die das tun. Was daraus wird und welche Rätsel folgen, findest du selbst heraus.',
@@ -134,6 +141,7 @@ export const words: Record<Language, Words> = {
       'Des petits casse-têtes pendant que l’IA réfléchit. Résous-les à la main, ou déploie des agents qui s’en chargent.',
     alt: 'Les mots Still Thinking et trois points, au-dessus de petites grilles de Démineur, de 2048 et de la tour de Hanoï',
     genre: ['Jeu idle', 'Jeu incrémental', 'Casse-tête'],
+    retry: 'Réessayer',
     loading: 'Chargement',
     story:
       'Tout commence par le Démineur et une poignée de sable. Résous les casse-têtes à la main, ou déploie des agents qui s’en chargent. Ce que deviendra le sable, et quels casse-têtes suivront, à toi de le découvrir.',

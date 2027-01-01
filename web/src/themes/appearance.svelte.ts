@@ -8,6 +8,7 @@ import {
   type Offered,
   type ThemeId,
 } from '.'
+import { local } from '../preferences'
 import { menuWords } from '../text/menu'
 import { speech } from '../text/speech.svelte'
 import { ahead } from './ahead'
@@ -31,7 +32,7 @@ const optionsKey = (theme: string) => `still-thinking:options:${theme}`
 /** What the player changed about a theme, as far as it still makes sense. */
 function kept({ id, options = {} }: Theme): Record<string, Value> {
   try {
-    const saved: Record<string, unknown> = JSON.parse(localStorage.getItem(optionsKey(id)) ?? '{}')
+    const saved: Record<string, unknown> = JSON.parse(local.get(optionsKey(id)) ?? '{}')
     return Object.fromEntries(
       Object.entries(saved).filter(
         (entry): entry is [string, Value] =>
@@ -48,10 +49,10 @@ const plain = ({ options = {} }: Theme, changed: Record<string, Value>) =>
   (changed.words ?? options.words?.usual()) === true
 
 /** Any theme but the one before. */
-function pick(before = localStorage.getItem(PICKED_KEY)): ThemeId {
+function pick(before = local.get(PICKED_KEY)): ThemeId {
   const others = offered.filter((id) => id !== before)
   const id = others[Math.floor(Math.random() * others.length)]!
-  localStorage.setItem(PICKED_KEY, id)
+  local.set(PICKED_KEY, id)
   return id
 }
 
@@ -109,7 +110,7 @@ class Appearance {
     dark.addEventListener('change', follow)
     follow()
 
-    const chosen = wanted ?? localStorage.getItem(THEME_KEY)
+    const chosen = wanted ?? local.get(THEME_KEY)
     this.random = chosen === RANDOM
     const id = this.random ? pick() : isTheme(chosen) ? chosen : defaultTheme
     // Without a connection, any theme that is there will do.
@@ -152,25 +153,25 @@ class Appearance {
     } finally {
       if (wish === this.#wish) this.fetching = undefined
     }
-    if (choice === RANDOM) localStorage.setItem(PICKED_KEY, id)
+    if (choice === RANDOM) local.set(PICKED_KEY, id)
     this.random = choice === RANDOM
-    localStorage.setItem(THEME_KEY, choice)
+    local.set(THEME_KEY, choice)
   }
 
   async #wear(id: ThemeId) {
     const theme: Theme = await themes[id]()
-    const saved = localStorage.getItem(modeKey(id))
+    const saved = local.get(modeKey(id))
     const changed = kept(theme)
     // Without a connection, the words stay as they are.
     await speech.simplify(plain(theme, changed)).catch(() => {})
-    this.#chosen = saved !== null && saved in theme.palettes ? saved : undefined
+    this.#chosen = saved !== null && Object.hasOwn(theme.palettes, saved) ? saved : undefined
     this.#changed = changed
     this.theme = theme
   }
 
   choose(mode: string) {
     this.#chosen = mode
-    localStorage.setItem(modeKey(this.theme!.id), mode)
+    local.set(modeKey(this.theme!.id), mode)
   }
 
   /** The options that make a difference here and now. */
@@ -193,7 +194,7 @@ class Appearance {
 
   change(id: string, value: Value) {
     this.#changed = { ...this.#changed, [id]: value }
-    localStorage.setItem(optionsKey(this.theme!.id), JSON.stringify(this.#changed))
+    local.set(optionsKey(this.theme!.id), JSON.stringify(this.#changed))
     void speech.simplify(plain(this.theme!, this.#changed)).catch(() => {})
   }
 
@@ -207,7 +208,7 @@ class Appearance {
     for (const [name, value] of Object.entries(tokens)) root.style.setProperty(name, value)
     const { scheme, background, text } = this.palette!
     // For the moment before the next visit begins.
-    localStorage.setItem(GROUND_KEY, JSON.stringify([scheme, background, text]))
+    local.set(GROUND_KEY, JSON.stringify([scheme, background, text]))
     root.style.colorScheme = scheme
     root.dataset.theme = this.theme.id
     root.dataset.mode = this.mode

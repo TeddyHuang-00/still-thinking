@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import {
   busyGame,
   calm,
+  cell,
   go,
   loadSave,
   looks,
@@ -332,4 +333,43 @@ test.describe('with a cache of its own', () => {
     await expect(page.locator('[data-cell="0"]')).toBeVisible()
     expect(asked.filter((url) => url.includes('/assets/'))).toEqual([])
   })
+})
+
+test('the first game is playable when the browser blocks preference storage', async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const key of ['localStorage', 'sessionStorage']) {
+      Object.defineProperty(window, key, {
+        get() {
+          throw new DOMException('Storage is blocked', 'SecurityError')
+        },
+      })
+    }
+  })
+  // The usual setup writes preferences too. Come in as a new player.
+  await page.goto('/')
+  const cards = page.getByRole('dialog', { name: 'Minesweeper' })
+  await expect(cards).toBeVisible()
+  await cards.getByRole('button', { name: 'Let’s play' }).click()
+  await cell(page, 27).click()
+  await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
+})
+
+test('bad preferences do not block the next visit', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('still-thinking:ground', '{')
+    sessionStorage.setItem('still-thinking:builds', 'ouch')
+  })
+  await open(page)
+  await expect(cell(page, 0)).toBeVisible()
+})
+
+test('an interrupted start offers a manual retry', async ({ page }) => {
+  const script = /\/assets\/main-[^/]+\.js$/
+  await page.route(script, (route) => route.abort())
+  await page.goto('/')
+  const retry = page.getByRole('button', { name: 'Try again' })
+  await expect(retry).toBeVisible()
+  await page.unroute(script)
+  await retry.click()
+  await expect(page.getByRole('dialog', { name: 'Minesweeper' })).toBeVisible()
 })

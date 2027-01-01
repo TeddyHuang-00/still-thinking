@@ -31,9 +31,21 @@
         async () => {
           window.stuck = true
           const KEY = 'still-thinking:tries'
-          let tries = Number(sessionStorage.getItem(KEY))
+          document.documentElement.dataset.stuck = ''
+          let tries
+          try {
+            tries = Number(sessionStorage.getItem(KEY)) || 0
+          } catch {
+            // The player can always retry by hand.
+            return
+          }
           for (let there = false; !there;) {
-            sessionStorage.setItem(KEY, ++tries)
+            if (tries >= 5) return
+            try {
+              sessionStorage.setItem(KEY, ++tries)
+            } catch {
+              return
+            }
             const wait = Math.min(250 * 2 ** tries, 30_000)
             await new Promise((resolve) => setTimeout(resolve, wait))
             // Past the cache, whose page may be older than all files.
@@ -130,6 +142,24 @@
         background: #e9ece8;
         color: #1b222e;
       }
+      #wait button {
+        display: none;
+        min-height: 44px;
+        padding: 0.5rem 1rem;
+        border: 2px solid;
+        background: transparent;
+        color: inherit;
+        font:
+          600 1rem system-ui,
+          sans-serif;
+        cursor: pointer;
+      }
+      [data-stuck] #wait button {
+        display: block;
+      }
+      [data-stuck] #wait i {
+        display: none;
+      }
       #wait i {
         width: 0.8rem;
         height: 0.8rem;
@@ -161,13 +191,21 @@
     </style>
   </head>
   <body>
-    <div id="wait" role="status" aria-label="Chargement"><i></i><i></i><i></i></div>
+    <div id="wait" role="status" aria-label="Chargement">
+      <i></i><i></i><i></i>
+      <button type="button">Réessayer</button>
+    </div>
     <script>
-      // In the colours of the last visit.
-      const ground = JSON.parse(localStorage.getItem('still-thinking:ground'))
-      if (ground) {
-        const { style } = document.getElementById('wait')
-        ;[style.colorScheme, style.background, style.color] = ground
+      document.querySelector('#wait button').addEventListener('click', () => location.reload())
+      // In the colours of the last visit, if the browser remembers them.
+      try {
+        const ground = JSON.parse(localStorage.getItem('still-thinking:ground'))
+        if (Array.isArray(ground) && ground.length === 3) {
+          const { style } = document.getElementById('wait')
+          ;[style.colorScheme, style.background, style.color] = ground
+        }
+      } catch {
+        // Keep the default colours.
       }
     </script>
     <div id="app"></div>

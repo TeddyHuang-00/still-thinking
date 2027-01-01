@@ -1,24 +1,13 @@
+import { local } from '../preferences'
+
 /**
  * Small things this browser remembers about the player, apart from the save.
  * Losing them does no harm, so storage that fails is ignored.
  */
 export function remembered(key: string) {
   const name = `still-thinking:${key}`
-  const all = (): string[] => {
-    try {
-      const found: unknown = JSON.parse(localStorage.getItem(name) ?? '[]')
-      return Array.isArray(found) ? found : []
-    } catch {
-      return []
-    }
-  }
-  const set = (items: string[]) => {
-    try {
-      localStorage.setItem(name, JSON.stringify(items))
-    } catch {
-      // The browser refuses to store anything.
-    }
-  }
+  const all = () => local.list(name)
+  const set = (items: string[]) => local.set(name, JSON.stringify(items))
   return {
     all,
     has: (item: string) => all().includes(item),

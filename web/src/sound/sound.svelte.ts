@@ -3,6 +3,7 @@
  * touched something, so the band is fetched then, and the page loads without it.
  */
 import { engine } from '../engine/client.svelte'
+import { local } from '../preferences'
 import type { Band } from './band'
 import type { Effect } from './effects'
 import type { Scene } from './music'
@@ -32,7 +33,7 @@ const usual: Volumes = { on: true, music: 0.45, effects: 0.7, background: false 
 
 function remembered(): Volumes {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
+    const saved: unknown = JSON.parse(local.get(STORAGE_KEY) ?? '{}')
     const { on, music, effects, background } = { ...usual, ...(saved as Partial<Volumes>) }
     const volume = (level: unknown, otherwise: number) =>
       typeof level === 'number' && level >= 0 && level <= 1 ? level : otherwise
@@ -102,11 +103,7 @@ class Sound {
 
   set(change: Partial<Volumes>) {
     this.volumes = { ...this.volumes, ...change }
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.volumes))
-    } catch {
-      // The browser refuses to store anything.
-    }
+    local.set(STORAGE_KEY, JSON.stringify(this.volumes))
     this.#wake()
     this.#tune()
   }

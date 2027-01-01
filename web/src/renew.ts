@@ -3,6 +3,8 @@
  * after every move, so nothing gets lost by starting it again.
  */
 
+import { session } from './preferences'
+
 const KEY = 'still-thinking:builds'
 
 /** What tells one build from another. */
@@ -13,7 +15,7 @@ const buildOf = (page: Document) =>
 const refetch = () => fetch(location.href, { cache: 'reload' })
 
 /** The builds that this tab has moved on from. Caches may still give them out now and then. */
-const left = (): string[] => JSON.parse(sessionStorage.getItem(KEY) ?? '[]')
+const left = () => session.list(KEY)
 
 /** Whether there is a newer version of the game than the one that is running. */
 export async function isOutdated(): Promise<boolean> {
@@ -27,8 +29,8 @@ export async function isOutdated(): Promise<boolean> {
 /** Starts the game again if there is a newer version of it. */
 export async function renew() {
   if (!(await isOutdated())) return
-  sessionStorage.setItem(KEY, JSON.stringify([...left(), buildOf(document)]))
-  location.reload()
+  // Without a record of this build, automatic reloads could loop forever.
+  if (session.set(KEY, JSON.stringify([...left(), buildOf(document)]))) location.reload()
 }
 
 /** Starts the game again in any case. */
