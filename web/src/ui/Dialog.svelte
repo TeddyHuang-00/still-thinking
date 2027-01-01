@@ -3,6 +3,7 @@
   import { engine } from '../engine/client.svelte'
   import { text } from '../text'
   import Button from './Button.svelte'
+  import { dismissal } from './dismiss'
 
   interface Props {
     heading: string
@@ -53,22 +54,10 @@
     }
   })
 
-  let over = false
-
-  function end() {
-    if (over) return
-    over = true
-    onclose()
-  }
-
-  /**
-   * Does nothing if the dialog was closed in the meantime. The browser tells of it a
-   * little later, when the player may already have opened another one.
-   */
-  function close() {
-    dialog?.close()
-    end()
-  }
+  const { close, oncancel, end } = dismissal(
+    () => dialog,
+    () => onclose(),
+  )
 
   function onclick(event: MouseEvent) {
     // The dialog fills its own box with content, so only its backdrop hits this.
@@ -81,6 +70,7 @@
   bind:this={dialog}
   class={[size, { steady, clear }]}
   onclose={end}
+  {oncancel}
   {onclick}
   aria-labelledby={id}
 >

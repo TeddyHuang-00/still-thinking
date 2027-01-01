@@ -2,6 +2,7 @@
   import { engine } from '../engine/client.svelte'
   import { text } from '../text'
   import { shellWords as say } from '../text/shell'
+  import { dismissal } from '../ui/dismiss'
   import { soldOn } from '../ui/shop'
   import { plain } from './choose'
   import { folders } from './folders'
@@ -16,6 +17,10 @@
   const id = $props.id()
 
   let dialog = $state<HTMLDialogElement>()
+  const { close, oncancel, end } = dismissal(
+    () => dialog,
+    () => onclose(),
+  )
   let list = $state<HTMLElement>()
   let wanted = $state('')
   let picked = $state(0)
@@ -54,7 +59,7 @@
 
   function use(row: Row | undefined) {
     if (!row) return
-    dialog?.close()
+    close()
     void shell.take(row.run)
     if (shell.draft !== '') ontype()
   }
@@ -75,8 +80,9 @@
 <dialog
   bind:this={dialog}
   aria-label={say.palette}
-  {onclose}
-  onclick={(event) => event.target === dialog && dialog?.close()}
+  onclose={end}
+  {oncancel}
+  onclick={(event) => event.target === dialog && close()}
 >
   <input
     bind:value={wanted}

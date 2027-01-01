@@ -6,6 +6,7 @@
   import { text } from '../../text'
   import { studio } from '../../text/studio'
   import type { PageId } from '../../engine/games'
+  import { dismissal } from '../../ui/dismiss'
   import StockBar from '../../ui/StockBar.svelte'
   import { itsName } from '../hosted/chosen'
   import Chat from './Chat.svelte'
@@ -18,6 +19,10 @@
   let { page, known }: { page: PageId; known: (keyof Stock)[] } = $props()
 
   let dialog: HTMLDialogElement
+  const { close, oncancel, end } = dismissal(
+    () => dialog,
+    () => (zoom.on = false),
+  )
   $effect(() => dialog.showModal())
 </script>
 
@@ -26,8 +31,9 @@
   bind:this={dialog}
   class="theatre"
   aria-label={itsName()}
-  onclose={() => (zoom.on = false)}
-  onclick={(event) => event.target === dialog && dialog.close()}
+  onclose={end}
+  {oncancel}
+  onclick={(event) => event.target === dialog && close()}
 >
   <div class="all">
     <div class="stock">
@@ -41,7 +47,7 @@
           class="close"
           aria-label={text.menu.close}
           title={text.menu.close}
-          onclick={() => dialog.close()}
+          onclick={close}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" /></svg>
         </button>

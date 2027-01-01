@@ -5,6 +5,7 @@
   import type { Stock } from '../../engine/protocol'
   import { text } from '../../text'
   import { tale } from '../../text/tale'
+  import { dismissal } from '../../ui/dismiss'
   import StockBar from '../../ui/StockBar.svelte'
   import { itsName } from '../hosted/chosen'
   import Figure from '../hosted/Figure.svelte'
@@ -16,15 +17,14 @@
   let { known }: { known: (keyof Stock)[] } = $props()
 
   let dialog: HTMLDialogElement
+  const { close, oncancel, end } = dismissal(
+    () => dialog,
+    () => (story.bare = false),
+  )
   $effect(() => dialog.showModal())
 </script>
 
-<dialog
-  bind:this={dialog}
-  class="theatre"
-  aria-label={itsName()}
-  onclose={() => (story.bare = false)}
->
+<dialog bind:this={dialog} class="theatre" aria-label={itsName()} onclose={end} {oncancel}>
   <Scenery />
   <div class="figure"><Figure still shot={WHOLE} /></div>
   <button
@@ -42,7 +42,7 @@
       class="close"
       aria-label={text.menu.close}
       title={text.menu.close}
-      onclick={() => dialog.close()}
+      onclick={close}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" /></svg>
     </button>

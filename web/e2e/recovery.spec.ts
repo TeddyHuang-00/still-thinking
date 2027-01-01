@@ -1,6 +1,32 @@
 import { expect } from '@playwright/test'
 import { board, calm, cell, open, reload, test } from './helpers'
 
+for (const [theme, button] of [
+  ['book', 'Menu'],
+  ['terminal', 'Search commands'],
+  ['stream', 'Enlarge host'],
+  ['novel', 'Hide the page'],
+] as const) {
+  test(`a new request survives the previous dialog closing on Escape, ${theme}`, async ({
+    page,
+  }) => {
+    await open(page, `/?theme=${theme}`)
+    await page.getByTitle(button, { exact: true }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    // The browser dispatches cancel now and close later. A fast second
+    // command can already reach the page in between.
+    await dialog.evaluate(async (view: HTMLDialogElement, label) => {
+      view.requestClose()
+      await Promise.resolve()
+      document.querySelector<HTMLButtonElement>(`button[title="${label}"]`)!.click()
+    }, button)
+    await expect(dialog).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+  })
+}
+
 test('a menu still on its way can be dismissed without it opening later', async ({ page }) => {
   await page.addInitScript(() =>
     Object.defineProperty(navigator, 'connection', { value: { saveData: true } }),
