@@ -89,6 +89,10 @@ pub struct Piece {
     #[serde(default)]
     #[tsify(optional)]
     pub seam: Option<(Vec2, Vec2)>,
+    /// A fold that takes part of the drawing behind another piece.
+    #[serde(default)]
+    #[tsify(optional)]
+    pub tuck: Option<Tuck>,
     /// Where a tail bends, between its root and its tip
     #[serde(default)]
     #[tsify(optional)]
@@ -97,6 +101,24 @@ pub struct Piece {
     #[serde(default)]
     #[tsify(optional)]
     pub feel: Feel,
+}
+
+#[derive(Clone, Debug, Deserialize, Tsify)]
+pub struct Tuck {
+    /// An earlier piece in the drawing.
+    pub behind: String,
+    pub side: Edge,
+    /// Measured from the top left as worn. Trace down for a side edge
+    /// and to the right for a top edge.
+    pub edge: Vec<Vec2>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Tsify)]
+#[serde(rename_all = "camelCase")]
+pub enum Edge {
+    Left,
+    Right,
+    Top,
 }
 
 /// What a piece is made of, and how it moves.

@@ -4,6 +4,7 @@ use crate::{
     arm::Elbow,
     dial::{Dial, Dials},
     math::{Rect, Side, Vec2, ramp, vec2},
+    rig::{Edge, Tuck},
     tube::Tube,
 };
 
@@ -17,6 +18,93 @@ pub struct Mesh {
     /// Where each point is in the tile, from 0 to 1
     pub texture: Vec<Vec2>,
     columns: usize,
+}
+
+/// A fold changes where a piece is drawn, without giving it another bone.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Section<'a> {
+    Whole,
+    Under(&'a Tuck),
+    Over(&'a Tuck),
+}
+
+impl Tuck {
+    /// Measure along the fold first, then across the tile.
+    const fn axes(&self, point: Vec2) -> Vec2 {
+        match self.side {
+            Edge::Top => point,
+            Edge::Left | Edge::Right => vec2(point.y, point.x),
+        }
+    }
+
+    pub(crate) fn ordered(&self) -> bool {
+        self.edge.len() >= 2
+            && self
+                .edge
+                .windows(2)
+                .all(|pair| self.axes(pair[0]).x < self.axes(pair[1]).x)
+    }
+
+    /// Include every corner of the fold among the regular rows or columns.
+    /// Both halves must meet at exactly the same texture and binding points.
+    fn line(&self, size: Vec2, steps: usize) -> Vec<Vec2> {
+        let size = self.axes(size);
+        let edge: Vec<_> = self.edge.iter().map(|&p| self.axes(p)).collect();
+        let mut stops: Vec<_> = (0..=steps).map(|i| i as f32 / steps as f32).collect();
+        stops.extend(edge.iter().map(|p| (p.x / size.x).clamp(0.0, 1.0)));
+        stops.sort_by(f32::total_cmp);
+        stops.dedup();
+        stops
+            .into_iter()
+            .map(|u| {
+                let at = u * size.x;
+                let next = edge.partition_point(|p| p.x < at).clamp(1, edge.len() - 1);
+                let (a, b) = (edge[next - 1], edge[next]);
+                let cut = a.towards(b, ramp(a.x, b.x, at));
+                vec2(u, (cut.y / size.y).clamp(0.0, 1.0))
+            })
+            .collect()
+    }
+}
+
+impl Section<'_> {
+    pub(crate) fn grid(self, rect: Rect, columns: usize, rows: usize) -> Mesh {
+        let (fold, under) = match self {
+            Self::Whole => return Mesh::grid(rect, columns, rows),
+            Self::Under(fold) => (fold, true),
+            Self::Over(fold) => (fold, false),
+        };
+        let top = fold.side == Edge::Top;
+        let first = under != (fold.side == Edge::Right);
+        let line = fold.line(rect.size, if top { columns } else { rows });
+        let (columns, rows) = if top {
+            (line.len() - 1, rows)
+        } else {
+            (columns, line.len() - 1)
+        };
+        let mut texture = Vec::with_capacity((columns + 1) * (rows + 1));
+        for row in 0..=rows {
+            for column in 0..=columns {
+                let (cut, fraction) = if top {
+                    (line[column], row as f32 / rows as f32)
+                } else {
+                    (line[row], column as f32 / columns as f32)
+                };
+                let across = if first {
+                    fraction * cut.y
+                } else {
+                    cut.y + fraction * (1.0 - cut.y)
+                };
+                texture.push(fold.axes(vec2(cut.x, across)));
+            }
+        }
+        let points = texture.iter().map(|uv| rect.at(uv.x, uv.y)).collect();
+        Mesh {
+            points,
+            texture,
+            columns,
+        }
+    }
 }
 
 impl Mesh {
@@ -237,6 +325,44 @@ mod tests {
         at: vec2(10.0, 20.0),
         size: vec2(40.0, 60.0),
     };
+
+    #[test]
+    fn both_sides_share_every_corner_and_cover_the_tile_once() {
+        for side in [Edge::Left, Edge::Top, Edge::Right] {
+            let fold = Tuck {
+                behind: "sleeve".into(),
+                side,
+                edge: vec![vec2(3.0, 7.0), vec2(15.0, 21.0), vec2(31.0, 48.0)],
+            };
+            let under = Section::Under(&fold).grid(RECT, 4, 5);
+            let over = Section::Over(&fold).grid(RECT, 4, 5);
+            let corner = if side == Edge::Right {
+                vec2(1.0, 0.0)
+            } else {
+                Vec2::ZERO
+            };
+            assert!(under.texture.contains(&corner));
+            assert!(!over.texture.contains(&corner));
+            for &point in &fold.edge {
+                assert!(under.points.contains(&(RECT.at + point)));
+                assert!(over.points.contains(&(RECT.at + point)));
+            }
+            let common = under.texture.iter().filter(|uv| over.texture.contains(uv));
+            assert_eq!(common.count(), 8);
+            let mut area = 0.0;
+            for mesh in [under, over] {
+                for (&p, uv) in mesh.points.iter().zip(&mesh.texture) {
+                    assert_eq!(p, RECT.at(uv.x, uv.y));
+                }
+                let indices: Vec<_> = mesh.triangles().collect();
+                for &triangle in indices.as_chunks::<3>().0 {
+                    let [a, b, c] = triangle.map(|i| mesh.texture[i]);
+                    area += (b - a).cross(c - a).abs() * 0.5;
+                }
+            }
+            assert!((area - 1.0).abs() < 0.00001);
+        }
+    }
 
     #[test]
     fn a_grid_covers_its_rect() {

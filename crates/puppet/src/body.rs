@@ -6,7 +6,7 @@ use crate::{
     dial::Dial,
     hang::{Hang, Part as Hanging},
     math::{Rect, Side, Vec2, smooth, vec2},
-    mesh::{Binding, Mesh, Part},
+    mesh::{Binding, Mesh, Part, Section},
     rig::{Feel, Kind, Piece, Rig, Sheets},
     skeleton::{Follow, Skeleton},
 };
@@ -44,6 +44,35 @@ const EAR: f32 = 0.59;
 const SKIN: f32 = 0.55;
 const FIN: f32 = 0.62;
 
+/// Clips wait for the face. Put the hidden part of a fold just below its
+/// neighbour, in the same order as the visible ends when several meet there.
+fn layers(pieces: &[Piece]) -> Result<Vec<(&Piece, Section<'_>)>, Missing> {
+    let mut order: Vec<(&Piece, Section<'_>)> = Vec::with_capacity(pieces.len());
+    for piece in pieces {
+        if let Some(fold) = &piece.tuck {
+            if !fold.ordered() || matches!(piece.kind, Kind::Sleeve | Kind::Clip) {
+                return Err(Missing(format!("usable fold on {:?}", piece.id)));
+            }
+            let at = order
+                .iter()
+                .position(|(other, section)| {
+                    other.id == fold.behind && matches!(section, Section::Whole)
+                })
+                .ok_or_else(|| {
+                    Missing(format!(
+                        "whole piece {:?} behind {:?}",
+                        fold.behind, piece.id
+                    ))
+                })?;
+            order.insert(at, (piece, Section::Under(fold)));
+            order.push((piece, Section::Over(fold)));
+        } else if piece.kind != Kind::Clip {
+            order.push((piece, Section::Whole));
+        }
+    }
+    Ok(order)
+}
+
 impl<'a> Builder<'a> {
     /// Everything that isn't a face or an arm
     pub fn body(rig: &'a Rig, sheets: &'a Sheets, side: f32) -> Result<Self, Missing> {
@@ -59,10 +88,8 @@ impl<'a> Builder<'a> {
         for piece in &rig.pieces {
             builder.mount(&piece.id)?;
         }
-        for piece in &rig.pieces {
-            if piece.kind != Kind::Clip {
-                builder.cut(piece)?;
-            }
+        for (piece, section) in layers(&rig.pieces)? {
+            builder.cut(piece, section)?;
         }
         Ok(builder)
     }
@@ -344,7 +371,7 @@ impl<'a> Builder<'a> {
     }
 
     /// Cuts a piece out and binds it to its bones.
-    pub fn cut(&mut self, piece: &Piece) -> Result<(), Missing> {
+    pub(crate) fn cut(&mut self, piece: &Piece, section: Section<'_>) -> Result<(), Missing> {
         let (tile, mirrored) = self.tile_of(piece)?;
         let rect = Rect {
             at: piece.at,
@@ -353,13 +380,13 @@ impl<'a> Builder<'a> {
         let bone = self.bone(&piece.id)?;
         let parent = self.bone(&piece.on)?;
         let (pivot, tip) = (piece.pivot, piece.tip);
-        let part = |columns, rows| {
-            let mut mesh = Mesh::grid(rect, columns, rows);
+        let wear = |mut mesh: Mesh| {
             if mirrored {
                 mesh.texture.iter_mut().for_each(|at| at.x = 1.0 - at.x);
             }
             Part::new(tile, mesh, bone)
         };
+        let part = |columns, rows| wear(section.grid(rect, columns, rows));
         let part = match piece.kind {
             Kind::Neck => {
                 let head = self.bone("head")?;
@@ -417,6 +444,14 @@ impl<'a> Builder<'a> {
             | Kind::Wisp => {
                 let end = self.bone(&format!("{}Tip", piece.id)).ok();
                 part(12, 14).bound(sewn(piece, parent, bone, end))
+            }
+            _ if self
+                .rig
+                .pieces
+                .iter()
+                .any(|p| p.kind == Kind::Sleeve && p.id == piece.on) =>
+            {
+                wear(crate::arm::trim(rect, section))
             }
             _ => part(1, 1),
         };
@@ -525,6 +560,36 @@ fn sewn(piece: &Piece, parent: usize, bone: usize, end: Option<usize>) -> impl F
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn two_locks_can_pass_behind_one_sleeve() {
+        let mut pieces: Vec<Piece> = serde_json::from_str(
+            r#"[
+            {"id":"sleeve","kind":"sleeve","on":"chest","at":[0,0],"pivot":[0,0],"tip":[0,1]},
+            {"id":"lock","kind":"lock","on":"head","at":[0,0],"pivot":[0,0],"tip":[0,1],
+             "tuck":{"behind":"sleeve","side":"left","edge":[[3,1],[1,3]]}}
+        ]"#,
+        )
+        .unwrap();
+        pieces.push(Piece {
+            id: "curl".into(),
+            ..pieces[1].clone()
+        });
+        let order = layers(&pieces).unwrap();
+        let names: Vec<_> = order.iter().map(|(p, _)| p.id.as_str()).collect();
+        assert_eq!(names, ["lock", "curl", "sleeve", "lock", "curl"]);
+        assert!(matches!(order[0].1, Section::Under(_)));
+        assert!(matches!(order[3].1, Section::Over(_)));
+
+        pieces[2].tuck.as_mut().unwrap().behind = "lock".into();
+        assert!(layers(&pieces).is_err());
+        pieces.pop();
+        pieces.swap(0, 1);
+        assert!(layers(&pieces).is_err());
+        pieces.swap(0, 1);
+        pieces[1].tuck.as_mut().unwrap().edge.reverse();
+        assert!(layers(&pieces).is_err());
+    }
 
     /// A tail that curls back to where it came from
     const CURL: [Vec2; 4] = [

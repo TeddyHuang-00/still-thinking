@@ -6,7 +6,7 @@ use crate::{
     cloth::loose,
     dial::{Dial, Dials, Drawing},
     math::{Rect, Side, Vec2, mix, ramp, smooth, vec2},
-    mesh::{Binding, Mesh, Part, shown},
+    mesh::{Binding, Mesh, Part, Section, shown},
     rig::{Joint, Rest},
     tube::{Ring, Tube},
 };
@@ -17,6 +17,8 @@ const DRAWN: f32 = 150.0;
 const HEEL: f32 = 59.0;
 /// From here on, the cloth of a sleeve is divided more finely.
 const FOLDS: usize = 22;
+/// The sleeve and the trim sewn to it bend together across this many strips.
+const STRIPS: usize = 8;
 /// How finely the sleeve of a forearm is divided around the arm
 const AROUND: usize = 16;
 /// Where a finger bends, as parts of its length, and how far each link turns
@@ -312,9 +314,8 @@ impl Builder<'_> {
         self.insert(index + 1, lower);
         for part in &mut self.parts {
             if self.skeleton.bones[part.bone].parent == Some(own) {
-                let rows = part.mesh.heights();
-                let mesh = divide(&part.mesh, rows[0].0, rows[rows.len() - 1].0, FOLDS);
-                *part = Part::new(part.tile, mesh, part.bone).bound(follow(part.bone));
+                // A pull may already be cut in two where it meets the lapel.
+                part.bindings = part.mesh.bind(follow(part.bone));
             }
         }
         Ok((hem, joint))
@@ -612,6 +613,15 @@ fn mirrored(mut mesh: Mesh, mirror: f32) -> Mesh {
     mesh
 }
 
+/// Sleeve decorations bend as finely as the cloth. Rectangular ones keep
+/// the sleeve's interpolation of texture rows.
+pub(crate) fn trim(rect: Rect, section: Section<'_>) -> Mesh {
+    match section {
+        Section::Whole => divide(&Mesh::grid(rect, 1, 1), rect.at.y, rect.end().y, FOLDS),
+        _ => section.grid(rect, STRIPS, FOLDS),
+    }
+}
+
 /// Takes the rows between two heights and adds more. Both pieces of a cut have
 /// the same points where they meet.
 fn divide(mesh: &Mesh, from: f32, to: f32, rows: usize) -> Mesh {
@@ -636,7 +646,7 @@ fn divide(mesh: &Mesh, from: f32, to: f32, rows: usize) -> Mesh {
     };
     let heights: Vec<_> = heights.into_iter().map(|y| (y, texture(y))).collect();
     let right = mesh.points[mesh.points.len() - 1].x;
-    Mesh::rows(mesh.points[0].x, right, 8, &heights)
+    Mesh::rows(mesh.points[0].x, right, STRIPS, &heights)
 }
 
 /// Cuts a hand along the edge of its thumb, which is the first piece.

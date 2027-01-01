@@ -5,7 +5,7 @@ use crate::{
     dial::{Dial, Face},
     hang::Part as Hanging,
     math::{Rect, Side, Vec2, smooth, vec2},
-    mesh::{Form, Mask, Mesh, Part, shown},
+    mesh::{Form, Mask, Mesh, Part, Section, shown},
     rig::{Eye, Feel, Kind},
     skeleton::Follow,
 };
@@ -48,7 +48,7 @@ impl Builder<'_> {
         self.forelock()?;
         for piece in &self.rig.pieces {
             if piece.kind == Kind::Clip {
-                self.cut(piece)?;
+                self.cut(piece, Section::Whole)?;
             }
         }
         if let Some(rect) = self.rig.glasses {
