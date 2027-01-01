@@ -102,7 +102,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Dynamite',
     effect: (_, next) => `Fait sauter 3 × 3 cases, ${repeats(next)} par grille`,
     tip: 'Choisis Dynamiter, puis une case. Les mines touchées deviennent des drapeaux.',
-    key: 'B',
   },
   minesDensity: {
     name: 'Mines au choix',
@@ -141,7 +140,6 @@ const upgrades: Record<Upgrade, Sold> = {
       'Reprends 9 coups par grille',
     ),
     tip: (at) => `Un coup regretté ? Reprends-le avec le bouton ${at}.`,
-    key: 'U',
   },
   mergeCombo: {
     name: 'Combo',
@@ -152,7 +150,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Marteau',
     effect: (_, next) => `Casse ${next === 1 ? 'une tuile' : `${next} tuiles`} par grille`,
     tip: 'Choisis le marteau, puis la tuile qui te gêne.',
-    key: 'H',
   },
   mergeSeeds: {
     name: 'Tuiles plus grosses',
@@ -196,7 +193,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Annuler',
     effect: () => 'Reprends autant de coups que tu veux',
     tip: 'Les coups repris ne comptent pas.',
-    key: 'U',
   },
   towerGuide: {
     name: 'Guide',
@@ -307,7 +303,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Turbo',
     effect: (_, next) => `Un jeu paie ×${times(next)} pendant un moment`,
     tip: 'Dans tout autre jeu, choisis la durée. Ses grilles et ses agents paient alors plus.',
-    key: 'C',
   },
   nights: {
     name: 'Disponibilité',
@@ -333,7 +328,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Notes au crayon',
     effect: () => 'Chaque case montre ce qu’elle peut encore contenir',
     tip: 'Les petits chiffres montrent ce qui est possible. Passe à Barrer pour en retirer un.',
-    key: 'X',
   },
   sudokuLast: {
     name: 'Autocomplétion',
@@ -382,7 +376,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Tout remplacer',
     effect: (_, next) => `Écrit un chiffre partout, ${repeats(next)} par grille`,
     tip: 'Choisis Tous, puis un chiffre. Toutes ses cases se remplissent d’un coup.',
-    key: 'S',
   },
   sudokuNext: {
     name: 'while (true)',
@@ -426,7 +419,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Full duplex',
     effect: () => 'Les pièces tournent aussi à gauche',
     tip: 'Clic droit ou appui long sur une pièce pour la tourner à gauche.',
-    key: 'Q',
   },
   pipesSnug: {
     name: 'Plug and play',
@@ -462,7 +454,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Adaptateur',
     effect: (_, next) => `Va partout, ${repeats(next)} par grille`,
     tip: 'Choisis Adaptateur, puis une pièce. Elle prend l’eau de tous les côtés.',
-    key: 'R',
   },
   pipesHelper: {
     name: 'Copilote',
@@ -535,7 +526,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Rouleau',
     effect: (_, next) => `Peint toute une ligne, ${repeats(next)} par image`,
     tip: 'Choisis Rouleau, puis l’indice d’une ligne ou d’une colonne.',
-    key: 'R',
   },
   nonogramHelper: {
     name: 'Copilote',
@@ -602,7 +592,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Passage en force',
     effect: (_, next) => `Lance une flèche bloquée, ${repeats(next)} par grille`,
     tip: 'Choisis Forcer, puis n’importe quelle flèche. La chaîne ne casse jamais.',
-    key: 'R',
   },
   arrowsHelper: {
     name: 'Copilote',
@@ -665,7 +654,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => 'Place un code qui peut encore être le bon',
     tip: (at) =>
       `En panne d’idées ? Le bouton ${at} remplit les cases vides avec des jeux encore possibles. Ce que tu as choisi reste, tant que ça se tient.`,
-    key: 'F',
   },
   passwordSizes: {
     name: 'Mots de passe plus sûrs',
@@ -698,7 +686,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: levels('Reprends un coup par plateau', 'Reprends 3 coups par plateau'),
     tip: (at) =>
       `Le bouton ${at} reprend ton dernier coup, et la réponse avec. En face, on fait comme si de rien n’était.`,
-    key: 'U',
   },
   reversiBoard: {
     name: 'Grand plateau',
@@ -729,7 +716,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => 'Retrouve d’où est partie l’équipe actuelle',
     tip: (at) =>
       `Le bouton ${at} remet l’équipe actuelle à son point de départ. Déplace une cellule, et tout le mérite te revient.`,
-    key: 'L',
   },
   lifePace: {
     name: 'Accéléré',

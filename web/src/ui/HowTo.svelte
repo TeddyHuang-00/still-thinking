@@ -8,7 +8,7 @@
   import Dialog from './Dialog.svelte'
   import Icon from './Icon.svelte'
   import { icons } from './icons'
-  import { howTo, toolsOf } from './keys'
+  import { howTo, keyOf, toolsOf } from './keys'
 
   interface Props {
     game: Play
@@ -57,7 +57,8 @@
       <h3>{text.howTo.tools}</h3>
       <ul class="tools" style:--accent="var(--{game}-accent)">
         {#each tools as upgrade (upgrade)}
-          {const { name, key } = $derived(text.shop.upgrades[upgrade])}
+          {const { name } = $derived(text.shop.upgrades[upgrade])}
+          {const key = $derived(keyOf(game, upgrade))}
           <li>
             <Icon path={icons[upgrade]} />
             <p>

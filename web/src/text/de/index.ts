@@ -101,7 +101,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Dynamit',
     effect: (_, next) => `Sprengt 3 × 3 Kästchen, ${repeats(next)} je Feld`,
     tip: 'Wähl Sprengen und dann ein Kästchen. Getroffene Minen werden zu Flaggen.',
-    key: 'B',
   },
   minesDensity: {
     name: 'Minen nach Wahl',
@@ -140,7 +139,6 @@ const upgrades: Record<Upgrade, Sold> = {
       'Nimm 9 Züge je Brett zurück',
     ),
     tip: (at) => `Einen Zug bereut? Nimm ihn ${at} mit dem Knopf zurück.`,
-    key: 'U',
   },
   mergeCombo: {
     name: 'Combo',
@@ -151,7 +149,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Hammer',
     effect: (_, next) => `Zerschlag ${next === 1 ? 'eine Kachel' : `${next} Kacheln`} je Brett`,
     tip: 'Wähl den Hammer und dann die Kachel, die dir im Weg ist.',
-    key: 'H',
   },
   mergeSeeds: {
     name: 'Größere Kacheln',
@@ -195,7 +192,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Rückgängig',
     effect: () => 'Nimm so viele Züge zurück, wie du willst',
     tip: 'Züge, die du zurücknimmst, zählen nicht.',
-    key: 'U',
   },
   towerGuide: {
     name: 'Wegweiser',
@@ -306,7 +302,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Turbo',
     effect: (_, next) => `Ein Spiel bringt eine Weile ×${times(next)}`,
     tip: 'Wähl in jedem anderen Spiel, wie lange. Eigene Felder und Agenten dieses Spiels bringen dann mehr.',
-    key: 'C',
   },
   nights: {
     name: 'Uptime',
@@ -332,7 +327,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Notizen',
     effect: () => 'Jedes Feld zeigt, was noch hineinpasst',
     tip: 'Kleine Ziffern zeigen, was möglich ist. Mit Streichen entfernst du selbst eine.',
-    key: 'X',
   },
   sudokuLast: {
     name: 'Autovervollständigung',
@@ -377,7 +371,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Alle ersetzen',
     effect: (_, next) => `Schreibt eine Ziffer überall hin, ${repeats(next)} je Gitter`,
     tip: 'Wähl Alle und dann eine Ziffer. Jedes ihrer Felder wird auf einmal gefüllt.',
-    key: 'S',
   },
   sudokuNext: {
     name: 'while (true)',
@@ -421,7 +414,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Vollduplex',
     effect: () => 'Kacheln drehen sich auch nach links',
     tip: 'Rechtsklick oder lang drücken dreht eine Kachel nach links.',
-    key: 'Q',
   },
   pipesSnug: {
     name: 'Plug and Play',
@@ -457,7 +449,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Adapter',
     effect: (_, next) => `Passt überall, ${repeats(next)} je Feld`,
     tip: 'Wähl Adapter und dann eine Kachel. Sie nimmt Wasser von allen Seiten auf.',
-    key: 'R',
   },
   pipesHelper: {
     name: 'Copilot',
@@ -529,7 +520,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Farbrolle',
     effect: (_, next) => `Malt eine ganze Linie, ${repeats(next)} je Bild`,
     tip: 'Wähl Rolle und dann die Zahlen einer Zeile oder Spalte.',
-    key: 'R',
   },
   nonogramHelper: {
     name: 'Copilot',
@@ -597,7 +587,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Override',
     effect: (_, next) => `Schickt einen blockierten Pfeil los, ${repeats(next)} je Feld`,
     tip: 'Wähl Override und dann irgendeinen Pfeil. Die Kette bricht dabei nie.',
-    key: 'R',
   },
   arrowsHelper: {
     name: 'Copilot',
@@ -660,7 +649,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => 'Setzt einen Code ein, der noch stimmen kann',
     tip: (at) =>
       `Ratlos? Der Knopf ${at} füllt die leeren Plätze mit Spielen, die noch stimmen können. Was du gewählt hast, bleibt stehen, solange das Sinn ergibt.`,
-    key: 'F',
   },
   passwordSizes: {
     name: 'Stärkere Passwörter',
@@ -693,7 +681,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: levels('Nimm einen Zug je Brett zurück', 'Nimm 3 Züge je Brett zurück'),
     tip: (at) =>
       `Der Knopf ${at} nimmt deinen letzten Zug zurück und die Antwort darauf gleich mit. Die andere Seite tut, als wäre nichts gewesen.`,
-    key: 'U',
   },
   reversiBoard: {
     name: 'Großes Brett',
@@ -724,7 +711,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => 'Holt zurück, woraus die aktuelle Truppe gewachsen ist',
     tip: (at) =>
       `Der Knopf ${at} setzt die aktuelle Truppe wieder an ihren Anfang. Versetz eine Zelle, und der ganze Ruhm gehört dir.`,
-    key: 'L',
   },
   lifePace: {
     name: 'Zeitraffer',

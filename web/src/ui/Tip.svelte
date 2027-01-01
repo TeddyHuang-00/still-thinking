@@ -4,12 +4,14 @@
   import Advice from './Advice.svelte'
   import Icon from './Icon.svelte'
   import { icons } from './icons'
+  import { keyOf } from './keys'
   import { played } from './shop'
   import { tips } from './tips.svelte'
 
   let { game }: { game: Play } = $props()
 
   const upgrade = $derived(tips.current && played[tips.current] === game ? tips.current : undefined)
+  const key = $derived(upgrade && keyOf(game, upgrade))
   const sold = $derived(upgrade && text.shop.upgrades[upgrade])
 </script>
 
@@ -20,7 +22,7 @@
         <Icon path={icons[upgrade]} />
         <p>
           <strong>{text.lead(sold.name)}</strong><Advice tool={upgrade} />
-          {#if sold.key}<kbd>{sold.key}</kbd>{/if}
+          {#if key}<kbd>{key}</kbd>{/if}
         </p>
         <button type="button" onclick={() => tips.dismiss()}>{text.tip.close}</button>
       </div>

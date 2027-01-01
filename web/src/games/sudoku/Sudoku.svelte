@@ -10,7 +10,7 @@
   import Choice from '../../ui/Choice.svelte'
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
-  import { shortcut } from '../../ui/keys'
+  import { shortcut, toolKeys } from '../../ui/keys'
   import { botNotes } from '../../ui/notes'
   import Research from '../../ui/Research.svelte'
   import Board from './Board.svelte'
@@ -137,8 +137,8 @@
     if (!key) return
     if (/^[1-9]$/.test(key)) press(Number(key))
     else if (key === 'n') ask()
-    else if (key === 'x') toggle('cross')
-    else if (key === 's') toggle('stamp')
+    else if (key === toolKeys.sudokuMarks) toggle('cross')
+    else if (key === toolKeys.sudokuStamp) toggle('stamp')
   }
 </script>
 

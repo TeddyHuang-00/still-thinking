@@ -11,7 +11,7 @@
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
   import { botNotes } from '../../ui/notes'
-  import { shortcut } from '../../ui/keys'
+  import { shortcut, toolKeys } from '../../ui/keys'
   import { arrive } from '../../ui/motion'
   import Board from './Board.svelte'
   import Lesson from './Lesson.svelte'
@@ -95,7 +95,7 @@
     const at = Number(key) - 1
     if (at >= 0 && at < board.pegs.length) peg(at)
     else if (key === 'n') ask()
-    else if (key === 'u' && canUndo && board.canUndo) undo()
+    else if (key === toolKeys.towerUndo && canUndo && board.canUndo) undo()
     else if (key === 'escape') lifted = undefined
   }
 </script>

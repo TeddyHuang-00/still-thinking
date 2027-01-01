@@ -597,7 +597,7 @@ const words = {
       ],
       mouse: [],
       keys: [
-        ['←↑↓→', 'slide'],
+        ['←↑↓→ / WASD', 'slide'],
         ['N', 'new board'],
       ],
       touch: [['Swipe', 'slide']],
@@ -610,7 +610,7 @@ const words = {
       ],
       mouse: [['Click', 'lift, then drop']],
       keys: [
-        ['1 2 3', 'lift or drop, by peg'],
+        ['digits', 'lift or drop, by peg'],
         ['N', 'new tower'],
       ],
       touch: [['Tap', 'lift, then drop']],
@@ -623,7 +623,7 @@ const words = {
       ],
       mouse: [],
       keys: [
-        ['←↑↓→', 'steer'],
+        ['←↑↓→ / WASD', 'steer'],
         ['Space', 'pause'],
         ['N', 'new run'],
       ],
@@ -641,7 +641,7 @@ const words = {
       mouse: [['Click', 'pick a cell']],
       keys: [
         ['←↑↓→', 'move'],
-        ['1 – 9', 'write'],
+        ['digits', 'write'],
         ['N', 'new grid'],
       ],
       touch: [['Tap', 'pick a cell, then a digit']],
@@ -707,9 +707,11 @@ const words = {
         ['Click a board', 'open it and win it yourself'],
       ],
       keys: [
-        ['1–8', 'put in a game'],
+        ['digits', 'put in a game'],
         ['←→', 'pick a slot'],
         ['Enter', 'try it'],
+        ['Backspace / Del', 'remove a game'],
+        ['N', 'next lock after a win'],
       ],
       touch: [
         ['Tap', 'pick a slot, then a game'],
@@ -742,7 +744,7 @@ const words = {
       mouse: [['Click', 'place a cell, or take it away']],
       keys: [
         ['←↑↓→', 'move'],
-        ['1–8', 'pick a colour'],
+        ['digits', 'pick a colour'],
         ['Enter', 'place a cell'],
         ['S', 'let them live, or stop'],
       ],

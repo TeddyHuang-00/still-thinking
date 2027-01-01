@@ -10,7 +10,7 @@
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
   import { botNotes } from '../../ui/notes'
-  import { shortcut } from '../../ui/keys'
+  import { shortcut, toolKeys } from '../../ui/keys'
   import { settle } from '../../ui/settle'
   import Board, { type Tool } from './Board.svelte'
   import Lesson from './Lesson.svelte'
@@ -110,7 +110,8 @@
   function onkeydown(event: KeyboardEvent) {
     const key = shortcut(event)
     if (key === 'n') ask()
-    else if (key === 'b' && view.blasts > 0) chosen = tool === 'blast' ? 'dig' : 'blast'
+    else if (key === toolKeys.minesBlast && view.blasts > 0)
+      chosen = tool === 'blast' ? 'dig' : 'blast'
   }
 </script>
 

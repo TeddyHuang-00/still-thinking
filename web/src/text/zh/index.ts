@@ -87,7 +87,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '炸药',
     effect: (_, next) => `每盘 ${next} 次，炸开 3 × 3 的区域`,
     tip: '选好爆破，再点一个格子。炸到的雷会变成旗。',
-    key: 'B',
   },
   minesDensity: {
     name: '雷量自选',
@@ -122,7 +121,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '悔棋',
     effect: levels('可以收回一步', '每盘可以收回 3 步', '每盘可以收回 9 步'),
     tip: (at) => `手滑了？用${at}的按钮收回来。`,
-    key: 'U',
   },
   mergeCombo: {
     name: '连击',
@@ -133,7 +131,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '锤子',
     effect: (_, next) => `每盘可以砸掉 ${next} 个方块`,
     tip: '拿起锤子，再点那个碍事的方块。',
-    key: 'H',
   },
   mergeSeeds: {
     name: '起点更高',
@@ -173,7 +170,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '悔棋',
     effect: () => '想收回几步就收回几步',
     tip: '收回的步数不算数。',
-    key: 'U',
   },
   towerGuide: {
     name: '指路箭头',
@@ -279,7 +275,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '超频',
     effect: (_, next) => `让一个游戏的收益 ×${times(next)}，持续一阵`,
     tip: '到其他游戏里选时长，那个游戏的盘面和智能体都会赚得更多。',
-    key: 'C',
   },
   nights: {
     name: '在线时长',
@@ -305,7 +300,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '候选数',
     effect: () => '每个空格都标出可能的数',
     tip: '小字是还可能填的数。切到划掉，可以自己排除。',
-    key: 'X',
   },
   sudokuLast: {
     name: '自动补全',
@@ -346,7 +340,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '全部替换',
     effect: (_, next) => `把一个数全部填好，每题 ${next} 次`,
     tip: '选好全填，再点一个数，它的位置就全填上了。',
-    key: 'S',
   },
   sudokuNext: {
     name: 'while (true)',
@@ -374,7 +367,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '全双工',
     effect: () => '水管也能往左转',
     tip: '右键点击或长按，水管就往左转。',
-    key: 'Q',
   },
   pipesSnug: {
     name: '即插即用',
@@ -409,7 +401,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '转接头',
     effect: (_, next) => `哪里都能接，每盘 ${next} 个`,
     tip: '选好转接头，再点一格。它四面都能进水。',
-    key: 'R',
   },
   pipesHelper: {
     name: '副驾',
@@ -474,7 +465,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '滚筒',
     effect: (_, next) => `一次刷完一整条，每幅 ${next} 次`,
     tip: '选好滚筒，再点一行或一列的数字。',
-    key: 'R',
   },
   nonogramHelper: {
     name: '副驾',
@@ -534,7 +524,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '强制放行',
     effect: (_, next) => `挡着也能走，每盘 ${next} 次`,
     tip: '选好强制放行，再点随便哪支箭头。它不会断连锁。',
-    key: 'R',
   },
   arrowsHelper: {
     name: '副驾',
@@ -595,7 +584,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => '填上一种还说得通的排法',
     tip: (at) =>
       `没头绪了？用${at}的按钮，空格就会填上还说得通的游戏。你选好的只要不矛盾，就不会动。`,
-    key: 'F',
   },
   passwordSizes: {
     name: '更强的密码',
@@ -627,7 +615,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '悔棋',
     effect: levels('每盘可以悔 1 步棋', '每盘可以悔 3 步棋'),
     tip: (at) => `用${at}的按钮收回你刚下的一步，对方的回应也一并收回。对方会当作什么都没发生。`,
-    key: 'U',
   },
   reversiBoard: {
     name: '大棋盘',
@@ -654,7 +641,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '种子库',
     effect: () => '找回在岗那批最初的摆法',
     tip: (at) => `用${at}的按钮，就能摆出在岗那批最初的样子。只要挪动一个细胞，功劳就全归你。`,
-    key: 'L',
   },
   lifePace: {
     name: '延时摄影',

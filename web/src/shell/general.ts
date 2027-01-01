@@ -1,6 +1,6 @@
 /** The commands that work everywhere. */
 import { engine } from '../engine/client.svelte'
-import { games, guests, isGame, makes, plugs } from '../engine/games'
+import { canBoost, games, guests, isGame, makes, plugs } from '../engine/games'
 import type { GameId, Offer, Plug, Stock, Upgrade } from '../engine/protocol'
 import { sound } from '../sound/sound.svelte'
 import { text } from '../text'
@@ -96,7 +96,7 @@ export function general(shell: Shell): Command[] {
   const game = isGame(page) ? page : undefined
   const saleNames = () => onSale(page).map(({ upgrade }) => shortName(upgrade))
   const folderNames = () => pages.map(({ id }) => folders[id])
-  const surge = engine.power?.surge
+  const surge = game && canBoost(game) ? engine.power?.surge : undefined
   const press = (id: Tool['id'], also: string[] = []): Command => ({
     name: id,
     also,
@@ -359,11 +359,11 @@ export function general(shell: Shell): Command[] {
       name: 'turbo',
       also: ['surge', 'boost'],
       about: say.about.turbo,
-      known: () => Boolean(surge) && game !== undefined && game !== 'snake',
+      known: () => Boolean(surge),
       follows: 'name',
       complete: () => surge?.choices.map((choice) => lengthName(choice.seconds)) ?? [],
       run: ([word]) => {
-        if (!surge || !game || game === 'snake') return refuse(say.notYet)
+        if (!surge || !game) return refuse(say.notYet)
         const { left } = surge.running[games.indexOf(game)]!
         if (word === undefined) {
           return [

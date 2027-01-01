@@ -11,7 +11,7 @@
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
   import Hooks from '../../ui/Hooks.svelte'
-  import { shortcut } from '../../ui/keys'
+  import { shortcut, toolKeys } from '../../ui/keys'
   import { botNotes } from '../../ui/notes'
   import Board from './Board.svelte'
   import Lesson from './Lesson.svelte'
@@ -80,7 +80,8 @@
   function onkeydown(event: KeyboardEvent) {
     const key = shortcut(event)
     if (key === 'n') ask()
-    else if (key === 'r' && 'force' in tools) wish = tool === 'force' ? 'launch' : 'force'
+    else if (key === toolKeys.arrowsForce && 'force' in tools)
+      wish = tool === 'force' ? 'launch' : 'force'
   }
 </script>
 

@@ -608,7 +608,7 @@ const words: Later = {
       ],
       mouse: [],
       keys: [
-        ['←↑↓→', 'schieben'],
+        ['←↑↓→ / WASD', 'schieben'],
         ['N', 'neues Brett'],
       ],
       touch: [['Wischen', 'schieben']],
@@ -621,7 +621,7 @@ const words: Later = {
       ],
       mouse: [['Klick', 'anheben, dann ablegen']],
       keys: [
-        ['1 2 3', 'am Stab anheben oder ablegen'],
+        ['digits', 'am Stab anheben oder ablegen'],
         ['N', 'neuer Turm'],
       ],
       touch: [['Tippen', 'anheben, dann ablegen']],
@@ -634,7 +634,7 @@ const words: Later = {
       ],
       mouse: [],
       keys: [
-        ['←↑↓→', 'lenken'],
+        ['←↑↓→ / WASD', 'lenken'],
         ['Leertaste', 'Pause'],
         ['N', 'neuer Lauf'],
       ],
@@ -652,7 +652,7 @@ const words: Later = {
       mouse: [['Klick', 'ein Feld wählen']],
       keys: [
         ['←↑↓→', 'bewegen'],
-        ['1 – 9', 'schreiben'],
+        ['digits', 'schreiben'],
         ['N', 'neues Gitter'],
       ],
       touch: [['Tippen', 'ein Feld wählen, dann eine Ziffer']],
@@ -718,9 +718,11 @@ const words: Later = {
         ['Klick auf ein Feld', 'öffnen und selbst gewinnen'],
       ],
       keys: [
-        ['1–8', 'ein Spiel einsetzen'],
+        ['digits', 'ein Spiel einsetzen'],
         ['←→', 'einen Platz wählen'],
         ['Enter', 'ausprobieren'],
+        ['Rücktaste / Entf', 'Spiel entfernen'],
+        ['N', 'nach dem Knacken zum nächsten Schloss'],
       ],
       touch: [
         ['Tippen', 'erst einen Platz wählen, dann ein Spiel'],
@@ -753,7 +755,7 @@ const words: Later = {
       mouse: [['Klick', 'eine Zelle setzen oder wegnehmen']],
       keys: [
         ['←↑↓→', 'bewegen'],
-        ['1–8', 'eine Farbe wählen'],
+        ['digits', 'eine Farbe wählen'],
         ['Enter', 'eine Zelle setzen'],
         ['S', 'leben lassen oder anhalten'],
       ],

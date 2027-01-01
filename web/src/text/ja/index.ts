@@ -96,7 +96,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'ダイナマイト',
     effect: (_, next) => `3 × 3マスを爆破。盤面ごとに${next}回`,
     tip: '「爆破」を選んでからマスを選びます。巻き込まれた地雷は旗になります。',
-    key: 'B',
   },
   minesDensity: {
     name: '地雷の数を選ぶ',
@@ -131,7 +130,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '元に戻す',
     effect: levels('1手戻せる', '盤面ごとに3手戻せる', '盤面ごとに9手戻せる'),
     tip: (at) => `しまった、と思ったら、${at}のボタンで戻せます。`,
-    key: 'U',
   },
   mergeCombo: {
     name: 'コンボ',
@@ -142,7 +140,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'ハンマー',
     effect: (_, next) => `盤面ごとにタイルを${next}個たたき割る`,
     tip: 'ハンマーを選んでから、じゃまなタイルを選びます。',
-    key: 'H',
   },
   mergeSeeds: {
     name: '大きなタイル',
@@ -186,7 +183,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '元に戻す',
     effect: () => '好きなだけ手を戻せる',
     tip: '戻した手は手数に入りません。',
-    key: 'U',
   },
   towerGuide: {
     name: 'ガイド',
@@ -297,7 +293,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'ターボ',
     effect: (_, next) => `しばらくのあいだ、ゲームひとつの報酬 ×${times(next)}`,
     tip: 'ほかのゲームで時間を選びます。そのゲームの盤面とエージェントの報酬が増えます。',
-    key: 'C',
   },
   nights: {
     name: '稼働時間',
@@ -323,7 +318,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '候補メモ',
     effect: () => 'どのマスにも、入りうる数字が見える',
     tip: '小さな数字が候補です。「消す」に切り替えると、自分で候補を消せます。',
-    key: 'X',
   },
   sudokuLast: {
     name: '自動補完',
@@ -364,7 +358,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'すべて置換',
     effect: (_, next) => `同じ数字を全部書く。問題ごとに${next}回`,
     tip: '「全部」を選んでから数字を選びます。その数字のマスが一度に埋まります。',
-    key: 'S',
   },
   sudokuNext: {
     name: 'while (true)',
@@ -405,7 +398,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '全二重',
     effect: () => 'タイルを左にも回せる',
     tip: '右クリックか長押しで左に回ります。',
-    key: 'Q',
   },
   pipesSnug: {
     name: 'プラグ・アンド・プレイ',
@@ -440,7 +432,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'アダプター',
     effect: (_, next) => `どこにでもつながる。盤面ごとに${next}回`,
     tip: '「アダプター」を選んでからタイルを選びます。四方から水を受けます。',
-    key: 'R',
   },
   pipesHelper: {
     name: 'コパイロット',
@@ -509,7 +500,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'ローラー',
     effect: (_, next) => `1列まるごと塗る。絵ごとに${next}回`,
     tip: '「ローラー」を選んでから、行か列の数字を選びます。',
-    key: 'R',
   },
   nonogramHelper: {
     name: 'コパイロット',
@@ -572,7 +562,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'オーバーライド',
     effect: (_, next) => `ふさがれた矢印を飛ばす。盤面ごとに${next}回`,
     tip: '「強制」を選んでから矢印を選びます。連鎖は切れません。',
-    key: 'R',
   },
   arrowsHelper: {
     name: 'コパイロット',
@@ -635,7 +624,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => 'まだありえる並びを入れる',
     tip: (at) =>
       `お手上げなら、${at}のボタンをどうぞ。空いた枠に、まだありえるゲームが入ります。選んであるものは、つじつまが合うかぎりそのままです。`,
-    key: 'F',
   },
   passwordSizes: {
     name: '強いパスワード',
@@ -668,7 +656,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: levels('盤面ごとに1手戻せる', '盤面ごとに3手戻せる'),
     tip: (at) =>
       `${at}のボタンで、最後の一手と相手の返事をなかったことにできます。相手も見なかったふりをしてくれます。`,
-    key: 'U',
   },
   reversiBoard: {
     name: '大きな盤',
@@ -696,7 +683,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => '勤務中の組を最初の配置で呼び戻す',
     tip: (at) =>
       `${at}のボタンで、勤務中の組が最初の配置に戻ります。細胞を1つ動かせば、手柄はぜんぶあなたのものです。`,
-    key: 'L',
   },
   lifePace: {
     name: '早送り',

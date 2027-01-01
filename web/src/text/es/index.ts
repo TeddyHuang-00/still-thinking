@@ -99,7 +99,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Dinamita',
     effect: (_, next) => `Vuela 3 × 3 casillas, ${repeats(next)} por tablero`,
     tip: 'Elige Volar y luego una casilla. Las minas alcanzadas se convierten en banderas.',
-    key: 'B',
   },
   minesDensity: {
     name: 'Minas a la carta',
@@ -138,7 +137,6 @@ const upgrades: Record<Upgrade, Sold> = {
       'Deshaz 9 movimientos por tablero',
     ),
     tip: (at) => `¿Te arrepientes? Deshazlo con el botón que hay ${at}.`,
-    key: 'U',
   },
   mergeCombo: {
     name: 'Combo',
@@ -149,7 +147,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Martillo',
     effect: (_, next) => `Rompe ${next === 1 ? 'una ficha' : `${next} fichas`} por tablero`,
     tip: 'Elige el martillo y luego la ficha que te estorba.',
-    key: 'H',
   },
   mergeSeeds: {
     name: 'Fichas más grandes',
@@ -193,7 +190,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Deshacer',
     effect: () => 'Deshaz tantos movimientos como quieras',
     tip: 'Los movimientos que deshaces no cuentan.',
-    key: 'U',
   },
   towerGuide: {
     name: 'Guía',
@@ -304,7 +300,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Turbo',
     effect: (_, next) => `Un juego paga ×${times(next)} durante un rato`,
     tip: 'En cualquier otro juego, elige cuánto dura. Sus tableros y agentes pagan más mientras tanto.',
-    key: 'C',
   },
   nights: {
     name: 'Disponibilidad',
@@ -330,7 +325,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Notas a lápiz',
     effect: () => 'Cada casilla muestra lo que aún puede contener',
     tip: 'Los números pequeños son lo posible. Cambia a Tachar para quitar uno tú.',
-    key: 'X',
   },
   sudokuLast: {
     name: 'Autocompletar',
@@ -376,7 +370,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Reemplazar todo',
     effect: (_, next) => `Escribe un número en todas partes, ${repeats(next)} por sudoku`,
     tip: 'Elige Todos y luego un número. Todas sus casillas se llenan a la vez.',
-    key: 'S',
   },
   sudokuNext: {
     name: 'while (true)',
@@ -420,7 +413,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Full duplex',
     effect: () => 'Las piezas también giran a la izquierda',
     tip: 'Clic derecho o mantén pulsada una pieza para girarla a la izquierda.',
-    key: 'Q',
   },
   pipesSnug: {
     name: 'Plug and play',
@@ -456,7 +448,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Adaptador',
     effect: (_, next) => `Encaja en todas partes, ${repeats(next)} por tablero`,
     tip: 'Elige Adaptador y luego una pieza. Recibe agua por todos los lados.',
-    key: 'R',
   },
   pipesHelper: {
     name: 'Copiloto',
@@ -527,7 +518,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Rodillo',
     effect: (_, next) => `Pinta una línea entera, ${repeats(next)} por dibujo`,
     tip: 'Elige Rodillo y luego la pista de una fila o columna.',
-    key: 'R',
   },
   nonogramHelper: {
     name: 'Copiloto',
@@ -594,7 +584,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Anulación',
     effect: (_, next) => `Lanza una flecha bloqueada, ${repeats(next)} por tablero`,
     tip: 'Elige Forzar y luego cualquier flecha. Nunca rompe la cadena.',
-    key: 'R',
   },
   arrowsHelper: {
     name: 'Copiloto',
@@ -657,7 +646,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => 'Pone un código que aún puede ser el bueno',
     tip: (at) =>
       `¿Sin ideas? El botón que hay ${at} llena los huecos vacíos con juegos que aún pueden acertar. Lo que hayas elegido se queda, mientras tenga sentido.`,
-    key: 'F',
   },
   passwordSizes: {
     name: 'Contraseñas más seguras',
@@ -690,7 +678,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: levels('Deshaz una jugada por tablero', 'Deshaz 3 jugadas por tablero'),
     tip: (at) =>
       `El botón que hay ${at} deshace tu última jugada y también la respuesta. El otro lado hace como si nada.`,
-    key: 'U',
   },
   reversiBoard: {
     name: 'Tablero completo',
@@ -718,7 +705,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => 'Recupera de dónde salieron las que trabajan',
     tip: (at) =>
       `El botón que hay ${at} devuelve a las que trabajan a su punto de partida. Mueve una célula y el mérito será todo tuyo.`,
-    key: 'L',
   },
   lifePace: {
     name: 'Cámara rápida',

@@ -635,7 +635,7 @@ const words: Later = {
       ],
       mouse: [],
       keys: [
-        ['←↑↓→', 'glisser'],
+        ['←↑↓→ / WASD', 'glisser'],
         ['N', 'nouvelle grille'],
       ],
       touch: [['Balayer', 'glisser']],
@@ -648,7 +648,7 @@ const words: Later = {
       ],
       mouse: [['Clic', 'soulever, puis déposer']],
       keys: [
-        ['1 2 3', 'soulever ou déposer à ce piquet'],
+        ['digits', 'soulever ou déposer à ce piquet'],
         ['N', 'nouvelle tour'],
       ],
       touch: [['Toucher', 'soulever, puis déposer']],
@@ -661,7 +661,7 @@ const words: Later = {
       ],
       mouse: [],
       keys: [
-        ['←↑↓→', 'diriger'],
+        ['←↑↓→ / WASD', 'diriger'],
         ['Espace', 'pause'],
         ['N', 'nouvelle partie'],
       ],
@@ -679,7 +679,7 @@ const words: Later = {
       mouse: [['Clic', 'choisir une case']],
       keys: [
         ['←↑↓→', 'se déplacer'],
-        ['1 – 9', 'écrire'],
+        ['digits', 'écrire'],
         ['N', 'nouvelle grille'],
       ],
       touch: [['Toucher', 'choisir une case, puis un chiffre']],
@@ -745,9 +745,11 @@ const words: Later = {
         ['Clic sur une grille', 'l’ouvrir et la gagner toi-même'],
       ],
       keys: [
-        ['1–8', 'placer un jeu'],
+        ['digits', 'placer un jeu'],
         ['←→', 'choisir une case'],
         ['Entrée', 'essayer'],
+        ['Retour / Suppr', 'retirer un jeu'],
+        ['N', 'passer au cadenas suivant après une victoire'],
       ],
       touch: [
         ['Toucher', 'choisir une case, puis un jeu'],
@@ -780,7 +782,7 @@ const words: Later = {
       mouse: [['Clic', 'placer ou enlever une cellule']],
       keys: [
         ['←↑↓→', 'se déplacer'],
-        ['1–8', 'choisir une couleur'],
+        ['digits', 'choisir une couleur'],
         ['Entrée', 'placer une cellule'],
         ['S', 'laisser vivre, ou arrêter'],
       ],

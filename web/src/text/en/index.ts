@@ -11,8 +11,6 @@ export interface Sold {
   effect: Effect
   /** How to use it, shown beside the board after buying. Only for tools. */
   tip?: string | ((at: string) => string)
-  /** A key that does the same. Not shown on touch screens. */
-  key?: string
 }
 
 export const multiplies =
@@ -106,7 +104,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Dynamite',
     effect: (_, next) => `Blast 3 × 3 squares, ${repeats(next)} a board`,
     tip: 'Pick Blast, then a square. Mines in the blast become flags.',
-    key: 'B',
   },
   minesDensity: {
     name: 'Pick your mines',
@@ -144,7 +141,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Undo',
     effect: levels('Take back a slide', 'Take back 3 slides a board', 'Take back 9 slides a board'),
     tip: (at) => `Regret a slide? Take it back with the button ${at}.`,
-    key: 'U',
   },
   mergeCombo: {
     name: 'Combo',
@@ -155,7 +151,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Hammer',
     effect: (_, next) => `Smash ${next === 1 ? 'a tile' : `${next} tiles`} on every board`,
     tip: 'Pick the hammer, then the tile that is in your way.',
-    key: 'H',
   },
   mergeSeeds: {
     name: 'Bigger tiles',
@@ -199,7 +194,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Undo',
     effect: () => 'Take back moves, as many as you like',
     tip: 'Moves you take back don’t count.',
-    key: 'U',
   },
   towerGuide: {
     name: 'Guide',
@@ -310,7 +304,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Turbo',
     effect: (_, next) => `One game pays ×${times(next)} for a while`,
     tip: 'In any other game, pick how long. Its boards and agents pay more until then.',
-    key: 'C',
   },
   nights: {
     name: 'Uptime',
@@ -337,7 +330,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Pencil marks',
     effect: () => 'Every cell shows what it may still hold',
     tip: 'Small digits show what is possible. Switch to Cross out to remove one yourself.',
-    key: 'X',
   },
   sudokuLast: {
     name: 'Autocomplete',
@@ -381,7 +373,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Replace all',
     effect: (_, next) => `Writes one digit everywhere, ${repeats(next)} a grid`,
     tip: 'Pick All, then a digit. Every cell of it is filled at once.',
-    key: 'S',
   },
   sudokuNext: {
     name: 'while (true)',
@@ -422,7 +413,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Full duplex',
     effect: () => 'Tiles turn left as well',
     tip: 'Right-click or hold a tile to turn it left.',
-    key: 'Q',
   },
   pipesSnug: {
     name: 'Plug and play',
@@ -457,7 +447,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Adapter',
     effect: (_, next) => `Fits anywhere, ${repeats(next)} a board`,
     tip: 'Pick Adapter, then a tile. It takes in water from every side.',
-    key: 'R',
   },
   pipesHelper: {
     name: 'Copilot',
@@ -534,7 +523,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Roller',
     effect: (_, next) => `Paints a whole line, ${repeats(next)} a picture`,
     tip: 'Pick Roller, then the clue of a row or column.',
-    key: 'R',
   },
   nonogramHelper: {
     name: 'Copilot',
@@ -601,7 +589,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: 'Override',
     effect: (_, next) => `Sends off a blocked arrow, ${repeats(next)} a board`,
     tip: 'Pick Override, then any arrow. It never breaks a chain.',
-    key: 'R',
   },
   arrowsHelper: {
     name: 'Copilot',
@@ -662,7 +649,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => 'Fills in a code that can still be right',
     tip: (at) =>
       `Stuck? The button ${at} fills the empty slots with games that can still be right. What you have picked stays, as long as that makes sense.`,
-    key: 'F',
   },
   passwordSizes: {
     name: 'Stronger passwords',
@@ -695,7 +681,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: levels('Take back a move on each board', 'Take back 3 moves on each board'),
     tip: (at) =>
       `The button ${at} takes back your last move, and the answer to it. The other side acts as if nothing had happened.`,
-    key: 'U',
   },
   reversiBoard: {
     name: 'Full board',
@@ -723,7 +708,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => 'Brings back what the crew at work grew from',
     tip: (at) =>
       `The button ${at} puts the crew at work back where it started. Move one cell, and take all the credit.`,
-    key: 'L',
   },
   lifePace: {
     name: 'Time lapse',

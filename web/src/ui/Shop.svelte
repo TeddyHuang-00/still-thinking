@@ -8,6 +8,7 @@
   import BuyAll from './BuyAll.svelte'
   import Chips, { type Chip } from './Chips.svelte'
   import { icons } from './icons'
+  import { keyOf } from './keys'
   import { arrive, closeUp } from './motion'
   import Sale from './Sale.svelte'
   import { isResearch, soldOn } from './shop'
@@ -37,9 +38,17 @@
   ])
   const owned = $derived<Chip[]>(
     here.flatMap(({ upgrade, level }) => {
-      const { name, tip, key } = words.upgrades[upgrade]
+      const { name, tip } = words.upgrades[upgrade]
       return level > 0 && tip
-        ? [{ id: upgrade, label: name, tool: upgrade, icon: icons[upgrade], key }]
+        ? [
+            {
+              id: upgrade,
+              label: name,
+              tool: upgrade,
+              icon: icons[upgrade],
+              key: keyOf(game, upgrade),
+            },
+          ]
         : []
     }),
   )

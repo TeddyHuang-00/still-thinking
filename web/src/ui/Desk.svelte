@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte'
   import { untrack } from 'svelte'
   import { engine } from '../engine/client.svelte'
-  import { games, makes, plugs } from '../engine/games'
+  import { canBoost, games, makes, plugs } from '../engine/games'
   import type { GameId } from '../engine/protocol'
   import { text } from '../text'
   import { appearance } from '../themes/appearance.svelte'
@@ -64,7 +64,7 @@
   const helping = $derived(engine.view!.helping[games.indexOf(game)]!)
   /** Whether a board of this game can cost half the streak. */
   const risky = $derived(engine.view!.risky[games.indexOf(game)]!)
-  const plugged = $derived(game !== 'snake' && engine.power?.plugged[plugs.indexOf(game)])
+  const plugged = $derived(canBoost(game) && engine.power?.plugged[plugs.indexOf(game)])
 
   const twist = $derived(engine.isTwisted(game) && text.twists[game])
 
@@ -109,7 +109,7 @@
 
 {#snippet crew()}
   {@render bots()}
-  {#if engine.power && game !== 'snake' && engine.level(`${game}Crew`) > 0}
+  {#if engine.power && canBoost(game) && engine.level(`${game}Crew`) > 0}
     <Plug plug={game} />
   {/if}
   {@render system?.()}
@@ -125,7 +125,7 @@
     />
   {/if}
   <!-- Charge does nothing for the game that makes it. -->
-  {#if engine.power && game !== 'snake'}
+  {#if engine.power && canBoost(game)}
     <Plug plug="hand" />
     {#if engine.power.surge}
       <Load load={panels.surge} reserve="5.5rem">

@@ -3,6 +3,7 @@
   import type { PipesView } from '../../engine/protocol'
   import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
+  import { toolKeys } from '../../ui/keys'
   import { Hold } from '../hold'
   import { between, met, sides, type Ends } from './turns'
 
@@ -145,7 +146,7 @@
       event.preventDefault()
       cursor = target
       grid.querySelector<HTMLElement>(`[data-cell="${target}"]`)?.focus()
-    } else if (event.key.toLowerCase() === 'q' && view.bothWays) {
+    } else if (event.key.toLowerCase() === toolKeys.pipesTurn && view.bothWays) {
       move(current, false, true)
     }
   }

@@ -621,7 +621,7 @@ const words: Later = {
       ],
       mouse: [],
       keys: [
-        ['←↑↓→', 'deslizar'],
+        ['←↑↓→ / WASD', 'deslizar'],
         ['N', 'tablero nuevo'],
       ],
       touch: [['Deslizar', 'mover las fichas']],
@@ -634,7 +634,7 @@ const words: Later = {
       ],
       mouse: [['Clic', 'levantar y soltar']],
       keys: [
-        ['1 2 3', 'levantar o soltar en esa varilla'],
+        ['digits', 'levantar o soltar en esa varilla'],
         ['N', 'torre nueva'],
       ],
       touch: [['Tocar', 'levantar y soltar']],
@@ -647,7 +647,7 @@ const words: Later = {
       ],
       mouse: [],
       keys: [
-        ['←↑↓→', 'girar'],
+        ['←↑↓→ / WASD', 'girar'],
         ['Espacio', 'pausa'],
         ['N', 'partida nueva'],
       ],
@@ -665,7 +665,7 @@ const words: Later = {
       mouse: [['Clic', 'elegir una casilla']],
       keys: [
         ['←↑↓→', 'moverse'],
-        ['1 – 9', 'escribir'],
+        ['digits', 'escribir'],
         ['N', 'sudoku nuevo'],
       ],
       touch: [['Tocar', 'elegir una casilla y luego un número']],
@@ -731,9 +731,11 @@ const words: Later = {
         ['Clic en un tablero', 'abrirlo y ganarlo tú'],
       ],
       keys: [
-        ['1–8', 'poner un juego'],
+        ['digits', 'poner un juego'],
         ['←→', 'elegir un hueco'],
         ['Intro', 'probar'],
+        ['Retroceso / Supr', 'quitar un juego'],
+        ['N', 'siguiente candado tras acertar'],
       ],
       touch: [
         ['Tocar', 'elegir un hueco y luego un juego'],
@@ -766,7 +768,7 @@ const words: Later = {
       mouse: [['Clic', 'poner o quitar una célula']],
       keys: [
         ['←↑↓→', 'moverse'],
-        ['1–8', 'elegir un color'],
+        ['digits', 'elegir un color'],
         ['Intro', 'poner una célula'],
         ['S', 'dejarlas vivir o parar'],
       ],

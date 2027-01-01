@@ -10,7 +10,7 @@
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
   import { botNotes } from '../../ui/notes'
-  import { directions, shortcut } from '../../ui/keys'
+  import { directions, shortcut, toolKeys } from '../../ui/keys'
   import { arrive } from '../../ui/motion'
   import { from } from '../../ui/where.svelte'
   import Board from './Board.svelte'
@@ -77,8 +77,8 @@
       event.preventDefault()
       slide(directions[key])
     } else if (key === 'n') ask()
-    else if (key === 'u' && board.undos > 0) play('undo')
-    else if (key === 'h' && board.hammers > 0) swinging = !swinging
+    else if (key === toolKeys.mergeUndo && board.undos > 0) play('undo')
+    else if (key === toolKeys.mergeHammer && board.hammers > 0) swinging = !swinging
     else if (key === 'escape') swinging = false
   }
 </script>

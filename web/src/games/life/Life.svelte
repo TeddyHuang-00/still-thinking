@@ -8,7 +8,7 @@
   import Guest from '../../ui/Guest.svelte'
   import Icon from '../../ui/Icon.svelte'
   import { pageIcons } from '../../ui/icons'
-  import { shortcut } from '../../ui/keys'
+  import { shortcut, toolKeys } from '../../ui/keys'
   import Switch from '../../ui/Switch.svelte'
   import { from } from '../../ui/where.svelte'
   import Crew from './Crew.svelte'
@@ -54,7 +54,7 @@
     const game = view.games[Number(key) - 1]
     if (game) wish = game
     else if (key === 's') go()
-    else if (key === 'l' && view.canRepeat) play('again')
+    else if (key === toolKeys.lifeMemory && view.canRepeat) play('again')
   }
 </script>
 

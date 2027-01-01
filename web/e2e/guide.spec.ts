@@ -52,6 +52,27 @@ test('the cards can be seen at once, however many tools are explained below', as
   expect(await cards.evaluate((dialog) => dialog.scrollTop)).toBe(0)
 })
 
+test('the key list follows the active grid and only shows Turbo where it works', async ({
+  page,
+}) => {
+  await open(page, '/', { save: busyGame() })
+  await go(page, 'Hanoi')
+  await page.getByRole('button', { name: 'New tower' }).click()
+  await expect(page.locator('[data-peg]')).toHaveCount(4)
+  await page.getByRole('button', { name: 'How to play' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('1 2 3 4', { exact: true })).toBeVisible()
+  await expect(dialog.getByText('C', { exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await openMenu(page, 'Keys')
+  const keys = (name: string) =>
+    dialog.locator('.keys').filter({ has: page.getByRole('heading', { name, exact: true }) })
+  await expect(keys('Sudoku')).toContainText('1–4')
+  await expect(keys('Hanoi')).toContainText('1 2 3 4')
+  await expect(keys('Snake')).not.toContainText('Turbo')
+  await expect(dialog.getByText('C', { exact: true })).toHaveCount(7)
+})
+
 test('a new tool comes with one tip', async ({ page }) => {
   const stock = { ore: 0, alloy: 1e9, hours: 0, charge: 0 }
   const few = busyGame({ owned: { mergeHammer: 1 }, stock })

@@ -96,7 +96,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '다이너마이트',
     effect: (_, next) => `3 × 3칸 폭파, 판마다 ${next}번`,
     tip: '폭파를 고른 다음 칸을 고르세요. 휘말린 지뢰는 깃발이 돼요.',
-    key: 'B',
   },
   minesDensity: {
     name: '지뢰 고르기',
@@ -131,7 +130,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '되돌리기',
     effect: levels('한 수 무르기', '판마다 3수 무르기', '판마다 9수 무르기'),
     tip: (at) => `아차 싶으면 ${at}에 있는 버튼으로 되돌리세요.`,
-    key: 'U',
   },
   mergeCombo: {
     name: '콤보',
@@ -142,7 +140,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '망치',
     effect: (_, next) => `판마다 타일 ${next}개를 부숴요`,
     tip: '망치를 고른 다음 방해되는 타일을 고르세요.',
-    key: 'H',
   },
   mergeSeeds: {
     name: '더 큰 타일',
@@ -185,7 +182,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '되돌리기',
     effect: () => '원하는 만큼 무를 수 있어요',
     tip: '무른 수는 세지 않아요.',
-    key: 'U',
   },
   towerGuide: {
     name: '길잡이',
@@ -296,7 +292,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '터보',
     effect: (_, next) => `한동안 게임 하나의 보상 ×${times(next)}`,
     tip: '다른 게임에서 시간을 고르세요. 그 게임의 판과 에이전트가 더 벌어요.',
-    key: 'C',
   },
   nights: {
     name: '가동 시간',
@@ -322,7 +317,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '연필 메모',
     effect: () => '칸마다 들어갈 수 있는 숫자가 보여요',
     tip: '작은 숫자가 후보예요. ‘지우기’로 바꾸면 직접 지울 수 있어요.',
-    key: 'X',
   },
   sudokuLast: {
     name: '자동 완성',
@@ -367,7 +361,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '모두 바꾸기',
     effect: (_, next) => `숫자 하나를 전부 써요, 문제마다 ${next}번`,
     tip: '‘전부’를 고른 다음 숫자를 고르세요. 그 숫자의 칸이 한꺼번에 채워져요.',
-    key: 'S',
   },
   sudokuNext: {
     name: 'while (true)',
@@ -402,7 +395,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '전이중 통신',
     effect: () => '타일을 왼쪽으로도 돌려요',
     tip: '오른쪽 클릭이나 길게 누르기로 왼쪽으로 돌려요.',
-    key: 'Q',
   },
   pipesSnug: {
     name: '플러그 앤 플레이',
@@ -433,7 +425,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '어댑터',
     effect: (_, next) => `어디에나 맞아요, 판마다 ${next}번`,
     tip: '어댑터를 고른 다음 타일을 고르세요. 사방에서 물을 받아요.',
-    key: 'R',
   },
   pipesHelper: {
     name: '코파일럿',
@@ -502,7 +493,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '롤러',
     effect: (_, next) => `한 줄을 통째로 칠해요, 그림마다 ${next}번`,
     tip: '롤러를 고른 다음 줄의 숫자를 고르세요.',
-    key: 'R',
   },
   nonogramHelper: {
     name: '코파일럿',
@@ -561,7 +551,6 @@ const upgrades: Record<Upgrade, Sold> = {
     name: '오버라이드',
     effect: (_, next) => `막힌 화살표를 날려요, 판마다 ${next}번`,
     tip: '강제를 고른 다음 아무 화살표나 고르세요. 연쇄는 절대 끊기지 않아요.',
-    key: 'R',
   },
   arrowsHelper: {
     name: '코파일럿',
@@ -623,7 +612,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => '아직 맞을 수 있는 순서를 넣어 줘요',
     tip: (at) =>
       `막막한가요? ${at}에 있는 버튼이 빈칸을 아직 맞을 수 있는 게임으로 채워요. 골라 둔 게임은 말이 되는 한 그대로 둬요.`,
-    key: 'F',
   },
   passwordSizes: {
     name: '더 강한 비밀번호',
@@ -656,7 +644,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: levels('판마다 한 수 무르기', '판마다 3수 무르기'),
     tip: (at) =>
       `${at}에 있는 버튼이 마지막 수와 상대의 응수를 함께 물러요. 상대는 아무 일도 없었던 척해 줘요.`,
-    key: 'U',
   },
   reversiBoard: {
     name: '큰 판',
@@ -684,7 +671,6 @@ const upgrades: Record<Upgrade, Sold> = {
     effect: () => '근무 중인 무리의 처음 모습을 되살려요',
     tip: (at) =>
       `${at}에 있는 버튼이 근무 중인 무리를 처음 자리로 돌려놓아요. 세포 하나만 옮기면 공은 모두 당신 거예요.`,
-    key: 'L',
   },
   lifePace: {
     name: '빨리 감기',

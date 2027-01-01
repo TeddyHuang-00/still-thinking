@@ -24,6 +24,9 @@ export const guests: Guest[] = ['password', 'reversi', 'life']
 
 export const isGame = (page: PageId): page is GameId => games.some((game) => game === page)
 
+/** Charge powers the seven other regular games. */
+export const canBoost = (game: Play) => isGame(game) && game !== 'snake'
+
 /** The colour of a page. Who makes nothing has none, and is as plain as the text. */
 export const accentOf = (page: PageId) => (isGame(page) ? `var(--${page}-accent)` : 'var(--text)')
 
