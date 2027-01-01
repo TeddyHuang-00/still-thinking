@@ -20,6 +20,8 @@ const words: ShellWords = {
   nothingToBank: '챙길 수확이 없어요.',
   finishFirst: '이 판부터 끝내세요.',
   noneLeft: '이 판에서는 더 쓸 수 없어요.',
+  stopFirst: '먼저 stop을 입력해 처음 배치로 돌아가세요.',
+  seedLimit: (limit: number) => `세포는 ${limit}개까지만 놓을 수 있어요. 배치는 그대로예요.`,
   notYet: '아직이에요.',
   tooFar: '바로 옆 기둥으로만 옮길 수 있어요.',
   tooSmall: '그 원판은 아래 원판보다 커요.',

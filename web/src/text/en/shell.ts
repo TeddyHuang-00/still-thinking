@@ -20,6 +20,8 @@ const words = {
   nothingToBank: 'There is nothing to bank.',
   finishFirst: 'Finish this board first.',
   noneLeft: 'None left on this board.',
+  stopFirst: 'Use stop to return to the starting layout before planting.',
+  seedLimit: (limit: number) => `You can plant up to ${limit} cells. Nothing changed.`,
   notYet: 'Not yet.',
   tooFar: 'Only to a peg next to it.',
   tooSmall: 'That disk is too large for the one below.',

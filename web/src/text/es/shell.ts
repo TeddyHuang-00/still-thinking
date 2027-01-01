@@ -20,6 +20,8 @@ const words: ShellWords = {
   nothingToBank: 'No hay nada que guardar.',
   finishFirst: 'Acaba primero este tablero.',
   noneLeft: 'No quedan en este tablero.',
+  stopFirst: 'Usa stop para volver a la posición inicial antes de plantar.',
+  seedLimit: (limit: number) => `Solo caben ${limit} células. Todo sigue en su sitio.`,
   notYet: 'Aún no.',
   tooFar: 'Solo a una varilla vecina.',
   tooSmall: 'Ese disco es demasiado grande para el de abajo.',

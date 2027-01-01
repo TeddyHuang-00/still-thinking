@@ -20,6 +20,8 @@ const words: ShellWords = {
   nothingToBank: '確定する収穫がありません。',
   finishFirst: '先にこの盤面を終わらせましょう。',
   noneLeft: 'この盤面では、もう使えません。',
+  stopFirst: 'まず stop で初期配置に戻してください。',
+  seedLimit: (limit: number) => `置ける細胞は ${limit} 個までです。配置はそのままです。`,
   notYet: 'まだです。',
   tooFar: '隣の杭にしか動かせません。',
   tooSmall: 'その円盤は、下の円盤より大きいです。',

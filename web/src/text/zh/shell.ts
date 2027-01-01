@@ -19,6 +19,8 @@ const words: ShellWords = {
   nothingToBank: '没有可以存的。',
   finishFirst: '先把这一局打完。',
   noneLeft: '这一局已经用完了。',
+  stopFirst: '先输入 stop 回到初始布局，再摆放细胞。',
+  seedLimit: (limit: number) => `最多只能放 ${limit} 个细胞，布局没改动。`,
   notYet: '还不行。',
   tooFar: '只能移到相邻的柱子。',
   tooSmall: '这个圆盘比下面那个大。',

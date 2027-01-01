@@ -21,6 +21,8 @@ const words: ShellWords = {
   nothingToBank: 'Il n’y a rien à encaisser.',
   finishFirst: 'Finis d’abord cette grille.',
   noneLeft: 'Il n’en reste plus sur cette grille.',
+  stopFirst: 'Tape stop pour revenir à la position de départ avant de poser des cellules.',
+  seedLimit: (limit: number) => `Tu peux placer jusqu’à ${limit} cellules. Rien n’a bougé.`,
   notYet: 'Pas encore.',
   tooFar: 'Seulement vers un piquet voisin.',
   tooSmall: 'Ce disque est trop grand pour celui du dessous.',

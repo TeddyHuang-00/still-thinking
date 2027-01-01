@@ -854,14 +854,26 @@ function life(): Command[] {
         const last = words.at(-1) ?? ''
         const name = find(last, named)
         const game = view.games.find((game) => folders[game] === name) ?? view.games[0]!
-        const placed = view.step === null
-        let room = view.seeds - (placed ? alive : 0)
+        if (view.step !== null) refuse(say.stopFirst)
+        // Check the whole selection before sending any edits. A single command
+        // can move a seed, even if its destination is listed first.
+        const remove: number[] = []
+        const plant: number[] = []
+        let count = alive
         for (const at of cellsAt(name ? words.slice(0, -1) : words, plot)) {
           const cell = (Math.floor(at / view.plot) + edge) * view.width + (at % view.plot) + edge
-          const there = placed ? view.cells[cell] : null
-          if (!there && room-- <= 0) refuse(say.noneLeft)
-          play({ put: { cell, game: there === game ? null : game } })
+          const there = view.cells[cell]
+          if (there === game) {
+            remove.push(cell)
+            count--
+          } else {
+            plant.push(cell)
+            if (!there) count++
+          }
         }
+        if (count > view.seeds) refuse(say.seedLimit(view.seeds))
+        for (const cell of remove) play({ put: { cell, game: null } })
+        for (const cell of plant) play({ put: { cell, game } })
       },
     },
     {
@@ -893,7 +905,11 @@ function life(): Command[] {
       name: 'hire',
       about: say.about.hire,
       known: () => view.step === view.steps,
-      run: () => (view.step === view.steps ? play('hire') : refuse(say.notYet)),
+      run: () => {
+        if (view.step !== view.steps) refuse(say.notYet)
+        if (alive === 0) refuse(later.life.over(0, view.steps))
+        play('hire')
+      },
     },
     switched('gardener', ['auto', 'copilot', 'helper'], say.about.gardener, view.alone, (alone) =>
       play({ alone }),

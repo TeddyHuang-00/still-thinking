@@ -20,6 +20,9 @@ const words: ShellWords = {
   nothingToBank: 'Es gibt nichts zu sichern.',
   finishFirst: 'Mach erst dieses Feld fertig.',
   noneLeft: 'Auf diesem Feld ist nichts mehr davon übrig.',
+  stopFirst: 'Mit stop kehrst du zur Startaufstellung zurück und kannst wieder Zellen setzen.',
+  seedLimit: (limit: number) =>
+    `Du kannst höchstens ${limit} Zellen setzen. Alles ist noch an seinem Platz.`,
   notYet: 'Noch nicht.',
   tooFar: 'Nur zum Stab nebenan.',
   tooSmall: 'Die Scheibe ist zu groß für die darunter.',

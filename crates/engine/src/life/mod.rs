@@ -200,26 +200,14 @@ impl Desk {
     }
 
     pub fn play(&mut self, action: LifeMove, tools: &Tools) -> Result<(), MoveError> {
-        if let LifeMove::Alone(alone) = action {
-            self.alone = alone;
-            self.wait = self.wait.min(OPEN);
-            return Ok(());
-        }
-        if action == LifeMove::Again && !tools.memory {
-            return Err(MoveError::NotNow);
-        }
-        let is_running = self.run.is_some() && !self.is_over();
+        // A rejected edit must leave the running field and gardener's timer
+        // intact.
         match action {
-            // Whoever wants to change something needn't wait for the end.
-            LifeMove::Put { .. } | LifeMove::Clear | LifeMove::Stop | LifeMove::Again => {
-                self.run = None;
+            LifeMove::Alone(alone) => {
+                self.alone = alone;
+                self.wait = self.wait.min(OPEN);
+                return Ok(());
             }
-            LifeMove::Start if is_running => return Err(MoveError::NotNow),
-            LifeMove::Hire if !self.is_over() => return Err(MoveError::NotNow),
-            LifeMove::Start | LifeMove::Hire | LifeMove::Alone(_) => {}
-        }
-        self.wait = PATIENCE;
-        match action {
             LifeMove::Put { cell, game } => {
                 if !is_in_plot(cell) {
                     return Err(MoveError::NoSuchCell(cell));
@@ -232,16 +220,35 @@ impl Desk {
                 self.seeds.0[cell] = game;
             }
             LifeMove::Clear => self.seeds = Field::default(),
-            LifeMove::Again => self.seeds = self.origin.clone(),
+            LifeMove::Stop => {}
+            LifeMove::Again => {
+                if !tools.memory || self.origin.count() == 0 {
+                    return Err(MoveError::NotNow);
+                }
+                self.seeds = self.origin.clone();
+            }
             LifeMove::Start => {
-                if self.seeds.count() == 0 {
+                if (self.run.is_some() && !self.is_over()) || self.seeds.count() == 0 {
                     return Err(MoveError::NotNow);
                 }
                 self.start(tools.pace);
+                return Ok(());
             }
-            LifeMove::Hire => self.hire(),
-            LifeMove::Stop | LifeMove::Alone(_) => {}
+            LifeMove::Hire => {
+                if self
+                    .run
+                    .as_ref()
+                    .is_none_or(|run| run.step != STEPS || run.field.count() == 0)
+                {
+                    return Err(MoveError::NotNow);
+                }
+                self.hire();
+            }
         }
+        if action != LifeMove::Hire {
+            self.run = None;
+        }
+        self.wait = PATIENCE;
         Ok(())
     }
 
@@ -263,7 +270,7 @@ impl Desk {
         }
     }
 
-    /// Ends a run: whoever is more than those at work takes over.
+    /// A nonempty crew takes over on a tie, too.
     fn finish(&mut self, alive: u32) {
         self.fields += 1;
         self.best = self.best.max(alive);
@@ -528,6 +535,36 @@ mod tests {
         assert_eq!(desk.crew[GameId::Tower], few);
         assert_eq!(desk.best, alive);
         assert!(desk.is_valid());
+    }
+
+    #[test]
+    fn an_empty_field_cannot_replace_the_working_crew() {
+        let mut desk = Desk::default();
+        place(&mut desk, &GLIDER);
+        run(&mut desk);
+        assert!(desk.at_work() > 0);
+        desk.play(LifeMove::Clear, &tools()).unwrap();
+        place(&mut desk, &[(1, 1)]);
+        assert_eq!(run(&mut desk), 0);
+        let before = desk.clone();
+        assert_eq!(desk.play(LifeMove::Hire, &tools()), Err(MoveError::NotNow));
+        assert_eq!(desk, before);
+    }
+
+    #[test]
+    fn rejected_edits_leave_the_running_field_alone() {
+        let mut desk = Desk::default();
+        place(&mut desk, &GLIDER);
+        desk.play(LifeMove::Start, &tools()).unwrap();
+        let before = desk.clone();
+        for cell in [0, 4 * WIDTH + 4] {
+            let put = LifeMove::Put {
+                cell,
+                game: Some(GameId::Tower),
+            };
+            assert!(desk.play(put, &tools()).is_err());
+            assert_eq!(desk, before);
+        }
     }
 
     #[test]
