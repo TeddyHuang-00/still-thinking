@@ -133,7 +133,7 @@ impl Puppet {
     }
 
     /// The edges of the picture that can be seen, in units of the drawing
-    pub fn camera(&mut self, left: f32, right: f32, bottom: f32) {
+    pub fn camera(&mut self, left: f32, top: f32, right: f32, bottom: f32) {
         let (left, right) = (self.reach.centre.x - left, right - self.reach.centre.x);
         let least = if self.both {
             left.min(right)
@@ -145,7 +145,12 @@ impl Puppet {
         let room = least / self.around.span;
         self.reach.room = room.clamp(1.6, 5.0);
         self.around.beside = (left.min(right) / self.around.span - 0.45).clamp(1.3, 2.25);
-        let edges = [("left", vec2(-left, 0.0)), ("right", vec2(right, 0.0))];
+        let above = vec2(0.0, top - self.around.centre.y);
+        let edges = [
+            ("left", vec2(-left, 0.0)),
+            ("top", above),
+            ("right", vec2(right, 0.0)),
+        ];
         for (name, away) in edges {
             self.place(name.to_owned(), self.around.centre + away);
         }

@@ -62,8 +62,8 @@ impl Handle {
     }
 
     /// The edges of the picture, in units of the drawing
-    pub fn camera(&mut self, left: f32, right: f32, bottom: f32) {
-        self.0.camera(left, right, bottom);
+    pub fn camera(&mut self, left: f32, top: f32, right: f32, bottom: f32) {
+        self.0.camera(left, top, right, bottom);
     }
 
     /// Where something in the room is

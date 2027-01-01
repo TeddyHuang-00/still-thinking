@@ -341,7 +341,8 @@ class Actor {
     cast.stage.resize(w, h)
     const view = framing(cast.eyes, place.shot(), w, h, cast.puppet.foot)
     this.#view = view
-    cast.puppet.camera(-view.x / view.scale, (w - view.x) / view.scale, (h - view.y) / view.scale)
+    const [left, top] = [-view.x / view.scale, -view.y / view.scale]
+    cast.puppet.camera(left, top, left + w / view.scale, top + h / view.scale)
     for (const [name, [x, y]] of Object.entries(place.things?.(cast.id, w / h) ?? {})) {
       cast.puppet.place(name, (x * w - view.x) / view.scale, (y * h - view.y) / view.scale)
     }

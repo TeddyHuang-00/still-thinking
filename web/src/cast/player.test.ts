@@ -32,7 +32,7 @@ const rigOf = (id: HostId) => rigs[`./art/${id}/rig.json`]!
 function wake(id: HostId): Puppet {
   const host = { rig: rigOf(id), sheets: sheets[`./art/${id}/sheets.json`]!, acting: actingOf(id) }
   const puppet = new Puppet(host, { faces: expressions, gestures }, 1)
-  puppet.camera(-200, 1200, 1400)
+  puppet.camera(-200, -200, 1200, 1200)
   for (const [name, [x, y]] of Object.entries(thingsIn(id, 'room', 1))) {
     puppet.place(name, 1000 * x, 1000 * y)
   }
@@ -105,16 +105,17 @@ describe.each(hostIds)('%s', (id) => {
 
   test.each([0.3, 0.38, 0.56])('fills a picture that is %d times as wide as high', (aspect) => {
     const { size, tiles } = sheets[`./art/${id}/sheets.json`]!.host
-    const [left, top, width, height] = tiles.bodice!
+    const [x0, y0, width, height] = tiles.bodice!
     const puppet = wake(id)
     const [x, y, apart] = puppet.eyes as unknown as [number, number, number]
     const view = framing({ x, y, apart }, WHOLE, 1000 * aspect, 1000, puppet.foot)
-    const bottom = (1000 - view.y) / view.scale
-    puppet.camera(-view.x / view.scale, (1000 * aspect - view.x) / view.scale, bottom)
+    const [left, top] = [-view.x / view.scale, -view.y / view.scale]
+    const bottom = top + 1000 / view.scale
+    puppet.camera(left, top, left + (1000 * aspect) / view.scale, bottom)
     const texture = new Float32Array(memory.buffer, puppet.texture, 2 * puppet.firstProp)
     const corners = [...Array(puppet.firstProp).keys()].filter((at) => {
       const [u, v] = [texture[2 * at]! * size[0]!, texture[2 * at + 1]! * size[1]!]
-      return Math.abs(v - top! - height!) < 0.5 && u > left! - 0.5 && u < left! + width! + 0.5
+      return Math.abs(v - y0! - height!) < 0.5 && u > x0! - 0.5 && u < x0! + width! + 0.5
     })
     expect(corners).toHaveLength(2)
     /** Where the lower edge of the clothes is the highest */
@@ -227,7 +228,7 @@ describe.each(hostIds)('%s', (id) => {
 
   test('knows everything that props are fastened to', () => {
     const pieces = rigOf(id).pieces.map((piece) => piece.id)
-    const known = [...pieces, ...Object.keys(thingsIn(id, 'room', 1)), 'left', 'right']
+    const known = [...pieces, ...Object.keys(thingsIn(id, 'room', 1)), 'left', 'top', 'right']
     for (const { tile, path } of propsOf(actingOf(id))) {
       for (const [, , from] of Object.values(path)) {
         if (from) expect(known, tile).toContain(from.replace(/\.tip$/, ''))
