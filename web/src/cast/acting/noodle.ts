@@ -37,14 +37,15 @@ export default {
       props: [
         ...['night', 'cream'].map((tile, i): Prop => {
           const at = i ? 2.05 : 0.15
-          const spot: Stop = [0, 0, i ? 'far cabin' : 'cabin']
+          // With both paws on the sill
+          const spot: Stop = i ? [0, 0.049, 'far cabin'] : [0, 0.034, 'cabin']
           return {
             tile,
             behind: true,
             peeks: true,
             path: { [at]: spot, [at + 2]: spot },
             part: comes(at, at + 0.46, at + 1.42, at + 1.97),
-            turn: { [at]: 0, [at + 0.4]: 0.1, [at + 0.9]: -0.12, [at + 1.4]: 0.1 },
+            turn: { [at]: 0, [at + 0.4]: 0.05, [at + 0.9]: -0.06, [at + 1.4]: 0.05 },
           }
         }),
       ],

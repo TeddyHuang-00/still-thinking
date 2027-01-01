@@ -1,5 +1,13 @@
-import type { Acting } from '../pkg/puppet'
+import type { Acting, Stop } from '../pkg/puppet'
 import { comes, glimmer } from '../props'
+
+/** How high the signature is, in even steps from its left end to the right one */
+const line = [2.08, 2.09, 1.985, 2.08, 2.17, 2.02, 1.9, 2.05, 2.11, 2.11, 1.9, 2.055, 2.05, 2.05]
+/** When the ink gets there. It starts and ends gently. */
+const written = (step: number) =>
+  1.3 + 1.3 * (0.5 - Math.sin(Math.asin(1 - (2 * step) / (line.length - 1)) / 3))
+/** Where the feather is when the tip of its nib is there, a little turned */
+const nib = (x: number, y: number): Stop => [(x + 0.37) / 2.25, y - 0.495]
 
 export default {
   tempo: 0.82,
@@ -70,18 +78,16 @@ export default {
       {
         tile: 'quill',
         path: {
-          0.95: [-0.75, 1.3],
-          1.3: [-0.65, 1.58],
-          1.6: [-0.35, 1.46],
-          1.9: [-0.05, 1.6],
-          2.2: [0.25, 1.46],
-          2.55: [0.55, 1.54],
-          2.68: [0.62, 1.3],
-          2.8: [0.66, 1.52],
-          3.5: [0.85, 0.75],
+          0.95: nib(-2.1, 1.7),
+          ...Object.fromEntries(
+            line.map((y, step) => [written(step), nib(0.212 * step - 1.83, y)]),
+          ),
+          2.68: nib(1.08, 1.8),
+          2.8: nib(1.17, 1.98),
+          3.5: nib(1.7, 1.2),
         },
         size: { 0: 0.84 },
-        turn: { 1.3: 0.1, 1.6: 0.2, 1.9: 0.06, 2.2: 0.2, 2.55: 0.08, 3.5: -0.15 },
+        turn: { 0: 0.1 },
         fade: comes(0.95, 1.25, 2.95, 3.5),
       },
       {
