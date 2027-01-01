@@ -245,7 +245,7 @@ function fit(canvas: HTMLCanvasElement, size: number) {
 
 /** Draws the boards of bots in some theme, and remembers how each square looks. */
 export class Miniaturist {
-  readonly #squares = new Map<string, HTMLCanvasElement | undefined>()
+  readonly #squares = new Map<string, HTMLCanvasElement>()
   /** What each canvas shows. */
   readonly #shown = new WeakMap<HTMLCanvasElement, { layout: string; keys: number[] }>()
 
@@ -257,26 +257,19 @@ export class Miniaturist {
     readonly colours: Colours,
   ) {}
 
-  /** Something that is drawn once and then copied. */
-  #once(
-    name: string,
-    width: number,
-    height: number,
-    draw: (context: CanvasRenderingContext2D) => void,
-  ) {
-    if (!this.#squares.has(name)) {
-      const canvas = document.createElement('canvas')
-      canvas.width = width
-      canvas.height = height
-      const context = canvas.getContext('2d')!
-      draw(context)
-      this.#squares.set(name, canvas)
-    }
-    return this.#squares.get(name)!
+  /** Keep just the latest resolution of each picture during a resize. */
+  #once(name: string, size: number, draw: (context: CanvasRenderingContext2D) => void) {
+    const kept = this.#squares.get(name)
+    if (kept?.width === size) return kept
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = size
+    draw(canvas.getContext('2d')!)
+    this.#squares.set(name, canvas)
+    return canvas
   }
 
   #square(key: number, pixels: number) {
-    return this.#once(`${pixels} ${key}`, pixels, pixels, (context) => {
+    return this.#once(String(key), pixels, (context) => {
       context.scale(pixels / 10, pixels / 10)
       const pen = new Pen(context, pixels, this.colours)
       const { miniatures } = this
@@ -309,11 +302,13 @@ export class Miniaturist {
   #lay(canvas: HTMLCanvasElement, { columns, keys }: Squares, size: number, look: number) {
     const rows = keys.length / columns
     const edge = Math.max(1, Math.round(this.miniatures.edge * size))
-    // Whole pixels keep the lines between squares sharp.
-    const pixels = Math.floor((size - 2 * edge) / Math.max(columns, rows))
+    // Draw at least one pixel per square even if the browser has to scale it down.
+    const across = Math.max(columns, rows)
+    size = Math.max(size, across + 2 * edge)
+    const pixels = Math.floor((size - 2 * edge) / across)
     const [width, height] = [pixels * columns, pixels * rows]
     const [left, top] = [Math.floor((size - width) / 2), Math.floor((size - height) / 2)]
-    const board = this.#once(`board ${size} ${columns} ${rows} ${look}`, size, size, (context) => {
+    const board = this.#once(`board ${columns} ${rows} ${look}`, size, (context) => {
       context.translate(left, top)
       context.scale(pixels / 10, pixels / 10)
       const pen = new Pen(context, pixels, this.colours)

@@ -151,6 +151,12 @@ test('the boards of agents stay square at any size', async ({ page }) => {
   // No worker tick is needed to follow a new size.
   await page.addStyleTag({ content: `canvas { width: ${width / 2}px !important }` })
   await expect.poll(pixels).toEqual([150, 150])
+  // Zooming out can leave fewer physical pixels than there are cells in a row.
+  await page.addStyleTag({ content: `canvas { width: ${width / 50}px !important }` })
+  await expect.poll(pixels).not.toEqual([150, 150])
+  const [w, h] = await pixels()
+  expect(w).toBe(h)
+  expect(w).toBeGreaterThan(6)
 })
 
 test.describe('on a real clock', () => {
