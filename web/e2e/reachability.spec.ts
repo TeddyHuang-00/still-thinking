@@ -3,6 +3,34 @@ import { lateGames, looks, open, still, test } from './helpers'
 
 test.use({ hasTouch: true })
 
+test('the Editor keeps all twelve touch tabs inside the middle pane on a tablet', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1160, height: 900 })
+  await open(page, '/?theme=editor', {
+    save: lateGames({ password: {}, reversi: {}, life: {} }),
+  })
+  const row = page.getByRole('navigation')
+  const tabs = row.getByRole('button')
+  await expect(tabs).toHaveCount(12)
+  for (const [tab, key] of [
+    [tabs.last(), '['],
+    [tabs.nth(10), '['],
+    [tabs.last(), ']'],
+    [tabs.first(), ']'],
+  ] as const) {
+    await page.keyboard.press(key)
+    await expect(tab).toHaveAttribute('aria-current', 'page')
+    await still(page)
+    const rect = (await tab.boundingBox())!
+    const pane = (await row.boundingBox())!
+    expect(rect.x).toBeGreaterThanOrEqual(pane.x)
+    expect(rect.x + rect.width).toBeLessThanOrEqual(pane.x + pane.width + 0.5)
+    expect(rect.width).toBeGreaterThanOrEqual(44)
+    expect(rect.height).toBeGreaterThanOrEqual(44)
+  }
+})
+
 for (const theme of looks) {
   test(`all twelve tabs have room for a thumb, ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 })

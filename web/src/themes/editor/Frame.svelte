@@ -175,6 +175,7 @@
         <button
           type="button"
           aria-current={id === page ? 'page' : undefined}
+          aria-label={name}
           title={id === page ? undefined : name}
           class={{ hint: hint && id !== page }}
           style:--accent={accent(id)}
@@ -399,6 +400,8 @@
     display: flex;
     grid-area: tabs;
     min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
     padding: 4px 0.6rem 0;
     border-bottom: 1px solid var(--line);
     container-type: inline-size;
@@ -487,9 +490,7 @@
   /* Half a name says less than none. */
   @container (max-width: 40rem) {
     .several button:not([aria-current]) .name {
-      position: absolute;
-      width: 1px;
-      opacity: 0;
+      display: none;
     }
 
     .several button:not([aria-current]) {
@@ -500,17 +501,11 @@
 
   @container (max-width: 72rem) {
     .many button:not([aria-current]) .name {
-      position: absolute;
-      width: 1px;
-      opacity: 0;
+      display: none;
     }
   }
 
   @media (max-width: 71.99rem) {
-    nav {
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
     nav button {
       min-width: 44px;
       height: max(44px, 2.6rem);
@@ -523,9 +518,7 @@
   /* The heading right below says it as well. */
   @container (max-width: 30rem) {
     .many [aria-current] .name {
-      position: absolute;
-      width: 1px;
-      opacity: 0;
+      display: none;
     }
 
     .many [aria-current] {
@@ -712,6 +705,7 @@
   @media (min-width: 72rem) {
     .bench {
       --px: calc(1rem / 13);
+      --touch-tab: 0px;
       --small: calc(12 * var(--px));
       --head: calc(35 * var(--px));
       --between: calc(4 * var(--px));
@@ -724,7 +718,7 @@
       position: relative;
       grid-template:
         'title title title title' calc(35 * var(--px))
-        'bar side tabs aux' calc(35 * var(--px))
+        'bar side tabs aux' max(calc(35 * var(--px)), calc(var(--touch-tab) + 4 * var(--px) + 1px))
         'bar side crumbs aux' calc(24 * var(--px))
         'bar side body aux' minmax(0, 1fr)
         'bar side panel aux' auto
@@ -736,6 +730,12 @@
       overflow: hidden;
       font-size: 1rem;
       line-height: 1.4;
+    }
+
+    @media (pointer: coarse) {
+      .bench {
+        --touch-tab: 44px;
+      }
     }
 
     .bench:has(:global(.docked)) {
@@ -956,7 +956,7 @@
 
     nav button {
       height: 100%;
-      min-width: calc(32 * var(--px));
+      min-width: max(var(--touch-tab), calc(32 * var(--px)));
       padding: 0 calc(12 * var(--px));
       border-radius: calc(4 * var(--px));
     }
@@ -969,6 +969,7 @@
     }
 
     nav [aria-current] {
+      flex-shrink: 0;
       border-radius: 0;
     }
 
@@ -1146,7 +1147,7 @@
 
       grid-template-rows:
         calc(40 * var(--px))
-        calc(40 * var(--px))
+        max(calc(40 * var(--px)), calc(var(--touch-tab) + 2px))
         calc(4 * var(--px))
         minmax(0, 1fr)
         auto
@@ -1223,7 +1224,7 @@
     }
 
     :global([data-style='islands']) nav button {
-      height: calc(28 * var(--px));
+      height: max(var(--touch-tab), calc(28 * var(--px)));
       padding: 0 calc(10 * var(--px));
       border-radius: calc(8 * var(--px));
     }

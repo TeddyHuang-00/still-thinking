@@ -37,7 +37,9 @@ function row(compact: boolean): Attachment<HTMLElement> {
       const tab = active.getBoundingClientRect()
       const name = active.querySelector<HTMLElement>('.name')
       const label =
-        name && getComputedStyle(name).opacity !== '0' ? name.getBoundingClientRect() : tab
+        name?.offsetWidth && getComputedStyle(name).opacity !== '0'
+          ? name.getBoundingClientRect()
+          : tab
       const left = Math.min(tab.left, label.left) - frame.left
       const right = Math.max(tab.right, label.right) - frame.right
       if (left < 0) nav.scrollLeft += left - 8
