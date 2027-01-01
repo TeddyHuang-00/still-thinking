@@ -265,9 +265,13 @@
     --core: 50%;
   }
 
-  & .them::after,
+  & .disc::after,
   & .free::before {
     border-radius: 0;
+  }
+
+  & .them::after,
+  & .free::before {
     background: var(--text);
   }
 

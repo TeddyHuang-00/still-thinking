@@ -86,6 +86,22 @@ test('whatever is between two of your discs turns over', async ({ page }) => {
   await expect(score(page)).toHaveAccessibleName('3 discs are yours, 3 are theirs')
 })
 
+test('both sides mark their last move with a square on the CRT', async ({ page }) => {
+  await openBoard(page, START, {}, {}, '/?theme=crt')
+  const marker = (side: string) =>
+    page.locator(`.disc.${side}.latest`).evaluate((disc) => {
+      const style = getComputedStyle(disc, '::after')
+      return { radius: style.borderRadius, colour: style.backgroundColor }
+    })
+  await cell(page, 13).click()
+  const yours = await marker('you')
+  await pass(page, 2)
+  const theirs = await marker('them')
+  expect(yours.radius).toBe('0px')
+  expect(theirs.radius).toBe('0px')
+  expect(yours.colour).not.toBe(theirs.colour)
+})
+
 test('a win brings home every disc on the board', async ({ page }) => {
   await openBoard(page, LAST, { won: 2, played: 2 })
   await expect(opponent(page)).toContainText('2 of 2 boards won')
