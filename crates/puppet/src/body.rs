@@ -39,8 +39,9 @@ pub struct Builder<'a> {
 /// The rings of a strand of hair, as fractions of its length
 const BEND: f32 = 0.34;
 const END: f32 = 0.64;
-/// Where an ear bends
+/// Where an ear bends, and the skin of a wing
 const EAR: f32 = 0.59;
+const SKIN: f32 = 0.55;
 
 impl<'a> Builder<'a> {
     /// Everything that isn't a face or an arm
@@ -69,6 +70,16 @@ impl<'a> Builder<'a> {
         let tile = self.sheets.host.tiles.get(name);
         tile.copied()
             .ok_or_else(|| Missing(format!("tile {name:?}")))
+    }
+
+    /// The tile of a piece, and whether it has to be mirrored
+    fn tile_of(&self, piece: &Piece) -> Result<(Rect, bool), Missing> {
+        let tile = self.tile(&piece.id);
+        let Some(pair) = piece.id.strip_suffix('1') else {
+            return Ok((tile?, false));
+        };
+        tile.map(|tile| (tile, false))
+            .or_else(|_| Ok((self.tile(&format!("{pair}0"))?, true)))
     }
 
     pub fn bone(&self, name: &str) -> Result<usize, Missing> {
@@ -155,7 +166,9 @@ impl<'a> Builder<'a> {
         level: f32,
     ) -> usize {
         let body = &self.rig.body;
-        let side = Side::of(pivot.x - body.chin.x);
+        // A tail begins behind its owner, and is on the side that it points to.
+        let end = if part.is_tail() { tip } else { pivot };
+        let side = Side::of(end.x - body.chin.x);
         let hang = Hang::new(part, feel, body.hair, side, tip - pivot).level(level);
         let bone = self.skeleton.add(Some(parent), pivot, follows);
         self.skeleton.name(name, bone, pivot, tip);
@@ -217,6 +230,29 @@ impl<'a> Builder<'a> {
                 let side = Side::of(pivot.x - rig.body.chin.x).sign();
                 let follows = vec![Follow::turn(Dial::Ears, -0.19 * side)];
                 self.hang(&piece.id, (kind, feel), parent, (pivot, tip), follows, 0.0);
+            }
+            Kind::Wing => {
+                let middle = pivot.towards(tip, SKIN);
+                let wing = self.hang(
+                    &piece.id,
+                    (kind, feel),
+                    parent,
+                    (pivot, middle),
+                    vec![],
+                    0.0,
+                );
+                let name = format!("{}Tip", piece.id);
+                let skin = (Hanging::Skin, Feel::default());
+                self.hang(&name, skin, wing, (middle, tip), vec![], 0.0);
+            }
+            Kind::Tail => {
+                let links = [("", kind), ("Bend", Hanging::Swish), ("End", Hanging::Whip)];
+                let spine = spine(piece);
+                let mut above = parent;
+                for ((name, part), ends) in links.into_iter().zip(spine.windows(2)) {
+                    let name = format!("{}{name}", piece.id);
+                    above = self.hang(&name, (part, feel), above, (ends[0], ends[1]), vec![], 0.0);
+                }
             }
             Kind::Lock | Kind::Mane => self.strand(piece, parent),
             Kind::Sleeve => self.sleeve(piece, parent),
@@ -301,15 +337,21 @@ impl<'a> Builder<'a> {
 
     /// Cuts a piece out and binds it to its bones.
     pub fn cut(&mut self, piece: &Piece) -> Result<(), Missing> {
-        let tile = self.tile(&piece.id)?;
+        let (tile, mirrored) = self.tile_of(piece)?;
         let rect = Rect {
             at: piece.at,
-            size: tile.size,
+            size: piece.size.unwrap_or(tile.size),
         };
         let bone = self.bone(&piece.id)?;
         let parent = self.bone(&piece.on)?;
         let (pivot, tip) = (piece.pivot, piece.tip);
-        let part = |columns, rows| Part::new(tile, Mesh::grid(rect, columns, rows), bone);
+        let part = |columns, rows| {
+            let mut mesh = Mesh::grid(rect, columns, rows);
+            if mirrored {
+                mesh.texture.iter_mut().for_each(|at| at.x = 1.0 - at.x);
+            }
+            Part::new(tile, mesh, bone)
+        };
         let part = match piece.kind {
             Kind::Neck => {
                 let head = self.bone("head")?;
@@ -339,10 +381,26 @@ impl<'a> Builder<'a> {
                     binding
                 })
             }
+            Kind::Tail => {
+                let bones = self.links(piece)?;
+                let spine = spine(piece);
+                part(18, 18).bound(|point| {
+                    let along = along(&spine, point);
+                    // Each joint bends over most of the pieces beside it.
+                    let past = |joint: f32| smooth(joint - 0.5, joint + 0.5, along);
+                    let much = [smooth(0.02, 0.34, along), past(1.0), past(2.0)];
+                    vec![
+                        (bones[0], 1.0 - much[0]),
+                        (bones[1], much[0] - much[1]),
+                        (bones[2], much[1] - much[2]),
+                        (bones[3], much[2]),
+                    ]
+                })
+            }
             Kind::Ear
             | Kind::Hinge
             | Kind::Fin
-            | Kind::Tail
+            | Kind::Wing
             | Kind::Tuft
             | Kind::Loop
             | Kind::Feather
@@ -359,15 +417,20 @@ impl<'a> Builder<'a> {
         Ok(())
     }
 
+    /// What a lock or a tail is on, and its three bones
+    fn links(&self, piece: &Piece) -> Result<[usize; 4], Missing> {
+        let id = &piece.id;
+        Ok([
+            self.bone(&piece.on)?,
+            self.bone(id)?,
+            self.bone(&format!("{id}Bend"))?,
+            self.bone(&format!("{id}End"))?,
+        ])
+    }
+
     fn chain(&self, lock: &Piece) -> Result<Chain, Missing> {
-        let id = &lock.id;
         Ok(Chain {
-            bones: [
-                self.bone(&lock.on)?,
-                self.bone(id)?,
-                self.bone(&format!("{id}Bend"))?,
-                self.bone(&format!("{id}End"))?,
-            ],
+            bones: self.links(lock)?,
             from: lock.pivot.y,
             to: lock.tip.y,
         })
@@ -398,6 +461,30 @@ impl Chain {
     }
 }
 
+/// Root, both bends and tip of a tail
+fn spine(tail: &Piece) -> [Vec2; 4] {
+    let (root, tip) = (tail.pivot, tail.tip);
+    let third = |part: f32| root.towards(tip, part / 3.0);
+    let (first, second) = tail.bends.unwrap_or_else(|| (third(1.0), third(2.0)));
+    [root, first, second, tip]
+}
+
+/// How far along a spine something is, where each joint counts 1. Fur inside
+/// of a curl is close to several parts of it and goes along with all of them.
+fn along(spine: &[Vec2; 4], point: Vec2) -> f32 {
+    let (mut total, mut sum) = (0.0, 0.0);
+    for (joint, ends) in spine.windows(2).enumerate() {
+        let (offset, lever) = (point - ends[0], ends[1] - ends[0]);
+        let long = lever.dot(lever).max(1.0);
+        let part = (offset.dot(lever) / long).clamp(0.0, 1.0);
+        let away = offset - lever * part;
+        let near = (away.dot(away) / long + 0.03).powi(-2);
+        total += near;
+        sum += near * (joint as f32 + part);
+    }
+    sum / total
+}
+
 /// Something wide is fastened along its whole width, not only at its pivot.
 fn sewn(piece: &Piece, parent: usize, bone: usize, end: Option<usize>) -> impl Fn(Vec2) -> Binding {
     let (pivot, lever) = (piece.pivot, piece.tip - piece.pivot);
@@ -425,5 +512,43 @@ fn sewn(piece: &Piece, parent: usize, bone: usize, end: Option<usize>) -> impl F
         };
         let bend = free * smooth(0.49, 0.93, along);
         vec![(parent, 1.0 - free), (bone, free - bend), (end, bend)]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A tail that curls back to where it came from
+    const CURL: [Vec2; 4] = [
+        vec2(0.0, 0.0),
+        vec2(200.0, 60.0),
+        vec2(260.0, -140.0),
+        vec2(80.0, -220.0),
+    ];
+
+    #[test]
+    fn a_tail_is_followed_from_its_root_to_its_tip() {
+        let mut before = -1.0;
+        for ends in CURL.windows(2) {
+            for step in 0..20 {
+                let here = along(&CURL, ends[0].towards(ends[1], step as f32 / 20.0));
+                assert!(here > before, "{here} after {before}");
+                before = here;
+            }
+        }
+        assert!(along(&CURL, CURL[0]) < 0.1);
+        assert!(along(&CURL, CURL[3]) > 2.9);
+    }
+
+    #[test]
+    fn fur_between_two_parts_of_a_tail_is_not_torn() {
+        // From the root straight to the tip, past the inside of the curl
+        let places =
+            (0..=200).map(|step| along(&CURL, CURL[0].towards(CURL[3], step as f32 / 200.0)));
+        let places: Vec<_> = places.collect();
+        for pair in places.windows(2) {
+            assert!((pair[1] - pair[0]).abs() < 0.06, "{pair:?}");
+        }
     }
 }

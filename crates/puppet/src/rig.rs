@@ -58,7 +58,8 @@ pub struct Body {
     pub hair: f32,
 }
 
-/// Something that was cut out of the drawing. Its tile has the same name.
+/// Something that was cut out of the drawing. Its tile has the same name. The
+/// right one of a pair, `1`, can also be the left one, `0`, seen in a mirror.
 #[derive(Clone, Debug, Deserialize, Tsify)]
 #[serde(rename_all = "camelCase")]
 pub struct Piece {
@@ -68,6 +69,10 @@ pub struct Piece {
     pub on: String,
     /// Where its upper left corner is.
     pub at: Vec2,
+    /// How large it is, if it isn't as large as its tile
+    #[serde(default)]
+    #[tsify(optional)]
+    pub size: Option<Vec2>,
     /// It turns around the pivot, and the tip moves most.
     pub pivot: Vec2,
     pub tip: Vec2,
@@ -79,6 +84,10 @@ pub struct Piece {
     #[serde(default)]
     #[tsify(optional)]
     pub seam: Option<(Vec2, Vec2)>,
+    /// Where a tail bends, between its root and its tip
+    #[serde(default)]
+    #[tsify(optional)]
+    pub bends: Option<(Vec2, Vec2)>,
     /// How it differs from others of its kind
     #[serde(default)]
     #[tsify(optional)]
@@ -100,6 +109,8 @@ pub enum Kind {
     /// An ear that is worn, and doesn't bend
     Hinge,
     Fin,
+    /// It opens when its owner is glad, and its skin is carried along.
+    Wing,
     Tail,
     /// Long hair, in front of the shoulders and behind them
     Lock,

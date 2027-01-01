@@ -44,6 +44,11 @@ pub enum Part {
     /// The middle and the end of long hair
     Bend,
     End,
+    /// The skin of a wing
+    Skin,
+    /// The middle and the end of a tail
+    Swish,
+    Whip,
     /// The ends of the hair around the face
     Fringe,
     /// The same, but only beside it
@@ -57,7 +62,8 @@ impl Part {
                 Kind::Ear => [252.0, 0.59, 0.069, 0.0, 0.018, 0.19],
                 Kind::Hinge => [345.0, 0.78, 0.041, 0.0, 0.0, 0.11],
                 Kind::Fin => [136.0, 0.57, 0.043, 0.04, 0.13, 0.23],
-                Kind::Tail => [36.0, 0.64, 0.115, 0.0, 0.46, 0.28],
+                Kind::Wing => [172.0, 0.62, 0.105, 0.0, 0.05, 0.2],
+                Kind::Tail => [44.0, 0.66, 0.13, 0.0, 0.3, 0.2],
                 Kind::Tuft | Kind::Loop => [114.0, 0.48, 0.096, 0.015, 0.22, 0.42],
                 Kind::Feather => [69.0, 0.56, 0.063, 0.02, 0.26, 0.35],
                 Kind::Bang => [102.0, 0.72, 0.017, 0.05, 0.12, 0.13],
@@ -77,6 +83,9 @@ impl Part {
             Self::Tip => [148.0, 0.5, 0.073, 0.0, 0.1, 0.37],
             Self::Bend => [68.0, 0.7, 0.022, 0.0, 0.18, 0.055],
             Self::End => [51.0, 0.68, 0.037, 0.0, 0.29, 0.08],
+            Self::Skin => [98.0, 0.58, 0.09, 0.0, 0.07, 0.3],
+            Self::Swish => [47.0, 0.66, 0.15, 0.0, 0.2, 0.17],
+            Self::Whip => [41.0, 0.61, 0.2, 0.0, 0.24, 0.17],
             Self::Fringe => [92.0, 0.59, 0.034, 0.035, 0.21, 0.15],
             Self::Loose => [92.0, 0.59, 0.039, 0.035, 0.21, 0.15],
         })
@@ -99,6 +108,10 @@ impl Part {
         )
     }
 
+    pub const fn is_tail(self) -> bool {
+        matches!(self, Self::Piece(Kind::Tail) | Self::Swish | Self::Whip)
+    }
+
     const fn is_ear(self) -> bool {
         matches!(self, Self::Piece(Kind::Ear | Kind::Hinge | Kind::Fin))
     }
@@ -107,7 +120,8 @@ impl Part {
     const fn tension(self) -> f32 {
         match self {
             Self::Bend | Self::End => 0.81,
-            Self::Piece(Kind::Strand) => 0.47,
+            Self::Piece(Kind::Strand) | Self::Skin => 0.47,
+            Self::Swish | Self::Whip => 0.6,
             _ => 0.0,
         }
     }
@@ -266,9 +280,18 @@ impl Hang {
         if self.part.is_wispy() {
             return side * (0.28 * flick + 0.17 * lift);
         }
+        // Nobody can hide what their tail thinks.
+        let mood = (6.0 * dials[Dial::Ears]).clamp(-1.0, 1.0);
+        let heard = dials[Dial::FlickLeft] + dials[Dial::FlickRight];
         match self.part {
             Part::Piece(Kind::Sleeve) => -side * (0.26 * dials[Dial::Breath] + 0.67 * lift),
-            Part::Piece(Kind::Tail) => 0.48 * lift - 0.3 * dials[Dial::Lean],
+            Part::Piece(Kind::Wing) => {
+                -side * (0.7 * lift + 0.45 * mood + 0.35 * heard + 0.15 * dials[Dial::Breath])
+            }
+            Part::Piece(Kind::Tail) => {
+                -side * (0.55 * lift + 0.45 * mood + 0.3 * heard) + 0.35 * dials[Dial::Lean]
+            }
+            Part::Whip => 0.35 * side * heard - 0.2 * dials[Dial::GazeX],
             _ => 0.0,
         }
     }
