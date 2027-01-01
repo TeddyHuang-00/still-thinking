@@ -45,7 +45,7 @@ const stamps: Record<Feat, Stamp> = {
   flawless: {
     face: '63',
     name: 'Victoire sans faute',
-    how: 'Déplace une tour de six disques sans un coup de trop.',
+    how: 'Déplace une tour d’au moins six disques sans dépasser le nombre de coups indiqué.',
     quip: 'Il reste 58 disques aux moines.',
   },
   thatsTheGame: {
@@ -126,7 +126,7 @@ const stamps: Record<Feat, Stamp> = {
   tenTimes: {
     face: '10×',
     name: 'Dev 10×',
-    how: 'Aie des agents dix fois plus rapides qu’au début.',
+    how: 'Multiplie par 10 ou plus la vitesse de base d’une équipe.',
     quip: 'Ils n’écrivent toujours pas la doc.',
   },
   neverGiveUp: {
@@ -200,7 +200,7 @@ const stamps: Record<Feat, Stamp> = {
   rubberDuck: {
     face: 'coin',
     name: 'La méthode du canard',
-    how: 'Résous une grille de Tuyaux avec deux adaptateurs.',
+    how: 'Résous une grille de Tuyaux avec au moins deux adaptateurs.',
     quip: 'Explique la fuite au canard. Lentement.',
   },
   dependencyHell: {
@@ -212,7 +212,7 @@ const stamps: Record<Feat, Stamp> = {
   measureTwice: {
     face: '2:1',
     name: 'Mesurer deux fois, couper une',
-    how: 'Résous des Tuyaux de 7 × 9 ou plus sans un tour de trop.',
+    how: 'Résous une grille de Tuyaux de 7 × 9 ou plus sans dépasser le nombre de rotations indiqué.',
     quip: 'Puis mesure encore, c’était trop satisfaisant.',
   },
   rateLimited: {
@@ -231,8 +231,8 @@ const stamps: Record<Feat, Stamp> = {
   happyAccident: {
     face: 'oups',
     name: 'Un joyeux petit accident',
-    how: 'Résous un Nonogramme après une erreur.',
-    quip: 'Ici, on ne fait pas d’erreurs. Le compteur n’est pas d’accord.',
+    how: 'Termine un Nonogramme après avoir colorié une mauvaise case, même si la gomme a servi.',
+    quip: 'C’était voulu. Ça donne du caractère au tableau.',
   },
   nightAtTheMuseum: {
     face: 'Rexy',
@@ -249,7 +249,7 @@ const stamps: Record<Feat, Stamp> = {
   zeroShot: {
     face: '0',
     name: 'Zero-shot',
-    how: 'Résous un Nonogramme de 15 × 15 sans erreur.',
+    how: 'Résous un Nonogramme de 15 × 15 avec le compteur d’erreurs à zéro. La gomme est permise.',
     quip: 'Pas d’exemples, pas d’erreurs, pas de témoins.',
   },
   pixelPerfect: {
@@ -262,7 +262,7 @@ const stamps: Record<Feat, Stamp> = {
   pressF: {
     face: 'F',
     name: 'Appuie sur F',
-    how: 'Perds le butin de cinq grilles enchaînées.',
+    how: 'Perds au Démineur avant d’encaisser le butin d’au moins cinq grilles.',
     quip: 'Tu aurais pu l’encaisser. On aurait tous pu.',
   },
   taskFailed: {
@@ -348,7 +348,7 @@ const stamps: Record<Feat, Stamp> = {
   comingTogether: {
     face: '×15',
     name: 'Tout s’emboîte',
-    how: 'Libère 15 flèches d’affilée, chacune grâce à la précédente.',
+    how: 'Forme une chaîne d’au moins 15 flèches sur une même grille.',
     quip: 'Oh oui.',
   },
   noScope: {

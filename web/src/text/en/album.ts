@@ -53,7 +53,7 @@ const stamps: Record<Feat, Stamp> = {
   flawless: {
     face: '63',
     name: 'Flawless victory',
-    how: 'Move a tower of six disks without a wasted move.',
+    how: 'Finish a tower of at least six disks at or below the move target.',
     quip: 'The monks have 58 disks to go.',
   },
   thatsTheGame: {
@@ -139,7 +139,7 @@ const stamps: Record<Feat, Stamp> = {
   tenTimes: {
     face: '10×',
     name: '10× engineer',
-    how: 'Have agents that are ten times as quick as at first.',
+    how: 'Raise a team’s base speed to at least 10 times its starting speed.',
     quip: 'Still won’t write the docs.',
   },
   neverGiveUp: {
@@ -213,7 +213,7 @@ const stamps: Record<Feat, Stamp> = {
   rubberDuck: {
     face: 'duck',
     name: 'Rubber duck debugging',
-    how: 'Solve a Pipes board with two adapters.',
+    how: 'Solve a Pipes board using at least two adapters.',
     quip: 'Explain the leak to the duck. Slowly.',
   },
   dependencyHell: {
@@ -225,7 +225,7 @@ const stamps: Record<Feat, Stamp> = {
   measureTwice: {
     face: '2:1',
     name: 'Measure twice, cut once',
-    how: 'Solve Pipes of 7 × 9 or larger without a wasted turn.',
+    how: 'Solve a Pipes board of 7 × 9 or larger at or below the turn target.',
     quip: 'Then measure again, because it was very satisfying.',
   },
   rateLimited: {
@@ -244,8 +244,8 @@ const stamps: Record<Feat, Stamp> = {
   happyAccident: {
     face: 'oops',
     name: 'Happy little accident',
-    how: 'Solve a Nonogram after a mistake.',
-    quip: 'We don’t make mistakes here. The counter disagrees.',
+    how: 'Solve a Nonogram after a wrong fill, even if an eraser caught it.',
+    quip: 'We meant to do that. It gives the picture character.',
   },
   nightAtTheMuseum: {
     face: 'Rexy',
@@ -262,7 +262,7 @@ const stamps: Record<Feat, Stamp> = {
   zeroShot: {
     face: '0',
     name: 'Zero-shot',
-    how: 'Solve a 15 × 15 Nonogram without a mistake.',
+    how: 'Solve a 15 × 15 Nonogram with zero mistakes on the counter. Erasers are fine.',
     quip: 'No examples, no errors, no witnesses.',
   },
   pixelPerfect: {
@@ -275,7 +275,7 @@ const stamps: Record<Feat, Stamp> = {
   pressF: {
     face: 'F',
     name: 'Press F to pay respects',
-    how: 'Lose the haul of five chained boards.',
+    how: 'Lose a Minesweeper board with at least five boards in your chain.',
     quip: 'You could have banked it. We all could have.',
   },
   taskFailed: {
@@ -361,7 +361,7 @@ const stamps: Record<Feat, Stamp> = {
   comingTogether: {
     face: '×15',
     name: 'It’s all coming together',
-    how: 'Free 15 arrows in a row, each with the one before.',
+    how: 'Build a chain of at least 15 arrows on one board.',
     quip: 'Oh yeah.',
   },
   noScope: {

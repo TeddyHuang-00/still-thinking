@@ -44,7 +44,7 @@ const stamps: Record<Feat, Stamp> = {
   flawless: {
     face: '63',
     name: '行云流水',
-    how: '六层汉诺塔，一步不多地搬完。',
+    how: '搬完至少六层的汉诺塔，步数不超过目标。',
     quip: '庙里的和尚还差五十八层。',
   },
   thatsTheGame: {
@@ -130,7 +130,7 @@ const stamps: Record<Feat, Stamp> = {
   tenTimes: {
     face: '10×',
     name: '十倍工程师',
-    how: '让一组智能体比最初快十倍。',
+    how: '让一组智能体的基础速度达到初始速度的 10 倍以上。',
     quip: '还是不写文档。',
   },
   neverGiveUp: {
@@ -204,7 +204,7 @@ const stamps: Record<Feat, Stamp> = {
   rubberDuck: {
     face: '鸭',
     name: '小黄鸭调试法',
-    how: '用上两个转接头，接通一盘。',
+    how: '用上至少两个转接头，接通一盘水管。',
     quip: '把漏水的原因慢慢讲给鸭子听。',
   },
   dependencyHell: {
@@ -216,7 +216,7 @@ const stamps: Record<Feat, Stamp> = {
   measureTwice: {
     face: '三思',
     name: '三思而后行',
-    how: '7 × 9 或更大的水管，一次不多转地接通。',
+    how: '接通 7 × 9 或更大的水管，旋转次数不超过目标。',
     quip: '转之前想三遍，转完又欣赏了三遍。',
   },
   rateLimited: {
@@ -235,8 +235,8 @@ const stamps: Record<Feat, Stamp> = {
   happyAccident: {
     face: '哎呀',
     name: '美丽的意外',
-    how: '画错之后，还是解开了一幅数织。',
-    quip: '这里没有错误，只有美丽的意外。计数器不同意。',
+    how: '画错过格子仍解开一幅数织。用橡皮擦掉的也算。',
+    quip: '故意的，这叫点睛之笔。',
   },
   nightAtTheMuseum: {
     face: '夜',
@@ -253,7 +253,7 @@ const stamps: Record<Feat, Stamp> = {
   zeroShot: {
     face: '0',
     name: '零样本',
-    how: '一格不错地解开 15 × 15 的数织。',
+    how: '解开 15 × 15 的数织，画错计数为 0。可以用橡皮。',
     quip: '没有例题，没有失误，没有目击者。',
   },
   pixelPerfect: {
@@ -266,7 +266,7 @@ const stamps: Record<Feat, Stamp> = {
   pressF: {
     face: 'F',
     name: '大意了，没有闪',
-    how: '丢掉连锁五盘的收成。',
+    how: '扫雷连锁至少五盘后，在收成落袋前输掉一盘。',
     quip: '早点落袋不就好了，下次注意。',
   },
   taskFailed: {
@@ -352,7 +352,7 @@ const stamps: Record<Feat, Stamp> = {
   comingTogether: {
     face: '×15',
     name: '一气呵成',
-    how: '连着放走 15 支箭头，每支都由上一支解开。',
+    how: '在一盘里达成至少 15 支箭头的连锁。',
     quip: '如丝般顺滑。',
   },
   noScope: {

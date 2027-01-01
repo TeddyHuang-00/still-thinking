@@ -44,7 +44,7 @@ const stamps: Record<Feat, Stamp> = {
   flawless: {
     face: '63',
     name: '완벽한 승리',
-    how: '원판 6개짜리 탑을 한 수도 낭비하지 않고 옮기기.',
+    how: '원판 6개 이상인 탑을 목표 횟수 안에 옮기기.',
     quip: '수도승들에겐 아직 58개가 남았어요.',
   },
   thatsTheGame: {
@@ -125,7 +125,7 @@ const stamps: Record<Feat, Stamp> = {
   tenTimes: {
     face: '10×',
     name: '10배 개발자',
-    how: '처음보다 열 배 빠른 에이전트 두기.',
+    how: '한 팀의 기본 속도를 처음의 10배 이상으로 올리기.',
     quip: '그래도 문서는 안 써요.',
   },
   neverGiveUp: {
@@ -194,7 +194,7 @@ const stamps: Record<Feat, Stamp> = {
   rubberDuck: {
     face: '꽥',
     name: '고무 오리 디버깅',
-    how: '어댑터 두 개를 써서 파이프 풀기.',
+    how: '어댑터를 두 개 이상 써서 파이프 연결하기.',
     quip: '오리에게 누수를 설명해 보세요. 천천히요.',
   },
   dependencyHell: {
@@ -206,7 +206,7 @@ const stamps: Record<Feat, Stamp> = {
   measureTwice: {
     face: '2:1',
     name: '돌다리도 두드려 보고',
-    how: '7 × 9 이상의 파이프를 한 번도 낭비하지 않고 풀기.',
+    how: '7 × 9 이상인 파이프 판을 목표 회전 수 안에 완성하기.',
     quip: '건넌 다음에 또 두드려 보세요. 아주 뿌듯했으니까요.',
   },
   rateLimited: {
@@ -225,8 +225,8 @@ const stamps: Record<Feat, Stamp> = {
   happyAccident: {
     face: '앗',
     name: '참 쉽죠?',
-    how: '실수한 다음 노노그램 풀기.',
-    quip: '여기에 실수란 없어요. 카운터는 생각이 다르네요.',
+    how: '잘못 칠한 칸이 있는 노노그램 풀기. 지우개로 지운 실수도 인정돼요.',
+    quip: '일부러 그랬어요. 이게 그림의 매력이죠.',
   },
   nightAtTheMuseum: {
     face: '밤',
@@ -243,7 +243,7 @@ const stamps: Record<Feat, Stamp> = {
   zeroShot: {
     face: '0',
     name: '제로샷',
-    how: '15 × 15 노노그램을 실수 없이 풀기.',
+    how: '15 × 15 노노그램을 실수 기록 0으로 풀기. 지우개는 써도 돼요.',
     quip: '예시 없음, 실수 없음, 목격자 없음.',
   },
   pixelPerfect: {
@@ -256,7 +256,7 @@ const stamps: Record<Feat, Stamp> = {
   pressF: {
     face: 'F',
     name: 'F를 눌러 조의를 표하세요',
-    how: '5연쇄 수확을 날리기.',
+    how: '지뢰찾기에서 5판 이상 연쇄를 쌓은 상태로 패배하기.',
     quip: '챙길 수 있었는데. 다들 그렇게 말하죠.',
   },
   taskFailed: {
@@ -342,7 +342,7 @@ const stamps: Record<Feat, Stamp> = {
   comingTogether: {
     face: '×15',
     name: '모든 게 맞아떨어진다',
-    how: '바로 앞 화살표가 풀어 준 화살표를 15번 이어서 날리기.',
+    how: '한 판에서 화살표 15개 이상 연쇄 달성하기.',
     quip: '계획대로.',
   },
   noScope: {

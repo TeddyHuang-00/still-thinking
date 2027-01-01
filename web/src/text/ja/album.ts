@@ -44,7 +44,7 @@ const stamps: Record<Feat, Stamp> = {
   flawless: {
     face: '63',
     name: '完全勝利',
-    how: '円盤6枚の塔を、1手のむだもなく移す。',
+    how: '円盤6枚以上の塔を、目標手数以内で移す。',
     quip: '僧侶たちには、あと58枚残っている。',
   },
   thatsTheGame: {
@@ -130,7 +130,7 @@ const stamps: Record<Feat, Stamp> = {
   tenTimes: {
     face: '10×',
     name: '10倍エンジニア',
-    how: '最初の10倍速いエージェントを持つ。',
+    how: 'いずれかのチームの基本速度を初期の10倍以上にする。',
     quip: 'それでもドキュメントは書かない。',
   },
   neverGiveUp: {
@@ -204,7 +204,7 @@ const stamps: Record<Feat, Stamp> = {
   rubberDuck: {
     face: 'アヒル',
     name: 'ラバーダック・デバッグ',
-    how: 'アダプターを2回使ってパイプを解く。',
+    how: 'アダプターを2個以上使ってパイプをつなぐ。',
     quip: '水漏れをアヒルに説明しよう。ゆっくりと。',
   },
   dependencyHell: {
@@ -216,7 +216,7 @@ const stamps: Record<Feat, Stamp> = {
   measureTwice: {
     face: '2:1',
     name: '七たび測って一度で切れ',
-    how: '7 × 9以上のパイプを、むだなく回して解く。',
+    how: '7 × 9以上のパイプを、目標の回転数以内でつなぐ。',
     quip: 'とても気分がいいので、もう一度測ろう。',
   },
   rateLimited: {
@@ -235,8 +235,8 @@ const stamps: Record<Feat, Stamp> = {
   happyAccident: {
     face: 'おっと',
     name: '幸せなアクシデント',
-    how: '間違えたあとでノノグラムを解く。',
-    quip: 'ここに失敗はありません。カウンターは違う意見です。',
+    how: '塗り間違えたノノグラムを解く。消しゴムで消えた間違いでも可。',
+    quip: 'わざとです。絵に味が出るでしょう？',
   },
   nightAtTheMuseum: {
     face: '夜',
@@ -253,7 +253,7 @@ const stamps: Record<Feat, Stamp> = {
   zeroShot: {
     face: '0',
     name: 'ゼロショット',
-    how: '15 × 15のノノグラムを間違えずに解く。',
+    how: '15 × 15のノノグラムを間違いカウント0で解く。消しゴムは使ってもよい。',
     quip: '例なし、ミスなし、目撃者なし。',
   },
   pixelPerfect: {
@@ -266,7 +266,7 @@ const stamps: Record<Feat, Stamp> = {
   pressF: {
     face: 'F',
     name: 'Fキーで敬意を表す',
-    how: '5連鎖ぶんの収穫を失う。',
+    how: 'マインスイーパで5面以上連鎖したまま負ける。',
     quip: '確定しておけばよかった。みんなそう思っている。',
   },
   taskFailed: {
@@ -352,7 +352,7 @@ const stamps: Record<Feat, Stamp> = {
   comingTogether: {
     face: '×15',
     name: 'すべてがつながった',
-    how: 'ひとつ前が自由にした矢印を、続けて15本飛ばす。',
+    how: '1つの盤面で矢印を15本以上連鎖させる。',
     quip: '計画どおり。',
   },
   noScope: {

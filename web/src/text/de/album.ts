@@ -44,7 +44,7 @@ const stamps: Record<Feat, Stamp> = {
   flawless: {
     face: '63',
     name: 'Makelloser Sieg',
-    how: 'Versetz einen Turm aus sechs Scheiben ohne einen Zug zu viel.',
+    how: 'Versetz mindestens sechs Scheiben in der vorgegebenen Zugzahl oder weniger.',
     quip: 'Die Mönche haben noch 58 Scheiben vor sich.',
   },
   thatsTheGame: {
@@ -125,7 +125,7 @@ const stamps: Record<Feat, Stamp> = {
   tenTimes: {
     face: '10×',
     name: '10×-Entwickler',
-    how: 'Hab Agenten, die zehnmal so schnell sind wie am Anfang.',
+    how: 'Erhöhe das Grundtempo eines Teams auf mindestens das Zehnfache des Startwerts.',
     quip: 'Die Doku schreiben sie trotzdem nicht.',
   },
   neverGiveUp: {
@@ -199,7 +199,7 @@ const stamps: Record<Feat, Stamp> = {
   rubberDuck: {
     face: 'Quak',
     name: 'Quietscheentchen-Debugging',
-    how: 'Löse ein Feld in Rohre mit zwei Adaptern.',
+    how: 'Verbinde alle Rohre mit mindestens zwei Adaptern.',
     quip: 'Erklär der Ente das Leck. Langsam.',
   },
   dependencyHell: {
@@ -211,7 +211,7 @@ const stamps: Record<Feat, Stamp> = {
   measureTwice: {
     face: '2:1',
     name: 'Zweimal messen, einmal sägen',
-    how: 'Löse Rohre mit 7 × 9 oder mehr ohne eine Drehung zu viel.',
+    how: 'Verbinde alle Rohre auf mindestens 7 × 9 Feldern, ohne das Drehziel zu überschreiten.',
     quip: 'Dann miss noch mal nach, weil es so schön war.',
   },
   rateLimited: {
@@ -230,8 +230,8 @@ const stamps: Record<Feat, Stamp> = {
   happyAccident: {
     face: 'Ups',
     name: 'Ein kleines Missgeschick',
-    how: 'Löse ein Nonogramm nach einem Fehler.',
-    quip: 'Hier macht man keine Fehler. Der Zähler sieht das anders.',
+    how: 'Löse ein Nonogramm nach einem Fehlgriff. Auch ein wegradierter Fehler zählt.',
+    quip: 'Das war Absicht. Gibt dem Bild Charakter.',
   },
   nightAtTheMuseum: {
     face: 'Rexy',
@@ -248,7 +248,7 @@ const stamps: Record<Feat, Stamp> = {
   zeroShot: {
     face: '0',
     name: 'Zero-Shot',
-    how: 'Löse ein Nonogramm mit 15 × 15 ohne Fehler.',
+    how: 'Löse ein Nonogramm mit 15 × 15 Feldern und null Fehlern auf dem Zähler. Radieren ist erlaubt.',
     quip: 'Keine Beispiele, keine Fehler, keine Zeugen.',
   },
   pixelPerfect: {
@@ -261,7 +261,7 @@ const stamps: Record<Feat, Stamp> = {
   pressF: {
     face: 'F',
     name: 'Drück F, um Respekt zu zollen',
-    how: 'Verlier die Beute aus fünf Feldern in Serie.',
+    how: 'Verliere bei Minesweeper, bevor du die Beute aus mindestens fünf Runden gesichert hast.',
     quip: 'Du hättest sie sichern können. Wie wir alle.',
   },
   taskFailed: {
@@ -347,7 +347,7 @@ const stamps: Record<Feat, Stamp> = {
   comingTogether: {
     face: '×15',
     name: 'Alles fügt sich',
-    how: 'Befrei 15 Pfeile in Folge, jeden mit dem davor.',
+    how: 'Erreiche auf einem Spielfeld eine Kette von mindestens 15 Pfeilen.',
     quip: 'Oh ja.',
   },
   noScope: {
