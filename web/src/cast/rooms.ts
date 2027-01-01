@@ -21,8 +21,8 @@ export const roomOf = (host: HostId, shape: Shape, night: boolean): string =>
 /** Things in a room that something happens to, in widths and heights of the picture. */
 const things: Partial<Record<HostId, Partial<Record<Shape, Places>>>> = {
   bunny: { room: { dock: [0.188, 0.397] }, strip: { dock: [0.5, 0.158] } },
-  noodle: { room: { cabin: [0.186, 0.311], 'far cabin': [0.814, 0.314] } },
-  woolly: { room: { cup: [0.857, 0.592] } },
+  noodle: { room: { cabin: [0.187, 0.314], 'far cabin': [0.82, 0.318] } },
+  woolly: { room: { cup: [0.852, 0.628] } },
 }
 
 /** Where they are if the picture covers a place that is so many times as wide as high. */

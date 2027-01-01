@@ -20,10 +20,17 @@ const copies: Record<string, Record<string, number>> = {
   props: { props: 0.5 },
 }
 
+/**
+ * How far rooms are out of focus, by their shape, in pixels. Like in front of a camera, only the
+ * host is sharp. It also keeps fine lines from flickering where a room is shown much smaller.
+ */
+const blurs: Record<string, number> = { room: 2, strip: 2, page: 1.6 }
+
 const inputs = () => globSync('src/cast/art/*/*.avif', { cwd: web }).sort()
 const store = new Store('pictures', 'avif')
 
-async function shrink(source: Buffer, share: number): Promise<Buffer> {
+async function shrink(source: Buffer, share: number, blur?: number): Promise<Buffer> {
+  if (blur) return sharp(source).blur(blur).avif(FORMAT).toBuffer()
   if (share === 1) return sharp(source).avif(FORMAT).toBuffer()
   const { width, height } = await sharp(source).metadata()
   const size = { width: Math.round(width * share), height: Math.round(height * share) }
@@ -37,9 +44,10 @@ async function copy(path: string) {
   const [host, name] = [basename(dirname(path)), basename(path, '.avif')]
   const source = await readFile(at(path))
   const hash = createHash('sha256').update(source).digest('hex')
+  const blur = blurs[name.split('-')[0]!]
   for (const [file, share] of Object.entries(copies[name] ?? { [name]: 1 })) {
-    const from = [hash, share, FORMAT, versionOf('sharp')]
-    const small = await store.get(from, () => shrink(source, share))
+    const from = [hash, share, blur ?? 0, FORMAT, versionOf('sharp')]
+    const small = await store.get(from, () => shrink(source, share, blur))
     await write(`src/cast/pictures/${host}/${file}.avif`, small)
   }
 }
