@@ -31,6 +31,18 @@ pub struct ArmPose {
     pub swing: f32,
 }
 
+impl ArmPose {
+    /// How much room to leave between a raised palm and the shoulder.
+    /// A hand that already sweeps wide of the face needs none.
+    fn opening(&self) -> f32 {
+        if self.drawing == Drawing::Palm {
+            smooth(-0.45, -0.12, self.across) * smooth(0.36, 0.9, self.lift)
+        } else {
+            0.0
+        }
+    }
+}
+
 /// What a hand can touch
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Reach {
@@ -212,12 +224,23 @@ impl Arm {
             }
             _ => (0.08 + 0.4 * arc - turn * pose.wave).clamp(-0.54, 0.63),
         };
+        let mut wrist = centre + self.out(mix(0.86, end, way) - 0.36 * arc, down);
+        let mut pole = self.pole + 0.2 * close + 0.064 * arc;
+        let open = pose.opening();
+        if open > 0.0 {
+            // Wave beside this shoulder, wherever the chest has taken it.
+            // Let the elbow drop inside the wrist and tip the palm back in.
+            let shoulder = skeleton.worlds[self.sleeve].apply(self.shoulder);
+            let away = self.lower * 0.42 - pose.across * 0.55 - pose.wave * 0.14;
+            wrist.x = mix(wrist.x, shoulder.x + self.out(away, 0.0).x, open);
+            pole = mix(pole, self.pole * 0.07, open);
+        }
         Target {
             guided: pose.drawing == Drawing::Point && (reach.cheek || reach.glasses.is_some()),
-            wrist: centre + self.out(mix(0.86, end, way) - 0.36 * arc, down),
+            wrist,
             depth: mix(2.15, 1.96 - 0.78 * close, way) + 0.64 * arc,
-            pole: self.pole + 0.2 * close + 0.064 * arc,
-            turn: bend - 0.26 * heart * smooth(0.38, 0.73, way),
+            pole,
+            turn: bend - 0.26 * heart * smooth(0.38, 0.73, way) - 0.21 * open,
             touch: Touch {
                 tilt: 0.0,
                 firm: 0.0,
@@ -501,6 +524,25 @@ fn elbow(wrist: Way, upper: f32, lower: f32, pole: f32) -> Way {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_close_wave_needs_room() {
+        let opening = |drawing, lift, across| {
+            ArmPose {
+                drawing,
+                lift,
+                across,
+                ..ArmPose::default()
+            }
+            .opening()
+        };
+        assert_eq!(opening(Drawing::Palm, 0.0, 0.0), 0.0);
+        assert_eq!(opening(Drawing::Palm, 1.0, -0.58), 0.0);
+        assert_eq!(opening(Drawing::Point, 1.0, 0.0), 0.0);
+        let half = opening(Drawing::Palm, 0.63, 0.0);
+        assert!(half > 0.0 && half < 1.0);
+        assert_eq!(opening(Drawing::Palm, 1.0, 0.0), 1.0);
+    }
 
     #[test]
     fn arms_keep_their_lengths() {
