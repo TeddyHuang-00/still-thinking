@@ -25,7 +25,7 @@ The drawings were cut into pieces that can move: background, hair, faces, clothe
 What was hidden or cut off has been painted in, arms and hands have been added with the help of
 AI, and everything has been made smaller. All of these changes are under the same licence. So
 are the files that say where each piece belongs (`rig.json`, `sheets.json`), and the rooms and
-small things around the hosts, which were made for this game.
+small things around the hosts, which were made for this game with the help of AI.
 
 The hosts have names of their own in this game, and what they say has been written for it. They
 have nothing to do with any company or product, and none has approved of them.
