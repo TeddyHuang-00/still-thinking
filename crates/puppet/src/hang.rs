@@ -3,7 +3,7 @@
 
 use crate::{
     dial::{Dial, Dials},
-    math::{Affine, Side, Vec2, smooth},
+    math::{Affine, Side, Vec2, mix, smooth},
     rig::{Feel, Kind},
     spring::Spring,
 };
@@ -46,9 +46,10 @@ pub enum Part {
     End,
     /// The skin of a wing
     Skin,
-    /// The middle and the end of a tail
+    /// The middle and the end of a tail, or both lobes of a fluke
     Swish,
     Whip,
+    Paddle,
     /// The ends of the hair around the face
     Fringe,
     /// The same, but only beside it
@@ -59,18 +60,19 @@ impl Part {
     const fn material(self) -> Material {
         material(match self {
             Self::Piece(kind) => match kind {
-                Kind::Ear => [252.0, 0.59, 0.069, 0.0, 0.018, 0.19],
+                Kind::Ear => [252.0, 0.59, 0.132, 0.0, 0.018, 0.19],
                 Kind::Hinge => [345.0, 0.78, 0.041, 0.0, 0.0, 0.11],
-                Kind::Fin => [136.0, 0.57, 0.043, 0.04, 0.13, 0.23],
-                Kind::Wing => [172.0, 0.62, 0.105, 0.0, 0.05, 0.2],
-                Kind::Tail => [44.0, 0.66, 0.13, 0.0, 0.3, 0.2],
+                Kind::Fin => [138.0, 0.63, 0.12, 0.02, 0.075, 0.23],
+                Kind::Wing => [184.0, 0.61, 0.15, 0.0, 0.038, 0.19],
+                Kind::Tail | Kind::Fluke => [62.0, 0.66, 0.135, 0.0, 0.09, 0.22],
                 Kind::Tuft | Kind::Loop => [114.0, 0.48, 0.096, 0.015, 0.22, 0.42],
                 Kind::Feather => [69.0, 0.56, 0.063, 0.02, 0.26, 0.35],
-                Kind::Bang => [102.0, 0.72, 0.017, 0.05, 0.12, 0.13],
-                Kind::Wisp => [102.0, 0.72, 0.056, 0.05, 0.27, 0.13],
-                Kind::Lock => [86.0, 0.78, 0.018, 0.09, 0.14, 0.18],
-                Kind::Strand => [66.0, 0.53, 0.086, 0.07, 0.4, 0.25],
-                Kind::Mane => [70.0, 0.91, 0.012, 0.055, 0.13, 0.14],
+                Kind::Bang => [127.0, 0.7, 0.021, 0.045, 0.1, 0.27],
+                Kind::Wisp => [106.0, 0.61, 0.063, 0.05, 0.25, 0.28],
+                Kind::Lock => [99.0, 0.68, 0.031, 0.105, 0.13, 0.42],
+                Kind::Strand => [78.0, 0.56, 0.094, 0.07, 0.32, 0.31],
+                Kind::Mane => [89.0, 0.79, 0.019, 0.07, 0.1, 0.24],
+                Kind::Pony => [61.0, 0.56, 0.075, 0.14, 0.18, 0.64],
                 Kind::Ribbon => [68.0, 0.59, 0.046, 0.28, 0.25, 0.32],
                 Kind::Pendant => [0.0, 0.35, 0.146, 0.98, 0.02, 0.92],
                 Kind::Jewel => [124.0, 0.76, 0.022, 0.04, 0.02, 0.08],
@@ -80,14 +82,15 @@ impl Part {
                     [138.0, 0.75, 0.017, 0.0, 0.05, 0.07]
                 }
             },
-            Self::Tip => [148.0, 0.5, 0.073, 0.0, 0.1, 0.37],
-            Self::Bend => [68.0, 0.7, 0.022, 0.0, 0.18, 0.055],
-            Self::End => [51.0, 0.68, 0.037, 0.0, 0.29, 0.08],
-            Self::Skin => [98.0, 0.58, 0.09, 0.0, 0.07, 0.3],
-            Self::Swish => [47.0, 0.66, 0.15, 0.0, 0.2, 0.17],
-            Self::Whip => [41.0, 0.61, 0.2, 0.0, 0.24, 0.17],
-            Self::Fringe => [92.0, 0.59, 0.034, 0.035, 0.21, 0.15],
-            Self::Loose => [92.0, 0.59, 0.039, 0.035, 0.21, 0.15],
+            Self::Tip => [158.0, 0.54, 0.106, 0.0, 0.06, 0.32],
+            Self::Skin => [100.0, 0.59, 0.116, 0.0, 0.05, 0.29],
+            Self::Swish => [50.0, 0.66, 0.155, 0.0, 0.08, 0.18],
+            Self::Whip => [43.0, 0.63, 0.16, 0.0, 0.12, 0.16],
+            Self::Paddle => [74.0, 0.65, 0.2, 0.0, 0.02, 0.21],
+            Self::Bend => [69.0, 0.62, 0.048, 0.0, 0.14, 0.23],
+            Self::End => [48.0, 0.55, 0.072, 0.0, 0.22, 0.26],
+            Self::Fringe => [95.0, 0.61, 0.036, 0.035, 0.17, 0.26],
+            Self::Loose => [85.0, 0.58, 0.045, 0.035, 0.19, 0.29],
         })
     }
 
@@ -104,25 +107,36 @@ impl Part {
     const fn is_long_hair(self) -> bool {
         matches!(
             self,
-            Self::Bend | Self::End | Self::Piece(Kind::Lock | Kind::Mane)
+            Self::Bend | Self::End | Self::Piece(Kind::Lock | Kind::Mane | Kind::Pony)
         )
     }
 
     pub const fn is_tail(self) -> bool {
-        matches!(self, Self::Piece(Kind::Tail) | Self::Swish | Self::Whip)
+        matches!(
+            self,
+            Self::Piece(Kind::Tail | Kind::Fluke) | Self::Swish | Self::Whip | Self::Paddle
+        )
     }
 
-    const fn is_ear(self) -> bool {
-        matches!(self, Self::Piece(Kind::Ear | Kind::Hinge | Kind::Fin))
-    }
-
-    /// How much of the turn of its mount is passed on along a strand
+    /// How much of the turn of its mount is passed on. The lobes of a fluke
+    /// push against it.
     const fn tension(self) -> f32 {
         match self {
-            Self::Bend | Self::End => 0.81,
-            Self::Piece(Kind::Strand) | Self::Skin => 0.47,
-            Self::Swish | Self::Whip => 0.6,
+            Self::Bend | Self::Skin | Self::Piece(Kind::Strand) => 0.47,
+            Self::End | Self::Swish => 0.59,
+            Self::Tip => 0.53,
+            Self::Whip => 0.64,
+            Self::Paddle => -0.76,
             _ => 0.0,
+        }
+    }
+
+    /// How long hair takes to notice that it is pulled, in periods of its swing
+    const fn delay(self) -> Option<f32> {
+        match self {
+            Self::Piece(Kind::Pony) => Some(0.3),
+            _ if self.is_long_hair() || self.is_wispy() => Some(0.22),
+            _ => None,
         }
     }
 }
@@ -145,6 +159,8 @@ pub struct Hang {
     length: f32,
     /// How much of the head's tilt it takes back, since it lies on a shoulder
     level: f32,
+    /// What lifts that shoulder
+    shoulder: Option<Dial>,
     spring: Spring,
     mount: Option<Mount>,
     /// Where it is, from -1 to 1
@@ -179,6 +195,7 @@ impl Hang {
             lever,
             length: 0.0,
             level: 0.0,
+            shoulder: None,
             spring: Spring::new(0.0, 0.0),
             mount: None,
             flex: 0.0,
@@ -216,13 +233,19 @@ impl Hang {
         Self { level, ..self }
     }
 
+    /// Lets a shoulder carry it along.
+    pub const fn lie_on(&mut self, shoulder: Dial) {
+        self.shoulder = Some(shoulder);
+    }
+
     pub fn angle(&self) -> f32 {
         self.flex * self.material.travel
     }
 
     /// `pull` is how far the mount itself is turned, if it hangs, too.
     pub fn swing(&mut self, mount: &Affine, pivot: Vec2, pull: f32, dials: &Dials, seconds: f32) {
-        let angle = mount.angle();
+        // What a shoulder holds doesn't fly off when the head tilts.
+        let angle = mount.angle() + self.level * dials[Dial::Roll];
         if seconds > 0.0 {
             self.jolt(mount, pivot, angle, seconds);
         }
@@ -235,8 +258,7 @@ impl Hang {
         let load = breeze * (dials[Dial::Wind] + 0.21 * self.side.sign() * dials[Dial::Breath])
             + self.part.tension() * pull
             + self.reaction(dials);
-        let rest = angle + self.level * dials[Dial::Roll];
-        let target = travel * load - weight * rest.sin();
+        let target = travel * load - weight * angle.sin();
         let bend = self.spring.to(target, seconds) / travel;
         let over = (bend.abs() - FREE).max(0.0) / (1.0 - FREE);
         self.flex = if over > 0.0 {
@@ -252,9 +274,21 @@ impl Hang {
         let (speed, spin) = self.mount.map_or((Vec2::ZERO, 0.0), |last| {
             let speed = (at - last.at) * (1.0 / seconds);
             let spin = (angle - last.angle) / seconds;
-            let pushed = (speed - last.speed).cross(self.lever.turned(angle));
-            self.spring.speed +=
-                self.material.inertia * (pushed / (self.length * self.length) - (spin - last.spin));
+            let arm = self.lever.turned(angle) * (1.0 / (self.length * self.length));
+            let inertia = self.material.inertia;
+            let Some(delay) = self.part.delay() else {
+                let pushed = (speed - last.speed).cross(arm) - (spin - last.spin);
+                self.spring.speed += inertia * pushed;
+                return (speed, spin);
+            };
+            // Hair is light: it takes a moment until it is pulled along, and
+            // then the air holds it back for as long as it moves.
+            let pulled = seconds / (seconds + delay / self.spring.stiffness.sqrt());
+            let speed = last.speed.towards(speed, pulled);
+            let spin = mix(last.spin, spin, pulled);
+            let pushed = (speed - last.speed).cross(arm) - (spin - last.spin);
+            let air = 0.55 * self.spring.damping * seconds * (speed.cross(arm) - spin);
+            self.spring.speed += inertia * (pushed + air);
             (speed, spin)
         });
         self.mount = Some(Mount {
@@ -266,33 +300,118 @@ impl Hang {
     }
 
     /// What it does by itself when somebody hears, breathes or cheers up.
+    /// Nobody can hide what their ears and their tail think.
     fn reaction(&self, dials: &Dials) -> f32 {
         let side = self.side.sign();
         let flick = dials[match self.side {
             Side::Left => Dial::FlickLeft,
             Side::Right => Dial::FlickRight,
         }];
-        let lift = dials[Dial::Lift];
-        if self.part.is_ear() {
-            let attention = side * dials[Dial::GazeX];
-            return -side * (0.42 * attention + (1.25 + 0.28 * attention) * flick + 0.18 * lift);
-        }
+        let (lift, breath) = (dials[Dial::Lift], dials[Dial::Breath]);
         if self.part.is_wispy() {
             return side * (0.28 * flick + 0.17 * lift);
         }
-        // Nobody can hide what their tail thinks.
-        let mood = (6.0 * dials[Dial::Ears]).clamp(-1.0, 1.0);
+        let gaze = side * dials[Dial::GazeX];
+        let mood = (8.0 * dials[Dial::Ears]).clamp(-1.0, 1.0);
         let heard = dials[Dial::FlickLeft] + dials[Dial::FlickRight];
-        match self.part {
-            Part::Piece(Kind::Sleeve) => -side * (0.26 * dials[Dial::Breath] + 0.67 * lift),
+        // How far the outer end goes up
+        let up = match self.part {
+            Part::Piece(Kind::Ear) => {
+                // Flat ears turn to what somebody looks at, and upright ones
+                // away from it.
+                let flat = self.lever.x.abs() > self.lever.y.abs();
+                let (mood, gaze) = if flat {
+                    (0.82 * mood, 0.42 * gaze)
+                } else {
+                    (0.63 * mood, -0.24 * gaze)
+                };
+                let heard = (1.32 + 0.22 * side * dials[Dial::GazeX]) * flick;
+                mood + gaze + heard + 0.28 * lift - 0.13 * dials[Dial::GazeY] + 0.065 * breath
+            }
+            Part::Piece(Kind::Hinge) => 0.56 * mood + 0.9 * flick + 0.16 * lift - 0.16 * gaze,
+            Part::Piece(Kind::Fin) => {
+                0.64 * mood + 0.26 * gaze + 0.94 * flick + 0.45 * lift + 0.17 * breath
+            }
             Part::Piece(Kind::Wing) => {
-                -side * (0.7 * lift + 0.45 * mood + 0.35 * heard + 0.15 * dials[Dial::Breath])
+                let strokes = 0.54 * heard + 0.38 * flick + 0.78 * lift;
+                strokes + 0.54 * mood + 0.14 * breath - 0.32 * dials[Dial::Bow]
             }
-            Part::Piece(Kind::Tail) => {
-                -side * (0.55 * lift + 0.45 * mood + 0.3 * heard) + 0.35 * dials[Dial::Lean]
+            Part::Piece(Kind::Tail | Kind::Fluke) => {
+                let wags = 0.46 * heard + 0.55 * lift - 0.37 * side * dials[Dial::Lean];
+                wags + 0.54 * mood + 0.26 * breath - 0.13 * gaze
             }
-            Part::Whip => 0.35 * side * heard - 0.2 * dials[Dial::GazeX],
-            _ => 0.0,
+            Part::Swish => -0.14 * side * dials[Dial::Sway],
+            Part::Whip => 0.31 * heard + 0.17 * gaze,
+            Part::Paddle => -0.24 * breath,
+            Part::Piece(Kind::Sleeve) => 0.26 * breath + 0.67 * lift,
+            _ => self
+                .shoulder
+                .map_or(0.0, |shoulder| -0.49 * dials[shoulder]),
+        };
+        -side * up
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{math::vec2, spring::STEP};
+
+    fn hang(kind: Kind, side: Side, lever: Vec2) -> Hang {
+        Hang::new(Part::Piece(kind), Feel::default(), 1.0, side, lever)
+    }
+
+    #[test]
+    fn a_shoulder_keeps_hair_from_flying_when_the_head_tilts() {
+        let mut lock = hang(Kind::Lock, Side::Left, vec2(0.0, 160.0)).level(-1.0);
+        let mut dials = Dials::default();
+        for step in 0..60 {
+            let tilt = 0.14 * (0.15 * step as f32).sin();
+            dials[Dial::Roll] = tilt;
+            let head = Affine::IDENTITY.around(Vec2::ZERO, Vec2::ZERO, tilt, vec2(1.0, 1.0));
+            lock.swing(&head, Vec2::ZERO, 0.0, &dials, STEP);
+            assert!(lock.angle().abs() < 1e-6);
         }
+    }
+
+    #[test]
+    fn hair_stays_behind_and_comes_to_rest() {
+        let dials = Dials::default();
+        for kind in [Kind::Pony, Kind::Lock, Kind::Mane, Kind::Wisp] {
+            let mut hair = hang(kind, Side::Right, vec2(0.0, 180.0));
+            let mut mount = Affine::IDENTITY;
+            hair.swing(&mount, Vec2::ZERO, 0.0, &dials, STEP);
+            for _ in 0..24 {
+                mount.origin.x += 0.5;
+                hair.swing(&mount, Vec2::ZERO, 0.0, &dials, STEP);
+            }
+            // Its end is still further left than where it hangs from.
+            assert!(hair.angle() > 1e-4, "{kind:?}");
+            for _ in 0..600 {
+                hair.swing(&mount, Vec2::ZERO, 0.0, &dials, STEP);
+            }
+            assert!(hair.angle().abs() < 1e-4, "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn ears_turn_to_a_sound_and_droop_when_their_owner_is_sad() {
+        let mut ears = Side::BOTH.map(|side| hang(Kind::Ear, side, vec2(120.0 * side.sign(), 9.0)));
+        let mut dials = Dials::default();
+        let mut wait = |dials: &Dials, steps| {
+            for ear in &mut ears {
+                for _ in 0..steps {
+                    ear.swing(&Affine::IDENTITY, Vec2::ZERO, 0.0, dials, STEP);
+                }
+            }
+            ears.map(|ear| ear.angle())
+        };
+        dials[Dial::FlickRight] = 1.0;
+        let [left, right] = wait(&dials, 14);
+        assert!(right < -0.03 && left.abs() < 1e-6);
+        dials[Dial::FlickRight] = 0.0;
+        dials[Dial::Ears] = -0.13;
+        let [left, right] = wait(&dials, 120);
+        assert!(right > 0.03 && left < -0.03);
     }
 }

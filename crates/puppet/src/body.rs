@@ -39,9 +39,10 @@ pub struct Builder<'a> {
 /// The rings of a strand of hair, as fractions of its length
 const BEND: f32 = 0.34;
 const END: f32 = 0.64;
-/// Where an ear bends, and the skin of a wing
+/// Where an ear bends, and the skin of a wing or a fin
 const EAR: f32 = 0.59;
 const SKIN: f32 = 0.55;
+const FIN: f32 = 0.62;
 
 impl<'a> Builder<'a> {
     /// Everything that isn't a face or an arm
@@ -200,67 +201,57 @@ impl<'a> Builder<'a> {
                 }
                 self.skeleton.name(&piece.id, bone, pivot, tip);
             }
-            Kind::Ear => {
-                let middle = pivot.towards(tip, EAR);
-                let side = Side::of(pivot.x - rig.body.chin.x).sign();
-                let follows = vec![Follow::turn(Dial::Ears, -0.34 * side)];
-                let ear = self.hang(
-                    &piece.id,
-                    (kind, feel),
-                    parent,
-                    (pivot, middle),
-                    follows,
-                    0.0,
-                );
-                let of_tip = Feel {
-                    stiffness: feel.tip,
-                    ..Feel::default()
-                };
-                let name = format!("{}Tip", piece.id);
-                self.hang(
-                    &name,
-                    (Hanging::Tip, of_tip),
-                    ear,
-                    (middle, tip),
-                    vec![],
-                    0.0,
-                );
-            }
-            Kind::Hinge => {
-                let side = Side::of(pivot.x - rig.body.chin.x).sign();
-                let follows = vec![Follow::turn(Dial::Ears, -0.19 * side)];
-                self.hang(&piece.id, (kind, feel), parent, (pivot, tip), follows, 0.0);
-            }
-            Kind::Wing => {
-                let middle = pivot.towards(tip, SKIN);
-                let wing = self.hang(
-                    &piece.id,
-                    (kind, feel),
-                    parent,
-                    (pivot, middle),
-                    vec![],
-                    0.0,
-                );
-                let name = format!("{}Tip", piece.id);
-                let skin = (Hanging::Skin, Feel::default());
-                self.hang(&name, skin, wing, (middle, tip), vec![], 0.0);
-            }
-            Kind::Tail => {
-                let links = [("", kind), ("Bend", Hanging::Swish), ("End", Hanging::Whip)];
-                let spine = spine(piece);
-                let mut above = parent;
-                for ((name, part), ends) in links.into_iter().zip(spine.windows(2)) {
-                    let name = format!("{}{name}", piece.id);
-                    above = self.hang(&name, (part, feel), above, (ends[0], ends[1]), vec![], 0.0);
-                }
-            }
-            Kind::Lock | Kind::Mane => self.strand(piece, parent),
+            Kind::Ear => self.flexible(piece, parent, EAR, Hanging::Tip),
+            Kind::Wing => self.flexible(piece, parent, SKIN, Hanging::Skin),
+            Kind::Fin => self.flexible(piece, parent, FIN, Hanging::Skin),
+            Kind::Tail => self.tail(piece, parent, Hanging::Whip),
+            Kind::Fluke => self.tail(piece, parent, Hanging::Paddle),
+            Kind::Lock | Kind::Mane | Kind::Pony => self.strand(piece, parent),
             Kind::Sleeve => self.sleeve(piece, parent),
             _ => {
                 self.hang(&piece.id, (kind, feel), parent, (pivot, tip), vec![], 0.0);
             }
         }
         self.bone(id)
+    }
+
+    /// Something that bends at some part of its length. Its root moves by
+    /// itself, and carries the lighter end along.
+    fn flexible(&mut self, piece: &Piece, parent: usize, bend: f32, end: Hanging) {
+        let middle = piece.pivot.towards(piece.tip, bend);
+        let root = (Hanging::Piece(piece.kind), piece.feel);
+        let ends = (piece.pivot, middle);
+        let root = self.hang(&piece.id, root, parent, ends, vec![], 0.0);
+        let feel = Feel {
+            stiffness: piece.feel.tip,
+            ..Feel::default()
+        };
+        let name = format!("{}Tip", piece.id);
+        self.hang(&name, (end, feel), root, (middle, piece.tip), vec![], 0.0);
+    }
+
+    fn tail(&mut self, piece: &Piece, parent: usize, end: Hanging) {
+        let Feel {
+            stiffness,
+            tip,
+            curl,
+            ..
+        } = piece.feel;
+        let soft = |factor, travel| Feel {
+            stiffness: factor * stiffness,
+            travel,
+            ..Feel::default()
+        };
+        let links = [
+            ("", Hanging::Piece(piece.kind), piece.feel),
+            ("Bend", Hanging::Swish, soft(1.0, curl.map(|curl| curl.0))),
+            ("End", end, soft(tip, curl.map(|curl| curl.1))),
+        ];
+        let mut above = parent;
+        for ((name, part, feel), ends) in links.into_iter().zip(spine(piece).windows(2)) {
+            let name = format!("{}{name}", piece.id);
+            above = self.hang(&name, (part, feel), above, (ends[0], ends[1]), vec![], 0.0);
+        }
     }
 
     /// Long hair goes with the head at its roots, lies on the shoulder, and
@@ -295,6 +286,10 @@ impl<'a> Builder<'a> {
             ),
             ("End", Hanging::End, lower, tip, -0.48 * rest, -0.48 * turn),
         ];
+        // Hair in front of a shoulder is carried along when that one goes up.
+        let used = (pivot.x - body.chin.x) * self.side > 0.0;
+        let shoulder = if used { Dial::Gather } else { Dial::Support };
+        let lies = piece.kind == Kind::Lock && lower.y > body.shoulder;
         let mut above = parent;
         for (name, part, from, to, level, turn) in links {
             let name = format!("{}{name}", piece.id);
@@ -302,7 +297,20 @@ impl<'a> Builder<'a> {
                 Follow::turn(Dial::Roll, level),
                 Follow::turn(Dial::TurnX, turn),
             ];
-            above = self.hang(&name, (part, piece.feel), above, (from, to), follows, level);
+            let mut feel = piece.feel;
+            if piece.kind == Kind::Pony && part != Hanging::Piece(Kind::Pony) {
+                // No shoulder holds it, so it is softer, and goes further.
+                feel.stiffness *= 0.78;
+                feel.travel
+                    .get_or_insert(if part == Hanging::End { 0.103 } else { 0.077 });
+            }
+            above = self.hang(&name, (part, feel), above, (from, to), follows, level);
+            if part == Hanging::Bend
+                && lies
+                && let Some(hang) = &mut self.skeleton.bones[above].hang
+            {
+                hang.lie_on(shoulder);
+            }
         }
     }
 
@@ -360,7 +368,7 @@ impl<'a> Builder<'a> {
                     vec![(head, 1.0 - down), (bone, down)]
                 })
             }
-            Kind::Lock | Kind::Mane => {
+            Kind::Lock | Kind::Mane | Kind::Pony => {
                 let chain = self.chain(piece)?;
                 part(5, 24).bound(|point| chain.at(point.y).to_vec())
             }
@@ -381,7 +389,7 @@ impl<'a> Builder<'a> {
                     binding
                 })
             }
-            Kind::Tail => {
+            Kind::Tail | Kind::Fluke => {
                 let bones = self.links(piece)?;
                 let spine = spine(piece);
                 part(18, 18).bound(|point| {
@@ -398,7 +406,6 @@ impl<'a> Builder<'a> {
                 })
             }
             Kind::Ear
-            | Kind::Hinge
             | Kind::Fin
             | Kind::Wing
             | Kind::Tuft
