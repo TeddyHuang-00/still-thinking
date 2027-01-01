@@ -1,6 +1,5 @@
 <script lang="ts">
   import { accentOf, type PageId } from '../engine/games'
-  import { appearance } from '../themes/appearance.svelte'
   import type { PageLink } from '../themes/types'
   import Drain from './Drain.svelte'
   import Icon from './Icon.svelte'
@@ -21,8 +20,9 @@
 <nav
   aria-label={label}
   class={{ many: pages.length > 5 }}
+  style:--tabs={pages.length}
   in:arrive={{ from: 1 }}
-  {@attach mindNames([appearance.theme!.id, ...pages.map(({ name }) => name)])}
+  {@attach mindNames}
 >
   {#each pages as { id, name, hint, surge } (id)}
     <button
@@ -169,6 +169,8 @@
       position: fixed;
       z-index: 2;
       inset: auto 0 0;
+      overflow-x: auto;
+      scrollbar-width: none;
       gap: 0;
       padding-bottom: env(safe-area-inset-bottom, 0px);
       border-top: var(--frame-width) solid var(--text);
@@ -177,7 +179,8 @@
 
     button {
       flex: 1;
-      min-height: 3.25rem;
+      min-width: 44px;
+      min-height: max(3.25rem, 44px);
       padding-inline: 0.1rem;
       border-top: 4px solid transparent;
       border-bottom: 0;
@@ -201,13 +204,18 @@
       translate: -50% 0;
       font-size: 0.72rem;
       line-height: 1;
+      pointer-events: none;
       white-space: nowrap;
       opacity: 0;
     }
 
     .many button {
-      min-width: 0;
       padding: 0.45rem min(0.1rem, 0.5vw - 0.1rem);
+    }
+
+    .many button:not([aria-current]) .name {
+      width: 1px;
+      overflow: hidden;
     }
 
     .many [aria-current] {

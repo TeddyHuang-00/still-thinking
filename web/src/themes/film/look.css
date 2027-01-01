@@ -314,8 +314,8 @@
     & nav::before {
       position: absolute;
       top: 0.25rem;
-      right: 0;
       left: 0;
+      width: max(100%, calc(var(--tabs) * 44px));
       height: 0.6rem;
       background: var(--hole);
       mask: url('./materials/hole.svg') 0 0 / 18px 100% repeat-x;

@@ -16,6 +16,7 @@
   import Drain from '../../ui/Drain.svelte'
   import Icon from '../../ui/Icon.svelte'
   import { pageIcons } from '../../ui/icons'
+  import { revealTab } from '../../ui/tight'
   import Title from '../../ui/Title.svelte'
   import { appearance } from '../appearance.svelte'
   import type { FrameProps, PageLink } from '../types'
@@ -165,7 +166,11 @@
   {/if}
 
   {#if playing && (sides || pages.length > 1)}
-    <nav aria-label={text.pages} class={{ several: pages.length > 2, many: pages.length > 6 }}>
+    <nav
+      {@attach revealTab}
+      aria-label={text.pages}
+      class={{ several: pages.length > 2, many: pages.length > 6 }}
+    >
       {#each pages as { id, name, hint, surge } (id)}
         <button
           type="button"
@@ -443,14 +448,12 @@
      feet and goes on as the line below the others. */
   nav [aria-current] {
     z-index: 1;
-    margin-inline: -7px;
-    padding-inline: calc(0.7rem + 7px);
     color: var(--text);
 
     &::before {
       position: absolute;
       z-index: -1;
-      inset: 0 7px -1px;
+      inset: 0 0 -1px;
       border: 1px solid var(--line);
       border-bottom: 0;
       border-radius: 7px 7px 0 0;
@@ -463,7 +466,8 @@
     position: absolute;
     z-index: -1;
     bottom: -1px;
-    left: 0;
+    left: -7px;
+    pointer-events: none;
     width: 8px;
     height: 8px;
     border: solid var(--line);
@@ -475,7 +479,7 @@
   }
 
   .foot.end {
-    right: 0;
+    right: -7px;
     left: auto;
     transform: scaleX(-1);
   }
@@ -502,16 +506,22 @@
     }
   }
 
+  @media (max-width: 71.99rem) {
+    nav {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    nav button {
+      min-width: 44px;
+      height: max(44px, 2.6rem);
+    }
+    nav [aria-current] {
+      flex-shrink: 0;
+    }
+  }
+
   /* The heading right below says it as well. */
   @container (max-width: 30rem) {
-    .many button {
-      min-width: 0;
-    }
-
-    .many [aria-current] {
-      padding-inline: calc(0.3rem + 7px);
-    }
-
     .many [aria-current] .name {
       position: absolute;
       width: 1px;
@@ -959,7 +969,6 @@
     }
 
     nav [aria-current] {
-      padding-inline: calc(12 * var(--px) + 7px);
       border-radius: 0;
     }
 

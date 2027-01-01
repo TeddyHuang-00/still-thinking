@@ -72,7 +72,7 @@
     <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
     <Title />
     {#if playing && pages.length > 1}
-      <nav aria-label={text.pages} {@attach mindNames(pages.map(({ name }) => name))}>
+      <nav aria-label={text.pages} {@attach mindNames}>
         {#each pages as { id, name, hint, surge } (id)}
           <button
             type="button"
@@ -632,13 +632,19 @@
       opacity: 0;
     }
 
+    nav {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
     [aria-current] {
       flex-grow: 3;
+      flex-shrink: 0;
     }
 
     nav button {
-      min-width: 0;
-      height: 2.5rem;
+      min-width: 44px;
+      height: max(44px, 2.5rem);
       padding-inline: 0.2rem;
     }
 

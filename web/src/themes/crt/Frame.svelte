@@ -65,11 +65,7 @@
       <Console {pages} {page} {onturn} {tools}>
         {#snippet mark(place)}<span class="mark">{last(place).toUpperCase()}&gt;</span>{/snippet}
       </Console>
-      <nav
-        aria-label={text.pages}
-        class={{ many: pages.length > 4 }}
-        {@attach mindNames(pages.map(({ name }) => name))}
-      >
+      <nav aria-label={text.pages} class={{ many: pages.length > 4 }} {@attach mindNames}>
         <button type="button" class="help" onclick={() => shell.run('help')}>
           <i>1</i><span>{say.helpKey}</span>
         </button>
@@ -457,7 +453,14 @@
     }
 
     /* Whoever has no such keys can still reach what is behind them. */
+    nav button {
+      min-height: 44px;
+      min-width: 44px;
+    }
+
     nav button > span:not(.surge) {
+      display: grid;
+      place-items: center;
       padding-block: 0.4rem;
       text-align: center;
     }
