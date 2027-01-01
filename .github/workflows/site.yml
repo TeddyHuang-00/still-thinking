@@ -27,7 +27,7 @@ jobs:
       # Some of the options in rustfmt.toml are only in nightly.
       - uses: dtolnay/rust-toolchain@v1
         with:
-          toolchain: nightly-2026-12-24
+          toolchain: nightly-2027-01-01
           components: rustfmt
       - run: cargo fmt --all --check
 
