@@ -224,7 +224,9 @@
     "hand": 1.48,
     "sleeve": 1.21,
     "cuff": 148,
-    "edges": [0.0781, 0.8828],
+    "flare": 1,
+    "slack": 0.124,
+    "edges": [0.1302, 0.8464],
     "hands": {
       "palm": {
         "fingers": [
@@ -255,30 +257,23 @@
           [31, 156]
         ]
       },
-      "point": {
-        "fingers": [[[27.4, -89.3], [35.4, -164.8], -0.087]],
-        "inside": true
-      },
-      "fist": {
-        "fingers": [],
-        "lean": 0.12,
-        "inside": true
-      }
+      "point": { "fingers": [[[27.4, -89.3], [35.4, -164.8], -0.087]], "inside": true },
+      "fist": { "fingers": [], "lean": 0.12, "inside": true }
     },
     "drop": 62,
     "rest": [
       {
-        "upper": [12, 2],
-        "lower": [20, 10],
-        "hand": [21, 0.54],
+        "upper": [8, -2],
+        "lower": [-49, 26],
+        "hand": [-54, 0.7],
         "hem": 111,
         "sleeve": [1, 0.93],
         "cloth": [1, 1]
       },
       {
-        "upper": [13, 1],
-        "lower": [18, 9],
-        "hand": [18, 0.62],
+        "upper": [9, -4],
+        "lower": [-42, 27],
+        "hand": [-54, 0.66],
         "hem": 66,
         "sleeve": [0.76, 0.68],
         "cloth": [1, 1]

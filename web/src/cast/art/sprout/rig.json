@@ -29,7 +29,7 @@
     },
     {
       "id": "pony",
-      "kind": "mane",
+      "kind": "pony",
       "on": "head",
       "at": [590, 72.5],
       "pivot": [673, 164],
@@ -200,7 +200,9 @@
     "hand": 1.36,
     "sleeve": 1.09,
     "cuff": 90,
-    "edges": [0.1172, 0.8854],
+    "flare": 1,
+    "slack": 0.094,
+    "edges": [0.099, 0.9115],
     "cheek": true,
     "hands": {
       "palm": {
@@ -223,30 +225,23 @@
           [[24.3, -62.4], [53, -101.1], -0.0945]
         ]
       },
-      "point": {
-        "fingers": [[[27.9, -86.1], [36.2, -160.3], -0.087]],
-        "inside": true
-      },
-      "fist": {
-        "fingers": [],
-        "lean": 0.12,
-        "inside": true
-      }
+      "point": { "fingers": [[[27.9, -86.1], [36.2, -160.3], -0.087]], "inside": true },
+      "fist": { "fingers": [], "lean": 0.12, "inside": true }
     },
     "drop": 28,
     "rest": [
       {
-        "upper": [17, -5],
-        "lower": [21, 8],
-        "hand": [13, 0.78],
+        "upper": [13, -5],
+        "lower": [4, 17],
+        "hand": [1, 0.83],
         "hem": 94,
         "sleeve": [1, 0.81],
         "cloth": [1.25, 0.94]
       },
       {
-        "upper": [14, -4],
-        "lower": [26, 10],
-        "hand": [18, 0.86],
+        "upper": [11, -4],
+        "lower": [14, 13],
+        "hand": [9, 0.72],
         "hem": 87,
         "sleeve": [1, 0.76],
         "cloth": [1.25, 0.94]

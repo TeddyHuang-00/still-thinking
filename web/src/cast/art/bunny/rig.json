@@ -13,7 +13,7 @@
   "pieces": [
     {
       "id": "back1",
-      "kind": "mane",
+      "kind": "pony",
       "on": "head",
       "at": [472, 237.5],
       "pivot": [705, 450],
@@ -21,7 +21,7 @@
     },
     {
       "id": "back0",
-      "kind": "mane",
+      "kind": "pony",
       "on": "head",
       "at": [-48, 249],
       "pivot": [216, 450],
@@ -294,10 +294,7 @@
         [551, 163],
         [644, 243]
       ],
-      "feel": {
-        "stiffness": 1.42,
-        "travel": 0.108
-      }
+      "feel": { "stiffness": 1.42, "travel": 0.108 }
     },
     {
       "id": "ear0",
@@ -310,10 +307,7 @@
         [388, 158],
         [298, 229]
       ],
-      "feel": {
-        "stiffness": 1.42,
-        "travel": 0.108
-      }
+      "feel": { "stiffness": 1.42, "travel": 0.108 }
     },
     {
       "id": "ornament",
@@ -369,7 +363,9 @@
     "hand": 1.39,
     "sleeve": 1.22,
     "cuff": 116,
-    "edges": [0.0443, 0.8932],
+    "flare": 1,
+    "slack": 0.112,
+    "edges": [0.0573, 0.8932],
     "hands": {
       "palm": {
         "fingers": [
@@ -391,35 +387,28 @@
           [[32, -65.5], [51.1, -105.5], -0.0578]
         ]
       },
-      "point": {
-        "fingers": [[[27.9, -86.1], [36.2, -160.3], -0.087]],
-        "inside": true
-      },
-      "fist": {
-        "fingers": [],
-        "lean": 0.12,
-        "inside": true
-      }
+      "point": { "fingers": [[[27.9, -86.1], [36.2, -160.3], -0.087]], "inside": true },
+      "fist": { "fingers": [], "lean": 0.12, "inside": true }
     },
     "drop": 48,
     "rest": [
       {
-        "upper": [14, -3],
-        "lower": [25, 8],
-        "hand": [8, 0.9],
+        "upper": [12, -2],
+        "lower": [5, 18],
+        "hand": [2, 0.81],
         "hem": 82,
         "sleeve": [1, 1.02],
         "cloth": [1, 1],
-        "joint": "under"
+        "joint": "over"
       },
       {
-        "upper": [16, -2],
-        "lower": [23, 9],
-        "hand": [6, 0.82],
+        "upper": [14, -4],
+        "lower": [12, 14],
+        "hand": [6, 0.87],
         "hem": 82,
         "sleeve": [1, 1.03],
         "cloth": [1, 1],
-        "joint": "under"
+        "joint": "over"
       }
     ]
   }
