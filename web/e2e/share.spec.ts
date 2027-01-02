@@ -8,7 +8,9 @@ import {
   loadSave,
   open,
   openMenu,
+  pack,
   pass,
+  sample,
   still,
   tabsOf,
   test,
@@ -75,6 +77,28 @@ test('one win gets a singular share message', async ({ page }) => {
     .nth(1)
     .getAttribute('href')
   expect(new URL(reddit!).searchParams.get('title')).toBe('1 win and my AI is still thinking.')
+})
+
+test('a long Russian score leaves the gutter clear beside the share board', async ({ page }) => {
+  const save = sample('-new')
+  save.game.records.edition.solved[0] = 1_234_567_890
+  save.game.records.edition.open = 98_765_123
+  save.game.records.longest_streak = 123_456_789
+  await open(page, '/ru/?theme=book', { save: pack(save) })
+  await page.getByRole('button', { name: 'Меню', exact: true }).click()
+  await page.getByRole('button', { name: 'Об игре', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Сохранить картинку' })).toBeEnabled()
+  const link = page.getByRole('link', { name: 'Поделиться через Telegram' })
+  expect(decodeURIComponent((await link.getAttribute('href'))!)).toContain('1,23\u00a0млрд побед')
+  const gap = await page
+    .getByRole('dialog')
+    .locator('canvas[width="1200"]')
+    .evaluate((canvas: HTMLCanvasElement) => {
+      // The board starts at 702. The same 72 px of paper separates it from the type as at its right.
+      const pixels = canvas.getContext('2d')!.getImageData(632, 40, 68, 540)
+      return new Set(new Uint32Array(pixels.data.buffer)).size
+    })
+  expect(gap).toBe(1)
 })
 
 test('a share card is encoded once while agents keep playing', async ({ page }) => {

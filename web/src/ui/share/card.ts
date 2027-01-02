@@ -72,18 +72,30 @@ async function paint(canvas: HTMLCanvasElement, facts: Facts, theme: Theme, sign
   ])
   if (signal.aborted || !art) return null
 
-  const write = (words: string, x: number, y: number, font: string, colour: string) => {
-    pen.font = font
-    pen.fillStyle = colour
-    pen.fillText(words, x, y)
-    return pen.measureText(words).width
-  }
+  const room = WIDTH - 3 * MARGIN - BOARD
 
-  /** As large as it can be without getting wider than its room. */
-  const fitted = (words: string, size: number, room: number, font: string) => {
-    pen.font = `${size}px ${font}`
-    return Math.min(size, (size * room) / pen.measureText(words).width)
-  }
+  /** Measure the actual weight, including any overhang. Pixel fonts may snap
+   * to a whole glyph width, so check again after reducing the size. */
+  const writer =
+    (family: string, weight: number, colour: string) =>
+    (line: string, x: number, y: number, size: number, limit = room) => {
+      const measure = () => {
+        pen.font = `${weight} ${size}px ${family}`
+        const { width, actualBoundingBoxRight } = pen.measureText(line)
+        return Math.max(width, actualBoundingBoxRight || 0)
+      }
+      let width = measure()
+      while (width > limit && size > 1) {
+        size = Math.max(1, Math.min(size - 1, Math.floor((size * limit) / width)))
+        width = measure()
+      }
+      pen.fillStyle = colour
+      pen.fillText(line, x, y)
+      return x + width
+    }
+  const title = writer(display, 900, text)
+  const number = writer(display, 700, text)
+  const label = writer(body, 600, soft)
 
   pen.textBaseline = 'alphabetic'
   pen.fillStyle = background
@@ -95,7 +107,8 @@ async function paint(canvas: HTMLCanvasElement, facts: Facts, theme: Theme, sign
   pen.stroke()
 
   // The title, with its three dots
-  const end = MARGIN + write(facts.title, MARGIN, 136, `900 62px ${display}`, text)
+  const dots = 14 + 2 * 20 + 11
+  const end = title(facts.title, MARGIN, 136, 62, room - dots)
   for (const [at, alpha] of [0.35, 0.65, 1].entries()) {
     pen.globalAlpha = alpha
     pen.fillStyle = text
@@ -103,24 +116,20 @@ async function paint(canvas: HTMLCanvasElement, facts: Facts, theme: Theme, sign
   }
   pen.globalAlpha = 1
 
-  const room = WIDTH - 3 * MARGIN - BOARD
   const [first, ...others] = facts.numbers
   if (first) {
-    const size = fitted(first[0], 150, room, display)
-    write(first[0], MARGIN - 4, 318, `700 ${size}px ${display}`, text)
-    write(first[1], MARGIN, 372, `600 36px ${body}`, soft)
+    number(first[0], MARGIN - 4, 318, 150)
+    label(first[1], MARGIN, 372, 36)
+  } else {
+    facts.slogan.forEach((line, at) => label(line, MARGIN, 250 + at * 52, 36))
   }
-  if (!first) {
-    facts.slogan.forEach((line, at) => {
-      write(line, MARGIN, 250 + at * 52, `600 ${fitted(line, 36, room, body)}px ${body}`, soft)
-    })
-  }
-  others.forEach(([number, about], at) => {
+  others.forEach(([value, about], at) => {
     const x = MARGIN + (at * room) / 2
-    write(number, x, 462, `700 ${fitted(number, 46, room / 2 - 24, display)}px ${display}`, text)
-    write(about, x, 501, `600 ${fitted(about, 29, room / 2 - 24, body)}px ${body}`, soft)
+    const column = room / 2 - 24
+    number(value, x, 462, 46, column)
+    label(about, x, 501, 29, column)
   })
-  write(facts.address, MARGIN, 562, `600 ${fitted(facts.address, 28, room, body)}px ${body}`, soft)
+  label(facts.address, MARGIN, 562, 28)
 
   // Use the same artwork as the small boards on the desk, including the current film frame.
   const board = document.createElement('canvas')
