@@ -407,25 +407,16 @@
   }
 
   footer {
+    --dock-edge: color-mix(in srgb, var(--tint) 10%, var(--background));
+
     grid-row: 5;
     position: sticky;
     z-index: 2;
     bottom: var(--bar-inset, 0);
     padding: 0 0.6rem 0.6rem;
-  }
-
-  /* The page ends here, not in the gap below the bar. */
-  footer::before {
-    position: absolute;
-    z-index: -1;
-    inset: auto 0 calc(-1 * env(safe-area-inset-bottom, 0px));
-    height: calc(2.6rem + env(safe-area-inset-bottom, 0px));
-    background: linear-gradient(
-      transparent,
-      color-mix(in srgb, var(--tint) 10%, var(--background)) 80%
-    );
-    pointer-events: none;
-    content: '';
+    background: linear-gradient(to top, var(--dock-edge) 0.52rem, transparent 2.6rem);
+    /* Cover rounding at the bottom edge and the phone's safe area. */
+    box-shadow: 0 calc(1px + env(safe-area-inset-bottom, 0px)) var(--dock-edge);
   }
 
   .dock {
