@@ -90,6 +90,12 @@
 </Dialog>
 
 <style>
+  /* The player can pick a file with a very long name. */
+  p,
+  .sides {
+    overflow-wrap: anywhere;
+  }
+
   .sides {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));

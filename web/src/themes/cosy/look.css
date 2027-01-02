@@ -590,10 +590,6 @@
     background: var(--sheet);
   }
 
-  & .tabs {
-    flex-wrap: wrap;
-  }
-
   & .tabs button {
     min-height: 2.5rem;
     border: 0;

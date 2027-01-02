@@ -308,15 +308,15 @@ export const withoutWebGL = (page: Page) =>
   })
 
 /** Hands out files of the browser itself, since nobody is there to pick one. */
-export const withFiles = (page: Page) =>
-  page.addInitScript(() => {
+export const withFiles = (page: Page, name = 'mine.txt') =>
+  page.addInitScript((name) => {
     const pick = async () =>
-      (await navigator.storage.getDirectory()).getFileHandle('mine.txt', { create: true })
+      (await navigator.storage.getDirectory()).getFileHandle(name, { create: true })
     Object.assign(window, {
       showSaveFilePicker: pick,
       showOpenFilePicker: async () => [await pick()],
     })
-  })
+  }, name)
 
 /** Opens a part of the menu, since it opens where it was left. */
 export async function openMenu(page: Page, tab: Tab) {

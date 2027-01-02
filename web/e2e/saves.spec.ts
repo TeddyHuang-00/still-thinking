@@ -344,21 +344,48 @@ test('the game runs without a safe connection', async ({ page, baseURL, browserN
 })
 
 test.describe('a copy in a file', () => {
-  const inFile = (page: Page, text?: string) =>
-    page.evaluate(async (text) => {
-      const folder = await navigator.storage.getDirectory()
-      const file = await folder.getFileHandle('mine.txt', { create: true })
-      if (text !== undefined) {
-        const writable = await file.createWritable()
-        await writable.write(text)
-        await writable.close()
-      }
-      return (await file.getFile()).text()
-    }, text)
+  const inFile = (page: Page, text?: string, name = 'mine.txt') =>
+    page.evaluate(
+      async ({ text, name }) => {
+        const folder = await navigator.storage.getDirectory()
+        const file = await folder.getFileHandle(name, { create: true })
+        if (text !== undefined) {
+          const writable = await file.createWritable()
+          await writable.write(text)
+          await writable.close()
+        }
+        return (await file.getFile()).text()
+      },
+      { text, name },
+    )
 
   /** Says so once the file is complete. Nobody can read it while it is being replaced. */
   const copied = (page: Page) =>
     page.getByRole('banner').getByRole('button', { name: /^Copied to mine\.txt at \d/ })
+
+  test('a long file name fits both the save menu and the comparison', async ({ page }) => {
+    const name = 'stillthinking'.repeat(10) + '.txt'
+    await page.setViewportSize({ width: 320, height: 568 })
+    await withFiles(page, name)
+    await open(page, '/', { save: almostSolved() })
+    await cell(page, 63).click()
+    await pass(page, 6)
+    await inFile(page, busyGame(), name)
+    await openMenu(page, 'Save')
+    await page.getByRole('button', { name: 'Use a file I have' }).click()
+    const menu = page.getByRole('dialog', { name: 'Menu' })
+    await expect(menu).toContainText(name)
+    const over = () =>
+      page
+        .locator('dialog[open]')
+        .last()
+        .evaluate((el) => el.scrollWidth - el.clientWidth)
+    expect.soft(await over()).toBe(0)
+    await menu.getByRole('button', { name: 'Close' }).click()
+    const preview = page.getByRole('dialog', { name: 'Which game goes on?' })
+    await expect(preview).toContainText(name)
+    expect(await over()).toBe(0)
+  })
 
   test('the game is copied, and still is after a reload', async ({ page }) => {
     await withFiles(page)

@@ -8,6 +8,7 @@ import {
   lateGames,
   loadSave,
   looks,
+  NOW,
   open,
   openMenu,
   pack,
@@ -174,6 +175,26 @@ test('the chosen look is remembered', async ({ page }) => {
   await openMenu(page, 'Look')
   await expect(page.getByRole('radio', { name: 'Screen' })).toBeChecked()
 })
+
+for (const [path, menu, save] of [
+  ['/ja/?theme=crt', 'メニュー', 'セーブ'],
+  ['/de/?theme=editor', 'Menü', 'Spielstand'],
+] as const) {
+  test(`the manual backup menu fits on a small phone, ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.addInitScript((now) => {
+      Reflect.deleteProperty(window, 'showSaveFilePicker')
+      localStorage.setItem('still-thinking:downloads', JSON.stringify([String(now)]))
+    }, NOW)
+    await open(page, path)
+    await page.getByRole('button', { name: menu, exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: menu })
+    await dialog.getByRole('group', { name: menu }).getByRole('button', { name: save }).click()
+    await expect(dialog.locator('.file [role="status"]')).toBeVisible()
+    await still(page)
+    expect(await dialog.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0)
+  })
+}
 
 test('the first Russian lesson fits inside the dialog on a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })

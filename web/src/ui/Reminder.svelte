@@ -157,6 +157,7 @@
     border-radius: var(--radius);
     background: var(--background);
     line-height: 1.35;
+    overflow-wrap: anywhere;
   }
 
   /* The buttons have a row of their own there. */

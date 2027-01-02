@@ -27,6 +27,7 @@
 <style>
   .tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.25rem;
   }
 
@@ -63,7 +64,7 @@
     background: var(--danger);
   }
 
-  /* All of them fit beside each other on a phone. */
+  /* Keep a single row where the tab names fit. */
   @media (max-width: 30rem) {
     .tabs {
       gap: 0;
