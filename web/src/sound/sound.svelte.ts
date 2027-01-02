@@ -4,6 +4,7 @@
  */
 import { engine } from '../engine/client.svelte'
 import { local } from '../preferences'
+import { isSparing } from '../sparing'
 import type { Band } from './band'
 import type { Effect } from './effects'
 import type { Scene } from './music'
@@ -75,8 +76,10 @@ class Sound {
     }
     addEventListener('click', (event) => this.#click(event))
     document.addEventListener('visibilitychange', () => this.#rouse())
-    // The first touch should be heard as well, without holding up the page.
-    if (!this.muted) setTimeout(() => fetchBand().catch(() => {}), FETCH_AFTER_MS)
+    // Warm up for the first touch only if the connection can spare it.
+    setTimeout(() => {
+      if (!this.muted && !this.#fetching && !isSparing()) void fetchBand().catch(() => {})
+    }, FETCH_AFTER_MS)
     engine.onact.push(() => (this.#movedAt = performance.now()))
     engine.onchange.add((before, after) => {
       if (this.#heeded) this.#band?.hear(before, after, performance.now() - this.#movedAt)
