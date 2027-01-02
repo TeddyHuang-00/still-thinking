@@ -68,6 +68,24 @@ test('news of a game are for those who have come to it', async ({ page }) => {
   }
 })
 
+test('version 8 tells a returning player only about Russian and key bindings', async ({ page }) => {
+  await open(page)
+  await loadSave(page, old(7, '-guests'))
+  await reload(page)
+  const dialog = news(page)
+  await expect(dialog).toContainText('1 of 2')
+  await expect(dialog.getByRole('heading', { name: 'Now in Russian' })).toBeVisible()
+  await expect(dialog).toContainText('Русский')
+  await dialog.getByRole('button', { name: 'Next' }).click()
+  await expect(dialog).toContainText('2 of 2')
+  await expect(dialog.getByRole('heading', { name: 'Your keys, your call' })).toBeVisible()
+  await expect(dialog).toContainText('Menu → Keys')
+  await expect(dialog).toContainText('Vim')
+  await dialog.getByRole('button', { name: 'Let’s play' }).click()
+  await reload(page)
+  await expect(news(page)).toBeHidden()
+})
+
 test('somebody new has nothing to catch up with', async ({ page }) => {
   await open(page)
   await page.locator('[data-cell="0"]').click()
