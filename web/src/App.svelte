@@ -240,6 +240,16 @@
   /** Whether there have been news. Their place stays, so that the last ones can leave. */
   let announced = $state(false)
   let newsLater = $state(false)
+
+  /** Keep the same dismissible loading window until both the stories and progress arrive. */
+  async function changes(since: number) {
+    const [[{ default: WhatsNew }, published], records] = await Promise.all([
+      windows.changes(since),
+      engine.snapshot(),
+    ])
+    return { WhatsNew, published, records }
+  }
+
   $effect(() => {
     if (news.waiting.length > 0) announced = true
   })
@@ -359,9 +369,9 @@
       {/snippet}
     </Load>
   {:else if dialog === 'changes'}
-    <Load load={() => windows.changes(0)} onclose={() => (dialog = undefined)}>
-      {#snippet children([{ default: WhatsNew }, published])}
-        <WhatsNew {published} list onclose={() => (dialog = undefined)} />
+    <Load load={() => changes(0)} onclose={() => (dialog = undefined)}>
+      {#snippet children({ WhatsNew, published, records })}
+        <WhatsNew {published} {records} list onclose={() => (dialog = undefined)} />
       {/snippet}
     </Load>
   {:else if dialog === 'records' && engine.feats}
@@ -391,9 +401,9 @@
     </Load>
   {:else if phase.name === 'playing' && engine.view && !newsLater && engine.view.news < latest}
     {const since = $derived(engine.view.news)}
-    <Load load={() => windows.changes(since)} onclose={() => (newsLater = true)}>
-      {#snippet children([{ default: WhatsNew }, published])}
-        <WhatsNew {published} onclose={() => engine.act({ read: latest })} />
+    <Load load={() => changes(since)} onclose={() => (newsLater = true)}>
+      {#snippet children({ WhatsNew, published, records })}
+        <WhatsNew {published} {records} onclose={() => engine.act({ read: latest })} />
       {/snippet}
     </Load>
   {/if}

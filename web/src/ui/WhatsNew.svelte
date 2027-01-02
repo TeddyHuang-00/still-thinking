@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
-  import { engine } from '../engine/client.svelte'
+  import { onMount, untrack } from 'svelte'
+  import type { RecordsView } from '../engine/protocol'
   import { toldTo, type News } from '../releases/news'
   import { menuWords } from '../text/menu'
   import { day } from '../text/format'
@@ -17,29 +17,20 @@
   /** Whatever came after some version, one by one or as one long list. */
   let {
     published,
+    records,
     list = false,
     onclose,
-  }: { published: News[]; list?: boolean; onclose: () => void } = $props()
+  }: { published: News[]; records?: RecordsView; list?: boolean; onclose: () => void } = $props()
 
   const words = $derived(menuWords.news)
 
-  // Decided once, or pages would come and go while they are read.
-  let news = $state.raw<News[]>()
+  // Freeze the list while it is open. Without a readable game, show only public news.
+  const news = untrack(() => toldTo(records ? reached(records) : new Set(), published))
+  const items = news.flatMap(({ name, items }) => items.map((item) => ({ name, ...item })))
   onMount(() => {
-    let active = true
-    engine.snapshot().then((records) => {
-      if (!active || !records) return
-      news = toldTo(reached(records), published)
-      if (news.length === 0) onclose()
-    })
-    return () => {
-      active = false
-    }
+    if (items.length === 0) onclose()
   })
 
-  const items = $derived(
-    news?.flatMap(({ name, items }) => items.map((item) => ({ name, ...item }))) ?? [],
-  )
   let at = $state(0)
 
   /** What to go back to after trying another theme. */
@@ -58,7 +49,7 @@
   </Button>
 {/snippet}
 
-{#if news && items.length > 0}
+{#if items.length > 0}
   <Dialog heading={words.heading} {onclose} long={list} size={list ? 'wide' : 'usual'}>
     {#snippet children(close)}
       {#if list}

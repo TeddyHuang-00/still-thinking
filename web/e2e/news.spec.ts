@@ -118,6 +118,41 @@ test('the menu tells which version this is', async ({ page }) => {
   )
 })
 
+test('news can be dismissed while the engine checks which stories to show', async ({ page }) => {
+  await open(page)
+  await openMenu(page, 'About')
+  // Let the share card request its own snapshot before holding the news.
+  await expect(page.getByRole('heading', { name: 'Share' })).toBeVisible()
+  const hold = await page.evaluateHandle(() => {
+    const requested = Promise.withResolvers<void>()
+    const ready = Promise.withResolvers<void>()
+    const send = Worker.prototype.postMessage
+    Worker.prototype.postMessage = function (
+      message,
+      options?: StructuredSerializeOptions | Transferable[],
+    ) {
+      const post = () =>
+        send.call(this, message, Array.isArray(options) ? { transfer: options } : options)
+      if (message.type !== 'snapshot') return post()
+      Worker.prototype.postMessage = send
+      requested.resolve()
+      void ready.promise.then(post)
+    }
+    return { requested: requested.promise, release: ready.resolve }
+  })
+  await page.getByRole('button', { name: 'See what’s new' }).click()
+  await hold.evaluate(({ requested }) => requested)
+  await still(page)
+  await expect(page.getByRole('dialog', { name: 'Thinking…' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await hold.evaluate(({ release }) => release())
+  await still(page)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await openMenu(page, 'About')
+  await page.getByRole('button', { name: 'See what’s new' }).click()
+  await expect(news(page)).toBeVisible()
+})
+
 test('the news can be read again', async ({ page }) => {
   await open(page)
   await openMenu(page, 'About')

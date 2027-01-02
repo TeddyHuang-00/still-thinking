@@ -283,6 +283,22 @@ test('a damaged save is reported and left alone until the player decides', async
   await expect(cell(page, 0)).toBeVisible()
 })
 
+test('public news stays available when the game cannot read its save', async ({ page }) => {
+  await open(page)
+  await stored(page, 'damaged')
+  await page.reload()
+  const problem = page.getByRole('heading', { name: 'Your save couldn’t be opened' })
+  await expect(problem).toBeVisible()
+  await openMenu(page, 'About')
+  await page.getByRole('button', { name: 'See what’s new' }).click()
+  const news = page.getByRole('dialog', { name: 'What’s new' })
+  await expect(news).toContainText('Now in Russian')
+  await expect(news).not.toContainText('A new game: Password')
+  await news.getByRole('button', { name: 'Close' }).click()
+  await expect(problem).toBeVisible()
+  expect(await stored(page)).toBe('damaged')
+})
+
 test('the game goes on saving after the browser has cut the connection', async ({
   page,
   browserName,
