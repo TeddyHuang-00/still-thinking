@@ -21,24 +21,39 @@ pub fn fewest_moves(disks: u8, pegs: u8, near: bool) -> u32 {
     if near {
         return fewest_near(disks, pegs);
     }
-    if disks == 0 {
-        return 0;
-    }
-    let whole = (1 << disks) - 1;
     if pegs < 4 {
-        return whole;
+        return (1 << disks) - 1;
     }
-    let plain = |disks, pegs| fewest_moves(disks, pegs, false);
-    let split = |upper: u8| 2 * plain(upper, 4) + plain(disks - upper, 3);
-    (1..disks).map(split).fold(whole, u32::min)
+    FOUR[usize::from(disks)]
 }
+
+// Compile the same split used by carry() once for each legal height.
+// The game also looks up the target on every tick of a hand-played tower.
+const FOUR: [u32; TALLEST as usize + 1] = {
+    let mut moves = [0; TALLEST as usize + 1];
+    let mut height = 1;
+    while height < moves.len() {
+        let mut best = (1 << height) - 1;
+        let mut upper = 1;
+        while upper < height {
+            let split = 2 * moves[upper] + (1 << (height - upper)) - 1;
+            if split < best {
+                best = split;
+            }
+            upper += 1;
+        }
+        moves[height] = best;
+        height += 1;
+    }
+    moves
+};
 
 /// The same if disks only move to a peg next to theirs: `3^disks − 1` with
 /// three pegs. With four there is no known formula, so these were found by
 /// trying every move.
 fn fewest_near(disks: u8, pegs: u8) -> u32 {
-    const FOUR: [u32; SEARCHABLE + 1] = [0, 3, 10, 19, 34, 57, 88, 123, 176];
-    let four = FOUR.get(usize::from(disks)).filter(|_| pegs > 3);
+    const NEAR: [u32; SEARCHABLE + 1] = [0, 3, 10, 19, 34, 57, 88, 123, 176];
+    let four = NEAR.get(usize::from(disks)).filter(|_| pegs > 3);
     four.copied().unwrap_or_else(|| 3_u32.pow(disks.into()) - 1)
 }
 
@@ -88,7 +103,7 @@ fn carry(disks: u8, from: u8, to: u8, spare: &[u8], plan: &mut Vec<Carry>) {
 
 /// Every position of this many disks on four pegs can still be searched
 /// quickly.
-const SEARCHABLE: usize = 8;
+pub(super) const SEARCHABLE: usize = 8;
 const PEGS: usize = 4;
 
 /// The next move that brings every disk to the last peg, from any position. The
@@ -112,16 +127,72 @@ pub fn next(at: &[u8], pegs: u8, near: bool) -> Option<Carry> {
     for disk in (0..at.len()).rev() {
         let from = at[disk];
         if from != target {
-            let to = match near {
-                true if from < target => from + 1,
-                true => from - 1,
-                false => target,
-            };
+            let (to, aside) = route(from, target, pegs, near)?;
             step = Some(Carry { from, to });
-            target = (0..pegs).rev().find(|&peg| peg != from && peg != to)?;
+            target = aside;
         }
     }
     step
+}
+
+/// Where to take the next disk and where its smaller neighbours must wait.
+fn route(from: u8, target: u8, pegs: u8, near: bool) -> Option<(u8, u8)> {
+    let to = match near {
+        true if from < target => from + 1,
+        true => from - 1,
+        false => target,
+    };
+    let aside = (0..pegs).rev().find(|&peg| peg != from && peg != to)?;
+    Some((to, aside))
+}
+
+/// Follow `next()` on a large tower, jumping over complete stacks.
+pub(super) fn advance(at: &mut [u8], pegs: u8, near: bool, steps: u32) -> u32 {
+    fn move_to(at: &mut [u8], goal: u8, pegs: u8, near: bool, left: &mut u32) {
+        let Some((largest, smaller)) = at.split_last_mut() else {
+            return;
+        };
+        let from = *largest;
+        if *left == 0 {
+            return;
+        }
+        // With four neighbouring pegs the helper parks smaller disks on
+        // the highest spare peg. Once clear of peg zero it uses three pegs.
+        if (!near || pegs == 3 || (from > 0 && goal > 0)) && smaller.iter().all(|&peg| peg == from)
+        {
+            if from == goal {
+                return;
+            }
+            let n = smaller.len() as u32 + 1;
+            let cost = if near {
+                u32::from(from.abs_diff(goal)) * ((3_u32.pow(n) - 1) / 2)
+            } else {
+                (1 << n) - 1
+            };
+            if cost <= *left {
+                *left -= cost;
+                at.fill(goal);
+                return;
+            }
+        }
+        while *largest != goal {
+            let Some((to, aside)) = route(*largest, goal, pegs, near) else {
+                return;
+            };
+            move_to(smaller, aside, pegs, near, left);
+            if *left == 0 {
+                return;
+            }
+            *largest = to;
+            *left -= 1;
+        }
+        move_to(smaller, goal, pegs, near, left);
+    }
+
+    debug_assert!(at.len() > SEARCHABLE);
+    let mut left = steps;
+    move_to(at, pegs - 1, pegs, near, &mut left);
+    steps - left
 }
 
 /// The quickest move with four pegs, found by looking at what is left after
@@ -231,6 +302,28 @@ mod tests {
             assert!(finish(at(), pegs, false) < 1 << disks);
             if pegs == 3 {
                 assert!(finish(at(), pegs, true) < 3_u32.pow(disks as u32));
+            }
+        }
+    }
+
+    #[test]
+    fn skipping_stacks_matches_each_guided_move_from_arbitrary_positions() {
+        let mut rng = crate::rng::Rng::new(11);
+        for pegs in [3, 4] {
+            for near in [true, false] {
+                for n in SEARCHABLE + 1..=usize::from(TALLEST) {
+                    for step_limit in [1, 50, 1_000, 20_000] {
+                        let mut at: Vec<_> = (0..n).map(|_| rng.below(pegs.into()) as u8).collect();
+                        let mut jump = at.clone();
+                        let skipped = advance(&mut jump, pegs, near, step_limit);
+                        for _ in 0..skipped {
+                            let Carry { from, to } = next(&at, pegs, near).unwrap();
+                            *at.iter_mut().find(|peg| **peg == from).unwrap() = to;
+                        }
+                        assert_eq!(jump, at, "{n} disks, {pegs} pegs, near {near}");
+                        assert!(skipped == step_limit || next(&at, pegs, near).is_none());
+                    }
+                }
             }
         }
     }

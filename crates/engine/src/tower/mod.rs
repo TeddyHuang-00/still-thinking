@@ -142,13 +142,17 @@ impl Tower {
                     .find(|&step| self.allows(step, false));
             }
         }
+        plan::next(&self.positions(), self.pegs.len() as u8, self.near)
+    }
+
+    fn positions(&self) -> Vec<u8> {
         let mut at = vec![0; usize::from(self.shape().blocks())];
         for (peg, disks) in self.pegs.iter().enumerate() {
             for &disk in disks {
                 at[usize::from(self.block(disk))] = peg as u8;
             }
         }
-        plan::next(&at, self.pegs.len() as u8, self.near)
+        at
     }
 
     /// Whether so many moves are enough to finish the tower.
@@ -251,6 +255,8 @@ const FLAWLESS_STEP: f64 = 0.25;
 const MOST_FLAWLESS: u32 = 8;
 /// Older moves than this can't be taken back.
 const MEMORY: usize = 100;
+/// How far `done()` looks ahead for the end of a tower.
+const FURTHEST: u32 = 30;
 
 impl Desk {
     pub fn new(shape: Shape) -> Self {
@@ -300,12 +306,45 @@ impl Desk {
     /// How far the tower is, from 0 to 1, unless it is done. The last fifth
     /// only begins once it is in sight, however many moves there were.
     pub fn done(&self) -> Option<f64> {
-        /// Looking ahead takes time.
-        const FURTHEST: u32 = 30;
         let fewest = self.tower.fewest_moves();
         let share = f64::from(self.tower.moves) / f64::from(fewest);
         let near = || self.tower.is_within((fewest / 5).clamp(1, FURTHEST));
         (!self.tower.is_done()).then(|| if near() { 0.9 } else { share.min(0.79) })
+    }
+
+    /// A twisted 16-disk tower can take over 43 million moves. Skip
+    /// directly to the last part of Head Start, then play out enough moves
+    /// normally to leave exactly the same undo history and stopping point.
+    pub(crate) fn head_start(&mut self, fraction: f64) {
+        let tower = &mut self.tower;
+        let shape = tower.shape();
+        if usize::from(shape.blocks()) <= plan::SEARCHABLE
+            || tower.pegs.iter().any(|peg| !is_stacked(peg))
+        {
+            return;
+        }
+        let goal = (f64::from(shape.fewest_moves()) * fraction).ceil() as u32;
+        let wanted = goal.saturating_sub(tower.moves);
+        let tail = MEMORY as u32 + FURTHEST;
+        if wanted <= tail {
+            return;
+        }
+        let mut at = tower.positions();
+        let possible = plan::advance(&mut at.clone(), shape.pegs, shape.near, wanted);
+        if possible <= tail {
+            return;
+        }
+        let skipped = plan::advance(&mut at, shape.pegs, shape.near, possible - tail);
+        for peg in &mut tower.pegs {
+            peg.clear();
+        }
+        for disk in (1..=tower.disks).rev() {
+            let peg = at[usize::from(tower.block(disk))];
+            tower.pegs[usize::from(peg)].push(disk);
+        }
+        tower.moves += skipped;
+        self.past.clear();
+        self.solo = false;
     }
 
     /// The best next move, as the player sees it.
@@ -528,6 +567,47 @@ mod tests {
 
     const fn step(from: u8, to: u8) -> Carry {
         Carry { from, to }
+    }
+
+    #[test]
+    fn a_head_start_matches_replay_including_undo_history() {
+        fn finish_start(desk: &mut Desk) {
+            while desk.done().is_some_and(|part| part < 0.6) {
+                desk.carry(desk.tower.next().unwrap(), false).unwrap();
+            }
+        }
+        for pegs in [3, 4] {
+            for near in [true, false] {
+                let mut replay = Desk::new(Shape {
+                    near,
+                    ..shape(9, pegs, 1)
+                });
+                for _ in 0..17 {
+                    replay.carry(replay.tower.next().unwrap(), false).unwrap();
+                }
+                let mut fast = replay.clone();
+                fast.head_start(0.6);
+                finish_start(&mut fast);
+                finish_start(&mut replay);
+                assert_eq!(fast, replay);
+                assert!(fast.is_valid());
+            }
+            let mut desk = Desk::new(Shape {
+                near: true,
+                ..shape(16, pegs, 1)
+            });
+            desk.solo = true;
+            desk.head_start(0.6);
+            assert!(!desk.solo);
+            assert_eq!(desk.tower.moves, 25_828_032 - MEMORY as u32 - FURTHEST);
+            finish_start(&mut desk);
+            assert_eq!(desk.tower.moves, 25_828_032);
+            assert!(desk.is_valid());
+            for _ in 0..MEMORY {
+                desk.undo().unwrap();
+            }
+            assert_eq!(desk.undo(), Err(MoveError::NotNow));
+        }
     }
 
     #[test]

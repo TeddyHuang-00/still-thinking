@@ -435,6 +435,9 @@ impl Game {
             if self.done(game).is_none() {
                 self.start_over(game);
             }
+            if game == GameId::Tower && self.owned.is_open(game) {
+                self.tower.head_start(HEAD_START);
+            }
             while self.done(game).is_some_and(|done| done < HEAD_START) {
                 if !self.solve_on(game) {
                     break;
