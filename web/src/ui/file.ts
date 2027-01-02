@@ -12,8 +12,11 @@ export const canLink = () =>
   typeof window.showOpenFilePicker === 'function'
 
 const downloads = remembered('downloads')
-/** When the last copy was downloaded, in milliseconds since 1970. */
-export const downloaded = () => Number(downloads.all().at(-1)) || undefined
+/** A damaged preference must not take the save menu down with the date formatter. */
+export function downloaded() {
+  const at = Number(downloads.all().at(-1))
+  return at > 0 && at <= Date.now() ? at : undefined
+}
 
 /** Only an accepted choice should dismiss the backup offer. */
 type Outcome = 'accepted' | 'cancelled' | 'failed'

@@ -151,6 +151,18 @@ test('a bad save is refused and the game is kept', async ({ page }) => {
   expect(await board(page)).toEqual(before)
 })
 
+test('a damaged download date cannot lock the player out of manual backups', async ({ page }) => {
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(window, 'showSaveFilePicker')
+    localStorage.setItem('still-thinking:downloads', '["1e50"]')
+  })
+  await open(page)
+  await openMenu(page, 'Save')
+  await expect(page.getByRole('button', { name: 'Download a copy' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Open a copy…' })).toBeVisible()
+  await expect(page.locator('dialog .file [role="status"]')).toHaveCount(0)
+})
+
 test('an unlinked file can be downloaded, reviewed and restored in a different browser', async ({
   page,
   stranger,
