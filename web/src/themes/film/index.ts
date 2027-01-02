@@ -149,7 +149,7 @@ const film: Theme = {
     ko: { family: "'Still Thinking Nanum Pen'", files: [nanumPen] },
   },
   files: (option) => [edge, bold, date, pen, grain, ...roll(String(option('style')))],
-  miniatures: () => import('./miniatures').then(({ develop }) => develop()),
+  miniatures: (only) => import('./miniatures').then(({ develop }) => develop(only)),
 }
 
 export default film

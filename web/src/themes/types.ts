@@ -47,8 +47,8 @@ export interface Theme {
   letters?: Partial<Record<Language, Letters>>
   /** Everything heavy that is to be there before the page changes. */
   files: (option: (id: string) => Value) => string[]
-  /** The boards of the bots, which not everybody gets to see. */
-  miniatures: () => Promise<{ miniatures: Miniatures }>
+  /** Small boards for agents and sharing. A single snapshot needs only its own artwork. */
+  miniatures: (only?: number) => Promise<{ miniatures: Miniatures }>
 }
 
 export interface Letters {

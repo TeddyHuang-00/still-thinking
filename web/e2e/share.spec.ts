@@ -97,6 +97,55 @@ test('a share card is encoded once while agents keep playing', async ({ page }) 
   expect(await card.getAttribute('data-encodes')).toBe('1')
 })
 
+test('the share picture keeps the CRT checkerboard on covered squares', async ({ page }) => {
+  await open(page, '/?theme=crt')
+  await openMenu(page, 'About')
+  await expect(menu(page).getByRole('button', { name: 'Save picture' })).toBeEnabled()
+  // An unopened row alternates lit and unlit pixels many times within each square.
+  const changes = await menu(page)
+    .locator('canvas[width="1200"]')
+    .evaluate((canvas: HTMLCanvasElement) => {
+      const { data } = canvas.getContext('2d')!.getImageData(740, 330, 350, 1)
+      const row = new Uint32Array(data.buffer)
+      return row.filter((value, i) => i > 0 && value !== row[i - 1]).length
+    })
+  expect(changes).toBeGreaterThan(55)
+})
+
+test('the share picture keeps the sprouts on garden squares', async ({ page }) => {
+  await open(page, '/?theme=garden')
+  await openMenu(page, 'About')
+  await expect(menu(page).getByRole('button', { name: 'Save picture' })).toBeEnabled()
+  const sprouts = await menu(page)
+    .locator('canvas[width="1200"]')
+    .evaluate((canvas: HTMLCanvasElement) => {
+      const colour = getComputedStyle(canvas).getPropertyValue('--sprout').trim()
+      const ref = document.createElement('canvas').getContext('2d')!
+      ref.fillStyle = colour
+      ref.fillRect(0, 0, 1, 1)
+      const pixel = new Uint32Array(ref.getImageData(0, 0, 1, 1).data.buffer)[0]
+      const { data } = canvas.getContext('2d')!.getImageData(715, 115, 400, 400)
+      return new Uint32Array(data.buffer).filter((value) => value === pixel).length
+    })
+  expect(sprouts).toBeGreaterThan(64)
+})
+
+test('missing board art leaves working share links', async ({ page }) => {
+  const art = /\/assets\/miniatures-[^/]+\.js$/
+  await page.route(art, () => {})
+  const waiting = page.waitForRequest(art)
+  await open(page)
+  await openMenu(page, 'About')
+  await waiting
+  const save = menu(page).getByRole('button', { name: 'Save picture' })
+  await expect(save).toBeDisabled()
+  await expect(menu(page).getByRole('button', { name: 'Copy link' })).toBeEnabled()
+  // Advance the clock without waiting for the deliberately stalled request.
+  await page.evaluate(() => window.pass(16_000))
+  await expect(save).toBeHidden()
+  await expect(menu(page).getByRole('link', { name: /^Share on/ })).toHaveCount(8)
+})
+
 test('a stalled font cannot block a share card', async ({ page }) => {
   await open(page)
   await page.evaluate(() => {

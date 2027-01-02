@@ -2,6 +2,7 @@
   import { getAbortSignal, onMount, untrack } from 'svelte'
   import type { RecordsView } from '../../engine/protocol'
   import { engine } from '../../engine/client.svelte'
+  import { sight } from '../../games/mines/sight.svelte'
   import { text } from '../../text'
   import { album } from '../../text/album'
   import { count, duration } from '../../text/format'
@@ -24,6 +25,7 @@
 
   // The link and the picture describe the same moment, even if agents keep working.
   const board = untrack(() => engine.mines)
+  const turned = untrack(() => sight.turned)
   let records = $state.raw<RecordsView>()
   const solved = $derived(records?.all.solved.reduce((sum, n) => sum + n, 0) ?? 0)
   const message = $derived(words.message(solved))
@@ -48,15 +50,16 @@
             ],
       address: url.replace('https://', ''),
       board,
+      turned,
     }
   })
 
   $effect(() => {
-    void appearance.palette
+    void appearance.signature
     if (!facts || !canvas) return
     picture = undefined
     const signal = getAbortSignal()
-    draw(canvas, facts, signal).then((blob) => {
+    draw(canvas, facts, appearance.theme!, signal).then((blob) => {
       if (signal.aborted) return
       if (blob) picture = new File([blob], 'still-thinking.png', { type: 'image/png' })
       else unavailable = true

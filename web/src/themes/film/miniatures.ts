@@ -6,9 +6,10 @@ import { PHOTOS, roll } from './photos'
 const shadow = 'rgb(0 0 0 / 45%)'
 
 /** Pictures as a canvas can draw them. One that is missing leaves its frame dark. */
-async function pictures(film: string) {
+async function pictures(film: string, only?: number) {
   return Promise.all(
-    roll(film).map(async (source) => {
+    roll(film).map(async (source, at) => {
+      if (only !== undefined && only % PHOTOS !== at) return
       const image = new Image()
       image.src = source
       return image.decode().then(
@@ -24,8 +25,8 @@ const wax = (pen: Pen, path: string, width: number) =>
   pen.line(path, 'var(--wax)', width, { cap: 'round' })
 
 /** Frames on a film, each taken somewhere else. */
-export async function develop(): Promise<{ miniatures: Miniatures }> {
-  const images = await pictures(String(appearance.option('style')))
+export async function develop(only?: number): Promise<{ miniatures: Miniatures }> {
+  const images = await pictures(String(appearance.option('style')), only)
 
   /** One of the pictures, cut to the shape of a board. */
   function show(pen: Pen, look: number, columns: number, rows: number, veil = 0) {

@@ -1,9 +1,18 @@
 import { expect, test } from 'vitest'
 import type { View } from '../engine/protocol'
+import { picture } from './mines/picture'
 import { pictures } from './pictures'
 
 /** Only what a picture is made of. */
 const view = (parts: Record<string, unknown>) => parts as unknown as View
+
+test('a sideways share keeps every Minesweeper cell where the player saw it', () => {
+  const board = { width: 2, cells: '0F1.2X' }
+  expect(picture(board, true)).toEqual({
+    columns: 3,
+    keys: Array.from('012F.X', (cell) => cell.charCodeAt(0)),
+  })
+})
 
 test('the player’s boards are drawn like those of agents', () => {
   const { mines, merge, tower, sudoku, nonogram, pipes, arrows } = pictures
