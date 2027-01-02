@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte'
   import { engine } from '../../engine/client.svelte'
   import { games, guests, isGame } from '../../engine/games'
   import { text } from '../../text'
@@ -36,15 +37,21 @@
 
   /** Where the board is within its figure, for what is written around it. */
   function measured(figure: HTMLElement) {
+    if (game !== 'mines' && game !== 'snake') return
     const board = figure.querySelector('.grid, .court')
     if (!board) return
-    const observer = new ResizeObserver(() => {
-      const [outer, inner] = [figure, board].map((element) => element.getBoundingClientRect())
-      figure.style.setProperty('--board-left', `${inner!.left - outer!.left}px`)
-      figure.style.setProperty('--board-top', `${inner!.top - outer!.top}px`)
-      figure.style.setProperty('--board-width', `${inner!.width}px`)
-      figure.style.setProperty('--board-height', `${inner!.height}px`)
-    })
+    const align = () => {
+      if (!board.isConnected) return
+      const outer = figure.getBoundingClientRect()
+      const inner = board.getBoundingClientRect()
+      figure.style.setProperty('--board-left', `${inner.left - outer.left}px`)
+      figure.style.setProperty('--board-top', `${inner.top - outer.top}px`)
+      figure.style.setProperty('--board-width', `${inner.width}px`)
+      figure.style.setProperty('--board-height', `${inner.height}px`)
+    }
+    // Place the scale and axes after the board fits, before the first paint.
+    tick().then(align)
+    const observer = new ResizeObserver(align)
     observer.observe(figure)
     observer.observe(board)
     return () => observer.disconnect()

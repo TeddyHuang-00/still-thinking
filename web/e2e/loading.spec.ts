@@ -294,6 +294,7 @@ async function trickle(page: Page) {
 for (const [look, width, selector] of [
   ['novel', 1440, '[data-cell="0"]'],
   ['terminal', 390, '.rulers i.row'],
+  ['research', 1440, '.board.mines .bar'],
 ] as const) {
   test(`the first Minesweeper layout already fits its column, ${look}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
