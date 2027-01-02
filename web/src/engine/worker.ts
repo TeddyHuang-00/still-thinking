@@ -188,7 +188,7 @@ async function look(save: string): Promise<Progress> {
   }
 }
 
-function watchFile(storage: Storage, signal: AbortSignal) {
+function watchFile(storage: Storage, signal: AbortSignal, recover: boolean) {
   copy = new Copy(
     storage,
     {
@@ -211,7 +211,7 @@ function watchFile(storage: Storage, signal: AbortSignal) {
     signal,
   )
   copiedAt = Date.now()
-  copy.open()
+  copy.open(recover)
 }
 
 /** Opens the storage and reads the save. Phones may need more than one try. */
@@ -269,7 +269,7 @@ async function open(session: AbortController) {
     owner = session
     use(next)
   }
-  if (storage) watchFile(storage, signal)
+  if (storage) watchFile(storage, signal, text === undefined)
 }
 
 function claim(options: LockOptions) {

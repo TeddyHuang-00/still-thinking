@@ -45,11 +45,11 @@ export class Copy {
   }
 
   /** Finds the file of last time. */
-  open = () =>
+  open = (recover = false) =>
     this.#after(async () => {
       this.#handle = await this.#storage.read('file')
       this.#written = (await this.#storage.read('written')) ?? []
-      await this.#visit()
+      await this.#visit(recover)
     })
 
   /** Begins with a file that the player has picked, or has allowed again. */
@@ -61,7 +61,7 @@ export class Copy {
       if (!known && (this.#handle || this.#written.length)) await this.#forget(true)
       this.#other = undefined
       this.#handle = handle
-      const problem = await this.#meet().catch((): 'unusable' => 'unusable')
+      const problem = await this.#meet(!known).catch((): 'unusable' => 'unusable')
       if (known || !problem) return this.#storage.keep('file', handle)
       // Never touches a file that is something else.
       this.#handle = undefined
@@ -133,10 +133,10 @@ export class Copy {
     return this.#busy
   }
 
-  async #visit() {
+  async #visit(recover = false) {
     const handle = this.#handle
     if (!handle) return
-    if (await isAllowed(handle)) await this.#meet()
+    if (await isAllowed(handle)) await this.#meet(recover)
     else this.#owner.tell({ is: 'asleep', file: handle.name, handle })
   }
 
@@ -146,15 +146,16 @@ export class Copy {
   }
 
   /** Compares the file with the game, and writes only if nobody could lose anything. */
-  async #meet(): Promise<SaveProblem | undefined> {
+  async #meet(recover = false): Promise<SaveProblem | undefined> {
     const handle = this.#handle!
     const save = this.#owner.save()
     const found = await this.#read()
     if (found === '') return this.#write(found)
     if (save !== undefined && this.#written.includes(found)) return this.#write(found)
+    let other: string
     let there: Progress
     try {
-      const other = await unpack(found)
+      other = await unpack(found)
       if (other === save) return this.#write(found)
       there = await this.#owner.look(other)
     } catch (error) {
@@ -163,9 +164,11 @@ export class Copy {
       return problem
     }
     const here = this.#owner.progress()
-    // Nobody misses a game that hasn't begun.
-    if (!here || (here.moves === 0 && there.moves > 0)) {
-      await this.#owner.use(await unpack(found))
+    // A fresh board may yield to a chosen file or its own backup. After an
+    // import even a board with zero moves belongs to the player's choice.
+    const resume = recover || this.#written.length > 0
+    if (!here || (resume && here.moves === 0 && there.moves > 0)) {
+      await this.#owner.use(other)
       return this.#write(found)
     }
     this.#other = found

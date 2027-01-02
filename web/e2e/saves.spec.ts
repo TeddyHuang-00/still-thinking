@@ -348,22 +348,30 @@ test.describe('a copy in a file', () => {
     await expect(page.getByText('3 solved')).toBeVisible()
   })
 
-  test('an undecided import preserves both games through a reload', async ({ page }) => {
-    await withFiles(page)
-    await open(page, '/', { save: almostSolved(), copied: true })
-    await expect(copied(page)).toBeVisible()
-    const original = await inFile(page)
-    await paste(page, busyGame())
-    await page.getByRole('button', { name: 'Replace my game with this' }).click()
-    const dialog = page.getByRole('dialog', { name: 'Which game goes on?' })
-    await expect(dialog.getByRole('region', { name: 'In the file' })).toContainText('Version 1')
-    await dialog.getByRole('button', { name: 'Close' }).click()
-    await reload(page)
-    await calm(page)
-    expect((await inFile(page)) === original).toBe(true)
-    await expect(dialog.getByRole('region', { name: 'In this browser' })).toContainText('Version 5')
-    await expect(dialog.getByRole('region', { name: 'In the file' })).toContainText('Version 1')
-  })
+  for (const [linked, imported, fileVersion, importedVersion] of [
+    [almostSolved, busyGame, 1, 5],
+    [busyGame, () => pack(sample('-new')), 5, 1],
+  ] as const) {
+    test(`an undecided import preserves both games through a reload from Version ${fileVersion}`, async ({
+      page,
+    }) => {
+      await withFiles(page)
+      await open(page, '/', { save: linked(), copied: true })
+      await expect(copied(page)).toBeVisible()
+      const original = await inFile(page)
+      await paste(page, imported())
+      await page.getByRole('button', { name: 'Replace my game with this' }).click()
+      const dialog = page.getByRole('dialog', { name: 'Which game goes on?' })
+      const file = dialog.getByRole('region', { name: 'In the file' })
+      const browser = dialog.getByRole('region', { name: 'In this browser' })
+      await expect(file).toContainText(`Version ${fileVersion}`)
+      await dialog.getByRole('button', { name: 'Close' }).click()
+      await reload(page)
+      await expect(browser).toContainText(`Version ${importedVersion}`)
+      await expect(file).toContainText(`Version ${fileVersion}`)
+      expect((await inFile(page)) === original).toBe(true)
+    })
+  }
 
   test('everybody can see how the copy is doing', async ({ page }) => {
     await withFiles(page)

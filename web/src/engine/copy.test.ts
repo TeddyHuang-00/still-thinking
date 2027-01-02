@@ -208,6 +208,20 @@ test('resetting the game leaves the old file even on an immediate reload', async
   expect(here).toBe(game(0))
 })
 
+test('choosing an unplayed save still counts as choosing a different game', async () => {
+  const file = new File()
+  const copy = browser()
+  await copy.link(handle(file))
+  await copy.replace('import', () => (here = game(0)))
+  await copy.refresh()
+  expect(here).toBe(game(0))
+  expect(last()).toMatchObject({ is: 'differs' })
+  await browser().open()
+  expect(here).toBe(game(0))
+  expect(await unpack(file.text)).toBe(game(5))
+  expect(last()).toMatchObject({ is: 'differs', here: { moves: 0 }, there: { moves: 5 } })
+})
+
 test('a pending write finishes with the old game before the new one can replace it', async () => {
   const file = new File()
   const copy = browser()
