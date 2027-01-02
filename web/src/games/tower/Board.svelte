@@ -104,6 +104,8 @@
 <style>
   .tower {
     --tall: clamp(15rem, 100dvh - var(--around-board, 12rem), 24rem);
+    /* Leave room above lifted disks for the guide arrows. */
+    --lift: calc(var(--tall) - 2 * var(--frame-width) - 0.75rem - 1.9rem);
     --disk-height: min(2.4rem, (var(--tall) - 4.5rem) / var(--disks));
 
     position: relative;
@@ -190,7 +192,9 @@
   .hint {
     position: absolute;
     top: 0.15rem;
-    right: 0.35rem;
+    /* Keep the arrow close to its peg without lining up the two stems. */
+    left: calc(50% + min(15%, 1rem));
+    translate: -50% 0;
     color: var(--accent);
     font-size: 1.5rem;
     font-weight: 900;

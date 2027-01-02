@@ -31,7 +31,7 @@
   const across = (peg: number) => `${peg * 100}%`
   const at = (level: number) => `translateY(calc(${level} * var(--disk-height) * -1))`
   const held = (above: number) =>
-    `translateY(calc((var(--tall) - var(--disk-height) * ${1 + above} - 1.6rem) * -1))`
+    `translateY(calc((var(--lift) - var(--disk-height) * ${1 + above}) * -1))`
 
   /** Only when it was finished just now, and not whenever the page is opened. */
   let cheers = $state(false)

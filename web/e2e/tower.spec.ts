@@ -114,6 +114,42 @@ test('a disk is never put on a smaller one', async ({ page }) => {
   await expect(peg(page, spare)).toHaveAttribute('aria-pressed', 'false')
 })
 
+test('each Hanoi guide arrow sits just beside its peg, clear of a lifted disk', async ({
+  page,
+}) => {
+  await open(page, '/?theme=toybox', { save: busyGame() })
+  await go(page, 'Hanoi')
+  await page.getByRole('button', { name: 'New tower' }).click()
+  const arrows = page.locator('[data-peg] .hint')
+  await expect(arrows).toHaveCount(2)
+  for (const width of [2176, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    await still(page)
+    for (const arrow of await arrows.all()) {
+      const { offset, column } = await arrow.evaluate((arrow) => {
+        const box = arrow.getBoundingClientRect()
+        const peg = arrow.parentElement!.getBoundingClientRect()
+        return {
+          offset: box.left + box.width / 2 - (peg.left + peg.width / 2),
+          column: peg.width,
+        }
+      })
+      expect(offset).toBeGreaterThan(4)
+      expect(offset).toBeLessThan(column / 5)
+    }
+    const lift = arrows.filter({ hasText: '↑' })
+    await lift.click()
+    await still(page)
+    await expect(page.locator('.disk.up').first()).toBeVisible()
+    const top = await page
+      .locator('.disk.up')
+      .evaluateAll((disks) => Math.min(...disks.map((disk) => disk.getBoundingClientRect().top)))
+    const arrow = (await lift.boundingBox())!
+    expect(top).toBeGreaterThan(arrow.y + arrow.height)
+    await page.keyboard.press('Escape')
+  }
+})
+
 test('a guide points at the best move, and moves can be taken back', async ({ page }) => {
   await openTower(page)
   const { from, to, spare } = await way(page)
