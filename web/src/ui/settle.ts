@@ -5,14 +5,20 @@
  */
 export function settle(element: HTMLElement) {
   let width = 0
-  const observer = new ResizeObserver(() => {
+  const observer = new ResizeObserver(([entry]) => {
+    const height = entry!.borderBoxSize[0]!.blockSize
+    // A hidden row can arrive before its layout. Don't force it into this resize cycle.
+    if (!height) return
     // Not its own, which may depend on the text.
     const now = element.parentElement?.clientWidth ?? 0
-    if (now !== width) {
-      width = now
+    // Preserve fractional line heights. Rounding up would resize the row again.
+    if (now !== width && element.style.minHeight) {
       element.style.minHeight = ''
+      element.style.minHeight = getComputedStyle(element).height
+    } else {
+      element.style.minHeight = `${height}px`
     }
-    element.style.minHeight = `${element.offsetHeight}px`
+    width = now
   })
   observer.observe(element)
   return () => observer.disconnect()
