@@ -16,6 +16,7 @@
   import HowTo from './HowTo.svelte'
   import { shortcut } from './keys'
   import { met } from './memory'
+  import NoHelp from './NoHelp.svelte'
   import Plug from './Plug.svelte'
   import Switch from './Switch.svelte'
   import Tip from './Tip.svelte'
@@ -119,11 +120,7 @@
 
 {#snippet aside()}
   <Tip {game} />
-  {#if hasAssistance(game)}
-    <Load load={panels.manual} reserve="5rem">
-      {#snippet children(NoHelp)}<NoHelp {game} />{/snippet}
-    </Load>
-  {/if}
+  {#if hasAssistance(game)}<NoHelp {game} />{/if}
   {#if !engine.noHelp(game) && engine.level(`${game}Helper`) > 0}
     <Switch
       label={text.helper}
