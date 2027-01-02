@@ -94,6 +94,8 @@
   }
 
   strong {
+    /* Both the amount and the rate can give up room before either is clipped. */
+    min-width: 0;
     font-size: 1.05rem;
     font-weight: 700;
   }
@@ -130,6 +132,7 @@
 
     dd {
       flex-direction: column;
+      align-items: stretch;
       gap: 0;
     }
 

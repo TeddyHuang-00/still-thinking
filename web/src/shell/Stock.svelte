@@ -3,21 +3,27 @@
   import { madeBy } from '../engine/games'
   import type { Stock } from '../engine/protocol'
   import { text } from '../text'
+  import { shapeOf, shrinkNames } from '../ui/shrink'
 
   /** Everything in stock on one line, or on as many as it takes. */
   let { known }: { known: (keyof Stock)[] } = $props()
 
   const stock = $derived(engine.view!.stock)
   const rates = $derived(engine.view!.rates)
+  const amounts = $derived(shapeOf(known.map((name) => text.amount(stock[name]))))
+  const income = $derived(shapeOf(known.map((name) => text.rate(rates[name]))))
 </script>
 
-<dl>
+<dl
+  {@attach shrinkNames([amounts], 'strong', 'strong span')}
+  {@attach shrinkNames([income], 'small', 'small span')}
+>
   {#each known as name (name)}
     <div style:--accent="var(--{madeBy[name]}-accent)">
       <dt>{text.stock[name]}</dt>
       <dd>
-        <strong data-stock={name}>{text.amount(stock[name])}</strong>
-        <small>{text.rate(rates[name])}</small>
+        <strong data-stock={name}><span>{text.amount(stock[name])}</span></strong>
+        <small><span>{text.rate(rates[name])}</span></small>
       </dd>
     </div>
   {/each}
@@ -47,7 +53,12 @@
     gap: 1ch;
   }
 
-  /* The longest amount fits, so that the rest of the line stays. */
+  /* The outer line stays the same height when a long value needs smaller type. */
+  span {
+    line-height: 0;
+  }
+
+  /* Reserve the usual width on wide screens. */
   strong {
     min-width: 7ch;
     font-weight: 700;
@@ -79,11 +90,16 @@
 
     dd {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 0;
     }
 
+    strong,
     small {
       min-width: 0;
+    }
+
+    small {
       min-height: 1.25em;
       font-size: 0.7rem;
     }
