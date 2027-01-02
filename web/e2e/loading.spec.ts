@@ -121,19 +121,20 @@ test('a game that didn’t arrive is fetched again when it is opened again', asy
 
 test('the last wish counts', async ({ page }) => {
   await open(page)
-  let arrive = () => {}
-  const arrived = new Promise<void>((resolve) => (arrive = resolve))
-  let held = 0
-  await page.route(/(wood|felt).*\.webp$/, async (route) => {
-    held++
-    await arrived
+  const held = Promise.withResolvers<void>()
+  const pictures = /(wood|felt).*\.webp$/
+  await page.route(pictures, async (route) => {
+    await held.promise
     await route.continue()
   })
-  await choose(page, 'Toy box')
-  await page.getByRole('radio', { name: 'Garden' }).check({ force: true })
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'garden')
-  expect(held, 'the first one is still on its way').toBeGreaterThan(0)
-  arrive()
+  try {
+    // A slow theme script can be superseded before it asks for any pictures.
+    await Promise.all([page.waitForRequest(pictures), choose(page, 'Toy box')])
+    await page.getByRole('radio', { name: 'Garden' }).check({ force: true })
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'garden')
+  } finally {
+    held.resolve()
+  }
   await calm(page)
   expect(await theme(page)).toBe('garden')
 })
