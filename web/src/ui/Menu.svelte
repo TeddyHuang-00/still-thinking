@@ -1,6 +1,5 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
-  import { accentOf, games, guests } from '../engine/games'
   import { text } from '../text'
   import { menuWords } from '../text/menu'
   import { latest, newest } from '../releases/news'
@@ -17,7 +16,7 @@
   // Has to be there before anything can fail to arrive.
   import './Fetching.svelte'
   import Load from './Load.svelte'
-  import { keysOf } from './keys'
+  import Bindings from './Bindings.svelte'
   import { menu, type MenuTab } from './menu.svelte'
   import { SOURCE, versionOf } from './report'
   import Notations from './Notations.svelte'
@@ -44,7 +43,7 @@
   const touch = matchMedia('(hover: none), (pointer: coarse)').matches
   const tabs = $derived.by((): Partial<Record<MenuTab, string>> => {
     const tabs: Partial<typeof words.tabs> = { ...words.tabs }
-    if (touch || engine.phase.name !== 'playing') delete tabs.keys
+    if ((touch && !menu.keyboard) || engine.phase.name !== 'playing') delete tabs.keys
     if (engine.phase.name !== 'playing') delete tabs.save
     return tabs
   })
@@ -60,7 +59,6 @@
     )
     return Object.fromEntries(known.map(([id]) => [id, appearance.names.palettes[id] ?? id]))
   })
-  const known = $derived([...games, ...guests].filter((game) => engine.isOpen(game)))
 
   /** Moving one of them while all is off brings back only that one. */
   function loud(change: { music?: number; effects?: number }) {
@@ -83,20 +81,6 @@
     appearance.choose(mode)
   }
 </script>
-
-{#snippet keys(name: string, rows: [string, string][], accent: string)}
-  <div class="keys" style:--accent={accent}>
-    <h3>{name}</h3>
-    <dl>
-      {#each rows as [press, does] (press)}
-        <div>
-          <dt><kbd>{press}</kbd></dt>
-          <dd>{does}</dd>
-        </div>
-      {/each}
-    </dl>
-  </div>
-{/snippet}
 
 <Dialog heading={text.menu.open} {onclose} size="wide" long steady clear={selected === 'look'}>
   {#snippet top()}
@@ -168,12 +152,7 @@
         </div>
       </div>
     {:else if selected === 'keys'}
-      <div class="lists">
-        {@render keys(words.anywhere, words.global, 'var(--text)')}
-        {#each known as game (game)}
-          {@render keys(text.games[game], keysOf(game), accentOf(game))}
-        {/each}
-      </div>
+      <Bindings />
     {:else if selected === 'save'}
       <Save
         ondone={close}
@@ -311,20 +290,6 @@
     border-top: var(--line-width) solid var(--line);
   }
 
-  .lists {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
-    gap: 1rem 1.5rem;
-  }
-
-  .keys {
-    display: grid;
-    align-content: start;
-    gap: 0.45rem;
-    padding-left: 0.7rem;
-    border-left: 4px solid var(--accent);
-  }
-
   .version {
     display: flex;
     flex-wrap: wrap;
@@ -350,27 +315,5 @@
   .source {
     display: inline-block;
     padding-block: 0.4rem;
-  }
-
-  h3 {
-    font: 700 1rem/1.2 var(--font-body);
-  }
-
-  dl {
-    display: grid;
-    grid-template-columns: minmax(4.6rem, max-content) 1fr;
-    gap: 0.3rem 0.5rem;
-  }
-
-  dl div {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    align-items: baseline;
-    line-height: 1.3;
-  }
-
-  dd {
-    color: var(--text-soft);
   }
 </style>

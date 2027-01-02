@@ -1,6 +1,17 @@
 import { describe, expect, test } from 'vitest'
 import { games, guests } from '../engine/games'
-import { assigned, conflict, controlsFor, decode, edit, lookup, vim, type Pairs } from './bindings'
+import {
+  assigned,
+  byId,
+  conflict,
+  controlsFor,
+  decode,
+  edit,
+  lookup,
+  swap,
+  vim,
+  type Pairs,
+} from './bindings'
 
 describe('keyboard layouts', () => {
   for (const game of [...games, ...guests]) {
@@ -48,6 +59,17 @@ describe('keyboard layouts', () => {
     expect(conflict(decode(both), 'mines.new', 'b')).toBeTruthy()
     expect(edit(first, 'mines.flag', 'f')).toEqual([])
     expect(lookup(decode(edit(first, 'mines.flag', '')), 'v', 'mines')).toBeUndefined()
+  })
+
+  test('the editor offers only swaps that are safe for both controls on all boards', () => {
+    const flag = byId('mines.flag')!
+    const swapNew = swap(new Map(), flag, byId('mines.new')!)
+    expect(lookup(decode(swapNew!), 'n', 'mines')).toBe('flag')
+    expect(lookup(decode(swapNew!), 'f', 'mines')).toBe('new')
+    // Other boards still need N, and Enter is reserved for focused controls.
+    expect(swap(new Map(), byId('help')!, byId('mines.new')!)).toBeUndefined()
+    expect(swap(new Map(), flag, byId('mines.play')!)).toBeUndefined()
+    expect(swap(decode(swapNew!), flag, byId('mines.new')!)).toEqual([])
   })
 
   test('swaps are checked as a whole and invalid imports fall back safely', () => {

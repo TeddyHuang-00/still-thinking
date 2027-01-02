@@ -13,7 +13,11 @@ export interface Slot {
   action: string
 }
 
-const slot = (id: string, initial: string, action = id): Slot => ({ id, initial, action })
+const slot = <Id extends string>(id: Id, initial: string, action: string = id) => ({
+  id,
+  initial,
+  action,
+})
 export const everywhere = [
   slot('help', '?'),
   slot('previous', '['),
@@ -154,6 +158,15 @@ export function edit(pairs: Pairs, id: string, key: string): Pairs {
   const next = pairs.filter(([name]) => name !== id)
   if (slots.get(id)?.initial !== key) next.push([id, key])
   return next
+}
+
+/** Offer swaps only when both shortcuts still work, including on locked boards. */
+export function swap(layout: Layout, first: Slot, second: Slot) {
+  const a = assigned(layout, first)
+  const b = assigned(layout, second)
+  if (!a || !b || !allowed(first, b) || !allowed(second, a)) return
+  const next = edit(edit([...layout], first.id, b), second.id, a)
+  if (decode(next).size === next.length) return next
 }
 
 /** An unknown command from another build shouldn't break a whole save. */

@@ -120,6 +120,18 @@ for (const interruption of ['new board', 'blur']) {
   })
 }
 
+test('a physical keyboard reveals Keys on a touch screen', async ({ page }) => {
+  await open(page)
+  await openMenu(page, 'Look')
+  const menu = page.getByRole('group', { name: 'Menu' })
+  const keys = menu.getByRole('button', { name: 'Keys' })
+  await expect(keys).toHaveCount(0)
+  await page.keyboard.press('Tab')
+  await keys.tap()
+  await page.getByRole('button', { name: 'Vim', exact: true }).tap()
+  await expect(page.locator('[data-binding="alt.left"]')).toHaveText('H')
+})
+
 test('a keyboard still works right after holding', async ({ page }) => {
   await open(page)
   await hold(page, 0)

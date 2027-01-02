@@ -1,5 +1,7 @@
 import { globSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
+import { games, guests } from '../engine/games'
+import { groups, groupSlots } from '../ui/bindings'
 import { sheets } from '../ui/sticker-sheets'
 import type { Text, Upgrades } from './en'
 import type { Album } from './en/album'
@@ -211,6 +213,29 @@ test.each(all)('plain words have none of the trade: %s', (language) => {
   )
   expect(left).toEqual([])
 })
+
+test.each(all)(
+  'the translated lessons match each editable key on every board in %s',
+  (language) => {
+    const { index, later } = words[language]
+    for (const game of [...games, ...guests]) {
+      const { keys } = game === 'mines' ? index.howTo.mines : later.howTo[game]
+      expect(keys, game).toHaveLength(groups[game].length)
+      for (const [at, group] of groups[game].entries()) {
+        const [key, does] = keys[at]!
+        expect(does, game).toBeTruthy()
+        if (group === 'digits') expect(key, game).toBe('digits')
+        else if (group === 'move') expect(key, game).toBe('←↑↓→')
+        else if (group === 'steer') expect(key, game).toBe('←↑↓→ / WASD')
+        else if (group === 'across') expect(key, game).toBe('←→')
+        else if (group === 'remove') expect(key.split(' / '), game).toHaveLength(2)
+        else if (group !== 'pause' && group !== 'play') {
+          expect(key.toLowerCase(), game).toBe(groupSlots(game, group)[0]!.initial)
+        }
+      }
+    }
+  },
+)
 
 test.each(all)('each sticker fits seven characters in %s', (language) => {
   for (const { face } of Object.values(words[language].album.stamps)) {

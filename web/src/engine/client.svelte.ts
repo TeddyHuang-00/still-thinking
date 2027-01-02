@@ -58,6 +58,10 @@ class EngineClient {
   power = $derived(this.view?.power)
   queue = $derived(this.view?.queue)
   controls = $derived(this.view?.controls)
+  /** Successive edits build on the latest layout, even when the worker is busy. */
+  #edits = 0
+  #layout = $state.raw<View['controls']['bindings']>()
+  bindings = $derived(this.#layout ?? this.controls?.bindings)
   feats = $derived(this.view?.feats)
   /** Whether there is anything to spend or to risk yet. */
   hasStarted = $derived.by(() => {
@@ -121,6 +125,12 @@ class EngineClient {
   }
 
   #track(action: Action, change: 1 | -1) {
+    if (typeof action === 'object' && 'bind' in action) {
+      this.#edits += change
+      if (change > 0) this.#layout = action.bind
+      else if (!this.#edits) this.#layout = undefined
+      return
+    }
     const game = playing(action)
     if (!game) return
     const before = untrack(() => this.#pending[game] ?? 0)
@@ -225,13 +235,19 @@ class EngineClient {
     this.#send({ type: 'settle', keep })
   }
 
+  #resetPending() {
+    this.#pending = {}
+    this.#edits = 0
+    this.#layout = undefined
+  }
+
   #receive(update: Update) {
     switch (update.type) {
       case 'refused':
         this.#track(update.action, -1)
         break
       case 'view': {
-        if (update.anew) this.#pending = {}
+        if (update.anew) this.#resetPending()
         if (update.played) this.#track(update.played, -1)
         // What hasn't changed stays the same object, so that nothing redraws for it.
         const view = { ...(update.anew ? {} : this.view), ...update.parts } as View
@@ -293,7 +309,7 @@ class EngineClient {
 
   #leave(phase: Phase) {
     this.#requests.abort()
-    this.#pending = {}
+    this.#resetPending()
     this.phase = phase
     this.view = undefined
     this.absence = undefined

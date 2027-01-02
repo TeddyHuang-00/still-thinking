@@ -23,7 +23,7 @@ let layout: Layout = new Map()
 
 /** The worker sends a fresh array only when a setting changes. */
 export function currentBindings() {
-  const pairs = engine.controls?.bindings
+  const pairs = engine.bindings
   if (previous !== pairs) {
     previous = pairs
     layout = decode(pairs ?? [])
@@ -67,15 +67,33 @@ export function presses(game: Play, group: Group, usual: string, map: Layout) {
     const count = digits(game)
     const used = slots.slice(0, count)
     if (game !== 'tower' && count > 1 && used.every((s) => !map.has(s.id))) return `1–${count}`
-    return used.map((s) => label(assigned(map, s)) || '–').join(' ')
+    return used
+      .map((s) => {
+        const shown = label(assigned(map, s))
+        return shown && map.has(s.id) ? `${s.action}=${shown}` : shown
+      })
+      .filter(Boolean)
+      .join(' ')
   }
   if (slots.every((s) => !map.has(s.id))) return usual
   if (group === 'move' || group === 'steer' || group === 'across') {
     const size = group === 'across' ? 2 : 4
     const sets: string[] = []
     for (let i = 0; i < slots.length; i += size) {
-      const keys = slots.slice(i, i + size).map((s) => label(assigned(map, s)))
-      if (keys.some(Boolean)) sets.push(keys.map((k) => k || '–').join(''))
+      const row = slots.slice(i, i + size)
+      const keys = row.map((s) => label(assigned(map, s)))
+      if (keys.every((k) => !k)) continue
+      if (row.every((s) => !map.has(s.id))) {
+        sets.push(i === 0 ? (size === 2 ? '←→' : '←↑↓→') : 'WASD')
+      } else if (keys.join('') === (size === 2 ? 'HL' : 'HJKL')) {
+        sets.push(keys.join(''))
+      } else {
+        sets.push(
+          row
+            .flatMap((s, at) => (keys[at] ? [`${label('arrow' + s.action)}=${keys[at]}`] : []))
+            .join(' '),
+        )
+      }
     }
     return sets.join(' / ')
   }
@@ -92,9 +110,13 @@ function goal(game: Play) {
   throw new Error(`No win threshold for ${game}`)
 }
 
+export function lessonFor(game: Play) {
+  return game === 'mines' ? text.howTo.mines : later.howTo[game]
+}
+
 /** How a game is played, including the controls of the board that's open. */
 export function howTo(game: Play) {
-  const lesson = game === 'mines' ? text.howTo.mines : later.howTo[game]
+  const lesson = lessonFor(game)
   const map = currentBindings()
   const keys = lesson.keys.flatMap(([key, does], i): [string, string][] => {
     const shown = presses(game, groups[game][i]!, key, map)
@@ -103,16 +125,6 @@ export function howTo(game: Play) {
   const [first, second, last] = lesson.cards
   const cards = [first, second, typeof last === 'string' ? last : last(goal(game))]
   return { ...lesson, cards, keys }
-}
-
-/** Every key that does something in a game, and what that is. */
-export function keysOf(game: Play): [press: string, does: string][] {
-  const tools = toolsOf(game).flatMap((upgrade): [string, string][] => {
-    const { name } = upgrades[upgrade]
-    const key = keyOf(game, upgrade)
-    return key ? [[key, name]] : []
-  })
-  return [...howTo(game).keys, ...tools]
 }
 
 /** Keep Latin shortcuts layout-aware, including AZERTY. On a Cyrillic layout

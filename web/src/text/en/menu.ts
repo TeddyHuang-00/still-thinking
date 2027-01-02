@@ -1,5 +1,5 @@
 import type { SaveProblem } from '../../engine/protocol'
-import { problems, type Control } from '.'
+import { problems } from '.'
 
 /** They are in two themes. */
 const hosts = {
@@ -180,14 +180,34 @@ const words = {
     letters: 'Letters',
   },
   tabs: { look: 'Look', sound: 'Sound', keys: 'Keys', save: 'Save', about: 'About' },
-  keys: 'Keys',
-  keysAbout: 'The rules of each game list its tools as well.',
-  anywhere: 'Everywhere',
-  global: [
-    ['?', 'how to play'],
-    ['[ ]', 'last or next page'],
-    ['M', 'sound on or off'],
-  ] as Control[],
+  bindings: {
+    standard: 'Default',
+    custom: 'Custom',
+    undo: 'Undo change',
+    note: 'Select a key, then press its replacement. A preset replaces the whole layout.',
+    vim: 'Vim adds H J K L for left, down, up and right. The arrows still work.',
+    anywhere: 'Everywhere',
+    help: 'How to play',
+    previous: 'Previous page',
+    next: 'Next page',
+    sound: 'Toggle sound',
+    movement: 'Movement',
+    main: 'Main',
+    extra: 'Extra',
+    left: 'Left',
+    down: 'Down',
+    up: 'Up',
+    right: 'Right',
+    press: 'Press a key. Esc cancels.',
+    blocked: 'Use a letter, number, symbol or arrow key.',
+    used: 'Key already in use',
+    other: 'another shortcut',
+    swap: 'Swap keys',
+    clear: 'Clear key',
+    reset: 'Reset key',
+    cancel: 'Cancel',
+    empty: 'Unbound',
+  },
   sound: 'Sound',
   music: 'Music',
   effects: 'Effects',

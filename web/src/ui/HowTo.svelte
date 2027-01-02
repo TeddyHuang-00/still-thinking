@@ -25,7 +25,7 @@
 </script>
 
 {#snippet controls(rows: [string, string][], kind: string)}
-  {#each rows as [press, does] (press)}
+  {#each rows as [press, does], at (at)}
     <div class={kind}>
       <dt><kbd>{press}</kbd></dt>
       <dd>{does}</dd>

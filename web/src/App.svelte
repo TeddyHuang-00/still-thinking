@@ -227,6 +227,8 @@
   })
 
   function onkeydown(event: KeyboardEvent) {
+    // A tablet can have a keyboard even when its primary pointer is a finger.
+    if (event.code && !event.isComposing && event.key !== 'Escape') parts.keyboard = true
     listen(event)
     const key = shortcut(event)
     if (key === 'sound') sound.toggle()
