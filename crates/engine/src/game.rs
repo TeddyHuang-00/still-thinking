@@ -441,16 +441,7 @@ impl Game {
                 self.helpers.due[game] = 0.0;
             }
             Action::Learn(talent) => self.learn(talent)?,
-            Action::LearnAll => {
-                let next = |game: &Self| {
-                    let open = Talent::all().filter(|&talent| game.build.can_learn(talent));
-                    open.min_by_key(|talent| talent.price())
-                };
-                // The others still have to wait.
-                while let Some(talent) = next(self)
-                    && self.learn(talent).is_ok()
-                {}
-            }
+            Action::LearnAll => self.learn_all(),
             Action::Use { talent, on } => {
                 if !self.build.switch(talent, on) {
                     return Err(MoveError::NotNow);
@@ -491,6 +482,17 @@ impl Game {
         self.grant_wishes();
         self.take_stock();
         Ok(())
+    }
+
+    fn learn_all(&mut self) {
+        let next = |game: &Self| {
+            let open = Talent::all().filter(|&talent| game.build.can_learn(talent));
+            open.min_by_key(|talent| talent.price())
+        };
+        // The others still have to wait.
+        while let Some(talent) = next(self)
+            && self.learn(talent).is_ok()
+        {}
     }
 
     fn learn(&mut self, talent: Talent) -> Result<(), MoveError> {
@@ -545,7 +547,13 @@ impl Game {
 
     pub fn mines_tools(&self) -> mines::Tools {
         let tools = self.owned.mines_tools();
+        let manual = self.manual(GameId::Mines);
         mines::Tools {
+            manual,
+            chord: !manual && tools.chord,
+            flags: !manual && tools.flags,
+            sweep: !manual && tools.sweep,
+            openings: if manual { 0 } else { tools.openings },
             fuses: self.with_practice(tools.fuses),
             blasts: self.with_practice(tools.blasts),
             ..tools
@@ -554,7 +562,10 @@ impl Game {
 
     pub fn merge_tools(&self) -> merge::Tools {
         let tools = self.owned.merge_tools();
+        let manual = self.manual(GameId::Merge);
         merge::Tools {
+            manual,
+            wild: !manual && tools.wild,
             undos: self.with_practice(tools.undos),
             hammers: self.with_practice(tools.hammers),
             rescues: self.with_practice(tools.rescues),
@@ -564,7 +575,12 @@ impl Game {
 
     pub fn snake_tools(&self) -> snake::Tools {
         let tools = self.owned.snake_tools();
+        let manual = self.manual(GameId::Snake);
         snake::Tools {
+            manual,
+            open: !manual && tools.open,
+            helpings: if manual { 1 } else { tools.helpings },
+            reach: if manual { 0 } else { tools.reach },
             brakes: self.with_practice(tools.brakes),
             skins: self.with_practice(tools.skins),
             ..tools
@@ -573,7 +589,12 @@ impl Game {
 
     pub fn sudoku_tools(&self) -> sudoku::Tools {
         let tools = self.owned.sudoku_tools();
+        let manual = self.manual(GameId::Sudoku);
         sudoku::Tools {
+            manual,
+            marks: !manual && tools.marks,
+            last: !manual && tools.last,
+            dominoes: !manual && tools.dominoes,
             erasers: self.with_practice(tools.erasers),
             stamps: self.with_practice(tools.stamps),
             ..tools
@@ -582,7 +603,12 @@ impl Game {
 
     pub fn pipes_tools(&self) -> pipes::Tools {
         let tools = self.owned.pipes_tools();
+        let manual = self.manual(GameId::Pipes);
         pipes::Tools {
+            manual,
+            both_ways: !manual && tools.both_ways,
+            snug: !manual && tools.snug,
+            patches: if manual { 0 } else { tools.patches },
             rubber: self.with_practice(tools.rubber),
             ..tools
         }
@@ -590,7 +616,12 @@ impl Game {
 
     pub fn arrows_tools(&self) -> arrows::Tools {
         let tools = self.owned.arrows_tools();
+        let manual = self.manual(GameId::Arrows);
         arrows::Tools {
+            manual,
+            trace: !manual && tools.trace,
+            flush: !manual && tools.flush,
+            buffer: if manual { 0 } else { tools.buffer },
             grace: self.with_practice(tools.grace),
             force: self.with_practice(tools.force),
             ..tools
@@ -599,7 +630,12 @@ impl Game {
 
     pub fn nonogram_tools(&self) -> nonogram::Tools {
         let tools = self.owned.nonogram_tools();
+        let manual = self.manual(GameId::Nonogram);
         nonogram::Tools {
+            manual,
+            crosses: !manual && tools.crosses,
+            running: !manual && tools.running,
+            starts: if manual { 0 } else { tools.starts },
             erasers: self.with_practice(tools.erasers),
             rollers: self.with_practice(tools.rollers),
             ..tools
@@ -657,6 +693,11 @@ impl Game {
         match action {
             merge::MergeMove::New => self.deal()?,
             merge::MergeMove::Slide { direction } => self.slide(direction)?,
+            merge::MergeMove::Undo | merge::MergeMove::Smash { .. }
+                if self.manual(GameId::Merge) =>
+            {
+                return Err(MoveError::NotNow);
+            }
             merge::MergeMove::Undo => self.merge.undo()?,
             merge::MergeMove::Smash { cell } => self.merge.smash(cell)?,
         }
@@ -1876,7 +1917,15 @@ impl Game {
 
     pub fn merge_desk(&self) -> Option<MergeDesk> {
         self.owned.is_open(GameId::Merge).then(|| MergeDesk {
-            board: self.merge.view(self.owned.seeds()),
+            board: {
+                let mut board = self.merge.view(self.owned.seeds());
+                if self.manual(GameId::Merge) {
+                    board.undos = 0;
+                    board.hammers = 0;
+                    board.rescues = 0;
+                }
+                board
+            },
             price: self.owned.board_price(),
         })
     }
@@ -1916,7 +1965,14 @@ impl Game {
 
     pub fn nonogram_desk(&self) -> Option<nonogram::NonogramView> {
         let open = self.owned.is_open(GameId::Nonogram);
-        open.then(|| self.nonogram.view())
+        open.then(|| {
+            let mut board = self.nonogram.view();
+            if self.manual(GameId::Nonogram) {
+                board.erasers = 0;
+                board.rollers = 0;
+            }
+            board
+        })
     }
 
     pub fn snake_desk(&self) -> Option<SnakeDesk> {
@@ -1924,7 +1980,14 @@ impl Game {
             let fastest = self.snake_tools().fastest;
             let speeds = snake::Speed::ALL.into_iter();
             SnakeDesk {
-                board: self.snake.view(),
+                board: {
+                    let mut board = self.snake.view();
+                    if self.manual(GameId::Snake) {
+                        board.brakes = 0;
+                        board.skins = 0;
+                    }
+                    board
+                },
                 helped: self.snake_help(),
                 paid: self.paid,
                 speeds: speeds

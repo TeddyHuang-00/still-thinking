@@ -28,6 +28,8 @@ pub enum MergeMove {
 /// What the player owns that changes the rules of the desk.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Tools {
+    /// Charges are kept on the desk but cannot be used in No help.
+    pub manual: bool,
     pub side: u8,
     /// How many steps higher new tiles start.
     pub seeds: u8,
@@ -187,7 +189,9 @@ impl Desk {
         self.undos += new.undos - old.undos;
         self.hammers += new.hammers - old.hammers;
         self.rescues += new.rescues - old.rescues;
-        self.rescue();
+        if !new.manual {
+            self.rescue();
+        }
     }
 
     fn add(&mut self, cell: usize, power: u8) {
@@ -251,7 +255,9 @@ impl Desk {
         } else if tools.combo {
             self.combo = (self.combo + 1).min(LONGEST_COMBO);
         }
-        self.rescue();
+        if !tools.manual {
+            self.rescue();
+        }
         Ok(Played {
             merged: slide.merged,
             combo,
@@ -394,6 +400,7 @@ mod tests {
     use super::*;
 
     const BARE: Tools = Tools {
+        manual: false,
         side: 4,
         seeds: 0,
         undos: 0,

@@ -52,6 +52,8 @@ pub enum NonogramMove {
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Tools {
+    /// Charges are kept on the desk but cannot be used in No help.
+    pub manual: bool,
     pub largest: NonogramSize,
     /// Finished rows and columns cross out what is left of them.
     pub crosses: bool,
@@ -217,7 +219,7 @@ impl Desk {
                 } else {
                     self.empty[cell] = true;
                     self.wrong[cell] = true;
-                    if self.erasers > 0 {
+                    if !tools.manual && self.erasers > 0 {
                         self.erasers -= 1;
                     } else {
                         self.slips += 1;
@@ -229,7 +231,7 @@ impl Desk {
             }
             NonogramMove::Roll { line } => {
                 let bare = line < finished.len() && !self.is_known(line);
-                if self.rollers == 0 || !bare {
+                if tools.manual || self.rollers == 0 || !bare {
                     return Err(MoveError::NotNow);
                 }
                 self.rollers -= 1;
@@ -522,6 +524,7 @@ mod tests {
     use super::*;
 
     const BARE: Tools = Tools {
+        manual: false,
         largest: NonogramSize::Huge,
         crosses: false,
         lines: false,

@@ -50,6 +50,8 @@ pub enum PipesMove {
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Tools {
+    /// Charges are kept on the desk but cannot be used in No help.
+    pub manual: bool,
     pub largest: PipesSize,
     /// Tiles turn left as well.
     pub both_ways: bool,
@@ -193,7 +195,7 @@ impl Desk {
             self.turn(cell, left);
             self.held = Some(cell);
         } else {
-            if self.rubber == 0 {
+            if tools.manual || self.rubber == 0 {
                 return Err(MoveError::NotNow);
             }
             self.rubber -= 1;
@@ -417,7 +419,7 @@ impl Desk {
             fewest: self.fewest,
             both_ways: tools.both_ways,
             patches: tools.patches,
-            rubber: self.rubber,
+            rubber: if tools.manual { 0 } else { self.rubber },
             number: self.number,
             solved: self.solved,
         }
@@ -455,6 +457,7 @@ mod tests {
     use super::*;
 
     const BARE: Tools = Tools {
+        manual: false,
         largest: PipesSize::Huge,
         both_ways: false,
         snug: false,

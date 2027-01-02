@@ -53,8 +53,11 @@ pub enum ArrowsMove {
 }
 
 /// What the player owns that changes the rules of the desk.
+#[allow(clippy::struct_excessive_bools, reason = "independent tool switches")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Tools {
+    /// Charges are kept on the desk but cannot be used in No help.
+    pub manual: bool,
     pub largest: ArrowsSize,
     /// Shows which arrows may leave.
     pub trace: bool,
@@ -236,6 +239,7 @@ impl Desk {
                 return Ok(Played::default());
             }
             ArrowsMove::Launch { cell } => (cell, false),
+            ArrowsMove::Force { .. } if tools.manual => return Err(MoveError::NotNow),
             ArrowsMove::Force { cell } => (cell, true),
         };
         if cell >= self.board.grid.area() {
@@ -253,14 +257,14 @@ impl Desk {
             self.force -= 1;
             return Ok(self.launch(arrow, true, &order, tools));
         }
-        self.bump();
+        self.bump(tools);
         Ok(Played::default())
     }
 
     /// Something was in the way.
-    fn bump(&mut self) {
+    fn bump(&mut self, tools: Tools) {
         self.bumps += 1;
-        if self.grace > 0 && self.chain > 0 {
+        if !tools.manual && self.grace > 0 && self.chain > 0 {
             self.grace -= 1;
         } else {
             self.chain = 0;
@@ -344,7 +348,7 @@ impl Desk {
         if order.is_free(arrow, &self.board.gone) {
             Some(self.launch(arrow, false, &order, tools))
         } else {
-            self.bump();
+            self.bump(tools);
             Some(Played::default())
         }
     }
@@ -410,7 +414,7 @@ impl Desk {
                 gone,
                 tied: board.ties[number],
                 free: tools.trace.then_some(free),
-                link: self.links.contains(number),
+                link: !tools.manual && self.links.contains(number),
             }
         });
         ArrowsView {
@@ -420,8 +424,8 @@ impl Desk {
             arrows: arrows.collect(),
             chain: self.chain,
             longest: self.longest,
-            grace: self.grace,
-            force: self.force,
+            grace: if tools.manual { 0 } else { self.grace },
+            force: if tools.manual { 0 } else { self.force },
             bumps: self.bumps,
             done: self.is_done(),
             number: self.number,
@@ -442,6 +446,7 @@ mod tests {
     use super::*;
 
     const BARE: Tools = Tools {
+        manual: false,
         largest: ArrowsSize::Huge,
         trace: false,
         flush: false,

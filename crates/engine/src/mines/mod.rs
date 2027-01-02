@@ -94,6 +94,8 @@ pub enum MinesMove {
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Tools {
+    /// Charges are kept on the desk but cannot be used in No help.
+    pub manual: bool,
     pub largest: MinesSize,
     /// The player decides how many mines there are.
     pub density: bool,
@@ -237,7 +239,13 @@ impl Desk {
                         self.begin(cell, tools, rng);
                     }
                 } else if !self.board.is_open(cell) {
-                    self.board.dig(cell, &mut self.fuses, rng);
+                    let mut none = 0;
+                    let fuses = if tools.manual {
+                        &mut none
+                    } else {
+                        &mut self.fuses
+                    };
+                    self.board.dig(cell, fuses, rng);
                 } else if tools.chord {
                     self.board.dig_around(cell, &mut self.fuses);
                 }
@@ -250,7 +258,7 @@ impl Desk {
             }
             MinesMove::Blast { cell } => {
                 let cell = self.check(cell)?;
-                if self.blasts == 0 || self.board.is_over() {
+                if tools.manual || self.blasts == 0 || self.board.is_over() {
                     return Err(MoveError::NotNow);
                 }
                 if self.board.status() == MinesStatus::Fresh {
@@ -457,9 +465,13 @@ impl Desk {
             haul: self.haul,
             chain: self.chain,
             bonus: self.bonus(),
-            fuses: self.fuses,
-            blasts: self.blasts,
-            veins: self.veins.clone(),
+            fuses: if tools.manual { 0 } else { self.fuses },
+            blasts: if tools.manual { 0 } else { self.blasts },
+            veins: if tools.manual {
+                vec![]
+            } else {
+                self.veins.clone()
+            },
         }
     }
 
@@ -484,6 +496,7 @@ mod tests {
     use super::*;
 
     const BARE: Tools = Tools {
+        manual: false,
         largest: MinesSize::Expert,
         density: true,
         chord: false,

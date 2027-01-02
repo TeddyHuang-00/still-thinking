@@ -63,15 +63,135 @@ impl Game {
 mod tests {
     use super::*;
     use crate::{
+        arrows::ArrowsMove,
         feats::Feat,
         game::Action,
+        merge::MergeMove,
+        mines::{MinesMove, board::MinesStatus},
+        nonogram::NonogramMove,
+        pipes::PipesMove,
         save,
         shop::{SHORTEST, Upgrade},
+        snake::{SnakeMove, SnakeStatus},
+        sudoku::SudokuMove,
         tower::{
             TowerMove,
             plan::{self, Carry},
         },
     };
+
+    fn equipped() -> Game {
+        let mut game = Game::new(4);
+        game.editions.number = 30;
+        game.refit(|game| {
+            for upgrade in Upgrade::ALL {
+                game.owned.raise(upgrade, 1);
+            }
+            game.hire();
+        });
+        game.cheat(1e10);
+        game
+    }
+
+    #[test]
+    fn no_help_hides_tools_and_refuses_them_without_spending_a_charge() {
+        let mut game = equipped();
+        for (id, action) in [
+            (GameId::Mines, Action::Mines(MinesMove::Blast { cell: 0 })),
+            (GameId::Merge, Action::Merge(MergeMove::Smash { cell: 0 })),
+            (
+                GameId::Sudoku,
+                Action::Sudoku(SudokuMove::Stamp { digit: 1 }),
+            ),
+            (GameId::Pipes, Action::Pipes(PipesMove::Loosen { cell: 0 })),
+            (
+                GameId::Nonogram,
+                Action::Nonogram(NonogramMove::Roll { line: 0 }),
+            ),
+            (
+                GameId::Arrows,
+                Action::Arrows(ArrowsMove::Force { cell: 0 }),
+            ),
+        ] {
+            let board = PlayerBoard::Game(id);
+            game.attend(Some(board));
+            game.start_over(id);
+            let before = game.clone();
+            game.set_no_help(board, true).unwrap();
+            assert_eq!(game.act(action), Err(MoveError::NotNow));
+            match id {
+                GameId::Mines => {
+                    let view = game.mines_desk();
+                    assert_eq!(view.veins, [] as [usize; 0]);
+                    assert_eq!((view.fuses, view.blasts), (0, 0));
+                }
+                GameId::Merge => {
+                    let view = game.merge_desk().unwrap().board;
+                    assert_eq!((view.undos, view.rescues, view.hammers), (0, 0, 0));
+                }
+                GameId::Sudoku => {
+                    let view = game.sudoku_desk().unwrap();
+                    assert!(view.marks.is_none());
+                    assert_eq!((view.stamps, view.erasers), (0, 0));
+                }
+                GameId::Pipes => {
+                    let view = game.pipes_desk().unwrap();
+                    assert!(!view.both_ways);
+                    assert_eq!((view.rubber, view.patches), (0, 0));
+                }
+                GameId::Nonogram => {
+                    let view = game.nonogram_desk().unwrap();
+                    assert_eq!((view.rollers, view.erasers), (0, 0));
+                }
+                GameId::Arrows => {
+                    let view = game.arrows_desk().unwrap();
+                    assert!(
+                        view.arrows
+                            .iter()
+                            .all(|arrow| arrow.free.is_none() && !arrow.link)
+                    );
+                    assert_eq!((view.grace, view.force), (0, 0));
+                }
+                _ => unreachable!(),
+            }
+            game.set_no_help(board, false).unwrap();
+            assert_eq!(game, before);
+        }
+    }
+
+    #[test]
+    fn no_help_allows_real_mistakes_even_when_there_are_safety_nets() {
+        let mut game = equipped();
+        let mines = PlayerBoard::Game(GameId::Mines);
+        game.attend(Some(mines));
+        game.set_no_help(mines, true).unwrap();
+        game.start_over(GameId::Mines);
+        assert_eq!(game.mines_desk().status, MinesStatus::Fresh);
+        game.act(Action::Mines(MinesMove::Dig { cell: 0 })).unwrap();
+        let mine = (0..64).find(|&cell| game.mines.is_mine(cell)).unwrap();
+        game.act(Action::Mines(MinesMove::Dig { cell: mine }))
+            .unwrap();
+        assert_eq!(game.mines_desk().status, MinesStatus::Lost);
+        game.attend(None);
+        assert!(game.mines_desk().fuses > 0);
+
+        let snake = PlayerBoard::Game(GameId::Snake);
+        game.attend(Some(snake));
+        game.set_no_help(snake, true).unwrap();
+        game.act(Action::Snake(SnakeMove::New)).unwrap();
+        let start = game.snake_desk().unwrap().board;
+        assert!(!start.open);
+        assert_eq!((start.brakes, start.skins, start.food.len()), (0, 0, 1));
+        game.act(Action::Snake(SnakeMove::Turn {
+            direction: start.heading,
+        }))
+        .unwrap();
+        game.play_on(15.0);
+        assert_eq!(game.snake.status, SnakeStatus::Crashed);
+        game.attend(None);
+        let after = game.snake_desk().unwrap().board;
+        assert!(after.brakes > 0 && after.skins > 0);
+    }
 
     const TOWER: PlayerBoard = PlayerBoard::Game(GameId::Tower);
 

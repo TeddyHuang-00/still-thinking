@@ -77,8 +77,11 @@ pub enum SnakeMove {
 }
 
 /// What the player owns that changes the rules of the desk.
+#[allow(clippy::struct_excessive_bools, reason = "independent tool switches")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Tools {
+    /// Charges are kept on the desk but cannot be used in No help.
+    pub manual: bool,
     /// The side of the next court.
     pub side: u8,
     pub fastest: Speed,
@@ -281,7 +284,7 @@ impl Desk {
             // Whoever has time to choose shouldn't crash by mistake.
             return Played::default();
         }
-        if self.brake_before_trap(direction, tools.reach) {
+        if self.brake_before_trap(direction, tools) {
             return Played::default();
         }
         if self.speed == Speed::Own {
@@ -296,7 +299,10 @@ impl Desk {
 
     /// A legal step can seal the last exit. By the time the snake actually
     /// hits the wall it would be too late to offer a turn.
-    fn brake_before_trap(&mut self, direction: Direction, reach: u8) -> bool {
+    fn brake_before_trap(&mut self, direction: Direction, tools: &Tools) -> bool {
+        if tools.manual {
+            return false;
+        }
         let stopped = self.status == SnakeStatus::Braked;
         if !stopped && self.brakes == 0 {
             return false;
@@ -305,7 +311,7 @@ impl Desk {
         // No rewards, random food or time pass on a rejected step.
         let escapes = |way| {
             let mut next = self.court.clone();
-            next.go(way, reach).is_some() && (next.is_full() || !next.is_stuck())
+            next.go(way, tools.reach).is_some() && (next.is_full() || !next.is_stuck())
         };
         if escapes(direction) {
             return false;
@@ -315,7 +321,7 @@ impl Desk {
             // If no direction can save the run, let the player continue.
             return Direction::ALL.into_iter().any(escapes);
         }
-        self.crash();
+        self.crash(tools);
         true
     }
 
@@ -342,7 +348,7 @@ impl Desk {
             } else {
                 self.turns.remove(0)
             };
-            if self.brake_before_trap(direction, tools.reach) {
+            if self.brake_before_trap(direction, tools) {
                 break;
             }
             let step = self.step(direction, self.speed.pay(), tools, rng);
@@ -384,7 +390,7 @@ impl Desk {
 
     fn step(&mut self, direction: Direction, pay: f64, tools: &Tools, rng: &mut Rng) -> Played {
         let Some(bites) = self.court.go(direction, tools.reach) else {
-            self.crash();
+            self.crash(tools);
             return Played::default();
         };
         self.moves += 1;
@@ -404,7 +410,7 @@ impl Desk {
         // crash before the player finds it.
         if self.twisted && bites != court::Bites::default() {
             self.turns.clear();
-            if !self.court.is_clear(HEAD_START) {
+            if !tools.manual && !self.court.is_clear(HEAD_START) {
                 self.pause();
             }
         }
@@ -424,12 +430,12 @@ impl Desk {
     }
 
     /// Something is in the way. That ends the run, unless a tool helps.
-    fn crash(&mut self) {
+    fn crash(&mut self, tools: &Tools) {
         self.turns.clear();
-        self.status = if self.brakes > 0 && !self.court.is_stuck() {
+        self.status = if !tools.manual && self.brakes > 0 && !self.court.is_stuck() {
             self.brakes -= 1;
             SnakeStatus::Braked
-        } else if self.skins > 0 {
+        } else if !tools.manual && self.skins > 0 {
             self.skins -= 1;
             self.court.shed();
             SnakeStatus::Shed
@@ -446,7 +452,10 @@ impl Desk {
         }
         self.brakes += new.brakes - old.brakes;
         self.skins += new.skins - old.skins;
-        self.court.open = new.open;
+        // Never close walls on a snake already spanning two edges.
+        if !new.manual {
+            self.court.open = new.open;
+        }
         if !self.status.is_over() {
             self.court.feed(new.helpings, rng);
         }
@@ -515,6 +524,7 @@ mod tests {
     use super::*;
 
     const BARE: Tools = Tools {
+        manual: false,
         side: SMALLEST,
         fastest: Speed::Normal,
         helpings: 1,
@@ -749,6 +759,7 @@ mod tests {
     #[test]
     fn a_helper_plays_whole_runs_with_every_tool() {
         let tools = Tools {
+            manual: false,
             side: 12,
             fastest: Speed::Frantic,
             helpings: 3,

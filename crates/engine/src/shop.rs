@@ -1315,6 +1315,7 @@ impl Owned {
     pub fn mines_tools(&self) -> mines::Tools {
         let count = |upgrade| self.level(upgrade) as u8;
         mines::Tools {
+            manual: false,
             largest: MinesSize::ALL[self.level(Upgrade::MinesPlots) as usize],
             density: self.has(Upgrade::MinesDensity),
             chord: self.has(Upgrade::MinesChord),
@@ -1332,6 +1333,7 @@ impl Owned {
     pub fn merge_tools(&self) -> merge::Tools {
         let count = |upgrade| self.level(upgrade) as u8;
         merge::Tools {
+            manual: false,
             side: self.side(),
             seeds: self.seeds(),
             undos: [0, 1, 3, 9][self.level(Upgrade::MergeUndo) as usize],
@@ -1345,6 +1347,7 @@ impl Owned {
     pub fn snake_tools(&self) -> snake::Tools {
         let count = |upgrade| self.level(upgrade) as u8;
         snake::Tools {
+            manual: false,
             side: self.court(),
             fastest: fastest(self.level(Upgrade::SnakeSpeed)),
             helpings: 1 + count(Upgrade::SnakeFood),
@@ -1360,6 +1363,7 @@ impl Owned {
     pub fn sudoku_tools(&self) -> sudoku::Tools {
         let count = |upgrade| self.level(upgrade) as u8;
         sudoku::Tools {
+            manual: false,
             largest: self.grid(),
             hardest: Technique::at(self.level(Upgrade::SudokuGrades)),
             marks: self.has(Upgrade::SudokuMarks),
@@ -1374,6 +1378,7 @@ impl Owned {
 
     pub fn pipes_tools(&self) -> pipes::Tools {
         pipes::Tools {
+            manual: false,
             largest: self.works(),
             both_ways: self.has(Upgrade::PipesTurn),
             snug: self.has(Upgrade::PipesSnug),
@@ -1393,6 +1398,7 @@ impl Owned {
 
     pub fn nonogram_tools(&self) -> nonogram::Tools {
         nonogram::Tools {
+            manual: false,
             largest: self.pictures(),
             crosses: self.has(Upgrade::NonogramCrosses),
             lines: self.has(Upgrade::NonogramLines),
@@ -1413,6 +1419,7 @@ impl Owned {
     pub fn arrows_tools(&self) -> arrows::Tools {
         let count = |upgrade| self.level(upgrade) as u8;
         arrows::Tools {
+            manual: false,
             largest: self.arrows(),
             trace: self.has(Upgrade::ArrowsTrace),
             flush: self.has(Upgrade::ArrowsFlush),

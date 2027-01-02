@@ -40,6 +40,8 @@ const REUSES: u32 = 4;
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Tools {
+    /// Charges are kept on the desk but cannot be used in No help.
+    pub manual: bool,
     pub largest: SudokuSize,
     /// The hardest grids to choose from.
     pub hardest: Technique,
@@ -191,7 +193,7 @@ impl Desk {
                     self.digits[cell] = digit;
                 } else {
                     self.wrong[cell] |= just(digit);
-                    if self.erasers > 0 {
+                    if !tools.manual && self.erasers > 0 {
                         self.erasers -= 1;
                     } else {
                         self.slips += 1;
@@ -211,7 +213,7 @@ impl Desk {
                 let empty = (0..self.digits.len()).filter(|&cell| self.digits[cell] == 0);
                 let cells: Vec<usize> =
                     empty.filter(|&cell| self.solution[cell] == digit).collect();
-                if self.stamps == 0 || cells.is_empty() {
+                if tools.manual || self.stamps == 0 || cells.is_empty() {
                     return Err(MoveError::NotNow);
                 }
                 self.stamps -= 1;
@@ -413,8 +415,8 @@ impl Desk {
             marks: tools.marks.then(marks),
             wrong: self.wrong.clone(),
             slips: self.slips,
-            erasers: self.erasers,
-            stamps: self.stamps,
+            erasers: if tools.manual { 0 } else { self.erasers },
+            stamps: if tools.manual { 0 } else { self.stamps },
             number: self.number,
             solved: self.solved,
         }
@@ -464,6 +466,7 @@ mod tests {
     use super::*;
 
     const BARE: Tools = Tools {
+        manual: false,
         largest: SudokuSize::Large,
         hardest: Technique::Wings,
         marks: false,
