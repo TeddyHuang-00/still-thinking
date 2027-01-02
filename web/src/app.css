@@ -20,7 +20,7 @@ html {
 
 /* On a phone held sideways, the status and command bars can cover most of
    the board. Keep their places in the layout and let them scroll away. */
-@media (orientation: landscape) and (max-height: 32rem) {
+@media (orientation: landscape) and (max-height: 32rem) and (max-width: 71.99rem) {
   html {
     --bar-inset: auto;
     --fixed-bar: relative;
