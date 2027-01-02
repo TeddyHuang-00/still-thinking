@@ -10,6 +10,7 @@
   import Title from './Title.svelte'
 
   let { pages, page, onturn, tools, known, playing, children }: FrameProps = $props()
+  let barHeight = $state(0)
 </script>
 
 <div class="page">
@@ -30,9 +31,9 @@
     <p class="warning" role="alert">{text.notSaving}</p>
   {/if}
 
-  <main>
+  <main style:--focus-top="{barHeight}px">
     {#if playing}
-      <div class="bar">
+      <div class="bar" bind:offsetHeight={barHeight}>
         {#if pages.length > 1}
           <Nav {pages} current={page} label={text.pages} onchoose={onturn} />
         {/if}

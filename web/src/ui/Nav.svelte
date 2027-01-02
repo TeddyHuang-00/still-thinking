@@ -165,6 +165,12 @@
 
   /* Within reach of a thumb. */
   @media (max-width: 47.99rem) {
+    :global(:root):has(nav) {
+      --focus-bottom: calc(
+        max(3.5rem, 44px) + var(--frame-width) + env(safe-area-inset-bottom, 0px)
+      );
+    }
+
     nav {
       position: var(--fixed-bar, fixed);
       grid-column: 1 / -1;

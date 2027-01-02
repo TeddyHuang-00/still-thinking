@@ -18,9 +18,11 @@ html {
   overscroll-behavior: none;
 }
 
-/* Allow for the focus ring and the command bar, including any rows of game keys. */
+/* On a keyboard move, leave room for the sticky header and a five-pixel
+   focus ring. Printout can wrap onto an extra row and measures its bar. */
 main :focus-visible {
-  scroll-margin-block-end: calc(var(--command-height, 0px) + 5px);
+  scroll-margin-block: calc(var(--focus-top, min(10rem, 32dvh)) + 5px)
+    calc(var(--focus-bottom, 0px) + 5px);
 }
 
 /* On a phone held sideways, the status and command bars can cover most of
@@ -32,7 +34,7 @@ main :focus-visible {
   }
 
   main :focus-visible {
-    scroll-margin-block-end: 5px;
+    scroll-margin-block: 5px;
   }
 }
 

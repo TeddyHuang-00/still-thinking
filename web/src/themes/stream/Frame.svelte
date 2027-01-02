@@ -278,6 +278,10 @@
   }
 
   @media (min-width: 48rem) {
+    .ticks {
+      --focus-bottom: 2rem;
+    }
+
     header {
       top: var(--bar-inset, -3.1rem);
     }

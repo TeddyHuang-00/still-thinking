@@ -205,7 +205,7 @@
     <p class="warning" role="alert">{text.notSaving}</p>
   {/if}
 
-  <main style:--command-height="{wide.current ? 0 : commandHeight}px">{@render children()}</main>
+  <main style:--focus-bottom="{wide.current ? 0 : commandHeight}px">{@render children()}</main>
 
   {#if playing}
     <footer bind:offsetHeight={commandHeight}>

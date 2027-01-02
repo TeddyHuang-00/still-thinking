@@ -122,7 +122,7 @@
       <Stock {known} />
     </section>{/if}
 
-  <main style:--command-height="{commandHeight}px">{@render children()}</main>
+  <main style:--focus-bottom="{commandHeight}px">{@render children()}</main>
 
   {#if playing}
     <footer bind:offsetHeight={commandHeight}>

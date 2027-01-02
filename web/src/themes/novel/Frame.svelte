@@ -364,6 +364,8 @@
   /* With a tall window, there is room for words below everything, as there should be. */
   @media (min-width: 72rem) and (min-height: 54rem) {
     .page {
+      --focus-bottom: var(--below);
+
       padding-bottom: calc(var(--below) + 1.6rem);
     }
 

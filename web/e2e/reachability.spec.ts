@@ -1,5 +1,16 @@
 import { expect } from '@playwright/test'
-import { almostSolved, cell, lateGames, looks, open, sample, still, test, upgrade } from './helpers'
+import {
+  almostSolved,
+  cell,
+  go,
+  lateGames,
+  looks,
+  open,
+  sample,
+  still,
+  test,
+  upgrade,
+} from './helpers'
 
 test.use({ hasTouch: true })
 
@@ -50,6 +61,45 @@ for (const theme of ['crt', 'terminal', 'editor']) {
     expect(visible).toBe(true)
     await page.keyboard.press('Enter')
     await expect(upgrade(page, 'minesYield')).toBeFocused()
+  })
+}
+
+// A focused square can be in the viewport but behind a tab, a caption or the stock.
+for (const [theme, width, height] of [
+  ['novel', 320, 568],
+  ['stream', 1024, 610],
+  ['book', 820, 740],
+  ['crt', 320, 568],
+] as const) {
+  test(`arrow keys keep the selected square in sight, ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await open(page, `/?theme=${theme}`, {
+      save: lateGames({ password: {}, reversi: {}, life: {} }),
+    })
+    await go(page, 'Reversi')
+    await still(page)
+    await cell(page, 0).focus()
+    let square = 0
+    for (const direction of [1, -1]) {
+      // Approach the board from both ends of the page.
+      await page.evaluate(
+        (down) => window.scrollTo(0, down ? 0 : document.body.scrollHeight),
+        direction === 1,
+      )
+      for (let row = 1; row < 8; row++) {
+        await page.keyboard.press(direction === 1 ? 'ArrowDown' : 'ArrowUp')
+        square += direction * 8
+        const selected = cell(page, square)
+        await expect(selected).toBeFocused()
+        const visible = await selected.evaluate(async (button) => {
+          await window.frame()
+          await window.frame()
+          const { x, y, width, height } = button.getBoundingClientRect()
+          return button.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+        })
+        expect(visible, `square ${square} is covered`).toBe(true)
+      }
+    }
   })
 }
 
