@@ -4,12 +4,10 @@
   import type { Density, MinesMove, MinesSize } from '../../engine/protocol'
   import { text } from '../../text'
   import { appearance } from '../../themes/appearance.svelte'
-  import Bots from '../../ui/Bots.svelte'
   import Button from '../../ui/Button.svelte'
   import Choice from '../../ui/Choice.svelte'
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
-  import { botNotes } from '../../ui/notes'
   import { shortcut, toolKeys } from '../../ui/keys'
   import { settle } from '../../ui/settle'
   import { firstUpgrade } from '../../ui/where.svelte'
@@ -202,10 +200,6 @@
         {/if}
       </div>
     </Confirm>
-  {/snippet}
-
-  {#snippet bots()}
-    <Bots game="mines" notes={botNotes('mines')} />
   {/snippet}
 </Desk>
 

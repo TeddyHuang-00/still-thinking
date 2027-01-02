@@ -294,7 +294,7 @@ test('nothing is fetched before it is needed', async ({ browser }) => {
   console.log(`first load: ${total} bytes gzipped`)
   expect(total).toBeLessThan(390_000)
   const later =
-    /\/(Menu|Languages|Report|Records|News|Share|WhatsNew|AwayDialog|Reminder|Frame|Shop|pictures|sheets|sticker-sheets|[a-z]+-page|Merge|Tower|Snake|Sudoku|Pipes|Nonogram|Arrows|Password|Reversi|Life)-/
+    /\/(Menu|Languages|Report|Records|News|Share|WhatsNew|AwayDialog|Reminder|Frame|Shop|Bots|pictures|sheets|sticker-sheets|[a-z]+-page|Merge|Tower|Snake|Sudoku|Pipes|Nonogram|Arrows|Password|Reversi|Life)-/
   expect([...sizes.keys()].filter((url) => later.test(url))).toEqual([])
   await context.close()
 })

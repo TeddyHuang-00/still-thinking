@@ -3,6 +3,7 @@ import { needIcons } from './icons'
 
 /** Secondary controls can arrive while the board is already playable. */
 export const panels = {
+  bots: () => import('./Bots.svelte').then((module) => module.default),
   queue: () =>
     Promise.all([import('./Queue.svelte'), needIcons()]).then(([module]) => module.default),
   surge: () =>

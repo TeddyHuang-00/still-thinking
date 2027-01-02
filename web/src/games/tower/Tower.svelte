@@ -6,11 +6,9 @@
   import { later } from '../../text/later'
   import { sound } from '../../sound/sound.svelte'
   import { appearance } from '../../themes/appearance.svelte'
-  import Bots from '../../ui/Bots.svelte'
   import Button from '../../ui/Button.svelte'
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
-  import { botNotes } from '../../ui/notes'
   import { shortcut, toolKeys } from '../../ui/keys'
   import { arrive } from '../../ui/motion'
   import Board from './Board.svelte'
@@ -154,10 +152,6 @@
         </div>
       </div>
     </Confirm>
-  {/snippet}
-
-  {#snippet bots()}
-    <Bots game="tower" notes={botNotes('tower')} />
   {/snippet}
 </Desk>
 

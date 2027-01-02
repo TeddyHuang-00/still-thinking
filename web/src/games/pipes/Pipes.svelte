@@ -5,14 +5,12 @@
   import { text } from '../../text'
   import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
-  import Bots from '../../ui/Bots.svelte'
   import Button from '../../ui/Button.svelte'
   import Choice from '../../ui/Choice.svelte'
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
   import { shortcut, toolKeys } from '../../ui/keys'
   import Main from '../../ui/Main.svelte'
-  import { botNotes } from '../../ui/notes'
   import Board, { type Tool } from './Board.svelte'
   import { selection } from '../selection.svelte'
   import Lesson from './Lesson.svelte'
@@ -138,10 +136,6 @@
         {/if}
       </div>
     </Confirm>
-  {/snippet}
-
-  {#snippet bots()}
-    <Bots game="pipes" notes={botNotes('pipes')} />
   {/snippet}
 
   {#snippet system()}<Main />{/snippet}

@@ -31,7 +31,8 @@
     lesson: Snippet<[number]>
     /** Notes about this board, besides those that every game has. */
     chips?: Notes
-    bots: Snippet
+    /** Orders must stay usable even if the agents’ pictures take time to arrive. */
+    orders?: Snippet
     /** What the game does for all the others. */
     system?: Snippet
     /** Something else to spend on, besides the shop. */
@@ -47,7 +48,7 @@
     controls,
     lesson,
     chips = {},
-    bots,
+    orders,
     system,
     stall,
   }: Props = $props()
@@ -102,7 +103,12 @@
 {/snippet}
 
 {#snippet crew()}
-  {@render bots()}
+  {#if engine.crews!.boards[game].length}
+    <Load load={panels.bots} reserve="9rem">
+      {#snippet children(Bots)}<Bots {game} />{/snippet}
+    </Load>
+    {@render orders?.()}
+  {/if}
   {#if engine.power && canBoost(game) && engine.level(`${game}Crew`) > 0}
     <Plug plug={game} />
   {/if}

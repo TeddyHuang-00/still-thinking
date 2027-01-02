@@ -4,12 +4,10 @@
   import type { Direction, MergeMove } from '../../engine/protocol'
   import { text } from '../../text'
   import { later } from '../../text/later'
-  import Bots from '../../ui/Bots.svelte'
   import Button from '../../ui/Button.svelte'
   import Choice from '../../ui/Choice.svelte'
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
-  import { botNotes } from '../../ui/notes'
   import { directions, shortcut, toolKeys } from '../../ui/keys'
   import { arrive } from '../../ui/motion'
   import { from } from '../../ui/where.svelte'
@@ -25,7 +23,6 @@
   const top = $derived(Math.max(0, ...board.tiles.map(({ power }) => (power === WILD ? 0 : power))))
   const affordable = $derived(engine.view!.stock.ore >= desk.price)
   const crews = $derived(engine.crews!)
-  const waiting = $derived(crews.boards.merge.some((cells) => cells.every((power) => power === 0)))
 
   const chips = $derived({
     owed: board.owed > 0 && words.owed(board.owed),
@@ -153,15 +150,13 @@
     </Confirm>
   {/snippet}
 
-  {#snippet bots()}
-    <Bots game="merge" notes={[...(waiting ? [text.bots.waiting] : []), ...botNotes('merge')]}>
-      <Choice
-        legend={text.bots.merging}
-        options={text.bots.mergingOptions}
-        value={crews.orders.merging ? 'yes' : 'no'}
-        onchoose={(choice) => engine.act({ order: { ...crews.orders, merging: choice === 'yes' } })}
-      />
-    </Bots>
+  {#snippet orders()}
+    <Choice
+      legend={text.bots.merging}
+      options={text.bots.mergingOptions}
+      value={crews.orders.merging ? 'yes' : 'no'}
+      onchoose={(choice) => engine.act({ order: { ...crews.orders, merging: choice === 'yes' } })}
+    />
   {/snippet}
 </Desk>
 

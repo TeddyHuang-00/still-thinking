@@ -1,23 +1,16 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte'
   import { engine } from '../engine/client.svelte'
   import type { GameId } from '../engine/protocol'
   import { text } from '../text'
   import { appearance } from '../themes/appearance.svelte'
   import { Artist } from './artist.svelte'
   import { arrive } from './motion'
+  import { botNotes } from './notes'
   import { settle } from './settle'
 
-  interface Props {
-    game: GameId
-    /** Notes on how the bots are doing. */
-    notes: string[]
-    /** Orders for the bots. */
-    children?: Snippet
-  }
+  let { game }: { game: GameId } = $props()
 
-  let { game, notes, children }: Props = $props()
-
+  const notes = $derived(botNotes(game))
   const id = $props.id()
   const Channel = $derived(appearance.theme!.layout?.channel)
   const artist = new Artist()
@@ -25,24 +18,21 @@
   const drawn = (at: number) => artist.draws(game, at, () => boards[at])
 </script>
 
-{#if boards.length > 0}
-  <section aria-labelledby={id} in:arrive={{ from: 1 }}>
-    <h3 {id}>{text.bots.heading(boards.length)}</h3>
-    {#if notes.length > 0}<p {@attach settle}>
-        {#each notes as note, at (at)}{#if at > 0}{' · '}{/if}<span>{note}</span>{/each}
-      </p>{/if}
-    <div class="boards" aria-hidden="true" {@attach artist.follow}>
-      {#each boards, at (at)}
-        {#if Channel}
-          <div in:arrive><Channel {at}><canvas {@attach drawn(at)}></canvas></Channel></div>
-        {:else}
-          <canvas {@attach drawn(at)} in:arrive></canvas>
-        {/if}
-      {/each}
-    </div>
-    {@render children?.()}
-  </section>
-{/if}
+<section aria-labelledby={id} in:arrive={{ from: 1 }}>
+  <h3 {id}>{text.bots.heading(boards.length)}</h3>
+  {#if notes.length > 0}<p {@attach settle}>
+      {#each notes as note, at (at)}{#if at > 0}{' · '}{/if}<span>{note}</span>{/each}
+    </p>{/if}
+  <div class="boards" aria-hidden="true" {@attach artist.follow}>
+    {#each boards, at (at)}
+      {#if Channel}
+        <div in:arrive><Channel {at}><canvas {@attach drawn(at)}></canvas></Channel></div>
+      {:else}
+        <canvas {@attach drawn(at)} in:arrive></canvas>
+      {/if}
+    {/each}
+  </div>
+</section>
 
 <style>
   section {
