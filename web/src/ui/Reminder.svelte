@@ -108,7 +108,7 @@
       <p role="status">{words.linked(file.file)}</p>
       <div><Button onclick={close}>{text.menu.close}</Button></div>
     {:else if subject === 'downloaded'}
-      <p role="status">{words.restore}</p>
+      <p role="status">{words.restoreLater}</p>
       <div><Button onclick={close}>{text.menu.close}</Button></div>
     {:else if subject === 'refused' && file.is === 'none' && file.problem}
       <p role="alert">{words.refused(file.problem)}</p>

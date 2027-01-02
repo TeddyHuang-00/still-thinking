@@ -202,6 +202,7 @@ test('an unlinked file can be downloaded, reviewed and restored in a different b
   const menu = page.getByRole('dialog', { name: 'Menu' })
   await expect(menu).toContainText('can’t stay linked')
   await expect(menu).toContainText('compare')
+  await expect(menu).not.toContainText('Menu → Save')
   const received = page.waitForEvent('download')
   await menu.getByRole('button', { name: 'Download a copy' }).click()
   const saved = info.outputPath('still-thinking.txt')
@@ -528,6 +529,7 @@ test.describe('a copy in a file', () => {
     await notice.getByRole('button', { name: 'Download a copy' }).click()
     expect((await download).suggestedFilename()).toBe('still-thinking.txt')
     await expect(notice).toContainText('compare')
+    await expect(notice).toContainText('Menu → Save')
     await notice.getByRole('button', { name: 'Close' }).click()
     // Until the sticker for it has been announced.
     await pass(page, 6)

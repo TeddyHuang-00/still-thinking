@@ -91,7 +91,7 @@
       {/if}
     </div>
     {#if !canLink()}
-      <p>{words.file.restore}</p>
+      <p>{words.file.restoreHere}</p>
       {#if fetched}<p role="status">{words.file.last(moment(fetched))}</p>{/if}
     {/if}
     {#if file.problem}<p class="problem" role="alert">{words.file.refused(file.problem)}</p>{/if}

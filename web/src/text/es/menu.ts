@@ -287,7 +287,8 @@ const words: MenuWords = {
       later: 'Ahora no',
       manual:
         'Este navegador no puede mantener el archivo al día. Descarga otra copia para guardar tus últimos avances.',
-      restore:
+      restoreHere: 'Abre una copia para comparar las dos partidas y elige con cuál seguir.',
+      restoreLater:
         'Para recuperar una partida, abre el archivo en Menú → Partida. Podrás comparar las dos antes de elegir.',
       last: (at) =>
         `Pediste una copia el ${at}. Comprueba que esté en las descargas del navegador.`,

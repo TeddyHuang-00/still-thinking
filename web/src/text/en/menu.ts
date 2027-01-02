@@ -283,7 +283,8 @@ const words = {
       later: 'Not now',
       manual:
         'This browser can’t stay linked to a save file. Download a fresh copy to include later moves.',
-      restore:
+      restoreHere: 'Open a copy to compare both games, then choose which one to keep.',
+      restoreLater:
         'To restore a copy, open it in Menu → Save. You can compare both games before choosing.',
       last: (at: string) => `Copy requested ${at}. Check your browser’s downloads for the file.`,
     },

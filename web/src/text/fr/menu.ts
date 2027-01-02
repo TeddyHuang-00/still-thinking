@@ -286,7 +286,9 @@ const words: MenuWords = {
       later: 'Pas maintenant',
       manual:
         'Ce navigateur ne peut pas mettre le fichier à jour tout seul. Télécharge une nouvelle copie pour garder tes derniers progrès.',
-      restore:
+      restoreHere:
+        'Ouvre une copie pour comparer les deux parties, puis choisis celle que tu veux garder.',
+      restoreLater:
         'Pour reprendre une partie, ouvre le fichier dans Menu → Sauvegarde. Tu pourras comparer les deux parties avant de choisir.',
       last: (at) => `Copie demandée le ${at}. Vérifie les téléchargements de ton navigateur.`,
     },

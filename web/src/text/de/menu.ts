@@ -278,7 +278,9 @@ const words: MenuWords = {
       later: 'Jetzt nicht',
       manual:
         'Dieser Browser kann die Datei nicht automatisch aktualisieren. Lade für den neuesten Spielstand eine frische Kopie herunter.',
-      restore:
+      restoreHere:
+        'Öffne eine Kopie, vergleiche beide Spielstände und wähle aus, mit welchem du weiterspielen möchtest.',
+      restoreLater:
         'Öffne die Datei unter Menü → Spielstand. Dann kannst du beide Spielstände vergleichen und einen auswählen.',
       last: (at) => `Kopie angefordert am ${at}. Schau in den Downloads deines Browsers nach.`,
     },
