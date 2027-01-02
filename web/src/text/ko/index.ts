@@ -662,7 +662,7 @@ const upgrades: Record<Upgrade, Sold> = {
   reversiHelper: {
     name: '자동 대국',
     effect: () => '이 버전이 혼자서 둬요',
-    tip: '어느 페이지에 있든 한 판 또 한 판 둬요. 직접 한 수 두면 1분 동안은 끼어들지 않아요.',
+    tip: '다른 게임을 하는 동안에도 계속 둬요. 직접 한 수 두거나 무르면 1분 동안 기다려 줘요. 페이지를 새로 고치면 더는 기다리지 않아요.',
   },
   lifeDesk: { name: '생명 게임', effect: () => '살아남은 세포가 에이전트를 도와요' },
   lifeSight: {

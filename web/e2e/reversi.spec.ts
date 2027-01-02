@@ -9,6 +9,7 @@ import {
   open,
   pass,
   passUntil,
+  reload,
   test,
   upgrade,
 } from './helpers'
@@ -238,6 +239,27 @@ test('a second opinion is about a move that is possible', async ({ page }) => {
   await expect(hinted).toHaveAccessibleName(/turns over/)
   await hinted.click()
   await expect(hinted).toHaveCount(0)
+})
+
+test('buying Autoplay keeps the hint, and a reload ends the manual pause', async ({ page }) => {
+  await openBoard(page, START, { alone: true, wait: 5 }, { reversiHint: 1 })
+  await pass(page, 1)
+  const hint = suggestion(page)
+  const initial = (await hint.getAttribute('data-cell'))!
+  await upgrade(page, 'reversiHelper').click()
+  await expect(page.getByRole('switch', { name: 'Version 2 plays' })).toBeChecked()
+  await expect(hint).toHaveAttribute('data-cell', initial)
+  await expect(page.locator('[data-tip="reversiHelper"]')).toContainText(
+    'Reloading ends the pause.',
+  )
+  await hint.click()
+  await expect(status(page)).toHaveText('Version 1 is still thinking')
+  await reload(page)
+  await pass(page, 1)
+  await expect(status(page)).toHaveText('Version 2 plays version 1. Join in any time.')
+  const next = (await hint.getAttribute('data-cell'))!
+  await pass(page, 1.2)
+  await expect(cell(page, Number(next))).toHaveAccessibleName(/your disc$/)
 })
 
 test('Autoplay keeps the suggestion on the board, even when returning to the game', async ({
