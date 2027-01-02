@@ -1,4 +1,5 @@
 import type { Attachment } from 'svelte/attachments'
+import { fitTo } from './resize'
 
 /**
  * Marks a row of tabs with `data-tight` while their names don't all fit into it. What then
@@ -46,15 +47,7 @@ function row(compact: boolean): Attachment<HTMLElement> {
       else if (right > 0) nav.scrollLeft += right + 8
     }
 
-    // Wrapping the row can resize the very box we watch. Fit it before the first paint
-    // and schedule subsequent adjustments outside the observer's delivery cycle.
-    measure()
-    let frame = 0
-    const sizes = new ResizeObserver(() => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(measure)
-    })
-    sizes.observe(nav)
+    const stop = fitTo(nav, measure)
     const changes = new MutationObserver(measure)
     changes.observe(nav, {
       childList: true,
@@ -64,8 +57,7 @@ function row(compact: boolean): Attachment<HTMLElement> {
     })
     document.fonts.addEventListener('loadingdone', measure)
     return () => {
-      cancelAnimationFrame(frame)
-      sizes.disconnect()
+      stop()
       changes.disconnect()
       document.fonts.removeEventListener('loadingdone', measure)
     }

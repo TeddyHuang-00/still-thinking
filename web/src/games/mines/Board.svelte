@@ -3,6 +3,7 @@
   import type { MinesView } from '../../engine/protocol'
   import { text } from '../../text'
   import { appearance } from '../../themes/appearance.svelte'
+  import { fitTo } from '../../ui/resize'
   import { Hold } from '../hold.svelte'
   import { GLITTER, readCell, type Cell } from './cell'
   import { sight } from './sight.svelte'
@@ -53,6 +54,8 @@
   const AROUND = 320
   let width = $state(0)
   let screen = $state(0)
+  // Turning a rectangular board changes the height of the box being measured.
+  const measure = (box: HTMLElement) => fitTo(box, () => (width = box.clientWidth))
   const turned = $derived(isTurned(view.width, view.height, { width, height: screen - AROUND }))
   $effect.pre(() => {
     sight.turned = turned
@@ -174,7 +177,7 @@
 
 <div
   class="fit"
-  bind:clientWidth={width}
+  {@attach measure}
   style:--columns={columns}
   style:--rows={height}
   style:--rim={wraps ? 1 : 0}
