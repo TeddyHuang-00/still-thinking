@@ -211,6 +211,8 @@
     }
 
     .many button {
+      /* Keep the icon and label inside a full row at the edge of the scrollport. */
+      min-height: max(3.5rem, 44px);
       padding: 0.45rem min(0.1rem, 0.5vw - 0.1rem);
     }
 
