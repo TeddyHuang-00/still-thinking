@@ -139,6 +139,7 @@ test('the last wish counts', async ({ page }) => {
 })
 
 test('something can be seen before the game arrives', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   let arrive = () => {}
   const arrived = new Promise<void>((resolve) => (arrive = resolve))
   await page.route(/assets\/main-.*\.js$/, async (route) => {
@@ -147,9 +148,28 @@ test('something can be seen before the game arrives', async ({ page }) => {
   })
   await page.goto('/', { waitUntil: 'commit' })
   await expect(page.getByRole('status', { name: 'Loading' })).toBeVisible()
+  expect(
+    await page
+      .locator('#wait i')
+      .first()
+      .evaluate((dot) => dot.getAnimations().length),
+  ).toBe(0)
   arrive()
   await expect(page.locator('[data-cell="0"]')).toBeVisible()
   await expect(page.locator('#wait')).toHaveCount(0)
+})
+
+test('with scripts disabled, the loading screen leaves the explanation visible', async ({
+  browser,
+}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false })
+  try {
+    await page.goto('/')
+    await expect(page.locator('#wait')).toBeHidden()
+    await expect(page.getByText(/It needs JavaScript/)).toBeVisible()
+  } finally {
+    await page.close()
+  }
 })
 
 test('whatever opens on top of the page is there before anybody asks', async ({

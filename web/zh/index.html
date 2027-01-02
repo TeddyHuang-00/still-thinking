@@ -185,6 +185,17 @@
           color: #e8eae5;
         }
       }
+      @media (prefers-reduced-motion: reduce) {
+        #wait i {
+          animation: none;
+          opacity: 0.8;
+        }
+      }
+      @media (scripting: none) {
+        #wait {
+          display: none;
+        }
+      }
     </style>
   </head>
   <body>
