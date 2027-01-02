@@ -124,7 +124,12 @@ class Actor {
   enter(id: HostId) {
     const portrait = usePortrait()
     const last = this.#wanted
-    if (last?.id === id && last.portrait === portrait) return last.ready
+    if (last?.id === id && last.portrait === portrait) {
+      // Without WebGL a stream can skip the puppet, but the same host in
+      // the visual novel needs it to let the player finish a line.
+      const needsSpeech = !portrait && this.#still && this.#cast?.id === id && !this.#cast.puppet
+      if (!needsSpeech) return last.ready
+    }
     last?.request.abort()
     const request = new AbortController()
     const ready = this.#appear(id, portrait, request.signal)
