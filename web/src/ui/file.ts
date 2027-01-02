@@ -12,9 +12,10 @@ export const canLink = () =>
   typeof window.showOpenFilePicker === 'function'
 
 const downloads = remembered('downloads')
-/** A damaged preference must not take the save menu down with the date formatter. */
+/** The browser knows whether the download finished. We only know when it was requested. */
 export function downloaded() {
   const at = Number(downloads.all().at(-1))
+  // A damaged preference must not take the save menu down with the date formatter.
   return at > 0 && at <= Date.now() ? at : undefined
 }
 

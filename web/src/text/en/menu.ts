@@ -265,7 +265,7 @@ const words = {
         'This browser can’t stay linked to a save file. Download a fresh copy to include later moves.',
       restore:
         'To restore a copy, open it in Menu → Save. You can compare both games before choosing.',
-      last: (at: string) => `Last download: ${at}.`,
+      last: (at: string) => `Copy requested ${at}. Check your browser’s downloads for the file.`,
     },
     /** When the browser and the file disagree. */
     versus: {

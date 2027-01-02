@@ -269,7 +269,8 @@ const words: MenuWords = {
         'Este navegador no puede mantener el archivo al día. Descarga otra copia para guardar tus últimos avances.',
       restore:
         'Para recuperar una partida, abre el archivo en Menú → Partida. Podrás comparar las dos antes de elegir.',
-      last: (at) => `Última descarga: ${at}.`,
+      last: (at) =>
+        `Pediste una copia el ${at}. Comprueba que esté en las descargas del navegador.`,
     },
     versus: {
       imported: 'Partida para importar',

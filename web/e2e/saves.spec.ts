@@ -486,7 +486,9 @@ test.describe('a copy in a file', () => {
     // Until the sticker for it has been announced.
     await pass(page, 6)
     await openMenu(page, 'Save')
-    await expect(page.getByText(/^Last download: .*\d/)).toBeVisible()
+    await expect(
+      page.getByText(/^Copy requested .*\d.*Check your browser’s downloads/),
+    ).toBeVisible()
   })
 
   test('the player chooses between two games by what is in them', async ({ page }) => {

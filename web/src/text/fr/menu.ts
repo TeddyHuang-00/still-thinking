@@ -268,7 +268,7 @@ const words: MenuWords = {
         'Ce navigateur ne peut pas mettre le fichier à jour tout seul. Télécharge une nouvelle copie pour garder tes derniers progrès.',
       restore:
         'Pour reprendre une partie, ouvre le fichier dans Menu → Sauvegarde. Tu pourras comparer les deux parties avant de choisir.',
-      last: (at) => `Dernier téléchargement : ${at}.`,
+      last: (at) => `Copie demandée le ${at}. Vérifie les téléchargements de ton navigateur.`,
     },
     versus: {
       imported: 'Sauvegarde à importer',
