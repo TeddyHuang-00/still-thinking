@@ -49,11 +49,11 @@ const spare: Record<
     'Ja, kitzelt immer noch.',
   ],
   fr: [
-    'Mon texte ne s’affiche pas. Vite, on improvise !',
-    'Tu viens souvent sur cet écran de chargement ?',
+    'Mon texte ne s’affiche pas. Vite, on improvise !',
+    'Tu viens souvent sur cet écran de chargement ?',
     'Ce silence, c’était pour le suspense. Si, si.',
-    'Tiens, le bouton pour m’embêter, lui, il marche !',
-    'Arrête, ça chatouille !',
+    'Tiens, le bouton pour m’embêter, lui, il marche !',
+    'Arrête, ça chatouille !',
   ],
 }
 
