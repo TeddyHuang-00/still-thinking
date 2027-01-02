@@ -704,7 +704,7 @@ const upgrades: Record<Upgrade, Sold> = {
   reversiHelper: {
     name: 'Jeu automatique',
     effect: () => 'Cette version joue toute seule',
-    tip: 'Elle continue même si tu changes de jeu. Si tu joues un coup ou si tu l’annules, elle te laisse une minute pour réfléchir. Recharger la page met fin à la pause.',
+    tip: 'Elle continue même si tu changes de jeu. Si tu joues un coup ou si tu l’annules, elle te laisse une minute pour réfléchir. La minute s’écoule même si tu fermes la page.',
   },
   lifeDesk: { name: 'Vie', effect: () => 'Les survivantes aident tes agents' },
   lifeSight: {

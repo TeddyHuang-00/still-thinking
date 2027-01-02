@@ -92,7 +92,6 @@ pub struct Desk {
     /// Seconds until the next move, reply or board is due.
     wait: f64,
     /// Time reserved for the player. Their opponent still replies as usual.
-    #[serde(skip)]
     pause: f64,
 }
 
@@ -523,6 +522,23 @@ mod tests {
         assert_eq!(desk.board.as_ref(), Some(&reply));
         desk.pass(0.2, tools, &mut rng);
         assert_ne!(desk.board.as_ref(), Some(&reply));
+    }
+
+    #[test]
+    fn saving_does_not_restart_or_cancel_the_players_minute() {
+        let (mut desk, mut rng) = (desk(), Rng::new(5));
+        let tools = tools(2);
+        let cell = desk.board.as_ref().unwrap().moves(Side::You)[0].0;
+        desk.play(ReversiMove::Put { cell }, tools, &mut rng)
+            .unwrap();
+        desk.pass(10.0, tools, &mut rng);
+
+        let saved = serde_json::to_value(&desk).unwrap();
+        let mut back: Desk = crate::lean::from_value(saved).unwrap();
+        assert_eq!(back.rest(49.0, tools), 0.0);
+        assert!(!back.is_helped(tools));
+        assert!(back.rest(1.5, tools) > 0.0);
+        assert!(back.is_helped(tools));
     }
 
     #[test]

@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     arrows::ArrowsSize,
+    each::Each,
     mines::{Density, MinesSize},
     nonogram::NonogramSize,
     pipes::PipesSize,
@@ -14,6 +15,36 @@ use crate::{
     sudoku::{rules::SudokuSize, solver::Technique},
     tower::plan::TALLEST,
 };
+
+/// Player preferences that follow a save across editions and volumes.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+#[serde(rename_all = "camelCase")]
+pub struct Controls {
+    /// Command and key pairs. The interface supplies defaults for all other
+    /// commands.
+    pub bindings: Vec<[String; 2]>,
+    pub no_help: NoHelp,
+}
+
+impl Controls {
+    /// Limit the size of the list sent with the view. Key names and the
+    /// commands they refer to belong to the interface, and may vary between
+    /// versions.
+    pub fn valid_bindings(bindings: &[[String; 2]]) -> bool {
+        bindings.len() <= 256 && bindings.iter().flatten().all(|word| word.len() <= 64)
+    }
+}
+
+/// Which desks are played entirely by hand. Agents have their own boards.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+pub struct NoHelp {
+    pub games: Each<bool>,
+    pub password: bool,
+    pub reversi: bool,
+    pub life: bool,
+}
 
 /// The next board of each game, for the player and for the bots.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]

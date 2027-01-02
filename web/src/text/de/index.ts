@@ -699,7 +699,7 @@ const upgrades: Record<Upgrade, Sold> = {
   reversiHelper: {
     name: 'Autoplay',
     effect: () => 'Diese Version spielt von allein',
-    tip: 'Sie spielt weiter, auch wenn du das Spiel wechselst. Machst du einen Zug oder nimmst ihn zurück, hast du eine Minute Bedenkzeit. Beim Neuladen endet die Pause.',
+    tip: 'Sie spielt weiter, auch wenn du das Spiel wechselst. Machst du einen Zug oder nimmst ihn zurück, hast du eine Minute Bedenkzeit. Die Minute läuft auch dann weiter, wenn du die Seite schließt.',
   },
   lifeDesk: { name: 'Leben', effect: () => 'Überlebende helfen deinen Agenten' },
   lifeSight: {

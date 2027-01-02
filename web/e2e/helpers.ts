@@ -256,7 +256,7 @@ export const plenty = (amount: number): Stock => ({
 })
 
 /** One of the samples that the engine is tested with. Only here, it becomes a save. */
-export function sample(name = '', version = 7) {
+export function sample(name = '', version = 8) {
   const file = `../../crates/engine/tests/saves/v${version}${name}.json`
   const { sample } = JSON.parse(readFileSync(join(import.meta.dirname, file), 'utf8'))
   return { version, game: sample }

@@ -312,7 +312,7 @@ fn damaged_saves_are_refused_without_crashing() {
         String::new(),
         "{}".into(),
         good[..good.len() / 2].into(),
-        swap(r#""version":7"#, r#""version":0"#),
+        swap(&format!(r#""version":{}"#, save::VERSION), r#""version":0"#),
         swap(r#""width":10"#, r#""width":0"#),
         swap(r#""width":10"#, r#""width":200"#),
         swap(r#""size":"medium""#, r#""size":"small""#),
@@ -334,7 +334,15 @@ fn damaged_saves_are_refused_without_crashing() {
             r#""past":[{"tiles":[],"combo":99,"paid":0.0},{"#,
         ),
         swap(r#""due":[0"#, r#""due":[7"#),
-        swap(r#""news":7"#, r#""news":8"#),
+        swap(
+            &format!(r#""news":{}"#, save::VERSION),
+            &format!(r#""news":{}"#, save::VERSION + 1),
+        ),
+        swap(r#""pause":0.0"#, r#""pause":61.0"#),
+        swap(
+            r#""bindings":[]"#,
+            &format!(r#""bindings":[["left","{}"]]"#, "x".repeat(65)),
+        ),
         swap(
             r#""density":"usual","disks":5"#,
             r#""density":"usual","disks":200"#,
@@ -365,9 +373,10 @@ fn news_are_read_once() {
 
 #[test]
 fn saves_from_a_newer_game_are_recognised() {
-    let text = save::write(&played())
-        .unwrap()
-        .replace(r#""version":7"#, r#""version":99"#);
+    let text = save::write(&played()).unwrap().replace(
+        &format!(r#""version":{}"#, save::VERSION),
+        r#""version":99"#,
+    );
     assert_eq!(save::read(&text), Err(LoadError::TooNew(99)));
 }
 

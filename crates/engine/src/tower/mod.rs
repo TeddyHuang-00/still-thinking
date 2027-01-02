@@ -242,6 +242,8 @@ pub struct Desk {
     loose: u8,
     flawless: u32,
     past: Vec<Past>,
+    /// This tower has been played with No help since it was set up.
+    pub(crate) solo: bool,
 }
 
 /// Each tower in a row without a wasted move adds this much to the next.
@@ -260,6 +262,7 @@ impl Desk {
             loose: 0,
             flawless: 0,
             past: vec![],
+            solo: false,
         }
     }
 
@@ -268,6 +271,7 @@ impl Desk {
         self.places = places(shape, &self.places, rng);
         self.number += 1;
         self.loose = loose;
+        self.solo = false;
         self.past.clear();
     }
 

@@ -45,6 +45,20 @@ const shape = (game: Record<string, unknown>): string[] =>
       : [key],
   )
 
+test('v7 keeps its games and starts with the familiar controls and no active challenge', async () => {
+  const old = read('v7-guests.json')
+  const { game } = await upgrade(old, 8)
+  const { controls, tower, reversi, ...others } = game
+  expect(controls).toEqual({
+    bindings: [],
+    noHelp: { games: Array(8).fill(false), password: false, reversi: false, life: false },
+  })
+  expect(tower).toEqual({ ...old.game.tower, solo: false })
+  expect(reversi).toEqual({ ...old.game.reversi, pause: 0 })
+  expect({ ...others, tower: old.game.tower, reversi: old.game.reversi }).toEqual(old.game)
+  expect(old.game).not.toHaveProperty('controls')
+})
+
 /** What the engine has no use for any more. */
 const gone = ['volumes.twist', 'crews.orders.plot', 'settings.picks.plot']
 

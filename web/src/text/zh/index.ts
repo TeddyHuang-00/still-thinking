@@ -630,7 +630,7 @@ const upgrades: Record<Upgrade, Sold> = {
   reversiHelper: {
     name: '自动对弈',
     effect: () => '这个版本会自己下棋',
-    tip: '你去玩别的游戏，它也会接着下。你落子或悔棋后，它会留一分钟给你想下一步。刷新页面后，它就不等了。',
+    tip: '你去玩别的游戏，它也会接着下。你落子或悔棋后，它会留一分钟给你想下一步。关掉页面，这一分钟也照算。',
   },
   lifeDesk: { name: '生命', effect: () => '活下来的细胞给智能体帮忙' },
   lifeSight: {

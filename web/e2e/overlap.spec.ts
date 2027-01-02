@@ -69,7 +69,9 @@ for (const theme of looks)
 for (const theme of looks)
   for (const path of ['/zh/', '/de/', '/ru/'])
     for (const save of ['', '-second-volume'])
-      test(`amounts stay in their places, ${theme} ${path} v7${save}`, async ({ page }) => {
+      test(`amounts stay in their places, ${theme} ${path} ${save || 'first volume'}`, async ({
+        page,
+      }) => {
         await page.setViewportSize({ width: 390, height: 844 })
         await open(page, `${path}?theme=${theme}`, {
           save: owning(save, 1.234e9, 9.876e8, 8.765e13),

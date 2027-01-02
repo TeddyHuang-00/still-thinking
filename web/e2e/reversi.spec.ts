@@ -259,7 +259,9 @@ test('a second opinion is about a move that is possible', async ({ page }) => {
   await expect(hinted).toHaveCount(0)
 })
 
-test('buying Autoplay keeps the hint, and a reload ends the manual pause', async ({ page }) => {
+test('buying Autoplay keeps the hint and reloading preserves the remaining pause', async ({
+  page,
+}) => {
   await openBoard(page, START, { alone: true, wait: 5 }, { reversiHint: 1 })
   await pass(page, 1)
   const hint = suggestion(page)
@@ -267,16 +269,18 @@ test('buying Autoplay keeps the hint, and a reload ends the manual pause', async
   await upgrade(page, 'reversiHelper').click()
   await expect(page.getByRole('switch', { name: 'Version 2 plays' })).toBeChecked()
   await expect(hint).toHaveAttribute('data-cell', initial)
-  await expect(page.locator('[data-tip="reversiHelper"]')).toContainText(
-    'Reloading ends the pause.',
-  )
+  await expect(page.locator('[data-tip="reversiHelper"]')).toContainText('Time away counts.')
   await hint.click()
   await expect(status(page)).toHaveText('Version 1 is still thinking')
+  await pass(page, 10)
   await reload(page)
   await pass(page, 1)
-  await expect(status(page)).toHaveText('Version 2 plays version 1. Join in any time.')
+  await expect(status(page)).toHaveText('Your move')
   const next = (await hint.getAttribute('data-cell'))!
+  await pass(page, 48)
+  await expect(hint).toHaveAttribute('data-cell', next)
   await pass(page, 1.2)
+  await expect(status(page)).toHaveText('Version 2 plays version 1. Join in any time.')
   await expect(cell(page, Number(next))).toHaveAccessibleName(/your disc$/)
 })
 

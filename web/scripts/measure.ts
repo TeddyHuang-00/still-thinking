@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { gzipSync } from 'node:zlib'
 import { chromium, type Browser } from '@playwright/test'
-import fixture from '../../crates/engine/tests/saves/v7-guests.json' with { type: 'json' }
+import fixture from '../../crates/engine/tests/saves/v8-guests.json' with { type: 'json' }
 import { games, guests } from '../src/engine/games.ts'
 
 const dist = new URL('../dist/', import.meta.url)
@@ -79,7 +79,7 @@ function returning(origin: string, theme: string) {
   game.helpers.on.fill(false)
   game.feats.got.push('reskin')
   game.clock = Date.now()
-  const value = JSON.stringify({ version: 7, game })
+  const value = JSON.stringify({ version: fixture.version, game })
   const store = {
     name: 'saves',
     records: [{ key: 'current', value }],

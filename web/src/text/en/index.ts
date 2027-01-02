@@ -699,7 +699,7 @@ const upgrades: Record<Upgrade, Sold> = {
   reversiHelper: {
     name: 'Autoplay',
     effect: () => 'This version plays by itself',
-    tip: 'It keeps playing while you’re in other games. Make a move or undo one and it gives you a minute to think. Reloading ends the pause.',
+    tip: 'It keeps playing while you’re in other games. Make a move or undo one and it gives you a minute to think. Time away counts.',
   },
   lifeDesk: { name: 'Life', effect: () => 'Survivors help your agents' },
   lifeSight: {

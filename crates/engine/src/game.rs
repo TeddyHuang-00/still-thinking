@@ -30,7 +30,7 @@ use crate::{
     reversi,
     rng::Rng,
     save,
-    settings::{NextBoards, Pick, Settings},
+    settings::{Controls, NextBoards, Pick, Settings},
     shop::{GameId, Owned, SHORTEST, Upgrade},
     snake,
     stock::Stock,
@@ -286,6 +286,7 @@ pub struct Game {
     pub queue: Vec<Upgrade>,
     #[serde(default)]
     pub settings: Settings,
+    pub controls: Controls,
     pub records: Records,
     /// Achievements. They stay as well.
     pub feats: Feats,
@@ -351,6 +352,7 @@ impl Game {
             power: Power::default(),
             queue: vec![],
             settings: Settings::default(),
+            controls: Controls::default(),
             records: Records::default(),
             feats: Feats::default(),
             // Everything is new to a new player.
@@ -1958,6 +1960,7 @@ impl Game {
             && self.power.is_valid(self.owned.sockets())
             && self.is_queue_valid()
             && self.settings.is_valid()
+            && Controls::valid_bindings(&self.controls.bindings)
             && self.records.is_valid()
             && self.feats.is_valid()
             && (1..=save::VERSION).contains(&self.news)
