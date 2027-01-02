@@ -57,35 +57,35 @@ const news: News = {
       words: {
         en: {
           heading: 'Your keys, your call',
-          body: 'Use Menu → Keys to change shortcuts or try Vim’s H J K L in any theme. The arrow keys still work.',
+          body: 'Change shortcuts in Menu → Keys. Vim adds HJKL alongside the arrow keys in any theme. No Keys tab? Press Tab on a keyboard.',
         },
         zh: {
           heading: '键盘听你的',
-          body: '在「菜单 → 快捷键」里改键，或者试试 Vim 的 H J K L。所有主题都能用，方向键也照常管用。',
+          body: '在「菜单 → 快捷键」里改键。所有主题都能用 Vim 的 HJKL，方向键也照常管用。找不到「快捷键」？接上键盘，按一下 Tab。',
         },
         ja: {
           heading: 'キーはお好みで',
-          body: '「メニュー → キー」でキー割り当てを変更できます。どのテーマでも Vim の H J K L が使えて、矢印キーもそのままです。',
+          body: '設定は「メニュー → キー」から。Vim なら全テーマで HJKL と矢印キーが使えます。「キー」がなければキーボードで Tab を押してください。',
         },
         ko: {
           heading: '손에 딱 맞는 키',
-          body: '메뉴 → 키에서 단축키를 바꾸거나 Vim의 H J K L을 써 보세요. 어떤 테마에서든 쓸 수 있고 방향키도 그대로예요.',
+          body: '메뉴 → 키에서 단축키를 바꿔요. Vim은 모든 테마에서 방향키와 HJKL을 지원해요. ‘키’ 탭이 안 보이면 키보드에서 Tab을 눌러요.',
         },
         es: {
           heading: 'Tú eliges las teclas',
-          body: 'En Menú → Teclas puedes cambiar los atajos o probar H J K L al estilo Vim con cualquier tema. Las flechas siguen funcionando.',
+          body: 'Cambia los atajos en Menú → Teclas. Con Vim puedes usar HJKL y las flechas en cualquier tema. ¿No ves Teclas? Pulsa Tab en el teclado.',
         },
         de: {
-          heading: 'Deine Tasten, deine Wahl',
-          body: 'Unter Menü → Tasten kannst du Kürzel ändern oder in jedem Design H J K L wie in Vim nutzen. Die Pfeiltasten gehen weiterhin.',
+          heading: 'Tasten nach Maß',
+          body: 'Ändere Kürzel unter Menü → Tasten. Mit Vim gehen HJKL und die Pfeiltasten in jedem Design. Fehlt der Reiter? Drück Tab.',
         },
         fr: {
-          heading: 'À toi de choisir les touches',
-          body: 'Dans Menu → Touches, change tes raccourcis ou essaie H J K L à la Vim, quel que soit le thème. Les flèches fonctionnent toujours.',
+          heading: 'Tes touches, ton jeu',
+          body: 'Tes raccourcis se règlent dans Menu → Touches. Vim ajoute HJKL aux flèches dans tous les thèmes. Pas d’onglet\u00a0? Appuie sur Tab.',
         },
         ru: {
           heading: 'Клавиши под себя',
-          body: 'В «Меню → Клавиши» можно переназначить клавиши или включить H J K L как в Vim. Работает в любой теме, стрелки тоже остаются.',
+          body: 'Настрой управление в «Меню → Клавиши». С Vim в любой теме работают и HJKL, и стрелки. Не видишь вкладку? Нажми Tab на клавиатуре.',
         },
       },
     },

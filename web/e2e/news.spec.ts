@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, type Page } from '@playwright/test'
-import { loadSave, open, openMenu, pack, reload, sample, test } from './helpers'
+import { loadSave, open, openMenu, pack, reload, sample, still, test } from './helpers'
 
 /** A game from before there were any news. */
 const old = (version = 1, name = '') => pack(sample(name, version))
@@ -81,9 +81,20 @@ test('version 8 tells a returning player only about Russian and key bindings', a
   await expect(dialog.getByRole('heading', { name: 'Your keys, your call' })).toBeVisible()
   await expect(dialog).toContainText('Menu → Keys')
   await expect(dialog).toContainText('Vim')
+  await expect(dialog).toContainText('Press Tab on a keyboard')
   await dialog.getByRole('button', { name: 'Let’s play' }).click()
   await reload(page)
   await expect(news(page)).toBeHidden()
+})
+
+test('the French Keys card keeps its play button in view on a small CRT', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await open(page, '/fr/?theme=crt', { save: old(7, '-new') })
+  const dialog = page.getByRole('dialog', { name: 'Nouveautés' })
+  await dialog.getByRole('button', { name: 'Suivant' }).click()
+  await expect(dialog).toContainText('Tab')
+  await still(page)
+  await expect(dialog.getByRole('button', { name: 'C’est parti' })).toBeInViewport({ ratio: 1 })
 })
 
 test('somebody new has nothing to catch up with', async ({ page }) => {
