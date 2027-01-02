@@ -227,6 +227,10 @@
   }
 
   /* Told apart by shape as well, for those who print in grey */
+  & .you {
+    --reverse-radius: 0;
+  }
+
   & .them {
     --disc-size: 62%;
 

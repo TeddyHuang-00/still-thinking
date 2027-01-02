@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import type { ReversiView, Side } from '../../engine/protocol'
+  import type { ReversiView } from '../../engine/protocol'
   import { text } from '../../text'
   import { later } from '../../text/later'
 
@@ -25,30 +25,20 @@
   )
   const turns = $derived(new Map(view.moves.map((move) => [move.cell, move.turns])))
 
-  /** Milliseconds until each disc that has just changed sides turns over. */
-  let delays = $state.raw(new Map<number, number>())
-  let last: { discs: (Side | null)[]; latest: number | null } | undefined
-  // Before the page is updated, so that discs know whether they are new or turn over.
-  $effect.pre(() => {
-    const { discs, latest } = view
-    untrack(() => {
-      if (last && last.discs !== discs && last.discs.length === discs.length) {
-        const from = latest ?? 0
-        const away = (cell: number) =>
-          Math.max(
-            Math.abs(Math.floor(cell / width) - Math.floor(from / width)),
-            Math.abs((cell % width) - (from % width)),
-          )
-        const turned = discs.flatMap((side, cell) =>
-          side && last!.discs[cell] && last!.discs[cell] !== side ? [cell] : [],
-        )
-        delays = new Map(turned.map((cell) => [cell, away(cell) * WAVE]))
-      } else if (last?.discs !== discs) {
-        delays = new Map()
-      }
-      last = { discs, latest }
-    })
+  // Each keyed disc takes its delay once, when its side changes. The next hint
+  // or change in prize value can arrive before a flip has even started.
+  let previous: ReversiView['discs'] = []
+  $effect(() => {
+    previous = view.discs
   })
+
+  function flipDelay(cell: number) {
+    const { discs, latest, width } = view
+    if (latest === null || previous.length !== discs.length || !previous[cell]) return
+    const row = Math.abs(Math.floor(cell / width) - Math.floor(latest / width))
+    const column = Math.abs((cell % width) - (latest % width))
+    return Math.max(row, column) * WAVE
+  }
 
   let grid: HTMLElement
   let cursor = $state(0)
@@ -136,14 +126,15 @@
           >
             {#key disc}
               {#if disc}
+                {const delay = untrack(() => flipDelay(cell))}
                 <span
                   class={[
                     'disc',
                     disc,
-                    { turned: delays.has(cell), latest: cell === view.latest },
+                    { turned: delay !== undefined, latest: cell === view.latest },
                     { turning: turning.has(cell) },
                   ]}
-                  style:--delay="{delays.get(cell) ?? 0}ms"
+                  style:--delay="{delay ?? 0}ms"
                 ></span>
               {/if}
             {/key}
@@ -245,7 +236,10 @@
   }
 
   .turned {
-    animation: turn 280ms ease-in-out var(--delay) backwards;
+    --flip: 280ms;
+    animation:
+      turn var(--flip) ease-in-out var(--delay) backwards,
+      reverse-face calc(var(--flip) / 2) step-end var(--delay) backwards;
   }
 
   /* The last disc that somebody has put here, and those that would turn over. */
@@ -277,19 +271,18 @@
     }
   }
 
+  /* Keep the original face until the disc is edge-on. Some themes distinguish
+     the two sides by their shape as well as their colour. */
+  @keyframes reverse-face {
+    from {
+      background-color: var(--reverse-colour, var(--back));
+      border-radius: var(--reverse-radius, 50%);
+      mask-image: var(--reverse-mask, none);
+    }
+  }
+
   @keyframes turn {
-    0% {
-      background-color: var(--back);
-      scale: 1 1;
-    }
-
     50% {
-      background-color: var(--back);
-      scale: 0 1.06;
-    }
-
-    50.1% {
-      background-color: var(--face);
       scale: 0 1.06;
     }
   }

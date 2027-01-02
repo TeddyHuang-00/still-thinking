@@ -102,6 +102,51 @@ test('both sides mark their last move with a square on the CRT', async ({ page }
   expect(yours.colour).not.toBe(theirs.colour)
 })
 
+for (const theme of ['book', 'crt', 'research']) {
+  test(`a hint after the reply lets both flips finish in ${theme}`, async ({ page }) => {
+    await openBoard(page, START, {}, { reversiHint: 1 }, `/?theme=${theme}`)
+    // Hold the CSS timeline still while the engine plays and sends the next hint.
+    await page.addStyleTag({
+      content: '.reversi .turned { animation-play-state: paused !important }',
+    })
+    const face = (selector: string, time?: number) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((disc, time) => {
+          if (time !== undefined) {
+            for (const animation of disc.getAnimations()) animation.currentTime = time
+          }
+          const { backgroundColor, maskImage, borderRadius } = getComputedStyle(disc)
+          return { backgroundColor, maskImage, radius: parseFloat(borderRadius) }
+        }, time)
+    const yours = await face('.disc.you')
+    const theirs = await face('.disc.them')
+    const check = async (side: string, from: typeof yours, to: typeof yours) => {
+      const selector = `.disc.turned.${side}`
+      const disc = page.locator(selector)
+      await expect(disc).toHaveCount(1)
+      const timing = await disc.evaluate((element) =>
+        element.getAnimations().map((animation) => {
+          const { delay, duration } = animation.effect!.getComputedTiming()
+          return [delay, duration]
+        }),
+      )
+      expect(timing).toContainEqual([55, 280])
+      expect(await face(selector, 100)).toEqual(from)
+      expect(await face(selector, 280)).toEqual(to)
+    }
+
+    await cell(page, 13).click()
+    await check('you', theirs, yours)
+    await pass(page, 2)
+    await expect(page.getByRole('gridcell', { name: /, as this version would$/ })).toHaveCount(1)
+    await check('them', yours, theirs)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(page.locator('.disc.them.turned')).toHaveCSS('animation-name', 'none')
+  })
+}
+
 test('a win brings home every disc on the board', async ({ page }) => {
   await openBoard(page, LAST, { won: 2, played: 2 })
   await expect(opponent(page)).toContainText('Won 2 of 2')
