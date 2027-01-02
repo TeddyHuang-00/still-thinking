@@ -200,6 +200,12 @@ test.each(all)('plain words have none of the trade: %s', (language) => {
   expect(left).toEqual([])
 })
 
+test.each(all)('each sticker fits seven characters in %s', (language) => {
+  for (const { face } of Object.values(words[language].album.stamps)) {
+    expect([...face].length, face).toBeLessThanOrEqual(7)
+  }
+})
+
 test.each(all)('every sheet of the album has a name: %s', (language) => {
   expect(words[language].album.sheets).toHaveLength(sheets.length)
 })

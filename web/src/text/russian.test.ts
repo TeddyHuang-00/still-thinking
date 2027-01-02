@@ -1,5 +1,8 @@
 import { expect, test } from 'vitest'
+import { plainly } from './plain'
 import russian from './ru'
+import album from './ru/album'
+import plain from './ru/plain'
 import { form } from './ru/forms'
 import later from './ru/later'
 import shell from './ru/shell'
@@ -42,4 +45,17 @@ test('Russian board feedback agrees with counts after the first ten', () => {
   expect(later.sudoku.playing(21)).toBe('Осталась 21 клетка')
   expect(later.tower.disks(12)).toBe('12 дисков')
   expect(shell.agents(22)).toBe('22 агента')
+  expect(album.share.solved(22)).toBe('победы')
+  expect(album.share.solved(111)).toBe('побед')
+})
+
+test('plain words distinguish a new chapter from a software update and keep game names', () => {
+  const text = plainly(russian, plain.words, plain.text)
+  expect(text.steps.edition(2)).toBe('Глава 2')
+  expect(text.update.body).toBe(russian.update.body)
+  expect(text.games.reversi).toBe('Реверси')
+  expect(text.within(text.stock.insight, 1)).toBe('идея')
+  expect(text.within(text.stock.insight, 4)).toBe('идеи')
+  expect(text.within(text.stock.insight, 11)).toBe('идей')
+  expect(text.within(text.stock.flow, 7)).toBe('воды')
 })
