@@ -47,7 +47,8 @@
     stroke-linecap="round"
     stroke-dasharray="{long} 999"
   />
-  <path class="shaft dots" d={way} stroke-dasharray="{'0 1 '.repeat(long)}0 999" />
+  <!-- The last cell has a head. Leave it clear as the dots travel along the shaft. -->
+  <path class="shaft dots" d={way} stroke-dasharray="{'0 1 '.repeat(long - 1)}0 999" />
   <g {transform}>
     <path class="head inside" d={look.inside.head} />
     <path class="sign" d={look.inside.sign} />

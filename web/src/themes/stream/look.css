@@ -573,6 +573,17 @@
     --inside: color-mix(in srgb, var(--arrows-accent) 45%, var(--surface));
   }
 
+  /* Stack trace keeps only clear paths in colour. The trail of dots also
+     distinguishes them when hue alone is hard to see. */
+  & .board.arrows .traced [data-arrow]:not(.free) {
+    color: color-mix(in srgb, var(--text-soft) 50%, #808080);
+    --inside: color-mix(in srgb, currentColor 25%, var(--surface));
+
+    & > .dots {
+      display: none;
+    }
+  }
+
   & .board.tower .tower {
     isolation: isolate;
 

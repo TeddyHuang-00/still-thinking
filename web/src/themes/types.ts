@@ -200,7 +200,7 @@ export interface Skins {
   /**
    * How arrows look, where each cell is 1 by 1. The `head` is a path around the middle
    * of its cell and points up. What is `inside` makes it hollow: it is drawn over the
-   * rest in the colour `--inside`, with a dot in each cell and a sign on the head.
+   * rest in the colour `--inside`, with a dot in each shaft cell and a sign on the head.
    */
   arrow: {
     width: number

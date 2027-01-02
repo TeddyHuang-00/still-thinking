@@ -108,6 +108,31 @@ test('a fresh board puts Override away and shows the exhausted count', async ({ 
   await expect(page.getByRole('radio', { name: 'Override (0)' })).toBeDisabled()
 })
 
+test('Stack trace separates free arrows from blocked ones in Livestream', async ({ page }) => {
+  await open(page, '/?theme=stream', { save: busyGame({ owned: { arrowsTrace: 1 } }) })
+  await go(page, 'Arrows')
+  await still(page)
+  const paint = (clear: boolean) =>
+    arrow(page, clear).evaluate((piece) => {
+      const stroke = (selector: string) => getComputedStyle(piece.querySelector(selector)!).stroke
+      return { rim: stroke('.shaft'), fill: stroke('.shaft.inside') }
+    })
+  const [free, blocked] = await Promise.all([paint(true), paint(false)])
+  expect(free.rim).not.toBe(blocked.rim)
+  expect(free.fill).not.toBe(blocked.fill)
+  await expect(arrow(page, true).locator('.shaft.dots')).not.toHaveCSS('display', 'none')
+  await expect(arrow(page, false).locator('.shaft.dots')).toHaveCSS('display', 'none')
+  // A dot on every shaft cell, with none under the head.
+  const pieces = await page.locator('[data-arrow]').evaluateAll((arrows) =>
+    arrows.map((piece) => ({
+      body: Number(piece.querySelector('.shaft')!.getAttribute('stroke-dasharray')!.split(' ')[0]),
+      dots:
+        piece.querySelector('.shaft.dots')!.getAttribute('stroke-dasharray')!.split(' ').length / 2,
+    })),
+  )
+  for (const { body, dots } of pieces) expect(dots).toBe(body)
+})
+
 test('arrows leave if nothing is in their way', async ({ page }) => {
   await openArrows(page, { arrowsTrace: 1 })
   const arrows = await left(page)
