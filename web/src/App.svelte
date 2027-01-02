@@ -166,7 +166,35 @@
   const tools = $derived.by((): Tool[] => {
     const { menu, records } = text
     const hasLog = phase.name === 'playing' && engine.feats && engine.feats.got.length > 0
-    return [
+    const file: Tool | undefined =
+      engine.file.is === 'none'
+        ? undefined
+        : {
+            id: 'file',
+            name:
+              engine.file.is === 'kept'
+                ? menu.copied(engine.file.file, clock(engine.file.at))
+                : menu.notCopied(engine.file.file),
+            icon: engine.file.is === 'kept' ? COPIED : NOT_COPIED,
+            hint: engine.file.is !== 'kept',
+            press: () => {
+              parts.tab = 'save'
+              dialog = 'menu'
+            },
+          }
+
+    // The Log and linked file may arrive after the player has aimed for a button.
+    // Grow from the free end of the toolbar, including the vertical one in Editor.
+    const actions: Tool[] = []
+    if (file && !narrow.current) actions.push(file)
+    if (hasLog)
+      actions.push({
+        id: 'log',
+        name: records,
+        hint: news.unseen.length > 0,
+        press: () => (dialog = 'records'),
+      })
+    actions.push(
       {
         id: 'sound',
         name: sound.muted ? menu.unmute : menu.mute,
@@ -180,51 +208,22 @@
         icon: LANGUAGES,
         press: () => (dialog = 'languages'),
       },
-      ...(narrow.current && engine.file.is !== 'none'
-        ? []
-        : [
-            {
-              id: 'report' as const,
-              name: menu.report,
-              icon: PROBLEM,
-              press: () => (dialog = 'report'),
-            },
-          ]),
-      ...(hasLog
-        ? [
-            {
-              id: 'log' as const,
-              name: records,
-              hint: news.unseen.length > 0,
-              press: () => (dialog = 'records'),
-            },
-          ]
-        : []),
-      // Nobody should have to wonder whether the copy is still being made.
-      ...(engine.file.is === 'none'
-        ? []
-        : [
-            {
-              id: 'file' as const,
-              name:
-                engine.file.is === 'kept'
-                  ? menu.copied(engine.file.file, clock(engine.file.at))
-                  : menu.notCopied(engine.file.file),
-              icon: engine.file.is === 'kept' ? COPIED : NOT_COPIED,
-              hint: engine.file.is !== 'kept',
-              press: () => {
-                parts.tab = 'save'
-                dialog = 'menu'
-              },
-            },
-          ]),
+      file && narrow.current
+        ? file
+        : {
+            id: 'report',
+            name: menu.report,
+            icon: PROBLEM,
+            press: () => (dialog = 'report'),
+          },
       {
         id: 'menu',
         name: menu.open,
         hint: update.ready,
         press: () => (dialog = 'menu'),
       },
-    ]
+    )
+    return actions
   })
 
   function onkeydown(event: KeyboardEvent) {

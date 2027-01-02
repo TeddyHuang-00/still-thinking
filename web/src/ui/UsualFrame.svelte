@@ -62,6 +62,7 @@
   .actions {
     display: flex;
     gap: 0.5rem;
+    margin-left: auto;
   }
 
   .actions span {
@@ -127,35 +128,29 @@
       justify-content: space-between;
       gap: 0.5rem 2rem;
     }
-  }
 
-  @media (min-width: 30.01rem) {
     .named > :global(svg) {
       display: none;
     }
   }
 
+  /* Leave room for a linked file alongside the Log and Menu labels. */
+  @media (min-width: 48rem) and (max-width: 55.99rem) {
+    .actions > :global(button) {
+      padding-inline: 0.625rem;
+    }
+  }
+
   /* All in one row with the title, so that the board starts higher up. */
-  @media (max-width: 30rem) {
+  @media (max-width: 47.99rem) {
     header {
       flex-wrap: nowrap;
       column-gap: 0.35rem;
     }
 
-    /* In two lines, if need be. */
-    header :global(h1:not(:lang(zh), :lang(ja), :lang(ko))) {
+    header :global(h1) {
       min-width: 0;
-      font-size: clamp(0.95rem, 4.8vw, 1.2rem);
-      line-height: 1.05;
-    }
-
-    header :global(h1 button) {
-      align-items: last baseline;
-    }
-
-    /* As wide as its longest word, or the dots would be far from it. */
-    header :global(h1:not(:lang(zh), :lang(ja), :lang(ko)) span) {
-      width: min-content;
+      font-size: clamp(1.2rem, 4vw, 1.75rem);
     }
 
     .actions {
@@ -172,6 +167,23 @@
 
     .actions b {
       display: none;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    /* In two lines, if need be. */
+    header :global(h1:not(:lang(zh), :lang(ja), :lang(ko))) {
+      font-size: clamp(0.95rem, 4.8vw, 1.2rem);
+      line-height: 1.05;
+    }
+
+    header :global(h1 button) {
+      align-items: last baseline;
+    }
+
+    /* As wide as its longest word, or the dots would be far from it. */
+    header :global(h1:not(:lang(zh), :lang(ja), :lang(ko)) span) {
+      width: min-content;
     }
   }
 

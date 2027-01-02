@@ -12,6 +12,7 @@ import {
   reload,
   tabsOf,
   test,
+  withFiles,
 } from './helpers'
 
 /** Something that has moved by itself. */
@@ -504,6 +505,42 @@ test('a missing WebAssembly download can be retried without a crash report', asy
   await page.getByRole('button', { name: 'Reload' }).click()
   await expect(page.getByRole('dialog', { name: 'Minesweeper' })).toBeVisible()
 })
+
+for (const width of [390, 640, 768, 1440]) {
+  test(`the Log arrives without moving the language button at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    await page.route(/\/assets\/worker-[^/]+\.js$/, async (route) => {
+      await held
+      await route.fallback()
+    })
+    const language = page.getByRole('button', { name: 'Language', exact: true })
+    const position = () =>
+      language.evaluate((button) => {
+        const { x, y } = button.getBoundingClientRect()
+        return { x, y }
+      })
+    const copied = width === 390 || width === 768
+    if (copied) await withFiles(page)
+    const opening = open(page, '/', { save: busyGame(), copied })
+    let before
+    try {
+      await expect(language).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      before = await position()
+    } finally {
+      release()
+      await opening
+    }
+    await expect(page.getByRole('button', { name: 'Log', exact: true })).toBeVisible()
+    if (copied)
+      await expect(page.getByRole('button', { name: /^Copied to mine\.txt/ })).toBeVisible()
+    const after = await position()
+    expect(after.x).toBeCloseTo(before.x, 0)
+    expect(after.y).toBeCloseTo(before.y, 0)
+  })
+}
 
 test('an engine that never arrives leaves a retry after the theme has appeared', async ({
   page,
