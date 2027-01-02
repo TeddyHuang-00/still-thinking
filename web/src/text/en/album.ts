@@ -619,6 +619,12 @@ const stamps: Record<Feat, Stamp> = {
     how: 'Leave a question hanging.',
     quip: 'Silence was an answer, too.',
   },
+  soloTower: {
+    face: '100+',
+    name: 'No, thanks',
+    how: 'Solve a fresh Hanoi tower with No help on throughout. Its shortest solution must take at least 100 moves.',
+    quip: 'The assistant would like to know if you need help declining help.',
+  },
   vimMode: {
     face: 'hjkl',
     name: 'Best Random String Generator of All Time',
@@ -657,6 +663,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   hotMic: { hint: 'What does a host say when nobody is watching?', word: 'Recording' },
   silence: { hint: 'Not every question is in a hurry.', word: 'Silent' },
   vimMode: { hint: 'The home row is going places.', word: 'in Insert Mode' },
+  soloTower: { hint: 'Some towers are best tackled single-handedly.', word: 'Stacking' },
 }
 
 /** The words for achievements and statistics. */

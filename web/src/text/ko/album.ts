@@ -585,6 +585,12 @@ const stamps: Record<Feat, Stamp> = {
     how: '질문에 바로 대답하지 않기.',
     quip: '침묵도 대답이에요.',
   },
+  soloTower: {
+    face: '100+',
+    name: '마음만 받을게요',
+    how: '최소 100수가 필요한 하노이의 탑을 처음부터 끝까지 ‘도움 없이’ 모드로 완성하세요.',
+    quip: '도움을 거절하는 걸 도와드릴까요?',
+  },
   vimMode: {
     face: 'hjkl',
     name: '사상 최고의 무작위 문자열 생성기',
@@ -623,6 +629,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   hotMic: { hint: '아무도 안 볼 때 진행자는 무슨 말을 할까요?', word: '녹화' },
   silence: { hint: '서두르지 않아도 되는 질문이 있어요.', word: '침묵하는' },
   vimMode: { hint: '손가락은 제자리에 두고 사방으로 움직여 보세요.', word: '입력하는' },
+  soloTower: { hint: '어떤 탑은 혼자 쌓아야 제맛이죠.', word: '원반 쌓는' },
 }
 
 const words: Album = {

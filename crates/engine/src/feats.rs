@@ -226,12 +226,14 @@ pub enum Feat {
     Silence,
     /// Choose the Vim preset in Keys.
     VimMode,
+    /// Move a tower needing at least 100 moves entirely by hand.
+    SoloTower,
 }
 
 /// Stamps on a sheet.
 const SHEET: usize = 6;
 /// Those that are on no sheet.
-const SECRETS: usize = 28;
+const SECRETS: usize = 29;
 
 /// A row of stamps and what it brings once it is full.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -366,6 +368,7 @@ impl Feat {
         Self::HotMic,
         Self::Silence,
         Self::VimMode,
+        Self::SoloTower,
     ];
 
     /// Its bit in a set.

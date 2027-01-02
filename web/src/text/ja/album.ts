@@ -600,6 +600,12 @@ const stamps: Record<Feat, Stamp> = {
     how: '質問にすぐ答えない。',
     quip: '黙っているのも、答えのうち。',
   },
+  soloTower: {
+    face: '100+',
+    name: '結構です',
+    how: '最短でも100手以上かかるハノイの塔を、最初から最後まで「アシストなし」でクリアする。',
+    quip: 'アシストを断るお手伝いをしましょうか？',
+  },
   vimMode: {
     face: 'hjkl',
     name: '史上最強のランダム文字列生成器',
@@ -638,6 +644,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   hotMic: { hint: '誰も見ていないとき、配信者は何と言う？', word: '録画' },
   silence: { hint: '急いで答えなくていい質問もある。', word: '沈黙' },
   vimMode: { hint: 'ホームポジションから一歩も動かずに移動できる。', word: '文字入力' },
+  soloTower: { hint: 'ときには、助っ人なしで塔に挑んでみよう。', word: '積み上げ' },
 }
 
 const words: Album = {

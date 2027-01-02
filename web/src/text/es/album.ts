@@ -605,6 +605,12 @@ const stamps: Record<Feat, Stamp> = {
     how: 'Deja una pregunta en el aire.',
     quip: 'Callar también es contestar.',
   },
+  soloTower: {
+    face: '100+',
+    name: 'No, gracias',
+    how: 'Resuelve una torre de Hanói nueva con «Sin ayuda» de principio a fin. La solución más corta debe requerir al menos 100 movimientos.',
+    quip: '¿Te echo una mano para rechazar la ayuda?',
+  },
   vimMode: {
     face: 'hjkl',
     name: 'El mejor generador de cadenas aleatorias de la historia',
@@ -646,6 +652,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
     hint: 'Puedes llegar muy lejos sin salir de la fila central.',
     word: 'in Insert Mode',
   },
+  soloTower: { hint: 'Hay torres que se levantan mejor en solitario.', word: 'apilando discos' },
 }
 
 const words: Album = {

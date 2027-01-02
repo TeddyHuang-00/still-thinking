@@ -610,6 +610,12 @@ const stamps: Record<Feat, Stamp> = {
     how: '让一个问题悬着，先别回答。',
     quip: '不说话，也是一种回答。',
   },
+  soloTower: {
+    face: '100+',
+    name: '不吃这套，谢谢',
+    how: '从头到尾开启「不用帮忙」，独自解开一座最少需要 100 步的汉诺塔。',
+    quip: '需要我帮你把「不用帮忙」打开吗？',
+  },
   vimMode: {
     face: 'hjkl',
     name: '史上最强随机字符串生成器',
@@ -648,6 +654,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   hotMic: { hint: '没人看的时候，主播会说些什么？', word: '录制' },
   silence: { hint: '有些问题，不必急着回答。', word: '沉默' },
   vimMode: { hint: '手指不离开基准键，也能走遍四方。', word: '插入' },
+  soloTower: { hint: '有些塔，一只手就够了。', word: '叠塔' },
 }
 
 /** The words for achievements and statistics. */

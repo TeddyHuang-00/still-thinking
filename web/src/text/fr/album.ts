@@ -606,6 +606,12 @@ const stamps: Record<Feat, Stamp> = {
     how: 'Laisse une question en suspens.',
     quip: 'Se taire, c’est aussi répondre.',
   },
+  soloTower: {
+    face: '100+',
+    name: 'Non merci',
+    how: 'Résous une nouvelle tour de Hanoï en mode « Sans aide » du début à la fin. Il faut que la solution la plus courte demande au moins 100 coups.',
+    quip: 'Un coup de main pour refuser mon coup de main ?',
+  },
   vimMode: {
     face: 'hjkl',
     name: 'Le meilleur générateur de chaînes aléatoires de tous les temps',
@@ -644,6 +650,10 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   hotMic: { hint: 'Que dit-on face caméra quand personne ne regarde ?', word: 'Recording' },
   silence: { hint: 'Toutes les questions ne sont pas pressées.', word: 'Silent' },
   vimMode: { hint: 'On peut aller loin sans quitter la rangée du milieu.', word: 'in Insert Mode' },
+  soloTower: {
+    hint: 'Pour certaines tours, une seule paire de mains suffit.',
+    word: 'en train d’empiler',
+  },
 }
 
 const words: Album = {

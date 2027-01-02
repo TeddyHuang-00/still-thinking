@@ -58,3 +58,128 @@ impl Game {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        feats::Feat,
+        game::Action,
+        save,
+        shop::{SHORTEST, Upgrade},
+        tower::{
+            TowerMove,
+            plan::{self, Carry},
+        },
+    };
+
+    const TOWER: PlayerBoard = PlayerBoard::Game(GameId::Tower);
+
+    fn tower(disks: u8, pegs: u8) -> Game {
+        let mut game = Game::new(7);
+        game.owned.add(Upgrade::TowerGrip);
+        if pegs == 4 {
+            game.owned.add(Upgrade::TowerPeg);
+        }
+        game.owned
+            .raise(Upgrade::TowerDisks, u32::from(disks - SHORTEST));
+        game.owned.fill_gaps();
+        game.hire();
+        game.attend(Some(TOWER));
+        game.set_no_help(TOWER, true).unwrap();
+        game.act(Action::Tower(TowerMove::New { disks })).unwrap();
+        game
+    }
+
+    fn carry(game: &mut Game, Carry { from, to }: Carry) {
+        game.act(Action::Tower(TowerMove::Carry { from, to }))
+            .unwrap();
+    }
+
+    #[test]
+    fn a_solo_tower_uses_the_minimum_for_its_actual_pegs_not_the_move_counter() {
+        for (disks, pegs, minimum, earns) in [
+            (6, 3, 63, false),
+            (7, 3, 127, true),
+            (13, 4, 97, false),
+            (14, 4, 113, true),
+            (16, 4, 161, true),
+        ] {
+            let mut game = tower(disks, pegs);
+            assert_eq!(game.tower.tower.fewest_moves(), minimum);
+            assert!(game.act(Action::Achieve(Feat::SoloTower)).is_err());
+            // The pegs are shuffled. Play the solution through the same
+            // action a click sends, with a detour long enough to go over 100.
+            let at: Vec<_> = (0..pegs)
+                .map(|peg| {
+                    (0..pegs)
+                        .find(|&from| game.tower.meant(Carry { from, to: 0 }).unwrap().from == peg)
+                        .unwrap()
+                })
+                .collect();
+            for _ in 0..20 {
+                carry(
+                    &mut game,
+                    Carry {
+                        from: at[0],
+                        to: at[1],
+                    },
+                );
+                carry(
+                    &mut game,
+                    Carry {
+                        from: at[1],
+                        to: at[0],
+                    },
+                );
+            }
+            for (i, step) in plan::quickest(disks, pegs).iter().enumerate() {
+                if i == 50 {
+                    game = save::read(&save::write(&game).unwrap()).unwrap();
+                    game.attend(Some(TOWER));
+                }
+                carry(
+                    &mut game,
+                    Carry {
+                        from: at[usize::from(step.from)],
+                        to: at[usize::from(step.to)],
+                    },
+                );
+            }
+            assert!(game.tower.tower.is_done());
+            assert_eq!(game.tower.tower.moves, minimum + 40);
+            assert_eq!(
+                game.feats.has(Feat::SoloTower),
+                earns,
+                "{disks} disks, {pegs} pegs"
+            );
+            assert!(game.is_valid());
+        }
+    }
+
+    #[test]
+    fn leaving_the_tower_even_for_a_moment_ends_the_attempt() {
+        for leave in [
+            None,
+            Some(PlayerBoard::Reversi),
+            Some(PlayerBoard::Game(GameId::Mines)),
+            Some(TOWER),
+        ] {
+            let mut game = tower(7, 3);
+            for _ in 0..126 {
+                let step = game.tower.hint().unwrap();
+                carry(&mut game, step);
+            }
+            if leave == Some(TOWER) {
+                game.set_no_help(TOWER, false).unwrap();
+            } else {
+                game.attend(leave);
+                game.attend(Some(TOWER));
+            }
+            let last = game.tower.hint().unwrap();
+            carry(&mut game, last);
+            assert!(game.tower.tower.is_done());
+            assert!(!game.feats.has(Feat::SoloTower));
+        }
+    }
+}

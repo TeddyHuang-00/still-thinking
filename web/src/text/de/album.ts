@@ -600,6 +600,12 @@ const stamps: Record<Feat, Stamp> = {
     how: 'Lass eine Frage im Raum stehen.',
     quip: 'Schweigen war auch eine Antwort.',
   },
+  soloTower: {
+    face: '100+',
+    name: 'Nein, danke',
+    how: 'Löse einen neuen Turm von Hanoi von Anfang bis Ende mit „Ohne Hilfe“. Der kürzeste Lösungsweg muss mindestens 100 Züge lang sein.',
+    quip: 'Brauchst du Hilfe beim Ablehnen der Hilfe?',
+  },
   vimMode: {
     face: 'hjkl',
     name: 'Bester Zufallszeichengenerator aller Zeiten',
@@ -638,6 +644,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   hotMic: { hint: 'Was sagt man vor der Kamera, wenn niemand zusieht?', word: 'Recording' },
   silence: { hint: 'Nicht jede Frage hat es eilig.', word: 'Silent' },
   vimMode: { hint: 'Auf der Grundreihe kommt man ganz schön weit.', word: 'in Insert Mode' },
+  soloTower: { hint: 'Manche Türme baut man am besten im Alleingang.', word: 'am Stapeln' },
 }
 
 const words: Album = {

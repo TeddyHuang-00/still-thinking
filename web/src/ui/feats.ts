@@ -30,6 +30,7 @@ export const secrets = [
   'hotMic',
   'silence',
   'vimMode',
+  'soloTower',
 ] as const satisfies Feat[]
 
 export type Secret = (typeof secrets)[number]

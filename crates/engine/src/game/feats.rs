@@ -131,7 +131,11 @@ impl Game {
 
     pub(super) fn judge_tower(&mut self) {
         let tower = &self.tower.tower;
-        let flawless = tower.disks >= 6 && tower.moves <= tower.fewest_moves();
+        let fewest = tower.fewest_moves();
+        let flawless = tower.disks >= 6 && tower.moves <= fewest;
+        let solo =
+            self.tower.solo && self.manual(GameId::Tower) && tower.grip == 1 && fewest >= 100;
+        self.achieve(Feat::SoloTower, solo);
         self.achieve(Feat::Flawless, flawless);
     }
 
