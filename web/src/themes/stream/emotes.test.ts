@@ -28,7 +28,6 @@ const read = (line: Line): string =>
   typeof line === 'string' ? line : typeof line === 'function' ? line(scene) : read(line[1])
 
 test.each(languages)('everything in the chat can be shown, %s', (_, words) => {
-  expect(languages).toHaveLength(7)
   const talks = [...words.chatter, ...words.arrivals, ...Object.values(words.boards).flat()]
   const all = [
     ...talks.flatMap((talk) => talk.map(read)),

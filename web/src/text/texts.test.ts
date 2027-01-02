@@ -27,9 +27,9 @@ const wordsOf = async (language: Language) => ({
   menu: (await import(`./${language}/menu.ts`)).default as MenuWords,
   shell: (await import(`./${language}/shell.ts`)).default as ShellWords,
   plain: (await import(`./${language}/plain.ts`)).default as Plain,
-  // These are in English until somebody has translated them.
-  studio: (studios[`./${language}/studio.ts`] ?? studios['./en/studio.ts'])!,
-  tale: (tales[`./${language}/tale.ts`] ?? tales['./en/tale.ts'])!,
+  // Check the language itself. Falling back to English here would hide a missing script.
+  studio: studios[`./${language}/studio.ts`]!,
+  tale: tales[`./${language}/tale.ts`]!,
 })
 type Words = Awaited<ReturnType<typeof wordsOf>>
 const words = Object.fromEntries(
@@ -38,11 +38,7 @@ const words = Object.fromEntries(
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const written = (language: Language, ...parts: (keyof Words)[]) =>
-  parts
-    .filter((part) => part !== 'studio' || `./${language}/studio.ts` in studios)
-    .filter((part) => part !== 'tale' || `./${language}/tale.ts` in tales)
-    .map((part) => read(`./${language}/${part}.ts`))
-    .join('')
+  parts.map((part) => read(`./${language}/${part}.ts`)).join('')
 
 const LETTERS = /[\u3000-\u9fff\uac00-\ud7a3\uff00-\uffef]/g
 
@@ -146,6 +142,7 @@ test.each(others)('there is a text for everything in %s', (language) => {
     // There may be more of some things, such as ways to say yes. Every language has names of
     // its own for large numbers.
     const needed = places(words.en[part]).filter((path) => !path.startsWith('.style.'))
+    expect(words[language][part], part).toBeDefined()
     expect(places(words[language][part]), part).toEqual(expect.arrayContaining(needed))
   }
 })
