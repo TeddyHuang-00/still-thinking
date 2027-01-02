@@ -291,7 +291,7 @@ test('nothing is fetched before it is needed', async ({ browser }) => {
       kind,
     ).toBe(true)
   const total = (await Promise.all(sizes.values())).reduce((sum, size) => sum + size, 0)
-  console.log(`first load: ${Math.round(total / 1000)} kB gzipped`)
+  console.log(`first load: ${total} bytes gzipped`)
   expect(total).toBeLessThan(390_000)
   const later =
     /\/(Menu|Languages|Report|Records|News|Share|WhatsNew|AwayDialog|Reminder|Frame|Shop|pictures|sheets|sticker-sheets|[a-z]+-page|Merge|Tower|Snake|Sudoku|Pipes|Nonogram|Arrows|Password|Reversi|Life)-/
