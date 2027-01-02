@@ -216,7 +216,7 @@ const words: Text = {
   },
   noHelp: {
     label: 'Sans aide',
-    note: 'Uniquement tant que tu regardes ce plateau. Change de jeu ou quitte l’onglet et tes assistants pourront prendre le relais.',
+    note: 'Seulement tant que tu regardes ce plateau. Si tu changes de jeu ou quittes l’onglet, tes assistants activés prennent le relais. Hors ligne, tu progresses comme d’habitude.',
     off: 'Aucun indice, outil spécial ou filet de sécurité. Les bonus de départ disparaissent à la prochaine partie.',
     tower:
       'Repars de zéro, un disque à la fois. Si tu quittes le plateau, le défi en solo prend fin.',

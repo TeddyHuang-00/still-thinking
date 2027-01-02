@@ -214,7 +214,7 @@ const words: Text = {
   },
   noHelp: {
     label: 'Sin ayuda',
-    note: 'Solo mientras miras este tablero. Si cambias de juego o sales de la pestaña, tus ayudantes pueden tomar el relevo.',
+    note: 'Solo mientras miras este tablero. Si cambias de juego o sales de la pestaña, tus ayudantes activos toman el relevo. Sin conexión sigues avanzando como siempre.',
     off: 'Sin pistas, herramientas especiales ni salvavidas. Los bonos iniciales se quitan en la próxima partida.',
     tower:
       'Empieza una torre nueva y mueve un disco por turno. Si te vas, termina el reto en solitario.',

@@ -26,7 +26,9 @@ test('No help is local to the board and leaving it restores the chosen helpers',
   page,
 }) => {
   await open(page, '/', { save: busyGame({ helping: true, owned: plainTower }) })
-  await expect(manual(page)).toContainText('leave the tab')
+  await expect(manual(page)).toContainText(
+    'Only while you’re viewing this board. Switch games or leave the tab and your active helpers take over. Offline progress continues as usual.',
+  )
   await manual(page).click()
   await expect(copilot(page)).toHaveCount(0)
   await expect(manual(page)).toBeChecked()
