@@ -50,6 +50,45 @@ const SOLID = 0.1
 /** Pictures get smaller by halves, but no more often than the gaps between tiles allow. */
 const HALVES = 3
 
+interface Surface {
+  canvas: HTMLCanvasElement
+  gl: WebGL2RenderingContext
+}
+
+/** A theme switch checks before fetching artwork. Reuse that context without
+ * keeping it alive if the player changes their mind. */
+let prepared: WeakRef<Surface> | undefined
+
+export function canDraw(): boolean {
+  const surface = takeSurface()
+  if (!surface) return false
+  prepared = new WeakRef(surface)
+  return true
+}
+
+export function takeSurface(): Surface | undefined {
+  const known = prepared?.deref()
+  prepared = undefined
+  if (known && !known.gl.isContextLost()) return known
+  const canvas = document.createElement('canvas')
+  try {
+    const gl = canvas.getContext('webgl2', {
+      antialias: false,
+      depth: false,
+      stencil: true,
+      powerPreference: 'low-power',
+    })
+    if (gl) return { canvas, gl }
+  } catch {
+    // The browser may deny access even though it has a graphics chip.
+  }
+}
+
+/** Give the context back. Browsers only allow a few of them. */
+export function releaseSurface({ gl }: Surface) {
+  gl.getExtension('WEBGL_lose_context')?.loseContext()
+}
+
 /** Draws a puppet with the graphics chip, right from the lists in the memory of the player. */
 export class Stage {
   /** Read capabilities before the first texture upload, which would otherwise have to finish. */
@@ -62,18 +101,16 @@ export class Stage {
   readonly #pictures: (WebGLTexture | undefined)[] = []
   #size = [1, 1]
 
+  get canvas() {
+    return this.surface.canvas
+  }
+
   constructor(
-    readonly canvas: HTMLCanvasElement,
+    readonly surface: Surface,
     readonly puppet: Puppet,
     readonly memory: WebAssembly.Memory,
   ) {
-    const gl = canvas.getContext('webgl2', {
-      antialias: false,
-      depth: false,
-      stencil: true,
-      powerPreference: 'low-power',
-    })
-    if (!gl) throw new Error('no WebGL')
+    const { gl } = surface
     this.#gl = gl
     this.most = gl.getParameter(gl.MAX_TEXTURE_SIZE)
     this.#anisotropy = gl.getExtension('EXT_texture_filter_anisotropic')?.TEXTURE_MAX_ANISOTROPY_EXT
@@ -224,10 +261,5 @@ export class Stage {
     gl.bindBuffer(gl.ARRAY_BUFFER, this.#places)
     const places = new Float32Array(memory.buffer, puppet.texture + 8 * first, 2 * (used - first))
     gl.bufferSubData(gl.ARRAY_BUFFER, 8 * first, places)
-  }
-
-  /** Gives everything back at once. Browsers only allow a few of these. */
-  leave() {
-    this.#gl.getExtension('WEBGL_lose_context')?.loseContext()
   }
 }

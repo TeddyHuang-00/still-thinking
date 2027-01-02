@@ -7,7 +7,7 @@ import { Pace } from './pace'
 import type { Cue, Face, Puppet } from './pkg/puppet'
 import { lasts, wake } from './player'
 import { framing, hanging, type Eyes, type Shot, type View } from './shots'
-import { Stage } from './stage'
+import { releaseSurface, Stage, takeSurface } from './stage'
 
 /** Frames each second while something happens, and otherwise. Breathing needs fewer. */
 const LIVELY = 60
@@ -134,6 +134,12 @@ class Actor {
   /** A failed download or unavailable WebGL leaves a portrait and the dialogue. */
   async #prepare(cast: Cast, signal: AbortSignal) {
     const { id } = cast
+    const surface = takeSurface()
+    if (!surface) {
+      // The visual novel still uses the actor to pace its text, without the drawings.
+      if (this.#still) cast.puppet = (await wake(id).catch(() => undefined))?.puppet
+      return
+    }
     const [player, atlas] = await Promise.allSettled([
       wake(id),
       picture(atlasOf(id, cast.detail), signal),
@@ -142,20 +148,20 @@ class Actor {
     if (signal.aborted || player.status === 'rejected' || atlas.status === 'rejected') {
       if (player.status === 'fulfilled') player.value.puppet.free()
       if (atlas.status === 'fulfilled') atlas.value.close()
+      releaseSurface(surface)
       return
     }
 
     const { puppet, memory } = player.value
     cast.puppet = puppet
-    const canvas = document.createElement('canvas')
     try {
-      cast.stage = new Stage(canvas, puppet, memory)
+      cast.stage = new Stage(surface, puppet, memory)
       cast.stage.showHost(atlas.value, cast.detail)
-      cast.layer = canvas
+      cast.layer = surface.canvas
       this.#watch(cast, memory)
     } catch {
       atlas.value.close()
-      cast.stage?.leave()
+      releaseSurface(surface)
       cast.stage = undefined
     }
   }
@@ -212,7 +218,7 @@ class Actor {
 
   /** A graphics chip may forget everything, for example while a laptop sleeps. */
   #watch(cast: Cast, memory: WebAssembly.Memory) {
-    const { canvas, puppet } = cast.stage!
+    const { canvas, puppet, surface } = cast.stage!
     canvas.addEventListener('webglcontextlost', (event) => {
       event.preventDefault()
       if (cast !== this.#cast) return
@@ -223,10 +229,11 @@ class Actor {
       const atlas = await picture(atlasOf(cast.id, cast.detail)).catch(() => undefined)
       if (!atlas || cast !== this.#cast) return atlas?.close()
       try {
-        cast.stage = new Stage(canvas, puppet, memory)
+        cast.stage = new Stage(surface, puppet, memory)
         cast.stage.showHost(atlas, cast.detail)
       } catch {
         atlas.close()
+        releaseSurface(surface)
         cast.stage = undefined
         return
       }
@@ -257,7 +264,7 @@ class Actor {
   }
 
   #dismiss({ stage, puppet }: Cast) {
-    stage?.leave()
+    if (stage) releaseSurface(stage.surface)
     puppet?.free()
   }
 

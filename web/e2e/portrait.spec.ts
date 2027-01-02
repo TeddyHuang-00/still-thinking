@@ -1,16 +1,45 @@
 import { expect } from '@playwright/test'
-import { calm, open, still, test } from './helpers'
+import { calm, open, openMenu, still, test } from './helpers'
+
+for (const start of ['direct', 'menu']) {
+  test(`a stream without WebGL skips the animation downloads, ${start}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string) {
+        return kind.startsWith('webgl') ? null : original.call(this, kind)
+      } as typeof original
+    })
+    const files: string[] = []
+    page.on('request', (request) => {
+      if (/\/(?:puppet_bg|atlas|rig|sheets)-/.test(request.url())) files.push(request.url())
+    })
+    if (start === 'direct') await open(page, '/?theme=stream')
+    else {
+      await open(page)
+      await openMenu(page, 'Look')
+      await page.getByRole('radio', { name: 'Livestream', exact: true }).check({ force: true })
+      await page.getByRole('button', { name: 'Close' }).click()
+    }
+    await expect(page.locator('aside .actor img')).toBeVisible()
+    await expect(page.locator('aside .words')).not.toBeEmpty()
+    await calm(page)
+    expect(files).toEqual([])
+  })
+}
 
 test('a late animation cannot replace a requested portrait', async ({ page }) => {
   const waiting = Promise.withResolvers<void>()
   const sent = Promise.withResolvers<void>()
-  await page.route(/\/atlas-.*\.avif$/, async (route) => {
+  // The visual novel loads the speech clock even on Firefox without WebGL.
+  const speechOnly = test.info().project.name === 'firefox'
+  const asset = speechOnly ? /\/puppet_bg-.*\.wasm$/ : /\/atlas-.*\.avif$/
+  await page.route(asset, async (route) => {
     sent.resolve()
     await waiting.promise
     await route.continue().catch(() => {})
   })
   // open() waits for every download, including the one we are holding here.
-  await page.goto('/?theme=stream')
+  await page.goto(speechOnly ? '/?theme=novel' : '/?theme=stream')
   await sent.promise
   await page.emulateMedia({ reducedMotion: 'reduce' })
   try {
@@ -78,10 +107,12 @@ for (const theme of ['stream', 'novel']) {
     const host = page.locator('aside .actor')
     await expect(host.locator('canvas, img').first()).toBeVisible()
     await still(page)
+    if (await host.locator('img').count()) {
+      // A browser without WebGL should go straight to the portrait.
+      expect([...drawings]).toEqual([])
+      return
+    }
     expect([...drawings]).toEqual(['atlas-small'])
-
-    // Firefox without a GPU has already switched to a portrait.
-    if (await host.locator('img').count()) return
     await page.setViewportSize({ width: 1440, height: 900 })
     await still(page)
     await expect(host.locator('canvas').first()).toBeVisible()
