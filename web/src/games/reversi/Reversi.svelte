@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
   import { engine } from '../../engine/client.svelte'
   import type { ReversiMove } from '../../engine/protocol'
   import { later } from '../../text/later'
@@ -23,11 +22,9 @@
   const theirs = $derived(discs('them'))
   const end = $derived(yours > theirs ? 'won' : yours < theirs ? 'lost' : 'drawn')
 
-  /** The board on which the player has made a move, and isn't just watching. */
-  let joined = $state<number>()
   const status = $derived.by(() => {
     if (!view.turn) return end === 'drawn' ? words.drawn(yours) : words[end](yours, theirs)
-    if (view.alone && joined !== view.played) return words.duel(version)
+    if (view.autoplaying) return words.duel(version)
     if (view.turn === 'them') {
       return view.passed ? words.stuck(version - 1) : words.thinking(version - 1)
     }
@@ -39,7 +36,6 @@
   }
 
   function put(cell: number) {
-    joined = untrack(() => view.played)
     play({ put: { cell } })
   }
 

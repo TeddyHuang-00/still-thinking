@@ -264,6 +264,25 @@ test('Autoplay keeps the suggestion on the board, even when returning to the gam
   await expect(hint).toHaveCount(0)
 })
 
+test('a manual move leaves a full minute to consider the next suggestion', async ({ page }) => {
+  await openBoard(page, START, { wait: 5 }, { reversiHint: 1, reversiHelper: 1 })
+  await page.getByRole('switch', { name: 'Version 2 plays' }).click()
+  await cell(page, 13).click()
+  await pass(page, 1)
+  const hint = suggestion(page)
+  await expect(hint).toBeEnabled()
+  const square = (await hint.getAttribute('data-cell'))!
+  await go(page, 'Minesweeper')
+  await go(page, 'Reversi')
+  await pass(page, 58)
+  await expect(status(page)).toHaveText('Your move')
+  await expect(hint).toHaveAttribute('data-cell', square)
+  await expect(score(page)).toHaveAccessibleName('3 discs are yours, 3 are theirs')
+  await pass(page, 1.2)
+  await expect(cell(page, Number(square))).toHaveAccessibleName(/your disc$/)
+  await expect(status(page)).toHaveText('Version 2 plays version 1. Join in any time.')
+})
+
 test('nobody else moves the player’s discs before that is paid for', async ({ page }) => {
   await openBoard(page, START, { alone: true })
   await expect(page.getByRole('switch')).toHaveCount(0)
@@ -315,6 +334,10 @@ test('a disc can be typed', async ({ page }) => {
   await expect(cell(page, 13)).toHaveAccessibleName('Row 3, column 2, turns over 1 disc')
   await type('autoplay on')
   await expect(page.getByRole('switch', { name: 'Version 2 plays' })).toBeChecked()
+  await type('put b3')
+  await pass(page, 3)
+  await expect(status(page)).toHaveText('Your move')
+  await expect(suggestion(page)).toBeEnabled()
 })
 
 test('everybody can play Reversi', async ({ page }) => {

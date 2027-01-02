@@ -89,8 +89,11 @@ pub struct Desk {
     pub prize: Stock,
     /// Whether this edition plays by itself, once it can.
     pub alone: bool,
-    /// Seconds until something happens by itself.
+    /// Seconds until the next move, reply or board is due.
     wait: f64,
+    /// Time reserved for the player. Their opponent still replies as usual.
+    #[serde(skip)]
+    pause: f64,
 }
 
 impl Default for Desk {
@@ -106,6 +109,7 @@ impl Default for Desk {
             prize: Stock::default(),
             alone: true,
             wait: 0.0,
+            pause: 0.0,
         }
     }
 }
@@ -189,6 +193,9 @@ impl Desk {
         match action {
             ReversiMove::Alone(alone) => {
                 self.alone = alone;
+                if alone {
+                    self.pause = 0.0;
+                }
                 self.wait = self.wait.min(OPEN);
                 Ok(None)
             }
@@ -200,7 +207,8 @@ impl Desk {
                 self.board = self.before.take();
                 self.undone += 1;
                 self.hint = None;
-                self.wait = PATIENCE;
+                self.wait = THINK;
+                self.pause = PATIENCE;
                 Ok(None)
             }
             ReversiMove::Put { cell } if board.turn == Some(Side::You) => {
@@ -209,7 +217,8 @@ impl Desk {
                     return Err(MoveError::NoSuchCell(cell));
                 }
                 self.before = Some(before);
-                Ok(self.settle(PATIENCE))
+                self.pause = PATIENCE;
+                Ok(self.settle())
             }
             ReversiMove::Next | ReversiMove::Undo | ReversiMove::Put { .. } => {
                 Err(MoveError::NotNow)
@@ -219,7 +228,7 @@ impl Desk {
 
     /// Whether this edition plays by itself.
     const fn is_helped(&self, tools: Tools) -> bool {
-        tools.helper && self.alone
+        tools.helper && self.alone && self.pause <= 0.0
     }
 
     /// A board that is over has been paid for.
@@ -227,13 +236,12 @@ impl Desk {
         self.before.is_some() && self.undone < tools.undos
     }
 
-    /// What follows from a move: somebody else's turn, or the end. `mine` is
-    /// how long the player's own turn may take.
-    fn settle(&mut self, mine: f64) -> Option<usize> {
+    /// What follows a move, either another turn or the end of the board.
+    fn settle(&mut self) -> Option<usize> {
         let board = self.board.as_ref()?;
         self.hint = None;
         self.wait = match board.turn {
-            Some(Side::You) => mine,
+            Some(Side::You) => THINK,
             Some(Side::Them) => ANSWER,
             None => OPEN,
         };
@@ -249,9 +257,18 @@ impl Desk {
         Some(if won { board.discs.len() } else { yours })
     }
 
+    /// Count both clocks down and return the time available for autoplay.
+    /// A negative result means that at least one clock is still running.
+    fn elapse(&mut self, seconds: f64) -> f64 {
+        let until = self.wait.max(self.pause);
+        self.wait = (self.wait - seconds).max(0.0);
+        self.pause = (self.pause - seconds).max(0.0);
+        seconds - until
+    }
+
     /// Lets some seconds pass while the player is there.
     pub fn pass(&mut self, seconds: f64, tools: Tools, rng: &mut Rng) -> Option<usize> {
-        self.wait -= seconds;
+        self.elapse(seconds);
         if tools.hint && self.hint.is_none() {
             let board = self.board.as_ref();
             let board = board.filter(|board| board.turn == Some(Side::You));
@@ -282,12 +299,13 @@ impl Desk {
             .hint
             .or_else(|| Style::of(edition).choose(board, rng))?;
         board.put(cell);
-        self.settle(THINK)
+        self.settle()
     }
 
     /// The same while nobody is there. Returns the discs that count.
     pub fn rest(&mut self, seconds: f64, tools: Tools) -> f64 {
-        if !self.is_helped(tools) {
+        let available = self.elapse(seconds);
+        if !self.is_helped(tools) || available < 0.0 {
             return 0.0;
         }
         let cells = WIDTHS[usize::from(tools.wide)].pow(2) as f64;
@@ -297,7 +315,7 @@ impl Desk {
             SHARE
         };
         let takes = cells * f64::midpoint(THINK, ANSWER) + OPEN;
-        self.wait -= seconds;
+        self.wait = -available;
         let mut boards = 0;
         while self.wait <= 0.0 {
             self.wait += takes;
@@ -334,6 +352,7 @@ impl Desk {
             && self.last.is_valid()
             && self.prize.is_valid()
             && self.wait.is_finite()
+            && (0.0..=PATIENCE).contains(&self.pause)
             && self.won <= self.played
     }
 
@@ -363,6 +382,7 @@ impl Desk {
             worth,
             prize: turn.is_none().then_some(self.prize),
             alone: tools.helper.then_some(self.alone),
+            autoplaying: self.is_helped(tools),
         })
     }
 }
@@ -405,6 +425,8 @@ pub struct ReversiView {
     pub prize: Option<Stock>,
     /// Whether this edition plays by itself, if it can.
     pub alone: Option<bool>,
+    /// Whether the agent is in charge, accounting for a recent manual move.
+    pub autoplaying: bool,
 }
 
 #[cfg(test)]
@@ -488,6 +510,66 @@ mod tests {
     }
 
     #[test]
+    fn a_reply_does_not_end_the_players_minute() {
+        let (mut desk, mut rng) = (desk(), Rng::new(5));
+        let tools = tools(2);
+        let cell = desk.board.as_ref().unwrap().moves(Side::You)[0].0;
+        desk.play(ReversiMove::Put { cell }, tools, &mut rng)
+            .unwrap();
+        desk.pass(ANSWER, tools, &mut rng);
+        let reply = desk.board.clone().unwrap();
+        assert_eq!(reply.turn, Some(Side::You));
+        desk.pass(PATIENCE - ANSWER - 0.1, tools, &mut rng);
+        assert_eq!(desk.board.as_ref(), Some(&reply));
+        desk.pass(0.2, tools, &mut rng);
+        assert_ne!(desk.board.as_ref(), Some(&reply));
+    }
+
+    #[test]
+    fn autoplay_counts_only_the_time_left_after_the_players_minute() {
+        let (mut desk, mut rng) = (desk(), Rng::new(4));
+        let tools = Tools {
+            undos: 1,
+            ..tools(2)
+        };
+        let cell = desk.board.as_ref().unwrap().moves(Side::You)[0].0;
+        desk.play(ReversiMove::Put { cell }, tools, &mut rng)
+            .unwrap();
+        assert_eq!(desk.rest(20.0, tools), 0.0);
+        desk.pass(ANSWER, tools, &mut rng);
+        assert_eq!(desk.board.as_ref().unwrap().turn, Some(Side::You));
+        desk.play(ReversiMove::Undo, tools, &mut rng).unwrap();
+        assert_eq!(desk.rest(PATIENCE - 1.0, tools), 0.0);
+        assert!(desk.rest(2.0, tools) > 0.0);
+        assert_eq!(desk.played, 1);
+    }
+
+    #[test]
+    fn switching_autoplay_back_on_hands_over_the_current_suggestion() {
+        let (mut desk, mut rng) = (desk(), Rng::new(2));
+        let tools = Tools {
+            hint: true,
+            ..tools(5)
+        };
+        let cell = desk.board.as_ref().unwrap().moves(Side::You)[0].0;
+        desk.play(ReversiMove::Put { cell }, tools, &mut rng)
+            .unwrap();
+        desk.pass(ANSWER, tools, &mut rng);
+        desk.pass(THINK, tools, &mut rng);
+        let view = desk.view(tools, Stock::default()).unwrap();
+        assert!(!view.autoplaying);
+        let cell = view.hint.unwrap();
+        for on in [false, true] {
+            desk.play(ReversiMove::Alone(on), tools, &mut rng).unwrap();
+            let view = desk.view(tools, Stock::default()).unwrap();
+            assert_eq!(view.autoplaying, on);
+            assert_eq!(view.hint, Some(cell));
+        }
+        desk.pass(THINK, tools, &mut rng);
+        assert_eq!(desk.board.as_ref().unwrap().latest, Some(cell));
+    }
+
+    #[test]
     fn nobody_moves_for_a_player_who_wants_to() {
         let (mut desk, mut rng) = (desk(), Rng::new(3));
         let nobody = Tools {
@@ -529,7 +611,7 @@ mod tests {
             board.discs = discs.to_vec();
             board.turn = None;
             desk.board = Some(board);
-            (desk.settle(0.0).unwrap(), desk.won, desk.played)
+            (desk.settle().unwrap(), desk.won, desk.played)
         };
         let (you, them) = (Some(Side::You), Some(Side::Them));
         let mut discs = [you; 16];
