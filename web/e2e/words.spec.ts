@@ -126,8 +126,12 @@ test('a missing story in a theme that never opened cannot block a language chang
   await open(page)
   await page.route(/\/assets\/tale-[^/]+\.js$/, (route) => route.abort())
   await openMenu(page, 'Look')
-  await page.getByRole('radio', { name: 'Visual novel' }).check({ force: true })
+  // A fast failure can restore Printout before the click itself has finished.
+  const novel = page.getByRole('radio', { name: 'Visual novel' })
+  await page.locator('label', { has: novel }).click()
   await expect(page.getByText('The theme didn’t arrive.')).toBeVisible()
+  await expect(novel).not.toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Printout' })).toBeChecked()
   await page.getByRole('button', { name: 'Close' }).click()
   await page.getByRole('button', { name: 'Language', exact: true }).click()
   await page.getByRole('button', { name: 'Français' }).click()
