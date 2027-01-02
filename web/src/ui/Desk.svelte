@@ -120,7 +120,6 @@
 
 {#snippet aside()}
   <Tip {game} />
-  {#if hasAssistance(game)}<NoHelp {game} />{/if}
   {#if !engine.noHelp(game) && engine.level(`${game}Helper`) > 0}
     <Switch
       label={text.helper}
@@ -128,6 +127,7 @@
       onchange={(on) => engine.act({ help: { game, on } })}
     />
   {/if}
+  {#if hasAssistance(game)}<NoHelp {game} />{/if}
   <!-- Charge does nothing for the game that makes it. -->
   {#if engine.power && canBoost(game)}
     <Plug plug="hand" />

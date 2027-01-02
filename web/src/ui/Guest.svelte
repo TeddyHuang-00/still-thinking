@@ -63,8 +63,8 @@
 
 {#snippet aside()}
   <Tip {game} />
-  {#if hasAssistance(game)}<NoHelp {game} />{/if}
   {@render switches()}
+  {#if hasAssistance(game)}<NoHelp {game} />{/if}
   <Chips group={game} chips={named(chips)} label={text.games[game]} />
 {/snippet}
 

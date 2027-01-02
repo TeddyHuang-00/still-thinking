@@ -26,6 +26,8 @@ test('No help is local to the board and leaving it restores the chosen helpers',
   page,
 }) => {
   await open(page, '/', { save: busyGame({ helping: true, owned: plainTower }) })
+  await copilot(page).press('Tab')
+  await expect(manual(page)).toBeFocused()
   await expect(manual(page)).toContainText(
     'Only while you’re viewing this board. Switch games or leave the tab and your active helpers take over. Offline progress continues as usual.',
   )
@@ -107,6 +109,8 @@ test('No help removes Reversi previews but legal moves and the opponent still wo
   const board = { discs, width: 6, turn: 'you', latest: null, passed: false }
   await open(page, '/', { save: lateGames({ reversi: { board } }) })
   await go(page, 'Reversi')
+  await page.getByRole('switch', { name: /^Version \d+ plays/ }).press('Tab')
+  await expect(manual(page)).toBeFocused()
   await pass(page, 1)
   await expect(page.locator('[data-cell].hinted')).toHaveCount(1)
   await manual(page).click()
