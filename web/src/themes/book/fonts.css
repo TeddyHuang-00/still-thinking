@@ -14,7 +14,7 @@
 @font-face {
   font-family: 'Libre Franklin Variable';
   font-display: swap;
-  font-weight: 100 900;
+  font-weight: 400 800;
   src: url('./fonts/libre-franklin.woff2') format('woff2-variations');
   unicode-range:
     U+20-7E, U+A0, U+A5, U+B0, U+B7, U+D7, U+F6, U+2013-2014, U+2018-2019, U+201C-201D, U+2026,
@@ -33,7 +33,7 @@
 @font-face {
   font-family: 'Libre Franklin Variable';
   font-display: swap;
-  font-weight: 100 900;
+  font-weight: 400 800;
   src: url('./fonts/libre-franklin-accents.woff2') format('woff2-variations');
   unicode-range: U+A1, U+AB, U+BB, U+BF-D6, U+D8-F5, U+F7-FF, U+152-153, U+201A, U+201E;
 }

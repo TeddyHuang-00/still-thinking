@@ -68,9 +68,19 @@
   unicode-range: U+3000-9FFF, U+AC00-D7A3, U+FF00-FFEF;
 }
 
+/* Match the two weight ranges above so both scripts can appear in the same line. */
 @font-face {
   font-family: 'Still Thinking Edge';
-  font-weight: 400 800;
+  font-weight: 400 599;
+  size-adjust: 92%;
+  font-display: swap;
+  src: url('../book/fonts/franklin-ru.woff2') format('woff2');
+  unicode-range: U+401, U+410-44F, U+451, U+2116;
+}
+
+@font-face {
+  font-family: 'Still Thinking Edge';
+  font-weight: 600 900;
   size-adjust: 92%;
   font-display: swap;
   src: url('../book/fonts/franklin-ru.woff2') format('woff2');
