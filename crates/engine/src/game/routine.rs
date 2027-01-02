@@ -201,8 +201,8 @@ impl Game {
     }
 
     /// Remembers what the player asked for with a move that has just been made.
-    pub(super) fn note(&mut self, action: Action) {
-        let pick = match action {
+    pub(super) fn note(&mut self, action: &Action) {
+        let pick = match *action {
             Action::Next(pick) => pick,
             Action::Mines(mines::MinesMove::New { size, density }) => Pick::Mines { size, density },
             Action::Tower(crate::tower::TowerMove::New { disks }) => Pick::Tower { disks },
@@ -851,7 +851,7 @@ mod tests {
             plug: Plug::Mines,
             on: true,
         };
-        assert_eq!(game.act(plug), Err(MoveError::NotNow));
+        assert_eq!(game.act(plug.clone()), Err(MoveError::NotNow));
         game.advance(1000.0);
         let first = game.power.plugged().to_vec();
         assert_eq!(first.len(), 1);

@@ -112,7 +112,7 @@ fn played_long() -> Game {
             at: Some(0),
         },
     ] {
-        game.act(action)
+        game.act(action.clone())
             .unwrap_or_else(|error| panic!("{action:?}: {error:?}"));
     }
     game.act(Action::Nonogram(NonogramMove::New {

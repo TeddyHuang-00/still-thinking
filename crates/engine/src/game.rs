@@ -39,7 +39,7 @@ use crate::{
     volume::{Perk, VolumeView, Volumes},
 };
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase")]
 pub enum Action {
@@ -112,6 +112,8 @@ pub enum Action {
         perk: Option<Perk>,
         twist: Option<GameId>,
     },
+    /// Replaces custom keyboard bindings in one action, including a reset.
+    Bind(Vec<[String; 2]>),
     /// Notes an achievement that only the page could notice.
     Achieve(Feat),
     /// Notes that the player has read all news up to this version.
@@ -446,6 +448,15 @@ impl Game {
             }
             Action::Publish => self.publish()?,
             Action::Volume { perk, twist } => self.turn_volume(perk, twist)?,
+            Action::Bind(bindings) => {
+                if !Controls::valid_bindings(&bindings) {
+                    return Err(MoveError::NotNow);
+                }
+                self.controls.bindings = bindings;
+                // A preference change must not count as a move or trigger a
+                // hook.
+                return Ok(());
+            }
             Action::Achieve(feat) => {
                 if !feat.is_seen_by_page() {
                     return Err(MoveError::NotNow);
@@ -454,7 +465,7 @@ impl Game {
             }
             Action::Read(version) => self.news = version.clamp(self.news, save::VERSION),
         }
-        self.note(action);
+        self.note(&action);
         self.send_signals();
         self.grant_wishes();
         self.take_stock();
@@ -1752,6 +1763,7 @@ impl Game {
             bulk: self.bulk(),
             feats: self.feats.view(),
             news: self.news,
+            controls: self.controls.clone(),
             paid: self.paid,
         }
     }
@@ -2058,6 +2070,7 @@ pub struct View {
     pub feats: FeatsView,
     /// The version of the game whose news the player has read.
     pub news: u32,
+    pub controls: Controls,
     pub paid: Paid,
 }
 
@@ -2296,6 +2309,26 @@ mod tests {
         };
         assert_eq!(play(1), play(1));
         assert_ne!(play(1), play(2));
+    }
+
+    #[test]
+    fn bindings_travel_with_the_game_and_outlive_editions() {
+        let mut game = Game::new(11);
+        let keys = Action::read(r#"{"bind":[["left","h"],["mines.flag","r"]]}"#).unwrap();
+        game.act(keys).unwrap();
+        let chosen = game.view().controls;
+        assert_eq!(chosen.bindings.len(), 2);
+        let text = crate::save::write(&game).unwrap();
+        let mut back = crate::save::read(&text).unwrap();
+        back.clear();
+        assert_eq!(back.view().controls, chosen);
+        assert!(
+            back.act(Action::Bind(vec![["left".into(), "x".repeat(65)]]))
+                .is_err()
+        );
+        assert_eq!(back.view().controls, chosen);
+        back.act(Action::Bind(vec![])).unwrap();
+        assert_eq!(back.view().controls, Controls::default());
     }
 
     #[test]
@@ -2691,8 +2724,8 @@ mod tests {
         game.editions.acclaim = game.volumes.needs() - 1;
         game.open_games();
         let (perk, twist) = (Some(Perk::Renown), Some(GameId::Mines));
-        let next = Action::Volume { perk, twist };
-        assert_eq!(game.act(next), Err(MoveError::NotNow));
+        let next = || Action::Volume { perk, twist };
+        assert_eq!(game.act(next()), Err(MoveError::NotNow));
         game.editions.acclaim += 1;
         game.act(Action::Learn(Talent::Streak)).unwrap();
         game.gallery.set_up(Set::Garden);
@@ -2700,7 +2733,7 @@ mod tests {
         let nothing = Action::Volume { perk: None, twist };
         assert_eq!(game.act(nothing), Err(MoveError::NotNow));
         assert!(game.view().volume.unwrap().ready);
-        game.act(next).unwrap();
+        game.act(next()).unwrap();
 
         let view = game.view();
         assert_eq!((view.build.edition, view.build.acclaim), (1, 0));
@@ -2713,7 +2746,7 @@ mod tests {
         assert_eq!((volume.number, volume.twisted), (2, vec![GameId::Mines]));
         assert_eq!(volume.perks, [Perk::Renown]);
         assert!(view.hand_pay[GameId::Mines] > 2.0 * view.hand_pay[GameId::Tower]);
-        assert_eq!(game.act(next), Err(MoveError::NotNow));
+        assert_eq!(game.act(next()), Err(MoveError::NotNow));
 
         game.editions.acclaim = game.volumes.needs();
         let perk = Some(Perk::Guild);
@@ -3020,7 +3053,7 @@ mod tests {
         let size = nonogram::NonogramSize::Small;
         let new = Action::Nonogram(nonogram::NonogramMove::New { size });
         let cross = Action::Nonogram(nonogram::NonogramMove::Cross { cell: 0 });
-        game.act(new).unwrap();
+        game.act(new.clone()).unwrap();
         game.advance(0.0);
         game.act(Action::Frame(Set::Odds)).unwrap();
         let mut now = 0;
@@ -3033,7 +3066,7 @@ mod tests {
         // Thinks for a while before every move, and still finds it there.
         for _ in 0..12 {
             pass(&mut game, 50);
-            game.act(cross).unwrap();
+            game.act(cross.clone()).unwrap();
         }
         assert_eq!(
             (game.nonogram.view().easel, game.gallery.total()),
@@ -3168,7 +3201,7 @@ mod tests {
     fn talents_need_acclaim_and_can_be_unlearnt_once_an_edition() {
         let mut game = Game::new(1);
         let streak = Action::Learn(Talent::Streak);
-        assert_eq!(game.act(streak), Err(MoveError::TooExpensive));
+        assert_eq!(game.act(streak.clone()), Err(MoveError::TooExpensive));
         game.earn(Stock::ore(28.0 * FIRST_ACCLAIM));
         game.act(Action::Publish).unwrap();
         assert_eq!(
