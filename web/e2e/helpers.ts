@@ -297,7 +297,16 @@ export type Tab = 'Look' | 'Sound' | 'Keys' | 'Save' | 'About'
 export const tabsOf = (isMobile: boolean): Tab[] =>
   isMobile ? ['Look', 'Sound', 'Save', 'About'] : ['Look', 'Sound', 'Keys', 'Save', 'About']
 
-/** Opens a part of the menu, since it opens where it was left. */
+/** Suppress only WebGL, keeping the browser's normal 2D canvas options. */
+export const withoutWebGL = (page: Page) =>
+  page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, {
+      apply(get, canvas, args) {
+        return /^webgl/.test(args[0]) ? null : Reflect.apply(get, canvas, args)
+      },
+    })
+  })
+
 /** Hands out files of the browser itself, since nobody is there to pick one. */
 export const withFiles = (page: Page) =>
   page.addInitScript(() => {
@@ -309,6 +318,7 @@ export const withFiles = (page: Page) =>
     })
   })
 
+/** Opens a part of the menu, since it opens where it was left. */
 export async function openMenu(page: Page, tab: Tab) {
   await page.getByRole('button', { name: 'Menu', exact: true }).click()
   await page.getByRole('group', { name: 'Menu' }).getByRole('button', { name: tab }).click()

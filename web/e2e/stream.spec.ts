@@ -11,6 +11,7 @@ import {
   stock,
   test,
   visit,
+  withoutWebGL,
 } from './helpers'
 import bunny from '../src/cast/lines/de/bunny'
 
@@ -209,12 +210,7 @@ test('the host greets whoever comes back', async ({ page }) => {
 })
 
 test('a drawing has to do where there is no graphics chip', async ({ page }) => {
-  await page.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.getContext
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string) {
-      return kind.startsWith('webgl') ? null : original.call(this, kind)
-    } as typeof original
-  })
+  await withoutWebGL(page)
   await enter(page)
   const drawing = host(page).locator('.actor img')
   await expect(drawing).toBeVisible()

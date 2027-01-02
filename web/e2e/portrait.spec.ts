@@ -1,14 +1,9 @@
 import { expect } from '@playwright/test'
-import { calm, open, openMenu, still, test } from './helpers'
+import { calm, open, openMenu, still, test, withoutWebGL } from './helpers'
 
 for (const start of ['direct', 'menu']) {
   test(`a stream without WebGL skips the animation downloads, ${start}`, async ({ page }) => {
-    await page.addInitScript(() => {
-      const original = HTMLCanvasElement.prototype.getContext
-      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string) {
-        return kind.startsWith('webgl') ? null : original.call(this, kind)
-      } as typeof original
-    })
+    await withoutWebGL(page)
     const files: string[] = []
     page.on('request', (request) => {
       if (/\/(?:puppet_bg|atlas|rig|sheets)-/.test(request.url())) files.push(request.url())
