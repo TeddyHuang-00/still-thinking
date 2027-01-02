@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{
     Easel, MOST_SLIPS, NonogramSize,
-    maker::{Clue, Notes, Picture, draw, lines_through},
+    maker::{Clue, Notes, Picture, for_agent, lines_through},
 };
 use crate::{cells::Cells, pay, rng::Rng};
 
@@ -90,7 +90,7 @@ impl Bot {
     fn lay_out(&mut self, size: NonogramSize, easel: &Easel, rng: &mut Rng) {
         let (easel, picture) = match easel {
             Some((number, picture)) => (Some(*number), picture.clone()),
-            None => (None, draw(size.side(), rng)),
+            None => (None, for_agent(size.side(), rng)),
         };
         let hidden = if self.twisted {
             picture.spare_clues(TRIES, rng)
@@ -249,7 +249,7 @@ mod tests {
     #[test]
     fn a_bot_finishes_the_picture_on_the_easel() {
         let (mut bot, mut rng) = (Bot::new(NonogramSize::Small, false), Rng::new(3));
-        let easel = Some((4, draw(8, &mut rng)));
+        let easel = Some((4, for_agent(8, &mut rng)));
         let mut done = (0..10_000)
             .filter_map(|_| bot.step(Skill::Crossing, NonogramSize::Small, &easel, &mut rng));
         assert_eq!(done.next().unwrap().hung, Some(4));

@@ -160,37 +160,177 @@ impl Notes {
     }
 }
 
-/// Draws a picture that is the same on both sides, which looks more like
-/// something than plain noise does.
-pub fn draw(side: u8, rng: &mut Rng) -> Picture {
-    loop {
-        let width = usize::from(side);
-        let mut cells = vec![false; width * width];
-        for y in 0..width {
-            for x in 0..width.div_ceil(2) {
-                let beside = u32::from(x > 0 && cells[y * width + x - 1]);
-                let above = u32::from(y > 0 && cells[(y - 1) * width + x]);
-                // Ink likes to be next to ink.
-                let ink = rng.below(100) < 34 + 20 * (beside + above);
-                cells[y * width + x] = ink;
-                cells[y * width + width - 1 - x] = ink;
+/// A single stroke can trace a reflection, a half turn, or all four corners.
+#[derive(Clone, Copy)]
+enum Pattern {
+    Vertical,
+    Horizontal,
+    Diagonal,
+    AntiDiagonal,
+    HalfTurn,
+    Pinwheel,
+    Quilt,
+}
+
+impl Pattern {
+    /// Fourfold designs have few distinct 5×5 pictures, so make them an
+    /// occasional treat.
+    fn choose(side: u8, rng: &mut Rng) -> Self {
+        match rng.below(if side == 5 { 17 } else { 7 }) {
+            0 => Self::Pinwheel,
+            1 => Self::Quilt,
+            roll => [
+                Self::Vertical,
+                Self::Horizontal,
+                Self::Diagonal,
+                Self::AntiDiagonal,
+                Self::HalfTurn,
+            ][roll as usize % 5],
+        }
+    }
+
+    /// Cells that take the same ink. Repeats along an axis are harmless.
+    fn copies(self, x: usize, y: usize, n: usize) -> [usize; 3] {
+        let cell = |x, y| y * n + x;
+        let (right, bottom) = (n - 1 - x, n - 1 - y);
+        match self {
+            Self::Vertical => [cell(right, y); 3],
+            Self::Horizontal => [cell(x, bottom); 3],
+            Self::Diagonal => [cell(y, x); 3],
+            Self::AntiDiagonal => [cell(bottom, right); 3],
+            Self::HalfTurn => [cell(right, bottom); 3],
+            Self::Pinwheel => [cell(bottom, x), cell(right, bottom), cell(y, right)],
+            Self::Quilt => [cell(right, y), cell(x, bottom), cell(right, bottom)],
+        }
+    }
+
+    fn sketch(self, cells: &mut [bool], n: usize, rng: &mut Rng) {
+        // Four-way patterns can scatter isolated dots across the whole picture.
+        // Let those strokes hold together a little longer.
+        let (start, follow) = if matches!(self, Self::Pinwheel | Self::Quilt) && n > 5 {
+            (26, 29)
+        } else {
+            (34, 20)
+        };
+        for y in 0..n {
+            for x in 0..n {
+                let at = y * n + x;
+                let copies = self.copies(x, y, n);
+                // Visit each group just once, at its first square in reading
+                // order.
+                if copies.iter().any(|&copy| copy < at) {
+                    continue;
+                }
+                let beside = u32::from(x > 0 && cells[at - 1]);
+                let above = u32::from(y > 0 && cells[at - n]);
+                // Strokes tend to continue, keeping the picture from looking
+                // like static.
+                let chance = start + follow * (beside + above);
+                let ink = rng.below(100) < chance;
+                cells[at] = ink;
+                for copy in copies {
+                    cells[copy] = ink;
+                }
             }
         }
-        let picture = Picture {
-            side,
-            cells: cells.into(),
-        };
+    }
+}
+
+/// Choose the pattern before checking the clues. Otherwise the patterns that
+/// are easier to solve would crowd out the others.
+pub fn draw(side: u8, rng: &mut Rng) -> Picture {
+    let pattern = Pattern::choose(side, rng);
+    picture(side, pattern, rng)
+}
+
+/// The income estimates for agents are based on vertical reflections.
+pub(super) fn for_agent(side: u8, rng: &mut Rng) -> Picture {
+    picture(side, Pattern::Vertical, rng)
+}
+
+fn picture(side: u8, pattern: Pattern, rng: &mut Rng) -> Picture {
+    let n = usize::from(side);
+    let mut picture = Picture {
+        side,
+        cells: Cells::new(n * n),
+    };
+    for _ in 0..128 {
+        pattern.sketch(&mut picture.cells, n, rng);
         let share = picture.cells.count() as f64 / picture.cells.len() as f64;
-        let blank = (0..2 * width).any(|line| line_of(&picture.cells, side, line) == 0);
-        if (0.45..0.7).contains(&share) && !blank && picture.is_fair(&[]) {
+        if (0.45..0.7).contains(&share)
+            && (0..2 * n).all(|line| line_of(&picture.cells, side, line) != 0)
+            && picture.is_fair(&[])
+        {
             return picture;
         }
     }
+    // Cap generation even for an unlucky seed. This staircase can be solved
+    // from the full bottom row and right column, one step at a time.
+    for y in 0..n {
+        for x in 0..n {
+            picture.cells[y * n + x] = x + y >= n - 1;
+        }
+    }
+    picture
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn agent_patterns_keep_the_same_ink_and_random_draws() {
+        let mut rng = Rng::new(372);
+        assert_eq!(for_agent(5, &mut rng).write(), ".#.#..###.#####.###..###.");
+        assert_eq!(for_agent(5, &mut rng).write(), "#...#######...######.###.");
+    }
+
+    #[test]
+    fn generated_pictures_use_both_diagonals_reflections_and_rotations() {
+        for n in [5_usize, 8, 10, 15] {
+            let mut rng = Rng::new(n as u64);
+            let mut found = [0; 7];
+            let mut unique = std::collections::HashSet::new();
+            for _ in 0..150 {
+                let picture = draw(n as u8, &mut rng);
+                let ink = &picture.cells;
+                let last = n - 1;
+                let matches = |other: fn(usize, usize, usize) -> (usize, usize)| {
+                    (0..n).all(|y| {
+                        (0..n).all(|x| {
+                            let (a, b) = other(x, y, last);
+                            ink[y * n + x] == ink[b * n + a]
+                        })
+                    })
+                };
+                let vertical = matches(|x, y, l| (l - x, y));
+                let horizontal = matches(|x, y, l| (x, l - y));
+                let main = matches(|x, y, _| (y, x));
+                let other = matches(|x, y, l| (l - y, l - x));
+                let half = matches(|x, y, l| (l - x, l - y));
+                let quarter = matches(|x, y, l| (l - y, x));
+                let symmetries = [
+                    vertical && !horizontal,
+                    horizontal && !vertical,
+                    main && !other,
+                    other && !main,
+                    half && !vertical && !main && !quarter,
+                    quarter && !vertical,
+                    vertical && horizontal && !quarter,
+                ];
+                for (count, yes) in found.iter_mut().zip(symmetries) {
+                    *count += usize::from(yes);
+                }
+                let share = ink.count() as f64 / ink.len() as f64;
+                assert!((0.45..0.7).contains(&share));
+                assert!((0..2 * n).all(|line| line_of(ink, n as u8, line) != 0));
+                assert!(picture.is_fair(&[]));
+                unique.insert(picture.write());
+            }
+            assert!(found.iter().all(|count| *count > 0), "{n}: {found:?}");
+            assert!(unique.len() > 120, "{n}: {}", unique.len());
+        }
+    }
 
     #[test]
     fn every_picture_is_the_only_one_that_fits_its_clues() {

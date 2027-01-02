@@ -392,7 +392,13 @@ mod tests {
 
     #[test]
     fn mistakes_count_even_if_an_eraser_makes_up_for_them() {
-        let mut game = late(1);
+        // Leave the paper blank. Automatic starting lines can reveal every
+        // empty square.
+        let mut game = Game::new(1);
+        game.refit(|game| {
+            game.owned.add(Upgrade::NonogramEraser);
+            game.owned.fill_gaps();
+        });
         let size = NonogramSize::Small;
         game.act(Action::Nonogram(NonogramMove::New { size }))
             .unwrap();
