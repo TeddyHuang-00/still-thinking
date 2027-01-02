@@ -172,6 +172,61 @@ test('with scripts disabled, the loading screen leaves the explanation visible',
   }
 })
 
+for (const [part, request, action] of [
+  ['page', /\/assets\/main-[^/]+\.js$/, 'Try again'],
+  ['engine', /\/assets\/engine_bg-[^/]+\.wasm$/, 'Reload'],
+] as const) {
+  test(`a stalled ${part} offers a retry but can still finish on its own`, async ({ page }) => {
+    const held = Promise.withResolvers<void>()
+    await page.route(request, async (route) => {
+      await held.promise
+      await route.fallback()
+    })
+    const again = page.getByRole('button', { name: action })
+    try {
+      await page.goto('/', { waitUntil: 'commit' })
+      if (part === 'page') {
+        await expect(page.getByRole('status', { name: 'Loading' })).toBeVisible()
+      } else {
+        await expect(page.locator('main').getByText('Thinking…')).toBeVisible()
+      }
+      await expect(again).toBeHidden()
+      await page.evaluate(() => window.pass(15_000))
+      await expect(again).toBeVisible()
+      expect(await page.evaluate(() => sessionStorage.getItem('still-thinking:tries'))).toBeNull()
+    } finally {
+      held.resolve()
+    }
+    await expect(cell(page, 0)).toBeVisible()
+    await expect(again).toBeHidden()
+  })
+}
+
+test('retrying a stalled Chinese page keeps the saved board', async ({ page }) => {
+  await open(page)
+  await cell(page, 20).click()
+  await expect(cell(page, 20)).toHaveAccessibleName(/clear/)
+  await calm(page)
+  const held = Promise.withResolvers<void>()
+  await page.route(
+    /\/assets\/main-[^/]+\.js$/,
+    async (route) => {
+      await held.promise
+      await route.abort()
+    },
+    { times: 1 },
+  )
+  try {
+    await page.goto('/zh/', { waitUntil: 'commit' })
+    await expect(page.getByRole('status', { name: '正在载入' })).toBeVisible()
+    await page.evaluate(() => window.pass(15_000))
+    await page.getByRole('button', { name: '重试' }).click()
+    await expect(cell(page, 20)).toHaveAccessibleName(/空地/)
+  } finally {
+    held.resolve()
+  }
+})
+
 test('whatever opens on top of the page is there before anybody asks', async ({
   page,
   isMobile,

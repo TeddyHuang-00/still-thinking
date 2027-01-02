@@ -154,7 +154,8 @@
           sans-serif;
         cursor: pointer;
       }
-      [data-stuck] #wait button {
+      [data-stuck] #wait button,
+      #wait.late button {
         display: block;
       }
       [data-stuck] #wait i {
@@ -208,6 +209,8 @@
     </div>
     <script>
       document.querySelector('#wait button').addEventListener('click', () => location.reload())
+      // A stalled request never reports an error. Leave it running unless the player retries.
+      setTimeout(() => document.getElementById('wait')?.classList.add('late'), 15_000)
       // In the colours of the last visit, if the browser remembers them.
       try {
         const ground = JSON.parse(localStorage.getItem('still-thinking:ground'))

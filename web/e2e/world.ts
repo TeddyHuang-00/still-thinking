@@ -207,25 +207,26 @@ function surround(world: World, rules: Rules, before: string) {
       else send()
     }
   }
-  const reach = () => {
-    if (!engine) throw new Error('There is no engine')
-    return engine
-  }
   window.pass = async (ms, leap) => {
-    const id = ++last
-    const passed = new Promise<void>((resolve) => waiting.set(id, resolve))
-    reach().postMessage({ pass: ms, leap, id })
-    await passed
+    // While the first script is still downloading only the page has a clock.
+    // A worker created later starts at world.now.
+    if (engine) {
+      const id = ++last
+      const passed = new Promise<void>((resolve) => waiting.set(id, resolve))
+      engine.postMessage({ pass: ms, leap, id })
+      await passed
+    }
     await world.pass(ms, leap)
     // A page that is loaded again goes on from here.
     document.cookie = `now=${world.now}; path=/`
   }
   window.hand = async (save) => {
+    if (!engine) throw new Error('There is no engine')
     const { port1, port2 } = new MessageChannel()
     const reply = new Promise<{ problem?: string }>((resolve) => {
       port1.onmessage = ({ data }) => resolve(data)
     })
-    reach().postMessage({ type: 'import', text: save }, [port2])
+    engine.postMessage({ type: 'import', text: save }, [port2])
     const { problem } = await reply
     if (problem) throw new Error(`The save is ${problem}`)
   }

@@ -55,6 +55,17 @@
   const REPORT_AFTER = 120
 
   const phase = $derived(engine.phase)
+  // The theme can be ready while the worker or a save reader is still on its way.
+  let delayed = $state(false)
+  $effect(() => {
+    if (phase.name !== 'loading') return
+    const timer = setTimeout(() => (delayed = true), 15_000)
+    return () => {
+      clearTimeout(timer)
+      delayed = false
+    }
+  })
+
   let replacing = $state.raw<typeof phase>()
   let resetting = $state(false)
 
@@ -270,7 +281,12 @@
     playing={phase.name === 'playing' && Boolean(engine.build)}
   >
     {#if phase.name === 'loading'}
-      <p class="loading">{text.loading}</p>
+      <div class="loading">
+        <p role="status">{text.loading}</p>
+        {#if delayed}
+          <Button onclick={() => location.reload()}>{text.missing.action}</Button>
+        {/if}
+      </div>
     {:else if phase.name === 'elsewhere'}
       <Notice heading={text.elsewhere.heading} body={text.elsewhere.body}>
         {#snippet actions()}
@@ -408,8 +424,13 @@
 <style>
   /* Loading normally takes no time, so only mention it when it does. */
   .loading {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
     padding-block: 2rem;
-    animation: appear 200ms ease-out 600ms backwards;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: appear 200ms ease-out 600ms backwards;
+    }
   }
 
   @keyframes appear {
