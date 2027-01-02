@@ -20,7 +20,8 @@
   /** What sets the two apart. Tells nothing that the player hasn't come across. */
   const rows = $derived.by(() => {
     const { here, there } = state
-    const known = (of: keyof Progress, from: number) => Math.max(here[of], there[of]) > from
+    const known = (of: 'generation' | 'parameters', from: number) =>
+      Math.max(here[of], there[of]) > from
     const all: { of: keyof Progress; name: string; write: (value: number) => string }[] = [
       ...(known('generation', 1)
         ? [{ of: 'generation' as const, name: words.generation, write: count }]
@@ -58,10 +59,13 @@
           </h3>
           <dl>
             {#each rows as { of, name, write } (of)}
-              {const other = $derived(state[side === 'here' ? 'there' : 'here'])}
+              {const value = $derived(state[side][of])}
+              {const other = $derived(state[side === 'here' ? 'there' : 'here'][of])}
               <div>
                 <dt>{name}</dt>
-                <dd class={{ more: state[side][of] > other[of] }}>{write(state[side][of])}</dd>
+                <dd class={{ more: value !== null && other !== null && value > other }}>
+                  {value === null ? '—' : write(value)}
+                </dd>
               </div>
             {/each}
           </dl>

@@ -80,8 +80,8 @@ export interface Progress {
   open: number
   played: number
   moves: number
-  /** When it was played last, in milliseconds since 1970. */
-  at: number
+  /** The last play time in milliseconds since 1970, if the save has a usable date. */
+  at: number | null
 }
 
 export interface Comparison {

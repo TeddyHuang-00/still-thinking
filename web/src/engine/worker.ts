@@ -175,7 +175,8 @@ function progressOf(game: Engine): Progress {
     open,
     played,
     moves,
-    at: clock ?? Date.now(),
+    // Even a finite clock can be outside the dates that browsers can show.
+    at: typeof clock === 'number' && Number.isFinite(new Date(clock).getTime()) ? clock : null,
   }
 }
 

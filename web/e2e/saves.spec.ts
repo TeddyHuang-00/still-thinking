@@ -151,6 +151,25 @@ test('a bad save is refused and the game is kept', async ({ page }) => {
   expect(await board(page)).toEqual(before)
 })
 
+for (const clock of [1e50, null]) {
+  test(`an unusable date (${clock}) still lets the player compare and decline a save`, async ({
+    page,
+  }) => {
+    const other = sample('-guests')
+    other.game.clock = clock
+    await open(page)
+    const before = await board(page)
+    await paste(page, pack(other))
+    const choice = page.getByRole('dialog', { name: 'Which game goes on?' })
+    await expect(choice.getByRole('region', { name: 'Imported save' })).toContainText(
+      'Last played —',
+    )
+    await choice.getByRole('button', { name: 'Not now' }).click()
+    await expect(choice).toBeHidden()
+    expect(await board(page)).toEqual(before)
+  })
+}
+
 test('a damaged download date cannot lock the player out of manual backups', async ({ page }) => {
   await page.addInitScript(() => {
     Reflect.deleteProperty(window, 'showSaveFilePicker')
