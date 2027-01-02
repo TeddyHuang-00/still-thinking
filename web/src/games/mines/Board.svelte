@@ -3,6 +3,7 @@
   import type { MinesView } from '../../engine/protocol'
   import { text } from '../../text'
   import { appearance } from '../../themes/appearance.svelte'
+  import { shortcut } from '../../ui/keys'
   import { fitTo } from '../../ui/resize'
   import { Hold } from '../hold.svelte'
   import { GLITTER, readCell, type Cell } from './cell'
@@ -151,7 +152,8 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (event.ctrlKey || event.metaKey || event.altKey) return
+    const key = shortcut(event)
+    if (!key) return
     const [row, column] = place(current)
     const targets: Record<string, number | false> = {
       ArrowLeft: (wraps || column > 0) && at(row, (column + columns - 1) % columns),
@@ -167,7 +169,7 @@
       if (target === false) return
       cursor = target
       grid.querySelector<HTMLElement>(`[data-cell="${target}"]`)?.focus()
-    } else if (event.key.toLowerCase() === 'f') {
+    } else if (key === 'f') {
       move('flag', current)
     }
   }

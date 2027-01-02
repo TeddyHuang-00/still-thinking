@@ -272,6 +272,29 @@ test('keys of a board don’t get in the way of typing', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Turn sound off' })).toBeVisible()
 })
 
+test('the Cyrillic positions of the terminal shortcuts leave typed letters alone', async ({
+  page,
+}) => {
+  await open(page, '/ru/?theme=terminal', { save: busyGame() })
+  const field = page.getByRole('textbox', { name: 'Командная строка' })
+  const body = page.locator('body')
+  await body.dispatchEvent('keydown', { key: 'ъ', code: 'BracketRight' })
+  await expect(page.getByRole('heading', { name: /Плавильня/ })).toBeVisible()
+  await body.dispatchEvent('keydown', { key: 'х', code: 'BracketLeft' })
+  await expect(page.getByRole('heading', { name: /Карьер/ })).toBeVisible()
+  await body.dispatchEvent('keydown', { key: 'ё', code: 'Backquote' })
+  await expect(field).toBeFocused()
+  await field.fill('помощь')
+  await field.dispatchEvent('keydown', { key: 'ъ', code: 'BracketRight' })
+  await calm(page)
+  await expect(page.getByRole('heading', { name: /Карьер/ })).toBeVisible()
+  await expect(field).toHaveValue('помощь')
+  await field.dispatchEvent('keydown', { key: 'с', code: 'KeyC', ctrlKey: true })
+  await expect(field).toHaveValue('')
+  await field.dispatchEvent('keydown', { key: 'л', code: 'KeyK', ctrlKey: true })
+  await expect(page.getByRole('combobox', { name: 'Поиск команд' })).toBeFocused()
+})
+
 test('what the menu offers for a theme can be set by typing', async ({ page }) => {
   await start(page, 'crt')
   await type(page, 'set scanlines off', 'set glow 30%')

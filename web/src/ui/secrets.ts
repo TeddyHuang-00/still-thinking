@@ -3,6 +3,7 @@ import { engine } from '../engine/client.svelte'
 import type { Feat } from '../engine/protocol'
 import { defaultTheme } from '../themes'
 import { appearance } from '../themes/appearance.svelte'
+import { keyName } from './keys'
 
 const WAYS = [
   'arrowup',
@@ -50,10 +51,11 @@ function add(key: string) {
 }
 
 /** Follows what is typed anywhere but in a field. */
-export function listen({ key, target, repeat }: KeyboardEvent) {
+export function listen(event: KeyboardEvent) {
+  const { key, target, repeat, isComposing } = event
   const typing = (target as Element).closest?.('input[type="text"], textarea')
-  if (typing || repeat || key === 'Shift') return
-  add(key.toLowerCase())
+  if (typing || repeat || isComposing || key === 'Shift') return
+  add(keyName(event))
 }
 
 /** Where the only finger went down. */

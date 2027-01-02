@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { shellWords as say } from '../text/shell'
-  import { shortcut } from '../ui/keys'
+  import { keyName, shortcut } from '../ui/keys'
   import { shell } from './shell.svelte'
 
   interface Props {
@@ -42,10 +42,14 @@
         onleave?.()
       }
       shell.draft = ''
-    } else if (event.ctrlKey && key === 'c' && field?.selectionStart === field?.selectionEnd) {
+    } else if (
+      event.ctrlKey &&
+      keyName(event) === 'c' &&
+      field?.selectionStart === field?.selectionEnd
+    ) {
       event.preventDefault()
       shell.draft = ''
-    } else if (event.ctrlKey && key === 'l') {
+    } else if (event.ctrlKey && keyName(event) === 'l') {
       event.preventDefault()
       void shell.run('clear')
     }

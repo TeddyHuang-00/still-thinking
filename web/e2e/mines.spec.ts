@@ -13,6 +13,41 @@ import {
   test,
 } from './helpers'
 
+test('Russian layout shortcuts work on a square and respect repeat, dialog and modifier guards', async ({
+  page,
+}) => {
+  await open(page, '/ru/')
+  const first = cell(page, 0)
+  await first.focus()
+  const press = (key: string, code: string, extra: KeyboardEventInit = {}) =>
+    first.dispatchEvent('keydown', { key, code, ...extra })
+  await press('а', 'KeyF', { ctrlKey: true })
+  await press('а', 'KeyF', { isComposing: true })
+  await calm(page)
+  await expect(first).toHaveAccessibleName(/закрыто/)
+  await press('а', 'KeyF')
+  await expect(first).toHaveAccessibleName(/флажок/)
+  await press('А', 'KeyF', { shiftKey: true })
+  await expect(first).toHaveAccessibleName(/закрыто/)
+  await press('т', 'KeyN', { repeat: true })
+  await calm(page)
+  await expect(page.getByRole('heading', { name: /Карьер №1/ })).toBeVisible()
+  await first.press('Enter')
+  await expect(first).toHaveAccessibleName(/пусто/)
+  await press('?', 'Digit7', { shiftKey: true })
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await dialog.dispatchEvent('keydown', { key: 'т', code: 'KeyN' })
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  const cancel = page.getByRole('button', { name: 'Продолжить' })
+  await expect(cancel).toHaveCount(0)
+  await press('т', 'KeyN')
+  await expect(cancel).toBeFocused()
+  await cancel.click()
+  await expect(first).toHaveAccessibleName(/пусто/)
+})
+
 test('holding N starts only one board', async ({ page }) => {
   await open(page)
   await page.keyboard.down('n')

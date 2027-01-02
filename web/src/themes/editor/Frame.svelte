@@ -16,6 +16,7 @@
   import Drain from '../../ui/Drain.svelte'
   import Icon from '../../ui/Icon.svelte'
   import { pageIcons } from '../../ui/icons'
+  import { keyName } from '../../ui/keys'
   import { revealTab } from '../../ui/tight'
   import Title from '../../ui/Title.svelte'
   import { appearance } from '../appearance.svelte'
@@ -55,7 +56,13 @@
   )
 
   function onkeydown(event: KeyboardEvent) {
-    if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k' || !playing) return
+    if (
+      !(event.ctrlKey || event.metaKey) ||
+      event.isComposing ||
+      keyName(event) !== 'k' ||
+      !playing
+    )
+      return
     event.preventDefault()
     if (!document.querySelector('dialog[open]')) searching = true
   }

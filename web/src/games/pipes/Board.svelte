@@ -3,7 +3,7 @@
   import type { PipesView } from '../../engine/protocol'
   import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
-  import { toolKeys } from '../../ui/keys'
+  import { shortcut, toolKeys } from '../../ui/keys'
   import { Hold } from '../hold.svelte'
   import { between, met, sides, type Ends } from './turns'
 
@@ -135,7 +135,8 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (event.ctrlKey || event.metaKey || event.altKey) return
+    const key = shortcut(event)
+    if (!key) return
     const [y, x] = [row(current), column(current)]
     const targets: Record<string, number> = {
       ArrowLeft: x > 0 ? current - 1 : wraps ? current + width - 1 : current,
@@ -150,7 +151,7 @@
       event.preventDefault()
       cursor = target
       grid.querySelector<HTMLElement>(`[data-cell="${target}"]`)?.focus()
-    } else if (event.key.toLowerCase() === toolKeys.pipesTurn && view.bothWays) {
+    } else if (key === toolKeys.pipesTurn && view.bothWays) {
       move(current, 'left')
     }
   }

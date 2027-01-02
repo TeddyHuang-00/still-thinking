@@ -6,6 +6,7 @@
   import type { NonogramView } from '../../engine/protocol'
   import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
+  import { shortcut } from '../../ui/keys'
   import { Hold } from '../hold.svelte'
   import { above, beside, readFace, type Clue, type Face } from './squares'
 
@@ -149,7 +150,8 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (event.ctrlKey || event.metaKey || event.altKey) return
+    const key = shortcut(event)
+    if (!key) return
     const cell = cellAt(event)
     if (cell === undefined) return
     const [y, x] = [row(cell), column(cell)]
@@ -166,7 +168,7 @@
       event.preventDefault()
       cursor = target
       grid.querySelector<HTMLElement>(`[data-cell="${target}"]`)?.focus()
-    } else if (event.key.toLowerCase() === 'x') {
+    } else if (key === 'x') {
       move('cross', cell)
     }
   }

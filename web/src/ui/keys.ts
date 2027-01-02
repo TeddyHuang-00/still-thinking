@@ -96,15 +96,27 @@ export function keysOf(game: Play): [press: string, does: string][] {
   return [...howTo(game).keys, ...tools]
 }
 
+/** Keep Latin shortcuts layout-aware, including AZERTY. On a Cyrillic layout
+ * the Latin letters in the help are on the same physical keys. */
+export function keyName({ key, code }: KeyboardEvent) {
+  if (/^[а-яё]$/i.test(key)) {
+    if (/^Key[A-Z]$/.test(code)) return code.slice(3).toLowerCase()
+    if (code === 'BracketLeft') return '['
+    if (code === 'BracketRight') return ']'
+    if (code === 'Backquote') return '`'
+  }
+  return key.toLowerCase()
+}
+
 /**
  * The key of a shortcut, in lower case. Nothing if the player is typing, reads
  * a dialog, or means a shortcut of the browser.
  */
 export function shortcut(event: KeyboardEvent): string | undefined {
-  if (event.ctrlKey || event.metaKey || event.altKey) return
+  if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
   const typing = (event.target as Element).closest?.('input[type="text"], textarea')
   if (typing || document.querySelector('dialog[open]')) return
-  const key = event.key.toLowerCase()
+  const key = keyName(event)
   // A held key must not replace several boards or pay for another run.
   if (event.repeat && key === 'n') return
   return key
