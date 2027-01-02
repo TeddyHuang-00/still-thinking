@@ -175,6 +175,21 @@ test('the chosen look is remembered', async ({ page }) => {
   await expect(page.getByRole('radio', { name: 'Screen' })).toBeChecked()
 })
 
+test('the first Russian lesson fits inside the dialog on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/ru/')
+  const cards = page.getByRole('dialog', { name: 'Сапёр' })
+  await expect(cards.getByRole('listitem')).toHaveCount(3)
+  await still(page)
+  expect(await cards.evaluate((dialog) => dialog.scrollWidth - dialog.clientWidth)).toBe(0)
+  const play = cards.getByRole('button', { name: 'Поехали!' })
+  await expect(play).toBeInViewport({ ratio: 1 })
+  await cards.locator('dd:visible').last().scrollIntoViewIfNeeded()
+  await expect(play).toBeInViewport({ ratio: 1 })
+  await play.click()
+  await expect(cards).toBeHidden()
+})
+
 test('never scrolls sideways, even on the narrowest phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
   await open(page)

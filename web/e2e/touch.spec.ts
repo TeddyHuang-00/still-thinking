@@ -17,6 +17,17 @@ import {
 // Holding is a matter of time.
 test.use({ least: 300 })
 
+test('long French touch instructions stay inside the Hanoi lesson', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await open(page, '/fr/?theme=terminal', { save: busyGame() })
+  await go(page, 'Hanoï')
+  await page.getByRole('button', { name: 'Comment jouer' }).tap()
+  const cards = page.getByRole('dialog', { name: 'Hanoï' })
+  await expect(cards.locator('kbd:visible').first()).toContainText('Toucher')
+  await still(page)
+  expect(await cards.evaluate((dialog) => dialog.scrollWidth - dialog.clientWidth)).toBe(0)
+})
+
 type Kind = 'touchStart' | 'touchMove' | 'touchEnd'
 
 /** A finger that says when it did what, so many seconds after it began. */

@@ -74,6 +74,14 @@
 </Dialog>
 
 <style>
+  /* A long caption or shortcut description shouldn't widen the dialog and hide the way out. */
+  ol,
+  dl,
+  .twist,
+  .tools {
+    overflow-wrap: anywhere;
+  }
+
   ol {
     display: grid;
     gap: 0.75rem;
@@ -99,6 +107,7 @@
   }
 
   ol p {
+    hyphens: auto;
     font-weight: 600;
     line-height: 1.35;
   }
@@ -106,6 +115,8 @@
   /* Within reach, however many tools there are. */
   .close {
     position: sticky;
+    /* Above the highlighted squares in a lesson. */
+    z-index: 2;
     bottom: 0;
     display: grid;
     margin: 0 -1.25rem -1.25rem;
@@ -159,7 +170,13 @@
     gap: 0.4rem;
   }
 
+  dt kbd {
+    white-space: normal;
+    text-wrap: balance;
+  }
+
   dd {
+    hyphens: auto;
     color: var(--text-soft);
   }
 
@@ -177,6 +194,15 @@
     }
   }
 
+  /* On very narrow phones the caption needs the full width below the example. */
+  @media (max-width: 22.5rem), (min-width: 40rem) {
+    ol li {
+      grid-template-columns: 1fr;
+      align-content: start;
+      gap: 0.6rem;
+    }
+  }
+
   @media (min-width: 40rem) {
     ol {
       grid-template-columns: repeat(3, 1fr);
@@ -185,12 +211,6 @@
 
     .tools {
       grid-template-columns: 1fr 1fr;
-    }
-
-    ol li {
-      grid-template-columns: 1fr;
-      align-content: start;
-      gap: 0.6rem;
     }
 
     .picture {
