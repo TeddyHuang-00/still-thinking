@@ -1,7 +1,7 @@
 import { openSides, way, type Miniatures, type Pen } from '../../ui/miniature'
 import { itsHost } from '../hosted/chosen'
 import { tileColours } from '../hosted/tiles'
-import { around, dots, fitting, labelOf, tile } from '../miniatures'
+import { around, crossOut, dots, fitting, labelOf, tile } from '../miniatures'
 
 /** The sign of the host, in the middle of a square. */
 function sign(pen: Pen, colour: string) {
@@ -52,7 +52,10 @@ export const miniatures: Miniatures = {
           pen.line('M1 1H9V9H1Z', 'var(--inlay)', 10 / pen.pixels, { join: 'miter' })
         }
         if (cell.kind === 'covered') return
-        return pen.fine ? sign(pen, 'white') : pen.dot(5, 5, 2.2, 'white')
+        if (pen.fine) sign(pen, 'white')
+        else pen.dot(5, 5, 2.2, 'white')
+        if (cell.kind === 'wrongFlag') crossOut(pen, '#14102a')
+        return
       case 'open': {
         tile(pen, 'var(--surface)')
         if (cell.near === 0) return

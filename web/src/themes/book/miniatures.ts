@@ -1,5 +1,5 @@
 import { way, type Miniatures } from '../../ui/miniature'
-import { around, dots, fitting, flag, hatch, labelOf, lines } from '../miniatures'
+import { around, crossOut, dots, fitting, flag, hatch, labelOf, lines } from '../miniatures'
 
 const paper = 'var(--surface)'
 const ink = 'var(--text)'
@@ -44,11 +44,17 @@ export const miniatures: Miniatures = {
         )
       }
       case 'flag':
-      case 'wrongFlag':
-        pen.square(0, accent)
-        if (!pen.fine) return
-        pen.line(flag.pole, 'var(--mines-on-accent)', 1, { cap: 'round' })
-        return pen.fill(flag.pennant, 'var(--mines-on-accent)')
+      case 'wrongFlag': {
+        const wrong = cell.kind === 'wrongFlag'
+        const colour = wrong ? accent : 'var(--mines-on-accent)'
+        pen.square(0, wrong ? paper : accent)
+        if (pen.fine) {
+          pen.line(flag.pole, colour, 1, { cap: 'round' })
+          pen.fill(flag.pennant, colour)
+        }
+        if (wrong) crossOut(pen, 'var(--danger)')
+        return
+      }
       case 'open':
         if (cell.near === 0) return
         if (!pen.fine) return pen.square(0, ink, 0, 0.06 + cell.near * 0.1)

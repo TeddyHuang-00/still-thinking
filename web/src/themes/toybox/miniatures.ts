@@ -1,5 +1,5 @@
 import { openSides, way, type Miniatures, type Pen } from '../../ui/miniature'
-import { around, dots, fitting, labelOf } from '../miniatures'
+import { around, crossOut, dots, fitting, labelOf } from '../miniatures'
 
 const burnt = '#43210d'
 const cream = '#fffaf0'
@@ -61,7 +61,9 @@ export const miniatures: Miniatures = {
         if (cell.kind === 'covered') return
         if (!pen.fine) return pen.square(2, '#d0402a', 1)
         pen.line('M3.3 1.8V8.4', '#6b4022', 1.1, { cap: 'round' })
-        return pen.fill('M3.3 1.5Q6 1.6 8.3 3.500Q6 5.2 3.3 5.300Z', '#d0402a')
+        pen.fill('M3.3 1.5Q6 1.6 8.3 3.500Q6 5.2 3.3 5.300Z', '#d0402a')
+        if (cell.kind === 'wrongFlag') crossOut(pen, '#3a1d0c')
+        return
       case 'open':
         pen.square(gap, '#08120c', 2, cell.near ? 0.32 : 0.12)
         if (cell.near === 0) return

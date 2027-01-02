@@ -92,6 +92,7 @@ export async function develop(only?: number): Promise<{ miniatures: Miniatures }
           pen.box({ x: 0, y: 0, width: 10 - thin, height: 10 - thin }, 'var(--blank-flat)')
           if (thin) pen.line('M0 10V0H10', 'var(--blank-light)', thin * 2)
           if (cell.kind !== 'covered') wax(pen, 'M2.2 2.4L7.6 7.700M7.7 2.2L2.4 7.800', 1.9)
+          if (cell.kind === 'wrongFlag') wax(pen, 'M1 5Q3 4 5 5T9 4', 1.1)
           return
         }
         case 'open':

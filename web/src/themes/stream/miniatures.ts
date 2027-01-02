@@ -1,5 +1,5 @@
 import { openSides, way, type Miniatures, type Pen } from '../../ui/miniature'
-import { around, dots, fitting, labelOf, tile } from '../miniatures'
+import { around, crossOut, dots, fitting, labelOf, tile } from '../miniatures'
 import { itsHost } from '../hosted/chosen'
 import { tileColours } from '../hosted/tiles'
 
@@ -36,7 +36,10 @@ export const miniatures: Miniatures = {
       case 'flag':
       case 'wrongFlag':
         tile(pen, 'var(--host)', 2.1)
-        return pen.fine ? sign(pen, 'white') : pen.dot(5, 5, 2.2, 'white')
+        if (pen.fine) sign(pen, 'white')
+        else pen.dot(5, 5, 2.2, 'white')
+        if (cell.kind === 'wrongFlag') crossOut(pen, 'var(--stroke)')
+        return
       case 'open': {
         tile(pen, 'var(--surface)', 2.1)
         if (cell.near === 0) return

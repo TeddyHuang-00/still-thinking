@@ -32,6 +32,11 @@ export function around(pen: Pen, columns: number, rows: number, pixels = 0): Box
   return { x: -more, y: -more, width: columns * 10 + 2 * more, height: rows * 10 + 2 * more }
 }
 
+/** The player put a flag on a safe square. Visible only after a loss. */
+export function crossOut(pen: Pen, colour: string) {
+  pen.line('M2.2 2.2L7.8 7.8M7.8 2.2L2.2 7.8', colour, 1, { cap: 'round' })
+}
+
 /** A flag that waves to the right. */
 export const flag = { pole: 'M3.3 1.6V8.8', pennant: 'M3.3 1.5L8.2 3.5L3.3 5.4Z' }
 

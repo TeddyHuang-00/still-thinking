@@ -1,5 +1,5 @@
 import { way, type Miniatures } from '../../ui/miniature'
-import { around, fitting, flag, labelOf, lines, tile, tray } from '../miniatures'
+import { around, crossOut, fitting, flag, labelOf, lines, tile, tray } from '../miniatures'
 
 const tone = (game: string, share: number) =>
   `color-mix(in srgb, var(--${game}-accent) ${share}%, var(--surface))`
@@ -22,7 +22,6 @@ export const miniatures: Miniatures = {
       case 'covered':
         return tile(pen, pen.shade([tone('mines', 36), tone('mines', 21)]))
       case 'flag':
-      case 'wrongFlag':
         tile(
           pen,
           pen.shade(['color-mix(in srgb, var(--mines-accent) 80%, white)', 'var(--mines-accent)']),
@@ -32,6 +31,10 @@ export const miniatures: Miniatures = {
           pen.fill(flag.pennant, 'var(--mines-on-accent)')
         }
         return
+      case 'wrongFlag':
+        pen.line(flag.pole, 'var(--mines-accent)', 0.7, { cap: 'round' })
+        pen.fill(flag.pennant, 'var(--mines-accent)')
+        return crossOut(pen, 'var(--danger)')
       case 'open':
         if (cell.near === 0) return
         if (pen.fine) {

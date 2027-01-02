@@ -136,6 +136,26 @@ test('the share picture keeps the sprouts on garden squares', async ({ page }) =
   expect(sprouts).toBeGreaterThan(64)
 })
 
+test('sharing a loss distinguishes mistaken flags from correct flags', async ({ page }) => {
+  await open(page, '/', { save: almostSolved() })
+  await cell(page, 0).click({ button: 'right' })
+  await cell(page, 63).click({ button: 'right' })
+  await cell(page, 2).click()
+  await expect(cell(page, 63)).toHaveAccessibleName(/flagged by mistake/)
+  await openMenu(page, 'About')
+  await expect(menu(page).getByRole('button', { name: 'Save picture' })).toBeEnabled()
+  const different = await menu(page)
+    .locator('canvas[width="1200"]')
+    .evaluate((canvas: HTMLCanvasElement) => {
+      // The first and last flags are seven 51px squares apart on this 8×8 Printout.
+      const pen = canvas.getContext('2d')!
+      const flag = (at: number) => pen.getImageData(720 + at * 51, 120 + at * 51, 30, 30).data
+      const [right, wrong] = [flag(0), flag(7)]
+      return right.some((value, i) => value !== wrong[i])
+    })
+  expect(different).toBe(true)
+})
+
 test('missing board art leaves working share links', async ({ page }) => {
   const art = /\/assets\/miniatures-[^/]+\.js$/
   await page.route(art, () => {})

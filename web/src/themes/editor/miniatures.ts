@@ -1,5 +1,5 @@
 import { way, type Miniatures } from '../../ui/miniature'
-import { around, fitting, labelOf, tile, tray } from '../miniatures'
+import { around, crossOut, fitting, labelOf, tile, tray } from '../miniatures'
 
 /** Numbers and tiles in the colours of code, as on the boards. */
 const numbers = ['', 'tower', 'mines', '', 'sudoku', 'merge', 'pipes', 'nonogram', 'snake']
@@ -33,8 +33,11 @@ export const miniatures: Miniatures = {
       // Like a word that is too small to read.
       pen.box({ x: 2, y: 3.4, width: 6, height: pen.whole(3, 1) }, near(cell.near), 0, 0.8)
     } else if (shut) {
-      if (pen.fine) pen.fill('M3.6 1.8L8 3.6L3.6 5.4V8.4H2.8V1.8Z', 'var(--danger)')
-      else pen.square(1.6, 'var(--danger)', 1)
+      const wrong = cell.kind === 'wrongFlag'
+      const colour = wrong ? 'var(--text-soft)' : 'var(--danger)'
+      if (pen.fine) pen.fill('M3.6 1.8L8 3.6L3.6 5.4V8.4H2.8V1.8Z', colour)
+      else pen.square(1.6, colour, 1)
+      if (wrong) crossOut(pen, 'var(--danger)')
     } else pen.dot(5, 5, 2.8, 'var(--danger)')
   },
   merge(pen, power) {
