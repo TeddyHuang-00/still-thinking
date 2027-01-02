@@ -386,6 +386,7 @@ impl Game {
             self.build.uses(Talent::Finish),
         );
         there
+            && !self.manual(game)
             && (start || end)
             && self
                 .done(game)
@@ -411,6 +412,9 @@ impl Game {
     /// Makes one move as well as anybody could without guessing. Returns
     /// whether there was one.
     pub(super) fn solve_on(&mut self, game: GameId) -> bool {
+        if self.manual(game) {
+            return false;
+        }
         match game {
             GameId::Mines => self.help_mines(mines::solver::Skill::Pairs),
             GameId::Tower => self.help_tower(),

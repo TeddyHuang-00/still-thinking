@@ -1,6 +1,6 @@
 //! Games that make nothing of their own and lean on all the others.
 
-use super::{Game, MoveError};
+use super::{Game, MoveError, PlayerBoard};
 use crate::{
     crew::Crews,
     feats::{Feat, Sheet},
@@ -23,29 +23,36 @@ impl Game {
 
     /// What the player has bought for each of these games.
     fn password_tools(&self) -> password::Tools {
+        let assist = !self.playing_manually(PlayerBoard::Password);
         password::Tools {
             games: self.staffed(),
             size: self.owned.level(Upgrade::PasswordSizes) as usize,
-            notes: self.owned.has(Upgrade::PasswordNotes),
-            sticky: self.owned.has(Upgrade::PasswordSticky),
-            fill: self.owned.has(Upgrade::PasswordFill),
-            helper: self.owned.has(Upgrade::PasswordHelper),
+            notes: assist && self.owned.has(Upgrade::PasswordNotes),
+            sticky: assist && self.owned.has(Upgrade::PasswordSticky),
+            fill: assist && self.owned.has(Upgrade::PasswordFill),
+            helper: assist && self.owned.has(Upgrade::PasswordHelper),
             skill: self.owned.sudoku_skill().into(),
         }
     }
 
     fn reversi_tools(&self) -> reversi::Tools {
+        let assist = !self.playing_manually(PlayerBoard::Reversi);
         reversi::Tools {
             edition: self.editions.number,
-            hint: self.owned.has(Upgrade::ReversiHint),
-            undos: self.owned.total(Upgrade::ReversiUndo) as u32,
+            hint: assist && self.owned.has(Upgrade::ReversiHint),
+            undos: if assist {
+                self.owned.total(Upgrade::ReversiUndo) as u32
+            } else {
+                0
+            },
             wide: self.owned.has(Upgrade::ReversiBoard),
-            corner: self.owned.has(Upgrade::ReversiCorner),
-            helper: self.owned.has(Upgrade::ReversiHelper),
+            corner: assist && self.owned.has(Upgrade::ReversiCorner),
+            helper: assist && self.owned.has(Upgrade::ReversiHelper),
         }
     }
 
     fn life_tools(&self) -> life::Tools {
+        let assist = !self.playing_manually(PlayerBoard::Life);
         life::Tools {
             edge: if self.feats.is_full(Sheet::Visiting) {
                 Edge::Open
@@ -53,10 +60,14 @@ impl Game {
                 Edge::Fence
             },
             games: self.staffed(),
-            sight: self.owned.total(Upgrade::LifeSight) as u32,
-            memory: self.owned.has(Upgrade::LifeMemory),
+            sight: if assist {
+                self.owned.total(Upgrade::LifeSight) as u32
+            } else {
+                0
+            },
+            memory: assist && self.owned.has(Upgrade::LifeMemory),
             pace: self.owned.total(Upgrade::LifePace),
-            helper: self.owned.has(Upgrade::LifeHelper),
+            helper: assist && self.owned.has(Upgrade::LifeHelper),
         }
     }
 
@@ -90,6 +101,10 @@ impl Game {
     }
 
     pub(super) fn play_password(&mut self, action: PasswordMove) -> Result<(), MoveError> {
+        if matches!(action, PasswordMove::Alone(_)) && self.playing_manually(PlayerBoard::Password)
+        {
+            return Err(MoveError::NotNow);
+        }
         let tools = self.password_tools();
         self.password.play(action, &tools, &mut self.rng)
     }
@@ -165,6 +180,9 @@ impl Game {
     }
 
     pub(super) fn play_reversi(&mut self, action: ReversiMove) -> Result<(), MoveError> {
+        if matches!(action, ReversiMove::Alone(_)) && self.playing_manually(PlayerBoard::Reversi) {
+            return Err(MoveError::NotNow);
+        }
         let turned = self.reversi.turns(action);
         let tools = self.reversi_tools();
         let end = self.reversi.play(action, tools, &mut self.rng)?;
@@ -176,6 +194,9 @@ impl Game {
     }
 
     pub(super) fn play_life(&mut self, action: LifeMove) -> Result<(), MoveError> {
+        if matches!(action, LifeMove::Alone(_)) && self.playing_manually(PlayerBoard::Life) {
+            return Err(MoveError::NotNow);
+        }
         if !self.is_alive() {
             return Err(MoveError::NotNow);
         }
@@ -527,6 +548,54 @@ mod tests {
         assert_eq!(game.view().reversi, None);
         assert_eq!(game.reversi.last, Stock::default());
         assert!(game.is_valid());
+    }
+
+    #[test]
+    fn no_help_keeps_guest_earnings_and_progress_while_away() {
+        let mut normal = guest_in(life::VOLUME);
+        publish(&mut normal);
+        play(&mut normal, &mut 0.0, 1.0);
+        let mut expected = normal.clone();
+        let away = expected.leave(3600.0);
+        for (board, toggle) in [
+            (
+                PlayerBoard::Password,
+                Action::Password(PasswordMove::Alone(true)),
+            ),
+            (
+                PlayerBoard::Reversi,
+                Action::Reversi(ReversiMove::Alone(true)),
+            ),
+            (PlayerBoard::Life, Action::Life(LifeMove::Alone(true))),
+        ] {
+            let mut game = normal.clone();
+            game.attend(Some(board));
+            game.set_no_help(board, true).unwrap();
+            assert_eq!(game.act(toggle), Err(MoveError::NotNow));
+            match board {
+                PlayerBoard::Password => {
+                    let tools = game.password_tools();
+                    assert!(!tools.helper && !tools.notes && !tools.sticky && !tools.fill);
+                }
+                PlayerBoard::Reversi => {
+                    let tools = game.reversi_tools();
+                    assert!(!tools.helper && !tools.hint && !tools.corner && tools.undos == 0);
+                }
+                PlayerBoard::Life => {
+                    let tools = game.life_tools();
+                    assert!(!tools.helper && !tools.memory && tools.sight == 0);
+                }
+                PlayerBoard::Game(_) => unreachable!(),
+            }
+            let actual = game.leave(3600.0);
+            assert_eq!(actual.earned, away.earned);
+            assert_eq!(game.reversi, expected.reversi);
+            assert_eq!(game.password, expected.password);
+            assert_eq!(game.life, expected.life);
+            assert!(game.playing_manually(board));
+            game.attend(None);
+            assert!(!game.playing_manually(board));
+        }
     }
 
     #[test]

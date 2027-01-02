@@ -3,6 +3,7 @@
 mod errands;
 mod feats;
 mod guests;
+mod manual;
 mod routine;
 mod signals;
 
@@ -30,7 +31,7 @@ use crate::{
     reversi,
     rng::Rng,
     save,
-    settings::{Controls, NextBoards, Pick, Settings},
+    settings::{Controls, NextBoards, Pick, PlayerBoard, Settings},
     shop::{GameId, Owned, SHORTEST, Upgrade},
     snake,
     stock::Stock,
@@ -111,6 +112,15 @@ pub enum Action {
     Volume {
         perk: Option<Perk>,
         twist: Option<GameId>,
+    },
+    /// Which board is visible. No board while the page is hidden.
+    Attend {
+        board: Option<PlayerBoard>,
+    },
+    /// Changes the preference for the desk being played.
+    NoHelp {
+        board: PlayerBoard,
+        on: bool,
     },
     /// Replaces custom keyboard bindings in one action, including a reset.
     Bind(Vec<[String; 2]>),
@@ -289,6 +299,8 @@ pub struct Game {
     #[serde(default)]
     pub settings: Settings,
     pub controls: Controls,
+    #[serde(skip)]
+    active: Option<PlayerBoard>,
     pub records: Records,
     /// Achievements. They stay as well.
     pub feats: Feats,
@@ -355,6 +367,7 @@ impl Game {
             queue: vec![],
             settings: Settings::default(),
             controls: Controls::default(),
+            active: None,
             records: Records::default(),
             feats: Feats::default(),
             // Everything is new to a new player.
@@ -415,7 +428,15 @@ impl Game {
                 }
             }
             Action::Order(orders) => self.crews.orders = orders,
+            Action::Attend { board } => {
+                self.attend(board);
+                return Ok(());
+            }
+            Action::NoHelp { board, on } => return self.set_no_help(board, on),
             Action::Help { game, on } => {
+                if self.manual(game) {
+                    return Err(MoveError::NotNow);
+                }
                 self.helpers.on[game] = on;
                 self.helpers.due[game] = 0.0;
             }
@@ -682,6 +703,11 @@ impl Game {
                 let step = self.tower.meant(Carry { from, to });
                 self.carry(step.ok_or(MoveError::NotNow)?, false)?;
             }
+            tower::TowerMove::Force { .. } | tower::TowerMove::Undo
+                if self.manual(GameId::Tower) =>
+            {
+                return Err(MoveError::NotNow);
+            }
             tower::TowerMove::Force { from, to } => {
                 let step = self.tower.meant(Carry { from, to });
                 self.carry(step.ok_or(MoveError::NotNow)?, true)?;
@@ -698,17 +724,24 @@ impl Game {
     }
 
     pub fn set_up(&mut self, disks: u8) {
-        let shape = tower::Shape {
+        let mut shape = tower::Shape {
             disks,
             ..self
                 .owned
                 .tower_shape(self.volumes.is_twisted(GameId::Tower))
         };
+        let solo = self.manual(GameId::Tower);
+        if solo {
+            shape.grip = 1;
+        }
         self.tower.set_up(shape, self.loose(), &mut self.rng);
+        self.tower.solo = solo;
     }
 
     fn carry(&mut self, step: Carry, force: bool) -> Result<(), MoveError> {
-        if self.tower.carry(step, force)? {
+        let finished = self.tower.carry(step, force)?;
+        self.tower.solo &= self.manual(GameId::Tower);
+        if finished {
             let tower = &self.tower.tower;
             let hours = pay::hours(tower.shape(), tower.moves) * self.worth(GameId::Tower);
             let bonus = if self.owned.has(Upgrade::TowerFlawless) {
@@ -918,6 +951,9 @@ impl Game {
 
     /// Moves that the helper makes in a second.
     pub fn helper(&self, game: GameId) -> f64 {
+        if self.manual(game) {
+            return 0.0;
+        }
         let eager = if self.feats.is_full(Sheet::Learning) {
             EAGER
         } else {
@@ -960,6 +996,9 @@ impl Game {
 
     /// Lets the helper of a game make one move. Returns whether there was one.
     pub fn help_once(&mut self, game: GameId) -> bool {
+        if self.manual(game) {
+            return false;
+        }
         match game {
             GameId::Mines => self.help_mines(self.mines_helper()),
             GameId::Merge => self.help_merge(),
@@ -1583,12 +1622,16 @@ impl Game {
         // Nobody has been steering.
         self.snake.pause();
         self.records.edition.away += seconds;
+        // Away bonuses, including Head Start and welcome hooks, use the
+        // usual tools. No help is a rule for the visible desk only.
+        let active = self.active.take();
         let absence = self.rest(seconds);
         self.sitting = 0.0;
         self.judge_absence(seconds, absence.worked);
         self.feats.welcome(seconds);
         self.lay_the_table(seconds);
         self.welcome(seconds);
+        self.attend(active);
         self.take_stock();
         absence
     }
@@ -1641,8 +1684,8 @@ impl Game {
             self.watch_hooks(slice);
             self.host_alone(slice);
         }
-        self.away = false;
         self.grow_alone(worked);
+        self.away = false;
         total += self.hooks.brought;
         self.build.pass_idle(seconds - worked);
         self.keep_in_form();
@@ -1757,7 +1800,7 @@ impl Game {
                 let at = game.opens_at().filter(|_| !self.owned.is_open(game))?;
                 Some(Opening { game, at })
             }),
-            helping: self.helpers.on,
+            helping: Each::new(|game| self.helpers.on[game] && !self.manual(game)),
             risky: Each::new(|game| game.can_be_lost() && !self.is_steady()),
             next: self.next_boards(),
             bulk: self.bulk(),
@@ -1839,9 +1882,17 @@ impl Game {
     }
 
     pub fn tower_desk(&self) -> Option<TowerDesk> {
-        let guide = self.owned.has(Upgrade::TowerGuide);
+        let manual = self.manual(GameId::Tower);
+        let guide = !manual && self.owned.has(Upgrade::TowerGuide);
         self.owned.is_open(GameId::Tower).then(|| TowerDesk {
-            board: self.tower.view(),
+            board: {
+                let mut board = self.tower.view();
+                if manual {
+                    board.loose = 0;
+                    board.can_undo = false;
+                }
+                board
+            },
             shortest: SHORTEST,
             tallest: self.owned.tallest(),
             hint: guide.then(|| self.tower.hint()).flatten(),
@@ -1958,6 +2009,7 @@ impl Game {
             && self.mines.is_valid()
             && self.merge.is_valid()
             && self.tower.is_valid()
+            && (!self.tower.solo || self.controls.no_help.games[GameId::Tower])
             && self.snake.is_valid()
             && self.sudoku.is_valid()
             && self.pipes.is_valid()
@@ -2544,6 +2596,84 @@ mod tests {
         assert_eq!(solved[GameId::Mines], 2);
         assert_eq!(solved[GameId::Tower], 1);
         assert_eq!(solved[GameId::Merge], 0);
+    }
+
+    #[test]
+    fn no_help_only_blocks_moves_on_the_visible_desk() {
+        let mut game = with_everything_of(5);
+        let board = PlayerBoard::Game(GameId::Tower);
+        let enable = Action::NoHelp { board, on: true };
+        assert_eq!(game.act(enable.clone()), Err(MoveError::NotNow));
+        game.act(Action::Attend { board: Some(board) }).unwrap();
+        game.act(enable).unwrap();
+        let first = game.tower_desk().unwrap();
+        assert_eq!(first.hint, None);
+        assert_eq!(first.board.loose, 0);
+        assert_eq!(first.board.grip, 1);
+        assert_eq!(first.board.pegs.len(), 4);
+        let Carry { from, to } = game.tower.hint().unwrap();
+        let push = tower::TowerMove::Force { from, to };
+        assert_eq!(game.act(Action::Tower(push)), Err(MoveError::NotNow));
+        game.act(Action::Tower(tower::TowerMove::Carry { from, to }))
+            .unwrap();
+        let before = game.tower_desk().unwrap();
+        assert!(!before.board.can_undo);
+        assert_eq!(
+            game.act(Action::Tower(tower::TowerMove::Undo)),
+            Err(MoveError::NotNow)
+        );
+        assert!(!game.help_once(GameId::Tower));
+        assert!(!game.solve_on(GameId::Tower));
+        assert!(!game.view().helping[GameId::Tower]);
+        assert!(game.helper(GameId::Mines) > 0.0);
+        game.play_on(10.0);
+        assert_eq!(game.tower_desk().unwrap(), before);
+        assert!(game.tower.solo);
+        game.act(Action::Attend {
+            board: Some(PlayerBoard::Game(GameId::Mines)),
+        })
+        .unwrap();
+        assert!(!game.tower.solo);
+        assert!(game.help_once(GameId::Tower));
+        assert!(game.tower_desk().unwrap().hint.is_some());
+        game.set_up(6);
+        assert!(game.tower.tower.grip > 1);
+        game.help_once(GameId::Tower);
+        let position = game.tower.tower.pegs.clone();
+        game.attend(Some(board));
+        assert_eq!(game.tower.tower.pegs, position);
+        assert_eq!(game.tower.tower.grip, 1);
+        assert!(!game.tower.solo);
+        game.set_up(7);
+        assert!(game.tower.solo);
+        game.attend(None);
+        assert!(!game.tower.solo);
+        assert!(game.help_once(GameId::Tower));
+        assert!(game.is_valid());
+    }
+
+    #[test]
+    fn no_help_preserves_the_previous_autoplay_choice() {
+        let mut game = with_everything();
+        for id in GameId::ALL {
+            if let Some(desk) = id.desk() {
+                game.owned.raise(desk, 1);
+            }
+            let board = PlayerBoard::Game(id);
+            game.attend(Some(board));
+            let help = Action::Help {
+                game: id,
+                on: false,
+            };
+            game.act(help.clone()).unwrap();
+            game.set_no_help(board, true).unwrap();
+            assert!(game.manual(id));
+            assert!(!game.help_once(id));
+            assert_eq!(game.act(help), Err(MoveError::NotNow));
+            game.set_no_help(board, false).unwrap();
+            assert!(!game.manual(id));
+            assert!(!game.helpers.on[id]);
+        }
     }
 
     #[test]

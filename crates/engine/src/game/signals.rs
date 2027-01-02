@@ -108,6 +108,9 @@ impl Game {
 
     /// Solves the player's board, which then pays so many times as much.
     fn solve(&mut self, game: GameId, times: f64) -> bool {
+        if self.manual(game) {
+            return false;
+        }
         if self.done(game).is_none() {
             self.start_over(game);
         }

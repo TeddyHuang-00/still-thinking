@@ -275,6 +275,16 @@ impl Desk {
         self.past.clear();
     }
 
+    /// A helper may have started a tower with a wider grip while nobody
+    /// was watching. Keep its position, but a past move of a whole block
+    /// cannot be undone one disk at a time.
+    pub(crate) fn separate_disks(&mut self) {
+        if self.tower.grip != 1 {
+            self.tower.grip = 1;
+            self.past.clear();
+        }
+    }
+
     /// Allows one more broken rule on this tower.
     pub const fn loosen(&mut self, more: u8) {
         self.loose += more;
@@ -389,6 +399,7 @@ impl Desk {
         // Taking everything back must never lift a disk from an empty peg.
         let mut replay = self.tower.clone();
         self.tower.is_valid()
+            && (!self.solo || (self.tower.grip == 1 && !self.past.iter().any(|step| step.forced)))
             && is_seen_whole(&self.places, self.tower.shape())
             && self.flawless <= MOST_FLAWLESS
             && self.past.len() <= replay.moves as usize

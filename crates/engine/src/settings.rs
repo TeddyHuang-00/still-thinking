@@ -10,7 +10,7 @@ use crate::{
     nonogram::NonogramSize,
     pipes::PipesSize,
     power::Plug,
-    shop::{SHORTEST, Upgrade},
+    shop::{GameId, SHORTEST, Upgrade},
     snake::Speed,
     sudoku::{rules::SudokuSize, solver::Technique},
     tower::plan::TALLEST,
@@ -36,7 +36,18 @@ impl Controls {
     }
 }
 
-/// Which desks are played entirely by hand. Agents have their own boards.
+/// The desk currently in view, including the three guest games.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+#[serde(rename_all = "camelCase")]
+pub enum PlayerBoard {
+    Game(GameId),
+    Password,
+    Reversi,
+    Life,
+}
+
+/// Desks to play by hand while looking at them. Agents have their own boards.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 pub struct NoHelp {
