@@ -44,6 +44,9 @@
   })
   const width = $derived(board?.width ?? 0)
   const number = $derived(board?.number)
+  const pegs = $derived(game === 'tower')
+  // Leave room for both margins before taking the first measurement.
+  const hasRows = $derived(board !== undefined && !pegs)
 
   const grid = () => around?.querySelector('[role="grid"], .grid, .tower, .court, [data-lattice]')
 
@@ -76,7 +79,6 @@
         : Array.from(around.querySelectorAll('[data-cell], [data-peg], .hole'), (cell) =>
             cell.getBoundingClientRect(),
           )
-    const pegs = game === 'tower'
     columns = middles(boxes.map((box) => [box.left - left, box.width]))
       .map((at, x) => ({ name: pegs ? String(x + 1) : column(x), at }))
       .filter(({ at }) => at > 0 && at < right - left)
@@ -103,7 +105,7 @@
 </script>
 
 <div
-  class={['rulers', { rows: rows.length > 0 }]}
+  class={['rulers', { rows: hasRows }]}
   style:--board-start="{start}px"
   style:--board-width={across > 0 ? `${across}px` : undefined}
   bind:this={around}

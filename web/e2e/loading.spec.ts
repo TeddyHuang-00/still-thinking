@@ -290,6 +290,36 @@ async function trickle(page: Page) {
   return letThrough
 }
 
+for (const [look, width, selector] of [
+  ['novel', 1440, '[data-cell="0"]'],
+  ['terminal', 390, '.rulers i.row'],
+] as const) {
+  test(`the first Minesweeper layout already fits its column, ${look}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.addInitScript((selector) => {
+      const watch = new MutationObserver(() => {
+        const target = document.querySelector(selector)
+        if (!target) return
+        watch.disconnect()
+        requestAnimationFrame(() => {
+          const left = document.querySelector(selector)!.getBoundingClientRect().left
+          performance.mark('first-column', { detail: left })
+        })
+      })
+      watch.observe(document, { childList: true, subtree: true })
+    }, selector)
+    await open(page, `/?theme=${look}`, { save: busyGame() })
+    const { first, current } = await page
+      .locator(selector)
+      .first()
+      .evaluate((element) => ({
+        first: (performance.getEntriesByName('first-column')[0] as PerformanceMark).detail,
+        current: element.getBoundingClientRect().left,
+      }))
+    expect(current).toBeCloseTo(first, 0)
+  })
+}
+
 test.describe('on a slow connection', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'Only Chromium tells what moves')
 
