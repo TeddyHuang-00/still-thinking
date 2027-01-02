@@ -2,6 +2,7 @@ import { engine } from '../engine/client.svelte'
 import type { Play } from '../engine/games'
 import type { Upgrade } from '../engine/protocol'
 import { text } from '../text'
+import { upgrades, upgradesReady } from '../text/upgrades'
 import { later } from '../text/later'
 import {
   assigned,
@@ -38,10 +39,10 @@ export function keyOf(game: Play, tool: Upgrade) {
 
 /** The tools for a game that the player has now. */
 export const toolsOf = (game: Play): Upgrade[] =>
-  (engine.offers ?? [])
+  (upgradesReady() ? (engine.offers ?? []) : [])
     .filter(({ upgrade, level }) => level > 0 && usedOn(game, upgrade))
     .map(({ upgrade }) => upgrade)
-    .filter((upgrade) => text.shop.upgrades[upgrade].tip)
+    .filter((upgrade) => upgrades[upgrade].tip)
 
 /** A board may still have three pegs even if the next one will have four. */
 export function digits(game: Play): number {
@@ -107,7 +108,7 @@ export function howTo(game: Play) {
 /** Every key that does something in a game, and what that is. */
 export function keysOf(game: Play): [press: string, does: string][] {
   const tools = toolsOf(game).flatMap((upgrade): [string, string][] => {
-    const { name } = text.shop.upgrades[upgrade]
+    const { name } = upgrades[upgrade]
     const key = keyOf(game, upgrade)
     return key ? [[key, name]] : []
   })

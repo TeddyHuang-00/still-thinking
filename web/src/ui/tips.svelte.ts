@@ -1,6 +1,6 @@
 import { engine } from '../engine/client.svelte'
 import type { Action, Upgrade } from '../engine/protocol'
-import { text } from '../text'
+import { upgrades, upgradesReady } from '../text/upgrades'
 import { remembered } from './memory'
 
 const seen = remembered('tips')
@@ -24,16 +24,22 @@ const uses: Partial<Record<Upgrade, (move: Move) => boolean>> = {
 
 /** One tip at a time, about the newest tool. */
 class Tips {
-  current = $state<Upgrade>()
+  // An automatic purchase can arrive with a returning game before the shop has loaded.
+  #waiting = $state<Upgrade>()
+  get current() {
+    return this.#waiting && upgradesReady() && upgrades[this.#waiting].tip
+      ? this.#waiting
+      : undefined
+  }
 
   /** Shows the tip for a tool, unless the player has had it before. */
   bought(upgrade: Upgrade) {
-    if (text.shop.upgrades[upgrade].tip && !seen.has(upgrade)) this.current = upgrade
+    if (!seen.has(upgrade) && (!upgradesReady() || upgrades[upgrade].tip)) this.#waiting = upgrade
   }
 
   noticed(action?: Action) {
     if (!action || action === 'publish' || (typeof action === 'object' && 'volume' in action)) {
-      this.current = undefined
+      this.#waiting = undefined
       return
     }
     if (typeof action === 'string') return
@@ -43,7 +49,7 @@ class Tips {
 
   dismiss() {
     if (this.current) seen.add(this.current)
-    this.current = undefined
+    this.#waiting = undefined
   }
 }
 

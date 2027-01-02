@@ -1,6 +1,6 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
-  import { text } from '../text'
+  import { upgrades } from '../text/upgrades'
   import { shellWords as say } from '../text/shell'
   import { dismissal } from '../ui/dismiss'
   import { soldOn } from '../ui/shop'
@@ -35,7 +35,7 @@
         .filter(({ upgrade }) => soldOn(upgrade) === page)
         .map(({ upgrade }) => ({
           run: `buy ${shortName(upgrade)}`,
-          about: text.shop.upgrades[upgrade].name,
+          about: upgrades[upgrade].name,
         })),
       ...shell.known.map(({ name, about }) => ({ run: name, about: about! })),
     ]

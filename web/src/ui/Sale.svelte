@@ -2,6 +2,7 @@
   import { engine } from '../engine/client.svelte'
   import type { Offer, Stock } from '../engine/protocol'
   import { text } from '../text'
+  import { upgrades } from '../text/upgrades'
   import Deal from './Deal.svelte'
   import { icons } from './icons'
   import { costs } from './shop'
@@ -11,7 +12,7 @@
   let { offer }: { offer: Offer } = $props()
 
   const words = $derived(text.shop)
-  const sold = $derived(words.upgrades[offer.upgrade])
+  const sold = $derived(upgrades[offer.upgrade])
   const price = $derived(offer.price!)
   const resources = $derived(costs(price))
 

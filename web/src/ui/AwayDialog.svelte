@@ -2,6 +2,7 @@
   import { accentOf } from '../engine/games'
   import type { Absence, Stock, Upgrade } from '../engine/protocol'
   import { text } from '../text'
+  import { upgrades } from '../text/upgrades'
   import { appearance } from '../themes/appearance.svelte'
   import Button from './Button.svelte'
   import BuyAll from './BuyAll.svelte'
@@ -49,7 +50,7 @@
           <li style:--accent={accentOf(gameOf(upgrade))}>
             <Icon path={icons[upgrade]} />
             <span>
-              {words.item(text.shop.upgrades[upgrade].name, times)}
+              {words.item(upgrades[upgrade].name, times)}
               <small>{text.games[gameOf(upgrade)]}</small>
             </span>
           </li>

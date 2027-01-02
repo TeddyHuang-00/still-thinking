@@ -3,6 +3,7 @@
   import { inProgress } from '../../engine/board'
   import type { Density, MinesMove, MinesSize } from '../../engine/protocol'
   import { text } from '../../text'
+  import { upgrades } from '../../text/upgrades'
   import { appearance } from '../../themes/appearance.svelte'
   import Button from '../../ui/Button.svelte'
   import Choice from '../../ui/Choice.svelte'
@@ -164,7 +165,7 @@
         {#if firstUpgrade.button}
           <div class="suggestion">
             <Button onclick={seeUpgrade}>
-              {text.shop.see(text.shop.upgrades.minesYield.name)}
+              {text.shop.see(upgrades.minesYield.name)}
             </Button>
           </div>
         {/if}

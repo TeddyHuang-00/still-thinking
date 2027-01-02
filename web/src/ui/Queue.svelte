@@ -3,6 +3,7 @@
   import { accentOf } from '../engine/games'
   import type { QueueView, Upgrade } from '../engine/protocol'
   import { text } from '../text'
+  import { upgrades } from '../text/upgrades'
   import Icon from './Icon.svelte'
   import { icons } from './icons'
   import { arrive } from './motion'
@@ -30,7 +31,7 @@
       {const upgrade = $derived(queue.upgrades[at])}
       <li>
         {#if upgrade}
-          {const name = $derived(text.shop.upgrades[upgrade].name)}
+          {const name = $derived(upgrades[upgrade].name)}
           {#key upgrade}
             <button
               type="button"

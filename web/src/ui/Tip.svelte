@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Play } from '../engine/games'
   import { text } from '../text'
+  import { upgrades } from '../text/upgrades'
   import Advice from './Advice.svelte'
   import Icon from './Icon.svelte'
   import { icons } from './icons'
@@ -12,7 +13,7 @@
 
   const upgrade = $derived(tips.current && gameOf(tips.current) === game ? tips.current : undefined)
   const key = $derived(upgrade && keyOf(game, upgrade))
-  const sold = $derived(upgrade && text.shop.upgrades[upgrade])
+  const sold = $derived(upgrade && upgrades[upgrade])
 </script>
 
 <div role="status">

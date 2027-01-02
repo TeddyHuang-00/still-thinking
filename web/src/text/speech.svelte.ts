@@ -1,7 +1,7 @@
 import { local } from '../preferences'
 import { setText, text } from '.'
 import { setAlbum } from './album'
-import english, { type Text } from './en'
+import english, { type Text, type Upgrades } from './en'
 import type { Album } from './en/album'
 import type { Later } from './en/later'
 import type { MenuWords } from './en/menu'
@@ -15,6 +15,7 @@ import { plainly, type Instead, type Plain, type Word } from './plain'
 import { setShellWords } from './shell'
 import { setStudio } from './studio'
 import { setTale } from './tale'
+import { setUpgrades } from './upgrades'
 
 /** Every language by its own name. To add one, name it here and give it a folder. */
 export const languages = {
@@ -81,6 +82,11 @@ const parts = {
       './en/index.ts': async () => english,
     }),
     ({ words, text }) => [words, text],
+  ),
+  upgrades: source(
+    setUpgrades,
+    file('upgrades', import.meta.glob<Upgrades>('./*/upgrades.ts', { import: 'default' })),
+    ({ words, upgrades }) => [words, upgrades],
   ),
   later: source(
     setLater,

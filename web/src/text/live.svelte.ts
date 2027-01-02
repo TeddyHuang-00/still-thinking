@@ -7,5 +7,5 @@ export function live<Part extends object>(first?: Part) {
   const part = new Proxy({} as Part, {
     get: (_, key) => words![key as keyof Part],
   })
-  return [part, (next: Part) => void (words = next)] as const
+  return [part, (next: Part) => void (words = next), () => words !== undefined] as const
 }

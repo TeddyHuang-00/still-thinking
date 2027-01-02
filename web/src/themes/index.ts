@@ -3,9 +3,13 @@ import type { Theme } from './types'
 
 /** A theme with a command line, which has to know its words. */
 const withShell = <Module extends { default: Theme }>(theme: Promise<Module>) =>
-  Promise.all([theme, speech.need('shell'), speech.need('later'), speech.need('menu')]).then(
-    ([module]) => module.default,
-  )
+  Promise.all([
+    theme,
+    speech.need('shell'),
+    speech.need('upgrades'),
+    speech.need('later'),
+    speech.need('menu'),
+  ]).then(([module]) => module.default)
 
 /**
  * Every theme, loaded only when used. To add one, copy the `book` folder, list it here,
@@ -21,9 +25,12 @@ export const themes = {
   toybox: () => import('./toybox').then((module) => module.default),
   film: () => import('./film').then((module) => module.default),
   stream: () =>
-    Promise.all([import('./stream'), speech.need('studio'), speech.need('menu')]).then(
-      ([module]) => module.default,
-    ),
+    Promise.all([
+      import('./stream'),
+      speech.need('studio'),
+      speech.need('upgrades'),
+      speech.need('menu'),
+    ]).then(([module]) => module.default),
   novel: () =>
     Promise.all([import('./novel'), speech.need('tale'), speech.need('menu')]).then(
       ([module]) => module.default,

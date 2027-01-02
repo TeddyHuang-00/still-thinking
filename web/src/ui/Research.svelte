@@ -1,7 +1,7 @@
 <script lang="ts">
   import { engine } from '../engine/client.svelte'
   import type { Upgrade } from '../engine/protocol'
-  import { text } from '../text'
+  import { upgrades } from '../text/upgrades'
   import { later } from '../text/later'
   import Icon from './Icon.svelte'
   import { icons } from './icons'
@@ -15,7 +15,7 @@
   const begun = $derived(engine.offers!.some(({ upgrade }) => isResearch(upgrade)))
   /** Whether there is nothing left to buy of it. */
   const isDone = (upgrade: Upgrade) => offers.has(upgrade) && !offers.get(upgrade)!.price
-  const name = (upgrade: Upgrade) => text.shop.upgrades[upgrade].name
+  const name = (upgrade: Upgrade) => upgrades[upgrade].name
 </script>
 
 {#if begun}

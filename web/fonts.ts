@@ -191,7 +191,7 @@ async function lettered(language: Language) {
   const file = (path: string) => `@fontsource/${path}-normal.woff2`
   const words = await textsOf(language)
   const titles = headings(words)
-  const pages = ['index', 'later', 'album', 'menu'].map((part) => said(language, part))
+  const pages = ['index', 'upgrades', 'later', 'album', 'menu'].map((part) => said(language, part))
   const texts = [...pages, ...news(language)]
   // Those of buttons, notices and dialogs, which may also be in the font for headings.
   const short = lettersIn(...(pages.join('').match(/'[^'\n]{1,8}'/g) ?? []))

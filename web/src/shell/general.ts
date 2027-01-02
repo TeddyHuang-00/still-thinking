@@ -4,6 +4,7 @@ import { canBoost, games, guests, isGame, makes, plugs } from '../engine/games'
 import type { GameId, Offer, Plug, Stock, Upgrade } from '../engine/protocol'
 import { sound } from '../sound/sound.svelte'
 import { text } from '../text'
+import { upgrades } from '../text/upgrades'
 import { later } from '../text/later'
 import { shellWords as say } from '../text/shell'
 import { notations, numbers } from '../text/notation.svelte'
@@ -68,7 +69,7 @@ function offerFor(whole: string, shell: Shell): Offer {
   if (!page) return refuse(say.noFolder(folder))
   const offers = onSale(page)
   const names = Object.fromEntries(
-    offers.map(({ upgrade }) => [shortName(upgrade), text.shop.upgrades[upgrade].name]),
+    offers.map(({ upgrade }) => [shortName(upgrade), upgrades[upgrade].name]),
   )
   const name = find(rest, names)
   const offer = offers.find(({ upgrade }) => shortName(upgrade) === name)
@@ -287,7 +288,7 @@ export function general(shell: Shell): Command[] {
         return [
           rows(
             offers.map(({ upgrade, price, now, next, affordable }) => {
-              const { name, effect } = text.shop.upgrades[upgrade]
+              const { name, effect } = upgrades[upgrade]
               return {
                 run: `buy ${before}${shortName(upgrade)}`,
                 name: before + shortName(upgrade),
@@ -343,7 +344,7 @@ export function general(shell: Shell): Command[] {
             rows(
               queue.upgrades.map((upgrade) => {
                 const name = `${folders[soldOn(upgrade)]}/${shortName(upgrade)}`
-                return { run: `queue ${name}`, name, about: text.shop.upgrades[upgrade].name }
+                return { run: `queue ${name}`, name, about: upgrades[upgrade].name }
               }),
             ),
           ]
@@ -352,7 +353,7 @@ export function general(shell: Shell): Command[] {
         const on = !queue.upgrades.includes(upgrade)
         if (on && queue.upgrades.length >= queue.slots) refuse(say.queueFull)
         engine.act({ queue: { upgrade, on } })
-        const { name } = text.shop.upgrades[upgrade]
+        const { name } = upgrades[upgrade]
         return on ? say.queued(name) : say.unqueued(name)
       },
     },

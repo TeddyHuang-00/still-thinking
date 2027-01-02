@@ -330,7 +330,7 @@ test('nothing is fetched before it is needed', async ({ browser }) => {
   console.log(`first load: ${total} bytes gzipped`)
   expect(total).toBeLessThan(390_000)
   const later =
-    /\/(Menu|Languages|Report|Records|News|Share|WhatsNew|AwayDialog|Reminder|Frame|Shop|Bots|artist\.svelte|miniature|pictures|sheets|sticker-sheets|[a-z]+-page|Merge|Tower|Snake|Sudoku|Pipes|Nonogram|Arrows|Password|Reversi|Life)-/
+    /\/(Menu|Languages|Report|Records|News|Share|WhatsNew|AwayDialog|Reminder|Frame|Shop|upgrades|Bots|artist\.svelte|miniature|pictures|sheets|sticker-sheets|[a-z]+-page|Merge|Tower|Snake|Sudoku|Pipes|Nonogram|Arrows|Password|Reversi|Life)-/
   expect([...sizes.keys()].filter((url) => later.test(url))).toEqual([])
   expect([...sizes.keys()].filter((url) => /-ru-[^/]+\.woff2$/.test(url))).toEqual([])
   await context.close()

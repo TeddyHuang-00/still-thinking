@@ -22,7 +22,8 @@ export const windows = {
   share: () => withAlbum(import('./ui/share/Share.svelte')),
   changes: (since = latest - 1) =>
     withMenu(Promise.all([import('./ui/WhatsNew.svelte'), newsSince(since)])),
-  away: () => import('./ui/AwayDialog.svelte'),
+  away: () =>
+    Promise.all([import('./ui/AwayDialog.svelte'), speech.need('upgrades')]).then(([it]) => it),
   reminder: () => withMenu(import('./ui/Reminder.svelte')),
   versus: () => withMenu(import('./ui/Versus.svelte')),
   fetching: () => import('./ui/Fetching.svelte'),

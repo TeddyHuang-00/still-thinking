@@ -1,5 +1,17 @@
 import { expect, type Page } from '@playwright/test'
-import { busyGame, calm, cell, go, loadSave, open, still, test } from './helpers'
+import {
+  almostSolved,
+  busyGame,
+  calm,
+  cell,
+  go,
+  loadSave,
+  open,
+  still,
+  stock,
+  test,
+  upgrade,
+} from './helpers'
 
 for (const connection of [{ saveData: true }, { effectiveType: '2g' }]) {
   test(`only the visible game downloads on a limited connection, ${Object.keys(connection)[0]}`, async ({
@@ -25,6 +37,35 @@ for (const connection of [{ saveData: true }, { effectiveType: '2g' }]) {
     expect(games()).toEqual([expect.stringContaining('/Merge-')])
   })
 }
+
+test('a first win can pay out before the shop descriptions arrive', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true } })
+  })
+  const words = /\/assets\/upgrades-[^/]+\.js$/
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route(words, async (route) => {
+    await held
+    await route.fallback()
+  })
+  const asked = page.waitForRequest(words)
+  const opening = open(page, '/', { save: almostSolved() })
+  const hint = page.getByRole('button', { name: 'See first upgrade · Purer quartz' })
+  try {
+    await cell(page, 63).click()
+    await asked
+    await expect(stock(page, 'ore')).toHaveText('216')
+    await expect(hint).toBeHidden()
+  } finally {
+    release()
+    await opening
+  }
+  await hint.click()
+  await expect(upgrade(page, 'minesYield')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(stock(page, 'ore')).toHaveText('156')
+})
 
 const artwork = /\/assets\/artist\.svelte-[^/]+\.js$/
 

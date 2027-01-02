@@ -1,4 +1,4 @@
-import type { Text } from './en'
+import type { Text, Upgrades } from './en'
 import type { Album } from './en/album'
 import type { Later } from './en/later'
 import type { MenuWords } from './en/menu'
@@ -23,6 +23,7 @@ export interface Plain {
   words: Word[]
   /** What has to be said in another way altogether, for each part of the texts. */
   text: Instead<Text>
+  upgrades: Instead<Upgrades>
   later: Instead<Later>
   album: Instead<Album>
   menu: Instead<MenuWords>

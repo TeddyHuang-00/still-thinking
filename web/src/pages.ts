@@ -1,7 +1,7 @@
 import type { Component } from 'svelte'
 import { speech } from './text/speech.svelte'
 import { needIcons } from './ui/icons'
-import type { PageId } from './engine/games'
+import { isGame, type PageId } from './engine/games'
 
 /** The pages that nobody needs in the first minutes, so that the game starts quickly. */
 const later = {
@@ -24,9 +24,13 @@ const loaded = new Map<PageId, Promise<Component>>()
 export function load(page: keyof typeof later): Promise<Component> {
   const before = loaded.get(page)
   if (before) return before
-  const loading = Promise.all([later[page](), speech.need('later'), needIcons()]).then(
-    ([module]) => module.default,
-  )
+  const loading = Promise.all([
+    later[page](),
+    speech.need('later'),
+    // Standard boards load their shops independently and can play without one.
+    !isGame(page) && speech.need('upgrades'),
+    needIcons(),
+  ]).then(([module]) => module.default)
   loaded.set(page, loading)
   loading.catch(() => loaded.delete(page))
   return loading

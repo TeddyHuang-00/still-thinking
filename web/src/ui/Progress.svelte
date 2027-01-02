@@ -2,6 +2,7 @@
   import { engine } from '../engine/client.svelte'
   import type { TalentView } from '../engine/protocol'
   import { text } from '../text'
+  import { upgrades } from '../text/upgrades'
   import { later } from '../text/later'
   import Button from './Button.svelte'
   import Confirm from './Confirm.svelte'
@@ -82,8 +83,8 @@
           {#each build.coming as upgrade (upgrade)}
             <li>
               <Icon path={icons[upgrade]} />
-              <strong>{text.shop.upgrades[upgrade].name}</strong>
-              <span class="soft">{text.shop.upgrades[upgrade].effect(0, 1)}</span>
+              <strong>{upgrades[upgrade].name}</strong>
+              <span class="soft">{upgrades[upgrade].effect(0, 1)}</span>
             </li>
           {/each}
         </ul>

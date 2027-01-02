@@ -3,6 +3,7 @@
   import { engine } from '../engine/client.svelte'
   import { accentOf, isGame, type Play } from '../engine/games'
   import { text } from '../text'
+  import { upgrades } from '../text/upgrades'
   import Advice from './Advice.svelte'
   import Button from './Button.svelte'
   import Dialog from './Dialog.svelte'
@@ -57,7 +58,7 @@
       <h3>{text.howTo.tools}</h3>
       <ul class="tools" style:--accent="var(--{game}-accent)">
         {#each tools as upgrade (upgrade)}
-          {const { name } = $derived(text.shop.upgrades[upgrade])}
+          {const { name } = $derived(upgrades[upgrade])}
           {const key = $derived(keyOf(game, upgrade))}
           <li>
             <Icon path={icons[upgrade]} />

@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { sheets } from '../ui/sticker-sheets'
-import type { Text } from './en'
+import type { Text, Upgrades } from './en'
 import type { Album } from './en/album'
 import type { Later } from './en/later'
 import type { MenuWords } from './en/menu'
@@ -22,6 +22,7 @@ const tales = import.meta.glob<TaleWords>('./*/tale.ts', { import: 'default', ea
 
 const wordsOf = async (language: Language) => ({
   index: (await import(`./${language}/index.ts`)).default as Text,
+  upgrades: (await import(`./${language}/upgrades.ts`)).default as Upgrades,
   later: (await import(`./${language}/later.ts`)).default as Later,
   album: (await import(`./${language}/album.ts`)).default as Album,
   menu: (await import(`./${language}/menu.ts`)).default as MenuWords,
@@ -118,6 +119,7 @@ test.each(lettered.filter((language) => language !== 'ko'))(
     const texts = written(
       language,
       'index',
+      'upgrades',
       'later',
       'album',
       'menu',
@@ -140,7 +142,16 @@ const places = (part: unknown, path = ''): string[] =>
     : [path]
 
 test.each(others)('there is a text for everything in %s', (language) => {
-  for (const part of ['index', 'later', 'album', 'menu', 'shell', 'studio', 'tale'] as const) {
+  for (const part of [
+    'index',
+    'upgrades',
+    'later',
+    'album',
+    'menu',
+    'shell',
+    'studio',
+    'tale',
+  ] as const) {
     // There may be more of some things, such as ways to say yes. Every language has names of
     // its own for large numbers.
     const needed = places(words.en[part]).filter((path) => !path.startsWith('.style.'))
@@ -185,9 +196,10 @@ const trade: Record<Language, RegExp> = {
 }
 
 test.each(all)('plain words have none of the trade: %s', (language) => {
-  const { index, later, album, plain } = words[language]
+  const { index, upgrades, later, album, plain } = words[language]
   const simple = {
     text: plainly(index, plain.words, plain.text),
+    upgrades: plainly<Upgrades>(upgrades, plain.words, plain.upgrades),
     later: plainly(later, plain.words, plain.later),
     album: plainly(album, plain.words, plain.album),
   }
@@ -211,7 +223,7 @@ test.each(all)('every sheet of the album has a name: %s', (language) => {
 })
 
 test('tips say where something is only if the page has looked', () => {
-  const tips = Object.entries(words.en.index.shop.upgrades)
+  const tips = Object.entries(words.en.upgrades)
   for (const [upgrade, { tip }] of tips) {
     if (typeof tip === 'string')
       expect(tip, upgrade).not.toMatch(/\b(above|below|beside|next to|further (up|down))\b/i)
@@ -219,12 +231,18 @@ test('tips say where something is only if the page has looked', () => {
   const looking = tips.filter(([, { tip }]) => typeof tip === 'function').map(([name]) => name)
   expect(looking.length).toBeGreaterThan(7)
   for (const language of all) {
-    const { index, plain } = words[language]
-    for (const { shop, tip: note } of [index, plainly(index, plain.words, plain.text)]) {
+    const { index, upgrades, plain } = words[language]
+    for (const [shop, note] of [
+      [upgrades, index.tip],
+      [
+        plainly<Upgrades>(upgrades, plain.words, plain.upgrades),
+        plainly(index, plain.words, plain.text).tip,
+      ],
+    ] as const) {
       const places = Object.values(note.places)
       expect(new Set(places).size, language).toBe(5)
       for (const upgrade of looking) {
-        const { tip } = shop.upgrades[upgrade as keyof typeof shop.upgrades]
+        const { tip } = shop[upgrade as keyof typeof shop]
         for (const place of places)
           expect((tip as (at: string) => string)(place), `${language} ${upgrade}`).toContain(place)
       }

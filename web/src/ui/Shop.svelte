@@ -4,6 +4,7 @@
   import type { Play } from '../engine/games'
   import type { Offer, Stock } from '../engine/protocol'
   import { text } from '../text'
+  import { upgrades } from '../text/upgrades'
   import Load from './Load.svelte'
   import { panels } from './panels'
   import BuyAll from './BuyAll.svelte'
@@ -49,7 +50,7 @@
   ])
   const owned = $derived<Chip[]>(
     here.flatMap(({ upgrade, level }) => {
-      const { name, tip } = words.upgrades[upgrade]
+      const { name, tip } = upgrades[upgrade]
       return level > 0 && tip
         ? [
             {

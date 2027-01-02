@@ -1,12 +1,12 @@
 import { expect, test } from 'vitest'
 import { games, guests } from '../engine/games'
 import type { Upgrade } from '../engine/protocol'
-import english from '../text/en'
+import upgrades from '../text/en/upgrades'
 import { gameOf, soldOn } from './shop'
 
 test('each upgrade belongs to exactly one game', () => {
   const pages = [...games, ...guests]
-  for (const upgrade of Object.keys(english.shop.upgrades) as Upgrade[]) {
+  for (const upgrade of Object.keys(upgrades) as Upgrade[]) {
     const names = pages.filter((page) => upgrade.startsWith(page))
     expect(names.length, upgrade).toBeLessThanOrEqual(1)
     expect(pages, upgrade).toContain(gameOf(upgrade))

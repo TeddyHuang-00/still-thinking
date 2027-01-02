@@ -2,7 +2,7 @@
   import { prefersReducedMotion } from 'svelte/motion'
   import type { Moment } from '../../cast/moments'
   import { accentOf } from '../../engine/games'
-  import { text } from '../../text'
+  import { upgrades } from '../../text/upgrades'
   import { count } from '../../text/format'
   import { studio } from '../../text/studio'
   import Icon from '../../ui/Icon.svelte'
@@ -73,7 +73,7 @@
                 style:--on-accent="var(--{game}-on-accent, var(--background))"
               >
                 <strong>
-                  <Icon path={icons[message.upgrade]} />{text.shop.upgrades[message.upgrade].name}
+                  <Icon path={icons[message.upgrade]} />{upgrades[message.upgrade].name}
                 </strong>
                 <span>{studio.gift(message.from, message.to)}</span>
               </li>
