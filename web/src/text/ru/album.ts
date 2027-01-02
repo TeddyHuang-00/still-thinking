@@ -611,6 +611,12 @@ const stamps: Record<Feat, Stamp> = {
     how: 'Оставь вопрос без ответа.',
     quip: 'Молчание тоже было ответом.',
   },
+  vimMode: {
+    face: 'hjkl',
+    name: 'Лучший генератор случайных строк всех времён',
+    how: 'Выбери Vim на вкладке «Клавиши».',
+    quip: 'рррррр… Мне бы просто влево. А тут ещё и раскладка не та.',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -645,6 +651,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   sayCheese: { hint: 'Кто-то кое-что здесь оставил. И даже зарядил.', word: 'проявляет' },
   hotMic: { hint: 'Что говорит ведущий, когда никто не смотрит?', word: 'в эфире' },
   silence: { hint: 'Не каждый вопрос требует быстрого ответа.', word: 'молчит' },
+  vimMode: { hint: 'Пальцы на месте, а курсор гуляет.', word: 'в режиме вставки' },
 }
 
 /** The words for achievements and statistics. */

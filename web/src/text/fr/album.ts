@@ -606,6 +606,12 @@ const stamps: Record<Feat, Stamp> = {
     how: 'Laisse une question en suspens.',
     quip: 'Se taire, c’est aussi répondre.',
   },
+  vimMode: {
+    face: 'hjkl',
+    name: 'Le meilleur générateur de chaînes aléatoires de tous les temps',
+    how: 'Choisis le préréglage Vim dans l’onglet Touches.',
+    quip: 'hhhhhh. Je voulais juste aller à gauche.',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -637,6 +643,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   sayCheese: { hint: 'Quelqu’un a oublié quelque chose, et c’est chargé.', word: 'Developing' },
   hotMic: { hint: 'Que dit-on face caméra quand personne ne regarde ?', word: 'Recording' },
   silence: { hint: 'Toutes les questions ne sont pas pressées.', word: 'Silent' },
+  vimMode: { hint: 'On peut aller loin sans quitter la rangée du milieu.', word: 'in Insert Mode' },
 }
 
 const words: Album = {

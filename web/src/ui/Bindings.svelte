@@ -20,6 +20,11 @@
     engine.act({ bind })
   }
 
+  function chooseVim() {
+    if (active !== 'vim') apply(vim)
+    engine.achieve('vimMode')
+  }
+
   function undo() {
     if (!previous) return
     engine.act({ bind: previous })
@@ -38,9 +43,7 @@
     <Button aria-pressed={active === 'standard'} onclick={() => active !== 'standard' && apply([])}>
       {words.standard}
     </Button>
-    <Button aria-pressed={active === 'vim'} onclick={() => active !== 'vim' && apply(vim)}>
-      Vim
-    </Button>
+    <Button aria-pressed={active === 'vim'} onclick={chooseVim}>Vim</Button>
     {#if active === 'custom'}<strong>{words.custom}</strong>{/if}
     <div class="undo">
       <Button disabled={!previous} onclick={undo}>{words.undo}</Button>

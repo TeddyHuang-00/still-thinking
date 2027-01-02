@@ -585,6 +585,12 @@ const stamps: Record<Feat, Stamp> = {
     how: '질문에 바로 대답하지 않기.',
     quip: '침묵도 대답이에요.',
   },
+  vimMode: {
+    face: 'hjkl',
+    name: '사상 최고의 무작위 문자열 생성기',
+    how: '키 탭에서 Vim을 선택하세요.',
+    quip: 'hhhhhh. 왼쪽으로 가려던 것뿐인데…',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -616,6 +622,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   sayCheese: { hint: '누가 물건을 두고 갔어요. 필름도 들어 있네요.', word: '현상' },
   hotMic: { hint: '아무도 안 볼 때 진행자는 무슨 말을 할까요?', word: '녹화' },
   silence: { hint: '서두르지 않아도 되는 질문이 있어요.', word: '침묵하는' },
+  vimMode: { hint: '손가락은 제자리에 두고 사방으로 움직여 보세요.', word: '입력하는' },
 }
 
 const words: Album = {

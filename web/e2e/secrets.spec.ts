@@ -1,5 +1,16 @@
 import { expect, type Page } from '@playwright/test'
-import { busyGame, calm, loadSave, open, pass, still, test } from './helpers'
+import {
+  busyGame,
+  calm,
+  loadSave,
+  open,
+  openMenu,
+  pack,
+  pass,
+  sample,
+  still,
+  test,
+} from './helpers'
 
 /** Opens a game in one of the looks, with room to see what lies behind it. */
 async function enter(page: Page, theme: string) {
@@ -24,6 +35,40 @@ const middle = async (page: Page, selector: string, along = 0.5) => {
   const { x, y, width } = (await page.locator(selector).boundingBox())!
   return [x + width * along, y + width / 2] as const
 }
+
+test('only choosing the Vim preset earns its secret, even for an imported Vim layout', async ({
+  page,
+}) => {
+  const save = sample('-new')
+  save.game.feats.got.push('reskin')
+  save.game.controls.bindings = [
+    ['alt.left', 'h'],
+    ['alt.down', 'j'],
+    ['alt.up', 'k'],
+    ['alt.right', 'l'],
+    ['mergeHammer', 'b'],
+    ['lifeMemory', 'r'],
+  ]
+  await open(page, '/', { save: pack(save) })
+  const log = page.getByRole('button', { name: 'Log', exact: true })
+  await log.click()
+  const stamp = page.locator('[data-feat="vimMode"]')
+  await expect(stamp).toContainText('???')
+  await page.keyboard.press('Escape')
+  await openMenu(page, 'Keys')
+  const preset = page.getByRole('button', { name: 'Vim', exact: true })
+  await expect(preset).toHaveAttribute('aria-pressed', 'true')
+  await preset.click()
+  await page.keyboard.press('Escape')
+  const name = 'Best Random String Generator of All Time'
+  await sticker(page, name)
+  await log.click()
+  await expect(stamp).toHaveClass(/has/)
+  await expect(stamp).toContainText(name)
+  await stamp.click()
+  await expect(page.getByRole('dialog').getByRole('status')).toContainText('hhhhhh')
+  await expect(page.locator('[data-feat="quitVim"]')).toContainText('???')
+})
 
 test('trying another look brings a sticker that says there is more', async ({ page }) => {
   await page.goto('/?theme=research')

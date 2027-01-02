@@ -619,6 +619,12 @@ const stamps: Record<Feat, Stamp> = {
     how: 'Leave a question hanging.',
     quip: 'Silence was an answer, too.',
   },
+  vimMode: {
+    face: 'hjkl',
+    name: 'Best Random String Generator of All Time',
+    how: 'Choose the Vim preset in Keys.',
+    quip: 'hhhhhh. Sorry, I was trying to move left.',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -650,6 +656,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   sayCheese: { hint: 'Somebody left something behind, and it is loaded.', word: 'Developing' },
   hotMic: { hint: 'What does a host say when nobody is watching?', word: 'Recording' },
   silence: { hint: 'Not every question is in a hurry.', word: 'Silent' },
+  vimMode: { hint: 'The home row is going places.', word: 'in Insert Mode' },
 }
 
 /** The words for achievements and statistics. */

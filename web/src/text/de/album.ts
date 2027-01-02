@@ -600,6 +600,12 @@ const stamps: Record<Feat, Stamp> = {
     how: 'Lass eine Frage im Raum stehen.',
     quip: 'Schweigen war auch eine Antwort.',
   },
+  vimMode: {
+    face: 'hjkl',
+    name: 'Bester Zufallszeichengenerator aller Zeiten',
+    how: 'Wähle unter „Tasten“ die Vorlage Vim.',
+    quip: 'hhhhhh. Ich wollte doch nur nach links.',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -631,6 +637,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   sayCheese: { hint: 'Jemand hat etwas liegen lassen, mit Film drin.', word: 'Developing' },
   hotMic: { hint: 'Was sagt man vor der Kamera, wenn niemand zusieht?', word: 'Recording' },
   silence: { hint: 'Nicht jede Frage hat es eilig.', word: 'Silent' },
+  vimMode: { hint: 'Auf der Grundreihe kommt man ganz schön weit.', word: 'in Insert Mode' },
 }
 
 const words: Album = {

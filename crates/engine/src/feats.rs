@@ -224,12 +224,14 @@ pub enum Feat {
     HotMic,
     /// Say nothing to a question.
     Silence,
+    /// Choose the Vim preset in Keys.
+    VimMode,
 }
 
 /// Stamps on a sheet.
 const SHEET: usize = 6;
 /// Those that are on no sheet.
-const SECRETS: usize = 27;
+const SECRETS: usize = 28;
 
 /// A row of stamps and what it brings once it is full.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -363,6 +365,7 @@ impl Feat {
         Self::SayCheese,
         Self::HotMic,
         Self::Silence,
+        Self::VimMode,
     ];
 
     /// Its bit in a set.
@@ -398,6 +401,7 @@ impl Feat {
                 | Self::SayCheese
                 | Self::HotMic
                 | Self::Silence
+                | Self::VimMode
         )
     }
 }

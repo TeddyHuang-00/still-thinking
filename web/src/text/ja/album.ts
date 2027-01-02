@@ -600,6 +600,12 @@ const stamps: Record<Feat, Stamp> = {
     how: '質問にすぐ答えない。',
     quip: '黙っているのも、答えのうち。',
   },
+  vimMode: {
+    face: 'hjkl',
+    name: '史上最強のランダム文字列生成器',
+    how: '「キー」で Vim を選ぶ。',
+    quip: 'hhhhhh。左に行きたかっただけなのに。',
+  },
 }
 
 /** Vague help with the secret stickers, and the word that each one lends the title. */
@@ -631,6 +637,7 @@ const secrets: Record<Secret, { hint: string; word: string }> = {
   sayCheese: { hint: '誰かの忘れ物。フィルムが入ったままだ。', word: '現像' },
   hotMic: { hint: '誰も見ていないとき、配信者は何と言う？', word: '録画' },
   silence: { hint: '急いで答えなくていい質問もある。', word: '沈黙' },
+  vimMode: { hint: 'ホームポジションから一歩も動かずに移動できる。', word: '文字入力' },
 }
 
 const words: Album = {
