@@ -1,5 +1,5 @@
 import { way, type Box, type Miniatures, type Pen } from '../../ui/miniature'
-import { around, dither, fitting, labelOf, tile, whole } from '../miniatures'
+import { around, dither, fitting, labelOf, tile } from '../miniatures'
 
 /** A point of light is as large as this many pixels. */
 const point = (pen: Pen) => (10 * Math.max(1, Math.round(pen.pixels / 11))) / pen.pixels
@@ -15,15 +15,26 @@ export const miniatures: Miniatures = {
   mines(pen, cell) {
     const accent = 'var(--mines-accent)'
     switch (cell.kind) {
-      case 'covered':
-        return dither(pen, whole, 'color-mix(in srgb, var(--text) 52%, var(--surface))', point(pen))
+      case 'covered': {
+        const gap = pen.fine ? 10 / pen.pixels : 0
+        const side = 10 - 2 * gap
+        const colour = 'color-mix(in srgb, var(--text) 62%, var(--surface))'
+        return dither(
+          pen,
+          { x: gap, y: gap, width: side, height: side },
+          colour,
+          Math.min(point(pen), 20 / pen.pixels),
+        )
+      }
+      case 'wrongFlag':
+        return pen.words('X', 7.2, 'var(--danger)', letters)
       case 'flag':
         pen.square(0, accent)
-        if (pen.fine) pen.words('F', 9, 'var(--mines-on-accent)', letters)
+        if (pen.fine) pen.words('F', 7.2, 'var(--mines-on-accent)', letters)
         return
       case 'open':
         if (cell.near === 0) return
-        if (pen.fine) return pen.words(cell.near, 9, accent, letters)
+        if (pen.fine) return pen.words(cell.near, 7.2, accent, letters)
         return pen.box({ x: 3, y: 3, width: 4, height: 4 }, accent, 0, 0.35 + cell.near * 0.12)
       default:
         if (cell.kind === 'exploded') pen.square(0, 'var(--danger)')

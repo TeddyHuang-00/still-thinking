@@ -29,8 +29,19 @@ export const miniatures: Miniatures = {
     switch (cell.kind) {
       case 'covered': {
         if (!pen.fine) return pen.square(0, `color-mix(in srgb, ${accent} 42%, ${paper})`)
-        pen.square(1, `color-mix(in srgb, ${accent} 12%, ${paper})`)
-        return dots(pen, { x: 1, y: 1, width: 8, height: 8 }, accent, 2.6, 0.95, 0.75)
+        // Keep the printer's four-pixel pattern when there is room for it.
+        const gap = pen.whole(0.4, 1)
+        const step = 40 / pen.pixels
+        const side = 10 - gap * 2
+        pen.square(gap, `color-mix(in srgb, ${accent} 9%, ${paper})`)
+        return dots(
+          pen,
+          { x: gap, y: gap, width: side, height: side },
+          accent,
+          step,
+          step / 4,
+          0.75,
+        )
       }
       case 'flag':
       case 'wrongFlag':
@@ -41,7 +52,7 @@ export const miniatures: Miniatures = {
       case 'open':
         if (cell.near === 0) return
         if (!pen.fine) return pen.square(0, ink, 0, 0.06 + cell.near * 0.1)
-        return pen.words(cell.near, 7.4, ink, { weight: Math.min(900, 400 + cell.near * 150) })
+        return pen.words(cell.near, 5.8, ink, { weight: Math.min(900, 350 + cell.near * 150) })
       default:
         if (cell.kind === 'exploded') pen.square(0, 'var(--danger)')
         return pen.line(

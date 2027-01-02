@@ -24,9 +24,10 @@ export const miniatures: Miniatures = {
     const edge = pen.fine ? 'var(--shut-line)' : tone('var(--text)', 24)
     tile(pen, shut ? edge : tone('var(--text)', 4), 1)
     if (cell.kind === 'exploded') tile(pen, tone('var(--danger)', 35), 1)
-    if (cell.kind === 'covered') {
-      if (pen.fine) pen.square(10 / pen.pixels, 'var(--shut)', 0.8)
-    } else if (cell.kind === 'open') {
+    // The second fill starts one pixel inside the edge, leaving the border visible.
+    if (shut && pen.fine) pen.square(20 / pen.pixels, 'var(--shut)', 0.8)
+    if (cell.kind === 'covered') return
+    if (cell.kind === 'open') {
       if (cell.near === 0) return
       if (pen.fine) return pen.words(cell.near, 6, near(cell.near), { font: 'body', weight: 600 })
       // Like a word that is too small to read.

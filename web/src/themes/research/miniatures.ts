@@ -1,5 +1,5 @@
 import { way, type Miniatures, type Pen } from '../../ui/miniature'
-import { around, fitting, hatch, labelOf, lines, whole } from '../miniatures'
+import { around, fitting, hatch, labelOf, lines } from '../miniatures'
 import { outline } from './contours'
 import { strokes } from './digits'
 
@@ -64,14 +64,16 @@ export const miniatures: Miniatures = {
     else if (game === 'sudoku') lines(pen, columns, rows, 'var(--line)')
   },
   mines(pen, cell) {
+    const side = pen.fine ? 10 - 10 / pen.pixels : 10
+    const patch = { x: 0, y: 0, width: side, height: side }
     if (cell.kind === 'open') {
-      pen.square(0, `var(--heat-${cell.near})`)
+      pen.box(patch, `var(--heat-${cell.near})`)
       if (pen.fine && cell.near) pen.words(cell.near, 5.6, `var(--on-heat-${cell.near})`, text)
       return
     }
-    pen.square(0, cell.kind === 'exploded' ? 'var(--mark)' : 'var(--unknown)')
+    pen.box(patch, cell.kind === 'exploded' ? 'var(--mark)' : 'var(--unknown)')
     if (cell.kind === 'covered' || cell.kind === 'flag') {
-      if (pen.fine) hatch(pen, whole, 'var(--hatch)', 2.5, 0.7)
+      if (pen.fine) hatch(pen, patch, 'var(--hatch)', 50 / pen.pixels, 10 / pen.pixels)
       else pen.square(0, 'var(--hatch)', 0, 0.3)
       if (cell.kind === 'flag') {
         pen.fill(pen.fine ? 'M5 1.8L8.4 8H1.6Z' : 'M5 0.6L10 9.4H0Z', 'var(--mark)')

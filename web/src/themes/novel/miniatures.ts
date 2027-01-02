@@ -1,7 +1,7 @@
 import { openSides, way, type Miniatures, type Pen } from '../../ui/miniature'
 import { itsHost } from '../hosted/chosen'
 import { tileColours } from '../hosted/tiles'
-import { around, dots, fitting, labelOf } from '../miniatures'
+import { around, dots, fitting, labelOf, tile } from '../miniatures'
 
 /** The sign of the host, in the middle of a square. */
 function sign(pen: Pen, colour: string) {
@@ -34,25 +34,34 @@ export const miniatures: Miniatures = {
     }
   },
   mines(pen, cell) {
-    const thin = 4 / pen.pixels
+    const host = 'var(--host)'
     switch (cell.kind) {
       case 'covered':
-        return pen.square(thin, 'var(--host)')
       case 'flag':
       case 'wrongFlag':
-        pen.square(thin, 'var(--host)')
+        if (!pen.fine) pen.square(0, host)
+        else {
+          tile(
+            pen,
+            pen.shade([
+              `color-mix(in srgb, ${host} 80%, white)`,
+              host,
+              `color-mix(in srgb, ${host} 87%, black)`,
+            ]),
+          )
+          pen.line('M1 1H9V9H1Z', 'var(--inlay)', 10 / pen.pixels, { join: 'miter' })
+        }
+        if (cell.kind === 'covered') return
         return pen.fine ? sign(pen, 'white') : pen.dot(5, 5, 2.2, 'white')
       case 'open': {
-        pen.square(thin, 'var(--surface)')
+        tile(pen, 'var(--surface)')
         if (cell.near === 0) return
         const colour = `var(--near-${cell.near})`
-        return pen.fine
-          ? pen.words(cell.near, 7, colour, { font: 'body', weight: 800 })
-          : pen.dot(5, 5, 2.2, colour)
+        return pen.fine ? pen.words(cell.near, 6.8, colour) : pen.dot(5, 5, 2.2, colour)
       }
       default: {
         const lost = cell.kind === 'exploded'
-        pen.square(thin, lost ? '#b3233a' : 'var(--surface)')
+        tile(pen, lost ? '#b3233a' : 'var(--surface)')
         pen.dot(5, 5, 3, lost ? 'white' : 'var(--text)')
       }
     }

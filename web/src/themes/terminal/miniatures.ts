@@ -20,15 +20,17 @@ export const miniatures: Miniatures = {
   mines(pen, cell) {
     switch (cell.kind) {
       case 'covered':
-        return tile(pen, pen.shade([tone('mines', 38), tone('mines', 22)]), 1)
+        return tile(pen, pen.shade([tone('mines', 36), tone('mines', 21)]))
       case 'flag':
       case 'wrongFlag':
         tile(
           pen,
           pen.shade(['color-mix(in srgb, var(--mines-accent) 80%, white)', 'var(--mines-accent)']),
-          1,
         )
-        if (pen.fine) pen.fill(flag.pennant, 'var(--mines-on-accent)')
+        if (pen.fine) {
+          pen.line(flag.pole, 'var(--mines-on-accent)', 0.7, { cap: 'round' })
+          pen.fill(flag.pennant, 'var(--mines-on-accent)')
+        }
         return
       case 'open':
         if (cell.near === 0) return

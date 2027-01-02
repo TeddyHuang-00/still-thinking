@@ -97,20 +97,26 @@ test('a share card is encoded once while agents keep playing', async ({ page }) 
   expect(await card.getAttribute('data-encodes')).toBe('1')
 })
 
-test('the share picture keeps the CRT checkerboard on covered squares', async ({ page }) => {
-  await open(page, '/?theme=crt')
-  await openMenu(page, 'About')
-  await expect(menu(page).getByRole('button', { name: 'Save picture' })).toBeEnabled()
-  // An unopened row alternates lit and unlit pixels many times within each square.
-  const changes = await menu(page)
-    .locator('canvas[width="1200"]')
-    .evaluate((canvas: HTMLCanvasElement) => {
-      const { data } = canvas.getContext('2d')!.getImageData(740, 330, 350, 1)
-      const row = new Uint32Array(data.buffer)
-      return row.filter((value, i) => i > 0 && value !== row[i - 1]).length
-    })
-  expect(changes).toBeGreaterThan(55)
-})
+for (const [theme, pattern, minimum] of [
+  ['crt', 'CRT checkerboard', 55],
+  ['novel', 'novel inlays', 24],
+  ['stream', 'stream key gaps', 12],
+] as const) {
+  test(`the share picture keeps the ${pattern} on covered squares`, async ({ page }) => {
+    await open(page, '/?theme=' + theme)
+    await openMenu(page, 'About')
+    await expect(menu(page).getByRole('button', { name: 'Save picture' })).toBeEnabled()
+    // Count the edges across a row of unopened squares. They must not fuse into a solid fill.
+    const changes = await menu(page)
+      .locator('canvas[width="1200"]')
+      .evaluate((canvas: HTMLCanvasElement) => {
+        const { data } = canvas.getContext('2d')!.getImageData(740, 330, 350, 1)
+        const row = new Uint32Array(data.buffer)
+        return row.filter((value, i) => i > 0 && value !== row[i - 1]).length
+      })
+    expect(changes).toBeGreaterThan(minimum)
+  })
+}
 
 test('the share picture keeps the sprouts on garden squares', async ({ page }) => {
   await open(page, '/?theme=garden')

@@ -1,5 +1,5 @@
 import { openSides, way, type Miniatures, type Pen } from '../../ui/miniature'
-import { around, dots, fitting, labelOf } from '../miniatures'
+import { around, dots, fitting, labelOf, tile } from '../miniatures'
 import { itsHost } from '../hosted/chosen'
 import { tileColours } from '../hosted/tiles'
 
@@ -32,20 +32,22 @@ export const miniatures: Miniatures = {
   mines(pen, cell) {
     switch (cell.kind) {
       case 'covered':
-        return pen.square(4 / pen.pixels, 'var(--key)', 2.1)
+        return tile(pen, 'var(--key)', 2.1)
       case 'flag':
       case 'wrongFlag':
-        pen.square(4 / pen.pixels, 'var(--host)', 2.1)
+        tile(pen, 'var(--host)', 2.1)
         return pen.fine ? sign(pen, 'white') : pen.dot(5, 5, 2.2, 'white')
       case 'open': {
-        pen.square(4 / pen.pixels, 'var(--surface)', 2.1)
+        tile(pen, 'var(--surface)', 2.1)
         if (cell.near === 0) return
         const colour = `var(--near-${cell.near})`
-        return pen.fine ? pen.words(cell.near, 6.8, colour) : pen.dot(5, 5, 2.2, colour)
+        return pen.fine
+          ? pen.words(cell.near, 5.6, colour, { font: 'body', weight: 800 })
+          : pen.dot(5, 5, 2.2, colour)
       }
       default: {
         const lost = cell.kind === 'exploded'
-        pen.square(4 / pen.pixels, lost ? '#ce2846' : 'var(--surface)', 2.1)
+        tile(pen, lost ? '#ce2846' : 'var(--surface)', 2.1)
         pen.dot(5, 5, 3, lost ? 'white' : 'var(--text)')
       }
     }
