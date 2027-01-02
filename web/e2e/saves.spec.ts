@@ -20,8 +20,8 @@ import {
   withFiles,
 } from './helpers'
 
-/** Reads the stored save, or replaces it if `value` is given. */
-const stored = (page: Page, value?: string) =>
+/** Reads the stored save, replaces it, or simulates losing just the save with null. */
+const stored = (page: Page, value?: string | null) =>
   page.evaluate(
     (value) =>
       new Promise<string>((resolve, reject) => {
@@ -32,11 +32,12 @@ const stored = (page: Page, value?: string) =>
         opening.onsuccess = () => {
           const transaction = opening.result.transaction('saves', 'readwrite')
           const store = transaction.objectStore('saves')
-          if (value !== undefined) store.put(value, 'current')
+          if (value === null) store.delete('current')
+          else if (value !== undefined) store.put(value, 'current')
           const reading = store.get('current')
           transaction.oncomplete = () => {
             opening.result.close()
-            resolve(reading.result)
+            resolve(reading.result ?? '')
           }
         }
       }),
@@ -312,6 +313,21 @@ test.describe('a copy in a file', () => {
     await expect(copied(page)).toBeVisible()
     expect(unpack(await inFile(page)).game.mines.number).toBe(6)
     await expect(page.getByRole('dialog')).toBeHidden()
+  })
+
+  test('a missing local game cannot overwrite its own backup with a fresh board', async ({
+    page,
+  }) => {
+    await withFiles(page)
+    await open(page, '/', { save: busyGame(), copied: true })
+    await expect(copied(page)).toBeVisible()
+    await page.goto('/icon.svg')
+    await stored(page, null)
+    await page.goto('/')
+    await expect(copied(page)).toBeVisible()
+    expect(unpack(await inFile(page)).game.editions.number).toBe(5)
+    await expect(page.getByRole('navigation').getByText('Nonogram')).toBeVisible()
+    expect(JSON.parse(await stored(page)).game.editions.number).toBe(5)
   })
 
   test('an import stops safely when the browser cannot forget the old backup', async ({ page }) => {

@@ -221,6 +221,12 @@ async function reach(signal: AbortSignal, tries = 3): Promise<string | undefined
     found = await Storage.open()
     const text = await found.read('current')
     signal.throwIfAborted()
+    // Save the new board only after the old backup is safe. Even if the
+    // player reloads before the file opens, it must still be read first.
+    if (text === undefined) {
+      await found.forget('written')
+      signal.throwIfAborted()
+    }
     storage = found
     return text
   } catch (error) {
