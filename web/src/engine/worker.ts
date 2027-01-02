@@ -51,6 +51,8 @@ let watched = false
 let countedAt: number | undefined
 /** Whether the page can be seen, and when it last heard of anything. */
 let hidden = false
+let desk: Extract<Request, { type: 'attend' }>['board'] = null
+let hasNoHelp = false
 let shownAt = 0
 /** Each part of the view as the page knows it. */
 let known: Partial<Record<keyof View, string>> = {}
@@ -81,10 +83,17 @@ async function load(text: string): Promise<Engine> {
 function use(next: Engine) {
   engine?.free()
   engine = next
+  attend()
   pass()
   show(true)
   if (countedAt !== undefined) count()
   save()
+}
+
+/** Update the rules without reporting a player move or making a sound. */
+function attend() {
+  const action: Action = { attend: { board: hidden ? null : desk } }
+  engine?.act(JSON.stringify(action))
 }
 
 /** Lets the bots catch up with the clock. */
@@ -115,6 +124,8 @@ function show(anew = false, played?: Action) {
   shownAt = Date.now()
   if (anew) known = {}
   const view = engine.view()
+  const { games, password, reversi, life } = view.controls.noHelp
+  hasNoHelp = games.some(Boolean) || password || reversi || life
   const parts: Partial<View> = {}
   // Games may close again, so parts that are gone count as well.
   for (const key of new Set([...Object.keys(view), ...Object.keys(known)]) as Set<keyof View>) {
@@ -381,10 +392,17 @@ function handle({ data, ports }: MessageEvent<Request>) {
     if (elsewhere) claim({ steal: true })
     return
   }
-  if (data.type === 'hidden') {
-    hidden = data.on
-    if (hidden) refresh()
-    else show()
+  if (data.type === 'attend' || data.type === 'hidden') {
+    if (data.type === 'attend') desk = data.board
+    else hidden = data.on
+    attend()
+    if (engine && hasNoHelp) {
+      waitForStep()
+      // Leaving a manual tower ends its hand-only run even before the next tick.
+      save()
+    }
+    if (data.type === 'hidden' && hidden) refresh()
+    if (!hidden && (hasNoHelp || data.type === 'hidden')) show()
     return
   }
   // A damaged save can still be replaced. A locked tab cannot even do that.

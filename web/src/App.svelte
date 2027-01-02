@@ -1,12 +1,10 @@
 <script lang="ts" module>
+  import { initialPage, PLACE_KEY } from './engine/client.svelte'
   import type { PageId } from './engine/games'
-
   import { session } from './preferences'
 
-  const PLACE_KEY = 'still-thinking:page'
-
   // Kept here, so that another language opens in the same place.
-  let chosen = $state((session.get(PLACE_KEY) ?? 'mines') as PageId)
+  let chosen = $state<PageId>(initialPage)
   let dialog = $state<'menu' | 'records' | 'report' | 'words' | 'changes' | 'languages'>()
 </script>
 
@@ -109,6 +107,7 @@
     // Forget a desk once it closes. Unlocking it again must not pull focus from a new board.
     chosen = page
     session.set(PLACE_KEY, page)
+    engine.attend(page)
   })
 
   const agents = $derived.by(() => {

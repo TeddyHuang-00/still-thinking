@@ -24,6 +24,9 @@ export const guests: Guest[] = ['password', 'reversi', 'life']
 
 export const isGame = (page: string): page is GameId => games.some((game) => game === page)
 
+/** The same board, in the engine's regular/guest distinction. */
+export const playerBoard = (game: Play) => (isGame(game) ? { game } : game)
+
 /** Moves that can put work on an untouched board. Excludes new boards,
  * settings, banking, undo and pause. */
 export function playing(action: Action): GameId | undefined {

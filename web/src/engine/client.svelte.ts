@@ -1,4 +1,5 @@
-import { playing, type Play } from './games'
+import { games, guests, isGame, playerBoard, playing, type PageId, type Play } from './games'
+import { session } from '../preferences'
 import { untrack } from 'svelte'
 import type {
   GameId,
@@ -28,6 +29,11 @@ export type Phase =
 
 /** The page about versions appears once this much of the first one is done. */
 const IN_SIGHT = 0.1
+
+export const PLACE_KEY = 'still-thinking:page'
+const remembered = session.get(PLACE_KEY)
+export const initialPage =
+  [...games, ...guests, 'progress' as const].find((page) => page === remembered) ?? 'mines'
 
 /** The interface's side of the engine. */
 class EngineClient {
@@ -115,9 +121,22 @@ class EngineClient {
         dispatchEvent(new Event('stuck'))
       }
     }
+    // Send the desk before the theme and language finish loading. A slow
+    // network must not give Autoplay time to take over a manual board.
+    this.attend(initialPage)
+    if (document.hidden) this.#send({ type: 'hidden', on: true })
     document.addEventListener('visibilitychange', () => {
       this.#send({ type: 'hidden', on: document.hidden })
     })
+  }
+
+  attend(page: PageId) {
+    this.#send({ type: 'attend', board: page === 'progress' ? null : playerBoard(page) })
+  }
+
+  noHelp(game: Play) {
+    const choices = this.controls?.noHelp
+    return !!(isGame(game) ? choices?.games[games.indexOf(game)] : choices?.[game])
   }
 
   pending(game: GameId) {

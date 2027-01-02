@@ -1,4 +1,4 @@
-import type { Absence, Action, RecordsView, SnakeDesk, View } from './pkg/engine'
+import type { Absence, Action, PlayerBoard, RecordsView, SnakeDesk, View } from './pkg/engine'
 
 export type { Absence, Action, RecordsView, SnakeDesk, View }
 export type {
@@ -106,6 +106,8 @@ export type FileState =
 /** Sent to the worker. Requests with an answer carry a port to reply on. */
 export type Request =
   | { type: 'act'; action: Action }
+  /** Desk in this tab. The progress page has none. */
+  | { type: 'attend'; board: PlayerBoard | null }
   /** Whether anybody is looking at the snake, which is shown step by step. */
   | { type: 'watch'; on: boolean }
   /** Fetch the statistics once, without following the clock. */
