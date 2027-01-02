@@ -19,3 +19,11 @@
     U+20-7E, U+A0-A1, U+A5, U+AB, U+B0, U+B7, U+BB, U+BF-FF, U+152-153, U+2013-2014, U+2018-201A,
     U+201C-201E, U+2026, U+2212;
 }
+
+@font-face {
+  font-family: 'Still Thinking Nunito';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./fonts/nunito-ru.woff2') format('woff2');
+  unicode-range: U+401, U+410-44F, U+451, U+2116;
+}

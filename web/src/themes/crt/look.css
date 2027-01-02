@@ -56,6 +56,14 @@
   unicode-range: U+2191, U+2193;
 }
 
+@font-face {
+  font-family: 'Still Thinking Screen';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./fonts/pixel-ru.woff2?no-inline') format('woff2');
+  unicode-range: U+401, U+410-44F, U+451, U+2116;
+}
+
 /* There is only one weight, and a made-up bold one smears. Every character keeps a
    place of its own. */
 :root[data-theme='crt'] {

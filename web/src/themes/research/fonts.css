@@ -29,3 +29,20 @@
   font-display: swap;
   unicode-range: U+3B8;
 }
+
+@font-face {
+  font-family: 'Still Thinking Stix';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../book/fonts/stix-ru.woff2') format('woff2');
+  unicode-range: U+401, U+410-44F, U+451, U+2116;
+}
+
+@font-face {
+  font-family: 'Still Thinking Stix';
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+  src: url('./fonts/stix-italic-ru.woff2') format('woff2');
+  unicode-range: U+401, U+410-44F, U+451, U+2116;
+}

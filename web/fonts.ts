@@ -33,6 +33,7 @@ const usual = `${range(0x20, 0x7e)}\u00a0¥°·×ö–—‘’“”…−`
 /** What other European languages add to them. */
 const accents = [...range(0xc0, 0xff), ...'¡¿«»Œœ‚„'].filter((one) => !usual.includes(one)).join('')
 const latin = usual + accents
+const russian = `Ё${range(0x410, 0x44f)}ё№`
 /** What boards and lines are drawn with, as far as a font has it. */
 const signs = `${range(0x2500, 0x259f)}←↑→↓⇄▲▼❯⌘★☆`
 
@@ -231,6 +232,8 @@ async function shared() {
   const variable = (name: string, file: string) => `@fontsource-variable/${name}/files/${file}`
   const plain = (name: string, file: string) => `@fontsource/${name}/files/${file}-normal.woff2`
   const upright = (name: string) => variable(name, `${name}-latin-wght-normal.woff2`)
+  const cyrillic = (name: string, style = 'normal') =>
+    variable(name, `${name}-cyrillic-wght-${style}.woff2`)
   const stix = (style: string) => variable('stix-two-text', `stix-two-text-${style}.woff2`)
   const mono = (part: string) => variable('jetbrains-mono', `jetbrains-mono-${part}.woff2`)
   const pixel = (part: string) =>
@@ -252,6 +255,34 @@ async function shared() {
     // Nobody has to wait for these who doesn't need them.
     copy('book/fonts/besley-accents', upright('besley'), accents, display),
     copy('book/fonts/libre-franklin-accents', upright('libre-franklin'), accents, single),
+
+    // Only fetched for Cyrillic text. Keep Ё and ё, which lie outside the А–я range.
+    copy('book/fonts/franklin-ru', cyrillic('libre-franklin'), russian, single),
+    copy('book/fonts/stix-ru', cyrillic('stix-two-text'), russian, weights(400, 700)),
+    copy('terminal/fonts/mono-ru', cyrillic('jetbrains-mono'), russian, weights(400, 800)),
+    copy('crt/fonts/pixel-ru', pixel('cyrillic'), russian),
+    copy('editor/fonts/inter-ru', cyrillic('inter'), russian, weights(400, 700)),
+    copy(
+      'research/fonts/stix-italic-ru',
+      cyrillic('stix-two-text', 'italic'),
+      russian,
+      weights(400, 700),
+    ),
+    copy('cosy/fonts/nunito-ru', cyrillic('nunito'), russian, weights(400, 900)),
+    copy('novel/fonts/cormorant-ru', cyrillic('cormorant-garamond'), russian, upper),
+    copy(
+      'novel/fonts/cormorant-italic-ru',
+      cyrillic('cormorant-garamond', 'italic'),
+      russian,
+      upper,
+    ),
+    ...[500, 700, 800].map((weight) =>
+      copy(
+        `stream/fonts/rounded-${weight}-ru`,
+        plain('m-plus-rounded-1c', `m-plus-rounded-1c-cyrillic-${weight}`),
+        russian,
+      ),
+    ),
 
     copy('terminal/fonts/mono', mono('latin-wght-normal'), latin + signs, weights(400, 800)),
     copy('terminal/fonts/symbols', mono('extra-wght-normal'), latin + signs, weights(400, 800)),

@@ -83,6 +83,22 @@ function covered(sheet: string) {
     ranges.some(([from, to]) => character.charCodeAt(0) >= from && character.charCodeAt(0) <= to)
 }
 
+test.each([
+  'book/fonts.css',
+  'terminal/look.css',
+  'crt/look.css',
+  'editor/look.css',
+  'research/fonts.css',
+  'cosy/fonts.css',
+  'film/fonts.css',
+  'stream/fonts.css',
+  'novel/fonts.css',
+])('the theme covers the Russian alphabet and number sign: %s', (sheet) => {
+  const has = covered(read(`../themes/${sheet}`))
+  const alphabet = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'
+  expect([...(alphabet + alphabet.toLowerCase() + '№')].filter((mark) => !has(mark))).toEqual([])
+})
+
 test.each(['book/fonts.css', 'terminal/look.css', 'crt/look.css'])(
   'no text needs a mark that the fonts leave out: %s',
   (sheet) => {

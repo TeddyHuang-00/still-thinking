@@ -37,3 +37,21 @@
   src: url('./fonts/libre-franklin-accents.woff2') format('woff2-variations');
   unicode-range: U+A1, U+AB, U+BB, U+BF-D6, U+D8-F5, U+F7-FF, U+152-153, U+201A, U+201E;
 }
+
+/* Besley has no Cyrillic. The headings use STIX Two Text in Russian. */
+@font-face {
+  font-family: 'Still Thinking Print';
+  font-weight: 400 700;
+  size-adjust: 106%;
+  font-display: swap;
+  src: url('./fonts/stix-ru.woff2') format('woff2');
+  unicode-range: U+401, U+410-44F, U+451, U+2116;
+}
+
+@font-face {
+  font-family: 'Libre Franklin Variable';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('./fonts/franklin-ru.woff2') format('woff2');
+  unicode-range: U+401, U+410-44F, U+451, U+2116;
+}
