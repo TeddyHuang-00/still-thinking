@@ -1,8 +1,9 @@
 /**
- * For pages that are older than the release, whose files may be gone. The game is saved
- * after every move, so nothing gets lost by starting it again.
+ * For pages that are older than the release, whose files may be gone. While the
+ * browser can't save, reloading would erase everything since the last good write.
  */
 
+import { engine } from './engine/client.svelte'
 import { session } from './preferences'
 
 const KEY = 'still-thinking:builds'
@@ -26,15 +27,19 @@ export async function isOutdated(): Promise<boolean> {
   return Boolean(next && current) && next !== current && !left().includes(next!)
 }
 
-/** Starts the game again if there is a newer version of it. */
-export async function renew() {
-  if (!(await isOutdated())) return
+/** An explicit refresh is also allowed to bring back the same version. */
+export async function renew(reason: 'automatic' | 'manual') {
+  if (!engine.saving) return
+  const newer = await isOutdated()
+  // Saving may have stopped while the page was on its way.
+  if (!engine.saving) return
   // Without a record of this build, automatic reloads could loop forever.
-  if (session.set(KEY, JSON.stringify([...left(), buildOf(document)]))) location.reload()
+  const remembered = newer && session.set(KEY, JSON.stringify([...left(), buildOf(document)]))
+  if (remembered || reason === 'manual') location.reload()
 }
 
-/** Starts the game again in any case. */
+/** A crashed game can only restart. A playable one may have unsaved moves. */
 export async function restart() {
   await refetch().catch(() => {})
-  location.reload()
+  if (engine.saving || engine.phase.name !== 'playing') location.reload()
 }

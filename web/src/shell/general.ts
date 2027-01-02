@@ -634,6 +634,7 @@ export function general(shell: Shell): Command[] {
       also: ['upgrade'],
       about: say.about.update,
       run: () => {
+        if (!engine.saving) refuse(text.notSaving)
         void update.load()
         return say.updating
       },

@@ -1,3 +1,4 @@
+import { engine } from '../engine/client.svelte'
 import { isOutdated, renew } from '../renew'
 
 const MINUTE = 60_000
@@ -7,10 +8,11 @@ const REST = 24 * 60 * MINUTE
 
 /** Finds out about newer versions of the game, for those who never close it. */
 class Update {
-  /** Whether there is one. */
-  ready = $state(false)
-  /** Whether the player should be told now. */
-  asks = $state(false)
+  #found = $state(false)
+  #remind = $state(false)
+  // The invitation promises to keep progress. Hide it as soon as a write fails.
+  ready = $derived(this.#found && engine.saving)
+  asks = $derived(this.ready && this.#remind)
   #next = Date.now() + LOOK_EVERY
 
   start() {
@@ -20,24 +22,23 @@ class Update {
   }
 
   async #look() {
-    if (document.hidden || Date.now() < this.#next) return
+    if (!engine.saving || document.hidden || Date.now() < this.#next) return
     this.#next = Date.now() + LOOK_EVERY
     // Without a connection there is nothing new to be had either.
-    this.ready ||= await isOutdated().catch(() => false)
-    this.asks = this.ready
+    this.#found ||= await isOutdated().catch(() => false)
+    this.#remind = this.#found
   }
 
   /** Leaves the player alone for a while. */
   rest(time = REST) {
-    this.asks = false
+    this.#remind = false
     this.#next = Date.now() + time
   }
 
   /** Starts the new version. Without a connection, the old one goes on. */
   async load() {
     try {
-      await renew()
-      location.reload()
+      await renew('manual')
     } catch {
       this.rest(LOOK_EVERY)
     }
