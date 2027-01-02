@@ -63,7 +63,8 @@ const words = {
   leave: 'Leave the terminal and go back to paper?',
   training: 'Choose what stays and what breaks on the training page.',
   /** Before the first command. */
-  welcome: 'Type help, or tap a word.',
+  typeHelp: 'Type help',
+  welcome: 'Type help or tap a command.',
   prompt: 'Command line',
   output: 'Output',
   /** What the first key does */

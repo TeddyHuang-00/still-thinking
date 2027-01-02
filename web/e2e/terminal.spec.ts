@@ -39,6 +39,20 @@ async function start(page: Page, theme: 'terminal' | 'crt' = 'terminal', save = 
   await expect(page.getByRole('navigation').getByRole('button', { name: 'Pipes' })).toBeVisible()
 }
 
+test('the first command hint fits a short line and grows with it', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await open(page, '/?theme=terminal')
+  await expect(prompt(page)).toHaveAttribute('placeholder', 'Type help')
+  await page.getByRole('button', { name: 'Show the output' }).click()
+  await expect(output(page)).toContainText('Type help or tap a command.')
+  await expect(prompt(page)).not.toHaveAttribute('placeholder')
+  await page.getByRole('button', { name: 'Hide the output' }).click()
+  await page.setViewportSize({ width: 640, height: 800 })
+  await expect(prompt(page)).toHaveAttribute('placeholder', 'Type help or tap a command.')
+  await type(page, 'help')
+  await expect(prompt(page)).not.toHaveAttribute('placeholder')
+})
+
 test('a new player can play by typing', async ({ page }) => {
   await open(page, '/?theme=terminal')
   await type(page, 'help')

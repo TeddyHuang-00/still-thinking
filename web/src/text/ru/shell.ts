@@ -69,7 +69,8 @@ const words: ShellWords = {
   leave: 'Выйти из терминала и вернуться к бумаге?',
   training: 'На странице «Обучение» выбери, что останется, а что сломается.',
   /** Before the first command. */
-  welcome: 'Введи help или нажми на слово.',
+  typeHelp: 'Введи help',
+  welcome: 'Введи help или выбери команду.',
   prompt: 'Командная строка',
   output: 'Вывод',
   /** What the first key does */

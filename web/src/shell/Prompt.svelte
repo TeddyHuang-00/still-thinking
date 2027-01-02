@@ -17,6 +17,12 @@
 
   let field = $state<HTMLInputElement>()
 
+  // The path, font and suggested commands all change how much room is left.
+  let room = $state(0)
+  let needed = $state(0)
+  const first = $derived(!told && shell.entries.length === 0)
+  const hint = $derived(needed > 0 && needed < room ? say.welcome : say.typeHelp)
+
   export function focus() {
     field?.focus()
   }
@@ -76,17 +82,20 @@
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div class="line" onclick={focus}>
     {@render mark()}
-    <span class="field">
+    <span class="field" bind:clientWidth={room}>
+      {#if first}
+        <span class="mirror" aria-hidden="true" bind:offsetWidth={needed}>{say.welcome}</span>
+      {/if}
       <!-- The letters again, unseen, to know where the block after them belongs. -->
       <span class="mirror" aria-hidden="true">
-        {shell.draft}<i class={{ first: shell.draft === '' }}></i>
+        {shell.draft}<i data-letter={first && !shell.draft ? hint[0] : ''}></i>
       </span>
       <input
         bind:this={field}
         bind:value={shell.draft}
         type="text"
         aria-label={say.prompt}
-        placeholder={told || shell.entries.length > 0 ? undefined : say.welcome}
+        placeholder={first ? hint : undefined}
         autocomplete="off"
         autocapitalize="none"
         autocorrect="off"
@@ -163,17 +172,19 @@
   /* A block waits where the next letter goes, until there is a real cursor. */
   i {
     display: inline-block;
-    width: 1ch;
+    min-width: 1ch;
     height: 1.2em;
+    font-style: normal;
     outline: 1px solid var(--text-soft);
     outline-offset: -1px;
     vertical-align: text-bottom;
     visibility: visible;
   }
 
-  /* The first letter of the hint may be a wide one. */
-  .first:is(:lang(zh), :lang(ja), :lang(ko)) {
-    width: 2ch;
+  /* Even a Japanese hint can start with a narrow Latin command. */
+  i::before {
+    visibility: hidden;
+    content: attr(data-letter);
   }
 
   .field:focus-within i {
