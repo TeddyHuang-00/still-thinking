@@ -150,6 +150,9 @@ class Actor {
       wake(id),
       picture(atlasOf(id, cast.detail), signal),
     ])
+    // Building a puppet and uploading its texture can each take several
+    // frames. Give the browser a turn to paint the board and handle input.
+    await new Promise<void>((resume) => setTimeout(resume, 0))
     // Either half can arrive after the other failed or the player left.
     if (signal.aborted || player.status === 'rejected' || atlas.status === 'rejected') {
       if (player.status === 'fulfilled') player.value.puppet.free()
