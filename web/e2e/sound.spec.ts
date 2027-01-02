@@ -65,6 +65,27 @@ for (const connection of [{ saveData: true }, { effectiveType: '3g' }]) {
   })
 }
 
+test('a busy audio device leaves the game playable and can be tried again', async ({ page }) => {
+  await page.addInitScript(() => {
+    const available = window.AudioContext
+    window.AudioContext = new Proxy(available, {
+      construct() {
+        window.AudioContext = available
+        throw new DOMException('Device unavailable', 'NotSupportedError')
+      },
+    })
+  })
+  await openWithEars(page)
+  await cell(page, 27).click()
+  await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
+  await expect(unmute(page)).toBeVisible()
+  await unmute(page).click()
+  await calm(page)
+  await pass(page, 1)
+  expect(await tones(page)).toBeGreaterThan(5)
+  await expect(mute(page)).toBeVisible()
+})
+
 test('music starts with the first click, and can be switched off for good', async ({ page }) => {
   await openWithEars(page)
   await pass(page, 5)

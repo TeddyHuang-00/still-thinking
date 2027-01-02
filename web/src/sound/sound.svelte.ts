@@ -53,8 +53,12 @@ const fetchBand = () => import('./band')
 
 class Sound {
   volumes = $state.raw(remembered())
+  /** A device that could not be opened can be tried again from the sound controls. */
+  #blocked = $state(false)
   /** Whether nothing is heard at all. */
-  muted = $derived(!this.volumes.on || this.volumes.music + this.volumes.effects === 0)
+  muted = $derived(
+    this.#blocked || !this.volumes.on || this.volumes.music + this.volumes.effects === 0,
+  )
   calm = $state(false)
   #context?: AudioContext
   #band?: Band
@@ -105,6 +109,7 @@ class Sound {
   }
 
   set(change: Partial<Volumes>) {
+    this.#blocked = false
     this.volumes = { ...this.volumes, ...change }
     local.set(STORAGE_KEY, JSON.stringify(this.volumes))
     this.#wake()
@@ -124,8 +129,16 @@ class Sound {
 
   #wake() {
     if (this.muted) return
-    // The shortest delay leaves no time to spare, and a busy phone would crackle.
-    this.#context ??= new AudioContext({ latencyHint: 'balanced' })
+    if (!this.#context) {
+      try {
+        // The shortest delay leaves no time to spare, and a busy phone would crackle.
+        this.#context = new AudioContext({ latencyHint: 'balanced' })
+      } catch {
+        // Keep the player's volume settings, and don't try again with every move.
+        this.#blocked = true
+        return
+      }
+    }
     this.#fetch(this.#context)
     this.#revive(this.#context)
     this.#rouse()
