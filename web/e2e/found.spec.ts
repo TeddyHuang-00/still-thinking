@@ -10,6 +10,7 @@ const pages = [
   { path: '/es/', heading: 'Still Thinking', dig: 'Excavar' },
   { path: '/de/', heading: 'Still Thinking', dig: 'Graben' },
   { path: '/fr/', heading: 'Still Thinking', dig: 'Creuser' },
+  { path: '/ru/', heading: 'Всё ещё думает', dig: 'Копать' },
 ].map((page) => ({
   ...page,
   address: SITE + page.path.slice(1),

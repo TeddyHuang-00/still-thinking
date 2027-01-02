@@ -6,6 +6,7 @@ import Company from './Company.svelte'
 const news: News = {
   name: {
     en: 'Good company',
+    ru: 'В хорошей компании',
     zh: '良伴',
     ja: 'いい仲間',
     ko: '좋은 벗',
@@ -23,6 +24,7 @@ const news: News = {
           heading: 'A livestream',
           body: 'Somebody watches you play, and has something to say about it. So does the chat.',
         },
+        ru: { heading: 'Стрим', body: 'За твоей игрой наблюдают. И комментируют. И чат тоже.' },
         zh: { heading: '直播间主题', body: '有人看着你玩，还总忍不住说两句。弹幕也一样。' },
         ja: {
           heading: 'ライブ配信',
@@ -54,6 +56,10 @@ const news: News = {
           heading: 'A visual novel',
           body: 'The same company, one line at a time. Tap for the next one.',
         },
+        ru: {
+          heading: 'Визуальная новелла',
+          body: 'Та же компания, по одной реплике за раз. Нажми, чтобы услышать следующую.',
+        },
         zh: { heading: '视觉小说主题', body: '还是那些人，只是一次只说一句。点一下，看下一句。' },
         ja: {
           heading: 'ノベルゲーム',
@@ -83,6 +89,10 @@ const news: News = {
         en: {
           heading: 'Sixteen to choose from',
           body: 'Each has a room, a colour and opinions. Find them in the menu, under Look.',
+        },
+        ru: {
+          heading: 'Шестнадцать на выбор',
+          body: 'У каждого своя комната, свой цвет и своё мнение. Загляни на вкладку «Вид» в меню.',
         },
         zh: {
           heading: '十六位任你选',

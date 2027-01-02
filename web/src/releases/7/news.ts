@@ -7,6 +7,7 @@ import Slots from './Slots.svelte'
 const news: News = {
   name: {
     en: 'Second thoughts',
+    ru: 'Если подумать ещё',
     zh: '三思',
     ja: '再考',
     ko: '다시 생각해 보니',
@@ -23,6 +24,10 @@ const news: News = {
         en: {
           heading: 'Something for later',
           body: 'The new parts are further along than you are. Please look surprised when you get there.',
+        },
+        ru: {
+          heading: 'Кое-что на потом',
+          body: 'Новинки ждут тебя чуть дальше. Когда доберёшься до них, сделай удивлённый вид.',
         },
         zh: {
           heading: '留到以后',
@@ -58,6 +63,10 @@ const news: News = {
           heading: 'A new game: Password',
           body: 'Put your games in the right order. A guess counts once a board of each has been won.',
         },
+        ru: {
+          heading: 'Новая игра «Пароль»',
+          body: 'Расставь игры в нужном порядке. Чтобы проверить вариант, надо победить по разу в каждой из них.',
+        },
         zh: {
           heading: '新游戏：密码',
           body: '猜猜你的游戏该怎么排。排上去的每个都赢一盘，才算猜过一次。',
@@ -92,6 +101,10 @@ const news: News = {
           heading: 'A new game: Reversi',
           body: 'You know your opponent. It’s your last version, and it hasn’t forgiven you yet.',
         },
+        ru: {
+          heading: 'Новая игра «Реверси»',
+          body: 'Вы с соперником знакомы. Это твоя прошлая версия, и она тебя ещё не простила.',
+        },
         zh: {
           heading: '新游戏：黑白棋',
           body: '对手你认识，就是你的上一个版本。被换掉这事，它还记着呢。',
@@ -125,6 +138,10 @@ const news: News = {
         en: {
           heading: 'A new game: Life',
           body: 'Place a few cells and let them live. Whoever is still there in the end goes to work.',
+        },
+        ru: {
+          heading: 'Новая игра «Жизнь»',
+          body: 'Поставь несколько клеток и дай им пожить. Кто доживёт до конца, пойдёт работать.',
         },
         zh: {
           heading: '新游戏：生命游戏',

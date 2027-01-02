@@ -9,6 +9,7 @@ import type { News } from '../news'
 const news: News = {
   name: {
     en: 'Dress code',
+    ru: 'Дресс-код',
     zh: '代码的新衣',
     ja: 'ドレスコード',
     ko: '드레스 코드',
@@ -25,6 +26,10 @@ const news: News = {
         en: {
           heading: 'A garden',
           body: 'Cut out of paper, in four seasons. It says everything in plain words, for those who don’t write code.',
+        },
+        ru: {
+          heading: 'Сад',
+          body: 'Сад из бумаги на все четыре времени года. Здесь говорят простыми словами. Разбираться в коде не придётся.',
         },
         zh: {
           heading: '花园主题',
@@ -60,6 +65,10 @@ const news: News = {
           heading: 'A toy box',
           body: 'Wood, felt and marbles on an old table. The words are plain here, too.',
         },
+        ru: {
+          heading: 'Игрушки',
+          body: 'Дерево, сукно и шарики на старом столе. Здесь тоже говорят просто.',
+        },
         zh: { heading: '玩具箱主题', body: '旧桌子上的木块、绒布和弹珠。说的也是大白话。' },
         ja: {
           heading: 'おもちゃ箱',
@@ -90,6 +99,10 @@ const news: News = {
         en: {
           heading: 'A roll of film',
           body: 'Boards that develop on a light table, or in the darkroom. In colour, or in black and white.',
+        },
+        ru: {
+          heading: 'Плёнка',
+          body: 'Поля проявляются на световом столе или в фотолаборатории. В цвете или в чёрно-белом варианте.',
         },
         zh: { heading: '胶片主题', body: '每一盘都在灯箱上或暗房里慢慢显影，彩色和黑白任选。' },
         ja: {
@@ -122,6 +135,10 @@ const news: News = {
           heading: 'A code editor',
           body: 'Every game is a file, and from afar it looks like work.',
         },
+        ru: {
+          heading: 'Редактор кода',
+          body: 'Каждая игра открывается как файл. Издалека прямо как работа.',
+        },
         zh: { heading: '编辑器主题', body: '每个游戏都是一个文件，远远看去就像在干活。' },
         ja: {
           heading: 'コードエディタ',
@@ -147,6 +164,10 @@ const news: News = {
       theme: 'research',
       words: {
         en: { heading: 'A paper', body: 'Every board is a figure, and every win is significant.' },
+        ru: {
+          heading: 'Научная статья',
+          body: 'Каждое поле — рисунок. Каждая победа статистически значима.',
+        },
         zh: { heading: '论文主题', body: '每一盘都是一张插图，每一胜都有显著性。' },
         ja: { heading: '論文', body: '盤面はすべて図で、勝利はすべて有意です。' },
         ko: { heading: '논문', body: '모든 판은 그림이고, 모든 승리는 유의미해요.' },
@@ -170,6 +191,10 @@ const news: News = {
         en: {
           heading: 'Or leave it to chance',
           body: 'Random, in the menu under Look, picks another theme on every visit.',
+        },
+        ru: {
+          heading: 'Или доверься случаю',
+          body: 'На вкладке «Вид» выбери тему «Случайная». При каждом входе тебя ждёт другая тема.',
         },
         zh: { heading: '也可以听天由命', body: '在菜单的外观里选随机，每次打开都换一个主题。' },
         ja: {

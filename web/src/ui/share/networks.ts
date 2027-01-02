@@ -81,6 +81,7 @@ const usual: Record<Language, (keyof typeof networks)[]> = {
   ko: ['x', 'threads', 'facebook', 'telegram', 'reddit'],
   es: ['whatsapp', 'x', 'facebook', 'telegram', 'reddit', 'bluesky', 'threads', 'mastodon'],
   de: ['whatsapp', 'reddit', 'mastodon', 'bluesky', 'x', 'facebook', 'telegram', 'threads'],
+  ru: ['telegram', 'whatsapp', 'x', 'reddit', 'bluesky', 'mastodon', 'facebook', 'threads'],
   fr: ['whatsapp', 'x', 'bluesky', 'mastodon', 'reddit', 'facebook', 'threads', 'telegram'],
 }
 

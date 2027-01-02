@@ -70,7 +70,7 @@
       font-size: clamp(0.8rem, 4.4vw, 1rem);
     }
 
-    .tabs:is(:lang(es), :lang(fr)) {
+    .tabs:is(:lang(es), :lang(fr), :lang(ru)) {
       font-size: clamp(0.75rem, 3.9vw, 1rem);
     }
 

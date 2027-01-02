@@ -25,6 +25,7 @@ export const languages = {
   es: 'Español',
   de: 'Deutsch',
   fr: 'Français',
+  ru: 'Русский',
 }
 
 export type Language = keyof typeof languages

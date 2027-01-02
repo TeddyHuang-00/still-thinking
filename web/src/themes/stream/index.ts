@@ -16,6 +16,9 @@ import Award from './Award.svelte'
 import Channel from './Channel.svelte'
 import Desk from './Desk.svelte'
 import pop from './fonts/pop.woff2?url'
+import roundedRu from './fonts/rounded-500-ru.woff2?url'
+import boldRu from './fonts/rounded-700-ru.woff2?url'
+import heavyRu from './fonts/rounded-800-ru.woff2?url'
 import rounded from './fonts/rounded-500.woff2?url'
 import bold from './fonts/rounded-700.woff2?url'
 import Frame from './Frame.svelte'
@@ -67,7 +70,10 @@ const stream: Theme = {
     award: Award,
     stamp: Stamp,
   },
-  letters,
+  letters: {
+    ...letters,
+    ru: { family: "'Still Thinking Rounded'", files: [roundedRu, boldRu, heavyRu] },
+  },
   files: (option) => {
     const id = option('host') as HostId
     const night = matchMedia('(prefers-color-scheme: dark)').matches

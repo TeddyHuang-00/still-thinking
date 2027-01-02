@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="" />
+    <title>Всё ещё думает - головоломки с автоматизацией</title>
+    <meta
+      name="description"
+      content="ИИ всё ещё думает? Добудь песок в «Сапёре» и найми агентов, чтобы они решали головоломки за тебя. Бесплатная игра для тех, кто собирался сыграть одну партию."
+    />
+    <meta name="robots" content="max-image-preview:large" />
+    <link rel="canonical" href="https://teddyhuang.is-a.dev/still-thinking/ru/" />
+    <link rel="alternate" hreflang="en" href="https://teddyhuang.is-a.dev/still-thinking/" />
+    <link rel="alternate" hreflang="zh" href="https://teddyhuang.is-a.dev/still-thinking/zh/" />
+    <link rel="alternate" hreflang="ja" href="https://teddyhuang.is-a.dev/still-thinking/ja/" />
+    <link rel="alternate" hreflang="ko" href="https://teddyhuang.is-a.dev/still-thinking/ko/" />
+    <link rel="alternate" hreflang="es" href="https://teddyhuang.is-a.dev/still-thinking/es/" />
+    <link rel="alternate" hreflang="de" href="https://teddyhuang.is-a.dev/still-thinking/de/" />
+    <link rel="alternate" hreflang="fr" href="https://teddyhuang.is-a.dev/still-thinking/fr/" />
+    <link rel="alternate" hreflang="ru" href="https://teddyhuang.is-a.dev/still-thinking/ru/" />
+    <link rel="alternate" hreflang="x-default" href="https://teddyhuang.is-a.dev/still-thinking/" />
+    <script>
+      // Starts over if something is missing without which the game can't begin, which happens
+      // when a device changes its network. No other script is there yet to do so.
+      addEventListener(
+        'stuck',
+        async () => {
+          window.stuck = true
+          const KEY = 'still-thinking:tries'
+          document.documentElement.dataset.stuck = ''
+          let tries
+          try {
+            tries = Number(sessionStorage.getItem(KEY)) || 0
+          } catch {
+            // The player can always retry by hand.
+            return
+          }
+          for (let there = false; !there;) {
+            if (tries >= 5) return
+            try {
+              sessionStorage.setItem(KEY, ++tries)
+            } catch {
+              return
+            }
+            const wait = Math.min(250 * 2 ** tries, 30_000)
+            await new Promise((resolve) => setTimeout(resolve, wait))
+            // Past the cache, whose page may be older than all files.
+            const page = await fetch(location.href, { cache: 'reload' }).catch(() => {})
+            there = page?.ok
+          }
+          location.reload()
+        },
+        { once: true },
+      )
+      // The build preloads page styles so even a stalled sheet leaves the retry usable.
+      document.addEventListener(
+        'load',
+        ({ target }) => {
+          if (target.as === 'style' && target.rel === 'preload') target.rel = 'stylesheet'
+        },
+        true,
+      )
+      addEventListener(
+        'error',
+        ({ target: { localName, as } }) => {
+          // Only the page's own styles are preloaded. Themes can handle a missing file.
+          if (as === 'style' || localName === 'script') dispatchEvent(new Event('stuck'))
+        },
+        true,
+      )
+    </script>
+    <!-- The engine is the largest part of all, and a worker asks for it rather late. -->
+    <link
+      rel="preload"
+      as="fetch"
+      type="application/wasm"
+      crossorigin
+      href="/src/engine/pkg/engine_bg.wasm"
+    />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Всё ещё думает" />
+    <meta property="og:title" content="Всё ещё думает - головоломки с автоматизацией" />
+    <meta
+      property="og:description"
+      content="ИИ всё ещё думает? Реши задачку. Дальше пусть потеют агенты."
+    />
+    <meta property="og:url" content="https://teddyhuang.is-a.dev/still-thinking/ru/" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta property="og:locale:alternate" content="ja_JP" />
+    <meta property="og:locale:alternate" content="ko_KR" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="de_DE" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta property="og:image" content="https://teddyhuang.is-a.dev/still-thinking/preview-ru.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Надпись «Всё ещё думает» и три точки над миниатюрными полями «Сапёра», 2048 и Ханойской башней"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["VideoGame", "WebApplication"],
+        "name": "Всё ещё думает",
+        "alternateName": "Still Thinking",
+        "url": "https://teddyhuang.is-a.dev/still-thinking/ru/",
+        "description": "ИИ всё ещё думает? Добудь песок в «Сапёре» и найми агентов, чтобы они решали головоломки за тебя. Бесплатная игра для тех, кто собирался сыграть одну партию.",
+        "image": "https://teddyhuang.is-a.dev/still-thinking/preview-ru.png",
+        "inLanguage": ["en", "zh-CN", "ja", "ko", "es", "de", "fr", "ru"],
+        "genre": ["Игра с автоматизацией", "Инкрементальная игра", "Головоломка"],
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "gamePlatform": "Web browser",
+        "playMode": "https://schema.org/SinglePlayer",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": 0,
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Nan Huang",
+          "url": "https://teddyhuang.is-a.dev/"
+        },
+        "license": "https://opensource.org/license/mit",
+        "sameAs": "https://github.com/TeddyHuang-00/still-thinking"
+      }
+    </script>
+    <style>
+      /* Only seen where the game takes a while to arrive. */
+      #wait {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        background: #e9ece8;
+        color: #1b222e;
+      }
+      #wait button {
+        display: none;
+        min-height: 44px;
+        padding: 0.5rem 1rem;
+        border: 2px solid;
+        background: transparent;
+        color: inherit;
+        font:
+          600 1rem system-ui,
+          sans-serif;
+        cursor: pointer;
+      }
+      [data-stuck] #wait button,
+      #wait.late button {
+        display: block;
+      }
+      [data-stuck] #wait i {
+        display: none;
+      }
+      #wait i {
+        width: 0.8rem;
+        height: 0.8rem;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0;
+        animation: think 1.2s ease-in-out 400ms infinite;
+      }
+      #wait i + i {
+        animation-delay: 600ms;
+      }
+      #wait i + i + i {
+        animation-delay: 800ms;
+      }
+      @keyframes think {
+        40% {
+          opacity: 0.9;
+        }
+        80% {
+          opacity: 0;
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        #wait {
+          background: #141922;
+          color: #e8eae5;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #wait i {
+          animation: none;
+          opacity: 0.8;
+        }
+      }
+      @media (scripting: none) {
+        #wait {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="wait" role="status" aria-label="Загрузка">
+      <i></i><i></i><i></i>
+      <button type="button">Ещё раз</button>
+    </div>
+    <script>
+      document.querySelector('#wait button').addEventListener('click', () => location.reload())
+      // A stalled request never reports an error. Leave it running unless the player retries.
+      setTimeout(() => document.getElementById('wait')?.classList.add('late'), 15_000)
+      // In the colours of the last visit, if the browser remembers them.
+      try {
+        const ground = JSON.parse(localStorage.getItem('still-thinking:ground'))
+        if (Array.isArray(ground) && ground.length === 3) {
+          const { style } = document.getElementById('wait')
+          ;[style.colorScheme, style.background, style.color] = ground
+        }
+      } catch {
+        // Keep the default colours.
+      }
+    </script>
+    <div id="app"></div>
+    <noscript>
+      <h1>Всё ещё думает</h1>
+      <p>
+        В планах была одна партия в «Сапёра». Откуда тогда эта гора песка и целая команда агентов,
+        которые решают за тебя головоломки? Надо бы разобраться. Ещё одну партию?
+      </p>
+      <p>Бесплатная игра прямо в браузере. Без рекламы и регистрации. Для игры нужен JavaScript.</p>
+      <p><a href="https://github.com/TeddyHuang-00/still-thinking">Исходный код</a></p>
+    </noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

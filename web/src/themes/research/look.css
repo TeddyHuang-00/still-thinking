@@ -237,8 +237,8 @@
     white-space: nowrap;
   }
 
-  /* Names are longest in French. */
-  :root[data-theme='research']:lang(fr) nav button {
+  /* Leave more room for long page names. */
+  :root[data-theme='research']:is(:lang(fr), :lang(ru)) nav button {
     padding-inline: clamp(0.2rem, 2.2vw - 0.9rem, 0.75rem);
   }
 
@@ -265,13 +265,15 @@
 
 /* The title, all sections and all tools in one row, which is only just wide enough */
 @media (min-width: 90rem) {
-  :root[data-theme='research']:is(:lang(en), :lang(es), :lang(de), :lang(fr)) nav.many {
+  :root[data-theme='research']:is(:lang(en), :lang(es), :lang(de), :lang(fr), :lang(ru)) nav.many {
     justify-content: space-between;
     max-width: 54rem;
     margin-inline: auto;
   }
 
-  :root[data-theme='research']:is(:lang(en), :lang(es), :lang(de), :lang(fr)) nav button {
+  :root[data-theme='research']:is(:lang(en), :lang(es), :lang(de), :lang(fr), :lang(ru))
+    nav
+    button {
     padding-inline: clamp(0.3rem, 0.3rem + (100vw - 90rem) / 20, 0.5rem);
   }
 }

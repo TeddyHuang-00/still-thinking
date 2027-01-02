@@ -4,6 +4,7 @@ import Letters from './Letters.svelte'
 const news: News = {
   name: {
     en: 'Babel',
+    ru: 'Вавилон',
     zh: '巴别塔',
     ja: 'バベル',
     ko: '바벨',
@@ -19,6 +20,10 @@ const news: News = {
         en: {
           heading: 'Five more languages',
           body: 'Japanese, Korean, Spanish, German and French. No native speaker has read them yet, so better words are welcome.',
+        },
+        ru: {
+          heading: 'Ещё пять языков',
+          body: 'Японский, корейский, испанский, немецкий и французский. Носители этих языков ещё не проверяли перевод. Будем рады твоим предложениям.',
         },
         zh: {
           heading: '多了五种语言',

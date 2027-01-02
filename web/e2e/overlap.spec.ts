@@ -28,10 +28,10 @@ function owning(name: string, ...amounts: number[]) {
 const poor = () => owning('-second-volume', 1000)
 
 for (const theme of looks)
-  for (const path of ['/', '/zh/', '/de/'])
+  for (const path of ['/', '/zh/', '/de/', '/ru/'])
     test(`no words in the shop lie on others, ${theme} ${path}`, async ({ page }) => {
       await open(page, `${path}?theme=${theme}`, { save: poor() })
-      await go(page, path === '/zh/' ? '数独' : 'Sudoku')
+      await go(page, path === '/zh/' ? '数独' : path === '/ru/' ? 'Судоку' : 'Sudoku')
       await expect(page.locator('.sale.dear .extra').first()).toBeVisible()
       await still(page)
       const overlaps = await page.locator('.sale').evaluateAll((sales) =>
@@ -67,7 +67,7 @@ for (const theme of looks)
 
 // The languages with the longest names for large numbers
 for (const theme of looks)
-  for (const path of ['/zh/', '/de/'])
+  for (const path of ['/zh/', '/de/', '/ru/'])
     for (const save of ['', '-second-volume'])
       test(`amounts stay in their places, ${theme} ${path} v7${save}`, async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 })
@@ -104,7 +104,7 @@ for (const theme of looks)
       })
 
 for (const theme of looks)
-  for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
+  for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/', '/ru/'])
     test(`no page is wider than its window, ${theme} ${path}`, async ({ page }) => {
       await open(page, `${path}?theme=${theme}`, { save: poor() })
       const wide: string[] = []
@@ -124,7 +124,7 @@ for (const theme of looks)
     })
 
 for (const theme of looks)
-  for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
+  for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/', '/ru/'])
     test(`there is room for all games in the header, ${theme} ${path}`, async ({ page }) => {
       await open(page, `${path}?theme=${theme}`, {
         save: lateGames({ password: {}, reversi: {}, life: {} }),

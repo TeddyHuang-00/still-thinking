@@ -43,6 +43,7 @@ const written = (language: Language, ...parts: (keyof Words)[]) =>
 const LETTERS = /[\u3000-\u9fff\uac00-\ud7a3\uff00-\uffef]/g
 
 test('the game speaks the first language of the device that it knows', () => {
+  expect(best(['ru-RU', 'en'])).toBe('ru')
   expect(best(['zh-TW', 'en'])).toBe('zh')
   expect(best(['nl-BE', 'en-GB', 'zh'])).toBe('en')
   expect(best(['nl'])).toBe('en')
@@ -57,6 +58,7 @@ test('numbers and times are written the way each language does', () => {
     ko: ['123만', '2시간 1분', '12,345', '1.00조', '1.50e20'],
     es: ['1,23\u00a0M', '2\u00a0h 1\u00a0min', '12.345', '1,00\u00a0B', '1,50e20'],
     de: ['1,23\u00a0Mio.', '2\u00a0h 1\u00a0min', '12.345', '1,00\u00a0Bio.', '1,50e20'],
+    ru: ['1,23\u00a0млн', '2\u00a0ч 1\u00a0мин', '12\u00a0345', '1,00\u00a0трлн', '1,50e20'],
     fr: ['1,23\u00a0M', '2\u00a0h 1\u00a0min', '12\u202f345', '1,00\u00a0Bn', '1,50e20'],
   }
   for (const language of all) {
@@ -178,6 +180,7 @@ const trade: Record<Language, RegExp> = {
   ko: /에이전트|코파일럿|훅|버전|토큰|대역폭|파라미터|파이프라인|배포|캐시|컨텍스트|대기열|버그|while \(|학습/i,
   es: /agente|copiloto|gancho|versión|versiones|token|\bbanda|parámetro|pipeline|despleg|caché|contexto|\bbugs?\b|while \(|entrena/i,
   de: /agent|copilot|hook|version|token|bandbreite|parameter|pipeline|cache|kontext|\bbugs?\b|while \(|trainier/i,
+  ru: /агент|автопилот|хук|верси[яиюей]|токен|трафик|параметр|конвейер|кэш|контекст|баг|while \(|обуч[аеи]/i,
   fr: /\bagent|copilote|hook|version|token|débit|paramètre|pipeline|déploie|déployer|le cache|cache chaud|contexte|\bbugs?\b|while \(|entraîn/i,
 }
 

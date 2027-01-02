@@ -48,6 +48,13 @@ const spare: Record<
     'Na toll. Anstupsen geht noch.',
     'Ja, kitzelt immer noch.',
   ],
+  ru: [
+    'Мои реплики не загрузились. Быстро, сделай вид, что всё по плану!',
+    'Ты часто бываешь на этом экране загрузки?',
+    'Эта пауза? Для драматического эффекта. Разумеется.',
+    'Ой! Кнопка «Тыкнуть» точно работает.',
+    'Ага, всё ещё щекотно.',
+  ],
   fr: [
     'Mon texte ne s’affiche pas. Vite, on improvise !',
     'Tu viens souvent sur cet écran de chargement ?',

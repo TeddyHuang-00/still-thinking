@@ -290,7 +290,7 @@ test('the host stays where it is at the end of the page', async ({ page }) => {
   expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1)
 })
 
-for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
+for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/', '/ru/'])
   test(`there is room for the chat in a low window, ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 640 })
     await enter(page)
@@ -315,7 +315,7 @@ for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
     expect(room.wide).toBe(0)
   })
 
-for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
+for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/', '/ru/'])
   test(`the name of a game has room beside its number, ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await enter(page)

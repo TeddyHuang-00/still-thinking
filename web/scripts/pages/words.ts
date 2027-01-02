@@ -1,3 +1,6 @@
+import type { Language } from '../../src/text/speech.svelte'
+export type { Language }
+
 /** Where the game is. */
 export const SITE = 'https://teddyhuang.is-a.dev/still-thinking/'
 
@@ -17,8 +20,6 @@ interface Words {
   terms: string
   code: string
 }
-
-export type Language = 'en' | 'zh' | 'ja' | 'ko' | 'es' | 'de' | 'fr'
 
 export const words: Record<Language, Words> = {
   en: {
@@ -144,6 +145,24 @@ export const words: Record<Language, Words> = {
     terms:
       'Le jeu tourne dans ton navigateur. Il est gratuit, sans pub et sans compte. Il a besoin de JavaScript.',
     code: 'Code source',
+  },
+  ru: {
+    tag: 'ru',
+    locale: 'ru_RU',
+    name: 'Всё ещё думает',
+    kind: 'головоломки с автоматизацией',
+    description:
+      'ИИ всё ещё думает? Добудь песок в «Сапёре» и найми агентов, чтобы они решали головоломки за тебя. Бесплатная игра для тех, кто собирался сыграть одну партию.',
+    summary: 'ИИ всё ещё думает? Реши задачку. Дальше пусть потеют агенты.',
+    alt: 'Надпись «Всё ещё думает» и три точки над миниатюрными полями «Сапёра», 2048 и Ханойской башней',
+    genre: ['Игра с автоматизацией', 'Инкрементальная игра', 'Головоломка'],
+    retry: 'Ещё раз',
+    loading: 'Загрузка',
+    story:
+      'В планах была одна партия в «Сапёра». Откуда тогда эта гора песка и целая команда агентов, которые решают за тебя головоломки? Надо бы разобраться. Ещё одну партию?',
+    terms:
+      'Бесплатная игра прямо в браузере. Без рекламы и регистрации. Для игры нужен JavaScript.',
+    code: 'Исходный код',
   },
 }
 

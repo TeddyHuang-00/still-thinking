@@ -97,7 +97,22 @@ test('the language picker shows each language by its own name alone', async ({ p
     'Español',
     'Deutsch',
     'Français',
+    'Русский',
   ])
+})
+
+test('Russian can be selected, reloaded and used with plain words', async ({ page }) => {
+  await open(page, '/?theme=garden', { save: busyGame() })
+  await page.getByRole('button', { name: 'Language', exact: true }).click()
+  await page.getByRole('button', { name: 'Русский', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru')
+  await expect(last(page)).toHaveText('Успехи')
+  await expect(page.locator('main')).toContainText(/робот/i)
+  await reload(page)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Всё ещё думает')
+  await page.getByRole('button', { name: 'Меню', exact: true }).click()
+  await page.getByRole('switch', { name: 'Простые слова' }).click()
+  await expect(last(page)).toHaveText('Обучение')
 })
 
 test('plain words come in every language', async ({ page }) => {

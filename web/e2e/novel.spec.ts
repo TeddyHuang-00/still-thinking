@@ -129,7 +129,7 @@ test('there can be nothing but the picture while the game goes on', async ({ pag
   await expect(page.locator('aside').locator(picture).first()).toBeVisible()
 })
 
-for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/'])
+for (const path of ['/', '/zh/', '/ja/', '/ko/', '/es/', '/de/', '/fr/', '/ru/'])
   test(`nothing moves on a phone, however much is said, ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.emulateMedia({ reducedMotion: 'reduce' })

@@ -7,6 +7,7 @@ import Typing from './Typing.svelte'
 const news: News = {
   name: {
     en: 'Terminal velocity',
+    ru: 'Предельная скорость',
     zh: '终端速度',
     ja: '終端速度',
     ko: '터미널 속도',
@@ -23,6 +24,10 @@ const news: News = {
         en: {
           heading: 'Twelve new skills',
           body: 'Some for every way to play. They do the clicking that nobody will miss, and most of them can be switched off again.',
+        },
+        ru: {
+          heading: 'Двенадцать новых навыков',
+          body: 'Есть из чего выбрать при любом стиле игры. Навыки возьмут на себя скучные нажатия. Большинство можно отключить.',
         },
         zh: {
           heading: '十二项新技能',
@@ -58,6 +63,10 @@ const news: News = {
           heading: 'A terminal',
           body: 'Tabs, panes and a command line, for those who live in one anyway.',
         },
+        ru: {
+          heading: 'Терминал',
+          body: 'Вкладки, панели и командная строка для тех, кто и так из неё не выходит.',
+        },
         zh: { heading: '终端主题', body: '标签、分屏，还有命令行。反正你也天天泡在里面。' },
         ja: {
           heading: 'ターミナル',
@@ -89,6 +98,7 @@ const news: News = {
           heading: 'A much older terminal',
           body: 'One colour, and everything is made of characters.',
         },
+        ru: { heading: 'Ещё более старый терминал', body: 'Один цвет, всё из символов.' },
         zh: { heading: '老得多的终端', body: '只有一种颜色，一切都由字符拼成。' },
         ja: {
           heading: 'ずっと古いターミナル',
@@ -115,6 +125,10 @@ const news: News = {
         en: {
           heading: 'Type to play',
           body: 'In both, commands can do everything. Start with help. Not all of them are in there.',
+        },
+        ru: {
+          heading: 'Играй с клавиатуры',
+          body: 'В обоих терминалах команды умеют всё. Начни с help. Кое о чём справка умалчивает.',
         },
         zh: {
           heading: '打字也能玩',

@@ -5,6 +5,7 @@ import Wires from './Wires.svelte'
 const news: News = {
   name: {
     en: 'Chain reaction',
+    ru: 'Цепная реакция',
     zh: '连锁反应',
     ja: '連鎖反応',
     ko: '연쇄 반응',
@@ -21,6 +22,10 @@ const news: News = {
         en: {
           heading: 'A new game: Arrows',
           body: 'Send every arrow off the board. It pays most when each one frees the next.',
+        },
+        ru: {
+          heading: 'Новая игра «Стрелки»',
+          body: 'Выпусти все стрелки с поля. Больше всего платят, если каждая освобождает путь следующей.',
         },
         zh: {
           heading: '新游戏：箭头',
@@ -55,6 +60,10 @@ const news: News = {
         en: {
           heading: 'Hooks',
           body: 'Arrows pays for rules of your own. Win in one game, and something happens in another.',
+        },
+        ru: {
+          heading: 'Хуки',
+          body: 'За сигналы из «Стрелок» можно задавать свои правила. Победа в одной игре запускает событие в другой.',
         },
         zh: {
           heading: '钩子',

@@ -68,7 +68,7 @@
   }
 
   @media (min-width: 48rem) and (max-width: 60rem) {
-    .many button:is(:lang(de), :lang(es), :lang(fr)) {
+    .many button:is(:lang(de), :lang(es), :lang(fr), :lang(ru)) {
       padding-inline: 0.3rem;
     }
   }

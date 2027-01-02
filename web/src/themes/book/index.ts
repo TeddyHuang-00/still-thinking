@@ -6,6 +6,8 @@ import besleyAccents from './fonts/besley-accents.woff2?url'
 import besley from './fonts/besley.woff2?url'
 import franklinAccents from './fonts/libre-franklin-accents.woff2?url'
 import franklin from './fonts/libre-franklin.woff2?url'
+import franklinRu from './fonts/franklin-ru.woff2?url'
+import stixRu from './fonts/stix-ru.woff2?url'
 import type { Theme } from '../types'
 import Award from './Award.svelte'
 import { serifs } from './letters'
@@ -103,6 +105,7 @@ const book: Theme = {
   },
   letters: {
     ...serifs,
+    ru: { family: "'Still Thinking Print'", files: [stixRu, franklinRu] },
     es: { files: accents },
     de: { files: accents },
     fr: { files: accents },
