@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import {
+  almostSolved,
   busyGame,
   calm,
   cell,
@@ -11,11 +12,27 @@ import {
   pass,
   plainSnake,
   still,
+  stock,
   test,
+  upgrade,
 } from './helpers'
 
 // Holding is a matter of time.
 test.use({ least: 300 })
+
+test('a tap on the first Japanese upgrade link reaches the shop above the terminal', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await open(page, '/ja/?theme=terminal', { save: almostSolved() })
+  await cell(page, 63).tap()
+  const link = page.locator('.suggestion button')
+  await expect(link).toBeVisible()
+  await still(page)
+  await link.tap()
+  await expect(upgrade(page, 'minesYield')).toBeFocused()
+  await expect(stock(page, 'ore')).toHaveText('216')
+})
 
 test('long French touch instructions stay inside the Hanoi lesson', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })

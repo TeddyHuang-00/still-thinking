@@ -822,7 +822,7 @@ const words: Text = {
   amount,
   price,
   shop: {
-    see: (name) => `初めての強化「${name}」を見る`,
+    see: (name) => `最初の強化「${name}」へ`,
     quartz: '砂も出世しました！',
     tools: '道具',
     numbers: 'アップグレード',
