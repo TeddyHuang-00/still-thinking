@@ -46,12 +46,19 @@
         },
         { once: true },
       )
+      // The build preloads page styles so even a stalled sheet leaves the retry usable.
+      document.addEventListener(
+        'load',
+        ({ target }) => {
+          if (target.as === 'style' && target.rel === 'preload') target.rel = 'stylesheet'
+        },
+        true,
+      )
       addEventListener(
         'error',
-        ({ target: { localName, rel } }) => {
-          // Themes have styles as well, but come only once the page has been read.
-          const isStyle = rel === 'stylesheet' && document.readyState === 'loading'
-          if (isStyle || localName === 'script') dispatchEvent(new Event('stuck'))
+        ({ target: { localName, as } }) => {
+          // Only the page's own styles are preloaded. Themes can handle a missing file.
+          if (as === 'style' || localName === 'script') dispatchEvent(new Event('stuck'))
         },
         true,
       )

@@ -25,6 +25,15 @@ const signed: Plugin = {
   ],
 }
 
+/** Start fetching the initial styles without blocking the built-in loading screen. */
+const loadingScreen: Plugin = {
+  name: 'loading-screen',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html) => html.replaceAll('<link rel="stylesheet"', '<link rel="preload" as="style"'),
+  },
+}
+
 /**
  * The next release finds the files of this one by their names, so that pages that are
  * still open keep them. Nothing may escape it then, or look like a file and be none.
@@ -60,7 +69,7 @@ export default defineConfig({
       },
     },
   },
-  plugins: [fonts(), pictures(), svelte(), signed, findable],
+  plugins: [fonts(), pictures(), svelte(), signed, loadingScreen, findable],
   worker: { format: 'es' },
   test: { include: ['src/**/*.test.ts', 'e2e/*.test.ts'] },
 })

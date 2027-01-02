@@ -22,15 +22,29 @@ declare global {
   }
 }
 
+/** Wait for the preloaded sheet to apply before showing the board. */
+function styled(link: HTMLLinkElement) {
+  if (link.sheet) return
+  return new Promise<void>((ready) => {
+    function applied() {
+      if (!link.sheet) return
+      link.removeEventListener('load', applied)
+      ready()
+    }
+    link.addEventListener('load', applied)
+  })
+}
+
 function begin() {
   engine.start()
   sound.start()
   update.start()
+  const styles = Array.from(document.querySelectorAll<HTMLLinkElement>('link[as=style]'), styled)
   const words = speech.start()
   // `?theme=` lets the tests run the game in any theme, even in one that isn't offered.
   const dressed = appearance.start(new URLSearchParams(location.search).get('theme'))
   // The theme has a say in the words.
-  Promise.all([dressed, words]).then(
+  Promise.all([dressed, words, ...styles]).then(
     () => {
       mount(Root, { target: document.getElementById('app')! })
       document.getElementById('wait')?.remove()

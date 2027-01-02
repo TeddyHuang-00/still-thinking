@@ -174,6 +174,7 @@ test('with scripts disabled, the loading screen leaves the explanation visible',
 
 for (const [part, request, action] of [
   ['page', /\/assets\/main-[^/]+\.js$/, 'Try again'],
+  ['style', /\/assets\/main-[^/]+\.css$/, 'Try again'],
   ['engine', /\/assets\/engine_bg-[^/]+\.wasm$/, 'Reload'],
 ] as const) {
   test(`a stalled ${part} offers a retry but can still finish on its own`, async ({ page }) => {
@@ -185,7 +186,7 @@ for (const [part, request, action] of [
     const again = page.getByRole('button', { name: action })
     try {
       await page.goto('/', { waitUntil: 'commit' })
-      if (part === 'page') {
+      if (part !== 'engine') {
         await expect(page.getByRole('status', { name: 'Loading' })).toBeVisible()
       } else {
         await expect(page.locator('main').getByText('Thinking…')).toBeVisible()
@@ -193,6 +194,8 @@ for (const [part, request, action] of [
       await expect(again).toBeHidden()
       await page.evaluate(() => window.pass(15_000))
       await expect(again).toBeVisible()
+      // A render-blocking stylesheet can leave a button in the DOM with no frame to tap.
+      await again.click({ trial: true })
       expect(await page.evaluate(() => sessionStorage.getItem('still-thinking:tries'))).toBeNull()
     } finally {
       held.resolve()
