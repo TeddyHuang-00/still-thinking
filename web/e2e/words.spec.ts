@@ -154,8 +154,12 @@ test('a language that fails to load leaves the previous choice intact', async ({
   expect(await saved()).toBe(previous)
   await expect(picker.getByRole('alert')).toBeVisible()
   await page.unroute(german)
-  if (browserName === 'firefox') {
-    await reload(page)
+  // Firefox and WebKit remember a failed module import until the document changes.
+  if (browserName === 'firefox' || browserName === 'webkit') {
+    await picker.getByRole('button', { name: 'Reload', exact: true }).click()
+    await expect(picker).toBeHidden()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    expect(await saved()).toBe(previous)
     await choose.click()
   }
   await deutsch.click()
