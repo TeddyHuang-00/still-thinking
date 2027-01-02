@@ -17,7 +17,7 @@ const FORMAT = { quality: 70, effort: 3, chromaSubsampling: '4:4:4' } as const
 /** What is made of a picture, by its name: files, and how large they are in comparison. */
 const copies: Record<string, Record<string, number>> = {
   // Most screens show nobody so large that they need all of it.
-  atlas: { atlas: 0.5, 'atlas-fine': 1 },
+  atlas: { 'atlas-small': 0.25, atlas: 0.5, 'atlas-fine': 1 },
   props: { props: 0.5 },
 }
 

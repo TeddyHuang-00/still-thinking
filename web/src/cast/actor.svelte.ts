@@ -1,7 +1,7 @@
 import { prefersReducedMotion } from 'svelte/motion'
 import { isSparing } from '../sparing'
 import { Album } from './album'
-import { atlasOf, eyesOf, fineAtlasOf, propsOf, stillOf, usePortrait } from './art'
+import { atlasOf, type Detail, eyesOf, initialDetail, propsOf, stillOf, usePortrait } from './art'
 import type { HostId } from './hosts'
 import { Pace } from './pace'
 import type { Cue, Face, Puppet } from './pkg/puppet'
@@ -22,11 +22,10 @@ const PIXELS = 1_800_000
 /** The same for a picture that is only drawn once. */
 const STILL_DENSITY = { ...DENSITY, most: 2.5 }
 const STILL_PIXELS = 6_000_000
-/**
- * From so many pixels for each unit of a drawing on, only drawings twice as large look sharp.
- * Some of them are a little higher than 4096, and graphics chips only know powers of two.
- */
-const FINE = { from: 1.2, times: 2, size: 8192 }
+/** A texture is sharp enough until a drawing unit covers this many pixels.
+ * The finest drawings can be taller than 4096 pixels. */
+const ENLARGE_AT = 1.2
+const SHEET_SIZE = 4096
 /** How long an expression stays after the last word, or if there was none, in seconds. */
 const KEEPS = 7
 
@@ -41,8 +40,9 @@ interface Cast {
   layer: HTMLElement
   /** What they do while they hold still. */
   pose: [face: Face, cue?: Cue]
-  /** Whether the large drawings are there, or on the way. */
-  fine?: boolean
+  /** Resolution on screen, and whether a sharper copy is on its way. */
+  detail: Detail
+  refining?: boolean
 }
 
 /** Where things are in a picture, from 0 to 1 each way. */
@@ -134,7 +134,10 @@ class Actor {
   /** A failed download or unavailable WebGL leaves a portrait and the dialogue. */
   async #prepare(cast: Cast, signal: AbortSignal) {
     const { id } = cast
-    const [player, atlas] = await Promise.allSettled([wake(id), picture(atlasOf(id), signal)])
+    const [player, atlas] = await Promise.allSettled([
+      wake(id),
+      picture(atlasOf(id, cast.detail), signal),
+    ])
     // Either half can arrive after the other failed or the player left.
     if (signal.aborted || player.status === 'rejected' || atlas.status === 'rejected') {
       if (player.status === 'fulfilled') player.value.puppet.free()
@@ -147,7 +150,7 @@ class Actor {
     const canvas = document.createElement('canvas')
     try {
       cast.stage = new Stage(canvas, puppet, memory)
-      cast.stage.showHost(atlas.value)
+      cast.stage.showHost(atlas.value, cast.detail)
       cast.layer = canvas
       this.#watch(cast, memory)
     } catch {
@@ -158,7 +161,13 @@ class Actor {
   }
 
   async #appear(id: HostId, portrait: boolean, signal: AbortSignal) {
-    const next: Cast = { id, eyes: eyesOf(id), layer: new Image(), pose: ['smile'] }
+    const next: Cast = {
+      id,
+      detail: initialDetail(),
+      eyes: eyesOf(id),
+      layer: new Image(),
+      pose: ['smile'],
+    }
     if (!portrait) await this.#prepare(next, signal)
     if (signal.aborted) return this.#dismiss(next)
     if (!next.stage) this.#freeze(next)
@@ -184,17 +193,21 @@ class Actor {
     else if (props) cast.stage.showProps(props)
   }
 
-  /** Fetches the large drawings, once somebody is so large on the page that it makes a difference. */
-  async #refine(cast: Cast) {
+  /** Keep the existing texture until the enlarged view has a sharper one. */
+  async #refine(cast: Cast, scale: number) {
     const { stage } = cast
-    if (cast.fine || !stage || stage.most < FINE.size || isSparing()) return
-    cast.fine = true
-    const atlas = await picture(fineAtlasOf(cast.id)).catch(() => undefined)
-    // Without a connection, the usual ones have to do until the next time.
-    if (!atlas) cast.fine = false
-    if (!atlas || cast !== this.#cast || stage !== cast.stage) return atlas?.close()
-    stage.showHost(atlas, FINE.times)
-    this.#draw(true)
+    if (!stage || cast.refining || stage.most < SHEET_SIZE || isSparing()) return
+    const detail = scale > ENLARGE_AT && stage.most >= 2 * SHEET_SIZE ? 2 : 1
+    if (detail <= cast.detail) return
+    cast.refining = true
+    const atlas = await picture(atlasOf(cast.id, detail)).catch(() => undefined)
+    if (cast !== this.#cast || stage !== cast.stage) return atlas?.close()
+    cast.refining = false
+    if (!atlas) return
+    stage.showHost(atlas, detail)
+    cast.detail = detail
+    // The player may have enlarged it again while the file was arriving.
+    this.#fit()
   }
 
   /** A graphics chip may forget everything, for example while a laptop sleeps. */
@@ -207,17 +220,17 @@ class Actor {
       this.#fit()
     })
     canvas.addEventListener('webglcontextrestored', async () => {
-      const atlas = await picture(atlasOf(cast.id)).catch(() => undefined)
+      const atlas = await picture(atlasOf(cast.id, cast.detail)).catch(() => undefined)
       if (!atlas || cast !== this.#cast) return atlas?.close()
       try {
         cast.stage = new Stage(canvas, puppet, memory)
-        cast.stage.showHost(atlas)
+        cast.stage.showHost(atlas, cast.detail)
       } catch {
         atlas.close()
         cast.stage = undefined
         return
       }
-      cast.fine = false
+      cast.refining = false
       cast.layer = canvas
       this.#fit()
       void this.#furnish(cast)
@@ -388,7 +401,7 @@ class Actor {
     }
     if (this.#still) puppet.pose(...cast.pose)
     this.#draw(fades)
-    if (view.scale > FINE.from) void this.#refine(cast)
+    if (view.scale > ENLARGE_AT * cast.detail) void this.#refine(cast, view.scale)
   }
 
   #draw(fades = false) {

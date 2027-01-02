@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import sharp from 'sharp'
 import { beforeAll, describe, expect, test } from 'vitest'
-import { eyesOf } from './art'
+import { atlasOf, eyesOf } from './art'
 import { expressions, faces } from './faces'
 import { gestures } from './gestures'
 import { hostIds, type HostId } from './hosts'
@@ -442,6 +442,17 @@ test.each([
     expect(wrist).toBeGreaterThan(0.14)
     expect(outside.fingers - inside.fingers).toBeGreaterThan(wrist + 0.08)
   }
+})
+
+test.each(hostIds)('the small drawing of %s uses the same tile boundaries', async (id) => {
+  const { host } = sheets[`./art/${id}/sheets.json`]!
+  const file = new URL(`./pictures/${id}/atlas-small.avif`, import.meta.url)
+  const { width, height } = await sharp(readFileSync(file)).metadata()
+  expect([width, height]).toEqual(host.size.map((length) => length / 2))
+  const versions = [0.5, 1, 2] as const
+  const pictures = versions.map((detail) => atlasOf(id, detail))
+  expect(pictures.every(Boolean)).toBe(true)
+  expect(new Set(pictures).size).toBe(versions.length)
 })
 
 test.each(hostIds)('the drawings of %s are twice as large as their sheets say', async (id) => {

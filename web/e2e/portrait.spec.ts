@@ -31,6 +31,37 @@ test('a late animation cannot replace a requested portrait', async ({ page }) =>
 })
 
 for (const theme of ['stream', 'novel']) {
+  test(`${theme} downloads the small drawings first and sharpens a larger view`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    const drawings = new Set<string>()
+    page.on('request', (request) => {
+      const file = /\/(atlas(?:-small|-fine)?)-[^/]*\.avif$/.exec(request.url())
+      if (file) drawings.add(file[1]!)
+    })
+    await open(page, `/?theme=${theme}`)
+    const host = page.locator('aside .actor')
+    await expect(host.locator('canvas, img').first()).toBeVisible()
+    await still(page)
+    expect([...drawings]).toEqual(['atlas-small'])
+
+    // Firefox without a GPU has already switched to a portrait.
+    if (await host.locator('img').count()) return
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await still(page)
+    await expect(host.locator('canvas').first()).toBeVisible()
+    const name = theme === 'stream' ? 'Enlarge host' : 'Hide the page'
+    await page.getByRole('button', { name }).click()
+    await expect(page.locator('dialog .actor canvas').first()).toBeVisible()
+    await expect.poll(() => [...drawings]).toEqual(['atlas-small', 'atlas'])
+    await page.keyboard.press('Escape')
+    await expect(host.locator('canvas').first()).toBeVisible()
+    await page.setViewportSize({ width: 390, height: 844 })
+    await still(page)
+    expect([...drawings]).toEqual(['atlas-small', 'atlas'])
+  })
+
   for (const mode of ['save data', 'slow connection', 'reduced motion']) {
     test(`${theme} keeps the dialogue without downloading the rig on ${mode}`, async ({ page }) => {
       if (mode === 'reduced motion') await page.emulateMedia({ reducedMotion: 'reduce' })

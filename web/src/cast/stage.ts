@@ -52,6 +52,9 @@ const HALVES = 3
 
 /** Draws a puppet with the graphics chip, right from the lists in the memory of the player. */
 export class Stage {
+  /** Read capabilities before the first texture upload, which would otherwise have to finish. */
+  readonly most: number
+  readonly #anisotropy?: number
   readonly #gl: WebGL2RenderingContext
   readonly #uniforms: Record<'camera' | 'cutoff' | 'shade' | 'sheet', WebGLUniformLocation>
   readonly #vertices: WebGLBuffer
@@ -72,6 +75,8 @@ export class Stage {
     })
     if (!gl) throw new Error('no WebGL')
     this.#gl = gl
+    this.most = gl.getParameter(gl.MAX_TEXTURE_SIZE)
+    this.#anisotropy = gl.getExtension('EXT_texture_filter_anisotropic')?.TEXTURE_MAX_ANISOTROPY_EXT
     const program = this.#build()
     const uniform = (name: string) => gl.getUniformLocation(program, name)!
     this.#uniforms = {
@@ -121,19 +126,18 @@ export class Stage {
   }
 
   /** Shows a picture, whose colours have been multiplied by how much can be seen. */
-  #show(which: number, picture: ImageBitmap) {
+  #show(which: number, picture: ImageBitmap, halves = HALVES) {
     const gl = this.#gl
     gl.deleteTexture(this.#pictures[which] ?? null)
     const texture = gl.createTexture()
     gl.activeTexture(gl.TEXTURE0 + which)
     gl.bindTexture(gl.TEXTURE_2D, texture)
-    gl.texStorage2D(gl.TEXTURE_2D, HALVES + 1, gl.RGBA8, picture.width, picture.height)
+    gl.texStorage2D(gl.TEXTURE_2D, halves + 1, gl.RGBA8, picture.width, picture.height)
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, picture)
     gl.generateMipmap(gl.TEXTURE_2D)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
     // An arm that points at the viewer is squeezed in one direction only.
-    const sharp = gl.getExtension('EXT_texture_filter_anisotropic')
-    if (sharp) gl.texParameteri(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 4)
+    if (this.#anisotropy !== undefined) gl.texParameteri(gl.TEXTURE_2D, this.#anisotropy, 4)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
     this.#pictures[which] = texture
@@ -143,12 +147,8 @@ export class Stage {
   /** The drawings, which may be so many times as large as usual. */
   showHost(picture: ImageBitmap, times = 1) {
     this.#size = [picture.width / times, picture.height / times]
-    this.#show(HOST, picture)
-  }
-
-  /** The largest picture that the graphics chip can hold, each way. */
-  get most(): number {
-    return this.#gl.getParameter(this.#gl.MAX_TEXTURE_SIZE)
+    // The small sheet already uses one of the safe halvings between tiles.
+    this.#show(HOST, picture, times < 1 ? HALVES - 1 : HALVES)
   }
 
   showProps(picture: ImageBitmap) {

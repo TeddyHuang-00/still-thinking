@@ -1,5 +1,6 @@
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity'
+  import { BROAD } from '../../cast/shots'
   import { engine } from '../../engine/client.svelte'
   import { text } from '../../text'
   import Icon from '../../ui/Icon.svelte'
@@ -14,7 +15,6 @@
   import { air } from './air.svelte'
   import Camera from './Camera.svelte'
   import Chat from './Chat.svelte'
-  import { BROAD } from './broad'
   import Theatre from './Theatre.svelte'
   import Ticker from './Ticker.svelte'
   import { zoom } from './zoom.svelte'

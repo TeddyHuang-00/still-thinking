@@ -1,7 +1,7 @@
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity'
   import { host } from '../../cast/host.svelte'
-  import type { Shot } from '../../cast/shots'
+  import { BROAD, type Shot } from '../../cast/shots'
   import { engine } from '../../engine/client.svelte'
   import { text } from '../../text'
   import { tale } from '../../text/tale'
@@ -15,7 +15,6 @@
   import Figure from '../hosted/Figure.svelte'
   import type { FrameProps } from '../types'
   import Bare from './Bare.svelte'
-  import { BROAD } from './gate'
   import Says from './Says.svelte'
   import Scenery from './Scenery.svelte'
   import { story } from './tale.svelte'

@@ -1,3 +1,6 @@
+/** Above this width the host gets a full column instead of a narrow strip. */
+export const BROAD = '(min-width: 72rem)'
+
 /** How much of a host can be seen: where the eyes are, and how far apart, in heights of the picture. */
 export interface Shot {
   level: number
