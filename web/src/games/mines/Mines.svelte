@@ -8,7 +8,7 @@
   import Choice from '../../ui/Choice.svelte'
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
-  import { shortcut, toolKeys } from '../../ui/keys'
+  import { shortcut } from '../../ui/keys'
   import { settle } from '../../ui/settle'
   import { firstUpgrade } from '../../ui/where.svelte'
   import Board, { type Tool } from './Board.svelte'
@@ -118,9 +118,9 @@
 
   function onkeydown(event: KeyboardEvent) {
     if (wanted) return
-    const key = shortcut(event)
-    if (key === 'n') ask()
-    else if (key === toolKeys.minesBlast) pick.toggle('blast')
+    const key = shortcut(event, 'mines')
+    if (key === 'new') ask()
+    else if (key === 'minesBlast') pick.toggle('blast')
   }
 </script>
 

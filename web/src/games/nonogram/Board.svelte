@@ -6,7 +6,7 @@
   import type { NonogramView } from '../../engine/protocol'
   import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
-  import { shortcut } from '../../ui/keys'
+  import { gridKey } from '../../ui/keys'
   import { Hold } from '../hold.svelte'
   import { above, beside, readFace, type Clue, type Face } from './squares'
 
@@ -150,25 +150,25 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    const key = shortcut(event)
+    const key = gridKey(event, 'nonogram')
     if (!key) return
     const cell = cellAt(event)
     if (cell === undefined) return
     const [y, x] = [row(cell), column(cell)]
     const targets: Record<string, number> = {
-      ArrowLeft: cell - (x > 0 ? 1 : 0),
-      ArrowRight: cell + (x < side - 1 ? 1 : 0),
-      ArrowUp: cell - (y > 0 ? side : 0),
-      ArrowDown: cell + (y < side - 1 ? side : 0),
-      Home: y * side,
-      End: y * side + side - 1,
+      left: cell - (x > 0 ? 1 : 0),
+      right: cell + (x < side - 1 ? 1 : 0),
+      up: cell - (y > 0 ? side : 0),
+      down: cell + (y < side - 1 ? side : 0),
+      home: y * side,
+      end: y * side + side - 1,
     }
-    const target = targets[event.key]
+    const target = targets[key]
     if (target !== undefined) {
       event.preventDefault()
       cursor = target
       grid.querySelector<HTMLElement>(`[data-cell="${target}"]`)?.focus()
-    } else if (key === 'x') {
+    } else if (key === 'cross') {
       move('cross', cell)
     }
   }

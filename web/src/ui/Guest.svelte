@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { untrack } from 'svelte'
+  import { onMount, untrack } from 'svelte'
+  import { on } from 'svelte/events'
   import { engine } from '../engine/client.svelte'
   import type { Guest } from '../engine/games'
   import { numberOf } from '../engine/number'
@@ -53,9 +54,10 @@
     met.add(game)
     learning = false
   }
+  onMount(() => on(window, 'rules', () => (learning = true)))
 </script>
 
-<svelte:window onkeydown={(event) => shortcut(event) === '?' && (learning = true)} />
+<svelte:window onkeydown={(event) => shortcut(event) === 'help' && (learning = true)} />
 
 {#snippet aside()}
   <Tip {game} />

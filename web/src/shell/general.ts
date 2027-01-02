@@ -528,8 +528,7 @@ export function general(shell: Shell): Command[] {
       also: ['howto', 'tutorial'],
       about: say.about.rules,
       known: () => game !== undefined,
-      // The desk of the game listens for this key.
-      run: () => void dispatchEvent(new KeyboardEvent('keydown', { key: '?' })),
+      run: () => void dispatchEvent(new Event('rules')),
     },
     {
       ...press('menu', ['settings', 'config']),

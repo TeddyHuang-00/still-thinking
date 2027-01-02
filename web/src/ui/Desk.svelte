@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { untrack } from 'svelte'
+  import { onMount, untrack } from 'svelte'
+  import { on } from 'svelte/events'
   import { engine } from '../engine/client.svelte'
   import { canBoost, games, makes, plugs } from '../engine/games'
   import type { GameId } from '../engine/protocol'
@@ -92,9 +93,10 @@
     met.add(game)
     learning = false
   }
+  onMount(() => on(window, 'rules', learn))
 </script>
 
-<svelte:window onkeydown={(event) => shortcut(event) === '?' && learn()} />
+<svelte:window onkeydown={(event) => shortcut(event) === 'help' && learn()} />
 
 {#snippet board()}
   {@render surface()}

@@ -229,8 +229,8 @@
   function onkeydown(event: KeyboardEvent) {
     listen(event)
     const key = shortcut(event)
-    if (key === 'm') sound.toggle()
-    const step = { '[': -1, ']': 1 }[key ?? '']
+    if (key === 'sound') sound.toggle()
+    const step = { previous: -1, next: 1 }[key ?? '']
     if (!step || phase.name !== 'playing' || pages.length === 0) return
     const at = pages.findIndex(({ id }) => id === page) + step
     turnTo(pages.at(at % pages.length)!.id)

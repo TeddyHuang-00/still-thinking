@@ -5,7 +5,7 @@
   import { appearance } from '../../themes/appearance.svelte'
   import Button from '../../ui/Button.svelte'
   import Guest from '../../ui/Guest.svelte'
-  import { shortcut, toolKeys } from '../../ui/keys'
+  import { shortcut } from '../../ui/keys'
   import Switch from '../../ui/Switch.svelte'
   import { from } from '../../ui/where.svelte'
   import Board from './Board.svelte'
@@ -40,9 +40,9 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    const key = shortcut(event)
-    if (key === 'n' && !view.turn) play('next')
-    if (key === toolKeys.reversiUndo && view.canUndo) play('undo')
+    const key = shortcut(event, 'reversi')
+    if (key === 'new' && !view.turn) play('next')
+    if (key === 'reversiUndo' && view.canUndo) play('undo')
   }
 </script>
 

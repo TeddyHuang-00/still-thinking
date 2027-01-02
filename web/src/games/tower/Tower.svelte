@@ -9,7 +9,7 @@
   import Button from '../../ui/Button.svelte'
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
-  import { shortcut, toolKeys } from '../../ui/keys'
+  import { shortcut } from '../../ui/keys'
   import { arrive } from '../../ui/motion'
   import Board from './Board.svelte'
   import Lesson from './Lesson.svelte'
@@ -88,12 +88,12 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    const key = shortcut(event)
+    const key = shortcut(event, 'tower')
     if (asking) return
     const at = Number(key) - 1
     if (at >= 0 && at < board.pegs.length) peg(at)
-    else if (key === 'n') ask()
-    else if (key === toolKeys.towerUndo && canUndo && board.canUndo) undo()
+    else if (key === 'new') ask()
+    else if (key === 'towerUndo' && canUndo && board.canUndo) undo()
     else if (key === 'escape') lifted = undefined
   }
 </script>

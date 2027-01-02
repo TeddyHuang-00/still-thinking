@@ -1,46 +1,39 @@
 import { engine } from '../engine/client.svelte'
-import { canBoost, type Play } from '../engine/games'
-import type { Direction, Upgrade } from '../engine/protocol'
+import type { Play } from '../engine/games'
+import type { Upgrade } from '../engine/protocol'
 import { text } from '../text'
 import { later } from '../text/later'
-import { gameOf } from './shop'
+import {
+  assigned,
+  byId,
+  decode,
+  groups,
+  groupSlots,
+  label,
+  lookup,
+  usedOn,
+  type Group,
+  type Layout,
+  type Pairs,
+} from './bindings'
 
-/** Keys that steer, in the lower case that `shortcut` returns. */
-export const directions: Record<string, Direction> = {
-  arrowleft: 'left',
-  arrowright: 'right',
-  arrowup: 'up',
-  arrowdown: 'down',
-  a: 'left',
-  d: 'right',
-  w: 'up',
-  s: 'down',
+let previous: Pairs | undefined
+let layout: Layout = new Map()
+
+/** The worker sends a fresh array only when a setting changes. */
+export function currentBindings() {
+  const pairs = engine.controls?.bindings
+  if (previous !== pairs) {
+    previous = pairs
+    layout = decode(pairs ?? [])
+  }
+  return layout
 }
 
-/** One binding per tool. The handlers and the labels both use these. */
-export const toolKeys = {
-  minesBlast: 'b',
-  mergeUndo: 'u',
-  mergeHammer: 'h',
-  towerUndo: 'u',
-  surge: 'c',
-  sudokuMarks: 'x',
-  sudokuStamp: 's',
-  pipesTurn: 'q',
-  pipesRubber: 'r',
-  nonogramRoller: 'r',
-  arrowsForce: 'r',
-  passwordFill: 'f',
-  reversiUndo: 'u',
-  lifeMemory: 'l',
-} as const satisfies Partial<Record<Upgrade, string>>
-
-const usedOn = (game: Play, tool: Upgrade) =>
-  tool === 'surge' ? canBoost(game) : gameOf(tool) === game
-
 export function keyOf(game: Play, tool: Upgrade) {
-  if (!usedOn(game, tool) || !(tool in toolKeys)) return
-  return toolKeys[tool as keyof typeof toolKeys].toUpperCase()
+  const slot = byId(tool)
+  if (!slot || !usedOn(game, tool)) return
+  return label(assigned(currentBindings(), slot)) || undefined
 }
 
 /** The tools for a game that the player has now. */
@@ -51,20 +44,44 @@ export const toolsOf = (game: Play): Upgrade[] =>
     .filter((upgrade) => text.shop.upgrades[upgrade].tip)
 
 /** A board may still have three pegs even if the next one will have four. */
-function digits(game: Play): string {
-  const range = (n: number) => (n > 1 ? `1–${n}` : '1')
+export function digits(game: Play): number {
   switch (game) {
     case 'tower':
-      return engine.tower!.board.pegs.map((_, i) => i + 1).join(' ')
+      return engine.tower!.board.pegs.length
     case 'sudoku':
-      return range(engine.sudoku!.side)
+      return engine.sudoku!.side
     case 'password':
-      return range(engine.password!.choices.length)
+      return engine.password!.choices.length
     case 'life':
-      return range(engine.life!.games.length)
+      return engine.life!.games.length
     default:
       throw new Error(`No digit shortcuts for ${game}`)
   }
+}
+
+/** Use the translated key names whenever the usual controls still apply. */
+export function presses(game: Play, group: Group, usual: string, map: Layout) {
+  const slots = groupSlots(game, group)
+  if (group === 'digits') {
+    const count = digits(game)
+    const used = slots.slice(0, count)
+    if (game !== 'tower' && count > 1 && used.every((s) => !map.has(s.id))) return `1–${count}`
+    return used.map((s) => label(assigned(map, s)) || '–').join(' ')
+  }
+  if (slots.every((s) => !map.has(s.id))) return usual
+  if (group === 'move' || group === 'steer' || group === 'across') {
+    const size = group === 'across' ? 2 : 4
+    const sets: string[] = []
+    for (let i = 0; i < slots.length; i += size) {
+      const keys = slots.slice(i, i + size).map((s) => label(assigned(map, s)))
+      if (keys.some(Boolean)) sets.push(keys.map((k) => k || '–').join(''))
+    }
+    return sets.join(' / ')
+  }
+  return slots
+    .map((s) => label(assigned(map, s)))
+    .filter(Boolean)
+    .join(' / ')
 }
 
 /** Endless games award wins without stopping the board. */
@@ -77,10 +94,11 @@ function goal(game: Play) {
 /** How a game is played, including the controls of the board that's open. */
 export function howTo(game: Play) {
   const lesson = game === 'mines' ? text.howTo.mines : later.howTo[game]
-  const keys = lesson.keys.map(([key, does]): [string, string] => [
-    key === 'digits' ? digits(game) : key,
-    does,
-  ])
+  const map = currentBindings()
+  const keys = lesson.keys.flatMap(([key, does], i): [string, string][] => {
+    const shown = presses(game, groups[game][i]!, key, map)
+    return shown ? [[shown, does]] : []
+  })
   const [first, second, last] = lesson.cards
   const cards = [first, second, typeof last === 'string' ? last : last(goal(game))]
   return { ...lesson, cards, keys }
@@ -108,16 +126,36 @@ export function keyName({ key, code }: KeyboardEvent) {
   return key.toLowerCase()
 }
 
-/**
- * The key of a shortcut, in lower case. Nothing if the player is typing, reads
- * a dialog, or means a shortcut of the browser.
- */
-export function shortcut(event: KeyboardEvent): string | undefined {
+/** Ignore the keyboard while someone is typing or a dialog is open. */
+export function keystroke(event: KeyboardEvent) {
   if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
-  const typing = (event.target as Element).closest?.('input[type="text"], textarea')
-  if (typing || document.querySelector('dialog[open]')) return
-  const key = keyName(event)
+  const target = event.target as HTMLElement
+  if (
+    target.isContentEditable ||
+    target.closest?.('textarea,select,input:not([type="radio"],[type="checkbox"])')
+  )
+    return
+  if (document.querySelector('dialog[open]')) return
+  return keyName(event)
+}
+
+/** An action of the current board, or one that works everywhere. */
+export function shortcut(event: KeyboardEvent, game?: Play) {
+  const key = keystroke(event)
+  if (!key || key === 'escape' || key === 'home' || key === 'end') return key
+  const action = lookup(currentBindings(), key, game)
   // A held key must not replace several boards or pay for another run.
-  if (event.repeat && key === 'n') return
-  return key
+  if (event.repeat && action === 'new') return
+  return action
+}
+
+/** Focused squares are real buttons. A custom action should click them once. */
+export function gridKey(event: KeyboardEvent, game: Play) {
+  const action = shortcut(event, game)
+  if (!action && event.key === ' ' && keystroke(event)) return ' '
+  if (action === 'play' && event.key !== 'Enter' && event.target instanceof HTMLButtonElement) {
+    event.preventDefault()
+    if (!event.repeat) event.target.click()
+  }
+  return action
 }

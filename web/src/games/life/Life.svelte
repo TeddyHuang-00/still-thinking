@@ -8,7 +8,7 @@
   import Guest from '../../ui/Guest.svelte'
   import Icon from '../../ui/Icon.svelte'
   import { pageIcons } from '../../ui/icons'
-  import { shortcut, toolKeys } from '../../ui/keys'
+  import { shortcut } from '../../ui/keys'
   import Switch from '../../ui/Switch.svelte'
   import { from } from '../../ui/where.svelte'
   import Crew from './Crew.svelte'
@@ -50,11 +50,11 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    const key = shortcut(event)
+    const key = shortcut(event, 'life')
     const game = view.games[Number(key) - 1]
     if (game) wish = game
-    else if (key === 's') go()
-    else if (key === toolKeys.lifeMemory && view.canRepeat) play('again')
+    else if (key === 'run') go()
+    else if (key === 'lifeMemory' && view.canRepeat) play('again')
   }
 </script>
 

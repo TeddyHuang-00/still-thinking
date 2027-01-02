@@ -4,7 +4,8 @@
   import type { ArrowsView, ArrowView } from '../../engine/protocol'
   import { times } from '../../text/format'
   import { later } from '../../text/later'
-  import { directions } from '../../ui/keys'
+  import { isDirection } from '../../ui/bindings'
+  import { gridKey } from '../../ui/keys'
   import Arrow from './Arrow.svelte'
   import { closest, nextTo, obstacle, toEdge, wayOf } from './way'
 
@@ -132,12 +133,12 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (event.ctrlKey || event.metaKey || event.altKey) return
-    const direction = event.key.startsWith('Arrow') && directions[event.key.toLowerCase()]
-    if (direction) {
+    const key = gridKey(event, 'arrows')
+    if (!key) return
+    if (isDirection(key)) {
       event.preventDefault()
-      focus(nextTo(arrowAt(event) ?? current, direction, view))
-    } else if (event.key === 'Enter' || event.key === ' ') {
+      focus(nextTo(arrowAt(event) ?? current, key, view))
+    } else if (key === 'play' || key === ' ') {
       event.preventDefault()
       launch(arrowAt(event) ?? current)
     }

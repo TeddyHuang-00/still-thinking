@@ -8,7 +8,8 @@
   import Choice from '../../ui/Choice.svelte'
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
-  import { directions, shortcut, toolKeys } from '../../ui/keys'
+  import { isDirection } from '../../ui/bindings'
+  import { shortcut } from '../../ui/keys'
   import { arrive } from '../../ui/motion'
   import { from } from '../../ui/where.svelte'
   import Board from './Board.svelte'
@@ -73,14 +74,14 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    const key = shortcut(event)
+    const key = shortcut(event, 'merge')
     if (!key || asking) return
-    if (directions[key]) {
+    if (isDirection(key)) {
       event.preventDefault()
-      slide(directions[key])
-    } else if (key === 'n') ask()
-    else if (key === toolKeys.mergeUndo && board.undos > 0) play('undo')
-    else if (key === toolKeys.mergeHammer) toggleHammer()
+      slide(key)
+    } else if (key === 'new') ask()
+    else if (key === 'mergeUndo' && board.undos > 0) play('undo')
+    else if (key === 'mergeHammer') toggleHammer()
     else if (key === 'escape') armedOn = undefined
   }
 </script>

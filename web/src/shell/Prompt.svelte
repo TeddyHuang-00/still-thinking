@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { shellWords as say } from '../text/shell'
-  import { keyName, shortcut } from '../ui/keys'
+  import { keyName, keystroke } from '../ui/keys'
   import { shell } from './shell.svelte'
 
   interface Props {
@@ -63,7 +63,7 @@
 
   /** Two keys that no game uses lead here. */
   function find(event: KeyboardEvent) {
-    const key = shortcut(event)
+    const key = keystroke(event)
     if (key !== '/' && key !== '`') return
     event.preventDefault()
     focus()

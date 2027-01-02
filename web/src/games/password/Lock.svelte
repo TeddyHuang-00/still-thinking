@@ -146,22 +146,26 @@
     (target as Element).closest('button:not([aria-current])') !== null
 
   function onkeydown(event: KeyboardEvent) {
-    const key = shortcut(event)
+    const key = shortcut(event, 'password')
     if (!key) return
-    if (key === 'n' && view.prize) onplay('next')
+    if (key === 'new' && view.prize) onplay('next')
     if (settled) return
-    const step = { arrowleft: -1, arrowright: 1 }[key]
+    const step = { left: -1, right: 1 }[key]
     const game = view.choices[Number(key) - 1]
     if (step) {
       const to = (chosen + step + size) % size
       picked = to === view.sticky ? (to + step + size) % size : to
     } else if (game) put(chosen, game)
-    else if (key === 'backspace' || key === 'delete') {
+    else if (key === 'remove') {
       const before = chosen - 1 === view.sticky ? chosen - 2 : chosen - 1
       const at = slots[chosen] || before < 0 ? chosen : before
       put(at, null)
       picked = at
-    } else if (key === 'enter' && slots.every(Boolean) && !isBusy(event)) {
+    } else if (
+      key === 'play' &&
+      slots.every(Boolean) &&
+      (event.key !== 'Enter' || !isBusy(event))
+    ) {
       onplay('try')
     } else return
     event.preventDefault()

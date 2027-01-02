@@ -57,6 +57,7 @@ class EngineClient {
   build = $derived(this.view?.build)
   power = $derived(this.view?.power)
   queue = $derived(this.view?.queue)
+  controls = $derived(this.view?.controls)
   feats = $derived(this.view?.feats)
   /** Whether there is anything to spend or to risk yet. */
   hasStarted = $derived.by(() => {

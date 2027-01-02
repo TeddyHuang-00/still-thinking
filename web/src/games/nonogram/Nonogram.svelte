@@ -10,7 +10,7 @@
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
   import Gallery from '../../ui/Gallery.svelte'
-  import { shortcut, toolKeys } from '../../ui/keys'
+  import { shortcut } from '../../ui/keys'
   import Board, { type Tool } from './Board.svelte'
   import { selection } from '../selection.svelte'
   import Lesson from './Lesson.svelte'
@@ -102,9 +102,9 @@
 
   function onkeydown(event: KeyboardEvent) {
     if (wanted) return
-    const key = shortcut(event)
-    if (key === 'n') ask()
-    else if (key === toolKeys.nonogramRoller) pick.toggle('roller')
+    const key = shortcut(event, 'nonogram')
+    if (key === 'new') ask()
+    else if (key === 'nonogramRoller') pick.toggle('roller')
   }
 </script>
 

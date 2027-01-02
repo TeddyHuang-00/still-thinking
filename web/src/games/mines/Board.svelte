@@ -3,7 +3,7 @@
   import type { MinesView } from '../../engine/protocol'
   import { text } from '../../text'
   import { appearance } from '../../themes/appearance.svelte'
-  import { shortcut } from '../../ui/keys'
+  import { gridKey } from '../../ui/keys'
   import { fitTo } from '../../ui/resize'
   import { Hold } from '../hold.svelte'
   import { GLITTER, readCell, type Cell } from './cell'
@@ -152,24 +152,24 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    const key = shortcut(event)
+    const key = gridKey(event, 'mines')
     if (!key) return
     const [row, column] = place(current)
     const targets: Record<string, number | false> = {
-      ArrowLeft: (wraps || column > 0) && at(row, (column + columns - 1) % columns),
-      ArrowRight: (wraps || column < columns - 1) && at(row, (column + 1) % columns),
-      ArrowUp: (wraps || row > 0) && at((row + height - 1) % height, column),
-      ArrowDown: (wraps || row < height - 1) && at((row + 1) % height, column),
-      Home: at(row, 0),
-      End: at(row, columns - 1),
+      left: (wraps || column > 0) && at(row, (column + columns - 1) % columns),
+      right: (wraps || column < columns - 1) && at(row, (column + 1) % columns),
+      up: (wraps || row > 0) && at((row + height - 1) % height, column),
+      down: (wraps || row < height - 1) && at((row + 1) % height, column),
+      home: at(row, 0),
+      end: at(row, columns - 1),
     }
-    const target = targets[event.key]
+    const target = targets[key]
     if (target !== undefined) {
       event.preventDefault()
       if (target === false) return
       cursor = target
       grid.querySelector<HTMLElement>(`[data-cell="${target}"]`)?.focus()
-    } else if (key === 'f') {
+    } else if (key === 'flag') {
       move('flag', current)
     }
   }

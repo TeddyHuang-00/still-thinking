@@ -3,7 +3,7 @@
   import type { PipesView } from '../../engine/protocol'
   import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
-  import { shortcut, toolKeys } from '../../ui/keys'
+  import { gridKey } from '../../ui/keys'
   import { Hold } from '../hold.svelte'
   import { between, met, sides, type Ends } from './turns'
 
@@ -135,23 +135,23 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    const key = shortcut(event)
+    const key = gridKey(event, 'pipes')
     if (!key) return
     const [y, x] = [row(current), column(current)]
     const targets: Record<string, number> = {
-      ArrowLeft: x > 0 ? current - 1 : wraps ? current + width - 1 : current,
-      ArrowRight: x < width - 1 ? current + 1 : wraps ? current - width + 1 : current,
-      ArrowUp: current - (y > 0 ? width : 0),
-      ArrowDown: current + (y < view.height - 1 ? width : 0),
-      Home: y * width,
-      End: y * width + width - 1,
+      left: x > 0 ? current - 1 : wraps ? current + width - 1 : current,
+      right: x < width - 1 ? current + 1 : wraps ? current - width + 1 : current,
+      up: current - (y > 0 ? width : 0),
+      down: current + (y < view.height - 1 ? width : 0),
+      home: y * width,
+      end: y * width + width - 1,
     }
-    const target = targets[event.key]
+    const target = targets[key]
     if (target !== undefined) {
       event.preventDefault()
       cursor = target
       grid.querySelector<HTMLElement>(`[data-cell="${target}"]`)?.focus()
-    } else if (key === toolKeys.pipesTurn && view.bothWays) {
+    } else if (key === 'pipesTurn' && view.bothWays) {
       move(current, 'left')
     }
   }

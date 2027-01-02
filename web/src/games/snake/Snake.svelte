@@ -10,7 +10,8 @@
   import Choice from '../../ui/Choice.svelte'
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
-  import { directions, shortcut } from '../../ui/keys'
+  import { isDirection } from '../../ui/bindings'
+  import { shortcut } from '../../ui/keys'
   import Board from './Board.svelte'
   import Lesson from './Lesson.svelte'
 
@@ -89,20 +90,19 @@
   let choosing = $state(false)
 
   function onkeydown(event: KeyboardEvent) {
-    const key = shortcut(event)
+    const key = shortcut(event, 'snake')
     const on = event.target as Element
     if (!key || choosing || asking) return
-    const direction = directions[key]
-    if (direction) {
+    if (isDirection(key)) {
       event.preventDefault()
       // From here on, the space bar is for pausing and not for a clicked button.
       if (on instanceof HTMLElement) on.blur()
       // Holding a key down is a way to move, but only at your own pace.
-      if (!event.repeat || board.speed === 'own') turn(direction)
-    } else if (key === ' ' && !on.matches('button')) {
+      if (!event.repeat || board.speed === 'own') turn(key)
+    } else if (key === 'pause' && (event.key !== ' ' || !on.matches('button'))) {
       event.preventDefault()
       rest()
-    } else if (key === 'n') ask()
+    } else if (key === 'new') ask()
   }
 
   onMount(() => {

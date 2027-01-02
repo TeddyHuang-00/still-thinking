@@ -4,7 +4,7 @@
   import { later } from '../../text/later'
   import Button from '../../ui/Button.svelte'
   import Guest from '../../ui/Guest.svelte'
-  import { shortcut, toolKeys } from '../../ui/keys'
+  import { shortcut } from '../../ui/keys'
   import Switch from '../../ui/Switch.svelte'
   import { from } from '../../ui/where.svelte'
   import Lesson from './Lesson.svelte'
@@ -36,7 +36,7 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (shortcut(event) === toolKeys.passwordFill && view.canFill) play('fill')
+    if (shortcut(event, 'password') === 'passwordFill' && view.canFill) play('fill')
   }
 </script>
 

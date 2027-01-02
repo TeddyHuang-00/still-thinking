@@ -6,7 +6,7 @@
   import Drain from './Drain.svelte'
   import Icon from './Icon.svelte'
   import { icons } from './icons'
-  import { shortcut, toolKeys } from './keys'
+  import { shortcut } from './keys'
   import { arrive } from './motion'
 
   interface Props {
@@ -32,7 +32,7 @@
 
 <svelte:window
   onkeydown={(event) =>
-    !event.repeat && shortcut(event) === toolKeys.surge && start(surge.choices[0])}
+    !event.repeat && shortcut(event, game) === 'surge' && start(surge.choices[0])}
 />
 
 <div class="surge" role="group" aria-labelledby={id} in:arrive={{ from: 1 }}>

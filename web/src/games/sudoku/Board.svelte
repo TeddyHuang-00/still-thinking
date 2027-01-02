@@ -5,6 +5,7 @@
   import { prefersReducedMotion } from 'svelte/motion'
   import type { SudokuView } from '../../engine/protocol'
   import { later } from '../../text/later'
+  import { gridKey } from '../../ui/keys'
   import { appearance } from '../../themes/appearance.svelte'
   import { digitsIn, finished, units } from './units'
 
@@ -100,17 +101,18 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (event.ctrlKey || event.metaKey || event.altKey) return
+    const key = gridKey(event, 'sudoku')
+    if (!key) return
     const [y, x] = [row(chosen), column(chosen)]
     const targets: Record<string, number> = {
-      ArrowLeft: chosen - (x > 0 ? 1 : 0),
-      ArrowRight: chosen + (x < side - 1 ? 1 : 0),
-      ArrowUp: chosen - (y > 0 ? side : 0),
-      ArrowDown: chosen + (y < side - 1 ? side : 0),
-      Home: y * side,
-      End: y * side + side - 1,
+      left: chosen - (x > 0 ? 1 : 0),
+      right: chosen + (x < side - 1 ? 1 : 0),
+      up: chosen - (y > 0 ? side : 0),
+      down: chosen + (y < side - 1 ? side : 0),
+      home: y * side,
+      end: y * side + side - 1,
     }
-    const target = targets[event.key]
+    const target = targets[key]
     if (target === undefined) return
     event.preventDefault()
     choose(target)

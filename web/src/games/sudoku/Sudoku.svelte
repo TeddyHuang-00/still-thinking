@@ -9,7 +9,7 @@
   import Choice from '../../ui/Choice.svelte'
   import Confirm from '../../ui/Confirm.svelte'
   import Desk from '../../ui/Desk.svelte'
-  import { shortcut, toolKeys } from '../../ui/keys'
+  import { shortcut } from '../../ui/keys'
   import Research from '../../ui/Research.svelte'
   import Board from './Board.svelte'
   import { selection } from '../selection.svelte'
@@ -138,12 +138,12 @@
 
   function onkeydown(event: KeyboardEvent) {
     if (wanted) return
-    const key = shortcut(event)
+    const key = shortcut(event, 'sudoku')
     if (!key) return
     if (/^[1-9]$/.test(key)) press(Number(key))
-    else if (key === 'n') ask()
-    else if (key === toolKeys.sudokuMarks && view.marks) pick.toggle('cross')
-    else if (key === toolKeys.sudokuStamp) pick.toggle('stamp')
+    else if (key === 'new') ask()
+    else if (key === 'sudokuMarks' && view.marks) pick.toggle('cross')
+    else if (key === 'sudokuStamp') pick.toggle('stamp')
   }
 </script>
 

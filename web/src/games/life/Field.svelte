@@ -2,6 +2,7 @@
   import type { GameId, LifeView } from '../../engine/protocol'
   import { text } from '../../text'
   import { later } from '../../text/later'
+  import { gridKey } from '../../ui/keys'
   import Icon from '../../ui/Icon.svelte'
   import { pageIcons } from '../../ui/icons'
 
@@ -57,8 +58,9 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (event.ctrlKey || event.metaKey || event.altKey) return
-    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -width, ArrowDown: width }[event.key]
+    const key = gridKey(event, 'life')
+    if (!key) return
+    const step = { left: -1, right: 1, up: -width, down: width }[key]
     if (!step) return
     event.preventDefault()
     if (!isInside(current + step)) return

@@ -3,6 +3,7 @@
   import type { ReversiView } from '../../engine/protocol'
   import { text } from '../../text'
   import { later } from '../../text/later'
+  import { gridKey } from '../../ui/keys'
 
   interface Props {
     view: ReversiView
@@ -75,17 +76,18 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (event.ctrlKey || event.metaKey || event.altKey) return
+    const key = gridKey(event, 'reversi')
+    if (!key) return
     const [row, column] = [Math.floor(current / width), current % width]
     const targets: Record<string, number | false> = {
-      ArrowLeft: column > 0 && current - 1,
-      ArrowRight: column < width - 1 && current + 1,
-      ArrowUp: row > 0 && current - width,
-      ArrowDown: row < width - 1 && current + width,
-      Home: row * width,
-      End: row * width + width - 1,
+      left: column > 0 && current - 1,
+      right: column < width - 1 && current + 1,
+      up: row > 0 && current - width,
+      down: row < width - 1 && current + width,
+      home: row * width,
+      end: row * width + width - 1,
     }
-    const target = targets[event.key]
+    const target = targets[key]
     if (target === undefined) return
     event.preventDefault()
     if (target === false) return
