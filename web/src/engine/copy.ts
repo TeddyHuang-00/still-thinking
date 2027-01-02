@@ -56,7 +56,9 @@ export class Copy {
   link = (handle: FileSystemFileHandle) =>
     this.#after(async () => {
       const known = this.#handle && (await this.#handle.isSameEntry(handle))
-      if (!known) this.#written = []
+      // Two different files may contain the very same save. A reload during
+      // the comparison must not carry permission from one to the other.
+      if (!known && (this.#handle || this.#written.length)) await this.#forget(true)
       this.#other = undefined
       this.#handle = handle
       const problem = await this.#meet().catch((): 'unusable' => 'unusable')

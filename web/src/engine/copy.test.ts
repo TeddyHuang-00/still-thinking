@@ -145,6 +145,22 @@ test('a file that holds something else is never touched', async () => {
   }
 })
 
+test('another file with the old contents still needs its own choice after a reload', async () => {
+  const old = new File()
+  const copy = browser()
+  await copy.link(handle(old))
+  const backup = new File(old.text)
+  old.text = 'a shopping list'
+  here = game(7)
+  await copy.refresh()
+  expect(last()).toMatchObject({ is: 'lost' })
+  await copy.link(handle(backup))
+  expect(last()).toMatchObject({ is: 'differs' })
+  await browser().open()
+  expect(await unpack(backup.text)).toBe(game(5))
+  expect(last()).toMatchObject({ is: 'differs', here: { moves: 7 }, there: { moves: 5 } })
+})
+
 test('without its file the game goes on, and finds it again later', async () => {
   const file = new File()
   const copy = browser()
