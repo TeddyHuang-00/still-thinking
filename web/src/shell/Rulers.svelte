@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte'
   import { tick } from 'svelte'
   import { engine } from '../engine/client.svelte'
-  import type { Play } from '../engine/games'
+  import { isGame, type Play } from '../engine/games'
   import { column } from './cells'
 
   /** Writes beside a board how its columns and rows are called. */
@@ -90,8 +90,11 @@
         }))
   }
 
+  // Guests place their own labels and stamps inside the board.
+  const align = $derived(isGame(game) ? measure : undefined)
   $effect(() => {
-    const watcher = new ResizeObserver(measure)
+    if (!align) return
+    const watcher = new ResizeObserver(align)
     watcher.observe(around!)
     const inner = grid()
     if (inner) watcher.observe(inner)
@@ -109,7 +112,7 @@
   style:--board-start="{start}px"
   style:--board-width={across > 0 ? `${across}px` : undefined}
   bind:this={around}
-  onscrollcapture={measure}
+  onscrollcapture={align}
 >
   {#if board}
     <div aria-hidden="true">

@@ -395,9 +395,10 @@
 }
 
 @media (min-width: 72rem) {
+  /* Reversi has its own margin labels and a score centred under its grid. */
   :root[data-theme='editor']
     .surface
-    :is([role='grid']:not(.wraps), .grid:not(.wraps), .board, .court, .tower) {
+    :is([role='grid']:not(.wraps), .grid:not(.wraps), .board, .court, .tower):not(.reversi *) {
     margin-inline: 0;
   }
 }

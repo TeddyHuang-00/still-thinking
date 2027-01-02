@@ -10,6 +10,7 @@ import {
   pass,
   passUntil,
   reload,
+  still,
   test,
   upgrade,
 } from './helpers'
@@ -175,6 +176,23 @@ test('a win brings home every disc on the board', async ({ page }) => {
   await expect(page.locator('[data-cell]')).toHaveCount(36)
   // Who goes first changes from board to board.
   await expect(status(page)).toHaveText('Version 1 is still thinking')
+})
+
+test('the Editor centres a Reversi win on its own board', async ({ page }) => {
+  await openBoard(page, LAST, {}, {}, '/?theme=editor')
+  await cell(page, 35).click()
+  await expect(status(page)).toHaveText('30 to 6. You win!')
+  const centre = (selector: string) =>
+    page.locator(selector).evaluate((element) => {
+      const { left, width } = element.getBoundingClientRect()
+      return left + width / 2
+    })
+  await expect(page.locator('.reversi .stamp')).toBeVisible()
+  for (const width of [1800, 1220, 390]) {
+    await page.setViewportSize({ width, height: 1000 })
+    await still(page)
+    expect(await centre('.reversi .stamp')).toBeCloseTo(await centre('.reversi .grid'), 0)
+  }
 })
 
 test('who can’t move is left out', async ({ page }) => {

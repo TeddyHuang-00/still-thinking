@@ -442,7 +442,7 @@
     }
 
     /* In the middle of the board, which isn't in the middle here. */
-    .surface :global(:is(.stamp, .gain)) {
+    .surface :global(.rulers > :is(.stamp, .gain)) {
       right: auto;
       left: var(--board-start);
       width: var(--board-width, 100%);
