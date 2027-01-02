@@ -34,9 +34,6 @@
     return view.passed ? words.passed(version - 1) : words.yours
   })
 
-  /** Whoever only watches needs no advice. */
-  const hint = $derived(view.alone && joined !== view.played ? null : view.hint)
-
   function play(move: ReversiMove) {
     engine.act({ reversi: move })
   }
@@ -59,7 +56,7 @@
   {#snippet surface()}
     <div class="all reversi">
       <div class="board">
-        <Board {view} {hint} onput={put} />
+        <Board {view} onput={put} />
         {#if !view.turn}
           <div class="stamp"><Stamp text={words.stamps[end]} /></div>
         {/if}

@@ -13,6 +13,7 @@ import {
   upgrade,
 } from './helpers'
 
+const suggestion = (page: Page) => page.getByRole('gridcell', { name: /, as this version would$/ })
 const status = (page: Page) => page.getByRole('status').first()
 const opponent = (page: Page) => page.getByRole('region', { name: 'Opponent' })
 const score = (page: Page) => page.getByRole('img', { name: /disc is yours|discs are yours/ })
@@ -140,7 +141,17 @@ for (const theme of ['book', 'crt', 'research']) {
     await cell(page, 13).click()
     await check('you', theirs, yours)
     await pass(page, 2)
-    await expect(page.getByRole('gridcell', { name: /, as this version would$/ })).toHaveCount(1)
+    await expect(suggestion(page)).toHaveCount(1)
+    await expect(suggestion(page)).toBeEnabled()
+    const ring = await suggestion(page).evaluate((cell) => {
+      const marker = getComputedStyle(cell, '::before')
+      return {
+        wide: parseFloat(marker.width) > cell.clientWidth / 2,
+        visible: parseFloat(marker.opacity) > 0 && marker.content !== 'none',
+        dashed: marker.borderStyle === 'dashed' || marker.maskImage !== 'none',
+      }
+    })
+    expect(ring).toEqual({ wide: true, visible: true, dashed: true })
     await check('them', yours, theirs)
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await expect(page.locator('.disc.them.turned')).toHaveCSS('animation-name', 'none')
@@ -219,7 +230,7 @@ test('a move is taken back together with the answer', async ({ page }) => {
 
 test('a second opinion is about a move that is possible', async ({ page }) => {
   await openBoard(page)
-  const hinted = page.getByRole('gridcell', { name: /, as this version would$/ })
+  const hinted = suggestion(page)
   await expect(hinted).toHaveCount(0)
   await upgrade(page, 'reversiHint').click()
   await pass(page, 1)
@@ -227,6 +238,30 @@ test('a second opinion is about a move that is possible', async ({ page }) => {
   await expect(hinted).toHaveAccessibleName(/turns over/)
   await hinted.click()
   await expect(hinted).toHaveCount(0)
+})
+
+test('Autoplay keeps the suggestion on the board, even when returning to the game', async ({
+  page,
+}) => {
+  await openBoard(page, START, { wait: 6 }, { reversiHint: 1, reversiHelper: 1 })
+  await pass(page, 1)
+  const hint = suggestion(page)
+  await expect(hint).toBeEnabled()
+  const initial = (await hint.getAttribute('data-cell'))!
+  const autoplay = page.getByRole('switch', { name: 'Version 2 plays' })
+  await autoplay.click()
+  await expect(autoplay).toBeChecked()
+  await expect(hint).toHaveAttribute('data-cell', initial)
+  await go(page, 'Minesweeper')
+  await go(page, 'Reversi')
+  await expect(hint).toHaveAttribute('data-cell', initial)
+  await pass(page, 5.2)
+  await expect(cell(page, Number(initial))).toHaveAccessibleName(/your disc$/)
+  await expect(hint).toHaveCount(0)
+  await pass(page, 1)
+  await expect(hint).toBeEnabled()
+  await hint.click()
+  await expect(hint).toHaveCount(0)
 })
 
 test('nobody else moves the player’s discs before that is paid for', async ({ page }) => {

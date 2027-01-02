@@ -6,12 +6,10 @@
 
   interface Props {
     view: ReversiView
-    /** The square that somebody else would take. */
-    hint: number | null
     onput: (cell: number) => void
   }
 
-  let { view, hint, onput }: Props = $props()
+  let { view, onput }: Props = $props()
 
   /** Milliseconds until discs one square further away turn over too. */
   const WAVE = 55
@@ -52,7 +50,7 @@
     const disc = view.discs[cell]
     const move = turns.get(cell)
     const what = disc ? words[disc] : move ? words.turns(move.length) : words.empty
-    const more = cell === hint ? words.hinted(what) : what
+    const more = cell === view.hint ? words.hinted(what) : what
     return text.mines.square(Math.floor(cell / width) + 1, (cell % width) + 1, more)
   }
 
@@ -118,7 +116,7 @@
           <button
             type="button"
             role="gridcell"
-            class={{ free: turns.has(cell), hinted: cell === hint }}
+            class={{ free: turns.has(cell), hinted: cell === view.hint }}
             data-cell={cell}
             tabindex={cell === current ? 0 : -1}
             aria-label={describe(cell)}

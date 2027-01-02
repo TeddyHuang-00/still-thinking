@@ -277,7 +277,10 @@ impl Desk {
             }
             Side::Them => tools.edition - 1,
         };
-        let cell = Style::of(edition).choose(board, rng)?;
+        // Keep the marked square even if another move is just as good.
+        let cell = self
+            .hint
+            .or_else(|| Style::of(edition).choose(board, rng))?;
         board.put(cell);
         self.settle(THINK)
     }
@@ -464,6 +467,24 @@ mod tests {
                 won(&away)
             );
         }
+    }
+
+    #[test]
+    fn autoplay_plays_the_suggested_move_even_when_the_options_are_tied() {
+        let tools = Tools {
+            hint: true,
+            ..tools(2)
+        };
+        let (mut desk, mut rng) = (desk(), Rng::new(3));
+        desk.pass(THINK / 2.0, tools, &mut rng);
+        let suggestion = desk.view(tools, Stock::default()).unwrap().hint.unwrap();
+        let after_choice = rng.clone();
+
+        desk.pass(THINK / 2.0, tools, &mut rng);
+        let reply = desk.view(tools, Stock::default()).unwrap();
+        assert_eq!(reply.latest, Some(suggestion));
+        assert_eq!(reply.hint, None);
+        assert_eq!(rng, after_choice);
     }
 
     #[test]
