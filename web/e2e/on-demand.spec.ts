@@ -1,5 +1,5 @@
-import { expect } from '@playwright/test'
-import { busyGame, calm, cell, go, loadSave, open, test } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { busyGame, calm, cell, go, loadSave, open, still, test } from './helpers'
 
 for (const connection of [{ saveData: true }, { effectiveType: '2g' }]) {
   test(`only the visible game downloads on a limited connection, ${Object.keys(connection)[0]}`, async ({
@@ -26,21 +26,58 @@ for (const connection of [{ saveData: true }, { effectiveType: '2g' }]) {
   })
 }
 
+const artwork = /\/assets\/artist\.svelte-[^/]+\.js$/
+
+async function holdArtwork(page: Page) {
+  let finish = () => {}
+  const held = new Promise<void>((resolve) => (finish = resolve))
+  await page.route(artwork, async (route) => {
+    await held
+    await route.fallback()
+  })
+  return { finish, asked: page.waitForRequest(artwork) }
+}
+
+test('agent artwork can arrive without moving the power switch', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const { finish, asked } = await holdArtwork(page)
+  const opening = open(page, '/?theme=terminal', { save: busyGame({ owned: { plug: 1 } }) })
+  const power = page.getByRole('switch', { name: /^Plug in these agents/ })
+  const position = () => power.evaluate((el) => el.getBoundingClientRect().y + window.scrollY)
+  let before: number
+  try {
+    await expect(power).toBeVisible()
+    await power.scrollIntoViewIfNeeded()
+    await asked
+    await expect(page.getByRole('heading', { name: 'Your 2 agents' })).toBeVisible()
+    await calm(page, artwork)
+    await page.evaluate(() => document.fonts.ready)
+    before = await position()
+  } finally {
+    finish()
+    await opening
+  }
+  const canvas = page.locator('.boards canvas').first()
+  await expect
+    .poll(() =>
+      canvas.evaluate((el: HTMLCanvasElement) => {
+        const { width, height } = el
+        return el.getContext('2d')!.getImageData(0, 0, width, height).data.some(Boolean)
+      }),
+    )
+    .toBe(true)
+  await still(page)
+  expect(await position()).toBeCloseTo(before, 0)
+})
+
 test('agent boards download separately from the board and 2048 spending controls', async ({
   page,
 }) => {
-  let finish = () => {}
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'connection', { value: { saveData: true } })
   })
   await open(page)
-  const held = new Promise<void>((resolve) => (finish = resolve))
-  const boards = /\/assets\/Bots-[^/]+\.js$/
-  await page.route(boards, async (route) => {
-    await held
-    await route.fallback()
-  })
-  const asked = page.waitForRequest(boards)
+  const { finish, asked } = await holdArtwork(page)
   const opening = loadSave(page, busyGame())
   try {
     await asked

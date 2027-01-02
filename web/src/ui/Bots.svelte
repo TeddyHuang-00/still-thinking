@@ -3,7 +3,7 @@
   import type { GameId } from '../engine/protocol'
   import { text } from '../text'
   import { appearance } from '../themes/appearance.svelte'
-  import { Artist } from './artist.svelte'
+  import type { Artist } from './artist.svelte'
   import { arrive } from './motion'
   import { botNotes } from './notes'
   import { settle } from './settle'
@@ -13,9 +13,16 @@
   const notes = $derived(botNotes(game))
   const id = $props.id()
   const Channel = $derived(appearance.theme!.layout?.channel)
-  const artist = new Artist()
+  // The row and its controls keep their size even if the artwork never arrives.
+  let artist = $state.raw<Artist>()
+  import('./artist.svelte').then(
+    ({ Artist }) => (artist = new Artist()),
+    () => {
+      // Offline, the agents still play. Keep their places on the desk.
+    },
+  )
   const boards = $derived<unknown[]>(engine.crews!.boards[game])
-  const drawn = (at: number) => artist.draws(game, at, () => boards[at])
+  const drawn = (at: number) => artist?.draws(game, at, () => boards[at])
 </script>
 
 <section aria-labelledby={id} in:arrive={{ from: 1 }}>
@@ -23,7 +30,7 @@
   {#if notes.length > 0}<p {@attach settle}>
       {#each notes as note, at (at)}{#if at > 0}{' · '}{/if}<span>{note}</span>{/each}
     </p>{/if}
-  <div class="boards" aria-hidden="true" {@attach artist.follow}>
+  <div class="boards" aria-hidden="true" {@attach artist?.follow}>
     {#each boards, at (at)}
       {#if Channel}
         <div in:arrive><Channel {at}><canvas {@attach drawn(at)}></canvas></Channel></div>
@@ -77,6 +84,12 @@
     /* Shows which bots run on Charge. */
     outline: 3px solid var(--current, transparent);
     transition: outline-color 200ms ease;
+  }
+
+  /* A square in the game's colour until the first picture sets its size. */
+  canvas:not([width]) {
+    background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
 
   @media (min-width: 48rem) {

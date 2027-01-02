@@ -6,6 +6,7 @@
   import type { GameId } from '../engine/protocol'
   import { text } from '../text'
   import { appearance } from '../themes/appearance.svelte'
+  import Bots from './Bots.svelte'
   import Load from './Load.svelte'
   import { panels } from './panels'
   import Chips, { named, type Notes } from './Chips.svelte'
@@ -104,9 +105,7 @@
 
 {#snippet crew()}
   {#if engine.crews!.boards[game].length}
-    <Load load={panels.bots} reserve="9rem">
-      {#snippet children(Bots)}<Bots {game} />{/snippet}
-    </Load>
+    <Bots {game} />
     {@render orders?.()}
   {/if}
   {#if engine.power && canBoost(game) && engine.level(`${game}Crew`) > 0}
