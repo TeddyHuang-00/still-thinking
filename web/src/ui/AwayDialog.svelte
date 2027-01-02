@@ -8,7 +8,7 @@
   import Dialog from './Dialog.svelte'
   import Icon from './Icon.svelte'
   import { icons } from './icons'
-  import { played } from './shop'
+  import { gameOf } from './shop'
 
   let { absence, onclose }: { absence: Absence; onclose: () => void } = $props()
 
@@ -46,11 +46,11 @@
       <h3>{words.bought}</h3>
       <ul>
         {#each bought as [upgrade, times] (upgrade)}
-          <li style:--accent={accentOf(played[upgrade])}>
+          <li style:--accent={accentOf(gameOf(upgrade))}>
             <Icon path={icons[upgrade]} />
             <span>
               {words.item(text.shop.upgrades[upgrade].name, times)}
-              <small>{text.games[played[upgrade]]}</small>
+              <small>{text.games[gameOf(upgrade)]}</small>
             </span>
           </li>
         {/each}

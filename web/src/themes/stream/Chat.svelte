@@ -8,7 +8,7 @@
   import Icon from '../../ui/Icon.svelte'
   import { icons } from '../../ui/icons'
   import type { PageId } from '../../engine/games'
-  import { played } from '../../ui/shop'
+  import { gameOf } from '../../ui/shop'
   import { speech } from '../../text/speech.svelte'
   import { chosen, itsHost } from '../hosted/chosen'
   import { audience, viewers } from './audience.svelte'
@@ -65,7 +65,7 @@
         <ul bind:this={list}>
           {#each audience.messages as message (message.id)}
             {#if 'upgrade' in message}
-              {const game = $derived(played[message.upgrade])}
+              {const game = $derived(gameOf(message.upgrade))}
               <li
                 class="gift"
                 data-id={message.id}

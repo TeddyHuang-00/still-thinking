@@ -5,12 +5,12 @@
   import Icon from './Icon.svelte'
   import { icons } from './icons'
   import { keyOf } from './keys'
-  import { played } from './shop'
+  import { gameOf } from './shop'
   import { tips } from './tips.svelte'
 
   let { game }: { game: Play } = $props()
 
-  const upgrade = $derived(tips.current && played[tips.current] === game ? tips.current : undefined)
+  const upgrade = $derived(tips.current && gameOf(tips.current) === game ? tips.current : undefined)
   const key = $derived(upgrade && keyOf(game, upgrade))
   const sold = $derived(upgrade && text.shop.upgrades[upgrade])
 </script>

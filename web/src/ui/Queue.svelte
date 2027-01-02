@@ -6,7 +6,7 @@
   import Icon from './Icon.svelte'
   import { icons } from './icons'
   import { arrive } from './motion'
-  import { costs, played } from './shop'
+  import { costs, gameOf } from './shop'
 
   let { queue }: { queue: QueueView } = $props()
 
@@ -35,8 +35,8 @@
             <button
               type="button"
               in:arrive
-              style:--accent={accentOf(played[upgrade])}
-              aria-label={words.remove(name, text.games[played[upgrade]])}
+              style:--accent={accentOf(gameOf(upgrade))}
+              aria-label={words.remove(name, text.games[gameOf(upgrade)])}
               title={name}
               onclick={() => engine.act({ queue: { upgrade, on: false } })}
             >

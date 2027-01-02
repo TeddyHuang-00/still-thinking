@@ -3,7 +3,7 @@ import { canBoost, type Play } from '../engine/games'
 import type { Direction, Upgrade } from '../engine/protocol'
 import { text } from '../text'
 import { later } from '../text/later'
-import { played } from './shop'
+import { gameOf } from './shop'
 
 /** Keys that steer, in the lower case that `shortcut` returns. */
 export const directions: Record<string, Direction> = {
@@ -36,7 +36,7 @@ export const toolKeys = {
 } as const satisfies Partial<Record<Upgrade, string>>
 
 const usedOn = (game: Play, tool: Upgrade) =>
-  tool === 'surge' ? canBoost(game) : played[tool] === game
+  tool === 'surge' ? canBoost(game) : gameOf(tool) === game
 
 export function keyOf(game: Play, tool: Upgrade) {
   if (!usedOn(game, tool) || !(tool in toolKeys)) return
