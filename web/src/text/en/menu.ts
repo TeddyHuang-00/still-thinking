@@ -261,7 +261,10 @@ const words = {
       open: 'Open a copy…',
       suggest: 'Only this browser has your game. Keep a copy in a file?',
       later: 'Not now',
-      manual: 'This browser can’t update a file by itself, so download a new one now and then.',
+      manual:
+        'This browser can’t stay linked to a save file. Download a fresh copy to include later moves.',
+      restore:
+        'To restore a copy, open it in Menu → Save. You can compare both games before choosing.',
       last: (at: string) => `Last download: ${at}.`,
     },
     /** When the browser and the file disagree. */

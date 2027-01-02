@@ -10,6 +10,8 @@ Your AI is still thinking. You’ve played one round of Minesweeper. Somehow you
 
 Still Thinking is a free idle puzzle game that runs entirely in the browser, on a computer or a phone, with chiptunes that grow along with the game. It speaks English, Chinese, Japanese, Korean, Spanish, German and French. There are no ads, no tracking and no account. Your progress stays in your browser, and in a file of yours if you like. More is on its way, and larger updates are announced as [releases](https://github.com/TeddyHuang-00/still-thinking/releases).
 
+On Firefox and Safari, go to **Menu → Save → Download a copy**. These browsers can’t keep the file up to date, so download a fresh copy after playing. Use **Open a copy…** in the same menu to compare it with your current game and choose which to keep.
+
 Something wrong? The speech bubble opens a feedback form. You can also flag any wording that sounds odd. So far, only the English and Chinese versions have had a native speaker review them.
 
 ## Run it

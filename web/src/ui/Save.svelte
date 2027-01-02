@@ -79,6 +79,7 @@
 
 <div class={{ file: true, kept: file.is === 'kept' }}>
   {#if file.is === 'none'}
+    {#if !canLink()}<p>{words.file.manual}</p>{/if}
     <div class="row">
       {#if canLink()}
         <Button solid onclick={create}>{words.file.create}</Button>
@@ -90,7 +91,7 @@
       {/if}
     </div>
     {#if !canLink()}
-      <p>{words.file.manual}</p>
+      <p>{words.file.restore}</p>
       {#if fetched}<p role="status">{words.file.last(moment(fetched))}</p>{/if}
     {/if}
     {#if file.problem}<p class="problem" role="alert">{words.file.refused(file.problem)}</p>{/if}

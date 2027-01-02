@@ -151,6 +151,47 @@ test('a bad save is refused and the game is kept', async ({ page }) => {
   expect(await board(page)).toEqual(before)
 })
 
+test('an unlinked file can be downloaded, reviewed and restored in a different browser', async ({
+  page,
+  stranger,
+}, info) => {
+  // Incomplete picker APIs must not make either end of the transfer depend on a link.
+  for (const tab of [page, stranger]) {
+    await tab.addInitScript(() => {
+      if ('showSaveFilePicker' in window) {
+        Object.defineProperty(window, 'showSaveFilePicker', { value: undefined })
+      }
+    })
+  }
+  await open(page)
+  await cell(page, 27).click()
+  await expect(cell(page, 27)).toHaveAccessibleName(/clear/)
+  const before = await board(page)
+  await openMenu(page, 'Save')
+  const menu = page.getByRole('dialog', { name: 'Menu' })
+  await expect(menu).toContainText('can’t stay linked')
+  await expect(menu).toContainText('compare')
+  const received = page.waitForEvent('download')
+  await menu.getByRole('button', { name: 'Download a copy' }).click()
+  const saved = info.outputPath('still-thinking.txt')
+  await (await received).saveAs(saved)
+
+  await open(stranger)
+  expect(await board(stranger)).not.toEqual(before)
+  await openMenu(stranger, 'Save')
+  const file = stranger.waitForEvent('filechooser')
+  await stranger.getByRole('button', { name: 'Open a copy…' }).click()
+  await (await file).setFiles(saved)
+  const preview = stranger.getByRole('dialog', { name: 'Which game goes on?' })
+  await preview.getByRole('button', { name: 'Replace my game with this' }).click()
+  await expect(stranger.getByRole('dialog')).toBeHidden()
+  await reload(stranger)
+  expect(await board(stranger)).toEqual(before)
+  await openMenu(stranger, 'Save')
+  await expect(stranger.getByRole('button', { name: 'Download a copy' })).toBeVisible()
+  await expect(stranger.getByRole('button', { name: 'Stop copying' })).toHaveCount(0)
+})
+
 test('selecting a file previews it without changing the game', async ({ page }) => {
   await page.addInitScript(() => Reflect.deleteProperty(window, 'showSaveFilePicker'))
   await open(page, '/?theme=film', { save: almostSolved() })
@@ -424,10 +465,11 @@ test.describe('a copy in a file', () => {
     await open(page, '/', { asksForFile: true })
     await loadSave(page, busyGame())
     const notice = page.getByRole('complementary', { name: 'Your save' })
+    await expect(notice).toContainText('can’t stay linked')
     const download = page.waitForEvent('download')
     await notice.getByRole('button', { name: 'Download a copy' }).click()
     expect((await download).suggestedFilename()).toBe('still-thinking.txt')
-    await expect(notice).toContainText('This browser can’t update a file by itself')
+    await expect(notice).toContainText('compare')
     await notice.getByRole('button', { name: 'Close' }).click()
     // Until the sticker for it has been announced.
     await pass(page, 6)

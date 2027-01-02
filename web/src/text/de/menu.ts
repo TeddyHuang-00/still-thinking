@@ -257,7 +257,9 @@ const words: MenuWords = {
       suggest: 'Nur dieser Browser hat dein Spiel. Eine Kopie in einer Datei führen?',
       later: 'Jetzt nicht',
       manual:
-        'Dieser Browser kann eine Datei nicht selbst aktuell halten. Lade also ab und zu eine neue herunter.',
+        'Dieser Browser kann die Datei nicht automatisch aktualisieren. Lade für den neuesten Spielstand eine frische Kopie herunter.',
+      restore:
+        'Öffne die Datei unter Menü → Spielstand. Dann kannst du beide Spielstände vergleichen und einen auswählen.',
       last: (at) => `Zuletzt heruntergeladen: ${at}.`,
     },
     versus: {

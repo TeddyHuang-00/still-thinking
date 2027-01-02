@@ -108,12 +108,14 @@
       <p role="status">{words.linked(file.file)}</p>
       <div><Button onclick={close}>{text.menu.close}</Button></div>
     {:else if subject === 'downloaded'}
-      <p role="status">{words.manual}</p>
+      <p role="status">{words.restore}</p>
       <div><Button onclick={close}>{text.menu.close}</Button></div>
     {:else if subject === 'refused' && file.is === 'none' && file.problem}
       <p role="alert">{words.refused(file.problem)}</p>
       <div>
-        <Button solid onclick={() => use(create)}>{words.create}</Button>
+        <Button solid onclick={() => use(canLink() ? create : download)}>
+          {canLink() ? words.create : words.download}
+        </Button>
         <Button onclick={close}>{words.later}</Button>
       </div>
     {:else if file.is === 'asleep'}
@@ -130,7 +132,7 @@
         <Button onclick={close}>{words.later}</Button>
       </div>
     {:else}
-      <p>{words.suggest}</p>
+      <p>{canLink() ? words.suggest : words.manual}</p>
       <div>
         <Button solid onclick={() => use(canLink() ? create : download)}>
           {canLink() ? words.create : words.download}

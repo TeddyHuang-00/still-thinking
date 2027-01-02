@@ -7,7 +7,9 @@ const types = [{ description: 'Still Thinking', accept: { 'text/plain': ['.txt']
 
 /** Whether this browser lets a page go on writing to a file. */
 export const canLink = () =>
-  engine.saving && 'showSaveFilePicker' in globalThis && 'showOpenFilePicker' in globalThis
+  engine.saving &&
+  typeof window.showSaveFilePicker === 'function' &&
+  typeof window.showOpenFilePicker === 'function'
 
 const downloads = remembered('downloads')
 /** When the last copy was downloaded, in milliseconds since 1970. */

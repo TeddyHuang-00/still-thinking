@@ -266,7 +266,9 @@ const words: MenuWords = {
       suggest: 'Solo este navegador tiene tu partida. ¿Guardar una copia en un archivo?',
       later: 'Ahora no',
       manual:
-        'Este navegador no puede actualizar un archivo por sí solo, así que descarga otro de vez en cuando.',
+        'Este navegador no puede mantener el archivo al día. Descarga otra copia para guardar tus últimos avances.',
+      restore:
+        'Para recuperar una partida, abre el archivo en Menú → Partida. Podrás comparar las dos antes de elegir.',
       last: (at) => `Última descarga: ${at}.`,
     },
     versus: {

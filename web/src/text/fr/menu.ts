@@ -265,7 +265,9 @@ const words: MenuWords = {
       suggest: 'Seul ce navigateur a ta partie. Tenir une copie dans un fichier ?',
       later: 'Pas maintenant',
       manual:
-        'Ce navigateur ne peut pas mettre un fichier à jour tout seul. Télécharges-en un nouveau de temps en temps.',
+        'Ce navigateur ne peut pas mettre le fichier à jour tout seul. Télécharge une nouvelle copie pour garder tes derniers progrès.',
+      restore:
+        'Pour reprendre une partie, ouvre le fichier dans Menu → Sauvegarde. Tu pourras comparer les deux parties avant de choisir.',
       last: (at) => `Dernier téléchargement : ${at}.`,
     },
     versus: {
