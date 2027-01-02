@@ -61,7 +61,7 @@
       {#each price as [stock, amount] (stock)}
         <b style:--accent="var(--{madeBy[stock]}-accent)">
           {text.price(amount)}
-          {text.within(text.stock[stock])}
+          {text.within(text.stock[stock], amount)}
         </b>
       {:else}
         <b>{text.shop.free}</b>

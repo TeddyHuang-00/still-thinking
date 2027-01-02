@@ -57,7 +57,7 @@ const onSale = (page: PageId): Offer[] =>
 
 const priceOf = (price: Stock) =>
   costs(price)
-    .map((name) => `${text.price(price[name])} ${text.within(text.stock[name])}`)
+    .map((name) => `${text.price(price[name])} ${text.within(text.stock[name], price[name])}`)
     .join(' + ') || text.shop.free
 
 /** Finds something on sale by its short name, or by the one on its button: `hanoi/yield`. */
