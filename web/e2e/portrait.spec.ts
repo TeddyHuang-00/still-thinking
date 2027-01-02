@@ -30,6 +30,40 @@ test('a late animation cannot replace a requested portrait', async ({ page }) =>
   await expect(page.locator('.actor')).toHaveCount(1)
 })
 
+for (const [theme, host, path, greeting] of [
+  ['novel', 'claudia', '/', 'My lines didn’t load.'],
+  ['stream', 'whale', '/zh/', '台词没加载出来'],
+] as const) {
+  test(`${theme} can improvise when a host’s lines are missing`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const send = Promise.withResolvers<void>()
+    await page.route(`**/assets/${host}-*.js`, async (route) => {
+      await send.promise
+      await route.abort('failed')
+    })
+    const opening = open(page, `${path}?theme=${theme}`)
+    const words = page.locator('aside .words').first()
+    const more = page.locator(theme === 'novel' ? 'aside .next' : 'aside .poke').first()
+    try {
+      await expect(page.locator('aside .actor img')).toBeVisible()
+      if (theme === 'novel') {
+        await expect(more).toBeDisabled()
+        await expect(words).toHaveText('Thinking…')
+      }
+    } finally {
+      send.resolve()
+      await opening
+    }
+    await expect(words).toContainText(greeting)
+    for (let turn = 0; turn < 2; turn++) {
+      const last = await words.textContent()
+      await more.click()
+      await expect(words).not.toHaveText(last!)
+      await expect(words).not.toBeEmpty()
+    }
+  })
+}
+
 for (const theme of ['stream', 'novel']) {
   test(`${theme} downloads the small drawings first and sharpens a larger view`, async ({
     page,

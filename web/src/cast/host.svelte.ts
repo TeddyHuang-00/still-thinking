@@ -4,6 +4,7 @@ import type { Language } from '../text/speech.svelte'
 import type { PageId } from '../engine/games'
 import { actor } from './actor.svelte'
 import type { HostId } from './hosts'
+import { improvise } from './improvise'
 import { linesOf, type Line } from './lines'
 import { Bag, Manners, type Talk } from './manners'
 import { happenings, type Happening, type Moment } from './moments'
@@ -22,15 +23,24 @@ class Host {
   /** Others who hear the same, such as an audience. */
   readonly onmoment = new Set<(what: Happening) => void>()
   #manners = new Manners()
-  #bags = new Map<Moment, Bag<Line>>()
+  #bags = $state.raw<Map<Moment, Bag<Line>>>()
   #wanted?: object
   /** What to begin with instead, once somebody is there. */
   #first?: Moment
 
+  get ready() {
+    return this.#bags !== undefined
+  }
+
   /** Hands over to somebody, or to the same one in another language. */
   async take(id: HostId, language: Language, opening: Moment = 'hello') {
     const wish = (this.#wanted = {})
-    const [lines] = await Promise.all([linesOf(id, language), actor.enter(id)])
+    // Clear the previous speaker's lines while the new ones are on their way.
+    this.#bags = undefined
+    const [lines] = await Promise.all([
+      linesOf(id, language).catch(() => improvise(language)),
+      actor.enter(id),
+    ])
     if (wish !== this.#wanted) return
     this.#bags = new Map(
       Object.entries(lines).map(([moment, items]) => [moment as Moment, new Bag(items)]),
@@ -54,7 +64,7 @@ class Host {
 
   /** Answers somebody who isn't the player, unless there is something better to do. Whether it did. */
   answer(words: string, cue?: Cue): boolean {
-    if (this.#bags.size === 0 || this.waits || actor.speaks || this.talk === 'quiet') return false
+    if (!this.#bags || this.waits || actor.speaks || this.talk === 'quiet') return false
     this.say('smile', words, cue)
     return true
   }
@@ -67,6 +77,7 @@ class Host {
 
   /** Says another line, unless there is one to be ended first. Whether it did. */
   next(): boolean {
+    if (!this.#bags) return false
     const more = !actor.speaks
     if (more) this.tell('think', true)
     else actor.finish()
@@ -75,7 +86,7 @@ class Host {
 
   /** Hears of something, and may say a word about it. If `asked` to, always. */
   tell(moment: Moment, asked = false) {
-    if (this.#bags.size === 0) {
+    if (!this.#bags) {
       if (moment === 'back') this.#first = moment
       return
     }
@@ -104,7 +115,7 @@ class Host {
     return () => {
       engine.onchange.delete(hear)
       clearInterval(timer)
-      this.#bags.clear()
+      this.#bags = undefined
       this.#wanted = undefined
       this.#first = undefined
     }

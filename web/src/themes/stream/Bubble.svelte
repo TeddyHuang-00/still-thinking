@@ -1,5 +1,6 @@
 <script lang="ts">
   import { actor } from '../../cast/actor.svelte'
+  import { host } from '../../cast/host.svelte'
 
   /** Where the face is that says it. */
   let { from }: { from: 'above' | 'left' } = $props()
@@ -17,7 +18,7 @@
   })
 </script>
 
-{#if actor.line}
+{#if host.ready && actor.line}
   <!-- The rest of the line is there already, so that the bubble doesn't grow. -->
   <p class={[from, { gone }]}>
     <span>{actor.said}</span><span class="rest">{rest}</span>

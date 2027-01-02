@@ -2,6 +2,8 @@ import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { hosts, type HostId } from './hosts'
+import type { Language } from '../text/speech.svelte'
+import { improvise } from './improvise'
 import type { Lines } from './lines'
 import { manners } from './manners'
 import type { Moment } from './moments'
@@ -39,6 +41,21 @@ describe.each(Object.entries(files))('%s', (path, lines) => {
     expect(new Set(all.map(([, words]) => words)).size).toBe(all.length)
   })
 })
+
+test.each(languages)(
+  'a missing script in %s still has a greeting and different replies',
+  (language) => {
+    const { meet, hello, back, think, poke } = improvise(language as Language)
+    for (const lines of [meet, hello, back]) expect(lines?.length).toBeGreaterThan(0)
+    for (const lines of [think, poke]) {
+      expect(new Set(lines?.map(([, words]) => words)).size).toBeGreaterThan(1)
+    }
+    for (const [face, words] of Object.values(improvise(language as Language)).flat()) {
+      expect(faces).toContain(face)
+      expect(words.length).toBeLessThanOrEqual(isDense(words) ? 40 : 90)
+    }
+  },
+)
 
 test('languages are those of the game', () => {
   const known = readdirSync(join(import.meta.dirname, '../text'), { withFileTypes: true })

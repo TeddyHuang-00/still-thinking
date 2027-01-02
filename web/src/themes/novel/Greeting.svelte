@@ -4,6 +4,7 @@
   import { host } from '../../cast/host.svelte'
   import { CLOSE } from '../../cast/shots'
   import { roomOf } from '../../cast/rooms'
+  import { text } from '../../text'
   import { appearance } from '../appearance.svelte'
   import { chosen, itsName } from '../hosted/chosen'
   import Figure from '../hosted/Figure.svelte'
@@ -22,7 +23,11 @@
   </div>
   <p>
     <b>{itsName()}</b>
-    <span>{actor.said}<i>{actor.line.slice(actor.said.length)}</i></span>
+    {#if host.ready}
+      <span>{actor.said}<i>{actor.line.slice(actor.said.length)}</i></span>
+    {:else}
+      <span>{text.loading}</span>
+    {/if}
   </p>
 </div>
 

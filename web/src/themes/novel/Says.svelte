@@ -1,5 +1,7 @@
 <script lang="ts">
   import { actor } from '../../cast/actor.svelte'
+  import { host } from '../../cast/host.svelte'
+  import { text } from '../../text'
   import { tale } from '../../text/tale'
   import { chosen, itsHost, itsName } from '../hosted/chosen'
   import { story } from './tale.svelte'
@@ -21,16 +23,26 @@
   {/if}
   <p class="name"><b>{itsName()}</b> <small>{tale.traits[chosen()]}</small></p>
   <!-- All of a line is there from the start, so that nothing moves to another line. -->
-  <p class="words"><span>{actor.said}</span><span class="rest">{rest}</span></p>
+  <p class="words">
+    {#if host.ready}
+      <span>{actor.said}</span><span class="rest">{rest}</span>
+    {:else}
+      {text.loading}
+    {/if}
+  </p>
   <button
     type="button"
     class="next"
     aria-label={tale.next}
     title={tale.next}
-    disabled={asked}
+    disabled={asked || !host.ready}
     onclick={() => story.next()}
   >
-    <svg class={{ on: !actor.speaks && !asked }} viewBox="0 0 24 24" aria-hidden="true">
+    <svg
+      class={{ on: host.ready && !actor.speaks && !asked }}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
       <path d={itsHost().sign} />
     </svg>
   </button>
