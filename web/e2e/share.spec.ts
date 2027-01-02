@@ -155,9 +155,10 @@ test('missing board art leaves working share links', async ({ page }) => {
 test('a stalled font cannot block a share card', async ({ page }) => {
   await open(page)
   await page.evaluate(() => {
-    const load = document.fonts.load.bind(document.fonts)
-    document.fonts.load = (font, sample) => {
-      if (!font.startsWith('900 90px')) return load(font, sample)
+    // WebKit can recreate the wrapper returned by document.fonts between actions.
+    const load = FontFaceSet.prototype.load
+    FontFaceSet.prototype.load = function (font, sample) {
+      if (!font.startsWith('900 90px')) return load.call(this, font, sample)
       document.body.dataset.waitingForCard = 'true'
       return new Promise<FontFace[]>(() => {})
     }
