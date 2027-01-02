@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { available } from '../../ui/assistance'
   import { engine } from '../../engine/client.svelte'
   import type { ReversiMove } from '../../engine/protocol'
   import { later } from '../../text/later'
@@ -72,7 +73,7 @@
       <Button solid={!view.turn} disabled={view.turn !== null} onclick={() => play('next')}>
         {words.next}
       </Button>
-      {#if engine.level('reversiUndo') > 0}
+      {#if available('reversiUndo')}
         <Button disabled={!view.canUndo} onclick={() => play('undo')} {@attach from('reversiUndo')}>
           {words.undo(view.undos)}
         </Button>

@@ -412,11 +412,12 @@ export function general(shell: Shell): Command[] {
       name: 'copilot',
       also: ['helper'],
       about: say.about.copilot,
-      known: () => game !== undefined && engine.level(`${game}Helper`) > 0,
+      known: () => game !== undefined && !engine.noHelp(game) && engine.level(`${game}Helper`) > 0,
       follows: 1,
       complete: () => ['on', 'off'],
       run: ([word]) => {
         if (!game || engine.level(`${game}Helper`) === 0) return refuse(say.notYet)
+        if (engine.noHelp(game)) return refuse(text.noHelp.paused)
         const on = turned(word, engine.view!.helping[games.indexOf(game)]!)
         engine.act({ help: { game, on } })
         return on ? say.on : say.off

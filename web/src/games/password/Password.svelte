@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { available } from '../../ui/assistance'
   import { engine } from '../../engine/client.svelte'
   import type { PasswordMove } from '../../engine/protocol'
   import { later } from '../../text/later'
@@ -56,7 +57,7 @@
           {words.try}
         </Button>
       {/if}
-      {#if engine.level('passwordFill') > 0}
+      {#if available('passwordFill')}
         <Button
           disabled={!view.canFill}
           onclick={() => play('fill')}

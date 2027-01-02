@@ -7,6 +7,7 @@
   import type { GameId } from '../engine/protocol'
   import { text } from '../text'
   import { appearance } from '../themes/appearance.svelte'
+  import { hasAssistance } from './assistance'
   import Bots from './Bots.svelte'
   import Load from './Load.svelte'
   import { panels } from './panels'
@@ -118,7 +119,12 @@
 
 {#snippet aside()}
   <Tip {game} />
-  {#if engine.level(`${game}Helper`) > 0}
+  {#if hasAssistance(game)}
+    <Load load={panels.manual} reserve="5rem">
+      {#snippet children(NoHelp)}<NoHelp {game} />{/snippet}
+    </Load>
+  {/if}
+  {#if !engine.noHelp(game) && engine.level(`${game}Helper`) > 0}
     <Switch
       label={text.helper}
       on={helping}

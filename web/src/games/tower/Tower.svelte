@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { available } from '../../ui/assistance'
   import { engine } from '../../engine/client.svelte'
   import { inProgress } from '../../engine/board'
   import type { TowerMove } from '../../engine/protocol'
@@ -22,10 +23,16 @@
   let asking = $state(false)
 
   let lifted = $state<number>()
+  const number = $derived(board.number)
+  $effect.pre(() => {
+    number
+    lifted = undefined
+    asking = false
+  })
   const { disks } = $derived(engine.view!.next)
   const height = $derived(board.pegs.flat().length)
 
-  const canUndo = $derived(engine.level('towerUndo') > 0)
+  const canUndo = $derived(available('towerUndo'))
   const chips = $derived({
     flawless:
       engine.level('towerFlawless') > 0 && board.bonus > 1 && text.chips.flawless(board.bonus),
@@ -118,7 +125,7 @@
   {#snippet controls()}
     <Confirm {...text.discard} {asking} onconfirm={start} oncancel={() => (asking = false)}>
       <div class="controls">
-        {#if engine.level('towerLoose') > 0 || board.loose > 0}<p>
+        {#if available('towerLoose') || board.loose > 0}<p>
             {words.loose(board.loose)}
           </p>{/if}
         {#if desk.tallest > desk.shortest}

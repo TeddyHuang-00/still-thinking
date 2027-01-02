@@ -214,6 +214,14 @@ const words: Text = {
       near: 'auf dieser Seite',
     },
   },
+  noHelp: {
+    label: 'Ohne Hilfe',
+    note: 'Gilt nur, solange du dieses Brett vor dir hast. Wechselst du das Spiel oder verlässt du den Tab, können deine Helfer weiterspielen.',
+    off: 'Tipps, Spezialwerkzeuge und Pannenhilfe sind aus. Startboni entfallen ab der nächsten Runde.',
+    tower: 'Neuer Turm, eine Scheibe pro Zug. Verlässt du das Brett, endet dein Solo-Versuch.',
+    paused: 'Im Modus „Ohne Hilfe“ pausiert.',
+    fresh: 'Neu anfangen',
+  },
   helper: 'Copilot',
   power: {
     plugHand: 'Eigene Felder am Strom',

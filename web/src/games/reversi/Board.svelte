@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { engine } from '../../engine/client.svelte'
   import type { ReversiView } from '../../engine/protocol'
   import { text } from '../../text'
   import { later } from '../../text/later'
@@ -22,6 +23,7 @@
       Array.from({ length: width }, (_, column) => row * width + column),
     ),
   )
+  const manual = $derived(engine.noHelp('reversi'))
   const turns = $derived(new Map(view.moves.map((move) => [move.cell, move.turns])))
 
   // Each keyed disc takes its delay once, when its side changes. The next hint
@@ -45,11 +47,11 @@
   const current = $derived(Math.min(cursor, view.discs.length - 1))
   /** The square under the pointer, or the one with the focus. */
   let aimed = $state<number>()
-  const turning = $derived(new Set(aimed === undefined ? [] : turns.get(aimed)))
+  const turning = $derived(new Set(manual || aimed === undefined ? [] : turns.get(aimed)))
 
   function describe(cell: number): string {
     const disc = view.discs[cell]
-    const move = turns.get(cell)
+    const move = !manual && turns.get(cell)
     const what = disc ? words[disc] : move ? words.turns(move.length) : words.empty
     const more = cell === view.hint ? words.hinted(what) : what
     return text.mines.square(Math.floor(cell / width) + 1, (cell % width) + 1, more)
@@ -118,7 +120,7 @@
           <button
             type="button"
             role="gridcell"
-            class={{ free: turns.has(cell), hinted: cell === view.hint }}
+            class={{ free: !manual && turns.has(cell), hinted: !manual && cell === view.hint }}
             data-cell={cell}
             tabindex={cell === current ? 0 : -1}
             aria-label={describe(cell)}

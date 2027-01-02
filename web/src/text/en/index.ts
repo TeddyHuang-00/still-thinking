@@ -237,6 +237,14 @@ const words = {
       near: 'on this page',
     },
   },
+  noHelp: {
+    label: 'No help',
+    note: 'Only while you’re viewing this board. Switch games or leave the tab and your helpers can take over.',
+    off: 'Hints, special tools and safety nets are off. Starting bonuses change next board.',
+    tower: 'Start a fresh tower, one disk at a time. Leaving ends the solo attempt.',
+    paused: 'Paused while No help is on.',
+    fresh: 'Start fresh',
+  },
   helper: 'Copilot',
   power: {
     plugHand: 'Plug in my boards',

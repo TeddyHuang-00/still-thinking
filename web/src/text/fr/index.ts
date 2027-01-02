@@ -214,6 +214,15 @@ const words: Text = {
       near: 'sur cette page',
     },
   },
+  noHelp: {
+    label: 'Sans aide',
+    note: 'Uniquement tant que tu regardes ce plateau. Change de jeu ou quitte l’onglet et tes assistants pourront prendre le relais.',
+    off: 'Aucun indice, outil spécial ou filet de sécurité. Les bonus de départ disparaissent à la prochaine partie.',
+    tower:
+      'Repars de zéro, un disque à la fois. Si tu quittes le plateau, le défi en solo prend fin.',
+    paused: 'En pause en mode « Sans aide ».',
+    fresh: 'Repartir de zéro',
+  },
   helper: 'Copilote',
   power: {
     plugHand: 'Brancher mes grilles',

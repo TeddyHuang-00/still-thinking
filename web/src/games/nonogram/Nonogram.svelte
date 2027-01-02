@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { available } from '../../ui/assistance'
   import { engine } from '../../engine/client.svelte'
   import { inProgress } from '../../engine/board'
   import type { NonogramMove, NonogramSize } from '../../engine/protocol'
@@ -34,7 +35,7 @@
   })
   const chips = $derived({
     easel: view.easel !== null && text.chips.easel,
-    eraser: engine.level('nonogramEraser') > 0 && text.chips.eraser(view.erasers),
+    eraser: available('nonogramEraser') && text.chips.eraser(view.erasers),
     solved: view.solved > 0 && text.chips.solved(view.solved),
   })
   const sizes = $derived(
@@ -58,7 +59,7 @@
   const tools = $derived({
     fill: words.tools.fill,
     cross: words.tools.cross,
-    ...(engine.level('nonogramRoller') > 0 || view.rollers > 0
+    ...(available('nonogramRoller') || view.rollers > 0
       ? { roller: words.tools.roller(view.rollers) }
       : {}),
   } as Record<Tool, string>)

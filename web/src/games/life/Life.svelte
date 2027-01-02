@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { available } from '../../ui/assistance'
   import { engine } from '../../engine/client.svelte'
   import type { GameId, LifeMove } from '../../engine/protocol'
   import { text } from '../../text'
@@ -104,7 +105,7 @@
           at={!over ? 0 : alive === 0 ? 3 : same ? 2 : 1}
         />
       </Button>
-      {#if engine.level('lifeMemory') > 0}
+      {#if available('lifeMemory')}
         <Button
           disabled={!view.canRepeat}
           onclick={() => play('again')}

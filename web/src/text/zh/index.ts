@@ -192,6 +192,14 @@ const words: Text = {
     close: '知道了',
     places: { above: '上方', below: '下方', left: '左边', right: '右边', near: '本页' },
   },
+  noHelp: {
+    label: '不用帮忙',
+    note: '只在你看着这盘时生效。切换游戏或离开这个标签页，帮手就能接着玩。',
+    off: '提示、特殊工具和失误保护已关闭。开局加成从下一盘起停用。',
+    tower: '从头搭塔，每次只搬一片。离开这盘，单人挑战就结束了。',
+    paused: '开启「不用帮忙」时暂停。',
+    fresh: '从头开始',
+  },
   helper: '副驾',
   power: {
     plugHand: '给我的盘面通电',

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { available } from '../../ui/assistance'
   import { engine } from '../../engine/client.svelte'
   import { inProgress } from '../../engine/board'
   import type { ArrowsMove, ArrowsSize } from '../../engine/protocol'
@@ -27,7 +28,7 @@
     return bumped === left ? words.bumped : words.playing(left, view.chain)
   })
   const chips = $derived({
-    grace: engine.level('arrowsGrace') > 0 && text.chips.grace(view.grace),
+    grace: available('arrowsGrace') && text.chips.grace(view.grace),
     solved: view.solved > 0 && text.chips.solved(view.solved),
   })
   const sizes = $derived(
@@ -45,9 +46,7 @@
   )
   const tools = $derived({
     launch: words.tools.launch,
-    ...(engine.level('arrowsForce') > 0 || view.force > 0
-      ? { force: words.tools.force(view.force) }
-      : {}),
+    ...(available('arrowsForce') || view.force > 0 ? { force: words.tools.force(view.force) } : {}),
   } as Record<Tool, string>)
   const tool = $derived(pick.value in tools ? pick.value : 'launch')
 

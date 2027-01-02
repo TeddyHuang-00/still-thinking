@@ -7,6 +7,7 @@
   import { upgrades } from '../text/upgrades'
   import Load from './Load.svelte'
   import { panels } from './panels'
+  import { paused } from './assistance'
   import BuyAll from './BuyAll.svelte'
   import Chips, { type Chip } from './Chips.svelte'
   import { icons } from './icons'
@@ -51,7 +52,7 @@
   const owned = $derived<Chip[]>(
     here.flatMap(({ upgrade, level }) => {
       const { name, tip } = upgrades[upgrade]
-      return level > 0 && tip
+      return level > 0 && tip && !paused(upgrade)
         ? [
             {
               id: upgrade,

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { available } from '../../ui/assistance'
   import { engine } from '../../engine/client.svelte'
   import { canSmash, inProgress } from '../../engine/board'
   import type { Direction, MergeMove } from '../../engine/protocol'
@@ -28,14 +29,17 @@
   const chips = $derived({
     owed: board.owed > 0 && words.owed(board.owed),
     combo: board.combo > 1 && text.chips.combo(board.combo),
-    rescue: engine.level('mergeRescue') > 0 && text.chips.rescue(board.rescues),
-    stars: engine.level('mergeWild') > 0 && text.chips.stars(2 ** board.reach),
+    rescue: available('mergeRescue') && text.chips.rescue(board.rescues),
+    stars: available('mergeWild') && text.chips.stars(2 ** board.reach),
     best: board.best > 0 && text.chips.best(2 ** board.best),
   })
 
   let asking = $state(false)
   let armedOn = $state<number>()
   const ready = $derived(canSmash(board))
+  $effect.pre(() => {
+    if (!ready) armedOn = undefined
+  })
   /** Whether the next tile that is picked gets smashed. */
   const smashing = $derived(armedOn === board.number && ready)
   function toggleHammer() {
@@ -126,7 +130,7 @@
             </Button>
           {/each}
         </div>
-        {#if engine.level('mergeUndo') > 0}
+        {#if available('mergeUndo')}
           <div class="tools" in:arrive>
             <Button
               {@attach from('mergeUndo')}
@@ -135,7 +139,7 @@
             >
               {words.undo(board.undos)}
             </Button>
-            {#if engine.level('mergeHammer') > 0}
+            {#if available('mergeHammer')}
               <div class="hammer" in:arrive>
                 <Button disabled={!ready} aria-pressed={smashing} onclick={toggleHammer}>
                   {words.hammer(board.hammers)}

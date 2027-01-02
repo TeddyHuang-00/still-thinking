@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { available } from '../../ui/assistance'
   import { engine } from '../../engine/client.svelte'
   import { inProgress } from '../../engine/board'
   import type { PipesMove, PipesSize } from '../../engine/protocol'
@@ -44,7 +45,7 @@
   const tools = $derived({
     right: words.tools.right,
     ...(view.bothWays ? { left: words.tools.left } : {}),
-    ...(engine.level('pipesRubber') > 0 || view.rubber > 0
+    ...(available('pipesRubber') || view.rubber > 0
       ? { rubber: words.tools.rubber(view.rubber) }
       : {}),
   } as Record<Tool, string>)

@@ -793,20 +793,22 @@ const switched = (
 function reversi(): Command[] {
   const view = engine.reversi!
   const words = later.reversi
+  const manual = engine.noHelp('reversi')
   return [
     {
       name: 'put',
       also: ['place', 'move'],
-      takes: view.moves[0] ? cellName(view.moves[0].cell, view.width) : 'c4',
+      takes: !manual && view.moves[0] ? cellName(view.moves[0].cell, view.width) : 'c4',
       about: say.about.disc,
       known: () => view.turn !== null,
       follows: 1,
-      complete: () => view.moves.map(({ cell }) => cellName(cell, view.width)),
+      complete: () => (manual ? [] : view.moves.map(({ cell }) => cellName(cell, view.width))),
       run: ([word]) => {
         if (!view.turn) refuse(say.over)
         const cell = cellAt(word, { width: view.width, height: view.width })
         if (view.turn === 'them') refuse(words.thinking(engine.view!.build.edition - 1))
         if (!view.moves.some((move) => move.cell === cell)) {
+          if (manual) refuse(say.notYet)
           refuse(say.oneOf(view.moves.map(({ cell }) => cellName(cell, view.width))))
         }
         engine.act({ reversi: { put: { cell } } })

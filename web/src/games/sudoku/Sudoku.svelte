@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { available } from '../../ui/assistance'
   import { engine } from '../../engine/client.svelte'
   import { inProgress } from '../../engine/board'
   import type { SudokuMove, SudokuSize, Technique } from '../../engine/protocol'
@@ -32,7 +33,7 @@
         : words.playing(empty),
   )
   const chips = $derived({
-    eraser: engine.level('sudokuEraser') > 0 && text.chips.eraser(view.erasers),
+    eraser: available('sudokuEraser') && text.chips.eraser(view.erasers),
     solved: view.solved > 0 && text.chips.solved(view.solved),
   })
   const sizes = $derived(
@@ -65,7 +66,7 @@
   const modes = $derived({
     write: words.modes.write,
     ...(view.marks ? { cross: words.modes.cross } : {}),
-    ...(engine.level('sudokuStamp') > 0 || view.stamps > 0
+    ...(available('sudokuStamp') || view.stamps > 0
       ? { stamp: words.modes.stamp(view.stamps) }
       : {}),
   } as Record<Mode, string>)

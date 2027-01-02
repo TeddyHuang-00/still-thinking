@@ -17,6 +17,11 @@ export function selection<T extends string>(
     return chosen.tool
   })
 
+  // An armed tool can't silently come back after a period of No help.
+  $effect.pre(() => {
+    if (chosen?.tool === limited && disabled !== undefined) chosen = undefined
+  })
+
   function choose(tool: T) {
     if (tool !== disabled) chosen = { tool, board: board() }
   }

@@ -7,6 +7,8 @@
   import { numberOf } from '../engine/number'
   import { text } from '../text'
   import { appearance } from '../themes/appearance.svelte'
+  import { hasAssistance } from './assistance'
+  import NoHelp from './NoHelp.svelte'
   import Chips, { named, type Notes } from './Chips.svelte'
   import HowTo from './HowTo.svelte'
   import { shortcut } from './keys'
@@ -61,6 +63,7 @@
 
 {#snippet aside()}
   <Tip {game} />
+  {#if hasAssistance(game)}<NoHelp {game} />{/if}
   {@render switches()}
   <Chips group={game} chips={named(chips)} label={text.games[game]} />
 {/snippet}

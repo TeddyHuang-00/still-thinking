@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { available } from '../../ui/assistance'
   import { engine } from '../../engine/client.svelte'
   import { inProgress } from '../../engine/board'
   import type { Density, MinesMove, MinesSize } from '../../engine/protocol'
@@ -42,11 +43,11 @@
     return Object.fromEntries(options) as Record<Density, string>
   })
   const chips = $derived({
-    fuse: engine.level('minesFuse') > 0 && text.chips.fuse(view.fuses),
+    fuse: available('minesFuse') && text.chips.fuse(view.fuses),
     solved: view.solved > 0 && text.chips.solved(view.solved),
   })
   /** Its place stays when there is none left. */
-  const blasting = $derived(engine.level('minesBlast') > 0 || view.blasts > 0)
+  const blasting = $derived(available('minesBlast') || view.blasts > 0)
   const tools = $derived({
     ...words.tools,
     ...(blasting ? { blast: words.blast(view.blasts) } : {}),

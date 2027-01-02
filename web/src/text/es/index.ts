@@ -212,6 +212,15 @@ const words: Text = {
       near: 'en esta página',
     },
   },
+  noHelp: {
+    label: 'Sin ayuda',
+    note: 'Solo mientras miras este tablero. Si cambias de juego o sales de la pestaña, tus ayudantes pueden tomar el relevo.',
+    off: 'Sin pistas, herramientas especiales ni salvavidas. Los bonos iniciales se quitan en la próxima partida.',
+    tower:
+      'Empieza una torre nueva y mueve un disco por turno. Si te vas, termina el reto en solitario.',
+    paused: 'En pausa mientras juegas sin ayuda.',
+    fresh: 'Empezar de cero',
+  },
   helper: 'Copiloto',
   power: {
     plugHand: 'Enchufar mis tableros',

@@ -4,6 +4,7 @@ import type { Upgrade } from '../engine/protocol'
 import { text } from '../text'
 import { upgrades, upgradesReady } from '../text/upgrades'
 import { later } from '../text/later'
+import { paused } from './assistance'
 import {
   assigned,
   byId,
@@ -33,7 +34,7 @@ export function currentBindings() {
 
 export function keyOf(game: Play, tool: Upgrade) {
   const slot = byId(tool)
-  if (!slot || !usedOn(game, tool)) return
+  if (!slot || !usedOn(game, tool) || paused(tool)) return
   return label(assigned(currentBindings(), slot)) || undefined
 }
 
@@ -42,7 +43,7 @@ export const toolsOf = (game: Play): Upgrade[] =>
   (upgradesReady() ? (engine.offers ?? []) : [])
     .filter(({ upgrade, level }) => level > 0 && usedOn(game, upgrade))
     .map(({ upgrade }) => upgrade)
-    .filter((upgrade) => upgrades[upgrade].tip)
+    .filter((upgrade) => upgrades[upgrade].tip && !paused(upgrade))
 
 /** A board may still have three pegs even if the next one will have four. */
 export function digits(game: Play): number {

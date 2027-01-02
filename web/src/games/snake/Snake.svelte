@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { available } from '../../ui/assistance'
   import { engine } from '../../engine/client.svelte'
   import { inProgress } from '../../engine/board'
   import type { Direction, SnakeMove, Speed } from '../../engine/protocol'
@@ -42,8 +43,8 @@
     }
   })
   const chips = $derived({
-    brakes: engine.level('snakeBrake') > 0 && text.chips.brakes(board.brakes),
-    skins: engine.level('snakeSkin') > 0 && text.chips.skins(board.skins),
+    brakes: available('snakeBrake') && text.chips.brakes(board.brakes),
+    skins: available('snakeSkin') && text.chips.skins(board.skins),
     longest: board.best > 0 && text.chips.longest(board.best),
   })
   const speeds = $derived(
