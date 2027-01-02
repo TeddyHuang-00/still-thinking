@@ -27,6 +27,38 @@ for (const start of ['direct', 'menu']) {
   })
 }
 
+test.describe('a high-density screen', () => {
+  test.use({ deviceScaleFactor: 2, viewport: { width: 1440, height: 900 } })
+
+  test('switching to reduced motion cancels a late high-resolution download', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName === 'firefox', 'A portrait alone needs no larger sheet')
+    await page.addInitScript(() => {
+      const fetch = window.fetch
+      window.fetch = (input, options) => {
+        if (!/\/atlas-fine-/.test(String(input))) return fetch(input, options)
+        // Hold the transfer until the page gives it up.
+        document.body.dataset.quality = 'pending'
+        return new Promise<Response>((_, reject) => {
+          options?.signal?.addEventListener('abort', () => {
+            document.body.dataset.quality = 'cancelled'
+            reject(options.signal?.reason)
+          })
+        })
+      }
+    })
+    await page.goto('/?theme=novel')
+    const body = page.locator('body')
+    await expect(body).toHaveAttribute('data-quality', 'pending')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(page.locator('aside .actor img')).toBeVisible()
+    await expect(body).toHaveAttribute('data-quality', 'cancelled')
+    await expect(page.locator('aside .words')).not.toBeEmpty()
+  })
+})
+
 test('a late animation cannot replace a requested portrait', async ({ page }) => {
   const waiting = Promise.withResolvers<void>()
   const sent = Promise.withResolvers<void>()

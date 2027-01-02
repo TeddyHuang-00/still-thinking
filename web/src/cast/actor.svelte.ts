@@ -32,6 +32,7 @@ const KEEPS = 7
 /** Somebody who is there and can act. */
 interface Cast {
   id: HostId
+  signal: AbortSignal
   puppet?: Puppet
   eyes: Eyes
   /** Without it, there is only one picture. */
@@ -62,7 +63,7 @@ export interface Place {
 const LEAVES_AFTER = 250
 
 /** A picture whose decoding holds up nothing else */
-async function picture(url: string, signal?: AbortSignal): Promise<ImageBitmap> {
+async function picture(url: string, signal: AbortSignal): Promise<ImageBitmap> {
   const answer = await fetch(url, { signal })
   if (!answer.ok) throw new Error(`${answer.status} for ${url}`)
   return createImageBitmap(await answer.blob(), { premultiplyAlpha: 'premultiply' })
@@ -132,8 +133,8 @@ class Actor {
   }
 
   /** A failed download or unavailable WebGL leaves a portrait and the dialogue. */
-  async #prepare(cast: Cast, signal: AbortSignal) {
-    const { id } = cast
+  async #prepare(cast: Cast) {
+    const { id, signal } = cast
     const surface = takeSurface()
     if (!surface) {
       // The visual novel still uses the actor to pace its text, without the drawings.
@@ -169,12 +170,13 @@ class Actor {
   async #appear(id: HostId, portrait: boolean, signal: AbortSignal) {
     const next: Cast = {
       id,
+      signal,
       detail: initialDetail(),
       eyes: eyesOf(id),
       layer: new Image(),
       pose: ['smile'],
     }
-    if (!portrait) await this.#prepare(next, signal)
+    if (!portrait) await this.#prepare(next)
     if (signal.aborted) return this.#dismiss(next)
     if (!next.stage) this.#freeze(next)
     const before = this.#cast
@@ -194,8 +196,8 @@ class Actor {
   async #furnish(cast: Cast) {
     const url = propsOf(cast.id)
     if (!url) return
-    const props = await picture(url).catch(() => undefined)
-    if (cast !== this.#cast || !cast.stage) props?.close()
+    const props = await picture(url, cast.signal).catch(() => undefined)
+    if (cast.signal.aborted || cast !== this.#cast || !cast.stage) props?.close()
     else if (props) cast.stage.showProps(props)
   }
 
@@ -206,8 +208,8 @@ class Actor {
     const detail = scale > ENLARGE_AT && stage.most >= 2 * SHEET_SIZE ? 2 : 1
     if (detail <= cast.detail) return
     cast.refining = true
-    const atlas = await picture(atlasOf(cast.id, detail)).catch(() => undefined)
-    if (cast !== this.#cast || stage !== cast.stage) return atlas?.close()
+    const atlas = await picture(atlasOf(cast.id, detail), cast.signal).catch(() => undefined)
+    if (cast.signal.aborted || cast !== this.#cast || stage !== cast.stage) return atlas?.close()
     cast.refining = false
     if (!atlas) return
     stage.showHost(atlas, detail)
@@ -219,29 +221,38 @@ class Actor {
   /** A graphics chip may forget everything, for example while a laptop sleeps. */
   #watch(cast: Cast, memory: WebAssembly.Memory) {
     const { canvas, puppet, surface } = cast.stage!
-    canvas.addEventListener('webglcontextlost', (event) => {
-      event.preventDefault()
-      if (cast !== this.#cast) return
-      this.#freeze(cast)
-      this.#fit()
-    })
-    canvas.addEventListener('webglcontextrestored', async () => {
-      const atlas = await picture(atlasOf(cast.id, cast.detail)).catch(() => undefined)
-      if (!atlas || cast !== this.#cast) return atlas?.close()
-      try {
-        cast.stage = new Stage(surface, puppet, memory)
-        cast.stage.showHost(atlas, cast.detail)
-      } catch {
-        atlas.close()
-        releaseSurface(surface)
-        cast.stage = undefined
-        return
-      }
-      cast.refining = false
-      cast.layer = canvas
-      this.#fit()
-      void this.#furnish(cast)
-    })
+    const { signal } = cast
+    canvas.addEventListener(
+      'webglcontextlost',
+      (event) => {
+        event.preventDefault()
+        if (cast !== this.#cast) return
+        this.#freeze(cast)
+        this.#fit()
+      },
+      { signal },
+    )
+    canvas.addEventListener(
+      'webglcontextrestored',
+      async () => {
+        const atlas = await picture(atlasOf(cast.id, cast.detail), signal).catch(() => undefined)
+        if (!atlas || signal.aborted || cast !== this.#cast) return atlas?.close()
+        try {
+          cast.stage = new Stage(surface, puppet, memory)
+          cast.stage.showHost(atlas, cast.detail)
+        } catch {
+          atlas.close()
+          releaseSurface(surface)
+          cast.stage = undefined
+          return
+        }
+        cast.refining = false
+        cast.layer = canvas
+        this.#fit()
+        void this.#furnish(cast)
+      },
+      { signal },
+    )
   }
 
   /** Shows a picture of somebody who can't move. */
