@@ -1,4 +1,5 @@
 import type { Attachment } from 'svelte/attachments'
+import { fitTo } from './resize'
 
 /** Below this share of the usual size, pictures next to names make room first. */
 const CROWDED = 0.85
@@ -47,11 +48,11 @@ export const shrinkNames =
       }
     }
 
-    const sizes = new ResizeObserver(measure)
-    sizes.observe(row)
+    // Fitting text can change the width of the flex row we are measuring.
+    const stop = fitTo(row, measure)
     document.fonts.addEventListener('loadingdone', measure)
     return () => {
-      sizes.disconnect()
+      stop()
       document.fonts.removeEventListener('loadingdone', measure)
     }
   }
