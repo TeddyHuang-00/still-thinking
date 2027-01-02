@@ -5,7 +5,7 @@
   import { text } from '../../text'
   import { later } from '../../text/later'
   import { appearance } from '../../themes/appearance.svelte'
-  import { angle, between, CELL, line, middle, stretch } from './way'
+  import { angle, CELL, glide, line, middle } from './way'
 
   interface Props {
     board: SnakeDesk['board']
@@ -95,16 +95,9 @@
 
   onDestroy(() => frame !== undefined && cancelAnimationFrame(frame))
 
-  const [neck, head] = $derived([shown.body[1]!, shown.body[0]!])
-  const heads = $derived(between(neck, head, side, share))
-  const body = $derived(line(shown.body.slice(1), side))
-  const front = $derived(stretch(neck, head, side, share))
-  const back = $derived(
-    left === undefined ? undefined : stretch(shown.body.at(-1)!, left, side, 1 - share),
-  )
-
-  /** Every part of the body follows the one before it, into the cell where that was. */
-  const parts = $derived((1 - share) * CELL)
+  const head = $derived(shown.body[0]!)
+  const path = $derived(glide(shown.body, side, left))
+  const { heads, way } = $derived(path(share))
 
   /** The tail that was just lost to a crash. */
   const lost = $derived.by(() => {
@@ -203,12 +196,10 @@
           </g>
         </g>
       {/each}
-      {#if lost}<g class="lost"><skin.body way={lost} parts={0} /></g>{/if}
+      {#if lost}<g class="lost"><skin.body way={lost} /></g>{/if}
       {#key shown.number}
         <g class="snake">
-          <skin.body way={front} />
-          {#if back}<skin.body way={back} {parts} />{/if}
-          <skin.body way={body} {parts} />
+          <skin.body {way} />
           {#each heads as { x, y }, at (at)}
             <g transform="translate({x} {y}) rotate({angle[shown.heading]})"><skin.head /></g>
           {/each}

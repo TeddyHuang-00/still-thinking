@@ -41,28 +41,67 @@ export function between(from: number, to: number, side: number, share: number): 
   return crosses(start, by, end) ? [place, along(end, by, share - 1)] : [place]
 }
 
-/** A line from the middle of one cell towards its neighbour, as SVG path data. */
-export function stretch(from: number, to: number, side: number, share: number): string {
-  const [start, end] = [middle(from, side), middle(to, side)]
-  const by = step(start, end)
-  const near = `M${text(start)}L${text(along(start, by, share))}`
-  if (!crosses(start, by, end)) return near
-  return `${near}M${text(along(end, by, -1))}L${text(along(end, by, share - 1))}`
+/** Cache the bends for a whole step. Only the ends and wall crossings move per frame. */
+function middlePath(cells: number[], side: number, from = 0) {
+  const walls: { before: string; end: Point; by: Point }[] = []
+  let start = middle(cells[from]!, side)
+  let path = text(start)
+  for (let i = from + 1; i < cells.length; i++) {
+    const end = middle(cells[i]!, side)
+    const by = step(start, end)
+    if (crosses(start, by, end)) {
+      walls.push({ before: path + 'L' + text(along(start, by, 1)), end, by })
+      path = ''
+    }
+    path += 'L' + text(end)
+    start = end
+  }
+
+  return (share: number) => {
+    // SVG restarts its dashes after every M. Give the new stroke the same
+    // fraction of a cell off-screen so even a row of beads glides through.
+    let way = ''
+    for (const { before, end, by } of walls) {
+      way += before + 'M' + text(along(end, by, -1 - share))
+    }
+    return way + path
+  }
 }
 
-/** A line through the middle of some cells, each of which touches the next. */
+/** A stationary line through the middle of the cells. */
 export function line(cells: number[], side: number): string {
-  return cells
-    .map((cell, at) => {
-      if (at === 0) return `M${text(middle(cell, side))}`
-      const [start, end] = [middle(cells[at - 1]!, side), middle(cell, side)]
-      const by = step(start, end)
-      const gap = crosses(start, by, end)
-        ? `L${text(along(start, by, 1))}M${text(along(end, by, -1))}`
-        : ''
-      return `${gap}L${text(end)}`
-    })
-    .join('')
+  return 'M' + middlePath(cells, side)(0)
+}
+
+/**
+ * The outline must turn at the neck and at the tail, without a pair of
+ * overlapping end caps. Only an open wall can break the stroke.
+ */
+export function glide(cells: number[], side: number, left?: number) {
+  const [head, neck] = [cells[0]!, cells[1]!]
+  const body = middlePath(cells, side, 1)
+  const tail = cells.at(-1)!
+
+  return (share: number) => {
+    const heads = between(neck, head, side, share)
+    let way = ''
+    if (heads[1] && share > 0) {
+      const outside = between(neck, head, side, 0)[1]!
+      way += `M${text(heads[1])}L${text(outside)}`
+    }
+    way += share === 0 ? 'M' : `M${text(heads[0]!)}L`
+    way += body(share === 1 ? 0 : share)
+
+    if (left !== undefined && share < 1) {
+      const [near, far] = between(tail, left, side, 1 - share)
+      way += 'L' + text(near!)
+      if (far) {
+        const outside = between(tail, left, side, -share)[1]!
+        way += `M${text(outside)}L${text(far)}`
+      }
+    }
+    return { heads, way }
+  }
 }
 
 export const angle: Record<Direction, number> = { right: 0, down: 90, left: 180, up: 270 }

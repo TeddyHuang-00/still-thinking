@@ -173,14 +173,14 @@ export interface Skins {
   towerDisk: Component<{ disk: number; tallest: number }>
   /**
    * Draws a snake, in an SVG where each cell of the court is 10 by 10. `body` gets
-   * the way along the middle of the cells, in up to three pieces that must not
-   * show where they meet. The other two are drawn around the origin, and the head
-   * looks to the right. A body of separate parts has them a cell apart, and `parts` says
-   * how far the first is from the start of the way. The `court` lies below everything, and knows where the food is.
+   * one path from the head through the middle of the cells to the tail. It
+   * breaks only at open walls. Dashes repeat in step across those gaps.
+   * The head faces right and, like food, is drawn around the origin. The
+   * optional court lies below everything and knows where the food is.
    */
   snake: {
     court?: Component<{ food: { cell: number; golden: boolean }[]; side: number }>
-    body: Component<{ way: string; parts?: number }>
+    body: Component<{ way: string }>
     head: Component
     /** Golden food also gets the share of its time that is left. */
     food: Component<{ golden?: number }>

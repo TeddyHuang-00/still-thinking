@@ -19,8 +19,8 @@ const status = (page: Page) => page.getByRole('status').first()
 const pace = (page: Page, name: string) => page.locator('label', { hasText: name }).click()
 
 /** A court of 10 by 10 with a new snake on squares 43 to 45, going right. */
-async function openSnake(page: Page, owned: Record<string, number> = {}, charge = 0) {
-  await open(page)
+async function openSnake(page: Page, owned: Record<string, number> = {}, charge = 0, path = '/') {
+  await open(page, path)
   const stock = { ore: 1e9, alloy: 1e9, hours: 1e9, charge }
   await loadSave(page, busyGame({ stock, owned: { ...plainSnake, ...owned } }))
   await go(page, 'Snake')
@@ -113,6 +113,17 @@ test('a pause lasts until the next turn', async ({ page }) => {
   await page.keyboard.press('ArrowDown')
   await pass(page, 0.5)
   expect(await head(page)).toBeGreaterThanOrEqual(paused + 10)
+})
+
+test('one continuous stroke joins the head and tail through a turn', async ({ page }) => {
+  await openSnake(page, {}, 0, '/?theme=stream')
+  const outline = court(page).locator('path.rim')
+  await expect(outline).toHaveCount(1)
+  await page.keyboard.press('ArrowDown')
+  await calm(page)
+  await pass(page, 0.24)
+  await expect(outline).toHaveCount(1)
+  await expect(outline).toHaveAttribute('d', 'M55 55L55 45L45 45')
 })
 
 test('every step of the snake is seen when it is due', async ({ page }) => {

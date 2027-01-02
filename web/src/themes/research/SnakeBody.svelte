@@ -18,7 +18,8 @@
   }
 
   .dots {
-    stroke-dasharray: 0 10;
+    stroke-dasharray: 0.02 9.98;
+    stroke-dashoffset: 0.01px;
     stroke-linecap: round;
     stroke-width: 5.4;
   }
