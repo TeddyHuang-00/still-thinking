@@ -89,9 +89,12 @@ const large: Record<Notation, (value: number) => string> = {
   letters: (value) => named(rounded(value), 3, (at) => letters[at - 1]!),
 }
 
+/** The smallest amount shown with a scale or an exponent. */
+export const COMPACT_FROM = 100_000
+
 /** For stock and income. Rounds down, so that it never seems enough too early. */
 export function amount(value: number, notation = numbers.notation): string {
-  if (value >= 1e5) return large[notation](value)
+  if (value >= COMPACT_FROM) return large[notation](value)
   if (value >= 100) return local(plain.format(Math.floor(value)))
   if (value >= 10) return local((Math.floor(value * 10) / 10).toFixed(1))
   if (value >= 1) return local((Math.floor(value * 100) / 100).toFixed(2))
@@ -100,14 +103,14 @@ export function amount(value: number, notation = numbers.notation): string {
 
 /** For what something costs. Rounds up, for the same reason. */
 export function price(value: number): string {
-  if (value < 1e5) return local(plain.format(Math.ceil(value)))
+  if (value < COMPACT_FROM) return local(plain.format(Math.ceil(value)))
   const step = 10 ** (Math.floor(Math.log10(value)) - 2)
   return amount(Math.ceil(value / step - 1e-9) * step)
 }
 
 /** For whole things, such as points. */
 export function count(value: number): string {
-  return value < 1e5 ? local(plain.format(value)) : amount(value)
+  return value < COMPACT_FROM ? local(plain.format(value)) : amount(value)
 }
 
 /** Multipliers and counts, without needless zeros. */

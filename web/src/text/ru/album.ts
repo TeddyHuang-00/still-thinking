@@ -2,7 +2,7 @@ import type { Feat } from '../../engine/protocol'
 import type { Secret } from '../../ui/feats'
 import { count, duration, times } from '../format'
 import type { Album, Stamp } from '../en/album'
-import { form } from './forms'
+import { afterCount, form } from './forms'
 
 const stamps: Record<Feat, Stamp> = {
   helloWorld: {
@@ -700,7 +700,7 @@ const words: Album = {
     invite: 'Знаешь кого-нибудь, кто тоже ждёт ответа?',
     message: (solved: number) =>
       solved > 0
-        ? `У меня уже ${count(solved)} ${form(solved, 'победа', 'победы', 'побед')}, а мой ИИ всё ещё думает.`
+        ? `У меня уже ${count(solved)} ${afterCount(solved, 'победа', 'победы', 'побед')}, а мой ИИ всё ещё думает.`
         : 'Во что поиграть, пока твой ИИ всё ещё думает.',
     send: 'Поделиться',
     save: 'Сохранить картинку',
@@ -709,7 +709,7 @@ const words: Album = {
     wechat: 'WeChat',
     scan: 'Отсканируй код в WeChat.',
     picture: 'Картинка с твоими результатами и полем',
-    solved: (solved: number): string => form(solved, 'победа', 'победы', 'побед'),
+    solved: (solved: number): string => afterCount(solved, 'победа', 'победы', 'побед'),
     open: 'на раздумья',
     streak: 'лучшая серия',
   },
@@ -734,10 +734,10 @@ const words: Album = {
     bitten: (bites: number) =>
       bites === 1
         ? '1 кусочек'
-        : `${count(bites)} ${form(bites, 'кусочек', 'кусочка', 'кусочков')}`,
+        : `${count(bites)} ${afterCount(bites, 'кусочек', 'кусочка', 'кусочков')}`,
     signal: 'Самый длинный сигнал',
     passed: (hooks: number) =>
-      hooks === 1 ? '1 хук' : `${count(hooks)} ${form(hooks, 'хук', 'хука', 'хуков')}`,
+      hooks === 1 ? '1 хук' : `${count(hooks)} ${afterCount(hooks, 'хук', 'хука', 'хуков')}`,
     cracked: 'Подобрано паролей',
     outplayed: 'Побед в реверси',
     of: (won: number, played: number) => `${count(won)} из ${count(played)}`,

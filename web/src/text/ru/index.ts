@@ -2,7 +2,7 @@ import type { Play } from '../../engine/games'
 import type { GameId, SaveProblem, Upgrade } from '../../engine/protocol'
 import type { Effect, HowTo, Sold, Text } from '../en'
 import { amount, count, duration, english, price, times } from '../format'
-import { form } from './forms'
+import { afterCount, form } from './forms'
 
 export const multiplies =
   (what: string): Effect =>
@@ -782,26 +782,26 @@ export const problems: Record<SaveProblem, string> = {
 /** Prices are rounded up. Above 99 999 a number includes a scale such as «млн». */
 function within(name: string, cost?: number): string {
   if (cost === undefined) return name.toLowerCase()
-  const n = cost >= 1e5 ? 0 : Math.ceil(cost)
+  const n = Math.ceil(cost)
   switch (name) {
     case 'Песок':
       return 'песка'
     case 'Кремний':
       return 'кремния'
     case 'Чипы':
-      return form(n, 'чип', 'чипа', 'чипов')
+      return afterCount(n, 'чип', 'чипа', 'чипов')
     case 'Заряд':
       return 'заряда'
     case 'Токены':
-      return form(n, 'токен', 'токена', 'токенов')
+      return afterCount(n, 'токен', 'токена', 'токенов')
     case 'Трафик':
       return 'трафика'
     case 'Пиксели':
-      return form(n, 'пиксель', 'пикселя', 'пикселей')
+      return afterCount(n, 'пиксель', 'пикселя', 'пикселей')
     case 'Сигналы':
-      return form(n, 'сигнал', 'сигнала', 'сигналов')
+      return afterCount(n, 'сигнал', 'сигнала', 'сигналов')
     case 'Идеи':
-      return form(n, 'идея', 'идеи', 'идей')
+      return afterCount(n, 'идея', 'идеи', 'идей')
     case 'Вода':
       return 'воды'
     default:

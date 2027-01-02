@@ -47,6 +47,10 @@ test('Russian board feedback agrees with counts after the first ten', () => {
   expect(shell.agents(22)).toBe('22 агента')
   expect(album.share.solved(22)).toBe('победы')
   expect(album.share.solved(111)).toBe('побед')
+  expect(album.share.solved(1_234_567_891)).toBe('побед')
+  expect(album.share.message(1_234_567_892)).toContain(' побед,')
+  expect(later.progress.price(100_021)).toMatch(/ параметров$/)
+  expect(later.password.inside(100_021).label).toMatch(/ ходов$/)
 })
 
 test('plain words distinguish a new chapter from a software update and keep game names', () => {

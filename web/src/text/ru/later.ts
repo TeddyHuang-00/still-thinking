@@ -12,7 +12,7 @@ import type { Play } from '../../engine/games'
 import { multiplies } from '.'
 import type { Effect, HowTo } from '../en'
 import type { Later } from '../en/later'
-import { form } from './forms'
+import { afterCount, form } from './forms'
 import { count, duration, price, times } from '../format'
 
 type Set = SetView['set']
@@ -188,12 +188,12 @@ const words: Later = {
     bites: (bites: number) =>
       bites === 1
         ? '1 кусочек'
-        : `${count(bites)} ${form(bites, 'кусочек', 'кусочка', 'кусочков')}`,
+        : `${count(bites)} ${afterCount(bites, 'кусочек', 'кусочка', 'кусочков')}`,
     paused: 'Пауза. Направь змейку на свободную клетку, чтобы продолжить.',
     braked: 'Фух! Теперь выбери, куда свернуть.',
     shed: 'Хвост — дело наживное. А вот обед по расписанию! Куда ползём?',
     crashed: (bites: number) =>
-      `Ай! Успели съесть ${count(bites)} ${form(bites, 'кусочек', 'кусочка', 'кусочков')}.`,
+      `Ай! Успели съесть ${count(bites)} ${afterCount(bites, 'кусочек', 'кусочка', 'кусочков')}.`,
     full: 'Всё поле твоё!',
     stamp: 'Под завязку',
     speed: 'Скорость и награда за еду',
@@ -377,7 +377,7 @@ const words: Later = {
       about: 'Эти варианты подходят под все подсказки. Один из них откроет замок.',
     }),
     inside: (moves: number) => ({
-      label: `Внутри — ${count(moves)} ${form(moves, 'ход', 'хода', 'ходов')}`,
+      label: `Внутри — ${count(moves)} ${afterCount(moves, 'ход', 'хода', 'ходов')}`,
       about:
         'Если следующий вариант откроет замок, каждый агент из игр пароля тут же сделает столько ходов.',
     }),
@@ -441,7 +441,7 @@ const words: Later = {
     } satisfies Record<Style, string>,
     opponent: 'Соперник',
     tally: (won: number, played: number) => `Побед — ${count(won)} из ${count(played)}`,
-    worth: 'Каждая фишка стоит секунды работы соперника',
+    worth: 'За каждую фишку — секунда работы соперника',
     about:
       'При победе платят за каждую клетку, даже пустую. При ничьей или поражении — за твои фишки.',
     prize: (version: number) => `Версия ${version} передаёт тебе`,
@@ -586,7 +586,7 @@ const words: Later = {
     price: (points: number) =>
       points === 1
         ? '1 параметр'
-        : `${count(points)} ${form(points, 'параметр', 'параметра', 'параметров')}`,
+        : `${count(points)} ${afterCount(points, 'параметр', 'параметра', 'параметров')}`,
     known: 'Изучено',
     on: 'Вкл.',
     off: 'Выкл.',

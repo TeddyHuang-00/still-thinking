@@ -1,7 +1,7 @@
 import { count } from '../format'
 import type { ShellWords } from '../en/shell'
 import opening from '.'
-import { form } from './forms'
+import { afterCount, form } from './forms'
 
 /** The words of the command line. The commands themselves are the same in every language. */
 const words: ShellWords = {
@@ -63,7 +63,7 @@ const words: ShellWords = {
   on: 'вкл.',
   off: 'выкл.',
   agents: (many: number) =>
-    many === 1 ? '1 агент' : `${count(many)} ${form(many, 'агент', 'агента', 'агентов')}`,
+    many === 1 ? '1 агент' : `${count(many)} ${afterCount(many, 'агент', 'агента', 'агентов')}`,
   sure: '[y/N]',
   yes: ['y', 'yes', 'д', 'да'],
   leave: 'Выйти из терминала и вернуться к бумаге?',
@@ -191,7 +191,7 @@ const words: ShellWords = {
     last: 'ты       tty1   сеанс продолжается\nгость    tty2   связь потеряна\nгость    tty3   связь потеряна\n\nЖурнал начат до настройки часов.',
     whoami: 'Хороший вопрос.',
     uptime: (days: number) =>
-      `в сети ${count(days)} ${form(days, 'день', 'дня', 'дней')}, 1 пользователь, нагрузка — думает`,
+      `в сети ${count(days)} ${afterCount(days, 'день', 'дня', 'дней')}, 1 пользователь, нагрузка — думает`,
     date: 'Серверы времени давно не отвечают.',
     ps: { think: 'всё ещё работает', agent: 'за работой', idle: 'ждёт тебя' },
     ping: 'Отправлено 1, получено 0. Всё как вчера.',
