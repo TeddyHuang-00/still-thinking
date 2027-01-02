@@ -61,7 +61,11 @@ export class Copy {
       if (!known && (this.#handle || this.#written.length)) await this.#forget(true)
       this.#other = undefined
       this.#handle = handle
-      const problem = await this.#meet(!known).catch((): 'unusable' => 'unusable')
+      // A failed retry on an existing link must replace the permission prompt with
+      // the usual lost-file controls. Only a new pick can be refused outright.
+      const problem = known
+        ? await this.#meet()
+        : await this.#meet(true).catch((): 'unusable' => 'unusable')
       if (known || !problem) return this.#storage.keep('file', handle)
       // Never touches a file that is something else.
       this.#handle = undefined

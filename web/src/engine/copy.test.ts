@@ -182,6 +182,25 @@ test('a browser that wants permission again is not asked behind the back', async
   expect(last()).toMatchObject({ is: 'asleep', handle: file })
 })
 
+test('a file that disappears during the permission prompt is reported as lost', async () => {
+  const file = new File()
+  await browser().link(handle(file))
+  file.permission = 'prompt'
+  const copy = browser()
+  await copy.open()
+  expect(last()).toMatchObject({ is: 'asleep' })
+
+  file.permission = 'granted'
+  file.gone = true
+  await copy.link(handle(file))
+  expect(last()).toEqual({ is: 'lost', file: 'game.txt' })
+  expect(here).toBe(game(5))
+
+  file.gone = false
+  await copy.refresh()
+  expect(last()).toMatchObject({ is: 'kept' })
+})
+
 test('reloading before an import conflict is settled leaves the backup untouched', async () => {
   const file = new File()
   const copy = browser()
