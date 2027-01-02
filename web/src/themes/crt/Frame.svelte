@@ -15,6 +15,7 @@
   import type { FrameProps } from '../types'
 
   let { pages, page, onturn, tools, known, playing, children }: FrameProps = $props()
+  let commandHeight = $state(0)
 
   /** Which key leads to each page. F5 loads the page again, as everybody expects. */
   const KEYS = [2, 3, 4, 6, 7, 8, 9, 10]
@@ -58,10 +59,10 @@
 
   {#if playing}<section class="stock" aria-label={say.about.stock}><Stock {known} /></section>{/if}
 
-  <main>{@render children()}</main>
+  <main style:--command-height="{commandHeight}px">{@render children()}</main>
 
   {#if playing}
-    <footer>
+    <footer bind:offsetHeight={commandHeight}>
       <Console {pages} {page} {onturn} {tools}>
         {#snippet mark(place)}<span class="mark">{last(place).toUpperCase()}&gt;</span>{/snippet}
       </Console>

@@ -26,6 +26,7 @@
   import { views } from './views.svelte'
 
   let { pages, page, onturn, tools, known, playing, children }: FrameProps = $props()
+  let commandHeight = $state(0)
 
   /** Where there is room for a pane on each side. */
   const wide = new MediaQuery('(min-width: 72rem)')
@@ -204,10 +205,10 @@
     <p class="warning" role="alert">{text.notSaving}</p>
   {/if}
 
-  <main>{@render children()}</main>
+  <main style:--command-height="{wide.current ? 0 : commandHeight}px">{@render children()}</main>
 
   {#if playing}
-    <footer>
+    <footer bind:offsetHeight={commandHeight}>
       <span class="tab" aria-hidden="true">{panes.terminal}</span>
       <Console bind:this={console} {pages} {page} {onturn} {tools} opens>
         {#snippet mark(place, ok)}

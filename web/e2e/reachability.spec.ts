@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { lateGames, looks, open, sample, still, test } from './helpers'
+import { almostSolved, cell, lateGames, looks, open, sample, still, test, upgrade } from './helpers'
 
 test.use({ hasTouch: true })
 
@@ -30,6 +30,28 @@ test('the Editor keeps all twelve touch tabs inside the middle pane on a tablet'
     expect(rect.height).toBeGreaterThanOrEqual(44)
   }
 })
+
+for (const theme of ['crt', 'terminal', 'editor']) {
+  test(`keyboard focus stays above the command line, ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 })
+    await open(page, `/ja/?theme=${theme}`, { save: almostSolved() })
+    await cell(page, 63).tap()
+    const hint = page.locator('.suggestion button')
+    await expect(hint).toBeVisible()
+    await still(page)
+    await page.locator('.next button').focus()
+    await page.keyboard.press('Tab')
+    await expect(hint).toBeFocused()
+    await still(page)
+    const visible = await hint.evaluate((button) => {
+      const rect = button.getBoundingClientRect()
+      return rect.bottom <= document.querySelector('footer')!.getBoundingClientRect().top
+    })
+    expect(visible).toBe(true)
+    await page.keyboard.press('Enter')
+    await expect(upgrade(page, 'minesYield')).toBeFocused()
+  })
+}
 
 for (const theme of looks) {
   test(`landscape controls leave room to play the whole board, ${theme}`, async ({ page }) => {

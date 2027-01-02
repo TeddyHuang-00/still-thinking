@@ -20,6 +20,7 @@
   import Wallpaper from './Wallpaper.svelte'
 
   let { pages, page, onturn, tools, known, playing, children }: FrameProps = $props()
+  let commandHeight = $state(0)
 
   const SEARCH = 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L21 21'
   const LOG = 'M5 4h14v16H5zM8.5 8.5h7M8.5 12h7M8.5 15.5h4'
@@ -121,10 +122,10 @@
       <Stock {known} />
     </section>{/if}
 
-  <main>{@render children()}</main>
+  <main style:--command-height="{commandHeight}px">{@render children()}</main>
 
   {#if playing}
-    <footer>
+    <footer bind:offsetHeight={commandHeight}>
       <div class="dock">
         <Console bind:this={console} {pages} {page} {onturn} {tools}>
           {#snippet mark(place, ok)}

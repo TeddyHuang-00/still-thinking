@@ -18,12 +18,21 @@ html {
   overscroll-behavior: none;
 }
 
+/* Allow for the focus ring and the command bar, including any rows of game keys. */
+main :focus-visible {
+  scroll-margin-block-end: calc(var(--command-height, 0px) + 5px);
+}
+
 /* On a phone held sideways, the status and command bars can cover most of
    the board. Keep their places in the layout and let them scroll away. */
 @media (orientation: landscape) and (max-height: 32rem) and (max-width: 71.99rem) {
   html {
     --bar-inset: auto;
     --fixed-bar: relative;
+  }
+
+  main :focus-visible {
+    scroll-margin-block-end: 5px;
   }
 }
 
