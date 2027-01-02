@@ -249,6 +249,7 @@ class Actor {
         cast.refining = false
         cast.layer = canvas
         this.#fit()
+        this.#start()
         void this.#furnish(cast)
       },
       { signal },
