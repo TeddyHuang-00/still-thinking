@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest'
 import russian from './ru'
 import { form } from './ru/forms'
+import later from './ru/later'
+import shell from './ru/shell'
 
 test.each([
   [0, 'ходов'],
@@ -31,4 +33,13 @@ test('the resource name matches the rounded price on the button', () => {
   expect(within(stock.plates, 21)).toBe('пиксель')
   expect(within(stock.signals, 12)).toBe('сигналов')
   expect(within(stock.insight, 1_000_001)).toBe('токенов')
+  expect(shell.missing(4.01, stock.hours)).toBe('Нужно ещё 5 чипов.')
+})
+
+test('Russian board feedback agrees with counts after the first ten', () => {
+  expect(later.snake.bites(11)).toBe('11 кусочков')
+  expect(later.snake.bites(21)).toBe('21 кусочек')
+  expect(later.sudoku.playing(21)).toBe('Осталась 21 клетка')
+  expect(later.tower.disks(12)).toBe('12 дисков')
+  expect(shell.agents(22)).toBe('22 агента')
 })
